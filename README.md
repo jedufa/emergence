@@ -8,7 +8,7 @@
 
 Emergence is an open-source computational laboratory for exploring how useful behaviours arise from the interaction of **agents, heredity, environments, and selection**. It is also the reusable engineering platform built to investigate those questions: simulation components, experiment definitions, execution contracts, checkpoints, replay, and evidence analysis.
 
-[**Explore the platform ↓**](#a-platform-not-just-a-simulation) · [**See what you can reuse →**](#the-reusable-building-blocks) · [**Run the CPU example →**](#get-started) · [**Understand the limits →**](#what-is-verified)
+[**Explore the platform ↓**](#a-platform-not-just-a-simulation) · [**See what you can reuse →**](#the-reusable-building-blocks) · [**Run the CPU example →**](#get-started) · [**Understand the limits →**](#what-is-verified) · [**Browse archived results →**](archived-results/)
 
 <br>
 
@@ -141,7 +141,7 @@ This is a meaningful **engineering demonstration**, not an independently replica
 | Representative CPU tests and native paired example | **Locally checked**, with documented exceptions and exclusions |
 | Midpoint checkpoint/continuation equality in the CPU example | **Verified for the stated source and environment** |
 | Native/CUDA and larger-scale science implementation source | **Included in part**, not granted public GPU or full-evolution qualification |
-| Historical campaigns, private scientific evidence, formal route qualification | **Not transferred to this public release** |
+| Historical campaigns and technical results | **Public reading copies** in the [results archive](archived-results/), bounded to their recorded research sources |
 | General intelligence, broad evolvability, cooperation, cultural evolution | **Not established** |
 
 The public snapshot intentionally excludes private operational histories, large campaign archives, machine-specific launch infrastructure, and historical qualification authority. Source availability does not make those absent assets reproducible. The historical full-tree architecture check also has recorded failures; the supported CPU gate is narrower. This matters more than an impressive badge.

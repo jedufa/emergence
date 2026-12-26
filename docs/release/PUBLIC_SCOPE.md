@@ -5,6 +5,11 @@ research repository, operational records, qualifications and private evidence
 are not incorporated into its Git history. Source manifests identify the
 contents of this snapshot; source code alone is not an archived experiment.
 
+The [results archive](../../archived-results/) publishes reading copies of
+selected historical science and engineering reports. Their findings apply to
+the recorded experiments and source identities. Historical inputs, raw outputs,
+operational records and qualification packages remain outside this distribution.
+
 Kept: ecological worlds, agent policies and genetics, mutation/selection code,
 CPU and optional native/GPU implementation source, typed contracts, campaign
 compilation and canonical execution APIs, checkpoint/evidence/lifecycle guards,
