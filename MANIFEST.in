@@ -2038,7 +2038,10 @@ include examples/research/duet/experience/headroom/test_frozen.py
 include examples/research/duet/experience/headroom/test_headroom.py
 include examples/research/duet/experience/headroom/test_register.py
 include examples/research/duet/experience/headroom/test_replay.py
+include examples/research/duet/experience/headroom/test_toll.py
 include examples/research/duet/experience/headroom/test_truth.py
+include examples/research/duet/experience/headroom/toll.cpp
+include examples/research/duet/experience/headroom/toll.py
 include examples/research/duet/experience/headroom/truth.py
 include examples/research/duet/experience/headroom/world.cpp
 include examples/research/duet/experience/horizon/PLAN.md
