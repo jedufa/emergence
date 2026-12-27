@@ -4,7 +4,7 @@ from collections import Counter
 import numpy as np
 import pytest
 
-from examples.research.delay import confirm, mechanism, screens
+from examples.research.delay import confirm, mechanism, persist, screens
 
 
 def test_disjoint_origins_and_design():
@@ -55,3 +55,45 @@ def test_primary_timing_controls_use_the_per_origin_maximum():
     assert len(effects) == 9
     assert effects["transfer_timing"].tolist() == [1, -3]
     assert effects["late_action_specificity"] * confirm.DEN == pytest.approx([25, -12])
+
+
+def test_recovery_origins_and_windows():
+    training = {c[0] for name in screens.SCREENS for c in screens.cases(name)}
+    main = {seed for i in range(confirm.N) for seed in confirm.seeds(i)[:2]}
+    diagnostic = {mechanism.cases(i)[0][0] for i in range(mechanism.N)}
+    pilot = {persist.seeds(i, False)[0] for i in range(persist.N)}
+    scan = [persist.seeds(i, True) for i in range(persist.SCAN_N)]
+    assert len({seed for seed, _ in scan} - (training | main | diagnostic | pilot)) == 80
+    assert Counter(m for _, m in scan) == {-1: 40, 1: 40}
+    assert len(set(persist.SCAN_ORDER)) == len(persist.SCAN_ORDER) == 20
+    assert len(set(persist.ORDER)) == len(persist.ORDER) == 17
+
+
+@pytest.mark.parametrize("index,field,new_value", [
+    (2, "arm", "ordinary"), (3, "after", 7200), (3, "breeders", 1),
+    (2, "lost", -1), (2, "alive", 513), (2, "pos", 3),
+    (2, "decisions", 1), (1, "alive", 0), (0, "mapping", -1),
+])
+def test_recovery_score_rejects_bad_data(index, field, new_value):
+    seed, mapping = persist.seeds(0, True)
+    rows = [list(map(str, (seed, mapping, name, tick, 2, 4, 2, 12, 3, 2, 5, 5, 1, 0, 0)))
+            for name, tick in persist.SCAN_ORDER]
+    persist.validate(rows, seed, mapping, persist.SCAN_ORDER)
+    rows[index][persist.HEADER.index(field)] = str(new_value)
+    with pytest.raises(ValueError):
+        persist.validate(rows, seed, mapping, persist.SCAN_ORDER)
+
+
+def test_recovery_choice_rejects_lost_worlds_and_uncertain_gains():
+    def estimates():
+        return [dict(name=arm + "_" + metric, mean=mean, lower_family=lower)
+                for arm, (survival, gain, bound) in example.items()
+                for metric, mean, lower in [("survival", survival, -1), ("breeders", gain, bound)]]
+
+    example = dict(half=(0, 10, 1), third=(0, 9, 2), fourth=(0, 10, 1),
+                   fifth=(-0.01, 20, 1), ordinary=(0, 50, 0))
+    assert persist.working_rate(estimates()) == "fourth"
+    example.update(half=(0, 12, 1))
+    assert persist.working_rate(estimates()) == "half"
+    example = {a: (0, 12, -1) for a in example}
+    assert persist.working_rate(estimates()) == "extra"

@@ -5,9 +5,9 @@ from pathlib import Path
 import numpy as np
 
 if __package__:
-    from . import confirm, mechanism
+    from . import confirm, mechanism, persist
 else:
-    import confirm, mechanism
+    import confirm, mechanism, persist
 
 
 def write_csv(path, records):
@@ -68,12 +68,33 @@ def controls(path, out):
     write_csv(out / "mechanism_arms.csv", stats)
 
 
+def rates(path, out):
+    rows = persist.load_scan(path)
+    stats = []
+    for j, (arm, after) in enumerate(persist.SCAN_ORDER):
+        window = rows[j::len(persist.SCAN_ORDER)]
+        v = {key: np.array([int(r[i]) for r in window])
+             for i, key in enumerate(persist.HEADER) if key != "arm"}
+        exact = np.where(v["mapping"] == 1, v["pos"], v["neg"])
+        stats.append(dict(
+            arm=arm, after=after, n=len(window),
+            surviving=int(sum(v["alive"] > 0)), at_capacity=int(sum(v["alive"] == 512)),
+            mean_breeders=v["breeders"].mean(), mean_births=v["births"].mean(),
+            agents=v["alive"].sum(), correct=exact.sum(),
+            spoiled_gathers=v["bad"].sum(), total_gathers=(v["good"] + v["bad"]).sum(),
+            mean_net_intake=(v["earned"] - v["lost"]).mean()))
+    write_csv(out / "rates_summary.csv", stats)
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("panel_dir", type=Path)
     p.add_argument("mechanism_csv", type=Path)
     p.add_argument("new_output", type=Path)
+    p.add_argument("--rates", type=Path, help="independent six-rate panel")
     args = p.parse_args()
     args.new_output.mkdir(exist_ok=False, parents=True)
     panel_tables(args.panel_dir, args.new_output)
     controls(args.mechanism_csv, args.new_output)
+    if args.rates:
+        rates(args.rates, args.new_output)

@@ -2,7 +2,7 @@
 
 ## Finding
 
-W32 can evolve a heritable response to a sign two ticks in the past while receiving a new random sign every tick. In this experiment a useful response required connectivity between units. The population evidence, action probes and a change of environment support that interpretation. Ecology determined whether a population lasted long enough to acquire and maintain the response.
+W32 can evolve a heritable response to a sign two ticks in the past while receiving a new random sign every tick. Removing the connections between the two units reduced survival from 48 out of 48 populations to one in a separate experiment. The population evidence, action probes and a change of environment support that interpretation. Ecology determined whether a population lasted long enough to acquire and maintain the response.
 
 The experiment supplies two recurrent units, a native foraging policy, a new sign channel and a payoff tied to a two-tick delay. All 40 added alleles start at zero. There is no supplied circuit solution, remembered site, episode gate, timed veto or reward for classifying a sign. Native energy, food, age and other ordinary features remain. The timing rule is specific to this environment. This result does not establish general intelligence, learning during a lifetime, evolution of the architecture from nothing or open-ended emergence.
 
@@ -18,11 +18,11 @@ At 12.5% marginal training risk, the cleanup screen used ten origins and two mut
 
 ## Locked test
 
-The [decision rule and code](PLAN.md) were committed at `ec675bb544ef5fb1dec3e4b030852cbbf0d756b6` before using 128 fresh origins. Half used each sign convention. All arms retain every start, including extinctions. The independent unit is the paired origin, not one row or agent. The 7,808 rows include repeated observations and pre-test snapshots.
+The [decision rule and code](PLAN.md) were committed at `ec675bb544ef5fb1dec3e4b030852cbbf0d756b6` before using 128 fresh origins. Half used each sign convention. All arms retain every start, including extinctions. Each paired origin counts as one independent unit. The 7,808 rows include repeated observations and pre-test snapshots.
 
-Training used 3,600 ticks with extra removal every tick. An unfavorable sign predicted spoiled food with probability 1/4. The following 1,800 ticks made it certain, giving 50% marginal spoilage. Both period lengths exceed the maximum W32 lifetime of 511 ticks. **125 of 128** intact populations survived, versus **0** after cutting recurrence and **0** with unrelated signs. Ordinary cleanup throughout and full exposure from the first tick each left no living populations by the end of training. With new circuit mutations still enabled during the hard phase, 124 survived. They can succeed without an engineered mutation cutoff.
+Training used 3,600 ticks with extra removal every tick. An unfavorable sign predicted spoiled food with probability 1/4. During the following 1,800 ticks that sign predicted spoilage with certainty, giving 50% marginal spoilage. Both periods exceed a W32 lifetime. Even at the maximum lifespan an agent can take at most 512 actions. **125 of 128** intact populations survived, versus **0** after cutting recurrence and **0** with unrelated signs. Ordinary cleanup throughout and full exposure from the first tick each left no living populations by the end of training. With new circuit mutations still enabled during the hard phase, 124 survived. They can succeed without an engineered mutation cutoff.
 
-Pooled over realized intakes, 9.1% of the food taken by intact agents in the hard phase was spoiled, compared with 49.1% after cutting feedback. This is a consumption-weighted diagnostic. It does not replace the origin-level analysis.
+Of all gathers yielding food in the hard phase, 9.1% were spoiled with intact feedback and 49.1% after cutting feedback. By amount harvested, the respective fractions were 8.65% and 48.57%. These figures pool all origins. They complement the origin-level analysis.
 
 All nine prespecified effects were positive under the combined rule. Bounds below are two-sided Bonferroni-adjusted percentile intervals from 20,000 paired resamples for a 95% family. Counts refer to distinct window-born children that became parents before the window closed. All effects also had the expected mean direction within each sign convention.
 
@@ -44,7 +44,7 @@ Every recipient has a new world, fresh native founders, no stored sign or hidden
 
 | New population after 1,800 ticks | Surviving out of 128 | Mean breeding children |
 | --- | ---: | ---: |
-| Blank readout | 0 | 636 |
+| Muted early readout | 0 | 636 |
 | Early transfer | 10 | 1,161 |
 | Late transfer | 75 | 4,065 |
 | Late with feedback cut | 0 | 379 |
@@ -56,7 +56,7 @@ Every recipient has a new world, fresh native founders, no stored sign or hidden
 | Donors that kept mutating under challenge | 80 | 3,984 |
 | Late with extra cleanup also in the recipient | 125 | 6,847 |
 
-Early transfer with a one-tick lead actually kept 29 populations alive, versus 10 at the target delay. Late selection changed that ordering. In the zero-experience probes, changing only the sign two ticks back from unfavorable to favorable increased the average probability of gathering by 25.0 percentage points at early transfer and 81.8 at late transfer. Late responses to signs one and three ticks back were −7.1 and −1.3 points. Cutting recurrence made the two-tick response exactly zero. The probe averages equally over histories and energy values. It measures potential decisions independently of survival.
+Early transfer with a one-tick lead actually kept 29 populations alive, versus 10 at the target delay. Late selection changed that ordering. In the zero-experience probes, changing only the sign two ticks back from unfavorable to favorable increased the average probability of gathering by 25.0 percentage points at early transfer and 81.8 at late transfer. Late responses to signs one and three ticks back were −7.1 and −1.3 points. Cutting recurrence made the two-tick response exactly zero. The probe averages equally over histories and energy values. It measures potential decisions before any recipient can die. A source extinction still leads to a blank transfer.
 
 The weaker early stage is helpful but not uniquely necessary. Donors trained on unrelated signs and then given truthful signs at full exposure produced 42 surviving late recipient populations. Donors first raised with no spoilage produced 33. Those controls can select on standing variation during the hard phase. The measured result concerns differences in reliability and timing, with considerable variation among origins.
 
@@ -107,10 +107,39 @@ A separate 64-origin stress test retained both circuit and ordinary mutation thr
 | Gradually return to ordinary removal | 62 | 42 | 15 | 19,260 |
 | Extra every tick with feedback cut | 0 | 0 | 0 | 433 |
 
-The gradual arm removed an extra unit every second tick for 1,200 ticks, then every fourth tick for 1,200 ticks, then used ordinary removal for 4,800 ticks. It spent fewer ticks under ordinary removal than immediate withdrawal. For the half-rate arm all 62 survivors continued adding breeding children between the last two observations. Every one produced more breeding children by the end than its full-rate counterpart. This comparison is exploratory and has no independent confirmation yet.
+The gradual arm removed an extra unit every second tick for 1,200 ticks, then every fourth tick for 1,200 ticks, then used ordinary removal for 4,800 ticks. It spent fewer ticks under ordinary removal than immediate withdrawal. For the half-rate arm all 62 survivors continued adding breeding children between the last two observations. Every one produced more breeding children by the end than its full-rate counterpart. Both conditions had all 62 survivors at the population limit of 512. This comparison motivated an independent test.
 
-**The working choice for the next CPU experiment** is to start with one extra unit of cleanup per tick, train at 12.5% marginal risk, then challenge at 50%, keep mutation enabled, and after 1,800 challenge ticks reduce extra cleanup to every other tick. All 62 surviving populations in both sustained-cleanup conditions were at capacity at the final observation. Capacity limits make higher population size uninformative there. The reproductive counts measure turnover as well as persistence.
+## Independent comparison of six recovery rates
 
-## Remaining questions
+The [design and selection rule](RECOVERY.md) were committed at `ea8f8f4fd94446365bfb9dee5c127cad5f8526a7` before using 80 new origins. Both native and network mutation continued throughout. All 80 survived the 3,600-tick training period. One population died during the next 1,800 ticks at full exposure, before copying. The six continuations retained that start in every denominator and ran at full exposure for 7,200 more ticks. Breeders here count distinct children born after the split who reproduced by the end.
 
-The next experiment should test whether the population can maintain a previously acquired response while learning an independent second regularity. Compare a renewed single-task baseline, both tasks, interference and replay of the first task. Measure both skills on untrained recipients with identical present states. Separately confirm half-rate cleanup against nearby rates on fresh origins and check whether an endogenous behavior can replace the externally provided recovery. Keep the two questions separate. The present results do not retroactively diagnose the archived programme.
+| Extra removal interval | Alive +1,800 | +3,600 | +7,200 | Mean breeders | Change vs every tick | Family interval for change |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 tick | 79 | 79 | 79 | 30,995.4 | Reference | — |
+| 2 ticks | 79 | 79 | 79 | 32,604.2 | +1,608.8 | +1,496.3 to +1,710.1 |
+| 3 ticks | 79 | 79 | 79 | 33,523.2 | +2,527.8 | +2,377.3 to +2,655.5 |
+| **4 ticks** | **79** | **79** | **79** | **34,544.5** | **+3,549.1** | **+3,276.5 to +3,806.9** |
+| 5 ticks | 71 | 69 | 67 | 30,880.5 | −114.9 | −3,635.3 to +2,865.8 |
+| No extra removal | 40 | 28 | 17 | 10,016.0 | −20,979.5 | −24,040.2 to −17,624.9 |
+
+Survival changed by 0 percentage points for each of the 2-, 3- and 4-tick intervals. Every paired outcome was identical, so these empirical bootstrap intervals are [0, 0]. They do not establish equal future risks. Five ticks lost 15.0 points (family interval −27.5 to −5.0). Ordinary removal alone lost 77.5 points (−90.0 to −63.75). All ten intervals use the same family correction over paired origins.
+
+**Half-rate cleanup replicated. Every fourth tick wins under the stated rule.** All three eligible alternatives beat full-rate cleanup on the breeder count in 79 pairs and tied in the one failed source. At four ticks the increase averaged 11.45%. All 79 surviving populations still added breeding children between the last two observations. This ranks the tested settings on one horizon. Only comparisons to full rate were prespecified statistical contrasts. The four-tick schedule had seven living populations below capacity at +1,800 and one at +3,600. Every survivor had returned to 512 individuals by +7,200.
+
+### Does higher turnover mean better memory?
+
+No such inference follows. At four ticks 26,911 of 40,448 living agents (66.5%) met the strict circuit criterion, compared with 29,077 of 40,448 (71.9%) at full rate. Yet only 4.22% of nonempty gathers in the continuation were spoiled versus 4.88% at full rate. A sufficient condition on two action scores and the actual feeding outcomes can move differently. These are exploratory pooled diagnostics. Food availability, time spent moving, alternative action scores and differential survival can affect what gets harvested.
+
+At four ticks, 83.2% of births went on to breed by the end versus 77.9% at full rate. That outcome also depends on when births occur. There is no evidence here of a larger final population or general cognitive improvement from increasing turnover.
+
+## Working configuration and next experiment
+
+Use the native W32 forager with the two initially silent ternary units. Apply action gain 96, coefficient mutation 16/1,024 per inherited copy and coefficient, and a continuous local sign predicting food quality two ticks ahead. For the first 3,600 ticks use 12.5% marginal spoilage, then 50% for 1,800 ticks. During both steps remove one extra unit of existing waste per tick. For a sustained CPU test keep mutation on and risk at 50%, then remove one extra unit every fourth tick. Retain the full-rate condition as a reference. This configuration is supported for persistence and reproduction over the tested duration. The 128-origin transfer test used a separate protocol, with circuit mutation off in its main challenge and ordinary clearance in its main recipient.
+
+1. Test whether a population can acquire a second independent response while retaining the first. Keep a single-task baseline, introduce a second cue with its own consequence and compare concurrent exposure, sequential exposure and return to the original environment. Avoid adding an explicit task switch to the action policy.
+2. Before evaluating fresh origins, define success separately for each response in fresh recipients. For each task change just one past cue while fixing the present inputs. Intervene on the corresponding wiring and compare reproduction, survival and the retained behavior. A rise in births alone cannot pass.
+3. Separately test whether evolved movement or rest can allow occupied sites to recover under the original waste rule. Measure site residence, waste and food regrowth and compare to matched worlds where behavior is disrupted. Avoid attributing the archived programme's outcome to this new treatment without a direct replay.
+
+## Verification
+
+The 83 focused CPU checks passed, covering delay panels, controller behavior, earlier week experiments and W32 research controls. The repository's representative CPU validation reported 398 passed, one skipped, two deselected and three expected failures. The skipped evidence case and expected failures depend on missing historical data or runtime artifacts. The two exclusions are in the existing validation script. Both prospective analyses regenerated the original effect CSVs byte for byte from the saved observations. No GPU run or GPU performance claim is part of this study.
