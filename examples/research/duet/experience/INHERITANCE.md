@@ -27,15 +27,17 @@ had limited access to the agent's own previous energy readings.
 | [Earlier forecast](origin_link/REPLICATION.md) | 512 | 126 | 7 | 0 | 0 |
 | [New independent test](origin_link/independent/README.md) | **1,024** | **209** | **10** | **0** | **0** |
 
-The earlier repeats missed their planned threshold. In the new test
+The earlier paired survival tests missed their planned threshold.
+In the new test
 each comparison yielded ten wins, zero losses and 1,014 ties. Both
 passed with adjusted p = 0.0078125. Both tests rely on the same ten
 survivors. Survival means at least one agent was alive at step 72,000.
 It happened on fewer than one percent of starts in the new panel.
 
-A frozen forecast based on how many agents had one of three comparison
-circuits found nine of the ten successes with two false alarms. A
-behavioral response forecast found seven with one false alarm.
+Among the 209 entrants, the prespecified forecast based on how many
+agents carried one of three comparison circuits found nine of the
+ten successes with two false alarms. A behavioral response forecast
+found seven with one false alarm.
 [All prediction errors](origin_link/independent/data/errors.csv)
 are retained. These results concern this particular setting, with
 a temporary early mating rule, shared developmental charges and a
@@ -80,8 +82,10 @@ failures in every arm.
 | Use the third reading for the fourth | Stopped | 14 |
 
 All 12 frozen survivors died when we changed the third reading.
-All 12 survived when we changed the fourth. Both planned comparisons
-passed, with adjusted p = 0.0009766 and 0.0002441. Both substitutions
+All 12 survived when we changed the fourth. Against third-reading
+replacement, ordinary frozen scoring passed with adjusted
+p = 0.0009766 and fourth-reading replacement passed with adjusted
+p = 0.0002441. Both substitutions
 changed scores in all 14 populations surviving the fourth-reading
 test. Replacing the fourth reading was an active intervention.
 
@@ -108,12 +112,11 @@ of the 12 populations the first change caused extinction while the
 second preserved survival. Two survived either change on its own
 and one died after either change. These are selected comparisons.
 
-In 37 of 48 additional field trials, disrupting just the named
-outputs caused extinction and disrupting the complement spared the
-population.
-One exceptional trial on an additional field ended with 337 living
-agents despite disrupting the third reading at **all** outputs. Each
-of the 12 populations contributed four trials.
+Each of the 12 populations contributed four more field trials.
+In **38 of 48**, changing the named outputs alone caused extinction
+and changing the remaining outputs alone preserved survival. Of
+those 38, changing all outputs together caused extinction in 37.
+In the exception it left **337 agents alive**.
 
 ### An older reading mattered when the third was unavailable
 
@@ -129,9 +132,9 @@ stayed the same, did it change from F to E? This describes
 one part of an action score. Agents also use other inputs.
 
 We kept the third reading replaced and [ran to 86,400](filters/inheritance/outputs/older/README.md).
-The population survived the original field and three more. Replacing
+The population survived field 3820034805 and three more. Replacing
 D with E killed it on all four. Replacing F with E instead changed
-6,430 choices in 301,992 matched probes on the original field.
+6,430 choices in 301,992 matched probes on field 3820034805.
 All four populations still survived. A change can influence many
 individual decisions without deciding whether a population persists.
 
@@ -150,8 +153,9 @@ tested it on 12 additional food fields starting from the same
 | Only when the latest two readings were equal | 0 / 12 |
 | Only when the latest two readings differed | 11 / 12 |
 
-The two planned paired tests passed, with adjusted p = 0.0009766
-and 0.0019531. These trials locate a condition under which a single
+Both planned tests used replacement only on ties as the comparison.
+The baseline passed with adjusted p = 0.0009766. Replacement on
+non-ties alone passed with adjusted p = 0.0019531. These trials locate a condition under which a single
 population relied on older information. Even on unequal readings,
 some decisions changed. One field lost survival under that condition
 too. The tests do not establish how often such a strategy evolves.
@@ -262,13 +266,15 @@ responses to the seventh sign during the last 7,200 mild steps.
 
 We [froze a rule](headroom/from_birth/forecast/PLAN.md) based on the
 response observed in that repeat. During the last 7,200 mild steps,
-we measured how much more often agents chose to gather when the sign
-seven steps back was positive instead of negative. We flagged the
+we compared two versions of the same decision. We measured how much
+more often agents chose to gather when the sign seven steps back was
+positive instead of negative. We flagged the
 population when the difference reached 1.5 percentage points.
 
 On [256 fresh populations](headroom/from_birth/forecast/README.md),
-we committed the [predictions](headroom/from_birth/forecast/data/predictions.csv)
-before analyzing the high-risk outcomes.
+we set the rule before starting the simulations. Afterwards a reader
+used only developmental rows. We committed its [predictions](headroom/from_birth/forecast/data/predictions.csv)
+before examining the high-risk outcomes.
 
 | Prediction | Survived | Died |
 | --- | ---: | ---: |

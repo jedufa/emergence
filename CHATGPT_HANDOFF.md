@@ -1,5 +1,141 @@
 # Resume the Emergence investigation
 
+## Current CPU continuation on 27 December 2026
+
+Use branch `codex/emergence-engine-repairs-20261227` of
+[jedufa/emergence](https://github.com/jedufa/emergence).
+The GPU campaign remains stopped. Work here uses CPU research
+drivers. No change was made to production simulation semantics.
+Keep the earlier experiments and failures intact. The preceding
+work plan below is historical. All three of its directions have
+now been investigated.
+
+Start with [the current results](examples/research/duet/experience/INHERITANCE.md).
+Then check the [protocol ledger](examples/research/duet/experience/CONTINUATION_PROTOCOLS.csv)
+and [publication audit](examples/research/duet/experience/CONTINUATION_AUDIT.md).
+The ledger supplies an original study snapshot and the first matching
+public commit for each of 34 plans. Local snapshot IDs in the working
+logs may not resolve in a new clone. Use the public IDs for retrieval.
+The previous inventory and archive refer to their own earlier versions.
+For the present study, raw observation tables, state digests, drivers
+and reconstruction instructions live with the studies. Regenerate
+large native frames with the replay commands. They are not all in Git.
+
+### What changed our understanding
+
+1. **A particular mutation can matter.** Starting with rank 7, we
+   [screened hereditary encodings](examples/research/duet/experience/filters/inheritance/README.md).
+   All 7,303,614 small candidates failed the exact scoring requirement.
+   A larger one-time introduced edit succeeded on 21 fields, with
+   collateral score changes. In two partial interventions the edited
+   families vanished. This led to the [unedited replay](examples/research/duet/experience/filters/inheritance/history/README.md).
+   Child 171459 gained an ordinary connection at 57,601. Undoing
+   it reduced survival from 4 to 0 on 256 fields, missing the cutoff,
+   then from 14 to 0 on 512 new fields, passing. A [later birth](examples/research/duet/experience/filters/inheritance/alternative/README.md)
+   gained the same connection in another replay. Both share founder
+   history 4082144908. Do not count them as two independent origins.
+2. **Inherited variation could sustain survival.** In [1,024 new starts](examples/research/duet/experience/origin_link/independent/README.md),
+   10 survived intact and none survived either age restriction. Both
+   planned comparisons passed. In [1,024 more](examples/research/duet/experience/origin_link/no_new/README.md),
+   243 reached the risk increase, 10 survived the ordinary challenge
+   and 12 survived with new mutations disabled. Replacing the third
+   reading by the second during scoring lost all 12. Replacing the
+   fourth by the third instead left 14 populations alive. Both planned
+   contrasts passed. These remain rare outcomes under S2400 with
+   early shared costs and temporary mating assistance.
+3. **The control can change the population.** A [wiring census](examples/research/duet/experience/origin_link/no_new/census/README.md)
+   suggested testing the return of the true fourth balance. In
+   [one of 14 populations](examples/research/duet/experience/filters/inheritance/outputs/restore/README.md),
+   restoring it at D−B outputs caused extinction. Leaving it replaced
+   there preserved survival. Record this as dependence acquired in a
+   selected intervention history.
+4. **An exception exposed another use of memory.** In the [output split](examples/research/duet/experience/filters/inheritance/outputs/README.md)
+   one population on one alternate field survived full third-reading
+   substitution. Inspect its [337 agents](examples/research/duet/experience/filters/inheritance/outputs/exceptions/README.md),
+   [older intervals](examples/research/duet/experience/filters/inheritance/outputs/older/README.md)
+   and [conditional intervention](examples/research/duet/experience/filters/inheritance/outputs/older/ties/README.md).
+   Changing the fourth reading only when the latest two balances
+   agreed killed every copy across 12 fresh food fields. The reverse
+   condition left 11 alive. Those are repeated futures of one
+   population. The third reading remained substituted in all arms.
+5. **The paid seven-step experiment is a different task.** Agents
+   had a starting foraging policy, a visible clock, a supplied site
+   signal and a growth rule that could move outputs. The [first
+   24](examples/research/duet/experience/headroom/from_birth/RESULTS.md)
+   and [128 more pairs](examples/research/duet/experience/headroom/from_birth/repeat/README.md)
+   missed their planned tests. We chose a 1.5 percentage point
+   response threshold from those data. In the [new forecast](examples/research/duet/experience/headroom/from_birth/forecast/README.md)
+   17 of 256 were flagged, including all 14 intact survivors and
+   all 12 with the joint age-specific pattern. Three false alarms
+   for survival, five for the joint outcome. The [sealed predictions](https://github.com/jedufa/emergence/commit/6d85d09b62bb933846d219251e59b7f419ee1463)
+   precede the [outcome tables](https://github.com/jedufa/emergence/commit/6387cf4e9feba2ddf9646a9be7d1e19caea4cd09)
+   in Git. These tests establish prediction in this setting.
+6. **Reducing assistance remains difficult.** The [fixed local mating rule](examples/research/duet/experience/opening/gradual/README.md)
+   produced a population able to reproduce after [withdrawal](examples/research/duet/experience/opening/gradual/CUTOFF_RESULTS.md).
+   A [fresh 256-pair panel](examples/research/duet/experience/opening/gradual/fresh/README.md)
+   gave 1 survivor under early shared costs and 0 under personal
+   charges throughout. All nine tests missed. Wider neighborhoods
+   lost all entrants at high risk.
+
+### Verify first
+
+From a full checkout of the research branch, run the following
+with Python's standard library. The second command reads Git history.
+It lists known earlier manifest discrepancies, checks every public plan
+and requires a completely matching current tree.
+
+```bash
+d=examples/research/duet/experience
+python3 -BS "$d/verify_continuation.py"
+python3 -BS "$d/check_publication.py" --history
+python3 -BS "$d/filters/inheritance/viewer.py" Emergence_Two_Mutations.html
+```
+
+The interactive timeline can be regenerated offline. Its SHA-256 is
+`8085a9b697a2043fdf8d1123769eb3efedcb23cb294eaf091861b3b2d5ea093d`.
+For selected live CPU replays add `--replay` to the first verification
+command, with g++ supporting C++20. For historical comparisons
+add `--archive /path/to/extracted/data` using the earlier evidence
+archive described below. Consult the stage-specific instructions for
+the larger experiments and their time and storage requirements.
+Before a new commit, stage explicit paths and check for other modified
+tracked files before refreshing both manifests. Verify the committed
+tree, since the release script reads working files.
+
+### Highest-value next tests
+
+1. **Does conditional use of older information recur naturally?**
+   Start with untouched real histories in other independent origins.
+   Measure, before seeing outcomes, whether changing a fourth or
+   fifth balance changes an actual choice on matched decisions
+   with equal or unequal recent balances. Compare at the same age,
+   wealth, site and opportunity. Freeze a decision rule and new
+   seeds before testing privately branched futures. Separate real
+   inputs from the selected 337-agent case with the third reading
+   already replaced. Preserve non-tie effects and complete failures.
+2. **Can the forecast travel to a changed environment?** Keep the
+   paid response threshold fixed on new keys. Change one feature
+   such as signal reliability or the cost of storage. Compare
+   response to depth with a predeclared paired test. Record
+   calibration, false alarms, misses, attrition before the switch
+   and late age substitutions. Avoid choosing a new threshold
+   from the evaluation panel.
+3. **Can assistance be reduced without losing variation?** Study
+   establishment separately from subsequent memory use. Track first
+   parent opportunities, expression and the balance of costs under
+   unchanged local mating rules. The rank-7 work motivates testing
+   alternative inherited encodings and linkage in more than one
+   pedigree. Evolving the mutation mechanism remains prospective.
+
+These are future experiments. Keep the failed tests, selected follow-ups,
+independent origins and repeated food fields separate. The results
+do not establish general intelligence, open-ended evolution or
+individual learning.
+
+---
+
+# Earlier handoff retained for context
+
 Handoff prepared on 27 December 2026 after the CPU investigation and its release checks.
 
 Read this file first in a new ChatGPT or Codex thread. Then read the linked records before designing another experiment. This is a research status and navigation record. The original conversation transcript is not stored here. The scientific context available in the repository and the delivered artifacts is indexed below.
@@ -86,13 +222,13 @@ Easier parent eligibility can improve immediate survival while increasing turnov
 
 ## Artifacts and recovery in another thread
 
-The complete delivered artifact list with Library links, byte lengths and SHA-256 values is [HANDOFF_FILES.md](examples/research/duet/experience/HANDOFF_FILES.md). Library links use the owner's access. A fresh chat may need the Library connector or the user to attach a saved file. GitHub does not contain the large ZIPs.
+The [earlier artifact list](examples/research/duet/experience/HANDOFF_FILES.md) and [machine-readable inventory](examples/research/duet/experience/HANDOFF_INVENTORY.json) preserve filenames, byte lengths and checksums. Find a package by its exact filename in the owner's saved files or obtain an attached copy. The large archives remain outside Git.
 
-The essential evidence file is **Emergence_How_Memory_Evolved_Evidence.zip**, Library ID `libfile_b037acad72748191a1c6b308b8273b6d`. It contains the 17-page guide, interactive HTML, source at `173a1b8`, raw observations, lossless compressed tapes, summaries, verification programs and COMMITS.txt. Its SHA-256 is `7c47363cf5582cbcd1fad9ca413b385c9d9ca0204c43a3d0b8829e0116b66393`.
+The essential evidence file is **Emergence_How_Memory_Evolved_Evidence.zip**. It contains the 17-page guide, interactive HTML, source at `173a1b8`, raw observations, lossless compressed tapes, summaries, verification programs and COMMITS.txt. Its SHA-256 is `7c47363cf5582cbcd1fad9ca413b385c9d9ca0204c43a3d0b8829e0116b66393`.
 
 The exact data receipt is [OPPORTUNITY_MEASUREMENTS.json](examples/research/duet/experience/OPPORTUNITY_MEASUREMENTS.json). It fingerprints 1,199 data files. Sixteen main panels contain 12,232 logical histories on 2,296 distinct seed values, 96,593,259 world ticks, 41,502,638,996 agent decisions and 254,408,310 births. Shared prefixes count per treatment. Intervention branches and control replays are excluded. These totals do not represent independent worlds or a throughput benchmark.
 
-Original scratch was `/workspace/scratch/531388e01626`, with checkout `emergence`, delivered files in `output` and the last working series in `tmp/turnover`. These paths are temporary and can disappear in a new chat. Recovery should use the repository and saved artifacts. Scratch contains packaging helpers, plots and logs, while the latest archive preserves source and observations needed for its verification. No hidden helper in a previous tool session is necessary to replay the result.
+Use the repository and saved artifacts for recovery. The earlier evidence archive preserves the source and observations needed to reproduce its analysis.
 
 ## Commands for the next investigator
 

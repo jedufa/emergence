@@ -4,31 +4,31 @@ Start with [CHATGPT_HANDOFF.md](../../../../CHATGPT_HANDOFF.md) for conclusions,
 
 ## Saved deliverables
 
-Links below require access to the owner’s saved files. They are navigation links rather than public download URLs. The large files remain outside Git. Their local bytes and existing Library identity attributes were inspected when preparing this inventory. The JSON companion records sizes and SHA-256 values for every delivered file.
+The large artifacts remain outside Git. Look them up by exact filename in the owner's saved files, then check their byte lengths and SHA-256 values against the [inventory](HANDOFF_INVENTORY.json). The public index omits private identifiers and download addresses.
 
 | Saved file | Bytes | Library version | Status |
 | --- | ---: | ---: | --- |
-| [Download_prompt_package_Emergence_GPU_20261227.zip](https://chatgpt.com/library?file_id=libfile_cae6ba8d75ac81918bf14dd10b44d908&account_id=personal) | 8,642 | 0 | historical GPU material, campaign stopped |
-| [Download_prompt_package_Emergence_GPU_Repairs_20261227.zip](https://chatgpt.com/library?file_id=libfile_80894aaaf66c8191a90a6dff706314bf&account_id=personal) | 10,089 | 0 | historical GPU material, campaign stopped |
-| [Emergence_CPU_Evidence.zip](https://chatgpt.com/library?file_id=libfile_68bf67a80e00819189701f5d30790a56&account_id=personal) | 1,021,755 | 0 | delivered research artifact |
-| [Emergence_Delayed_Control_Evidence.zip](https://chatgpt.com/library?file_id=libfile_5acb2cccb8448191b0e215bfe8cf3699&account_id=personal) | 2,120,855 | 0 | delivered research artifact |
-| [Emergence_Dual_Forecasts_Evidence.zip](https://chatgpt.com/library?file_id=libfile_9dad509800bc8191a9b18fe8022fc47e&account_id=personal) | 39,739,588 | 0 | delivered research artifact |
-| [Emergence_Growing_Memory.pdf](https://chatgpt.com/library?file_id=libfile_7ac829a9fb6881918c7e91c3a6fd8fb8&account_id=personal) | 108,596 | 0 | delivered research artifact |
-| [Emergence_Growing_Memory_Evidence.zip](https://chatgpt.com/library?file_id=libfile_e1bcc302cd348191ab52f63fa7828b0f&account_id=personal) | 19,646,277 | 0 | delivered research artifact |
-| [Emergence_How_Memory_Evolved.pdf](https://chatgpt.com/library?file_id=libfile_db146823b9788191a940e91627b99b9e&account_id=personal) | 165,431 | 0 | delivered research artifact |
-| [Emergence_How_Memory_Evolved_Evidence.zip](https://chatgpt.com/library?file_id=libfile_b037acad72748191a1c6b308b8273b6d&account_id=personal) | 98,917,870 | 0 | delivered research artifact |
-| [Emergence_Internal_Memory.pdf](https://chatgpt.com/library?file_id=libfile_21d5f4ce86908191bb12926f1ec778ed&account_id=personal) | 92,838 | 0 | delivered research artifact |
-| [Emergence_Internal_Memory_Evidence.zip](https://chatgpt.com/library?file_id=libfile_52ff9433740c8191819cd008ccbd4cd8&account_id=personal) | 7,502,300 | 0 | delivered research artifact |
-| [Emergence_Investigation_Experiments.zip](https://chatgpt.com/library?file_id=libfile_6e864334dae08191b435a401eda42d75&account_id=personal) | 423,860 | 0 | delivered research artifact |
-| [Emergence_Memory_Microscope.html](https://chatgpt.com/library?file_id=libfile_9ff5a1b06a8081919182173a61ce2849&account_id=personal) | 460,641 | 0 | delivered research artifact |
-| [Emergence_NoReply_Integration.zip](https://chatgpt.com/library?file_id=libfile_c4a2759132848191b6a860438f672a4a&account_id=personal) | 104,435 | 0 | delivered research artifact |
-| [Emergence_Patch_Memory_Evidence.zip](https://chatgpt.com/library?file_id=libfile_fecb64080b9c81919b261b450b386087&account_id=personal) | 104,846 | 0 | delivered research artifact |
-| [Emergence_The_Price_of_Memory.pdf](https://chatgpt.com/library?file_id=libfile_65cead986cf081918e12270444a59684&account_id=personal) | 154,841 | 0 | delivered research artifact |
-| [Emergence_The_Price_of_Memory_Evidence.zip](https://chatgpt.com/library?file_id=libfile_4a9f493032408191a72e1a00c17327c9&account_id=personal) | 8,367,296 | 0 | delivered research artifact |
-| [Emergence_Two_Beginnings.html](https://chatgpt.com/library?file_id=libfile_5abfa22c1610819193801b48a87ac735&account_id=personal) | 4,681,083 | 0 | delivered research artifact |
-| [Emergence_W32_Week_Evidence.zip](https://chatgpt.com/library?file_id=libfile_412752a000ac819182864df25e33586d&account_id=personal) | 757,913 | 0 | historical GPU material, campaign stopped |
-| [read_emergence_week.sh](https://chatgpt.com/library?file_id=libfile_1d2e2b88ed008191a5300b443da0714b&account_id=personal) | 4,655 | 0 | historical GPU material, campaign stopped |
-| [start_emergence_week.sh](https://chatgpt.com/library?file_id=libfile_0063c8ee086481919486f8c50b72bfec&account_id=personal) | 1,955 | 0 | historical GPU material, campaign stopped |
+| Download_prompt_package_Emergence_GPU_20261227.zip | 8,642 | 0 | historical GPU material, campaign stopped |
+| Download_prompt_package_Emergence_GPU_Repairs_20261227.zip | 10,089 | 0 | historical GPU material, campaign stopped |
+| Emergence_CPU_Evidence.zip | 1,021,755 | 0 | delivered research artifact |
+| Emergence_Delayed_Control_Evidence.zip | 2,120,855 | 0 | delivered research artifact |
+| Emergence_Dual_Forecasts_Evidence.zip | 39,739,588 | 0 | delivered research artifact |
+| Emergence_Growing_Memory.pdf | 108,596 | 0 | delivered research artifact |
+| Emergence_Growing_Memory_Evidence.zip | 19,646,277 | 0 | delivered research artifact |
+| Emergence_How_Memory_Evolved.pdf | 165,431 | 0 | delivered research artifact |
+| Emergence_How_Memory_Evolved_Evidence.zip | 98,917,870 | 0 | delivered research artifact |
+| Emergence_Internal_Memory.pdf | 92,838 | 0 | delivered research artifact |
+| Emergence_Internal_Memory_Evidence.zip | 7,502,300 | 0 | delivered research artifact |
+| Emergence_Investigation_Experiments.zip | 423,860 | 0 | delivered research artifact |
+| Emergence_Memory_Microscope.html | 460,641 | 0 | delivered research artifact |
+| Emergence_NoReply_Integration.zip | 104,435 | 0 | delivered research artifact |
+| Emergence_Patch_Memory_Evidence.zip | 104,846 | 0 | delivered research artifact |
+| Emergence_The_Price_of_Memory.pdf | 154,841 | 0 | delivered research artifact |
+| Emergence_The_Price_of_Memory_Evidence.zip | 8,367,296 | 0 | delivered research artifact |
+| Emergence_Two_Beginnings.html | 4,681,083 | 0 | delivered research artifact |
+| Emergence_W32_Week_Evidence.zip | 757,913 | 0 | historical GPU material, campaign stopped |
+| read_emergence_week.sh | 4,655 | 0 | historical GPU material, campaign stopped |
+| start_emergence_week.sh | 1,955 | 0 | historical GPU material, campaign stopped |
 
 ## Essential latest files
 
@@ -1262,4 +1262,4 @@ The following 904 files existed in the indexed scope at commit 4f5d713. Files ar
 
 ## Recovery without the original scratch directory
 
-Use the saved evidence packages for measurements and raw recordings. Source replay commands can compile disposable builds from the checkout. The 1199-file data receipt binds the latest archive independently of its compression. Local temporary paths mentioned in the main handoff are convenience details and are not persistent file delivery links.
+Use the saved evidence packages for measurements and raw recordings. Source replay commands can compile disposable builds from the checkout. The 1199-file data receipt binds the latest archive independently of its compression.
