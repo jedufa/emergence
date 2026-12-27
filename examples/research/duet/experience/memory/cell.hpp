@@ -212,7 +212,10 @@ struct Run {
         }
     }
 
-    void play(State& z,const WorldRisk& env,int steps,int risk,int mutation,
+    // A population can observe the inheritance event while retaining the
+    // same state, scoring and transition code. Standard callers use State.
+    template<class Population>
+    void play(Population& z,const WorldRisk& env,int steps,int risk,int mutation,
               int minimum,Change op=normal,bool observe=false) {
         assert(steps>0 && risk>=0 && risk<=1024 && minimum>=31 && minimum<=100);
         assert(mutation>=0 && mutation<=1024);
