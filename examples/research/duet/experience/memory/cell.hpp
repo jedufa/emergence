@@ -157,7 +157,8 @@ struct Run {
     explicit Run(Config cfg) : net(cfg) { net.check(); }
 
     // Reconstruct choices at exactly the production action boundary.
-    void sample(State& z, int j,const std::uint8_t* row,uint2 key,Change op,int factual) {
+    template<class Population>
+    void sample(Population& z, int j,const std::uint8_t* row,uint2 key,Change op,int factual) {
         ++q.checked;
         const auto& a=z.agents[j];
         const auto& h=obs[j];
@@ -197,6 +198,9 @@ struct Run {
             int choice=controller_action(row,j,mask & ~kMutation,key,0,adj);
             if (from==h.from) assert(next==a.h && choice==factual);
             outcome|=unsigned(choice==5)<<k;
+        }
+        if constexpr (requires { z.inspect(net,j,row,key,h,outcome); }) {
+            if (op==normal) z.inspect(net,j,row,key,h,outcome);
         }
         q.prefer+=outcome==2;
         q.avoid+=outcome==1;
