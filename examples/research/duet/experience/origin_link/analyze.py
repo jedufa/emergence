@@ -68,11 +68,8 @@ def read(path,chosen,original,triangle):
                     tab=long_analysis.validate(SEED,"S2400",original[:24]+branch,solo=True)
                 else:
                     # A copy with limited history suppresses decision probes.
-                    class Spec:
-                        SOLO=[("source",i) for i in range(1,25)]+[("short",i) for i in range(1,5)]
-                        config=staticmethod(run.follow.config)
-                        HEADER=run.follow.HEADER
-                    tab=long_analysis.validate(SEED,"S2400",original[:24]+branch,solo=True,study=Spec)
+                    spec=[("source",i) for i in range(1,25)]+[("short",i) for i in range(1,5)]
+                    tab=long_analysis.validate(SEED,"S2400",original[:24]+branch,spec=spec)
                 if field==SEED and m in ("intact","sham"):
                     require(original[24:]==branch,"intact challenge altered")
                 data=[tab[phase,i] for i in range(1,5)]

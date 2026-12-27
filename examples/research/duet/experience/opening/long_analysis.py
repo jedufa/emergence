@@ -35,8 +35,9 @@ def check_ancestry(v, old, permitted):
     a.require(v["height"]<=v["births"]+(old["height"] if old else 0), "impossible generation")
 
 
-def validate(seed,name,rows,*,solo=False,study=f):
-    spec = f.SOLO if solo else f.SPEC
+def validate(seed,name,rows,*,solo=False,study=f,spec=None):
+    if spec is None:
+        spec = f.SOLO if solo else f.SPEC
     arm,level = study.config(name)
     header = study.HEADER
     a.require(len(rows)==len(spec) and all(len(row)==len(header) for row in rows), "history size")
