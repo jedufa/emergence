@@ -220,14 +220,14 @@ struct Step : LongWatch {
     }
 };
 
-struct Copy {
+struct Trajectory {
     std::unique_ptr<Arena> world;
     std::unique_ptr<Step> watch;
-    Copy(const Arena& src,const LongWatch& w)
+    Trajectory(const Arena& src,const LongWatch& w)
         :world(std::make_unique<Arena>(src)),watch(std::make_unique<Step>(w)) {}
 };
 
-void matched(Copy& a,Copy& b,unsigned seed,const Habitat& env,bool typed) {
+void matched(Trajectory& a,Trajectory& b,unsigned seed,const Habitat& env,bool typed) {
     for (int part=1;part<=4;++part) {
         for (int i=0;i<3600;++i) {
             const bool alive=a.world->live() && b.world->live();
@@ -258,7 +258,7 @@ void matched(Copy& a,Copy& b,unsigned seed,const Habitat& env,bool typed) {
     }
 }
 
-void single(Copy& a,unsigned seed,const Habitat& env,int arm) {
+void uncoupled(Trajectory& a,unsigned seed,const Habitat& env,int arm) {
     for (int part=1;part<=4;++part) {
         for (int i=0;i<3600 && a.world->live();++i) {
             a.watch->prepare(*a.world,env,arm==0 ? -1 : arm-5,false);

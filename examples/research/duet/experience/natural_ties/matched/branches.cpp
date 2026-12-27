@@ -1,14 +1,14 @@
     // Append after the common history in the temporary CPU driver.
     unsigned previous;
     if (!(std::cin>>previous)) return 3;
-    auto record=[&](Copy& a,unsigned field,int mode) {
+    auto record=[&](Trajectory& a,unsigned field,int mode) {
         save(*a.world,std::to_string(field)+"."+std::to_string(mode));
     };
     if (previous) {
         const Habitat old(previous,interleaved,2,limit,60);
         for (int mode:{0,5,6}) {
-            Copy a(*z,*source);
-            single(a,seed,old,mode);
+            Trajectory a(*z,*source);
+            uncoupled(a,seed,old,mode);
             record(a,previous,mode);
         }
     }
@@ -18,12 +18,12 @@
         ++count;
         const Habitat field(key,interleaved,2,limit,60);
         {
-            Copy a(*z,*source);
-            single(a,seed,field,0);
+            Trajectory a(*z,*source);
+            uncoupled(a,seed,field,0);
             record(a,key,0);
         }
         for (bool typed:{false,true}) {
-            Copy a(*z,*source),b(*z,*source);
+            Trajectory a(*z,*source),b(*z,*source);
             matched(a,b,seed,field,typed);
             record(a,key,typed ? 3 : 1);
             record(b,key,typed ? 4 : 2);
