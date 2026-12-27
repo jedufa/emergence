@@ -1,0 +1,88 @@
+{
+  "relative": {
+    "field": "4082144908",
+    "comparison": "ordinary_local",
+    "encoding": "ordinary_IR",
+    "step": "57605",
+    "slot": "85",
+    "uid": "171456",
+    "action": "6",
+    "age": "3",
+    "history": "34 28 36",
+    "a": 6,
+    "b": 5,
+    "stored": [
+      768,
+      0,
+      384,
+      384,
+      480,
+      -192,
+      480
+    ],
+    "other": [
+      768,
+      0,
+      384,
+      384,
+      480,
+      -192,
+      288
+    ],
+    "edited": [
+      576,
+      0,
+      384,
+      -192,
+      288,
+      0,
+      288
+    ],
+    "template": 1,
+    "inputs": [
+      1,
+      -1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "outputs": [
+      1,
+      0,
+      0,
+      3,
+      1,
+      -1,
+      1
+    ],
+    "pos": 0,
+    "delta": -1,
+    "changedInputs": [
+      0,
+      -1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "changedOutputs": [
+      1,
+      0,
+      0,
+      3,
+      1,
+      -1,
+      1
+    ],
+    "certificate": {
+      "vector": 1,
+      "different": 1,
+      "forced": 1,
+      "exact": 0,
+      "strict": 1,
+      "retained": 0,
+      "open": 0
+    }
+  }
+}
