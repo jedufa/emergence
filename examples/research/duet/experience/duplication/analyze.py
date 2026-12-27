@@ -97,7 +97,9 @@ def check(rows,seeds):
 def score(b,key):
     if key=="depth":
         return Fraction(b["deep"],b["active"] or 1)
-    if key=="response":
+    if key=="response" and not b["active"]:
+        return Fraction(0)
+    if key in ("response","partial"):
         return Fraction(b["changes"],b["probes"] or 1)
     return int(b[key+"_active"]>0)
 
@@ -140,8 +142,16 @@ SUMMARY = ("arm starts at2400 at4800 entrants written transmitted open marked de
 TESTS = "first second metric wins losses ties mean_difference p adjusted passed".split()
 
 
+def partial(rows):
+    for m in (0,2):
+        pairs = list(zip(rows[1::3],rows[m::3],strict=True))
+        xs = [score(a,"partial")-score(b,"partial") for a,b in pairs]
+        yield ["copy",r.ARMS[m],"partial",*compare(xs)]
+
+
 def render(rows):
-    return {"summary.csv":encode(SUMMARY,summarize(rows)),"tests.csv":encode(TESTS,tests(rows)),
+    return {"partial.csv":encode(TESTS,partial(rows)),
+            "summary.csv":encode(SUMMARY,summarize(rows)),"tests.csv":encode(TESTS,tests(rows)),
             "survivors.csv":encode(["seed","arm","carriers","marks","third_altered",*r.FORK],(
                 [b["seed"],r.ARMS[b["mode"]],b["carriers"],b["marks"],b["third_altered"],
                  *(b[name+"_active"] for name in r.FORK)]
@@ -162,7 +172,7 @@ def record(raw,out):
 
 def verify(folder):
     expected = json.loads((folder/"records.json").read_text())
-    require(set(expected)=={"panel.csv","survivors.csv","tests.csv","summary.csv"},"file list")
+    require(set(expected)=={"panel.csv","survivors.csv","tests.csv","summary.csv","partial.csv"},"file list")
     for name,digest in expected.items():
         require(sha256((folder/name).read_bytes()).hexdigest()==digest,"changed "+name)
     rows = list(read(folder/"panel.csv"))

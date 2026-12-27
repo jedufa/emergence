@@ -62,3 +62,12 @@
   eight coefficient subsets, 17 paired futures and sensory edit/undo.
   The local browser launcher lacked its executable. Page rendering was
   not verified in a browser.
+* At 16:03 UTC, before the growth panel was complete and before
+  computing paired endpoints, code review found that an origin lost
+  during the final 7,200 mild steps could still have nonzero earlier
+  probes. The initial reader divided whenever it had any probes. The
+  [plan](PLAN.md) says to score extinction zero for all endpoint
+  fractions. We now use zero for any population already extinct at the
+  57,600 switch for both depth and response. The original implementation
+  is retained as a sensitivity check in partial.csv. Its two comparisons
+  cannot change the primary decisions. The raw counters are untouched.

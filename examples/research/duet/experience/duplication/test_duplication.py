@@ -31,6 +31,12 @@ class Panel(unittest.TestCase):
         self.assertEqual(a.score(self.rows[0],'response'),Fraction(0))
         self.assertEqual(a.score(self.rows[0],'depth'),Fraction(0))
 
+    def test_extinct_after_probes(self):
+        row = dict(active=0,probes=3,changes=1)
+        self.assertEqual(a.score(row,'response'),Fraction(0))
+        self.assertEqual(a.score(row,'partial'),Fraction(1,3))
+        self.assertEqual(a.score(dict(row,active=1),'response'),Fraction(1,3))
+
     def test_sign_test(self):
         self.assertEqual(a.compare([0,0]),[0,0,2,0.,1.,1.,0])
         self.assertEqual(a.compare([1]*9)[4:],[1/256,1/32,1])
