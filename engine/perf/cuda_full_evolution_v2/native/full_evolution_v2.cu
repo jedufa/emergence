@@ -2419,11 +2419,24 @@ __global__ __launch_bounds__(kThreads, 3) void advance_optimized_kernel(
 #endif
         __syncthreads();
 #ifdef EIEL_W32_DUET
-        if (developing && threadIdx.x == 0) {
+        if (developing && threadIdx.x < kWarpSize) {
             int bill = 0;
             for (int w = 0; w < kWarpsPerBlock; ++w) bill += bills[w];
-            // Reuse scratch before mating. The barrier below publishes the debits.
-            duet::pool(*study, row, site_tick_rng_key, bill, mate_choices);
+            if (bill) {
+                // Compact alive bits in ascending slot order in a single warp.
+                // Reuse scratch before mating. Only the draws are serial.
+                const int bit = threadIdx.x;
+                const auto lower = (1u << bit) - 1u;
+                int count = 0;
+                for (int word = 0; word < kCapacity / kWarpSize; ++word) {
+                    const auto bits = alive[word];
+                    if (bits & (1u << bit))
+                        mate_choices[count + __popc(bits & lower)] = word * kWarpSize + bit;
+                    count += __popc(bits);
+                }
+                __syncwarp(0xffffffffu);
+                if (bit == 0) duet::pool(*study, row, site_tick_rng_key, bill, mate_choices, count);
+            }
         }
 #endif
         for (int site = static_cast<int>(threadIdx.x); site < kSites; site += kThreads) {
@@ -2490,9 +2503,16 @@ __global__ __launch_bounds__(kThreads, 3) void advance_optimized_kernel(
             }
             commit_attack_for_slot(row, attacker, static_cast<int>(actions[attacker]));
         }
+        // Capture every owned bit before any effects can clear a neighboring
+        // bit of the same packed word. Attacks change health but never liveness.
+        unsigned effect_slots = 0u;
+        static_assert(kMaxAgentsPerLane <= 32);
+        for (int slot = static_cast<int>(threadIdx.x); slot < kCapacity; slot += kThreads) {
+            if (is_alive(alive, slot)) effect_slots |= 1u << (slot / kThreads);
+        }
         __syncthreads();
         for (int slot = static_cast<int>(threadIdx.x); slot < kCapacity; slot += kThreads) {
-            if (is_alive(alive, slot)) {
+            if ((effect_slots >> (slot / kThreads)) & 1u) {
                 const std::uint64_t agent_deltas = apply_agent_effects(
                     row, slot, static_cast<int>(actions[slot]), capability_mask,
                     science_world_control, true,

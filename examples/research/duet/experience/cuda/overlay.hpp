@@ -35,7 +35,7 @@ struct Overlay {
     std::uint8_t spoiled[kSites];  // scratch, read only on gather
 };
 static_assert(sizeof(Agent)==344 && sizeof(Tally)==96);
-static_assert(kCapacity==2*kThreads && kSites==4*kThreads);
+static_assert(kCapacity==2*kThreads && kSites==4*kThreads && kWarpSize==32);
 static_assert(sizeof(Overlay)+row_bytes+4<=512*1024);
 
 __device__ inline std::uint64_t digest_lane(const std::uint8_t* row,const Overlay& s,int lane) {
@@ -134,11 +134,7 @@ __device__ inline unsigned pick(uint2 key,unsigned pos,unsigned n) {
 // Rank-ordered sampling without replacement. Only use after all decisions.
 // Copying the tail is unnecessary since the chosen index leaves the pool.
 __device__ inline void pool(Overlay& s,std::uint8_t* row,uint2 key,int bill,
-                            std::uint16_t* slots) {
-    if (!bill) return;
-    const auto* live=field<std::uint32_t>(row,kAliveWordsOffset);
-    int count=0;
-    for (int j=0;j<kCapacity;++j) if (is_alive(live,j)) slots[count++]=j;
+                            std::uint16_t* slots,int count) {
     for (int i=0;i<bill;++i) {
         const int k=i+pick(key,i,count-i);
         const int j=slots[k];

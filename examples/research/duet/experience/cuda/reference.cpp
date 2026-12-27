@@ -149,11 +149,12 @@ struct Serial {
             std::uint16_t tmp[kSites];
             for (int i=0;i<kSites;++i) tmp[i]=duet::transport(waste,i);
             std::copy_n(tmp,kSites,waste);
-            int adj[kCapacity][kActions],before[kCapacity],actions[kCapacity],intake[kCapacity];
-            int bill=0;
+            int adj[kCapacity*kActions],before[kCapacity],actions[kCapacity],intake[kCapacity];
+            int bill=0,n=0;
             for (int j=0;j<kCapacity;++j) if (is_alive(flags,j)) {
+                tmp[n++]=j;
                 before[j]=energy[j];
-                duet::scores(s,j,dev,adj[j]);
+                duet::scores(s,j,dev,adj+j*kActions);
                 const int site=field<std::uint16_t>(row,kPositionOffset)[j];
                 s.spoiled[site]=duet::spoiled(dev?s.item.seed:s.item.field,site,tick,dev?144:384);
                 if (duet::owes(s,row,j,key)) {
@@ -161,18 +162,18 @@ struct Serial {
                     else { --energy[j]; ++s.tally[j].paid; }
                 }
             }
-            duet::pool(s,row,key,bill,tmp);
+            duet::pool(s,row,key,bill,tmp,n);
             const auto* policy=field<std::int32_t>(row,kExpressedPolicyOffset);
             for (int j=0;j<kCapacity;++j) if (is_alive(flags,j)) {
                 // Undo energy-feature quantization. GPU scores before paying.
                 const int d=clamp_i8(before[j]/8-16)-clamp_i8(energy[j]/8-16);
                 if (d) for (int k=0;k<kActions;++k)
-                    adj[j][k]+=d*std::int8_t(unsigned(policy[expressed_policy_index(k,0,j)])>>8);
+                    adj[j*kActions+k]+=d*std::int8_t(unsigned(policy[expressed_policy_index(k,0,j)])>>8);
                 auto& a=s.agent[j];
                 a.sites[a.age%2]=field<std::uint16_t>(row,kPositionOffset)[j];
             }
             advance_reference_kernel(row,row_bytes,scratch,sizeof(scratch),events,kEventRowsPerTick,
-                &count,1,dev?mask:mask&~kMutation,60,nullptr,s.spoiled,actions,&adj[0][0],intake,&s);
+                &count,1,dev?mask:mask&~kMutation,60,nullptr,s.spoiled,actions,adj,intake,&s);
             require(!h[kStatus] && h[kNextAbsoluteTick]==tick+1,"serial kernel failed");
             for (int j=0;j<kCapacity;++j) {
                 if (events[kCapacity+j].event_kind==2) continue;
