@@ -70,7 +70,7 @@ Removing marked entries changed terminal bytes in 110 copy and
 108 random-sign populations, including changes to stored material.
 Only one population per rule lost survival. The planned copy
 comparison had adjusted p = 1. Both [exceptions](data/survivors.csv)
-were retained for a [separate conditional follow-up](withdrawal/PLAN.md).
+were retained for a [separate conditional follow-up](withdrawal/README.md).
 
 ## Evidence and scope
 

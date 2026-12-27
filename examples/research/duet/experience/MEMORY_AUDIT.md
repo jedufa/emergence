@@ -68,7 +68,7 @@ procedures. Many large intermediate frames are regenerated on demand.
 
 ## Identifier checks
 
-The new verifier compares assigned identifiers across all six schedules,
+The new verifier compares assigned identifiers across all seven schedules,
 including reserved fields for early extinctions and unused follow-ups.
 These counts are design checks. They say nothing about how many
 histories were actually simulated. With `--archive` pointing at the
@@ -120,3 +120,23 @@ and out-of-range values. It writes no files and reserves nothing.
 The historical archive check is limited to the named panels. Future
 experiments still need to record schedules, including unused keys,
 and extend the checks to any new sources or naming conventions.
+
+## Closing checks
+
+The [growth study](duplication/README.md) finished at 16:14 UTC.
+Both marked-entry exceptions then went through the [new-field replay](duplication/withdrawal/README.md).
+The prospective key check rejected the first attempt to validate
+these fields while the finished panel was uncommitted. After binding
+the panel in the source manifest, the same 32 keys passed against
+94,966 known identifiers. A deliberate collision check found both
+the reused price key and the last unused follow-up reservation.
+The later row diagnostic reused the same 16 copy fields by design.
+
+The original and new verifiers and the privacy check each caught
+a pending file when run during publication. These included the
+transfer log and receipt ledger before their new manifests. One
+staging attempt also encountered a temporary index lock. The
+index was clean after the other operation completed. We staged
+the same files and repeated the checks after publication. No
+exception was added. The historical archive verifier uses the
+earlier 34 plans. This continuation has its own 36 receipts.
