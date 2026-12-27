@@ -38,11 +38,12 @@ struct Habitat {
 struct Trace {
     std::array<int,128> value{};
     // Site and realized harvest amounts are read only by the observer.
-    int sites[2]{}, amounts[2]{};
+    int sites[2]{}, amounts[2]{}, fees[2]{};
     int age{};
-    void push(int x,int site=-1,int amount=0) {
+    void push(int x,int site=-1,int amount=0,int fee=0) {
         sites[age%2]=site;
         amounts[age%2]=amount;
+        fees[age%2]=fee;
         value[age%128]=x;
         ++age;
     }
@@ -139,7 +140,8 @@ inline void adjust_constant(const std::uint8_t* row,int j,int constant,int* scor
 
 // Optional matched sign probes. Substitute the older observation in a
 // single decision. Keep native features, site, key and later inputs fixed.
-inline void inspect(const Arena& z,const Habitat& env,int j,const std::uint8_t* row,
+template<class Environment>
+inline void inspect(const Arena& z,const Environment& env,int j,const std::uint8_t* row,
                     uint2 key,const int* factual,ReadingCounts& q,int constant=32) {
     const auto& net=z.net[j];
     const auto& h=z.record[j];
@@ -147,23 +149,24 @@ inline void inspect(const Arena& z,const Habitat& env,int j,const std::uint8_t* 
     ++q.checks;
     const int lag=env.delay+(env.kind!=signal);
     if (h.age<lag) return;
-    int amount=0,after=0;
+    int amount=0,after=0,debit=1;
     if (env.kind!=signal) {
         // The opposite outcome is a controlled input perturbation, not
         // a second factual history. Keep every other reading fixed.
         const int a=(h.age-env.delay)%2;
         amount=h.amounts[a];
+        debit+=h.fees[a];
         after=h.back(env.delay);
         const int prior=h.back(lag);
         if (h.sites[a]!=field<std::uint16_t>(row,kPositionOffset)[j] || abs(amount)<=1 ||
-            prior+amount-1!=after || after+1-abs(amount)<1 ||
-            after+1+abs(amount)>limit) return;
+            prior+amount-debit!=after || after+debit-abs(amount)<1 ||
+            after+debit+abs(amount)>limit) return;
     }
     ++q.probes;
     int adj[kActions],val[128],act[2];
     for (int k:{0,1}) {
         int sign=2*k-1;
-        const int x=env.kind==signal ? sign : after+1-sign*abs(amount);
+        const int x=env.kind==signal ? sign : after+debit-sign*abs(amount);
         h.replay(net,env.bound,val,128,lag,x);
         net.scores(val,z.env.gain,adj);
         adjust_constant(row,j,constant,adj);
@@ -173,7 +176,7 @@ inline void inspect(const Arena& z,const Habitat& env,int j,const std::uint8_t* 
         }
         act[k]=controller_action(row,j,memory::mask,key,0,adj);
     }
-    assert(env.kind==signal || h.back(lag)==after+1-amount);
+    assert(env.kind==signal || h.back(lag)==after+debit-amount);
     q.different+=act[0]!=act[1];
     const bool safe=act[env.direction==1]==5;
     const bool unsafe=act[env.direction!=1]==5;
@@ -184,8 +187,8 @@ inline void inspect(const Arena& z,const Habitat& env,int j,const std::uint8_t* 
     if (net.size()<lag) assert(act[0]==act[1]);
 }
 
-template<class Observer>
-ReadingCounts play(Arena& z,const Habitat& env,int ticks,int risk,bool mutate,
+template<class Observer, class Environment>
+ReadingCounts play(Arena& z,const Environment& env,int ticks,int risk,bool mutate,
                  Test test,Observer& observer) {
     assert(ticks>0 && risk>=0 && risk<=1024 && test.keep>=0 && test.keep<=128);
     assert(!test.inspect || ((env.kind==signal || env.delay<=2) && test.keep==128 && !test.replace));
@@ -248,6 +251,10 @@ ReadingCounts play(Arena& z,const Habitat& env,int ticks,int risk,bool mutate,
                 inspect(z,env,j,shadow,key,score+j*kActions,q,test.constant);
             }
         }
+        // An optional study debits the current occupants only. Its action
+        // scores must retain their pre-payment values (checked above and below).
+        if constexpr (requires { observer.charge(z,key,score); })
+            observer.charge(z,key,score);
         advance_reference_kernel(w.row,kStateBytes,w.scratch,sizeof(w.scratch),
             w.events,kEventRowsPerTick,&w.count,1,mutate ? memory::mask : (memory::mask & ~kMutation),
             env.minimum,nullptr,poison,actions,score,intake);
@@ -265,7 +272,10 @@ ReadingCounts play(Arena& z,const Habitat& env,int ticks,int risk,bool mutate,
                 if (w.alive(j) && w.ids()[j]==id[j]) {
                     const int x=env.kind==signal ? env.cue(site[j],tick+32) : int(e[j]);
                     z.net[j].step(x,env.bound);
-                    z.record[j].push(x,site[j],intake[j]);
+                    int fee=0;
+                    if constexpr (requires { observer.charge(z,key,score); })
+                        fee=observer.fee[j];
+                    z.record[j].push(x,site[j],intake[j],fee);
                 }
             }
             const auto& ev=w.events[kCapacity+j];
