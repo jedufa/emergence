@@ -1922,6 +1922,9 @@ include examples/research/duet/experience/erosion/score.py
 include examples/research/duet/experience/erosion/study.cpp
 include examples/research/duet/experience/erosion/test_erosion.py
 include examples/research/duet/experience/families/PLAN.md
+include examples/research/duet/experience/families/build.py
+include examples/research/duet/experience/families/events.cpp
+include examples/research/duet/experience/families/run.py
 include examples/research/duet/experience/fertility/BOUNDARY.md
 include examples/research/duet/experience/fertility/PLAN.md
 include examples/research/duet/experience/fertility/REPLICATION.md
@@ -2147,13 +2150,17 @@ include examples/research/duet/experience/opening/PLAN.md
 include examples/research/duet/experience/opening/RESULTS.md
 include examples/research/duet/experience/opening/SHARED.md
 include examples/research/duet/experience/opening/analyze.py
+include examples/research/duet/experience/opening/degree.hpp
 include examples/research/duet/experience/opening/family.py
 include examples/research/duet/experience/opening/follow.py
+include examples/research/duet/experience/opening/geometry.hpp
+include examples/research/duet/experience/opening/local.py
 include examples/research/duet/experience/opening/long.cpp
 include examples/research/duet/experience/opening/long_analysis.py
 include examples/research/duet/experience/opening/replay.py
 include examples/research/duet/experience/opening/run.py
 include examples/research/duet/experience/opening/shared.json
+include examples/research/duet/experience/opening/test_opening.py
 include examples/research/duet/experience/opening/witness.hpp
 include examples/research/duet/experience/opening/world.cpp
 include examples/research/duet/experience/opportunity/PLAN.md
@@ -2175,6 +2182,7 @@ include examples/research/duet/experience/origin/test_backward.py
 include examples/research/duet/experience/origin/test_origin.py
 include examples/research/duet/experience/origin/trace.cpp
 include examples/research/duet/experience/origin/trace.py
+include examples/research/duet/experience/origin_link/PLAN.md
 include examples/research/duet/experience/pair.cpp
 include examples/research/duet/experience/pair.py
 include examples/research/duet/experience/parity/PAYMENTS.md

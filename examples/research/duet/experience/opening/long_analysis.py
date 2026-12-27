@@ -105,7 +105,37 @@ def summary(seed,name,prefix,t):
                                         "paid","empty_payers","exposure","third_paths")})
 
 
-def read(path,*,study=f,seeds=None):
+def add_windows(timeline,study,name,t):
+    # Raw sums have repeated agents and unequal time at risk. They describe
+    # the chronology only. All paired decisions use binary world outcomes.
+    fields = ("ticks","decisions","births","breeders","resting","mixed","gathering",
+              "gather_parents","parent_fees","paid","empty_payers","exposure",
+              "active","power","zero_width","deep","at_cap","third_paths","via")
+    if study is not f:
+        fields = (*fields,*study.COUNTS)
+    for (phase,i),v in t.items():
+        key = name,phase,i
+        if key not in timeline:
+            end = 2400*i if phase=="source" else 57600+3600*i
+            timeline[key] = dict(name=name,phase=phase,part=i,end=end,n=0,
+                                 entered=0,living=0,has_birth=0,has_rest=0,has_gather=0,
+                                 has_memory=0,has_deep=0,has_third_path=0,
+                                 **dict.fromkeys(fields,0))
+        result = timeline[key]
+        result["n"]+=1
+        result["entered"]+=v["ticks"]>0
+        result["living"]+=v["active"]>0
+        result["has_birth"]+=v["births"]>0
+        result["has_rest"]+=v["resting"]>0
+        result["has_gather"]+=v["gather_parents"]>0
+        result["has_memory"]+=v["power"]>0
+        result["has_deep"]+=v["deep"]>0
+        result["has_third_path"]+=v["third_paths"]>0
+        for field in fields:
+            result[field]+=v[field]
+
+
+def read(path,*,study=f,seeds=None,timeline=None):
     cases = {}
     seeds = study.SEEDS if seeds is None else seeds
     with path.open(newline="") as src:
@@ -115,6 +145,8 @@ def read(path,*,study=f,seeds=None):
             for name in study.ARMS:
                 rows = [next(reader,[]) for _ in f.SPEC]
                 t = validate(seed,name,rows,study=study)
+                if timeline is not None:
+                    add_windows(timeline,study,name,t)
                 v = summary(seed,name,rows[0][0],t)
                 if study is not f:
                     study.describe(v,t)
@@ -182,9 +214,11 @@ def select(cases,seeds=f.SEEDS):
 
 
 def analyze(panel,out,*,study=f):
-    cases = read(panel,study=study)
+    timeline = {}
+    cases = read(panel,study=study,timeline=timeline)
     out.mkdir(parents=True)
     a.write(out/"origins.csv",cases.values())
+    a.write(out/"windows.csv",timeline.values())
     a.write(out/"totals.csv",totals(cases,study))
     a.write(out/"effects.csv",effects(cases) if study is f else study.effects(cases))
     return select(cases) if study is f else study.select(cases)
