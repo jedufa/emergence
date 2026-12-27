@@ -35,6 +35,7 @@ struct Audit {
 struct Economy {
     int credit=60;
     bool symmetric=false;
+    int fee=30;
 };
 struct Rig {
     std::array<int,kCapacity> prev{},lag{};
@@ -44,13 +45,15 @@ struct Rig {
     std::array<bool,kCapacity> sampled{};
     void play(State& z,const WorldRisk& env,int steps,int risk,int mu,int mode,bool freeze,int removal=1,bool observe=false,
               int transport=0,int minimum=30,Economy economy={}) {
-        assert(1<=economy.credit && economy.credit<=60);
+        assert(1<=economy.fee && economy.fee<=30);
+        assert(1<=economy.credit && economy.credit<=2*economy.fee);
         const auto active_laws=laws | (economy.symmetric ? std::uint64_t(kSymmetricJungle) : 0u);
         assert(!transport || (!removal && transport>=4));
         assert(minimum>=30 && minimum<=100);
         assert(!freeze || !mu);
         assert(0<=risk && risk<=1024 && steps>0 && mode>=own && mode<=no_food);
         z.reset();
+        bool gained[kCapacity]{};  // Positive intake and net gain in this window.
         m={};
         audit={};
         assert(!observe || (freeze && mode==own));
@@ -123,6 +126,22 @@ struct Rig {
                 minimum,nullptr,spoiled,actions,score,intake);
             assert(w.header()[kStatus]==0 && w.header()[kNextAbsoluteTick]==tick+1);
             assert(w.header()[kActiveCount]+w.header()[kDeathCount]==kInitialPopulation+w.header()[kBirthCount]);
+            // All mating decisions have already committed. At minimum >=30
+            // every selected parent could pay the kernel fee. Redistribute
+            // within a recorded family before any new individual observes
+            // its energy. No parent is identified by an obsolete slot.
+            if (economy.fee<30) {
+                for (int j=0;j<kCapacity;++j) {
+                    const auto& birth=w.events[kCapacity+j];
+                    if (birth.event_kind!=2) continue;
+                    for (auto id : {birth.parent_a_id,birth.parent_b_id}) {
+                        const int parent=z.by_id.at(id);
+                        assert(w.alive(parent) && w.ids()[parent]==id && actions[parent]==0);
+                        assert(e[parent]>=0 && e[parent]<=32767-30+economy.fee);
+                        e[parent]=std::int16_t(e[parent]+30-economy.fee);
+                    }
+                }
+            }
             z.by_id.resize(w.header()[kNextAgentId]);
             for (int j=0;j<kCapacity;++j) {
                 if (old_site[j]>=0) {
@@ -138,6 +157,7 @@ struct Rig {
                     if (w.alive(j) && w.ids()[j]==uid[j]) {
                         // Only the same surviving individual observes its own energy delta.
                         const int delta=(e[j]>old[j])-(e[j]<old[j]);
+                        if (intake[j]>0 && delta>0) gained[j]=true;
                         int x=delta;
                         if (mode==blind) x=0;
                         if (mode==inverted) x=-delta;
@@ -157,7 +177,15 @@ struct Rig {
                 }
                 const auto& event=w.events[kCapacity+j];
                 if (event.event_kind==2) {
+                    if (economy.credit<minimum) {
+                        for (auto id : {event.parent_a_id,event.parent_b_id}) {
+                            const int parent=z.by_id.at(id);
+                            // The counted breeders were born in this same window.
+                            if (z.agents[parent].born) assert(gained[parent]);
+                        }
+                    }
                     z.birth(j,event,key,mu);
+                    gained[j]=false;
                     // Optional one-time construction cost in the serial study only.
                     assert(e[j]==60);
                     e[j]=std::int16_t(economy.credit);

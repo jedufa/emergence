@@ -17,6 +17,9 @@ struct Study : Reporter {
             std::cout << rule << ',' << minimum << ',' << cutoff << ',';
 #ifdef EXPENSE
             std::cout << policy_cost.credit << ',' << policy_cost.symmetric << ',';
+#ifdef SPLIT
+            std::cout << policy_cost.fee << ',';
+#endif
 #endif
             record(y,r,name);
         };
@@ -45,6 +48,9 @@ int main() {
     if (!(std::cin>>s.seed>>s.host>>s.length>>s.mu>>s.rule>>s.minimum>>s.cutoff)) return 2;
 #ifdef EXPENSE
     if (!(std::cin>>s.policy_cost.credit>>s.policy_cost.symmetric)) return 2;
+#ifdef SPLIT
+    if (!(std::cin>>s.policy_cost.fee) || s.policy_cost.credit!=2*s.policy_cost.fee) return 2;
+#endif
 #endif
     s.run();
     return std::cout.flush() ? 0 : 1;

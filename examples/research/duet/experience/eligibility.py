@@ -19,10 +19,19 @@ ARMS=[(30,32),(30,64),(61,32),(61,64),(61,72),(61,96),(100,104)]
 EXPENSES=[(30,32,60),(30,32,29),(31,32,30),(31,32,28),(61,64,60),(61,72,60)]
 
 
-def run(output,jobs,expense=False):
+def split_cases():
+    for fee in (15,19,23,27,30):
+        for cutoff in (8*((2*fee)//8+1),8*((2*fee)//8+2)):
+            yield 2*fee+1,cutoff,2*fee,1,fee
+    for fee in (15,19,23):
+        yield 2*fee+1,8*((2*fee)//8+1),2*fee,0,fee
+
+
+def run(output,jobs,expense=False,split=False):
+    expense=expense or split
     with tempfile.TemporaryDirectory() as tmp:
         exe=Path(tmp)/"eligibility"
-        flags=["-DEXPENSE"] if expense else []
+        flags=(["-DEXPENSE"] if expense else [])+(["-DSPLIT"] if split else [])
         subprocess.run(screen.FLAGS+flags+[Path(__file__).with_suffix(".cpp"),"-o",exe],check=True)
         def one(case):
             i,rule,arm=case
@@ -37,8 +46,11 @@ def run(output,jobs,expense=False):
         with ThreadPoolExecutor(jobs) as pool, output.open("x",newline="") as f:
             writer=csv.writer(f,lineterminator="\n")
             arms=[(*a,sym) for a in EXPENSES for sym in (0,1)] if expense else ARMS
-            writer.writerow(HEADER[:3]+(["credit","symmetric"] if expense else [])+HEADER[3:])
-            for batch in pool.map(one,product(range(4),[0,1,4],arms)):
+            if split:
+                arms=list(split_cases())
+            writer.writerow(HEADER[:3]+(["credit","symmetric"] if expense else [])+
+                            (["fee"] if split else [])+HEADER[3:])
+            for batch in pool.map(one,product(range(4),[4,1] if split else [0,1,4],arms)):
                 writer.writerows(batch)
                 f.flush()
 
@@ -48,5 +60,6 @@ if __name__=="__main__":
     p.add_argument("output",type=Path)
     p.add_argument("--jobs",type=int,default=3)
     p.add_argument("--expense",action="store_true")
+    p.add_argument("--split",action="store_true")
     args=p.parse_args()
-    run(args.output,args.jobs,args.expense)
+    run(args.output,args.jobs,args.expense,args.split)

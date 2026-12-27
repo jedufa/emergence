@@ -1775,10 +1775,14 @@ include examples/research/duet/ecology/screen.py
 include examples/research/duet/ecology/test_ecology.py
 include examples/research/duet/establish.py
 include examples/research/duet/exact.hpp
+include examples/research/duet/experience/EARNED_PLAN.md
 include examples/research/duet/experience/PLAN.md
+include examples/research/duet/experience/RESULTS.md
 include examples/research/duet/experience/TRANSPORT_PLAN.md
 include examples/research/duet/experience/confirm.cpp
 include examples/research/duet/experience/confirm.py
+include examples/research/duet/experience/earned.cpp
+include examples/research/duet/experience/earned.py
 include examples/research/duet/experience/eligibility.cpp
 include examples/research/duet/experience/eligibility.py
 include examples/research/duet/experience/invasion/PLAN.md
