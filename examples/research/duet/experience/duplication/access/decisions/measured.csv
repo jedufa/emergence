@@ -1,0 +1,16 @@
+rule,group,total,changed,paired,weak,guaranteed
+blank,input,69120,0,0,0,0
+blank,motor,80640,0,0,0,0
+blank,all,149760,0,0,0,0
+silent,input,69120,0,0,0,0
+silent,motor,80640,7360,4800,0,0
+silent,all,149760,7360,4800,0,0
+random,input,69120,0,0,0,0
+random,motor,80640,7448,4888,0,0
+random,all,149760,7448,4888,0,0
+relative,input,69120,6464,3840,2304,3744
+relative,motor,80640,0,0,0,0
+relative,all,149760,6464,3840,2304,3744
+transfer,input,69120,6464,3840,2304,3744
+transfer,motor,80640,7168,4800,0,0
+transfer,all,149760,13632,8640,2304,3744
