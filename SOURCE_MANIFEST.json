@@ -58,8 +58,8 @@
     },
     {
       "path": "MANIFEST.in",
-      "sha256": "ebaeb3d2876ce4d2cecd5f0ac720b35b254de925458b97c7bf76fa7af1f64493",
-      "bytes": 275709,
+      "sha256": "d196da8a8eb944de0198e3f2d8fe33db05d8f318388485d19029a732af6647da",
+      "bytes": 275968,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -11764,8 +11764,8 @@
     },
     {
       "path": "examples/research/duet/experience/headroom/check.cpp",
-      "sha256": "61352c74e08b58c94d733f2bc94f9dfe7bce7296203f24364b8646ba37f8d307",
-      "bytes": 4806,
+      "sha256": "90698a19f4bd4d2856b27ac0840c34e6733929339479eff007631232e2a8c7b4",
+      "bytes": 7325,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -11787,6 +11787,24 @@
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
+      "path": "examples/research/duet/experience/headroom/register.cpp",
+      "sha256": "d23e5c001f8eeddf4222201cc7ac1978e934cdce79fc11babf5dcf4aae1aeb5a",
+      "bytes": 4355,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/headroom/register.hpp",
+      "sha256": "58fdec15e24ad59b5092a466f5537d07817415d9931279785c974479c5ba4c19",
+      "bytes": 4454,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/headroom/register.py",
+      "sha256": "1a01829a5192e9af804bfaa003067adecb7e67e8bf6853bd490461c6f15b70be",
+      "bytes": 9806,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
       "path": "examples/research/duet/experience/headroom/run.py",
       "sha256": "aac90164c9803d386d53f9d1464ae0247c992882747130480b224ad05f0b08af",
       "bytes": 6227,
@@ -11796,6 +11814,12 @@
       "path": "examples/research/duet/experience/headroom/test_headroom.py",
       "sha256": "8ae5d7c8035c808a45760d35a1762b0030df6d6ccb004dbdc351f2bca6cfdc9a",
       "bytes": 5546,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/headroom/test_register.py",
+      "sha256": "86ede363f6ec893de3f219537d84f626c21d27098fa8b3add1499322e241f84d",
+      "bytes": 4593,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {

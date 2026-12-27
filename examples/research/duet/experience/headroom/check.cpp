@@ -1,6 +1,7 @@
 // Isolate inheritance, movement of output coefficients, and cue phase.
 #define HEADROOM_SYNTHETIC
 #include "lineage.cpp"
+#include "register.hpp"
 using namespace headroom;
 
 namespace {
@@ -102,6 +103,67 @@ void phase() {
     }
     assert(pos && neg);
 }
+void register_fixture() {
+    // All non-input and motor loci deliberately contain nonzero noise.
+    // The circuit must nevertheless be a pure delay at every address.
+    for (bool muted:{false,true}) for (int n=0; n<=12; ++n) {
+        Pair g;
+        g.reset(n);
+        auto& strand=g.copy[0];
+        std::fill(strand.bases.begin(),strand.bases.end(),-1);
+        for (int i=0; i<n; ++i) for (int k=0; k<kActions; ++k)
+            strand.bases[motor(i,k)]=(i+k)%7-3;
+        for (int sensor:{-1,0,1}) {
+            if (n) strand.bases[input(0)]=sensor;
+            Circuit c;
+            c.express(g,false);
+            shift(c,muted);
+            const int available=muted ? std::min(n,6) : n;
+            assert(c.depth()==(sensor ? available : 0));
+            assert(int(c.edges.size())==std::max(n-1,0));
+            Trace h;
+            for (int t=0; t<200; ++t) {
+                const int next=t%5<=1 ? 1 : -1;
+                c.step(next,limit);
+                h.push(next);
+                int scores[kActions];
+                c.scores(c.h.data(),96,scores);
+                for (int i=0; i<n; ++i)
+                    assert(c.h[i]==(i<h.age ? sensor*h.back(i+1) : 0));
+                for (int k=0; k<kActions; ++k) {
+                    int expected=0;
+                    for (int i=0; i<std::min(available,h.age); ++i)
+                        expected+=sensor*h.back(i+1)*96*int(strand.read(motor(i,k)));
+                    assert(scores[k]==expected);
+                }
+            }
+        }
+        // Every possible single edit, before and after losing the last row.
+        for (int pos=0; pos<length(n); ++pos) {
+            Strand child=strand;
+            child.bases[pos]=0;
+            if (strand.read(pos)==0) child.bases[pos]=1;
+            for (int width:{n,n-1}) {
+                child.edit(width);
+                int expected=int(pos==input(0) && width);
+                for (int i=0; i<width; ++i) if (!muted || i<6)
+                    for (int k=0; k<kActions; ++k) expected+=pos==motor(i,k);
+                assert(retained(strand,child,muted)==expected);
+            }
+        }
+    }
+    SiteAudit a;
+    a.compare(0,0,6);
+    a.compare(5,2,7);
+    a.compare(0,5,-7); // +8
+    a.compare(5,0,6);  // +5
+    a.compare(0,5,4);  // -3
+    a.compare(5,0,0);  // -1
+    a.compare(0,5,1);  // zero
+    assert(a.same_site==7 && a.switches==6 && a.other==1);
+    assert(a.wins==2 && a.losses==2 && a.credit==13 && a.regret==4);
+}
+
 // Fixed pre-action fixture. No simulation or usable ancestry is assumed.
 // Thirteen complete histories cover every width. The remaining records
 // are short, to test that the fixed-age comparison excludes them.
@@ -140,5 +202,6 @@ int main(int argc,char** argv) {
     propagation();
     selection();
     phase();
+    register_fixture();
     if (argc==3) fixture(argv[1],argv[2]);
 }
