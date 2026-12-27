@@ -163,3 +163,12 @@ d=examples/research/duet/experience/filters/inheritance
 python3 -BS "$d/viewer.py" Emergence_Two_Mutations.html
 python3 -BS "$d/viewer.py" Emergence_Two_Mutations.html --check
 ```
+
+[The protocol ledger](CONTINUATION_PROTOCOLS.csv) identifies 29
+study plans by file, Git snapshot, date and SHA-256. It includes the
+original inherited plan and exploratory protocols written after an
+earlier result. All 29 have identical snapshot and current bytes.
+Some snapshots were local commits while the GitHub branch was being
+updated. Those object identifiers may not resolve through GitHub.
+The ledger documents sequence and integrity. It is not a third-party
+timestamping service.
