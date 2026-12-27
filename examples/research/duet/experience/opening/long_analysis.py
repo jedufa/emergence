@@ -98,11 +98,40 @@ def summary(seed,name,prefix,t):
                 first_unit=y["first_unit"], first_deep=y["first_deep"],
                 probe_count=raw["probes"], response=raw["response"],
                 flag=int(x["active"]>0 and raw["response"]>=Fraction(1,4)),
-                width=raw["width"], deep=raw["deep"], cap=raw["cap"],
+                width=raw["width"], silent=raw["silent"], empty=raw["empty"],
+                deep=raw["deep"], cap=raw["cap"],
                 any57600=x["any"], all57600=x["all"], via57600=x["via"], height57600=x["height"],
                 any72000=y["any"], all72000=y["all"], via72000=y["via"], height72000=y["height"],
                 **{k:intact(k) for k in (*r.DIAG[12:],"births","breeders","related","ticks","decisions",
                                         "paid","empty_payers","exposure","third_paths")})
+
+
+AUDITS = set("""audited switches to_food to_rest other wins losses credit regret
+               altered checks probes different favors avoids same weak""".split())
+
+
+def restrictions(seed,name,t):
+    # A fully inactive restriction must preserve all factual measurements.
+    # Auditing itself is intentionally off in the private copies.
+    start = t["source",24]
+    for phase in ("short","third"):
+        changed = 0
+        first = 0
+        for i in range(1,5):
+            copy,actual = t[phase,i],t["hard",i]
+            changed += copy["altered"]
+            if any(copy[k]!=actual[k] for k in actual if k not in AUDITS):
+                if not first:
+                    first=i
+                a.require(changed, "divergence before any score changed")
+        def total(key,p):
+            return sum(t[p,i][key] for i in range(1,5))
+        yield dict(seed=seed,name=name,phase=phase,entered=start["active"],
+                   deep=start["deep"],width=start["power"],changed_scores=changed,
+                   first_different_window=first,
+                   copy_steps=total("ticks",phase),intact_steps=total("ticks","hard"),
+                   copy_births=total("births",phase),intact_births=total("births","hard"),
+                   copy_end=t[phase,4]["active"],intact_end=t["hard",4]["active"])
 
 
 def add_windows(timeline,study,name,t):
@@ -135,7 +164,7 @@ def add_windows(timeline,study,name,t):
             result[field]+=v[field]
 
 
-def read(path,*,study=f,seeds=None,timeline=None):
+def read(path,*,study=f,seeds=None,timeline=None,branches=None):
     cases = {}
     seeds = study.SEEDS if seeds is None else seeds
     with path.open(newline="") as src:
@@ -145,6 +174,9 @@ def read(path,*,study=f,seeds=None,timeline=None):
             for name in study.ARMS:
                 rows = [next(reader,[]) for _ in f.SPEC]
                 t = validate(seed,name,rows,study=study)
+                choices = list(restrictions(seed,name,t))
+                if branches is not None:
+                    branches.extend(choices)
                 if timeline is not None:
                     add_windows(timeline,study,name,t)
                 v = summary(seed,name,rows[0][0],t)
@@ -184,6 +216,34 @@ def totals(cases,study=f):
         yield result
 
 
+def memory(cases,branches,study=f):
+    # Descriptive only. Means weight each world alive at 57,600 once.
+    # An early path and a later one need not have the same ancestor.
+    for name in study.ARMS:
+        group = [v for (k,a1),v in cases.items() if a1==name]
+        entry = [v for v in group if v["alive57600"]]
+        def seen(values,key,by):
+            return sum(0<v[key]<=by for v in values)
+
+        def average(key):
+            return sum(v[key] for v in entry)/len(entry) if entry else None
+
+        result = dict(name=name,n=len(group),
+                      added2400=seen(group,"first_unit",2400),added57600=seen(group,"first_unit",57600),
+                      deep2400=seen(group,"first_deep",2400),deep57600=seen(group,"first_deep",57600),
+                      entered=len(entry),entrants_ever_deep=seen(entry,"first_deep",57600),
+                      entrants_with_deep=sum(v["deep"]>0 for v in entry),
+                      entrants_half_deep=sum(2*v["deep"]>=1 for v in entry),
+                      width=average("width"),silent=average("silent"),
+                      deep=average("deep"),empty=average("empty"),cap=average("cap"))
+        for phase in ("short","third"):
+            records = [v for v in branches if v["name"]==name and v["phase"]==phase and v["entered"]]
+            a.require(len(records)==len(entry),"missing copies")
+            result[phase+"_changed"]=sum(v["changed_scores"]>0 for v in records)
+            result[phase+"_different"]=sum(v["first_different_window"]>0 for v in records)
+        yield result
+
+
 def compare(cases,seeds,n,x,y,metric,other=None):
     keys = [(x,metric),(y,other or metric)]
     flags = [[int(cases[s,name][key]>0) for s in seeds] for name,key in keys]
@@ -215,10 +275,13 @@ def select(cases,seeds=f.SEEDS):
 
 def analyze(panel,out,*,study=f):
     timeline = {}
-    cases = read(panel,study=study,timeline=timeline)
+    branches = []
+    cases = read(panel,study=study,timeline=timeline,branches=branches)
     out.mkdir(parents=True)
     a.write(out/"origins.csv",cases.values())
     a.write(out/"windows.csv",timeline.values())
+    a.write(out/"branches.csv",branches)
+    a.write(out/"memory.csv",memory(cases,branches,study))
     a.write(out/"totals.csv",totals(cases,study))
     a.write(out/"effects.csv",effects(cases) if study is f else study.effects(cases))
     return select(cases) if study is f else study.select(cases)

@@ -44,6 +44,20 @@ class OpeningTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     obs.validate(1,name,rows,study=study)
 
+    def test_restriction_inactive_until_score_change(self):
+        t = obs.validate(1,"P0",extinct())
+        t["hard",1]["checks"]=3
+        self.assertTrue(all(not v["first_different_window"] for v in obs.restrictions(1,"P0",t)))
+        t["short",3]["active"]=1
+        with self.assertRaises(ValueError):
+            list(obs.restrictions(1,"P0",t))
+        t["short",4]["altered"]=2
+        with self.assertRaises(ValueError):
+            list(obs.restrictions(1,"P0",t))
+        t["short",1]["altered"]=1
+        row = next(obs.restrictions(1,"P0",t))
+        self.assertEqual((row["changed_scores"],row["first_different_window"]),(3,3))
+
     def test_premature_funnel_and_missing_fee(self):
         rows = extinct()
         raw = [v[:1+len(run.DIAG)]+v[-len(run.STANDARD):] for v in rows[:2]]
