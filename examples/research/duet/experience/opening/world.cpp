@@ -89,6 +89,8 @@ void bytes(std::ofstream& out,const T* data,std::size_t n) {
 struct Watch : Tracker {
     std::ofstream prefix;
     bool closed{};
+    // The first 512 ticks have already been recorded when the challenge branches.
+    Watch(const Watch& source):Tracker(source),closed(true) { assert(source.closed); }
     explicit Watch(const std::string& path):Tracker(128) {
         prefix.open(path,std::ios::binary);
         assert(prefix);
