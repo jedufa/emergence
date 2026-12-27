@@ -1,4 +1,4 @@
-"""Verify one public Git snapshot, the 33 archival protocol copies and optional history."""
+"""Verify one public Git snapshot, the 34 archival protocol copies and optional history."""
 import argparse
 import csv
 from hashlib import sha256
@@ -78,7 +78,7 @@ def main():
                 raise ValueError("unexpected branch history")
             table=read(proc,tip+":"+PREFIX+"CONTINUATION_PROTOCOLS.csv")
             records=list(csv.DictReader(io.StringIO(table.decode())))
-            if len(records)!=33 or len({r["protocol"] for r in records})!=33:
+            if len(records)!=34 or len({r["protocol"] for r in records})!=34:
                 raise ValueError("protocol inventory")
             for r in records:
                 name=PREFIX+r["protocol"]
@@ -93,7 +93,7 @@ def main():
             proc.stdin.close()
     if proc.returncode:
         raise ValueError("git cat-file failed")
-    print("Verified tip",tip,"and all 33 public protocol copies.")
+    print("Verified tip",tip,"and all 34 public protocol copies.")
     print("Commits checked",len(commits),"distinct blobs",len(cache),"earlier exceptions",len(exceptions))
 
 

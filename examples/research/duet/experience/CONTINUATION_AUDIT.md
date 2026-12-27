@@ -9,7 +9,7 @@ That archive describes the earlier experiment.
 
 ## Reconstruct the chronology
 
-The [protocol ledger](CONTINUATION_PROTOCOLS.csv) identifies 33
+The [protocol ledger](CONTINUATION_PROTOCOLS.csv) identifies 34
 protocols. Read each plan in its own context. Some are responses
 to a result already seen. The snapshot time records an original
 working commit containing the plan. The public time records the

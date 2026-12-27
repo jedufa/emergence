@@ -115,6 +115,60 @@ One exceptional trial on an additional field ended with 337 living
 agents despite disrupting the third reading at **all** outputs. Each
 of the 12 populations contributed four trials.
 
+### An older reading mattered when the third was unavailable
+
+The [337 survivors](filters/inheritance/outputs/exceptions/README.md)
+had two copies of the same additional memory sequence. At 57,600,
+just five agents carried the sequence. None had two copies.
+Call the fourth, fifth and sixth energy readings D, E and F. In
+the 326 surviving agents with a full six-step history, the sign
+of the memory contribution to resting versus gathering behaved
+like a sequence of questions. Did energy change from B to A?
+If it stayed the same, did it change from E to D? If that too
+stayed the same, did it change from F to E? This describes
+one part of an action score. Agents also use other inputs.
+
+We kept the third reading replaced and [ran to 86,400](filters/inheritance/outputs/older/README.md).
+The population survived the original field and three more. Replacing
+D with E killed it on all four. Replacing F with E instead changed
+6,430 choices in 301,992 matched probes on the original field.
+All four populations still survived. A change can influence many
+individual decisions without deciding whether a population persists.
+
+### When did that older comparison matter?
+
+We [split the test](filters/inheritance/outputs/older/ties/PLAN.md)
+according to whether the last two energy readings agreed. We
+specified the split after seeing the four earlier fields, then
+tested it on 12 additional food fields starting from the same
+337 agents. In all four arms the third reading remained replaced.
+
+| When we replaced the fourth reading with the fifth | Fresh fields with survivors at 86,400 |
+| --- | ---: |
+| Never | 12 / 12 |
+| Whenever possible | 0 / 12 |
+| Only when the latest two readings were equal | 0 / 12 |
+| Only when the latest two readings differed | 11 / 12 |
+
+The two planned paired tests passed, with adjusted p = 0.0009766
+and 0.0019531. These trials locate a condition under which a single
+population relied on older information. Even on unequal readings,
+some decisions changed. One field lost survival under that condition
+too. The tests do not establish how often such a strategy evolves.
+
+### A control can become a dependency
+
+We also [returned the true fourth reading](filters/inheritance/outputs/restore/README.md)
+after 14,400 steps of scoring with the third in its place. Thirteen
+of 14 populations survived every variant of restoration. In one,
+all 512 agents had a D−B output. The substitution had let it use
+C−B instead. When we restored D, that population went extinct at
+78,432. When we restored it only in D−B outputs, extinction came
+at 77,015. Retaining the substitution at those outputs sufficed
+for 512 agents to survive to 86,400, even when all other outputs
+regained D. An unaltered branch of this same origin had survived
+the earlier challenge with real inputs from the start.
+
 ## Where did a useful connection come from?
 
 A forecast failure led us to look at one population in much greater
@@ -147,8 +201,8 @@ without editing anyone.
    adjusted test missed. On [512 more](filters/inheritance/confirm/contrasts.csv)
    it fell from 14 to zero, passing the planned test. Supplying the
    connection as the only new mutation yielded 78 surviving fields
-   out of 512, all lost
-   when access to the third reading was disrupted. Moving the change
+   out of 512. Disrupting access to the third reading lost all 78.
+   Moving the change
    to the partner strand preserved the newborn's immediate scores
    and changed survival from 14 to 35 fields. That gained 34 fields
    and lost 13. Placement mattered. We have not isolated which
@@ -168,8 +222,8 @@ without editing anyone.
 Both births arose from the same developmental population, 4082144908.
 The later survivors all had 171459 in their family trees, but none
 inherited its memory strands. Both changes occurred on the second
-copy at site 45, on different strands present at the risk increase. Their occurrence rates
-in independent founder populations remain unknown.
+copy at site 45, on different strands present at the risk increase.
+Their occurrence rates in independent founder populations remain unknown.
 
 ## What happens with less assistance?
 
@@ -204,6 +258,30 @@ three substitutions. All four tests missed. After inspecting the
 outcomes we noticed the four survivors had the largest positive
 responses to the seventh sign during the last 7,200 mild steps.
 
+### Could we predict survival before risk rose?
+
+We [froze a rule](headroom/from_birth/forecast/PLAN.md) based on the
+response observed in that repeat. During the last 7,200 mild steps,
+we measured how much more often agents chose to gather when the sign
+seven steps back was positive instead of negative. We flagged the
+population when the difference reached 1.5 percentage points.
+
+On [256 fresh populations](headroom/from_birth/forecast/README.md),
+we committed the [predictions](headroom/from_birth/forecast/data/predictions.csv)
+before analyzing the high-risk outcomes.
+
+| Prediction | Survived | Died |
+| --- | ---: | ---: |
+| Flagged | 14 | 3 |
+| Unflagged | 0 | 239 |
+
+Twelve of the 14 also survived when either neighboring sign was
+replaced separately and died when the seventh was replaced.
+Both planned enrichment tests passed. These tests ask whether early
+behavior predicted two later outcomes. The earlier survival tests
+comparing interventions still missed. The supplied foraging policy,
+signal, clock and growth operation limit how far we can generalize.
+
 ## Audit trail
 
 The [earlier investigation](OPPORTUNITY.md) and its
@@ -213,6 +291,18 @@ scope. Start the new audit with the [inheritance log](filters/inheritance/LOG.md
 [founder verification](origin_link/independent/REPLAY.md). These
 are CPU research studies. No GPU campaign was restarted and no
 production simulation rule was changed.
+
+The [publication audit](CONTINUATION_AUDIT.md) lists seven earlier
+manifest discrepancies and their scope. The current snapshot is
+checked directly, including every protocol copy in public history.
+From repository root, run the retained analyses and publication checks
+with Python's standard library.
+
+```bash
+d=examples/research/duet/experience
+python3 -BS "$d/verify_continuation.py"
+python3 -BS "$d/check_publication.py" --history
+```
 
 ## Examine the two births
 
@@ -229,10 +319,10 @@ python3 -BS "$d/viewer.py" Emergence_Two_Mutations.html
 python3 -BS "$d/viewer.py" Emergence_Two_Mutations.html --check
 ```
 
-[The protocol ledger](CONTINUATION_PROTOCOLS.csv) identifies 33
+[The protocol ledger](CONTINUATION_PROTOCOLS.csv) identifies 34
 study plans by file, Git snapshot, date and SHA-256. It includes the
 original inherited plan and exploratory protocols written after an
-earlier result. All 33 have identical snapshot and current bytes.
+earlier result. All 34 have identical snapshot and current bytes.
 The first two metadata columns refer to the study snapshot. Some
 snapshots were local commits whose identifiers may not resolve on
 GitHub. The public columns give the first matching branch commit
