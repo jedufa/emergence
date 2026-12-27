@@ -58,3 +58,17 @@ series. None of those keys enters the new tests.
    plan](OVERLAP_PLAN.md). All primary tests keep that key. The
    additional checks omit it everywhere and leave the thresholds
    untouched. The audit message now says “assigned starts”.
+9. The initial two workers rose to three, four and then five as
+   other runs finished. The [complete public forecast](https://github.com/jedufa/emergence/commit/2f0c80133196ad45e07b52e8ea332fa27b0a4502)
+   was verified at 16:07 UTC before challenge inspection. Its SHA-256
+   is `8acd2a32a75d733329393a1efc46d5262725484fa83068cfaa8daf0352644801`.
+   Every one of the five checkpoint blocks matched. The first reading
+   of the 320 challenge results occurred while the alternate compiler
+   replays were still running. All eight replays then matched every
+   window. The full audit, independent calculations and sensitivity
+   checks completed at 16:10 UTC.
+10. The crossover used the same compiler routine as its launcher.
+    Its executable was built ahead of time, with SHA-256
+    `6d67eed86f86e04999758d8cfc80223cc292a70c995c0bd50435c76cd70b4ae3`.
+    Seven workers launched after the final forecast was written,
+    concurrently with the alternate replays, and rose to nine.
