@@ -91,8 +91,11 @@ never returned. A [three-schedule study](memory/ESTABLISH.md) then tested
 those early losses on new starts. At the same mean risk, constant 216
 gave 95 surviving transfers against 72 after an initial 128 followed by 224.
 Each ended at 384, with 60 required during transfer. Evolution here still
-used 31 and native founder reserves. The [replication plan](memory/EDGE_PLAN.md)
-checks how much to trust this result.
+used 31 and native founder reserves. In the [fresh replication](memory/EDGE.md), 90 of 96 intact hosts
+survived and zero did so with timing blocked. All 90 living donors
+transferred. Early survival at risk 216 exceeded 224 by seven worlds,
+but the adjusted interval included zero. There is no demonstrated optimum
+or sharp boundary between those two settings.
 
 Other mechanisms were fragile. [Integer weights](memory/FLEXIBLE.md)
 gave 96 surviving sources but five ordinary transfers. The unrestricted
@@ -129,7 +132,7 @@ and the diagnostic ranking are not independent replications.
 | [971189e](https://github.com/jedufa/emergence/commit/971189e0038a6e398e2ab12239749279f4bea929) | [Can one uninterrupted world do it?](memory/UNBROKEN_PLAN.md) | Combine strict founding, ongoing mutation and changing risk without a transplant. [Results](memory/UNBROKEN.md) |
 | [46b9adc](https://github.com/jedufa/emergence/commit/46b9adcb2da7b1a125a55b87be19da015feae8a1) | [What do the selected circuits contribute?](selection/MERIT_PLAN.md) | Follow the same pedigree, reassign circuits and intervene only after harvest. [Results](selection/MERIT.md) |
 | [834104f](https://github.com/jedufa/emergence/commit/834104f6956e462b0732b1c88be535b9b16d30fb) | [Could the latest balance alone work?](memory/THRESHOLD_PLAN.md) | Give a separate two-threshold controller the entire training period. [Results](memory/THRESHOLD.md) |
-| [15613a5](https://github.com/jedufa/emergence/commit/15613a503546ea38089433b35edf113d1679b680) | [Will constant 216 replicate?](memory/EDGE_PLAN.md) | Check late transfer and compare early losses with 224 on new keys. Independent run under way. |
+| [15613a5](https://github.com/jedufa/emergence/commit/15613a503546ea38089433b35edf113d1679b680) | [Will constant 216 replicate?](memory/EDGE_PLAN.md) | Check late transfer and compare early losses with 224 on new keys. [Results](memory/EDGE.md) |
 
 ## How the evidence was counted
 
@@ -140,7 +143,10 @@ collisions across these cohorts. The 80 contest recipients are new
 worlds with reused donors. Two studies revisit the preceding moderate
 panel. More than one intervention, checkpoint or host can belong to
 the same origin. The 960 cannot be used as the denominator of a single
-success rate. Pilot origins are excluded.
+success rate. Pilot origins are excluded. The 16 contrast tables contain
+255 comparisons. These include related effects with the same underlying
+trajectories and multiple controls. They cannot be treated as independent
+tests of one claim.
 
 Intervals resample whole origins, retaining all paired branches, including
 extinctions. The family corrections cover the contrasts named in each
@@ -153,7 +159,9 @@ checks the implementation. It does not provide two independent lines of
 evidence. A reported breeder was born and paid to reproduce in the same
 measurement interval. Cross-boundary first payments are excluded and
 the lengths of the intervals matter. No computational overhead for
-sensing or remembering was charged to an individual.
+sensing or remembering was charged to an individual. The mutations field
+in the single-reading tables records realized circuit allele changes. It
+does not count all native mutations.
 
 ### Engineering checks
 
@@ -164,8 +172,31 @@ uses empty counts in that case. No such leaked birth, breeder or mutation
 count occurred in the scored intervals checked by [the verifier](verify_memory.py).
 The change affects reporting only. We also fixed imports that selected
 the wrong module when several experiment directories ran in the same
-test process. The [reproduction guide](../REPRODUCE.md) includes the
+test process. During archive testing the update-count check read the
+label s1 as a new fork because it ended in 1. It now associates the
+measurement with s1_start, the first window of that same silent host.
+A regression fixture covers the case where that host was already extinct.
+The simulator and estimates did not change. The [reproduction guide](../REPRODUCE.md) includes the
 evidence checks and a one-origin replay.
+
+The strongest limitation is structural. With positive raw energy and
+sign-clipped outputs, most combinations of two signed levels have a
+constant sign. Opposing signs offer an especially accessible way to
+change behavior. The unrestricted and coarse controls help assess this
+choice, but neither licenses an inference about arbitrary sensors or
+architectures.
+
+The Python 3.14.11 checks cover 355 distinct focused tests. The main
+run passed 350, four further reader and replication tests passed, and
+the extra branch-label regression passed alongside four previous tests.
+The representative CPU suite gave 398 passes, one skip, two historical
+exclusions and three expected failures for a missing historical runtime
+artifact. Some tests overlap. Neither suite establishes GPU parity.
+
+The offline reader was checked against all 384 recorded challenges
+and 2,400 source checkpoints with a Node test using a minimal DOM.
+A working local Chromium executable was unavailable for a rendering
+check. The reader is optional. The CSVs and Python tools stand alone.
 
 ## Next work plan
 

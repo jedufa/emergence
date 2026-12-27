@@ -34,6 +34,7 @@ def check_zero_ticks(file):
 def check_updates(file):
     """Count exactly one update for each surviving agent, none for a newborn."""
     previous={}
+    warm=None
     with file.open() as f:
         for i,row in enumerate(csv.DictReader(f),2):
             seed=int(row["seed"])
@@ -43,10 +44,14 @@ def check_updates(file):
                 previous[seed,"source"]=int(row["alive"])
             elif stage.endswith("_start"):
                 initial=256 if previous[seed,"source"] else 0
+            elif (seed,stage)==warm:
+                # The silent branch s1 follows s1_start, not the source fork.
+                initial=previous[seed,"end"]
             elif stage.endswith("1"):
                 initial=previous[seed,"source"]
             else:
                 initial=previous[seed,"end"]
+            warm=(seed,stage.removesuffix("_start")) if stage.endswith("_start") else None
             previous[seed,"end"]=int(row["alive"])
             updates=int(row["changed"])+int(row["steady"])
             expected=int(row["decisions"])+int(row["alive"])-initial-int(row["births"])

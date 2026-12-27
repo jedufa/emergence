@@ -54,3 +54,11 @@ def test_survivor_update_check(tmp_path):
     p.write_text(p.read_text().replace("repeat2,3,2,0,2,0","repeat2,3,2,0,1,0"))
     with pytest.raises(ValueError):
         verify.check_updates(p)
+
+
+def test_numbered_silent_branch_is_a_continuation(tmp_path):
+    p=tmp_path/"metrics.csv"
+    p.write_text("seed,stage,decisions,alive,births,steady,changed\n"
+                 "7,source1,256,500,244,256,0\n7,s1_start,256,0,0,0,0\n"
+                 "7,s1,0,0,0,0,0\n")
+    assert verify.check_updates(p)==1
