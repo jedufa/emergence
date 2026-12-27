@@ -53,7 +53,21 @@ def read(path,development=False):
                     or (name.startswith("cut") and (v["prefer"] or v["avoid"]))
                     or not 0<=v["varied"]<=v["compares"]<=v["connected"]<=a):
                 raise ValueError(f"inconsistent records at {k} {name}")
+        verify_sign_controls(series)
     return list(cases.values())
+
+
+def verify_sign_controls(series):
+    # With positive raw levels, same-sign sums and pure delays have a
+    # constant sign. Duplicating the older level in such channels never
+    # changes a score once two readings exist. Magnitudes can still differ.
+    diagnostics=set(("checked pairs visible up down both neither altered "
+                     "matched prefer avoid stable absent coded inexact").split())
+    for suffix in ("_start",""):
+        for left,right in (("intact","keep"),("same","drop"),("same_on","drop_on")):
+            a,b=(series[24,arm+suffix] for arm in (left,right))
+            if any(a[k]!=b[k] for k in a.keys()-diagnostics):
+                raise ValueError(f"{left} and {right} differ beyond scoring diagnostics")
 
 
 def differences(series):

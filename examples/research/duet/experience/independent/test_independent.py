@@ -99,3 +99,14 @@ def test_audit_rechecks_joint_origin_resampling(tmp_path):
     cases[0][24,"intact"]["breeders"]+=1
     with pytest.raises(ValueError,match="frozen_memory"):
         audit.audit(cases,path)
+
+
+def test_sign_controls_detect_divergence():
+    from examples.research.duet.experience.independent import audit
+
+    example={(24,k+s):dict(alive=256,matched=i,altered=i**2)
+             for i,k in enumerate(study.ARMS) for s in ("","_start")}
+    audit.verify_sign_controls(example)
+    example[24,"drop_on_start"]["alive"]-=1
+    with pytest.raises(ValueError,match="same_on and drop_on"):
+        audit.verify_sign_controls(example)
