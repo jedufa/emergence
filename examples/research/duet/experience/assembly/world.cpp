@@ -89,8 +89,17 @@ struct Census : Watch {
                     draws[0]=u.x^u.z;
                     draws[1]=u.y^u.w;
                 }
+                auto inherited=bits;
+#ifdef ASSEMBLY_ACTIVE
+                if (k>=kPolicyLoci) {
+                    constexpr int trait_key[]={14,17,18,19,20,14,22,14,15,15,15,15,15,15,15,15};
+                    const auto t=counter_rng4x32(key,kDomainRecombination |
+                        (std::uint64_t(trait_key[k-kPolicyLoci])<<32),e.agent_id,e.parent_a_id,e.parent_b_id);
+                    inherited=t.x^t.y^t.z^t.w;
+                }
+#endif
                 for (int a=0;a<2;++a) {
-                    const int copy=(bits>>a)&1, p=parents[a];
+                    const int copy=(inherited>>a)&1, p=parents[a];
                     const bool permitted=k<kPolicyLoci ? assembly::edit_policy : assembly::edit_traits;
                     const bool hit=permitted && (draws[a]&65535u)<kMutationThresholdV2;
                     const int delta=hit ? ((draws[a]&65536u) ? 1:-1) : 0;
@@ -192,7 +201,9 @@ void snapshot(const std::string& path,Arena& z) {
 }
 
 int main(int argc,char** argv) {
-#ifdef ASSEMBLY_LINKAGE
+#ifdef ASSEMBLY_ACTIVE
+    const std::set<std::string> arms={"loose","both"};
+#elif defined(ASSEMBLY_LINKAGE)
     const std::set<std::string> arms={"whole","split","bodies","weights","mix","before","after"};
 #else
     const std::set<std::string> arms={"founder","whole","mix","linked","native","memory","early","late","full",
@@ -213,7 +224,9 @@ int main(int argc,char** argv) {
         w.q={};
         w.obs={};
         w.rule=RuleSet(name,i);
-#ifdef ASSEMBLY_LINKAGE
+#ifdef ASSEMBLY_ACTIVE
+        linkage::choose(name=="loose" ? "bodies":"mix");
+#elif defined(ASSEMBLY_LINKAGE)
         if (name=="before") linkage::choose(i==1 ? "mix":"bodies");
         else if (name=="after") linkage::choose(i==1 ? "bodies":"mix");
         else linkage::choose(name);

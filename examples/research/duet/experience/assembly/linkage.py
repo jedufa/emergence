@@ -160,8 +160,8 @@ def read(path):
     return cases,controls,prior
 
 
-def probes(cases):
-    for name in ARMS:
+def probes(cases,arms=ARMS):
+    for name in arms:
         worlds = [v for (k,arm),v in cases.items() if arm==name]
         observed = [v for v in worlds if v["child"]]
         impossible = [v for v in observed if v["missing_rest"]]

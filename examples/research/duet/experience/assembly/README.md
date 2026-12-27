@@ -7,6 +7,18 @@ The native engine and all other studies remain unchanged. The simulations
 need little-endian Linux, a C++20 g++ and Python 3.10 or later. Analysis
 and evidence checks need just Python and its standard library.
 
+## Replay one world
+
+The [decision examples](WITNESS.md) have a one-command replay from
+initialization. Run `python3 examples/research/duet/experience/assembly/replay.py`
+for a survivor or append `--after` for the extinction. The optional
+`--founder`, `--whole` and `--mix` modes select the first survivors of
+those rules in the main panel. Each command runs one simulation, checks
+the digest of both complete output rows against the archived case and
+displays the observations. No data directory is required. To check the
+selection rules and row digests from evidence alone, pass
+`--verify assembly-data`. The two probes are selected illustrations.
+
 ## Repeat from the repository root
 
 Use an empty output directory. Each command runs one worker.
@@ -167,3 +179,28 @@ exact copy has no identical pair among its four alternatives. A parent
 without rest would fail to rest under all four. A pair without rest
 includes at least one such parent. A new combination can matter to an
 action even if the corresponding population later dies.
+
+## Audit silent traits and test the active ones
+
+The [correction](ACTIVE.md) retains the original comparisons. Two pairs
+must match in every field except rule and hashes because the changed
+trait block is inert under these laws. We also change the segregation
+of five active traits, keeping the draw for the mating trait fixed on
+an otherwise identical birth. Store this supplement inside the linkage
+directory. Its analysis reads the original linkage observations.
+
+```bash
+e=examples/research/duet/experience/assembly
+python3 "$e/active.py" assembly-data/linkage/active
+python3 "$e/active.py" assembly-data/linkage/active --alternate
+python3 "$e/active.py" assembly-data/linkage/active --analyze
+python3 "$e/active.py" assembly-data/linkage/active --verify
+```
+
+The main active build draws the chosen traits inside the kernel’s
+inheritance loop. The alternate build applies the transmitted copies
+after the kernel and before the newborn can act. A fixed table of
+16 expected addresses checks actual inheritance of every trait. The
+`inert.csv` table reports changed genetic state and prefix hashes in
+the original pairs, with full equality of actions at probes, choices,
+birth observations and window measurements required throughout.

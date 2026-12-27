@@ -39,6 +39,16 @@ void recopy(Arena& z,int j,const LifecycleEventRow& e,uint2 key) {
         for (int a=0;a<2;++a) for (int l=0;l<kTraitLoci;++l)
             p[trait_allele_index(a,l,j)]=p[trait_allele_index((bits>>a)&1u,l,parents[a])];
     }
+#ifdef ASSEMBLY_ACTIVE
+    auto* traits=field<std::int16_t>(z.w.row,kTraitAllelesOffset);
+    for (int l:{1,2,3,4,6}) {
+        const auto bits=child_recombination_bits(key,e.agent_id,e.parent_a_id,e.parent_b_id,16+l);
+        for (int a=0;a<2;++a) {
+            const int copy=(bits>>a)&1;
+            traits[trait_allele_index(a,l,j)]=traits[trait_allele_index(copy,l,parents[a])];
+        }
+    }
+#endif
     express_genome(z.w.row,j);
 }
 #endif

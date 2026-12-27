@@ -5,7 +5,7 @@ import unittest
 
 if not __package__:
     sys.path.insert(0,str(Path(__file__).resolve().parents[5]))
-from examples.research.duet.experience.assembly import linkage as study
+from examples.research.duet.experience.assembly import linkage as study, active
 
 
 def probe():
@@ -43,6 +43,26 @@ class LinkageChecks(unittest.TestCase):
         self.assertEqual(results[0]["adjusted"],12/2**24)
         self.assertEqual(results[3]["plus_half"],24)
         self.assertEqual(results[5]["wins"],24)
+
+    def test_inactive_changes_allowed_only_in_state_and_prefix(self):
+        row=["0"]*len(study.HEADER)
+        inactive=row.copy()
+        for key in ("rule","state","prefix"):
+            inactive[study.HEADER.index(key)]="changed"
+        active.same_observations(row,inactive)
+        for key in ("novel","lead_copies","other_matches","births","max_birth"):
+            with self.subTest(key=key):
+                damaged=inactive.copy()
+                damaged[study.HEADER.index(key)]="changed"
+                with self.assertRaisesRegex(ValueError,"inactive trait"):
+                    active.same_observations(row,damaged)
+        with self.assertRaisesRegex(ValueError,"inactive trait"):
+            active.same_observations(row,inactive[:-1])
+
+    def test_active_comparisons_reuse_the_right_controls(self):
+        self.assertEqual(active.BASE,{"loose":"bodies","both":"mix"})
+        self.assertEqual(active.PAIRS,(("loose","bodies"),("both","mix"),("both","loose")))
+        self.assertEqual(active.INERT,(("bodies","split"),("mix","weights")))
 
     def test_signed_midpoint_truncates(self):
         first,second=[0]*112,[0]*112
