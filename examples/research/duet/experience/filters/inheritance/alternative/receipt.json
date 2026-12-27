@@ -1,0 +1,573 @@
+{
+  "candidate_counts": {
+    "1": 13,
+    "2": 251,
+    "3": 1085
+  },
+  "checked_alleles": 3129732,
+  "early_births": 171198,
+  "early_transmissions_recomputed": 4228,
+  "entry": [
+    {
+      "agent": [
+        {
+          "gain": 4,
+          "taps": [
+            1
+          ]
+        },
+        {
+          "gain": -2,
+          "taps": [
+            1
+          ]
+        },
+        {
+          "gain": 2,
+          "taps": [
+            1,
+            -1
+          ]
+        },
+        {
+          "gain": 3,
+          "taps": [
+            0,
+            -2,
+            1
+          ]
+        }
+      ],
+      "copies": 850,
+      "founder_side_depth": [
+        47,
+        0,
+        328
+      ],
+      "side": 0,
+      "strand": [
+        4,
+        [
+          2,
+          -2,
+          2,
+          3,
+          -1,
+          -3,
+          0,
+          0,
+          0,
+          0,
+          1,
+          -2,
+          1,
+          -1,
+          2,
+          -2,
+          -1,
+          2,
+          0,
+          0,
+          -3,
+          -1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          -1,
+          2,
+          -1,
+          0,
+          0,
+          -1,
+          1,
+          0,
+          0,
+          0,
+          -1,
+          0,
+          1,
+          -1,
+          -2,
+          -1,
+          0,
+          -1,
+          -1,
+          0,
+          -1,
+          1,
+          0
+        ]
+      ],
+      "uid": 171355
+    }
+  ],
+  "field": 3940316921,
+  "first_draw": [
+    0,
+    0
+  ],
+  "mask": 853,
+  "minimum": {
+    "live": 18,
+    "step": 58410
+  },
+  "post_hoc": {
+    "donor_distances": [
+      {
+        "differences": [
+          "0.2.3"
+        ],
+        "donor": [
+          170573,
+          1
+        ]
+      },
+      {
+        "differences": [
+          "0.2.3",
+          "5.-3.-2",
+          "6.0.-1",
+          "14.2.1",
+          "18.0.-1",
+          "20.-3.-2",
+          "24.0.1",
+          "29.-1.-2",
+          "32.0.1",
+          "34.-1.-2",
+          "35.1.0",
+          "39.-1.0",
+          "40.0.1",
+          "42.-1.0",
+          "44.-1.0",
+          "46.-1.-2",
+          "47.-1.-2",
+          "51.0.1"
+        ],
+        "donor": [
+          170807,
+          0
+        ]
+      }
+    ],
+    "matching_entry_copies": 1,
+    "selected_parent_descends_from_first": [
+      true,
+      true
+    ],
+    "selected_strand_roots": [
+      [
+        171355,
+        0
+      ],
+      [
+        171355,
+        0
+      ]
+    ]
+  },
+  "selected": {
+    "actual": [
+      {
+        "gain": 3,
+        "taps": [
+          1
+        ]
+      },
+      {
+        "gain": -2,
+        "taps": [
+          1
+        ]
+      },
+      {
+        "gain": 2,
+        "taps": [
+          1,
+          -1
+        ]
+      },
+      {
+        "gain": 4,
+        "taps": [
+          0,
+          -1,
+          1
+        ]
+      }
+    ],
+    "added": "3=C-B",
+    "changed_rows": "3",
+    "child": 171944,
+    "child_changes": [
+      [
+        0,
+        16,
+        -1,
+        -2
+      ],
+      [
+        1,
+        45,
+        0,
+        1
+      ]
+    ],
+    "copies": 462,
+    "donors": [
+      [
+        171885,
+        1
+      ],
+      [
+        171928,
+        1
+      ]
+    ],
+    "entry": [
+      171355,
+      0
+    ],
+    "index": 45,
+    "inherited": [
+      [
+        4,
+        [
+          2,
+          -2,
+          2,
+          3,
+          -1,
+          -3,
+          0,
+          0,
+          0,
+          0,
+          1,
+          -2,
+          1,
+          -1,
+          2,
+          -2,
+          -1,
+          2,
+          0,
+          0,
+          -3,
+          -1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          -1,
+          2,
+          -1,
+          0,
+          0,
+          -1,
+          1,
+          0,
+          0,
+          0,
+          -1,
+          0,
+          1,
+          -1,
+          -2,
+          -1,
+          0,
+          -1,
+          -1,
+          0,
+          -1,
+          1,
+          0
+        ]
+      ],
+      [
+        4,
+        [
+          2,
+          -2,
+          2,
+          3,
+          -1,
+          -3,
+          0,
+          1,
+          0,
+          0,
+          1,
+          -2,
+          1,
+          -1,
+          2,
+          -2,
+          -1,
+          2,
+          0,
+          0,
+          -3,
+          -1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          -1,
+          2,
+          -1,
+          0,
+          0,
+          -1,
+          1,
+          0,
+          0,
+          0,
+          -1,
+          0,
+          1,
+          -1,
+          -2,
+          -1,
+          0,
+          -1,
+          -1,
+          0,
+          -1,
+          1,
+          0
+        ]
+      ]
+    ],
+    "mutation_word": 2439787526,
+    "new": 1,
+    "newborn": [
+      [
+        4,
+        [
+          2,
+          -2,
+          2,
+          3,
+          -1,
+          -3,
+          0,
+          0,
+          0,
+          0,
+          1,
+          -2,
+          1,
+          -1,
+          2,
+          -2,
+          -2,
+          2,
+          0,
+          0,
+          -3,
+          -1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          -1,
+          2,
+          -1,
+          0,
+          0,
+          -1,
+          1,
+          0,
+          0,
+          0,
+          -1,
+          0,
+          1,
+          -1,
+          -2,
+          -1,
+          0,
+          -1,
+          -1,
+          0,
+          -1,
+          1,
+          0
+        ]
+      ],
+      [
+        4,
+        [
+          2,
+          -2,
+          2,
+          3,
+          -1,
+          -3,
+          0,
+          1,
+          0,
+          0,
+          1,
+          -2,
+          1,
+          -1,
+          2,
+          -2,
+          -1,
+          2,
+          0,
+          0,
+          -3,
+          -1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          -1,
+          2,
+          -1,
+          0,
+          0,
+          -1,
+          1,
+          0,
+          0,
+          0,
+          -1,
+          0,
+          1,
+          -1,
+          -2,
+          -1,
+          1,
+          -1,
+          -1,
+          0,
+          -1,
+          1,
+          0
+        ]
+      ]
+    ],
+    "old": 0,
+    "path_from_entry": [
+      [
+        57917,
+        171837,
+        1
+      ],
+      [
+        58203,
+        171928,
+        1
+      ],
+      [
+        58289,
+        171944,
+        1
+      ]
+    ],
+    "priority": 1,
+    "restored": [
+      {
+        "gain": 3,
+        "taps": [
+          1
+        ]
+      },
+      {
+        "gain": -2,
+        "taps": [
+          1
+        ]
+      },
+      {
+        "gain": 2,
+        "taps": [
+          1,
+          -1
+        ]
+      },
+      {
+        "gain": 4,
+        "taps": [
+          0,
+          -2,
+          1
+        ]
+      }
+    ],
+    "side": 1,
+    "site": "edge_0_3",
+    "step": 58289
+  },
+  "sha256": {
+    "undo/census1": "149f9396e2cc1e1bcf09a71f5148ad5c04118615beb5c5eb21f9bdf09931587a",
+    "undo/census2": "149f9396e2cc1e1bcf09a71f5148ad5c04118615beb5c5eb21f9bdf09931587a",
+    "undo/census3": "149f9396e2cc1e1bcf09a71f5148ad5c04118615beb5c5eb21f9bdf09931587a",
+    "undo/census4": "149f9396e2cc1e1bcf09a71f5148ad5c04118615beb5c5eb21f9bdf09931587a",
+    "undo/early": "be0e784ecb3bd521fe1fdd5130975be3d29fec46c73c48a5042092abe2287913",
+    "undo/events": "a17b4594c034320f3aeea6566b709eaa0a470d9fde08a1c261f9709d6b4defd4",
+    "undo/offspring": "9e3d8ea2da3787ebc4a1b55ec4527e75975fd7f5250631e1fa7a8840ceed0ec4",
+    "undo/prefix": "207b3a5dd60407c3d0a180b0d3e35d7abe33cce5bb725d2d82ded000305da924",
+    "undo/source": "abd39bf5f4a7ebd30e2951685c7ebb69e1ffbac1539fd6e517c56326fcdd6c94",
+    "undo/windows": "21f24fa7793bd18124b87a6cc462120e01d985fc8475ba3d80d96ae244c0618d",
+    "varied/census1": "88c32a27373344a0830684b6024f71e1d4ddf15f1ecf053841e2287763c29db8",
+    "varied/census2": "99e6ce86093de854e49973d856ed00f718cc8b6ee2bed18c211cb702cef0277e",
+    "varied/census3": "9e6c69c84c356ff3a04afbc49267098821da26b65c118ba5559fca9cf4ab2b9f",
+    "varied/census4": "2d1181cd062945d6cc44d0684a36011cabc11da2e71fc9028f6763708adb63db",
+    "varied/early": "be0e784ecb3bd521fe1fdd5130975be3d29fec46c73c48a5042092abe2287913",
+    "varied/events": "76f44b661f7de0662cb607b88a93a20bb0a63f20aac30d066fb5da7e933cfceb",
+    "varied/offspring": "67e4d887d0a70b9c9ebc5c10490ff89aec0d4fbad37faf3d6e0fdb3ee9c2a550",
+    "varied/prefix": "207b3a5dd60407c3d0a180b0d3e35d7abe33cce5bb725d2d82ded000305da924",
+    "varied/source": "abd39bf5f4a7ebd30e2951685c7ebb69e1ffbac1539fd6e517c56326fcdd6c94",
+    "varied/windows": "8a3b1a98dabb3b8302979ee05f6c7224d3392140c44d6c06d25f18c61b9cc1b4"
+  },
+  "source_seed": 4082144908,
+  "trace_sha256": "662e1cefabc8a1b2a027b40d2623c92a169498714b29794429227c72ceb43740",
+  "undo": {
+    "after_sha256": "f4dcdb88822eb3abea0cc296f0182979aba811b87111322054d0cff4b58dc48b",
+    "altered": 0,
+    "births": 556,
+    "checked_alleles": 65866,
+    "decisions": 131431,
+    "down_attempts": 34,
+    "end_tick": 59003,
+    "identical_birth_bytes": 66262,
+    "identical_events": 1456,
+    "live": 0,
+    "point_changes": 503,
+    "sha256": "149f9396e2cc1e1bcf09a71f5148ad5c04118615beb5c5eb21f9bdf09931587a",
+    "up_attempts": 25,
+    "windows": "98ec9b094490c9f626fe9500efbd6e6073c13f44a757e27a7547c257a879f72f"
+  },
+  "varied": {
+    "altered": 0,
+    "births": 22177,
+    "decisions": 3260448,
+    "down_attempts": 1086,
+    "end_tick": 72000,
+    "live": 425,
+    "point_changes": 23781,
+    "sha256": "2d1181cd062945d6cc44d0684a36011cabc11da2e71fc9028f6763708adb63db",
+    "up_attempts": 946,
+    "windows": "7d5d25dd81178434d91acd2a93583b6f0fb83d56418748fffd43b0c6bf574a84"
+  }
+}

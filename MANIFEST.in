@@ -1979,9 +1979,11 @@ include examples/research/duet/experience/filters/inheritance/ENCODINGS.md
 include examples/research/duet/experience/filters/inheritance/EXCEPTION.md
 include examples/research/duet/experience/filters/inheritance/FIRST_BIRTH.md
 include examples/research/duet/experience/filters/inheritance/FOLLOWUP.md
+include examples/research/duet/experience/filters/inheritance/LATER.md
 include examples/research/duet/experience/filters/inheritance/LOG.md
 include examples/research/duet/experience/filters/inheritance/NATURAL.md
 include examples/research/duet/experience/filters/inheritance/RARE.md
+include examples/research/duet/experience/filters/inheritance/REPLAY.md
 include examples/research/duet/experience/filters/inheritance/RESILIENCE.md
 include examples/research/duet/experience/filters/inheritance/RESTORATION.md
 include examples/research/duet/experience/filters/inheritance/RUN.md
@@ -1991,6 +1993,14 @@ include examples/research/duet/experience/filters/inheritance/SPLIT.md
 include examples/research/duet/experience/filters/inheritance/STREAMS.md
 include examples/research/duet/experience/filters/inheritance/UNEDITED.md
 include examples/research/duet/experience/filters/inheritance/alternative/PLAN.md
+include examples/research/duet/experience/filters/inheritance/alternative/README.md
+include examples/research/duet/experience/filters/inheritance/alternative/observe.cpp
+include examples/research/duet/experience/filters/inheritance/alternative/ranked.csv
+include examples/research/duet/experience/filters/inheritance/alternative/receipt.json
+include examples/research/duet/experience/filters/inheritance/alternative/replay.py
+include examples/research/duet/experience/filters/inheritance/alternative/timeline.csv
+include examples/research/duet/experience/filters/inheritance/alternative/undo.csv
+include examples/research/duet/experience/filters/inheritance/alternative/varied.csv
 include examples/research/duet/experience/filters/inheritance/analyze.py
 include examples/research/duet/experience/filters/inheritance/ancestry/README.md
 include examples/research/duet/experience/filters/inheritance/ancestry/receipt.json
@@ -2063,6 +2073,10 @@ include examples/research/duet/experience/filters/inheritance/rare/traces.csv
 include examples/research/duet/experience/filters/inheritance/records.py
 include examples/research/duet/experience/filters/inheritance/resilience.cpp
 include examples/research/duet/experience/filters/inheritance/resilience.py
+include examples/research/duet/experience/filters/inheritance/resilience/episodes.csv
+include examples/research/duet/experience/filters/inheritance/resilience/origins.csv
+include examples/research/duet/experience/filters/inheritance/resilience/windows_0.csv
+include examples/research/duet/experience/filters/inheritance/resilience/windows_1.csv
 include examples/research/duet/experience/filters/inheritance/run.py
 include examples/research/duet/experience/filters/inheritance/screen.py
 include examples/research/duet/experience/filters/inheritance/shadow.cpp
@@ -2090,6 +2104,7 @@ include examples/research/duet/experience/filters/inheritance/transport.csv
 include examples/research/duet/experience/filters/inheritance/transport.py
 include examples/research/duet/experience/filters/inheritance/unedited.cpp
 include examples/research/duet/experience/filters/inheritance/unedited.py
+include examples/research/duet/experience/filters/inheritance/verify.py
 include examples/research/duet/experience/filters/joint.py
 include examples/research/duet/experience/filters/test_exchange.py
 include examples/research/duet/experience/filters/test_fields.py
@@ -2502,6 +2517,7 @@ include examples/research/duet/experience/origin_link/forecast.py
 include examples/research/duet/experience/origin_link/history.hpp
 include examples/research/duet/experience/origin_link/history.py
 include examples/research/duet/experience/origin_link/independent/PLAN.md
+include examples/research/duet/experience/origin_link/independent/README.md
 include examples/research/duet/experience/origin_link/independent/REPLAY.md
 include examples/research/duet/experience/origin_link/independent/census.py
 include examples/research/duet/experience/origin_link/independent/data/branches.csv
@@ -2529,6 +2545,7 @@ include examples/research/duet/experience/origin_link/independent/data/ranks.csv
 include examples/research/duet/experience/origin_link/independent/data/records.json
 include examples/research/duet/experience/origin_link/independent/data/states.csv
 include examples/research/duet/experience/origin_link/independent/data/tests.csv
+include examples/research/duet/experience/origin_link/independent/illustration.sha256
 include examples/research/duet/experience/origin_link/independent/origins.py
 include examples/research/duet/experience/origin_link/independent/replay.py
 include examples/research/duet/experience/origin_link/independent/run.py
