@@ -140,6 +140,7 @@ This is a meaningful **engineering demonstration**, not an independently replica
 | Component imports, configuration, packaged resources | **Locally checked** |
 | Representative CPU tests and native paired example | **Locally checked**, with documented exceptions and exclusions |
 | Midpoint checkpoint/continuation equality in the CPU example | **Verified for the stated source and environment** |
+| [Six-row Duet memory experiment](examples/research/duet/experience/cuda/README.md) | CUDA runner compiled for four targets. [CPU and host checks](examples/research/duet/experience/cuda/CHECKS.md) passed. Device testing remains open. |
 | Native/CUDA and larger-scale science implementation source | **Included in part**, not granted public GPU or full-evolution qualification |
 | Historical campaigns and technical results | **Public reading copies** in the [results archive](archived-results/), bounded to their recorded research sources |
 | General intelligence, broad evolvability, cooperation, cultural evolution | **Not established** |

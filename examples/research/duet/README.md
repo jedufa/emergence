@@ -13,6 +13,10 @@ timing blocked. At the original risk the blocked populations produced
 **more** breeding offspring. Ranking by births alone could hide the
 behavior we were looking for.
 
+For the six-row memory studies see the [latest CPU findings](experience/INHERITANCE_STUDIES.md)
+and [standalone CUDA implementation](experience/cuda/README.md).
+The CUDA build has passed host-side checks. Physical GPU testing remains open.
+
 Start with the [decision log and next experiments](experience/LOG.md),
 [first-payment evidence](experience/independent/RESULTS.md),
 [harvest and silent-circuit controls](experience/selection/MERIT.md)

@@ -9,7 +9,7 @@ files are incompatible with this controller. Do not reuse its directory.
 Use a fixed checkout and a durable local Linux filesystem that supports `flock`,
 hard links, atomic directory rename and `fsync`. Keep the output outside the checkout.
 Allow at least 2 GiB free in addition to the binaries, saved plan and results.
-Use Python 3.10+ and the native build prerequisites in this directory. The
+Use Python 3.10+ and the [native build prerequisites](README.md). The
 worker uses `nvidia-smi` to select the first device in `CUDA_VISIBLE_DEVICES`,
 or physical GPU 0 if no mask is set. Use physical indices or full GPU UUIDs
 in the mask. MIG identifiers are unsupported. Choose `--device N` for a specific visible physical index.
@@ -103,7 +103,10 @@ and kernel step settings, confirms two leading candidates on longer controls
 when available, and records the choice. The default ceiling is 8,192 worlds,
 limited by remaining cases and free VRAM with a 768 MiB reserve estimate. Use
 `--max-width N` to lower it. Calibration speed does not establish sustained
-throughput. Each launch checks one real case against the CPU in its first batch,
+throughput. Before accepting work, the selected K must also reproduce four
+[full-length historical controls](archive.json) with real memory use and row
+exchange. The launch record identifies these cases and their output digests.
+Each launch checks one real case against the CPU in its first batch,
 its last batch and each batch crossing a multiple of 16,384 assigned worlds.
 A CUDA allocation failure can subdivide a batch. All parts must pass together.
 There is no production CPU fallback.

@@ -1,6 +1,38 @@
 # Resume the Emergence investigation
 
-## Current CPU results on 27 December 2026
+## CUDA preparation on 27 December 2026
+
+**Phase 1 complete. No GPU run has started.** Remain on
+[codex/emergence-engine-repairs-20261227](https://github.com/jedufa/emergence/tree/codex/emergence-engine-repairs-20261227).
+The owner asked to review the implementation and discuss the hardware test
+before any launch. The previous GPU campaign stays stopped. Its results
+directory and command are unrelated to the new experiment.
+
+1. [Six-row scope, build and result schema](examples/research/duet/experience/cuda/README.md)
+2. [Evidence, failed checks and confidence limits](examples/research/duet/experience/cuda/CHECKS.md)
+3. [Launcher, status, stop, verification and restart](examples/research/duet/experience/cuda/OPERATIONS.md)
+4. [18 CPU regression cases](examples/research/duet/experience/cuda/archive.json)
+   and [host checks](examples/research/duet/experience/cuda/checks.json)
+
+The standalone CUDA path covers the S2400 six-row memory family with
+duplication, withdrawal, reading substitution and five transmission laws.
+It is built from the same native kernel with opt-in hooks. The optimized
+kernel snapshots the packed live flags before any death can clear one.
+All four CUDA builds linked. CPU archives and the optimized kernel running
+under a cooperative host scheduler agreed in the documented checks.
+No NVIDIA device was available. Occupancy, speed, driver behavior, actual
+device agreement and physical power-loss recovery are unknown.
+
+The next decision belongs to the owner. Discuss a short attended GPU test
+before choosing an unattended scientific assignment. No plan is bundled.
+Keep timing controls separate from the scientific denominator. Record a
+new design, origin and field keys, stopping rules and expected comparisons
+before collecting new results. Preserve every extinction, discrepancy and
+interrupted attempt. The launcher saves a completed batch atomically.
+After a reboot, repeating the same command validates the saved prefix and
+reruns any incomplete batch. There is no system startup service.
+
+## CPU results on 27 December 2026
 
 Use the public branch [codex/emergence-engine-repairs-20261227](https://github.com/jedufa/emergence/tree/codex/emergence-engine-repairs-20261227).
 This continuation starts after
