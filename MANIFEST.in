@@ -1916,6 +1916,7 @@ include examples/research/duet/experience/cuda/campaign.py
 include examples/research/duet/experience/cuda/dispatch.hpp
 include examples/research/duet/experience/cuda/genes.hpp
 include examples/research/duet/experience/cuda/genes_test.cpp
+include examples/research/duet/experience/cuda/host_lanes.cpp
 include examples/research/duet/experience/cuda/overlay.hpp
 include examples/research/duet/experience/cuda/protocol.hpp
 include examples/research/duet/experience/cuda/reference.cpp
@@ -3313,6 +3314,7 @@ include examples/research/duet/wiring/test_census.py
 include examples/research/patch_memory.cpp
 include examples/research/run_patch_memory.py
 include examples/research/selection_window_design.py
+include examples/research/w32_host_lanes.hpp
 include examples/research/w32_study.hpp
 include examples/research/week/ACHIEVEMENTS.md
 include examples/research/week/CROSSOVER.md
