@@ -29,7 +29,16 @@ The preliminary single-sign [invasion](../delay/invasion/PLAN.md) and [portabili
 
 All inferential tables use paired comparisons within a study. The intervals control the named family using Bonferroni percentile bounds from resampling whole origins. They do not adjust for the choice of new problems across studies. With few or no discordant outcomes these intervals can be degenerate. Counts and ties are reported for that reason. No historical or live GPU records enter these studies.
 
-## Work plan from here
+## Original work plan and subsequent results
+
+The [next research log](experience/LOG.md) follows all four questions
+below. The [founding audit](experience/founding/RESULTS.md) and
+[strict transfer](experience/independent/RESULTS.md) address the energy
+barrier. [Mutation separation](experience/erosion/README.md) and
+[rescue](experience/rescue/README.md) track failures. The
+[one-reading study](experience/memory/ACQUIRED.md) removes supplied
+history. The [competition](experience/contest/RESULTS.md) follows actual
+chromosome copies. The original targets are retained here for context.
 
 1. **Test self-sufficiency from the first generation.** Use new matched seeds, fixed risk 224, eligibility 31 or 60 from the first tick, and a common hard host at 60. Retain the paired readings and duplicate-latest control. Track losses by stage and first-payment balances. If initial acquisition collapses, distinguish initial policy from energy payments before increasing population.
 2. **Locate the long-run failure.** In 36,000-tick 60-unit hosts split mutation four ways, native only, circuit only, both, neither. At fixed earlier checkpoints transfer paired genomes to fresh common hosts. Follow changes in frequency of opposing coefficients, harvest and breeder yield. This separates failure of the ecology from loss of the inherited response.
@@ -38,6 +47,6 @@ All inferential tables use paired comparisons within a study. The intervals cont
 
 Freeze fresh keys and decision families before running those tests. Keep GPU timing work at its own pinned revision. Native GPU parity for the additional serial interventions would require a separate implementation and actual device comparisons.
 
-## Verification
+## Verification of the earlier series
 
 All 282 focused tests passed on Python 3.14.11. The representative CPU suite run during the investigation recorded 398 passes, one skip, two historical exclusions and three expected failures for missing historical runtime artifacts. The 15 source panels and both related timing and payment analyses were rescored from retained records. The serial tests do not certify GPU equivalence.

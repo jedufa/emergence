@@ -80,6 +80,7 @@ def verify(root):
     ref=m/"acquire.csv"
     fresh={
         "acquire":ref,
+        "edge":m/"edge.csv",
         "unbroken":m/"unbroken.csv",
         "internal":root/"internal/compare.csv",
         "founding":root/"founding/fresh.csv",
@@ -125,6 +126,7 @@ def verify(root):
         ("memory/flexible.py","flexible",m/"flexible-effects.csv",[]),
         ("memory/unbroken.py","unbroken",m/"unbroken-effects.csv",[]),
         ("memory/threshold.py","threshold",m/"threshold-effects.csv",["--independent",fresh["independent"]]),
+        ("memory/edge.py","edge",m/"edge-effects.csv",[]),
         ("memory/inplace.py","inplace",m/"inplace-effects.csv",[]),
         ("memory/establish.py","establish",m/"establish-effects.csv",[]),
         ("independent/study.py","independent",root/"independent/effects.csv",[]),

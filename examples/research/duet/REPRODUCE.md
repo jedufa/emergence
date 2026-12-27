@@ -1,5 +1,7 @@
 # Reproduce the W32 two-sign and energy studies
 
+For the new strict transfer, one-reading controls and recorded examples use [the internal memory replay guide](experience/REPLAY.md). The commands below cover the earlier series.
+
 Start at the repository root in Bash. These are CPU experiments using the serial W32 kernel. The study environment used Python 3.12.16, NumPy 2.3.5 and g++ 14.2 on a little-endian host. The scripts run directly from the checkout. The installable repository requires Python 3.14 or newer and its tests were run with Python 3.14.11. Keep assertions enabled. The drivers compile their own C++20 executables.
 
 ## Score saved records or regenerate them

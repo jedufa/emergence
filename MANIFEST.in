@@ -1780,6 +1780,7 @@ include examples/research/duet/establish.py
 include examples/research/duet/exact.hpp
 include examples/research/duet/experience/EARNED.md
 include examples/research/duet/experience/EARNED_PLAN.md
+include examples/research/duet/experience/LOG.md
 include examples/research/duet/experience/MODERATE.md
 include examples/research/duet/experience/MODERATE_PLAN.md
 include examples/research/duet/experience/PAIR.md
@@ -1787,6 +1788,7 @@ include examples/research/duet/experience/PAIR_PLAN.md
 include examples/research/duet/experience/PAYMENT.md
 include examples/research/duet/experience/PAYMENT_PLAN.md
 include examples/research/duet/experience/PLAN.md
+include examples/research/duet/experience/REPLAY.md
 include examples/research/duet/experience/RESULTS.md
 include examples/research/duet/experience/STATIONARY.md
 include examples/research/duet/experience/STATIONARY_PLAN.md
@@ -1830,6 +1832,7 @@ include examples/research/duet/experience/founding/run.py
 include examples/research/duet/experience/founding/test_founding.py
 include examples/research/duet/experience/independent/PLAN.md
 include examples/research/duet/experience/independent/RESULTS.md
+include examples/research/duet/experience/independent/SIGNALS.md
 include examples/research/duet/experience/independent/audit.py
 include examples/research/duet/experience/independent/checks.cpp
 include examples/research/duet/experience/independent/compiler.py
@@ -1879,13 +1882,16 @@ include examples/research/duet/experience/memory/ANATOMY_PLAN.md
 include examples/research/duet/experience/memory/DURATION.md
 include examples/research/duet/experience/memory/DURATION_PLAN.md
 include examples/research/duet/experience/memory/EDGE_PLAN.md
+include examples/research/duet/experience/memory/ESTABLISH.md
 include examples/research/duet/experience/memory/ESTABLISH_PLAN.md
 include examples/research/duet/experience/memory/FLEXIBLE.md
 include examples/research/duet/experience/memory/FLEXIBLE_PLAN.md
 include examples/research/duet/experience/memory/INPLACE.md
 include examples/research/duet/experience/memory/INPLACE_PLAN.md
 include examples/research/duet/experience/memory/PLAN.md
+include examples/research/duet/experience/memory/THRESHOLD.md
 include examples/research/duet/experience/memory/THRESHOLD_PLAN.md
+include examples/research/duet/experience/memory/UNBROKEN.md
 include examples/research/duet/experience/memory/UNBROKEN_PLAN.md
 include examples/research/duet/experience/memory/acquire.cpp
 include examples/research/duet/experience/memory/acquire.py
@@ -1967,6 +1973,7 @@ include examples/research/duet/experience/rescue/rescue.py
 include examples/research/duet/experience/rescue/test_rescue.py
 include examples/research/duet/experience/screen.cpp
 include examples/research/duet/experience/screen.py
+include examples/research/duet/experience/selection/MERIT.md
 include examples/research/duet/experience/selection/MERIT_PLAN.md
 include examples/research/duet/experience/selection/PLAN.md
 include examples/research/duet/experience/selection/RESULTS.md
