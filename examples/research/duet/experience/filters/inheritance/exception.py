@@ -37,10 +37,17 @@ def futures(key):
             yield field,mode
 
 
-def simulate(root,jobs):
+def shadow_adapter(cu,level,opening,alt):
+    customize(cu,level,opening,alt)
+    panel=opening.parent/"filters/inheritance/exception.cpp"
+    panel.write_text(r.build.replace(panel,panel.read_text(),"int main(int argc,","int post_mark(int argc,"))
+
+
+def simulate(root,jobs,shadow=False):
     root.mkdir()
     with tempfile.TemporaryDirectory() as work,ThreadPoolExecutor(jobs) as pool:
-        exe=r.build.build(Path(work),source=HERE/"exception.cpp",customize=customize)
+        exe=r.build.build(Path(work),source=HERE/("shadow.cpp" if shadow else "exception.cpp"),
+                          customize=shadow_adapter if shadow else customize)
         changes=r.edits()["IR"]
         def one(i):
             path=root/str(i)
@@ -61,5 +68,6 @@ if __name__=="__main__":
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("out",type=Path)
     cli.add_argument("--jobs",type=int,default=3)
+    cli.add_argument("--shadow",action="store_true")
     args=cli.parse_args()
-    simulate(args.out,args.jobs)
+    simulate(args.out,args.jobs,args.shadow)

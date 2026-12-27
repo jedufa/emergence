@@ -197,3 +197,6 @@ python3 -BS "$g/origins.py" /path/to/extracted/data
   involving a gatherer declined in all 17 histories reaching the
   challenge and rose again during high risk. No history under that
   rule survived the challenge.
+* [Vary the closing date](CUTOFF_RESULTS.md). Restoring rest-only
+  eligibility at 16,800 was followed by 165,747 births under that
+  rule. The same seed failed at several later closing dates.
