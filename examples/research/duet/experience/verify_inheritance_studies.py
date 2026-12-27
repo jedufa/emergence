@@ -135,7 +135,7 @@ def python(*args):
 
 def verify(sections,node):
     checks = {
-        'choices':[(C+'tighter.py',),(C+'actual.py',),(C+'residual.py',),
+        'choices':[(C+'tighter.py',),(C+'actual.py',),(C+'residual.py',),(C+'past.py',),
                    (D+'activation/audit.py',),(D+'activation/subsets.py',)],
         'conditional':[(N+'verify.py',)],
         'matched':[(N+'matched/verify.py',),(N+'matched/controls.py',),(N+'matched/check_foraging.py',)],

@@ -1,0 +1,73 @@
+field,comparison,encoding,step,slot,uid,action,age,history,group,route,matches,proposals,matched,changed,sign_split,winner_split,both
+4082144908,fixed_local,fixed_IR,57609,283,171477,5,1,30,1,input,0,60,0,1,0,0,0
+4082144908,fixed_local,fixed_IR,57609,283,171477,5,1,30,1,motor,0,70,0,0,0,0,0
+4082144908,fixed_local,fixed_local,57609,283,171477,0,1,30,2,input,0,60,0,2,0,0,0
+4082144908,fixed_local,fixed_local,57609,283,171477,0,1,30,2,motor,0,70,0,8,0,0,0
+4082144908,ordinary_local,ordinary_IR,57605,85,171456,6,3,34 28 36,3,input,12,60,60,14,3,3,3
+4082144908,ordinary_local,ordinary_IR,57605,85,171456,6,3,34 28 36,3,motor,12,70,70,10,0,0,0
+4082144908,ordinary_global,ordinary_IR,57605,85,171456,6,3,34 28 36,3,input,12,60,60,14,3,3,3
+4082144908,ordinary_global,ordinary_IR,57605,85,171456,6,3,34 28 36,3,motor,12,70,70,10,0,0,0
+4082144908,ordinary_local,ordinary_local,57605,85,171456,5,3,34 28 36,4,input,12,60,60,4,3,2,2
+4082144908,ordinary_local,ordinary_local,57605,85,171456,5,3,34 28 36,4,motor,12,70,70,10,0,0,0
+4082144908,ordinary_global,ordinary_global,57605,85,171456,5,3,34 28 36,4,input,12,60,60,4,3,2,2
+4082144908,ordinary_global,ordinary_global,57605,85,171456,5,3,34 28 36,4,motor,12,70,70,10,0,0,0
+4060000011,fixed_local,fixed_IR,57610,272,171474,5,2,30 30,5,input,0,60,0,4,0,0,0
+4060000011,fixed_local,fixed_IR,57610,272,171474,5,2,30 30,5,motor,0,70,0,6,0,0,0
+4060000011,fixed_local,fixed_local,57610,272,171474,0,2,30 30,6,input,14,60,60,5,11,8,4
+4060000011,fixed_local,fixed_local,57610,272,171474,0,2,30 30,6,motor,14,70,70,0,0,0,0
+4060000011,ordinary_global,ordinary_IR,57607,505,171470,0,1,22,7,input,0,60,0,2,0,0,0
+4060000011,ordinary_global,ordinary_IR,57607,505,171470,0,1,22,7,motor,0,70,0,10,0,0,0
+4060000011,ordinary_local,ordinary_IR,57610,272,171474,5,2,30 30,8,input,0,60,0,4,0,0,0
+4060000011,ordinary_local,ordinary_IR,57610,272,171474,5,2,30 30,8,motor,0,70,0,6,0,0,0
+4060000011,ordinary_local,ordinary_local,57610,272,171474,0,2,30 30,9,input,0,60,0,0,0,0,0
+4060000011,ordinary_local,ordinary_local,57610,272,171474,0,2,30 30,9,motor,0,70,0,0,0,0,0
+4060000011,ordinary_global,ordinary_global,57607,505,171470,5,1,22,10,input,0,60,0,0,0,0,0
+4060000011,ordinary_global,ordinary_global,57607,505,171470,5,1,22,10,motor,0,70,0,0,0,0,0
+4060010204,fixed_local,fixed_IR,57609,283,171476,5,1,30,11,input,0,60,0,1,0,0,0
+4060010204,fixed_local,fixed_IR,57609,283,171476,5,1,30,11,motor,0,70,0,8,0,0,0
+4060010204,fixed_local,fixed_local,57609,283,171476,0,1,30,12,input,0,60,0,1,0,0,0
+4060010204,fixed_local,fixed_local,57609,283,171476,0,1,30,12,motor,0,70,0,0,0,0,0
+4060010204,ordinary_local,ordinary_IR,57609,283,171477,5,1,30,1,input,0,60,0,1,0,0,0
+4060010204,ordinary_local,ordinary_IR,57609,283,171477,5,1,30,1,motor,0,70,0,0,0,0,0
+4060010204,ordinary_global,ordinary_IR,57616,473,171493,0,3,33 28 35,13,input,69,60,60,4,8,3,1
+4060010204,ordinary_global,ordinary_IR,57616,473,171493,0,3,33 28 35,13,motor,69,70,70,10,0,0,0
+4060010204,ordinary_local,ordinary_local,57609,283,171477,0,1,30,2,input,0,60,0,2,0,0,0
+4060010204,ordinary_local,ordinary_local,57609,283,171477,0,1,30,2,motor,0,70,0,8,0,0,0
+4060010204,ordinary_global,ordinary_global,57616,473,171493,5,3,33 28 35,14,input,69,60,60,2,10,2,2
+4060010204,ordinary_global,ordinary_global,57616,473,171493,5,3,33 28 35,14,motor,69,70,70,0,0,0,0
+4060020397,ordinary_global,ordinary_IR,57619,462,171489,5,6,29 29 26 31 28 33,15,input,86,60,60,0,10,0,0
+4060020397,ordinary_global,ordinary_IR,57619,462,171489,5,6,29 29 26 31 28 33,15,motor,86,70,70,0,0,0,0
+4060020397,ordinary_global,ordinary_global,57619,462,171489,0,6,29 29 26 31 28 33,16,input,168,60,60,6,7,4,3
+4060020397,ordinary_global,ordinary_global,57619,462,171489,0,6,29 29 26 31 28 33,16,motor,168,70,70,8,0,0,0
+4060030590,ordinary_local,ordinary_IR,57605,85,171456,6,3,34 28 36,3,input,12,60,60,14,3,3,3
+4060030590,ordinary_local,ordinary_IR,57605,85,171456,6,3,34 28 36,3,motor,12,70,70,10,0,0,0
+4060030590,ordinary_global,ordinary_IR,57605,85,171456,6,3,34 28 36,3,input,12,60,60,14,3,3,3
+4060030590,ordinary_global,ordinary_IR,57605,85,171456,6,3,34 28 36,3,motor,12,70,70,10,0,0,0
+4060030590,ordinary_local,ordinary_local,57605,85,171456,5,3,34 28 36,4,input,12,60,60,4,3,2,2
+4060030590,ordinary_local,ordinary_local,57605,85,171456,5,3,34 28 36,4,motor,12,70,70,10,0,0,0
+4060030590,ordinary_global,ordinary_global,57605,85,171456,5,3,34 28 36,4,input,12,60,60,4,3,2,2
+4060030590,ordinary_global,ordinary_global,57605,85,171456,5,3,34 28 36,4,motor,12,70,70,10,0,0,0
+4060040783,ordinary_local,ordinary_IR,57605,85,171456,6,3,34 28 36,3,input,12,60,60,14,3,3,3
+4060040783,ordinary_local,ordinary_IR,57605,85,171456,6,3,34 28 36,3,motor,12,70,70,10,0,0,0
+4060040783,ordinary_global,ordinary_IR,57605,85,171456,6,3,34 28 36,3,input,12,60,60,14,3,3,3
+4060040783,ordinary_global,ordinary_IR,57605,85,171456,6,3,34 28 36,3,motor,12,70,70,10,0,0,0
+4060040783,ordinary_local,ordinary_local,57605,85,171456,5,3,34 28 36,4,input,12,60,60,4,3,2,2
+4060040783,ordinary_local,ordinary_local,57605,85,171456,5,3,34 28 36,4,motor,12,70,70,10,0,0,0
+4060040783,ordinary_global,ordinary_global,57605,85,171456,5,3,34 28 36,4,input,12,60,60,4,3,2,2
+4060040783,ordinary_global,ordinary_global,57605,85,171456,5,3,34 28 36,4,motor,12,70,70,10,0,0,0
+4060050976,ordinary_global,ordinary_IR,57608,322,171470,0,2,42 36,17,input,14,60,60,0,5,5,0
+4060050976,ordinary_global,ordinary_IR,57608,322,171470,0,2,42 36,17,motor,14,70,70,0,0,0,0
+4060050976,ordinary_global,ordinary_global,57608,322,171470,5,2,42 36,18,input,14,60,60,0,5,0,0
+4060050976,ordinary_global,ordinary_global,57608,322,171470,5,2,42 36,18,motor,14,70,70,10,0,0,0
+4060061169,fixed_local,fixed_IR,57610,272,171474,5,2,30 30,19,input,0,60,0,4,0,0,0
+4060061169,fixed_local,fixed_IR,57610,272,171474,5,2,30 30,19,motor,0,70,0,6,0,0,0
+4060061169,fixed_local,fixed_local,57610,272,171474,0,2,30 30,20,input,14,60,60,5,11,8,4
+4060061169,fixed_local,fixed_local,57610,272,171474,0,2,30 30,20,motor,14,70,70,0,0,0,0
+4060071362,ordinary_local,ordinary_IR,57606,85,171456,6,4,12 6 14 22,21,input,5,60,60,15,11,9,6
+4060071362,ordinary_local,ordinary_IR,57606,85,171456,6,4,12 6 14 22,21,motor,5,70,70,0,0,0,0
+4060071362,ordinary_global,ordinary_IR,57606,85,171456,6,4,12 6 14 22,21,input,5,60,60,15,11,9,6
+4060071362,ordinary_global,ordinary_IR,57606,85,171456,6,4,12 6 14 22,21,motor,5,70,70,0,0,0,0
+4060071362,ordinary_local,ordinary_local,57606,85,171456,3,4,12 6 14 22,22,input,5,60,60,10,11,6,3
+4060071362,ordinary_local,ordinary_local,57606,85,171456,3,4,12 6 14 22,22,motor,5,70,70,15,0,0,0
+4060071362,ordinary_global,ordinary_global,57606,85,171456,3,4,12 6 14 22,22,input,5,60,60,10,11,6,3
+4060071362,ordinary_global,ordinary_global,57606,85,171456,3,4,12 6 14 22,22,motor,5,70,70,15,0,0,0

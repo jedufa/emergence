@@ -42,6 +42,25 @@ def hidden(wires,seq):
     return tuple(map(sign,r.s.replay(wires,seq)))
 
 
+def worked(net,native):
+    wires,motors = net
+    values = []
+    for c in (36,29):
+        history = (34,28,c)
+        revised = r.expand(wires,1,[0,0,1,0,0,0])
+        h = r.s.replay(revised,history)
+        require(h[1]==34-28 and h[2]==28-c and h[-1]==34-c,'worked example')
+        state,choice = dense(net,history,1,2,1,native)
+        require(tuple(map(sign,h))==state,'dense state')
+        baseline = r.s.scores(r.s.contributions(net,history,'joint'))
+        before = [b+n for b,n in zip(baseline,native,strict=True)]
+        after = [b+96*r.change(u,state[1],state[-1],0)
+                 for b,u in zip(before,motors[1],strict=True)]
+        require(before.index(max(before))==6 and after.index(max(after))==choice,'worked scores')
+        values.append([*history,*h,before[5],before[6],after[5],after[6],choice])
+    return q.encode('A B C h0 h1 h2 h3 h4 twin gather attack gather_new attack_new choice'.split(),values)
+
+
 def analyze(folder):
     archive = pool.read_pools(folder,pool.inputs.selected(pool.inputs.CASES))[0]
     margin = {(v['field'],v['comparison']):tuple(map(int,v['native'].split()))
@@ -49,6 +68,7 @@ def analyze(folder):
     groups = {}
     totals = {'input':Counter(),'motor':Counter()}
     raw,examples,ids = [],[],{}
+    focus = None
     for row in q.read(q.revisit.HERE/'choices.csv'):
         net = wires,motors = r.s.circuit(r.pair(row))
         if len(wires)==6:
@@ -65,6 +85,9 @@ def analyze(folder):
         prior = int(row['action'])
         base = tuple(u+v for u,v in zip(native,map(int,row['scores'].split()),strict=True))
         require(base.index(max(base))==prior and len(wires)==5,'original')
+        if row['field']=='4082144908' and row['comparison']=='ordinary_local' and prior==6:
+            require(seq==(34,28,36) and (34,28,29) in same and row['uid']=='171456','example inputs')
+            focus = worked(net,native)
         counts = {k:Counter() for k in totals}
         for v,_,t,pos,d in q.proposals(row,'relative'):
             kind = 'input' if pos<=5 else 'motor'
@@ -96,7 +119,8 @@ def analyze(folder):
     require(len(raw)==72 and [c['changed'] for c in totals.values()]==[202,230],'eligible coverage')
     print(len(groups),'distinct expressed inputs')
     print(totals)
-    return {'past.csv':q.encode(q.KEYS+['group','route','matches']+FIELDS,raw),
+    require(focus,'missing worked example')
+    return {'worked.csv':focus,'past.csv':q.encode(q.KEYS+['group','route','matches']+FIELDS,raw),
             'past_examples.csv':q.encode(q.KEYS+'group unit position delta edited other count seed agent alternative'.split(),examples)}
 
 
