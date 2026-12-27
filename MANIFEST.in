@@ -2203,7 +2203,10 @@ include examples/research/duet/experience/headroom/from_birth/five/origins.csv
 include examples/research/duet/experience/headroom/from_birth/five/summary.csv
 include examples/research/duet/experience/headroom/from_birth/five/trajectory.csv
 include examples/research/duet/experience/headroom/from_birth/forecast/PLAN.md
+include examples/research/duet/experience/headroom/from_birth/forecast/audit.py
 include examples/research/duet/experience/headroom/from_birth/forecast/panel.py
+include examples/research/duet/experience/headroom/from_birth/forecast/predict.py
+include examples/research/duet/experience/headroom/from_birth/forecast/test_forecast.py
 include examples/research/duet/experience/headroom/from_birth/repeat/PLAN.md
 include examples/research/duet/experience/headroom/from_birth/repeat/README.md
 include examples/research/duet/experience/headroom/from_birth/repeat/data/controls.csv
@@ -2562,6 +2565,7 @@ include examples/research/duet/experience/origin_link/history.py
 include examples/research/duet/experience/origin_link/independent/PLAN.md
 include examples/research/duet/experience/origin_link/independent/README.md
 include examples/research/duet/experience/origin_link/independent/REPLAY.md
+include examples/research/duet/experience/origin_link/independent/__init__.py
 include examples/research/duet/experience/origin_link/independent/census.py
 include examples/research/duet/experience/origin_link/independent/data/branches.csv
 include examples/research/duet/experience/origin_link/independent/data/entered_01.csv
