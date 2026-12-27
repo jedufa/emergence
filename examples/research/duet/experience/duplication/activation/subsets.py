@@ -37,7 +37,8 @@ def replay(events,records):
             result = subprocess.run([exe,root/'prefix'],text=True,check=True,
                                     input='%d %d\n'%key,capture_output=True)
             head,*inside,tail = csv.reader(result.stdout.splitlines())
-            require(head+tail==list(e.values()) and inside==[list(w.values()) for w in rows],
+            require([*map(str,key),*head,*tail]==list(e.values()) and
+                    [[*map(str,key),*row] for row in inside]==[list(w.values()) for w in rows],
                     f'different trace {key}')
             yield result.stderr.strip()
 

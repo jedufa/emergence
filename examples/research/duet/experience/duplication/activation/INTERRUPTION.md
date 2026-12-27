@@ -27,3 +27,13 @@ on the child's real history. Removing just one left the other in
 place. The trace repeated under random signs. This prompted the
 [subset check](SUBSETS_PLAN.md). The observation is selected and
 says nothing about population benefit.
+
+All 1,024 decisions or unchanged histories are now recorded. The
+first 596 came from the initial trace, the remaining 428 from the
+corrected observer. A separate subset audit stopped at 3950325014,
+random signs. Its reader compared a raw driver row with a CSV row
+that also contained seed and mode. The driver receives those keys
+as input. We restored the two columns in the reader, as the primary
+runner already does. Replaying all 24 multi-row cases under the
+alternate build then matched all stored cells, both endpoints and
+every previously measured single-row swap.
