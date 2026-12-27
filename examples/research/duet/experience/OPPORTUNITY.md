@@ -256,6 +256,9 @@ python3 -BS "$e/headroom/replay.py" --arm blank --index 22
 
 ## Audit trail
 
+See [release verification and file hashes](OPPORTUNITY_RELEASE.md) for
+the standalone archive and the byte comparisons after packaging.
+
 The [measurement receipt](OPPORTUNITY_MEASUREMENTS.json) hashes every
 data file in the accompanying evidence archive. The [verifier](verify_opportunity.py)
 recomputes those hashes, totals and analyses. From the repository
