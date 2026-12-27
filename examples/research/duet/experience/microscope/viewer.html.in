@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<meta name="color-scheme" content="light">
+<title>World microscope · Emergence</title>
+<style>
+:root{
+ --paper:#f5f2e9;--white:#fffef9;--ink:#112f3d;--teal:#007b70;--light:#d7eee6;--sea:#7ae1c8;
+ --orange:#b84213;--apricot:#ffc191;--slate:#52666b;--stroke:#dedfd5;--surface:#e9ece3;
+ --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+ --serif:Georgia,"Liberation Serif",serif;
+ --gutter:16px;--pad:21px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 "Avenir Next","Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{width:calc(100% - 60px);max-width:min(1144px,max(956px,100svh + 190px));margin:auto;padding:0 0 20px}
+button,input,select{font:inherit;color:inherit;cursor:pointer;line-height:1.2}
+button{border:0;background:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0;font-weight:600;white-space:nowrap}
+button:disabled{opacity:.36;cursor:default}
+button:not(:disabled):hover{filter:brightness(.93)}
+button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #e48436;outline-offset:3px}
+svg{display:block;width:1em;height:1em;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,h3,p,dl,dd,dt{margin:0}
+h1,h2,h3{font-weight:500;line-height:1.08;letter-spacing:-.03em;font-family:var(--serif)}
+h1{font-size:clamp(25px,2.4vw,36px)}
+h2{font-size:clamp(23px,2vw,29px)}
+h3{font-size:21px}
+small{font-size:12px;color:var(--slate)}
+.eyebrow{font:600 11px/1.25 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+[hidden]{display:none!important}
+.mast{display:flex;align-items:center;justify-content:space-between;padding:20px 2px}
+.identity{display:flex;align-items:center;gap:18px}
+.brand{font-size:12px;letter-spacing:.16em;font-weight:800;display:flex;align-items:center;gap:11px;color:var(--teal)}
+.brand svg{height:30px;width:30px;stroke:none;fill:currentColor}
+.identity h1{padding-left:18px;border-left:1px solid #b5c3bb}
+.provenance{display:flex;align-items:center;gap:20px;font:12px var(--mono);color:var(--slate)}
+.help{font:600 13px "Segoe UI",Arial,sans-serif;color:var(--ink);border:1px solid #bcc8bf;border-radius:20px;height:34px;padding:0 14px}
+.help svg{height:17px;width:17px}
+.panel{border-radius:16px;border:1px solid var(--stroke);background:var(--white);box-shadow:0 2px 3px #162e3810}
+.timeline{display:grid;grid-template-columns:154px 126px 1fr 86px;align-items:center;gap:22px;padding:12px var(--pad);margin-bottom:var(--gutter)}
+.time{display:flex;flex-direction:column;justify-content:center;gap:1px}
+.time small{color:var(--slate);display:flex;gap:7px;align-items:center}
+.time small::before{content:"";width:6px;height:6px;background:var(--orange);border-radius:50%}
+.running .time small::before{background:var(--teal)}
+#clock{font-weight:650;font-size:23px;letter-spacing:-.03em;line-height:1.15}
+#clock span{font-weight:400}
+.transport{display:flex;align-items:center;justify-content:center;gap:3px}
+.transport button{width:36px;height:42px}
+.transport svg{width:20px;height:20px}
+#play{background:var(--teal);color:white;width:44px;height:44px;border-radius:50%}
+#play svg{fill:currentColor;stroke:none}
+.scrubber{position:relative;padding-top:1px}
+.range{position:relative;height:25px;display:flex;align-items:center}
+#seek{width:100%;margin:0;appearance:none;-webkit-appearance:none;background:transparent;position:relative;z-index:2;height:25px;touch-action:pan-y}
+#seek::-webkit-slider-runnable-track{height:20px;background:none}
+#seek::-webkit-slider-thumb{-webkit-appearance:none;background:var(--teal);border-radius:50%;border:3px solid white;box-shadow:0 0 0 1px var(--teal);width:18px;height:18px;margin-top:1px}
+#seek::-moz-range-thumb{background:var(--teal);border-radius:50%;border:3px solid white;box-shadow:0 0 0 1px var(--teal);width:12px;height:12px}
+#seek::-moz-range-track{background:transparent}
+.rail{background:#dce1d8;position:absolute;left:8px;right:8px;height:5px;border-radius:5px}
+.rail b{height:100%;display:block;background:var(--teal);border-radius:5px}
+.rail::after{content:"";position:absolute;left:54%;width:2px;height:15px;top:-5px;background:#d7652a}
+.rlabels{position:relative;display:flex;justify-content:space-between;font:11px/1.3 var(--mono);color:var(--slate)}
+#pin{position:absolute;left:54%;top:-1px;transform:translateX(-50%);color:var(--orange);font:600 11px var(--mono);padding:1px 5px}
+#pin:hover{text-decoration:underline}
+select{font-size:13px;font-weight:600;min-height:36px;border-radius:8px;border:1px solid var(--stroke);padding:0 8px;background:var(--white)}
+.content{display:grid;grid-template-columns:1.125fr 1fr;gap:var(--gutter);align-items:stretch}
+.scene{padding:14px 16px 13px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.viewhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.viewhead strong{font:600 12px var(--mono);letter-spacing:.03em}
+.segment{display:flex;padding:3px;border-radius:9px;gap:1px;background:#eef0e9}
+.segment button{border-radius:7px;font-size:12px;font-weight:600;padding:7px 11px;color:var(--slate)}
+.segment button[aria-pressed=true]{background:var(--white);box-shadow:0 1px 3px #082a3730;color:var(--teal)}
+.board{position:relative;width:100%;margin:auto 0;background:#e8ede7;isolation:isolate;border-radius:8px}
+canvas{display:block;width:100%;height:auto;aspect-ratio:1;cursor:crosshair;touch-action:manipulation;border-radius:8px}
+#tip{position:absolute;z-index:4;pointer-events:none;background:#0e2e3bf5;box-shadow:0 2px 15px #042c3544;border-radius:8px;color:white;padding:11px 13px;font-size:12px;line-height:1.6;border:1px solid #ffffff44;min-width:168px}
+#tip strong{font-size:13px;display:block}
+#tip .tipline{color:#d5e5e3}
+#tip .tipact{color:#8be8d5}
+.legend{display:flex;align-items:center;gap:6px 14px;padding:1px;justify-content:center;flex-wrap:wrap;font-size:12px;color:#40575e;min-height:22px}
+.legend span{display:inline-flex;gap:5px;align-items:center;white-space:nowrap}
+.legend svg{width:14px;height:14px;stroke-width:1.7}
+.ramp{height:10px;width:90px;border-radius:3px;border:1px solid #122e3928}
+.hint{color:#52666b;font-size:12px;text-align:center;line-height:1.35}
+.aside{display:flex;flex-direction:column;gap:var(--gutter);min-width:0}
+.totals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-content:center;padding:15px 6px}
+.totals div{text-align:center;border-right:1px solid var(--stroke);display:flex;flex-direction:column-reverse;gap:3px}
+.totals div:last-child{border:0}
+.totals dt{font-size:12px;color:var(--slate)}
+.totals dd{font:600 22px/1 var(--mono);letter-spacing:-.03em}
+#gathers,#births{color:var(--teal)}
+#deaths{color:var(--orange)}
+.inspector{padding:var(--pad);display:flex;flex-direction:column;gap:11px;flex:1}
+.inspector .eyebrow{color:var(--teal)}
+.inspector .eyebrow::before{display:inline-block;content:"";width:8px;height:8px;border-radius:50%;margin-right:8px;background:#d55720}
+.inspector .eyebrow.other::before{background:#174979;border-radius:1px}
+#return{color:var(--teal);font-size:12px}
+#return svg{width:16px;height:16px}
+#identity{align-items:center}
+.badge{font-size:13px;padding:4px 10px;border-radius:20px;color:#146354;background:#d9f1e8;font-weight:700}
+.badge.loss{color:#953819;background:#fee5d5}
+.badge.rest{color:#314957;background:#e6eceb}
+#details{color:var(--slate);font-size:13px}
+#details b{color:var(--ink);font-weight:600}
+#details .site-note{display:block;color:#366659;margin-top:3px}
+#energy{font:600 19px/1.15 var(--mono);letter-spacing:-.025em}
+#change{font-size:13px;color:var(--teal);font-weight:600}
+#change.loss{color:var(--orange)}
+.spark{padding-top:8px;border-top:1px solid var(--stroke);margin-top:auto}
+#graph{display:block;width:100%;height:44px;margin:6px 0 0}
+#balance{font-size:12px;color:var(--slate)}
+#empty{font-size:14px;color:var(--slate);padding-top:7px}
+.lab{display:flex;flex:1;flex-direction:column;justify-content:space-between;gap:13px;position:relative;padding:var(--pad);border-radius:16px;color:#f6faf7;background:#112f3d;box-shadow:0 2px 4px #192e3914}
+.lab .eyebrow{color:var(--sea)}
+.lab #jump{font:12px var(--mono);color:#e6f4f1}
+.lab #jump svg{font-size:15px}
+.lab h2{color:#fffdf6;font-size:clamp(23px,2vw,29px)}
+.lab p{font-size:13px;line-height:1.4;color:#d4e5e3}
+.lab .segment{background:#0b232f;padding:4px;gap:4px}
+.lab .segment button{color:#c5d6d9;flex:1;padding:8px 5px;font-size:13px}
+#real[aria-pressed=true]{color:#102f3c;background:var(--sea)}
+#what[aria-pressed=true]{color:#46230e;background:var(--apricot)}
+#what:not([aria-pressed=true]){color:var(--apricot)}
+.readings{display:grid;grid-template-columns:1fr .44fr 1fr .44fr 1fr;align-items:center;text-align:center}
+.readings strong{font:600 23px/1 var(--mono);letter-spacing:-.03em}
+.readings small{display:block;font:11px/1.5 var(--mono);color:#bdd0d3}
+.readings span{color:#98b3b8;font-size:20px}
+#earlier,.lab .winner{color:var(--sea)}
+.lab.alt #earlier,.lab.alt .winner{color:var(--apricot)}
+.result{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #ffffff29;padding-top:12px;gap:19px}
+#verdict{min-width:25%;display:grid;gap:1px}
+#verdict small{color:#bdd0d3}
+.winner{font:500 24px/1.15 var(--serif)}
+.bars{flex:1;display:grid;grid-template-columns:auto 1fr 3ch;gap:6px 10px;align-items:center;font-size:12px;color:#c4d6d9}
+.bars .track{border-radius:4px;height:7px;background:#375361}
+.bars i{display:block;height:100%;background:#a9c1c6;border-radius:4px}
+.bars i.top{background:var(--sea)}
+.lab.alt .bars i.top{background:var(--apricot)}
+.bars b{font:600 13px var(--mono);color:white;text-align:right}
+#explain{min-height:2.8em}
+#more{font-size:12px;font-weight:500;color:#e3efee;text-decoration:underline;text-underline-offset:3px}
+footer{color:var(--slate);margin-top:13px;font-size:12px;padding:0 2px}
+footer button{color:var(--teal);font-size:12px}
+dialog{max-width:min(540px,94vw);max-height:88svh;border:1px solid var(--stroke);border-radius:16px;background:var(--white);color:var(--ink);padding:24px;box-shadow:0 18px 90px #05131e66}
+dialog::backdrop{background:#071d2a82}
+dialog p{margin:12px 0 0;font-size:14px;color:var(--slate)}
+dialog strong{color:var(--ink)}
+.close{height:32px;width:32px;border-radius:50%;background:#eef1ec;font-size:20px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:14px 0}
+td,th{padding:6px 8px;text-align:right;border-bottom:1px solid var(--stroke)}
+td:first-child,th:first-child{text-align:left}
+td.best{color:#046d61;background:#ddf0e9;font-weight:700}
+td.best:last-child{color:#96401e;background:#f9e6d5}
+#problem{padding:14px;background:#fbe2d2;color:#8f3317;border-radius:8px}
+@media(min-width:861px) and (max-height:820px){
+ :root{--pad:16px;--gutter:12px}
+ .mast{padding:11px 2px}.identity h1{font-size:28px}
+ .timeline{padding:8px 16px;grid-template-columns:130px 118px 1fr 85px;gap:18px}
+ .scene{gap:9px;padding:12px}
+ .legend{font-size:11.5px;gap:5px 10px}
+ .totals{padding:11px 5px}.totals dd{font-size:20px}
+ .inspector{gap:7px}.lab{gap:9px}.lab h2{font-size:24px}
+ .lab .segment button{padding:7px 4px}.readings strong{font-size:21px}
+ .result{padding-top:9px}.spark{padding-top:7px}#graph{height:38px}
+ .lab p{font-size:13px}footer{margin-top:9px}
+}
+@media(max-width:980px){
+ main{width:calc(100% - 28px)}:root{--gutter:12px;--pad:15px}
+ .timeline{grid-template-columns:127px 118px 1fr 82px;gap:14px}
+ .identity{gap:12px}.identity h1{padding-left:12px}
+ .viewhead .segment button{padding:7px 8px}
+ .scene{padding:12px}.legend{gap:4px 10px}.provenance>span{display:none}
+}
+@media(max-width:860px){
+ :root{--pad:18px}
+ main{max-width:640px}
+ .mast{padding:14px 2px}.identity{gap:9px}.identity h1{font-size:25px}
+ .brand{gap:7px;font-size:11px}.brand svg{height:24px;width:24px}
+ .timeline{grid-template-columns:1fr auto 1fr;gap:6px 10px;padding:10px 15px}
+ .scrubber{grid-column:1/-1;grid-row:2}.timeline select{justify-self:end}
+ .content{display:flex;flex-direction:column}.aside{display:contents}
+ .scene{order:1}.totals{order:2}.inspector{order:3}.lab{order:4;gap:14px}
+ .legend{gap:6px 12px}
+ .lab h2{font-size:26px}#graph{height:60px}
+ .viewhead .segment button{padding:7px 10px}
+ footer{flex-direction:column-reverse;align-items:flex-start!important;text-align:left}
+ .provenance{gap:6px}.help{height:32px;padding:0 10px;font-size:12px}
+}
+@media(max-width:520px){
+ :root{--pad:15px;--gutter:10px}
+ main{width:calc(100% - 20px)}
+ .brand{font-size:0;gap:0}.brand svg{width:26px;height:26px}.identity h1{border-left:0;padding:0;font-size:23px}
+ .help{height:30px;padding:0 8px;gap:4px}.help svg{width:15px;height:15px}
+ .mast{padding:11px 2px}
+ .timeline{grid-template-columns:1fr auto auto;gap:5px 7px;padding:11px 10px}
+ .time small{font-size:10px}#clock{font-size:18px}#clock span{font-size:15px}
+ .transport{gap:0}.transport button{width:32px;height:36px}#play{width:38px;height:38px}
+ .timeline select{padding:0 4px;min-height:33px;font-size:12px}
+ .scene{padding:10px;gap:9px}.viewhead .segment{width:100%}.viewhead .segment button{flex:1;padding:8px 4px}
+ .viewhead strong{display:none}.legend{gap:5px 9px;font-size:11px}.legend svg{width:12px;height:12px}
+ .hint{font-size:11px}.totals{padding:12px 0}.totals dt{font-size:11px}.totals dd{font-size:19px}
+ .inspector{gap:8px}#details,#balance{font-size:12px}#energy{font-size:17px}
+ .lab .eyebrow{font-size:10px}.lab #jump{font-size:11px}.lab h2{font-size:24px}
+ .lab .segment button{font-size:12px}
+ .inspector .eyebrow.other{font-size:10px;letter-spacing:.04em}
+ .result{gap:12px}.winner{font-size:21px}.bars{gap:5px 7px}
+ footer{font-size:11px}dialog{padding:17px}td,th{padding:5px;font-size:13px}
+}
+@media(max-width:365px){
+ #clock span,.help svg{display:none}.viewhead .segment button{font-size:11px}
+ .inspector .eyebrow.other{font-size:9px;letter-spacing:0}
+ .identity h1{font-size:21px}.lab .eyebrow{font-size:9px;letter-spacing:.04em}
+ .lab h2{font-size:22px}.totals dt{font-size:10px}
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0">
+<defs>
+ <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9c0-3.5 5.5-3.5 5.5 0 0 2.6-3 2-3 5M12 17v.1"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24"><path d="m7 5 8 7-8 7M18 5v14"/></symbol>
+ <symbol id="i-back" viewBox="0 0 24 24"><path d="m17 5-8 7 8 7M6 5v14"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3.5v17l15-8.5z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24"><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></symbol>
+ <symbol id="i-focus" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/><circle cx="12" cy="12" r="4"/></symbol>
+</defs>
+</svg>
+<main>
+<header class="mast">
+ <div class="identity">
+  <div class="brand"><svg aria-hidden="true" viewBox="0 0 32 32">
+    <circle cx="5" cy="5" r="4"/><circle cx="16" cy="5" r="3"/><circle cx="27" cy="5" r="3"/>
+    <circle cx="5" cy="16" r="3"/><rect x="11.5" y="11.5" width="9" height="9" rx="2" fill="#d55720"/>
+    <circle cx="27" cy="16" r="3"/><circle cx="5" cy="27" r="3"/><circle cx="16" cy="27" r="3"/><circle cx="27" cy="27" r="4"/>
+   </svg>EMERGENCE</div>
+  <h1>World microscope</h1>
+ </div>
+ <div class="provenance"><span>W32 &nbsp; / &nbsp; CPU replay &nbsp; / &nbsp; 51 ticks</span>
+  <button class="help" id="guideBtn"><svg aria-hidden="true"><use href="#i-help"/></svg>How to read</button></div>
+</header>
+<noscript>This offline replay requires JavaScript. Open the saved file in a current browser.</noscript>
+<p id="problem" role="alert" hidden></p>
+<div id="app" hidden>
+<section class="timeline panel" aria-label="Playback controls">
+ <div class="time"><small class="eyebrow" id="status">Paused</small><div id="clock"><span>Tick</span> <b id="now" class="num"></b></div></div>
+ <div class="transport">
+  <button id="prev" aria-label="Previous tick" title="Previous tick (left arrow)"><svg aria-hidden="true"><use href="#i-back"/></svg></button>
+  <button id="play" aria-label="Play" title="Play or pause (space)"><svg aria-hidden="true"><use id="playIcon" href="#i-play"/></svg></button>
+  <button id="next" aria-label="Next tick" title="Next tick (right arrow)"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
+ </div>
+ <div class="scrubber">
+  <div class="range">
+   <div class="rail" aria-hidden="true"><b id="fill"></b></div>
+   <input id="seek" aria-label="Absolute simulation tick" type="range" min="68380" max="68430" value="68407" step="1">
+  </div>
+  <div class="rlabels"><span>68,380</span><button id="pin" title="Return to the recorded choice and agent">68,407 · choice</button><span>68,430</span></div>
+ </div>
+ <select id="speed" aria-label="Playback speed">
+  <option value="1">1 tick/s</option><option value="2">2 ticks/s</option><option value="4" selected>4 ticks/s</option><option value="8">8 ticks/s</option>
+ </select>
+</section>
+<div class="content">
+ <section class="scene panel" aria-label="Recorded world">
+  <div class="viewhead">
+   <strong>32 × 32</strong>
+   <div class="segment" id="layers" role="group" aria-label="Map layer">
+    <button data-layer="actions" aria-pressed="true">Actions</button>
+    <button data-layer="food" aria-pressed="false">Food</button>
+    <button data-layer="waste" aria-pressed="false">Waste</button>
+    <button data-layer="spoiled" aria-pressed="false">Spoilage</button>
+    <button data-layer="events" aria-pressed="false">Events</button>
+   </div>
+  </div>
+  <div class="board">
+   <canvas id="grid" width="1280" height="1280" aria-label="32 by 32 toroidal grid. Arrow keys move the cursor. Press Enter to inspect." tabindex="0">The world map requires canvas.</canvas>
+   <div id="tip" hidden></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <p class="hint" id="hint"></p>
+ </section>
+ <div class="aside">
+  <dl class="totals panel" aria-label="World totals for this tick">
+    <div><dt>Alive</dt><dd id="alive"></dd></div><div><dt>Gathers</dt><dd id="gathers"></dd></div>
+    <div><dt>Fees paid</dt><dd id="fees"></dd></div><div><dt>Births</dt><dd id="births"></dd></div>
+    <div><dt>Deaths</dt><dd id="deaths"></dd></div>
+  </dl>
+  <section class="inspector panel" aria-label="Selected individual">
+   <div class="row"><span class="eyebrow" id="following">Following</span><button id="return"><svg aria-hidden="true"><use href="#i-focus"/></svg>Find 204139</button></div>
+   <div id="identity" class="row"><h2 id="who"></h2><span class="badge" id="act"></span></div>
+   <p id="details"></p>
+   <div class="spark" id="spark">
+    <div class="row"><strong id="energy"></strong><span id="change"></span></div>
+    <svg id="graph" viewBox="0 0 400 48" preserveAspectRatio="none" role="img" aria-label="Energy at the start of each recorded decision"></svg>
+    <p id="balance"></p>
+   </div>
+   <p id="empty" hidden></p>
+  </section>
+  <section class="lab" id="lab" aria-label="Comparison of the recorded decision and a hypothetical decision">
+   <div class="row"><span class="eyebrow">One decision · 204139</span>
+    <button id="jump" title="Locate this decision on the grid"><svg aria-hidden="true"><use href="#i-focus"/></svg>Tick 68,407</button>
+   </div>
+   <h2>Would a loss change the choice?</h2>
+   <p>Change the first balance from 41 to 55. The next two stay fixed. The map always shows what happened.</p>
+   <div class="segment" role="group" aria-label="Earlier energy reading">
+    <button id="real" aria-pressed="true">Recorded gain</button>
+    <button id="what" aria-pressed="false">Hypothetical loss</button>
+   </div>
+   <div class="readings" aria-label="Ending balances of the three preceding ticks">
+    <div><strong id="earlier"></strong><small>68,404</small></div><span aria-hidden="true">→</span>
+    <div><strong id="middle"></strong><small>68,405</small></div><span aria-hidden="true">→</span>
+    <div><strong id="latest"></strong><small>68,406</small></div>
+   </div>
+   <div class="result">
+    <div id="verdict" aria-live="polite"><small id="case"></small><strong class="winner" id="winner"></strong></div>
+    <div class="bars">
+     <span>Gather</span><div class="track"><i id="bar5"></i></div><b id="score5"></b>
+     <span>Rest</span><div class="track"><i id="bar0"></i></div><b id="score0"></b>
+    </div>
+   </div>
+   <div class="row"><p id="explain"></p><button id="more">All scores</button></div>
+  </section>
+ </div>
+</div>
+<footer class="row"><span>Seed 3710088572 &nbsp;·&nbsp; Personal memory cost &nbsp;·&nbsp; 1 energy per 32 unit-ticks on average</span>
+ <button id="methods">About this replay</button></footer>
+</div>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+ <div class="row"><h2 id="guideTitle">Reading the world</h2><button class="close" aria-label="Close guide">×</button></div>
+ <p><strong>Start at the orange ring.</strong> It follows agent 204139 at site 706, the third column from the left and the 23rd row down. Tap any agent to inspect its history or an empty site to inspect it. The blue square follows your selection.</p>
+ <p><strong>Each tick starts with the map.</strong> Food and waste are shown after the environment updates. Dots show choices made there. The living count is measured before those choices. Births and deaths are outcomes of that tick. A newborn can act in the next frame.</p>
+ <p><strong>A gather can harm the agent.</strong> Plus and minus signs show food gained or lost before costs. A hollow circle means the gather yielded nothing. Hollow arrows mark blocked moves. Any action except rest costs one energy. Movement and memory can cost extra. Rest can trigger mating. Each parent pays 15 energy.</p>
+ <p><strong>Why look back two ticks?</strong> Spoilage is hidden. Each site has separate schedules for odd and even ticks. A good harvest on an odd tick often predicts another good harvest two ticks later.</p>
+ <p><strong>The thin line follows energy.</strong> It covers the selected agent’s recorded decisions. The bright point is the current starting balance. The faded line is its recorded future.</p>
+ <p><strong>Controls.</strong> Space plays or pauses. Left and right step through time. Home and End go to the ends. Focus the grid with Tab, then move across sites with the arrow keys and press Enter to inspect. Press Escape to leave the grid.</p>
+</dialog>
+<dialog id="about" aria-labelledby="aboutTitle">
+ <div class="row"><h2 id="aboutTitle">About this replay</h2><button class="close" aria-label="Close">×</button></div>
+ <p>Emergence · W32 · seed 3710088572 · own32. This offline file contains 51 consecutive decision ticks from a CPU simulation. The 32 × 32 grid wraps at all edges. Site numbering begins at zero in the upper left.</p>
+ <p>The population began with 256 agents that already had an energy-based foraging policy. Neither chromosome held a memory unit. Mutations could add, wire or delete units, up to six. Each tick, a living agent paid one energy with probability equal to its memory width divided by 32.</p>
+ <p>Food risk rose after 57,600 ticks. This world survived the original challenge and was selected for a closer look afterward. The clip contains 24,792 choices, 189 births and 163 deaths. These observations all belong to one population.</p>
+ <p>Two payment implementations reproduced the 28 measurement windows through tick count 72,000 and all 51 captured frames exactly. The alternative balance is a private decision test. Changing the first balance only switches between two stored sets of action scores. No alternative outcome was fed into the world.</p>
+</dialog>
+<dialog id="all" aria-labelledby="allTitle">
+ <div class="row"><h2 id="allTitle">Seven competing actions</h2><button class="close" aria-label="Close scores">×</button></div>
+ <p>The highest score wins. These scores refer only to agent 204139 at tick 68,407, whichever tick is on the map.</p>
+ <table><thead><tr><th>Action</th><th>Recorded</th><th>Hypothetical</th></tr></thead><tbody id="matrix"></tbody></table>
+ <p id="equation"></p>
+ <p>With the current balance, site and all other native features held fixed, the older reading changes which action wins. This is a local response test. An entire alternative history could change many other things.</p>
+</dialog>
+<script>
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id);
+const tests=__LAB__;
+const names=["Rest","North","East","South","West","Gather","Attack"];
+const grid=$("grid"), ctx=grid.getContext("2d");
+const units=grid.width/32;
+const fnum=new Intl.NumberFormat("en-US");
+const fmt=n=>fnum.format(n);
+const delta=n=>n>0?"+"+n:n<0?"−"+Math.abs(n):"0";
+const clamp=(x,low,high)=>Math.max(low,Math.min(x,high));
+const teal="#007968", coral="#c34c20", ink="#163948", blue="#226698", orange="#e46720";
+let data, frames, current, index, fixed, lookup, occupancy, born, gone;
+let timer=null, layer="actions", selected=null, emptySite=null, cursor=null, keyboard=false;
+const histories=new Map();
+const coord=s=>[s%32,Math.floor(s/32)];
+const center=s=>coord(s).map(v=>(v+.5)*units);
+const glyph=(body)=>'<svg aria-hidden="true" viewBox="0 0 16 16">'+body+"</svg>";
+const icons={
+ rest:'<circle cx="8" cy="8" r="4.3" stroke="none" fill="#46606b"/>',
+ gain:'<circle cx="8" cy="8" r="7" stroke="none" fill="#007968"/><path stroke="white" d="M5 8h6 M8 5v6"/>',
+ loss:'<rect x="1.5" y="1.5" width="13" height="13" rx="3" stroke="none" fill="#c34c20"/><path stroke="white" d="M5 8h6"/>',
+ none:'<circle cx="8" cy="8" r="5" stroke="#766631"/>',
+ move:'<path fill="#226698" stroke="none" d="M2 1L15 8L2 15L5 8Z"/>',
+ attack:'<path stroke="#902954" stroke-width="2.5" d="M3 3l10 10M13 3L3 13"/>',
+ birth:'<path stroke="#007968" stroke-width="3" d="M2 8h12M8 2v12"/>',
+ death:'<path stroke="#c34c20" stroke-width="3" d="M3 3l10 10M13 3L3 13"/>',
+ safe:'<rect x="1" y="1" width="14" height="14" rx="2" fill="#c4e7dc" stroke="none"/>',
+ bad:'<rect x="1" y="1" width="14" height="14" rx="2" fill="#efa374" stroke="none"/>'
+};
+function key(symbol, text) {return "<span>"+glyph(icons[symbol])+text+"</span>"}
+function legend(){
+ let entries, hint;
+ if(layer==="actions"){
+  entries=[key("rest","Rest"),key("gain","Gather +"),key("loss","Gather −"),key("none","Gather 0"),key("move","Move"),key("attack","Attack")];
+  hint="Select any agent to follow it. The orange ring marks agent 204139.";
+ }else if(layer==="events"){
+  entries=[key("birth","Birth"),key("death","Death"),key("move","Changed site"),key("rest","Alive at start")];
+  hint="An agent can move or die, freeing its site for a birth in the same tick.";
+ }else if(layer==="spoiled"){
+  entries=[key("safe","Safe"),key("bad","Spoiled"),key("rest","Resident")];
+  hint="This layer reveals the hazard that agents cannot see.";
+ }else{
+  const food=layer==="food";
+  const bg=food?"#087c68":"#bb4b23";
+  entries=["<span>0</span>",'<i class="ramp" style="background:linear-gradient(to right,#f6f5ea,'+bg+')"></i>',
+   "<span>"+(food?"145 food":"70 waste")+"</span>",key("rest","Resident")];
+  hint="Pre-action amounts. The scale stays fixed across all 51 ticks.";
+ }
+ $("legend").innerHTML=entries.join("");
+ $("hint").textContent=hint;
+}
+function rect(x,y,w,h,r,fill){
+ ctx.fillStyle=fill;
+ ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();
+}
+function circle(x,y,r,fill){
+ ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();
+}
+function stroke(path,color,width){
+ ctx.beginPath();ctx.lineCap="round";ctx.lineJoin="round";
+ ctx.strokeStyle=color;ctx.lineWidth=width;
+ for(const points of path){
+  ctx.moveTo(points[0],points[1]);
+  for(let n=2;n<points.length;n+=2)ctx.lineTo(points[n],points[n+1]);
+ }
+ ctx.stroke();
+}
+function ring(x,y,r,w,color){
+ ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke();
+}
+function arrow(x,y,a,moved){
+ ctx.save();ctx.translate(x,y);ctx.rotate((a-2)*Math.PI/2);
+ ctx.beginPath();ctx.moveTo(-12,-13);ctx.lineTo(15,0);ctx.lineTo(-12,13);ctx.lineTo(-7,0);ctx.closePath();
+ ctx.lineWidth=4;ctx.strokeStyle=blue;ctx.fillStyle=blue;
+ if(moved)ctx.fill();else ctx.stroke();
+ ctx.restore();
+}
+function drawAction(x,y,r){
+ const a=r[5],gain=r[7];
+ if(a===0){circle(x,y,9.5,"#46606b");return}
+ if(a===5){
+  if(gain>0){
+   circle(x,y,15.3,teal);stroke([[x-6,y,x+6,y],[x,y-6,x,y+6]],"white",3.3);
+  }else if(gain<0){
+   rect(x-14,y-14,28,28,6,coral);stroke([[x-6,y,x+6,y]],"white",4);
+  }else ring(x,y,11.5,4.5,"#766631");
+ }else if(a===6)stroke([[x-10,y-10,x+10,y+10],[x-10,y+10,x+10,y-10]],"#902954",6);
+ else arrow(x,y,a,r[1]!==r[8]);
+}
+function tint(start,end,t){
+ return "rgb("+start.map((c,i)=>Math.round(c+(end[i]-c)*t)).join(",")+")";
+}
+function drawEvents(x,y,s,r){
+ const moves=r&&r[1]!==r[8],dies=gone.has(s),birth=born.has(s);
+ if(!moves&&!dies&&!birth){if(r)circle(x,y,7,"#a0b1ad");return}
+ // A newborn can share a site with a departure or a death on this map.
+ // Split the mark when both occur so that later events hide no earlier one.
+ const count=Number(!!moves)+Number(dies)+Number(birth);
+ let mark=0;
+ function start(){
+  ctx.save();
+  ctx.translate(x+(mark++-(count-1)/2)*38/count,y);
+  if(count>1)ctx.scale(.58,.68);
+ }
+ if(moves){start();arrow(0,0,r[5],true);ctx.restore()}
+ if(dies){start();stroke([[-10,-10,10,10],[-10,10,10,-10]],coral,6.5);ctx.restore()}
+ if(birth){start();stroke([[-12,0,12,0],[0,-12,0,12]],teal,6.5);ctx.restore()}
+}
+function paint(){
+ ctx.fillStyle="#fffcf6";ctx.fillRect(0,0,grid.width,grid.height);
+ for(let s=0;s<1024;s++){
+  const [x,y]=center(s),r=occupancy[s];
+  let fill=r?"#e0e9e4":"#edf0e9";
+  if(layer==="food")fill=tint([246,245,234],[8,124,104],current.food[s]/145);
+  if(layer==="waste")fill=tint([246,245,234],[187,75,35],current.waste[s]/70);
+  if(layer==="spoiled")fill=current.spoiled[s]?"#efa374":"#c4e7dc";
+  rect(x-19,y-19,38,38,4,fill);
+  if(layer==="events")drawEvents(x,y,s,r);
+  else if(r&&layer==="actions")drawAction(x,y,r);
+  else if(r){circle(x,y,9,"#f8f6e8");circle(x,y,6.7,ink)}
+ }
+ const focus=lookup.get(data.focus.uid);
+ if(focus){
+  const [x,y]=center(focus[1]);
+  ring(x,y,28,12,"#fffdf4");ring(x,y,28,7,orange);
+  for(const p of [-1,1]){
+   stroke([[x+p*35,y,x+p*44,y],[x,y+p*35,x,y+p*44]],"#fffdf4",9);
+   stroke([[x+p*35,y,x+p*44,y],[x,y+p*35,x,y+p*44]],orange,4);
+  }
+ }
+ const s=selected===null?emptySite:lookup.get(selected)?.[1];
+ if(s!=null && s!==focus?.[1]){
+  const [x,y]=center(s);ctx.strokeStyle="white";ctx.lineWidth=10;ctx.strokeRect(x-19,y-19,38,38);
+  ctx.strokeStyle="#174979";ctx.lineWidth=5;ctx.strokeRect(x-19,y-19,38,38);
+ }
+ if(cursor!==null){
+  const [x,y]=center(cursor);
+  ctx.strokeStyle="#102e39";ctx.lineWidth=3;ctx.strokeRect(x-18,y-18,36,36);
+ }
+}
+function actionLabel(r){
+ const a=r[5],x=r[7];
+ if(a===5)return "Gather "+delta(x);
+ if(a>=1&&a<=4)return names[a]+(r[1]===r[8]?" · blocked":"");
+ return names[a];
+}
+function attributes(s){
+ return "Food "+current.food[s]+" · Waste "+current.waste[s]+" · "+(current.spoiled[s]?"Spoiled":"Safe");
+}
+function tooltip(){
+ const tip=$("tip");
+ if(cursor===null){tip.hidden=true;return}
+ const r=occupancy[cursor], pair=coord(cursor), b=born.get(cursor), d=gone.get(cursor);
+ const id=r?"Agent "+r[0]:"Unoccupied";
+ const act=r?'<div class="tipact">'+actionLabel(r)+" · Energy "+r[2]+" → "+(r[9]??"died")+"</div>":"";
+ const event=(b?"Birth "+b[0]+" · "+b[2]+" + "+b[3]:"")+(b&&d?"<br>":"")+(d?"Death "+d[0]:"");
+ tip.innerHTML="<strong>"+id+" · Site "+cursor+"</strong>"+act+
+  '<div class="tipline">'+attributes(cursor)+"</div>"+(r?"Width "+r[4]+" · Fee "+r[6]:"")+
+  (event?"<div>"+event+"</div>":"");
+ tip.hidden=false;
+ const size=grid.clientWidth,x=(pair[0]+.5)*size/32,y=(pair[1]+.5)*size/32;
+ const left=x<size/2?x+17:x-17-tip.offsetWidth;
+ tip.style.left=clamp(left,4,size-tip.offsetWidth-4)+"px";
+ tip.style.top=clamp(y-tip.offsetHeight/2,4,size-tip.offsetHeight-4)+"px";
+}
+function point(e){
+ const rect=grid.getBoundingClientRect();
+ return clamp(Math.floor((e.clientX-rect.left)*32/rect.width),0,31)+
+        32*clamp(Math.floor((e.clientY-rect.top)*32/rect.height),0,31);
+}
+function text(id,s){$(id).textContent=s}
+function plot(uid){
+ const seq=histories.get(uid),values=seq.filter(Boolean).map(r=>r[2]);
+ const lo=Math.min(...values)-2,hi=Math.max(...values)+2;
+ const x=i=>5+390*i/(frames.length-1),y=v=>43-(v-lo)*38/(hi-lo);
+ const line=[];
+ for(let i=0;i<seq.length;i++) if(seq[i])line.push(x(i)+","+y(seq[i][2]));
+ const cut=x(index),py=y(seq[index][2]);
+ const points=line.join(" ");
+ $("graph").innerHTML='<defs><clipPath id="past"><rect width="'+cut+'" height="48"/></clipPath></defs>'+
+  '<path d="M5 43H395" stroke="#d9ded6" stroke-width="1"/>'+
+  '<polyline points="'+points+'" stroke="#b7c9c4" stroke-width="2.2" stroke-linejoin="round"/>'+
+  '<polyline points="'+points+'" stroke="#007b70" stroke-width="2.5" stroke-linejoin="round" clip-path="url(#past)"/>'+
+  '<path d="M'+cut+' 4V43" stroke="#c35a25" stroke-dasharray="2,3" stroke-width="1.3"/>'+
+  '<circle cx="'+cut+'" cy="'+py+'" r="4.3" stroke="#fffef9" stroke-width="1.8" fill="#ca511a"/>';
+ $("graph").setAttribute("aria-label","Starting energy during this clip ranged from "+(lo+2)+" to "+(hi-2)+". Current balance "+seq[index][2]+".");
+}
+function inspect(){
+ const r=lookup.get(selected);
+ $("spark").hidden=!r;$("empty").hidden=!!r;
+ $("return").hidden=selected===data.focus.uid;
+ $("following").classList.toggle("other",selected!==data.focus.uid);
+ $("act").hidden=!r;
+ text("following",selected===null?"Selected site":"Following · tick "+fmt(current.tick));
+ if(!r){
+  if(selected===null){
+   const b=born.get(emptySite),d=gone.get(emptySite),a=occupancy[emptySite];
+   text("who","Site "+emptySite);
+   text("details",attributes(emptySite));
+   text("empty",(a?"Agent "+a[0]+" is here.":"No agent here before decisions.")+
+    (b?" Agent "+b[0]+" is born here.":"")+(d?" Agent "+d[0]+" dies here.":""));
+  }else{
+   const seq=histories.get(selected),start=seq.findIndex(Boolean),end=seq.length-1-seq.slice().reverse().findIndex(Boolean);
+   text("who","Agent "+selected);text("details","Outside this individual’s recorded decisions.");
+   text("empty","This agent acted from tick "+fmt(frames[start].tick)+" through "+fmt(frames[end].tick)+". Move the slider there, or select a different agent.");
+  }
+  return;
+ }
+ const [uid,site,e,age,width,act,fee,take,end,bal,hp,depth]=r;
+ text("who","Agent "+uid);
+ text("act",actionLabel(r));
+ $("act").className="badge"+(take<0?" loss":take>0?"":" rest");
+ $("details").innerHTML="Site <b>"+site+(site!==end?" → "+end:"")+"</b> &nbsp;·&nbsp; Age <b>"+age+
+  "</b> &nbsp;·&nbsp; Health <b>"+hp+"</b> &nbsp;·&nbsp; Memory <b>"+width+(width===1?" unit":" units")+"</b>";
+ if(layer!=="actions"){
+  let note=attributes(site);
+  if(layer==="events"){
+   const b=born.get(site),d=gone.get(site);
+   note=[b?"Birth "+b[0]+" from parents "+b[2]+" and "+b[3]:"",d?"Death "+d[0]:""].filter(Boolean).join(" · ")||note;
+  }
+  $("details").innerHTML+='<span class="site-note">'+note+'</span>';
+ }
+ text("energy","Energy "+e+(bal===null?"":" → "+bal));
+ text("change",bal===null?"Died this tick":(bal===e?"No change":"Net "+delta(bal-e)));
+ $("change").className=bal===null||bal<e?"loss":"";
+ const child=current.births.find(b=>b[2]===uid||b[3]===uid);
+ let pieces=[];
+ if(act===5)pieces.push("Food "+delta(take));
+ if(act!==0)pieces.push("Action −1");
+ else pieces.push("Rest 0");
+ if(act>=1 && act<=4)pieces.push(bal!==null?"Move "+delta(bal-e+fee+1):"Movement attempt");
+ pieces.push("Memory "+delta(-fee));
+ if(child)pieces.push("Birth −15");
+ text("balance",pieces.join("   ·   "));
+ plot(uid);
+}
+function experiment(caseIndex){
+ const variant=tests[caseIndex],snapshot=variant.history,s=variant.scores;
+ const winner=s.indexOf(Math.max(...s));
+ $("lab").classList.toggle("alt",!!caseIndex);
+ $("real").setAttribute("aria-pressed",String(!caseIndex));
+ $("what").setAttribute("aria-pressed",String(!!caseIndex));
+ ["earlier","middle","latest"].forEach((key,i)=>text(key,snapshot[i]));
+ text("case",caseIndex?"Would choose":"Chose");
+ text("winner",names[winner]);
+ for(const k of [0,5]){
+  text("score"+k,s[k]);
+  $("bar"+k).style.width=(s[k]/800*100)+"%";
+  $("bar"+k).classList.toggle("top",k===winner);
+ }
+ const change=snapshot[1]-snapshot[0],margin=Math.abs(s[0]-s[5]);
+ text("explain","A "+(change>0?"gain":"loss")+" of "+Math.abs(change)+" leaves the third unit at "+
+  delta(variant.state[2])+". "+names[winner]+" wins by "+margin+" points.");
+}
+function allScores(){
+ $("matrix").innerHTML=names.map((a,i)=>"<tr><td>"+a+"</td>"+tests.map(t=>
+  '<td class="'+(t.scores[i]===Math.max(...t.scores)?"best":"")+'">'+t.scores[i]+"</td>"
+ ).join("")+"</tr>").join("");
+ text("equation","The third memory unit retains the older balance minus the next one. Its value changes from 41 − 47 = −6 to 55 − 47 = +8. Both other units stay at −47 and 0.");
+}
+function display(i){
+ index=clamp(i,0,frames.length-1);
+ current=frames[index];lookup=new Map(current.agents.map(r=>[r[0],r]));
+ occupancy=Array(1024).fill(null);current.agents.forEach(r=>occupancy[r[1]]=r);
+ born=new Map(current.births.map(b=>[b[1],b]));gone=new Map(current.deaths.map(d=>[d[1],d]));
+ text("now",fmt(current.tick));$("seek").value=current.tick;
+ $("seek").setAttribute("aria-valuetext","Tick "+fmt(current.tick));
+ $("fill").style.width=(index*100/(frames.length-1))+"%";
+ $("prev").disabled=index===0;$("next").disabled=index===frames.length-1;
+ text("alive",current.agents.length);text("gathers",current.agents.filter(a=>a[5]===5).length);
+ text("fees",current.agents.reduce((v,r)=>v+r[6],0));
+ text("births",current.births.length);text("deaths",current.deaths.length);
+ paint();tooltip();inspect();
+}
+function pause(){
+ if(timer!==null)clearInterval(timer);
+ timer=null;$("playIcon").setAttribute("href","#i-play");
+ $("play").setAttribute("aria-label","Play");
+ text("status","Paused");document.body.classList.remove("running");
+}
+function play(){
+ if(index===frames.length-1)display(0);
+ text("status","Playing");document.body.classList.add("running");
+ $("playIcon").setAttribute("href","#i-pause");$("play").setAttribute("aria-label","Pause");
+ timer=setInterval(()=>{
+  display(index+1);
+  if(index===frames.length-1)pause();
+ },1000/Number($("speed").value));
+}
+function toggle(){if(timer===null)play();else pause()}
+function seek(i){pause();display(i)}
+function locate(reset){
+ selected=data.focus.uid;emptySite=null;cursor=null;
+ if(reset){seek(fixed);experiment(0)}else{inspect();paint();tooltip()}
+}
+function choose(s){
+ pause();const r=occupancy[s];selected=r?r[0]:null;emptySite=r?null:s;
+ cursor=null;tooltip();inspect();paint();
+}
+function guide(id){pause();$(id).showModal()}
+function listen(){
+ $("prev").onclick=()=>seek(index-1);$("next").onclick=()=>seek(index+1);
+ $("play").onclick=toggle;
+ $("seek").oninput=e=>seek(Number(e.target.value)-frames[0].tick);
+ $("speed").onchange=()=>{if(timer!==null){pause();play()}};
+ $("pin").onclick=()=>locate(true);$("jump").onclick=()=>{locate(true);$("grid").scrollIntoView({block:"nearest"})};
+ $("return").onclick=()=>locate(false);
+ $("real").onclick=()=>experiment(0);$("what").onclick=()=>experiment(1);
+ $("more").onclick=()=>guide("all");$("methods").onclick=()=>guide("about");
+ $("guideBtn").onclick=()=>guide("guide");
+ document.querySelectorAll("dialog").forEach(d=>{
+  d.querySelector("button.close").onclick=()=>d.close();
+  d.addEventListener("click",e=>{
+   const box=d.getBoundingClientRect();
+   if(e.target===d&&(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom))d.close();
+  });
+ });
+ document.querySelectorAll("[data-layer]").forEach(b=>b.onclick=()=>{
+  layer=b.dataset.layer;
+  document.querySelectorAll("[data-layer]").forEach(el=>el.setAttribute("aria-pressed",String(b===el)));
+  legend();inspect();paint();
+ });
+ grid.addEventListener("pointermove",e=>{
+  if(e.pointerType==="touch")return;
+  const s=point(e);if(cursor===s)return;keyboard=false;cursor=s;tooltip();paint();
+ });
+ grid.addEventListener("pointerleave",()=>{if(!keyboard){cursor=null;tooltip();paint()}});
+ grid.addEventListener("click",e=>choose(point(e)));
+ grid.addEventListener("blur",()=>{keyboard=false;cursor=null;tooltip();paint()});
+ grid.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){grid.blur();return}
+  const keys=["ArrowUp","ArrowRight","ArrowDown","ArrowLeft","Enter"];
+  if(!keys.includes(e.key))return;
+  e.preventDefault();e.stopPropagation();pause();keyboard=true;
+  const s=cursor??lookup.get(selected)?.[1]??emptySite??data.focus.site;
+  if(e.key==="Enter"){choose(s);return}
+  const [x,y]=coord(s);
+  cursor=((y+(e.key==="ArrowDown")-(e.key==="ArrowUp")+32)%32)*32+
+          (x+(e.key==="ArrowRight")-(e.key==="ArrowLeft")+32)%32;
+  tooltip();paint();
+ });
+ document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()});
+ document.addEventListener("keydown",e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||document.querySelector("dialog[open]")||e.target.tagName==="SELECT")return;
+  if(e.key===" "){
+   if(e.target.tagName==="BUTTON")return;
+   e.preventDefault();if(!e.repeat)toggle();return;
+  }
+  const pos={ArrowLeft:index-1,ArrowRight:index+1,Home:0,End:frames.length-1};
+  if(Object.hasOwn(pos,e.key)){e.preventDefault();seek(pos[e.key])}
+ });
+}
+async function load(){
+ const bytes=Uint8Array.from(atob("__FRAMES__"),ch=>ch.charCodeAt(0));
+ const decoded=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+ data=await new Response(decoded).json();
+ frames=data.frames;fixed=frames.findIndex(f=>f.tick===data.focus.tick);selected=data.focus.uid;
+ for(let i=0;i<frames.length;i++)for(const r of frames[i].agents){
+  if(!histories.has(r[0]))histories.set(r[0],Array(frames.length).fill(null));
+  histories.get(r[0])[i]=r;
+ }
+ $("app").hidden=false;
+ listen();legend();experiment(0);allScores();display(fixed);
+}
+return load().catch(error=>{
+ $("app").hidden=true;$("problem").hidden=false;
+ text("problem","The offline replay could not open. Use the complete saved HTML file with JavaScript enabled in a browser that supports gzip decompression.");
+ console.error(error);
+});
+})();
+</script>
+</body>
+</html>

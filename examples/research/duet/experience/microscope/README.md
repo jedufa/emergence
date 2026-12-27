@@ -125,3 +125,20 @@ frames. The selected interval contained 24,792 choices, 189 births and
 163 deaths. Of 279 movement attempts, 116 changed the individual's site.
 There were 19,498 rest actions, 5,008 gathering actions and seven attacks.
 A rest can enable automatic mating. No separate mating choice is encoded.
+
+## Explore the replay offline
+
+After extracting `new-frames` above, use the thrift replay’s `decision.raw`
+or recreate it in a fresh directory with the first command.
+
+```bash
+python3 -B "$m/../thrift/replay.py" --out new-case
+python3 -B "$m/build_viewer.py" new-frames new-case/decision.raw world-microscope.html
+```
+
+The builder checks the frames, window rows and decision digest. Open
+the single HTML file in a current browser with JavaScript and gzip
+`DecompressionStream` support. It opens paused at tick 68407. Select a
+resident to follow it, use the arrow keys to step, or press Space to play.
+The hypothetical loss replaces 41 with 55 in the fixed comparison only.
+All map layers, counts and energy histories stay on the recorded path.

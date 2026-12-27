@@ -76,6 +76,8 @@ not change the first decision.
 The [cross-over and standardized decisions](CROSSOVER_RESULTS.md) found
 a reversal in which order of gains and losses favored gathering across
 the two exposures. The reciprocal survival test was inconclusive.
+A [chromosome transfer](TRANSFER_RESULTS.md) reversed the behavioral
+preference in both directions in the single selected pair.
 
 ## Reproduction
 

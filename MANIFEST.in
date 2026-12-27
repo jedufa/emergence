@@ -1800,9 +1800,11 @@ include examples/research/duet/experience/aperiodic/CROSSOVER.md
 include examples/research/duet/experience/aperiodic/CROSSOVER_RESULTS.md
 include examples/research/duet/experience/aperiodic/DURATION.md
 include examples/research/duet/experience/aperiodic/GARDEN.md
+include examples/research/duet/experience/aperiodic/PARTS.md
 include examples/research/duet/experience/aperiodic/PLAN.md
 include examples/research/duet/experience/aperiodic/README.md
 include examples/research/duet/experience/aperiodic/TRANSFER.md
+include examples/research/duet/experience/aperiodic/TRANSFER_RESULTS.md
 include examples/research/duet/experience/aperiodic/audit.py
 include examples/research/duet/experience/aperiodic/calendar.cpp
 include examples/research/duet/experience/aperiodic/cross.cpp
@@ -1891,6 +1893,8 @@ include examples/research/duet/experience/erosion/score.py
 include examples/research/duet/experience/erosion/study.cpp
 include examples/research/duet/experience/erosion/test_erosion.py
 include examples/research/duet/experience/fertility/PLAN.md
+include examples/research/duet/experience/fertility/run.py
+include examples/research/duet/experience/fertility/world.cpp
 include examples/research/duet/experience/founding/PILOT.md
 include examples/research/duet/experience/founding/PLAN.md
 include examples/research/duet/experience/founding/RESULTS.md
@@ -2044,9 +2048,11 @@ include examples/research/duet/experience/memory/threshold.py
 include examples/research/duet/experience/memory/unbroken.cpp
 include examples/research/duet/experience/memory/unbroken.py
 include examples/research/duet/experience/microscope/README.md
+include examples/research/duet/experience/microscope/build_viewer.py
 include examples/research/duet/experience/microscope/capture.cpp
 include examples/research/duet/experience/microscope/extract.py
 include examples/research/duet/experience/microscope/test_microscope.py
+include examples/research/duet/experience/microscope/viewer.html.in
 include examples/research/duet/experience/moderate.cpp
 include examples/research/duet/experience/moderate.py
 include examples/research/duet/experience/one_world.py
