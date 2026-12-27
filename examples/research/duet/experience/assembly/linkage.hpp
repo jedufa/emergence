@@ -51,9 +51,12 @@ struct Origin {
 
 struct Decision {
     Uid parent{},born{},site{},energy{},source[2]{},matches{},choices[4]{};
+    unsigned inputs[12]{};
+    std::string copies;
     void emit() const {
         for (auto v:{parent,born,site,energy,source[0],source[1],matches,
                      choices[0],choices[1],choices[2],choices[3]}) std::cout<<v<<',';
+        for (auto v:inputs) std::cout<<v<<',';
     }
 } decision[2];
 Uid child{};
@@ -79,6 +82,27 @@ void examine(int slot,Uid id,uint2 key,Decision& d,Uid step) {
     d.energy=field<std::int16_t>(before,kEnergyOffset)[slot];
     assert(d.energy>=60 && d.energy<=32767);
     std::copy_n(g.source,2,d.source);
+
+    // Enough native input data to rescore the two real choices and all
+    // alternatives independently outside the simulator.
+    const auto* occupancy=field<std::uint16_t>(before,kOccupancyOffset);
+    d.inputs[0]=field<std::int16_t>(before,kHealthOffset)[slot];
+    d.inputs[1]=field<std::uint16_t>(before,kResourceOffset)[d.site];
+    d.inputs[2]=field<std::uint8_t>(before,kWdlActiveOffset)[d.site];
+    d.inputs[3]=field<std::uint8_t>(before,kJungleOffset)[d.site];
+    d.inputs[4]=field<std::uint16_t>(before,kEedImpactOffset)[d.site];
+    d.inputs[5]=field<std::uint16_t>(before,kEedPendingOffset)[d.site];
+    d.inputs[6]=field<std::uint16_t>(before,kScentOffset)[d.site];
+    d.inputs[7]=field<std::uint16_t>(before,kWasteOffset)[d.site];
+    d.inputs[8]=field<std::uint16_t>(before,kAgeOffset)[slot];
+    d.inputs[9]=occupancy[movement_target(d.site,1)]!=kEmpty;
+    d.inputs[10]=occupancy[movement_target(d.site,2)]!=kEmpty;
+    d.inputs[11]=field<std::uint8_t>(before,kTerrainOffset)[d.site];
+    auto add=[&](int v){ assert(v>=-2 && v<=2); d.copies+=char('2'+v); };
+    d.copies="w";
+    for (int a=0;a<2;++a) for (int l=0;l<kPolicyLoci;++l)
+        add(field<std::int8_t>(before,kPolicyAllelesOffset)[policy_allele_index(a,l,slot)]);
+    for (const auto& source:g.policy) for (const auto& strand:source) for (int v:strand) add(v);
     alignas(64) std::uint8_t scratch[kStateBytes];
     std::memcpy(scratch,before,kStateBytes);
     auto* p=field<std::int8_t>(scratch,kPolicyAllelesOffset);
@@ -129,5 +153,6 @@ void emit(long first_closed) {
     assert(bool(first_closed)==bool(child));
     std::cout<<child<<',';
     for (const auto& d:decision) d.emit();
+    for (const auto& d:decision) std::cout<<(d.copies.empty() ? "0" : d.copies)<<',';
 }
 } // namespace linkage

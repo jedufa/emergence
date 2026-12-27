@@ -193,7 +193,7 @@ void snapshot(const std::string& path,Arena& z) {
 
 int main(int argc,char** argv) {
 #ifdef ASSEMBLY_LINKAGE
-    const std::set<std::string> arms={"whole","split","bodies","weights","mix"};
+    const std::set<std::string> arms={"whole","split","bodies","weights","mix","before","after"};
 #else
     const std::set<std::string> arms={"founder","whole","mix","linked","native","memory","early","late","full",
                                         "policy","trait","mirror"};
@@ -201,9 +201,6 @@ int main(int argc,char** argv) {
     unsigned seed;
     std::string name;
     if (argc!=2 || !(std::cin>>seed>>name) || !arms.contains(name)) return 2;
-#ifdef ASSEMBLY_LINKAGE
-    linkage::choose(name);
-#endif
     const std::string path=argv[1];
     gate::duration=2400;
     auto z=create(seed,bare,true,false,Rule{0,6,24,24,8,false,false,0});
@@ -216,6 +213,11 @@ int main(int argc,char** argv) {
         w.q={};
         w.obs={};
         w.rule=RuleSet(name,i);
+#ifdef ASSEMBLY_LINKAGE
+        if (name=="before") linkage::choose(i==1 ? "mix":"bodies");
+        else if (name=="after") linkage::choose(i==1 ? "bodies":"mix");
+        else linkage::choose(name);
+#endif
         assembly::native_mask=w.rule.mask();
         assembly::edit_policy=w.rule.edit_native && name!="trait";
         assembly::edit_traits=w.rule.edit_native && name!="policy";

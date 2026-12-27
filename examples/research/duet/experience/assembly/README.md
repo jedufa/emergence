@@ -103,3 +103,67 @@ resting pair of two nonfounders. These groups are selected by early
 outcomes and comparisons across them are descriptive. All planned tests
 in `res/effects.csv` include all 256 matched starts. Their means are
 differences of binary rates. Exact tests use discordant pairs only.
+
+## Repeat the independent assortment test
+
+The [linkage experiment](LINKAGE.md) starts 256 different worlds. The
+[timing study](WHEN.md) adds two arms and reuses two of its histories.
+No mutation operates. Each of the seven arms starts with empty memory
+and incurs no charge. The linkage test separates reassortment of policy
+weights from reassortment of traits. It includes the earlier whole and
+mix rules on the new seeds.
+
+```bash
+e=examples/research/duet/experience/assembly
+python3 "$e/linkage.py" assembly-data/linkage
+python3 "$e/linkage.py" assembly-data/linkage --checks
+python3 "$e/linkage.py" assembly-data/linkage --analyze
+python3 "$e/linkage.py" assembly-data/linkage --verify
+python3 "$e/test_assortment.py"
+```
+
+The check command runs a build without the linkage extensions for whole
+and mix on eight fixed origins. Then it repeats all seven histories for
+those origins with the alternate opening predicate, compiler settings and
+inheritance implementation. The primary method selects the address when
+drawing the parental copy. The alternate method lets the normal kernel
+produce the newborn and then copies the required whole class before that
+agent can act. A table of expected addresses independently checks each
+allele. Native block counters in the intermediate treatments count visits
+to blocks, even when multiple blocks use a common address.
+
+### How to check one real choice
+
+The [observer](linkage.hpp) copies the pre-action native row after site
+updates. It records both progenitors’ two policy homologs at each relevant
+agent’s birth. At the first qualifying ordinary birth the observed parents
+were both born after closure. Each parent actually chose rest on that
+step. Recompute the decision using each possible pair of intact policy
+homologs from its two progenitors on a scratch copy. No later prediction
+or simulation sees the alternative. The lowest child ID breaks ties.
+
+In the linkage panel, `lead` is the lower-UID parent and `other` is the
+higher. Each side’s copies field starts with w followed by six 112-digit
+blocks. Subtract two from every digit. The first two blocks are the
+agent’s received strands. Next come both strands of its lower-UID
+progenitor, then both of its higher-UID progenitor. Addresses use
+feature × 7 + action. There are no edits and the physical clock
+coefficients are zero. The four control labels 00, 01, 10 and 11 index
+one whole copy from each progenitor in that order. Bit i of matches is
+one when pair i exactly equals the received strands. Whole, split,
+bodies and before must have at least one match at a measured choice.
+
+[The verifier](linkage.py) decodes these strands, checks the transmitted
+eight-locus blocks, reconstructs the native inputs from recorded body and
+site values, clips to ±127, averages homologs toward zero, multiplies by
+the feature vector and chooses the first maximum. It must reproduce
+every reported action. The resulting `res/decisions.csv` contains seven
+scores for the real and four alternative decisions per parent. Native
+codes 0–6 mean rest, north, east, south, west, gather and attack.
+
+In `res/probes.csv`, observed counts only the worlds reaching this event.
+The absent worlds remain in the population tests. A parent without an
+exact copy has no identical pair among its four alternatives. A parent
+without rest would fail to rest under all four. A pair without rest
+includes at least one such parent. A new combination can matter to an
+action even if the corresponding population later dies.
