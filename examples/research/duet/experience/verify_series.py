@@ -20,7 +20,8 @@ from examples.research.duet.experience.unforced import study as u
 # Folder, measurements basename, contrasts basename
 STUDIES = [("growth", "fresh", "fresh-effects"), ("launch", "launch", "launch-effects"),
            ("unforced", "panel", "panel-effects"), ("horizon", "horizon", "horizon-effects"),
-           ("empty", "empty", "empty-effects"), ("sparse", "full", "effects")]
+           ("empty", "empty", "empty-effects"), ("sparse", "full", "effects"),
+           ("bias", "bias", "effects"), ("seven", "seven", "effects")]
 
 
 def require(condition, label):
@@ -105,11 +106,55 @@ def reversal(root):
             name = f"{i:03}.csv"
             shutil.copyfile(path/name, tmp/name)
         invoke("reversal/study.py", tmp, "--read")
-        invoke("reversal/audit.py", tmp)
+        invoke("reversal/audit.py", tmp, "--calendar")
         invoke("reversal/describe.py", tmp)
         for file in tmp.glob("*.csv"):
             if not file.stem.isdigit():
                 require((path/file.name).read_bytes() == file.read_bytes(), "different "+file.name)
+
+
+def add_followups(root, result):
+    from examples.research.duet.experience import from_zero
+    from examples.research.duet.experience.timing import replay as long_run
+    from examples.research.duet.experience.bias import study as b
+
+    raw = root/"bias/bias.csv"
+    selected = root/"bias/selected.csv"
+    from_zero.verify(selected)
+    require((root/"bias/ledger.csv").read_bytes() == (HERE/"bias/ledger.csv").read_bytes(),
+            "founder ledger differs")
+    with raw.open(newline="") as f:
+        matching = [r for r in csv.DictReader(f) if r["seed"] == str(from_zero.SEED)
+                    and r["constant"] == "1" and r["phase"] != "short"]
+    same(matching, records(selected), b.HEADER, "native-row example differs")
+    require((root/"roots/counters.csv").read_bytes() == selected.read_bytes(),
+            "family trace differs")
+    with tempfile.TemporaryDirectory() as work:
+        tmp = Path(work)/"trace"
+        shutil.copytree(root/"roots", tmp)
+        invoke("roots/trace.py", tmp, "--check", "--archive", raw.resolve())
+        for file in tmp.glob("*"):
+            require(file.read_bytes() == (root/"roots"/file.name).read_bytes(),
+                    "different family trace "+file.name)
+    invoke("inherited/score.py", root/"inherited", "--check", "--bias", raw)
+    for name in ("inherited/births", "inherited/windows", "bias/selected", "bias/ledger",
+                 "roots/lives", "roots/terminal", "roots/link"):
+        result[name] = stats(root/(name+".csv"))
+    for folder, table, prior in [("ceiling", "ceiling", root/"growth/fresh.csv"),
+                                  ("timing", "timing", raw)]:
+        path = root/folder/(table+".csv")
+        effects = root/folder/"effects.csv"
+        calculated = invoke(folder+"/study.py", path, "--check", "--against", prior)
+        require(calculated == effects.read_bytes(), "different effects for "+folder)
+        result[folder] = dict(raw=stats(path), effects=stats(effects))
+    for ix in long_run.HASH:
+        path = root/f"timing/solo{ix}.csv"
+        long_run.verify(path, ix)
+        key = long_run.study.KEYS[ix]
+        actual = [r for r in records(root/"timing/timing.csv") if int(r["seed"]) == key[0]
+                  and r["phase"] in ("source", "switch", "switch_parity")]
+        same(actual, records(path), long_run.study.HEADER, "different extended replay")
+        result["timing/solo"+str(ix)] = stats(path)
 
 
 def verify(root):
@@ -124,6 +169,7 @@ def verify(root):
     result["chronicle"] = stats(root/"chronicle/windows.csv")
     discovery(root)
     inherited(root)
+    add_followups(root, result)
     reversal(root)
     result["reversal"] = {name: stats(root/f"reversal/{name}.csv")
                           for name in ("windows", "chromosomes", "effects")}

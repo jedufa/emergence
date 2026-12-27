@@ -2020,6 +2020,15 @@ include examples/research/duet/experience/parity/retrospective.py
 include examples/research/duet/experience/parity/test_payments.py
 include examples/research/duet/experience/payment.cpp
 include examples/research/duet/experience/payment.py
+include examples/research/duet/experience/relay/PLAN.md
+include examples/research/duet/experience/relay/README.md
+include examples/research/duet/experience/relay/REPLICATION.md
+include examples/research/duet/experience/relay/check.cpp
+include examples/research/duet/experience/relay/replicate.py
+include examples/research/duet/experience/relay/score.py
+include examples/research/duet/experience/relay/study.py
+include examples/research/duet/experience/relay/test_relay.py
+include examples/research/duet/experience/relay/world.cpp
 include examples/research/duet/experience/report.hpp
 include examples/research/duet/experience/rescue/PLAN.md
 include examples/research/duet/experience/rescue/README.md
@@ -2054,6 +2063,7 @@ include examples/research/duet/experience/selection/test_merit.py
 include examples/research/duet/experience/selection/test_shadow.py
 include examples/research/duet/experience/sense.hpp
 include examples/research/duet/experience/seven/PLAN.md
+include examples/research/duet/experience/seven/RESULTS.md
 include examples/research/duet/experience/seven/study.py
 include examples/research/duet/experience/seven/world.cpp
 include examples/research/duet/experience/spark/README.md
