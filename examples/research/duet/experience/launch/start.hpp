@@ -5,8 +5,9 @@ namespace {
 namespace launch {
 using namespace growth;
 enum Policy { bare, random_weights, forager };
-inline std::unique_ptr<Arena> create(unsigned seed,int policy,bool low,bool scattered) {
-    auto z=std::make_unique<Arena>(seed,Rule{1,6,24,24,8,false,false},60,64,low);
+inline std::unique_ptr<Arena> create(unsigned seed,int policy,bool low,bool scattered,
+                                     Rule rule=Rule{1,6,24,24,8,false,false}) {
+    auto z=std::make_unique<Arena>(seed,rule,60,64,low);
     World& w=z->w;
     alignas(64) std::uint8_t raw[kStateBytes]{};
     const std::int64_t uid=1;

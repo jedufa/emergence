@@ -39,9 +39,10 @@ static_assert(length(1)==10 && length(2)==22 && length(3)==36);
 struct Rule {
     int initial{1}, ceiling{6}, grow{4}, shrink{4}, point{8};
     bool by_rank{}, duplicate{};
+    int floor{1};  // zero permits an empty chromosome, opt-in only
     void check() const {
         // The numerical guard is independent of the experiment's ceiling.
-        assert(initial>=1 && initial<=ceiling && ceiling<=128);
+        assert((floor==0 || floor==1) && initial>=floor && initial<=ceiling && ceiling<=128);
         assert(point>=0 && point<=1024 && grow>=0 && shrink>=0 && grow+shrink<=1024);
     }
 };
@@ -49,7 +50,7 @@ struct Rule {
 inline int move_size(int n,const Rule& rule,unsigned draw) {
     const int value=draw&1023u;
     if (value<rule.grow) return std::min(n+1,rule.ceiling);
-    if (value<rule.grow+rule.shrink) return std::max(n-1,1);
+    if (value<rule.grow+rule.shrink) return std::max(n-1,rule.floor);
     return n;
 }
 
@@ -60,7 +61,7 @@ struct Strand {
     void reset(int n) { size=n; bases.assign(length(n),0); }
     void edit(int next,int from=-1) {
         const int i=size;
-        assert(next>=1 && next<=128 && std::abs(next-i)<=1);
+        assert(next>=0 && next<=128 && std::abs(next-i)<=1);
         bases.resize(length(next),0);
         if (next>size && from>=0) {
             assert(from<i);
@@ -75,7 +76,7 @@ struct Strand {
     }
     int mutate(uint2 key,std::uint64_t child,int parent,int rate) {
         int changes=0;
-        if (!rate) return changes;
+        if (!rate || !size) return changes;
         const int stop=std::max(22,length(size));
         for (int k=0;k<stop;k+=4) {
             const auto v=counter_rng4x32(key,0x71cf03u,child,parent,k/4);
@@ -144,6 +145,7 @@ struct Circuit {
         }
     }
     void step(int x,int bound) {
+        if (units.empty()) return;
         int tmp[128];
         apply(h.data(),tmp,x,bound);
         std::copy_n(tmp,size(),h.data());
@@ -223,7 +225,7 @@ struct WorldState : State {
                                     int(draw.x&1023u)<rule.grow+rule.shrink;
                 tally.additions+=next>s.size;
                 tally.deletions+=next<s.size;
-                if (next!=s.size) s.edit(next,rule.duplicate ? int(high_product(draw.y,unsigned(s.size))) : -1);
+                if (next!=s.size) s.edit(next,rule.duplicate && s.size ? int(high_product(draw.y,unsigned(s.size))) : -1);
             }
             tally.largest=std::max(tally.largest,s.size);
             for (int q=0;q<states;++q) {

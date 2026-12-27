@@ -55,7 +55,8 @@ struct Trace {
     void replay(const Circuit& net,int bound,int* out,int keep,int change=0,int replacement=0,
                 bool pad=false) const {
         const int width=net.size();
-        if (width<1 || width>128) std::abort();
+        if (!width) return;
+        if (width<0 || width>128) std::abort();
         assert(keep>=0 && (!pad || keep));
         int a[2][128];
         std::fill_n(a[0],width,0);
