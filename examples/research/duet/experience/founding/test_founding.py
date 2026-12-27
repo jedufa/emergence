@@ -69,3 +69,39 @@ def test_combined_success_and_paired_controls():
     np.testing.assert_array_equal(effects["earlier"],[2,0])
     np.testing.assert_array_equal(effects["duplicate"],[-1,0])
     np.testing.assert_array_equal(effects["first_payment"],[.65,0])
+
+
+def test_audit_and_per_origin_resampling(tmp_path):
+    from examples.research.duet.experience.founding import audit
+
+    # Synthetic data. Neither keys nor simulator output are used here.
+    cases=[]
+    for i in range(8):
+        records={}
+        for name in audit.CONFIG:
+            for stage in audit.STAGES:
+                records[name,stage] = dict(alive=512, breeders=200, ticks=2400,
+                                           first_direct=8, direct=19)
+        if i%2==0:
+            records["strict","6"]["alive"]=0
+            records["strict","1"]["first_direct"]=0
+            records["strict","1"]["direct"]=0
+        if i%3==0:
+            records["mild30","6"]["alive"]=0
+        records["adjusted","1"]["first_direct"]=i
+        records["mild30","last"]["breeders"]=120+i
+        records["mild30","drop"]["breeders"]=134-i
+        records["mild30","repeat"]["breeders"]=219-i
+        cases.append(records)
+
+    table={k:{v:np.array([case[k][v] for case in cases]) for v in x} for k,x in cases[0].items()}
+    report=compare.confirm.panel.summarize(compare.effects(table),seed=126771,draws=20000)
+    path=tmp_path/"effects.csv"
+    with path.open("w",newline="") as f:
+        writer=csv.DictWriter(f,fieldnames=report[0].keys())
+        writer.writeheader()
+        writer.writerows(report)
+    audit.audit(cases,path)
+    cases[2]["strict","6"]["alive"]=512
+    with pytest.raises(ValueError,match="original_cost"):
+        audit.audit(cases,path)
