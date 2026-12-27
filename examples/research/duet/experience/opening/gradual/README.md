@@ -115,3 +115,85 @@ expected control rows, their fingerprints and all tables. Supplying
 `--raw` also compares actual simulation bytes from all three runs.
 All pilot checks passed with GCC 14.2.0. Matching the two controls
 on the chosen seed alone does not establish equivalence on all inputs.
+
+## Independent repeat
+
+**A population survived without a clock in its mating rule.**
+Seed 4271637354 started with 256 random policies. A gathering parent
+always needed at most two occupied neighboring sites. The shared
+early bill became personal at the risk increase, so the complete
+ecology still had scheduled changes. By then 502 of 512 agents had a
+path spanning at least three readings. At 72,000, 460 of the 463
+living agents had such a path. Restricting scores to two readings
+led to extinction after 956 challenge steps. Replacing just the
+third reading led to extinction after 823. Those restrictions changed
+21,832 and 18,296 score vectors respectively.
+
+The local rule continued to admit gathering parents. During the
+challenge, 22,007 births were to resting couples, 7,660 involved
+one gathering parent and 592 involved two. Thus 27.3% of 30,259
+births still involved gathering. The [withdrawal protocol](LOCAL_FOLLOWUP.md)
+uses this selected population to test whether that option remained
+necessary.
+
+| Rule | First birth | Alive at 2,400 | Established | Entered risk | Any deep path at entry | Alive at 72,000 |
+|---|---:|---:|---:|---:|---:|---:|
+| PR | 22 | 0 | 0 | 0 | 0 | 0 |
+| PL | 48 | 5 | 4 | 4 | 0 | 0 |
+| PA | 48 | 14 | 12 | 11 | 2 | 0 |
+| PT | 48 | 15 | 13 | 13 | 5 | 0 |
+| SR | 22 | 0 | 0 | 0 | 0 | 0 |
+| SL | 48 | 6 | 6 | 6 | 5 | 1 |
+| SA | 48 | 13 | 12 | 11 | 6 | 1 |
+| ST | 48 | 11 | 9 | 9 | 5 | 0 |
+
+All counts use the same 48 new origins per row. The second survivor
+came from abrupt closure under shared fees. Seed 4271832459 ended
+with 509 agents, 508 of whom had deep paths. Its restricted copies
+died after 674 and 872 further steps respectively. No restricted
+copy survived in any arm. Both successes are existence examples.
+
+The strongest paired establishment contrast was personal taper
+versus personal local. There were ten wins, one loss and 37 ties.
+The raw two-sided p of 0.01172 became 0.09375 after correction.
+**All eight planned comparisons missed the cutoff.** This includes
+all final survival comparisons. In particular there is no evidence
+here that tapering improves survival to 72,000 over abrupt closure.
+
+The 384 intact histories covered 3,430,101 ticks, 1,553,991,889
+decisions, 8,982,523 births and 17,541,002 storage debits. All
+13,824 reporting intervals reconstructed exactly. As in the pilot,
+the alternative implementation agreed on 288 rows and the earlier
+clock implementation agreed on 144 projected rows. The [origin
+audit](origins.py) checked all sixteen archived main-panel hashes
+and confirmed that none of the 72 seeds from these two experiments
+was among their 2,296 distinct seed values.
+
+[Repeat totals](repeat/totals.csv) · [all outcomes](repeat/origins.csv) ·
+[paired tests](repeat/paired.csv) · [raw fingerprints](repeat/records.json)
+
+```bash
+g=examples/research/duet/experience/opening/gradual
+python3 -BS "$g/audit.py" --repeat
+python3 -BS "$g/panel.py" fresh-repeat --repeat
+python3 -BS "$g/panel.py" fresh-repeat --repeat --controls
+python3 -BS "$g/audit.py" --repeat --raw fresh-repeat
+```
+
+With the earlier evidence archive extracted, the optional provenance
+check takes the directory containing the earlier 16 panels.
+
+```bash
+python3 -BS "$g/origins.py" /path/to/extracted/data
+```
+
+## What happened when we changed the rule?
+
+* [Restore rest-only eligibility at the challenge](LOCAL_RESULTS.md).
+  The selected local survivor persisted in nine of nine food fields
+  after withdrawal. The third-reading substitution or restriction
+  to two readings ended in extinction in every field.
+* [Use a wider neighborhood](WIDE_RESULTS.md). The share of births
+  involving a gatherer declined in all 17 histories reaching the
+  challenge and rose again during high risk. No history under that
+  rule survived the challenge.
