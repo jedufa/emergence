@@ -1829,6 +1829,8 @@ include examples/research/duet/experience/aperiodic/transfer.py
 include examples/research/duet/experience/aperiodic/verify.py
 include examples/research/duet/experience/aperiodic/world.cpp
 include examples/research/duet/experience/assembly/PLAN.md
+include examples/research/duet/experience/assembly/run.py
+include examples/research/duet/experience/assembly/world.cpp
 include examples/research/duet/experience/bias/PLAN.md
 include examples/research/duet/experience/bias/RESULTS.md
 include examples/research/duet/experience/bias/ledger.csv
@@ -1940,6 +1942,7 @@ include examples/research/duet/experience/gate/futures.py
 include examples/research/duet/experience/gate/reciprocal.py
 include examples/research/duet/experience/gate/run.py
 include examples/research/duet/experience/gate/shadow.hpp
+include examples/research/duet/experience/gate/test_gate.py
 include examples/research/duet/experience/gate/world.cpp
 include examples/research/duet/experience/growth/PLAN.md
 include examples/research/duet/experience/growth/RESULTS.md
@@ -1953,6 +1956,7 @@ include examples/research/duet/experience/growth/study.cpp
 include examples/research/duet/experience/growth/study.py
 include examples/research/duet/experience/headroom/ATTRIBUTION.md
 include examples/research/duet/experience/headroom/PLAN.md
+include examples/research/duet/experience/headroom/REGISTER.md
 include examples/research/duet/experience/headroom/analyze.py
 include examples/research/duet/experience/headroom/check.cpp
 include examples/research/duet/experience/headroom/lineage.cpp
@@ -2119,6 +2123,7 @@ include examples/research/duet/experience/native_return/run.py
 include examples/research/duet/experience/native_return/survivor.json
 include examples/research/duet/experience/native_return/survivor.py
 include examples/research/duet/experience/one_world.py
+include examples/research/duet/experience/opening/LOCAL_PLAN.md
 include examples/research/duet/experience/opening/LONG_PLAN.md
 include examples/research/duet/experience/opening/PLAN.md
 include examples/research/duet/experience/opening/analyze.py

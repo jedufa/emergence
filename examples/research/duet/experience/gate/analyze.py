@@ -21,6 +21,7 @@ def label(cell):
 def origin(case,table):
     seed,h,t,cap,n = case
     b = a.summary(table)
+    b["late_checks"] = b.pop("sample")
     w = [table["source",i] for i in range(1,25)]
     early,late,src = [totals(x) for x in (w[:12],w[12:],w)]
     final = totals(w[-3:])
