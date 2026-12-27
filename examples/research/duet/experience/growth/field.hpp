@@ -229,7 +229,14 @@ ReadingCounts play(Arena& z,const Habitat& env,int ticks,int risk,bool mutate,
                 net.scores(net.h.data(),z.env.gain,adj);
                 q.altered+=!std::equal(adj,adj+kActions,dest);
             } else net.scores(net.h.data(),z.env.gain,dest);
-            adjust_constant(w.row,j,test.constant,dest);
+            int constant=test.constant;
+            if constexpr (requires { observer.constant(j); }) {
+                // Inherited gains use an individual multiplier. The fixed-gain
+                // observer above is intentionally disabled for this pilot.
+                assert(!test.inspect && test.constant==32);
+                constant=observer.constant(j);
+            }
+            adjust_constant(w.row,j,constant,dest);
         }
         if (audit) {
             alignas(64) std::uint8_t shadow[kStateBytes];
