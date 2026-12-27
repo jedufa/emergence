@@ -14,6 +14,7 @@ Run from the repository root after final publication.
 ```bash
 d=examples/research/duet/experience/duplication
 python3 -BS "$d/analyze.py"
+python3 -BS "$d/crosscheck.py"
 python3 -BS "$d/controls.py"
 python3 -BS "$d/activation/audit.py" --panel "$d/data/panel.csv"
 python3 -BS "$d/activation/subsets.py"
