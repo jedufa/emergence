@@ -31,6 +31,30 @@ def check_zero_ticks(file):
         return count
 
 
+def check_updates(file):
+    """Count exactly one update for each surviving agent, none for a newborn."""
+    previous={}
+    with file.open() as f:
+        for i,row in enumerate(csv.DictReader(f),2):
+            seed=int(row["seed"])
+            stage=row["stage"]
+            if stage.startswith("source"):
+                initial=previous.get((seed,"source"),256)
+                previous[seed,"source"]=int(row["alive"])
+            elif stage.endswith("_start"):
+                initial=256 if previous[seed,"source"] else 0
+            elif stage.endswith("1"):
+                initial=previous[seed,"source"]
+            else:
+                initial=previous[seed,"end"]
+            previous[seed,"end"]=int(row["alive"])
+            updates=int(row["changed"])+int(row["steady"])
+            expected=int(row["decisions"])+int(row["alive"])-initial-int(row["births"])
+            if updates!=expected:
+                raise ValueError(f"{file.name} update mismatch on line {i}")
+    return len(previous)//2
+
+
 def identities(files):
     used=set()
     for name,file in files.items():
@@ -66,10 +90,15 @@ def verify(root):
         "establish":m/"establish.csv",
     }
     sources={**fresh,"duration":m/"duration.csv","anatomy":m/"anatomy.csv",
-             "contest":root/"contest/spread.csv"}
+             "merit":root/"selection/merit.csv","contest":root/"contest/spread.csv"}
+    sources["threshold"]=m/"threshold.csv"
     print("Distinct new source and host keys",identities(fresh))
     for name,path in sources.items():
         print(name,"empty intervals verified",check_zero_ticks(path),flush=True)
+
+    for label in ("inplace","unbroken","merit"):
+        if check_updates(sources[label])!=96:
+            raise ValueError(f"incomplete survivor-update ledger for {label}")
 
     if __package__:
         from . import demo
@@ -90,11 +119,14 @@ def verify(root):
         ("memory/duration.py","duration",m/"duration-effects.csv",["--acquire",ref]),
         ("memory/flexible.py","flexible",m/"flexible-effects.csv",[]),
         ("memory/unbroken.py","unbroken",m/"unbroken-effects.csv",[]),
+        ("memory/threshold.py","threshold",m/"threshold-effects.csv",["--independent",fresh["independent"]]),
         ("memory/inplace.py","inplace",m/"inplace-effects.csv",[]),
         ("memory/establish.py","establish",m/"establish-effects.csv",[]),
         ("independent/study.py","independent",root/"independent/effects.csv",[]),
         ("selection/selection.py","selection",root/"selection/selection-effects.csv",[]),
         ("contest/spread.py","contest",root/"contest/spread-effects.csv",["--acquire",ref]),
+        ("selection/merit.py","merit",root/"selection/merit-effects.csv",
+         ["--independent",fresh["independent"]]),
         ("internal/compare.py","internal",root/"internal/effects.csv",[]),
         ("founding/compare.py","founding",root/"founding/effects.csv",[]),
     ):
@@ -111,6 +143,9 @@ def verify(root):
     compare(execute("memory/enumerate_paths.py"),m/"paths.csv")
     print(execute("memory/anatomy.py",m/"anatomy.csv","--flexible",m/"flexible.csv",
                   "--score-only").decode().strip())
+    for table,args in (("summary",[]),("examples",["--examples"])):
+        compare(execute("memory/interpret.py",m/"anatomy.csv","--flexible",m/"flexible.csv",*args),
+                m/f"anatomy-{table}.csv")
     o=root/"origin"
     print(execute("origin/trace.py",ref,o/"ancestry.csv","--score-only").decode().strip())
     print(execute("origin/backward.py",ref,o/"ancestry.csv",o/"backward.csv",

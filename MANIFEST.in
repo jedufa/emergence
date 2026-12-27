@@ -1829,6 +1829,7 @@ include examples/research/duet/experience/founding/pilot.py
 include examples/research/duet/experience/founding/run.py
 include examples/research/duet/experience/founding/test_founding.py
 include examples/research/duet/experience/independent/PLAN.md
+include examples/research/duet/experience/independent/RESULTS.md
 include examples/research/duet/experience/independent/audit.py
 include examples/research/duet/experience/independent/checks.cpp
 include examples/research/duet/experience/independent/compiler.py
@@ -1876,8 +1877,10 @@ include examples/research/duet/experience/memory/DURATION_PLAN.md
 include examples/research/duet/experience/memory/ESTABLISH_PLAN.md
 include examples/research/duet/experience/memory/FLEXIBLE.md
 include examples/research/duet/experience/memory/FLEXIBLE_PLAN.md
+include examples/research/duet/experience/memory/INPLACE.md
 include examples/research/duet/experience/memory/INPLACE_PLAN.md
 include examples/research/duet/experience/memory/PLAN.md
+include examples/research/duet/experience/memory/THRESHOLD_PLAN.md
 include examples/research/duet/experience/memory/UNBROKEN_PLAN.md
 include examples/research/duet/experience/memory/acquire.cpp
 include examples/research/duet/experience/memory/acquire.py
@@ -1910,7 +1913,10 @@ include examples/research/duet/experience/memory/test_evidence.py
 include examples/research/duet/experience/memory/test_flexible.py
 include examples/research/duet/experience/memory/test_inplace.py
 include examples/research/duet/experience/memory/test_single_energy.py
+include examples/research/duet/experience/memory/test_threshold.py
 include examples/research/duet/experience/memory/test_unbroken.py
+include examples/research/duet/experience/memory/threshold.cpp
+include examples/research/duet/experience/memory/threshold.py
 include examples/research/duet/experience/memory/unbroken.cpp
 include examples/research/duet/experience/memory/unbroken.py
 include examples/research/duet/experience/moderate.cpp

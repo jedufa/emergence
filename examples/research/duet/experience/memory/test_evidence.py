@@ -42,3 +42,15 @@ def test_disjoint(tmp_path):
     assert verify.identities(dict(a=a,b=b))==384
     with pytest.raises(ValueError):
         verify.identities(dict(a=a,b=generate(180)))
+
+
+def test_survivor_update_check(tmp_path):
+    p=tmp_path/"metrics.csv"
+    # Two independent branches both inherit the same two survivors.
+    p.write_text("seed,stage,decisions,alive,births,steady,changed\n"
+                 "7,source1,256,2,0,1,1\n7,hard1,2,0,0,0,0\n"
+                 "7,repeat1,2,3,1,0,2\n7,repeat2,3,2,0,2,0\n")
+    assert verify.check_updates(p)==1
+    p.write_text(p.read_text().replace("repeat2,3,2,0,2,0","repeat2,3,2,0,1,0"))
+    with pytest.raises(ValueError):
+        verify.check_updates(p)

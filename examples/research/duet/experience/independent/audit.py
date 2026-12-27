@@ -124,6 +124,7 @@ def summarize(cases):
                     breeding_origins=event("breeders"),probe_origins=event("matched"),
                     comparator_origins=event("compares"),
                     majority_comparator=sum(v["compares"]*2>v["alive"] for v in rows),
+                    median_fraction=np.median([v["compares"]/max(v["alive"],1) for v in rows]),
                     least=min((v["least"] for v in rows if v["breeders"]),default=0),
                     most=max(v["most"] for v in rows))
         for key in ("alive","births","breeders","mutations","founders","founder_first",
