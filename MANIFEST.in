@@ -1980,7 +1980,9 @@ include examples/research/duet/experience/filters/inheritance/EXCEPTION.md
 include examples/research/duet/experience/filters/inheritance/FIRST_BIRTH.md
 include examples/research/duet/experience/filters/inheritance/FOLLOWUP.md
 include examples/research/duet/experience/filters/inheritance/LOG.md
+include examples/research/duet/experience/filters/inheritance/NATURAL.md
 include examples/research/duet/experience/filters/inheritance/RARE.md
+include examples/research/duet/experience/filters/inheritance/RESILIENCE.md
 include examples/research/duet/experience/filters/inheritance/RESTORATION.md
 include examples/research/duet/experience/filters/inheritance/RUN.md
 include examples/research/duet/experience/filters/inheritance/SCREEN.md
@@ -1988,6 +1990,7 @@ include examples/research/duet/experience/filters/inheritance/SHADOW.md
 include examples/research/duet/experience/filters/inheritance/SPLIT.md
 include examples/research/duet/experience/filters/inheritance/STREAMS.md
 include examples/research/duet/experience/filters/inheritance/UNEDITED.md
+include examples/research/duet/experience/filters/inheritance/alternative/PLAN.md
 include examples/research/duet/experience/filters/inheritance/analyze.py
 include examples/research/duet/experience/filters/inheritance/ancestry/README.md
 include examples/research/duet/experience/filters/inheritance/ancestry/receipt.json
@@ -2074,6 +2077,12 @@ include examples/research/duet/experience/filters/inheritance/small/scan.py
 include examples/research/duet/experience/filters/inheritance/split.py
 include examples/research/duet/experience/filters/inheritance/streams.cpp
 include examples/research/duet/experience/filters/inheritance/streams.py
+include examples/research/duet/experience/filters/inheritance/streams/contrasts.csv
+include examples/research/duet/experience/filters/inheritance/streams/controls.csv
+include examples/research/duet/experience/filters/inheritance/streams/episodes_0.csv
+include examples/research/duet/experience/filters/inheritance/streams/episodes_1.csv
+include examples/research/duet/experience/filters/inheritance/streams/episodes_2.csv
+include examples/research/duet/experience/filters/inheritance/streams/episodes_3.csv
 include examples/research/duet/experience/filters/inheritance/test_inheritance.py
 include examples/research/duet/experience/filters/inheritance/transport.csv
 include examples/research/duet/experience/filters/inheritance/transport.py
