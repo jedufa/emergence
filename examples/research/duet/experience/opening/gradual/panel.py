@@ -9,6 +9,7 @@ from examples.research.duet.experience.opening import follow, local, run
 from examples.research.duet.experience.upkeep.run import require
 
 SEEDS = tuple(4271000011 + 13007*i for i in range(24))
+REPEAT = tuple(4271000011 + 13007*i for i in range(24,72))
 RULES = {"R": 0, "L": 2, "A": 4, "T": 5}
 ARMS = tuple(cost + code for cost in "PS" for code in RULES)
 # K holds a *rule identifier*, never the instantaneous degree bound.
@@ -70,16 +71,16 @@ def simulate(exe, key, work):
     return follow.one(exe, key, work, level=config, header=HEADER)
 
 
-def generate(out, jobs, controls):
+def generate(out, jobs, controls, seeds):
     if controls:
-        keys = [(SEEDS[0], arm) for arm in ARMS]
+        keys = [(seeds[0], arm) for arm in ARMS]
         follow.run(out/"alt.csv", keys, jobs, compile_study=lambda tmp: build(tmp, True),
                    simulate=simulate, header=HEADER)
         old_keys = [(seed, arm[0]+("0" if arm[1]=="R" else "2400"))
                     for seed, arm in keys if arm[1] in "RA"]
         follow.run(out/"clock.csv", old_keys, jobs)
     else:
-        keys = [(seed, arm) for seed in SEEDS for arm in ARMS]
+        keys = [(seed, arm) for seed in seeds for arm in ARMS]
         follow.run(out/"panel.csv", keys, jobs, compile_study=build, simulate=simulate, header=HEADER)
 
 
@@ -88,6 +89,7 @@ if __name__ == "__main__":
     cli.add_argument("out", type=Path)
     cli.add_argument("--jobs", type=int, default=2, choices=(1, 2))
     cli.add_argument("--controls", action="store_true")
+    cli.add_argument("--repeat", action="store_true", help="use the independent 48-origin repeat")
     args = cli.parse_args()
     args.out.mkdir(exist_ok=True, parents=True)
-    generate(args.out, args.jobs, args.controls)
+    generate(args.out, args.jobs, args.controls, REPEAT if args.repeat else SEEDS)
