@@ -1,0 +1,517 @@
+[
+  {
+    "field": 4216032844,
+    "mode": "I64",
+    "newborns": 33171,
+    "deaths": 33191,
+    "births_related": 110,
+    "bases": 4359824,
+    "passed": 189,
+    "lost": 2,
+    "last_alive": {
+      "genealogy": 58188,
+      "recipient_strand": 58188,
+      "edited_strand": 58188,
+      "retained_site": 58188
+    },
+    "last_agent": {
+      "genealogy": 171763,
+      "recipient_strand": 171763,
+      "edited_strand": 171763,
+      "retained_site": 171763
+    },
+    "pivotal_birth": {
+      "before": {
+        "taps": [
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            0,
+            -2,
+            1
+          ]
+        ],
+        "gains": [
+          4,
+          -2,
+          4,
+          4
+        ],
+        "strands": [
+          "97ec9fdbdcc177e1e725c37eb266ee7441f932be665bb75797f8f6f577d31710",
+          "a754ac617c9d55d0b657f21adf3cec85f0d5bbc4cecd87c9ec4ad9e809925b3d"
+        ]
+      },
+      "after": {
+        "taps": [
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            0,
+            -1,
+            1
+          ]
+        ],
+        "gains": [
+          4,
+          -2,
+          4,
+          4
+        ],
+        "strands": [
+          "97ec9fdbdcc177e1e725c37eb266ee7441f932be665bb75797f8f6f577d31710",
+          "6b5e7a1a5f39e4b223c24857f2ab3275c494a7ab020e9ad208c9b19ecda7046a"
+        ]
+      },
+      "entry_copies": [
+        [
+          170573,
+          1
+        ],
+        [
+          170807,
+          0
+        ]
+      ]
+    },
+    "terminal_via_child": 984,
+    "edge_origins": [
+      {
+        "tick": 57601,
+        "child": 171459,
+        "side": 1,
+        "parents": [
+          170573,
+          170807
+        ],
+        "donor_side": 0,
+        "entry": [
+          170807,
+          0
+        ],
+        "before": 0,
+        "after": 1,
+        "before_pair": {
+          "older_any": false,
+          "older_row3": false,
+          "rise_row2": true,
+          "both": false,
+          "certified": false
+        },
+        "after_pair": {
+          "older_any": true,
+          "older_row3": true,
+          "rise_row2": true,
+          "both": true,
+          "certified": true
+        },
+        "other_differences": [],
+        "copies": 867,
+        "carriers_both": 376
+      }
+    ],
+    "edge_in_final_pair": {
+      "any_positive": 376,
+      "positive_net": 376
+    },
+    "entry_with_both": [
+      171077,
+      171197,
+      171444
+    ],
+    "terminal_entry_ancestors": {
+      "170492": 492,
+      "170573": 492,
+      "170807": 492,
+      "171355": 492
+    },
+    "sequence_roots": [
+      {
+        "agent": 170807,
+        "side": 0,
+        "copies": 984,
+        "entry_agent_both": false,
+        "final_genealogical_descendants": 492
+      }
+    ],
+    "terminal_combinations": [
+      {
+        "left": "170807.0",
+        "right": "170807.0",
+        "terminal_both": 376,
+        "ancestral_copies_already_sufficient": false
+      }
+    ],
+    "censuses": [
+      {
+        "tick": 57600,
+        "live": 512,
+        "older_any": 72,
+        "older_row3": 3,
+        "rise_row2": 107,
+        "both": 3,
+        "certified": 3,
+        "genealogy": 64,
+        "recipient_strands": 128,
+        "edited_strands": 120,
+        "continuous_from_entry": 3
+      },
+      {
+        "tick": 61200,
+        "live": 163,
+        "older_any": 151,
+        "older_row3": 151,
+        "rise_row2": 159,
+        "both": 151,
+        "certified": 151,
+        "genealogy": 0,
+        "recipient_strands": 0,
+        "edited_strands": 0,
+        "continuous_from_entry": 0
+      },
+      {
+        "tick": 64800,
+        "live": 439,
+        "older_any": 402,
+        "older_row3": 402,
+        "rise_row2": 415,
+        "both": 394,
+        "certified": 394,
+        "genealogy": 0,
+        "recipient_strands": 0,
+        "edited_strands": 0,
+        "continuous_from_entry": 0
+      },
+      {
+        "tick": 68400,
+        "live": 429,
+        "older_any": 399,
+        "older_row3": 391,
+        "rise_row2": 361,
+        "both": 341,
+        "certified": 341,
+        "genealogy": 0,
+        "recipient_strands": 0,
+        "edited_strands": 0,
+        "continuous_from_entry": 0
+      },
+      {
+        "tick": 72000,
+        "live": 492,
+        "older_any": 452,
+        "older_row3": 433,
+        "rise_row2": 411,
+        "both": 376,
+        "certified": 376,
+        "genealogy": 0,
+        "recipient_strands": 0,
+        "edited_strands": 0,
+        "continuous_from_entry": 0
+      }
+    ],
+    "hashes": {
+      "census0": "792cc238318023a7e180472e2e2b7680ca189c894e04240a81ae02ebc0347e88",
+      "census1": "51b8ba04e39026418d5c438f54b2aeebd26d4a0368935c3780535539174c90f7",
+      "census2": "3d2ca55dad2545dbc346ff55378470bdc97fd0dc3868b6a162a2f31ce4dd4e31",
+      "census3": "15eec1d53f70fe91809a5848b2e934b9515a19f62891c16792377a17fbab62c1",
+      "census4": "cd274b4b63dce6597cbd45f5f88e6b4549c2c20ad88f12ff957dcfa550c6c62a",
+      "events": "ebc99feada95254592bf916c47a3262f9cb638ef4c4e7e9970237003ab88fbcf",
+      "lengths": "01efe8a18ca905270191e9114e157dd0aa57c85a4149d618514ade5a44dbf914",
+      "offspring": "5b2eb16347f6be296124a545aab6966c0c8218be552a53d0c1d168a02aaaa086",
+      "prefix": "207b3a5dd60407c3d0a180b0d3e35d7abe33cce5bb725d2d82ded000305da924",
+      "source": "abd39bf5f4a7ebd30e2951685c7ebb69e1ffbac1539fd6e517c56326fcdd6c94",
+      "windows": "1879979c148d188182cfd374024297934a0678a528fe51d50b853400d54c20b3"
+    }
+  },
+  {
+    "field": 4216043781,
+    "mode": "n64",
+    "newborns": 20394,
+    "deaths": 20494,
+    "births_related": 141,
+    "bases": 2616226,
+    "passed": 1013,
+    "lost": 6,
+    "last_alive": {
+      "genealogy": 58360,
+      "recipient_strand": 58352,
+      "edited_strand": 58352,
+      "retained_site": 58352
+    },
+    "last_agent": {
+      "genealogy": 172049,
+      "recipient_strand": 171958,
+      "edited_strand": 171958,
+      "retained_site": 171958
+    },
+    "pivotal_birth": {
+      "before": {
+        "taps": [
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            0,
+            -2,
+            1
+          ]
+        ],
+        "gains": [
+          4,
+          -2,
+          4,
+          4
+        ],
+        "strands": [
+          "97ec9fdbdcc177e1e725c37eb266ee7441f932be665bb75797f8f6f577d31710",
+          "a754ac617c9d55d0b657f21adf3cec85f0d5bbc4cecd87c9ec4ad9e809925b3d"
+        ]
+      },
+      "after": {
+        "taps": [
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            0,
+            -1,
+            1
+          ]
+        ],
+        "gains": [
+          4,
+          -2,
+          4,
+          4
+        ],
+        "strands": [
+          "97ec9fdbdcc177e1e725c37eb266ee7441f932be665bb75797f8f6f577d31710",
+          "6b5e7a1a5f39e4b223c24857f2ab3275c494a7ab020e9ad208c9b19ecda7046a"
+        ]
+      },
+      "entry_copies": [
+        [
+          170573,
+          1
+        ],
+        [
+          170807,
+          0
+        ]
+      ]
+    },
+    "terminal_via_child": 824,
+    "edge_origins": [
+      {
+        "tick": 57601,
+        "child": 171459,
+        "side": 1,
+        "parents": [
+          170573,
+          170807
+        ],
+        "donor_side": 0,
+        "entry": [
+          170807,
+          0
+        ],
+        "before": 0,
+        "after": 1,
+        "before_pair": {
+          "older_any": false,
+          "older_row3": false,
+          "rise_row2": true,
+          "both": false,
+          "certified": false
+        },
+        "after_pair": {
+          "older_any": true,
+          "older_row3": true,
+          "rise_row2": true,
+          "both": true,
+          "certified": true
+        },
+        "other_differences": [],
+        "copies": 745,
+        "carriers_both": 378
+      },
+      {
+        "tick": 70948,
+        "child": 188724,
+        "side": 0,
+        "parents": [
+          188439,
+          188489
+        ],
+        "donor_side": 0,
+        "entry": [
+          170807,
+          0
+        ],
+        "before": 0,
+        "after": 1,
+        "before_pair": {
+          "older_any": true,
+          "older_row3": true,
+          "rise_row2": true,
+          "both": true,
+          "certified": true
+        },
+        "after_pair": {
+          "older_any": true,
+          "older_row3": true,
+          "rise_row2": true,
+          "both": true,
+          "certified": true
+        },
+        "other_differences": [],
+        "copies": 19,
+        "carriers_both": 13
+      }
+    ],
+    "edge_in_final_pair": {
+      "any_positive": 382,
+      "positive_net": 382
+    },
+    "entry_with_both": [
+      171077,
+      171197,
+      171444
+    ],
+    "terminal_entry_ancestors": {
+      "170312": 412,
+      "170492": 412,
+      "170573": 412,
+      "170807": 412,
+      "171069": 412,
+      "171355": 412
+    },
+    "sequence_roots": [
+      {
+        "agent": 170807,
+        "side": 0,
+        "copies": 824,
+        "entry_agent_both": false,
+        "final_genealogical_descendants": 412
+      }
+    ],
+    "terminal_combinations": [
+      {
+        "left": "170807.0",
+        "right": "170807.0",
+        "terminal_both": 382,
+        "ancestral_copies_already_sufficient": false
+      }
+    ],
+    "censuses": [
+      {
+        "tick": 57600,
+        "live": 512,
+        "older_any": 72,
+        "older_row3": 3,
+        "rise_row2": 107,
+        "both": 3,
+        "certified": 3,
+        "genealogy": 64,
+        "recipient_strands": 128,
+        "edited_strands": 127,
+        "continuous_from_entry": 3
+      },
+      {
+        "tick": 61200,
+        "live": 95,
+        "older_any": 92,
+        "older_row3": 92,
+        "rise_row2": 91,
+        "both": 88,
+        "certified": 88,
+        "genealogy": 0,
+        "recipient_strands": 0,
+        "edited_strands": 0,
+        "continuous_from_entry": 0
+      },
+      {
+        "tick": 64800,
+        "live": 141,
+        "older_any": 128,
+        "older_row3": 127,
+        "rise_row2": 140,
+        "both": 127,
+        "certified": 127,
+        "genealogy": 0,
+        "recipient_strands": 0,
+        "edited_strands": 0,
+        "continuous_from_entry": 0
+      },
+      {
+        "tick": 68400,
+        "live": 291,
+        "older_any": 269,
+        "older_row3": 269,
+        "rise_row2": 283,
+        "both": 269,
+        "certified": 269,
+        "genealogy": 0,
+        "recipient_strands": 0,
+        "edited_strands": 0,
+        "continuous_from_entry": 0
+      },
+      {
+        "tick": 72000,
+        "live": 412,
+        "older_any": 382,
+        "older_row3": 382,
+        "rise_row2": 403,
+        "both": 382,
+        "certified": 382,
+        "genealogy": 0,
+        "recipient_strands": 0,
+        "edited_strands": 0,
+        "continuous_from_entry": 0
+      }
+    ],
+    "hashes": {
+      "census0": "54351583454eab003d6aca7eabafa0316e00afdcd1c7f3e6b6d36a3f4416a34a",
+      "census1": "f3caa73bbe9e339897ce44429cdb9554ce84f4697c6857288017fefc148d3d98",
+      "census2": "bff21ebaa44fc52c7a0d2b807fb5b2792c0e5401b082cd2f1d5ae783beaf2cf1",
+      "census3": "f922a16f31aeb93b908679b931664e0e5384603d2ba8d1c56c2d4f2f8f7c4f78",
+      "census4": "c7079c05ae6b09ee4ebb9af4a2ae877de5856f96c8237c0f2398913ab8a1b792",
+      "events": "0367db78a33466dbaa7c4e21fb9b7d89444a634ac3cde636ef7e57f5057c68dc",
+      "lengths": "bb867f936c48a8e64a63eb759bfbf09671004bfc4ebb7c0a76f2456b5e66f00c",
+      "offspring": "ad8ce53ef66fca8bdde2713a079aaf454affadfce49699c88ccd4fa74d52723c",
+      "prefix": "207b3a5dd60407c3d0a180b0d3e35d7abe33cce5bb725d2d82ded000305da924",
+      "source": "abd39bf5f4a7ebd30e2951685c7ebb69e1ffbac1539fd6e517c56326fcdd6c94",
+      "windows": "37a992b01eaa3a5ee0c1a52fb017ed6c56a1c692458051f1eb81686491daebd6"
+    }
+  }
+]

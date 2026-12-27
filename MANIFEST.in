@@ -1975,6 +1975,7 @@ include examples/research/duet/experience/filters/fields.py
 include examples/research/duet/experience/filters/independent.hpp
 include examples/research/duet/experience/filters/inheritance/DETOUR.md
 include examples/research/duet/experience/filters/inheritance/EXCEPTION.md
+include examples/research/duet/experience/filters/inheritance/FIRST_BIRTH.md
 include examples/research/duet/experience/filters/inheritance/FOLLOWUP.md
 include examples/research/duet/experience/filters/inheritance/LOG.md
 include examples/research/duet/experience/filters/inheritance/RARE.md
@@ -1984,6 +1985,9 @@ include examples/research/duet/experience/filters/inheritance/SHADOW.md
 include examples/research/duet/experience/filters/inheritance/SPLIT.md
 include examples/research/duet/experience/filters/inheritance/UNEDITED.md
 include examples/research/duet/experience/filters/inheritance/analyze.py
+include examples/research/duet/experience/filters/inheritance/ancestry/README.md
+include examples/research/duet/experience/filters/inheritance/ancestry/receipt.json
+include examples/research/duet/experience/filters/inheritance/ancestry/verify.py
 include examples/research/duet/experience/filters/inheritance/check/README.md
 include examples/research/duet/experience/filters/inheritance/check/observe.cpp
 include examples/research/duet/experience/filters/inheritance/check/receipt.json
@@ -2022,6 +2026,7 @@ include examples/research/duet/experience/filters/inheritance/exception.py
 include examples/research/duet/experience/filters/inheritance/exception/episodes.csv
 include examples/research/duet/experience/filters/inheritance/exception/frames.csv
 include examples/research/duet/experience/filters/inheritance/exception/windows.csv
+include examples/research/duet/experience/filters/inheritance/first_birth.cpp
 include examples/research/duet/experience/filters/inheritance/followup.py
 include examples/research/duet/experience/filters/inheritance/lineage.cpp
 include examples/research/duet/experience/filters/inheritance/other/development.csv
@@ -2344,6 +2349,7 @@ include examples/research/duet/experience/opening/gradual/audit.py
 include examples/research/duet/experience/opening/gradual/check_geometry.py
 include examples/research/duet/experience/opening/gradual/cutoff.py
 include examples/research/duet/experience/opening/gradual/fresh/PLAN.md
+include examples/research/duet/experience/opening/gradual/fresh/README.md
 include examples/research/duet/experience/opening/gradual/fresh/REPLAY.md
 include examples/research/duet/experience/opening/gradual/fresh/check_ages.cpp
 include examples/research/duet/experience/opening/gradual/fresh/data/branches.csv
@@ -2357,6 +2363,7 @@ include examples/research/duet/experience/opening/gradual/fresh/data/paired.csv
 include examples/research/duet/experience/opening/gradual/fresh/data/records.json
 include examples/research/duet/experience/opening/gradual/fresh/data/restrictions.csv
 include examples/research/duet/experience/opening/gradual/fresh/data/totals.csv
+include examples/research/duet/experience/opening/gradual/fresh/matched.py
 include examples/research/duet/experience/opening/gradual/fresh/origins.py
 include examples/research/duet/experience/opening/gradual/fresh/run.py
 include examples/research/duet/experience/opening/gradual/fresh/test_fresh.py
