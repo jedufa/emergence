@@ -1799,8 +1799,10 @@ include examples/research/duet/experience/TRANSPORT_PLAN.md
 include examples/research/duet/experience/aperiodic/CROSSOVER.md
 include examples/research/duet/experience/aperiodic/CROSSOVER_RESULTS.md
 include examples/research/duet/experience/aperiodic/DURATION.md
+include examples/research/duet/experience/aperiodic/DURATION_RESULTS.md
 include examples/research/duet/experience/aperiodic/GARDEN.md
 include examples/research/duet/experience/aperiodic/PARTS.md
+include examples/research/duet/experience/aperiodic/PARTS_RESULTS.md
 include examples/research/duet/experience/aperiodic/PLAN.md
 include examples/research/duet/experience/aperiodic/README.md
 include examples/research/duet/experience/aperiodic/TRANSFER.md
@@ -1833,6 +1835,7 @@ include examples/research/duet/experience/carry/PLAN.md
 include examples/research/duet/experience/carry/analyze.py
 include examples/research/duet/experience/carry/run.py
 include examples/research/duet/experience/carry/world.cpp
+include examples/research/duet/experience/carry_fresh/PLAN.md
 include examples/research/duet/experience/ceiling/PLAN.md
 include examples/research/duet/experience/ceiling/RESULTS.md
 include examples/research/duet/experience/ceiling/study.py
@@ -1896,6 +1899,7 @@ include examples/research/duet/experience/erosion/study.cpp
 include examples/research/duet/experience/erosion/test_erosion.py
 include examples/research/duet/experience/fertility/BOUNDARY.md
 include examples/research/duet/experience/fertility/PLAN.md
+include examples/research/duet/experience/fertility/analyze.py
 include examples/research/duet/experience/fertility/run.py
 include examples/research/duet/experience/fertility/world.cpp
 include examples/research/duet/experience/founding/PILOT.md
@@ -2059,6 +2063,8 @@ include examples/research/duet/experience/microscope/viewer.html.in
 include examples/research/duet/experience/moderate.cpp
 include examples/research/duet/experience/moderate.py
 include examples/research/duet/experience/native_return/PLAN.md
+include examples/research/duet/experience/native_return/analyze.py
+include examples/research/duet/experience/native_return/expected.json
 include examples/research/duet/experience/native_return/history.cpp
 include examples/research/duet/experience/native_return/run.py
 include examples/research/duet/experience/one_world.py

@@ -77,7 +77,14 @@ The [cross-over and standardized decisions](CROSSOVER_RESULTS.md) found
 a reversal in which order of gains and losses favored gathering across
 the two exposures. The reciprocal survival test was inconclusive.
 A [chromosome transfer](TRANSFER_RESULTS.md) reversed the behavioral
-preference in both directions in the single selected pair.
+preference in both directions in the single selected pair. The
+[equal-width test](PARTS_RESULTS.md) found that swapping only the internal
+processing or the output weights did not consistently transfer both signs.
+
+In [40 fresh origins](DURATION_RESULTS.md), a precommitted 25% response
+flag captured all four survivors along with two failures. The same test
+failed to establish a typical duration gain from access to the extra
+history.
 
 ## Reproduction
 
