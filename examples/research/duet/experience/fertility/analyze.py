@@ -8,12 +8,12 @@ HERE = Path(__file__).resolve().parent
 if not __package__:
     sys.path.insert(0,str(HERE.parents[4]))
 from examples.research.duet.experience.aperiodic.duration import fisher
-from examples.research.duet.experience.fertility.run import SEEDS, ARMS, EXTRA
+from examples.research.duet.experience.fertility.run import SEEDS, ARMS, EXTRA, FRESH
 from examples.research.duet.experience.upkeep import analyze as a
 
 
-def records(panel, arms):
-    data = a.read(panel,SEEDS,arms)
+def records(panel, arms, seeds=SEEDS):
+    data = a.read(panel,seeds,arms)
     scores = {}
     for key, raw in data.items():
         s = a.summary(raw)
@@ -63,6 +63,20 @@ def rankings(rows,arm):
             yield dict(r,metric="early_"+r["metric"])
 
 
+def fresh(root,out):
+    data = records(root/"panel.csv",ARMS[:2],FRESH)
+    tests = []
+    for metric in ("all_births","response","alive"):
+        first,second = ("40","60") if metric=="all_births" else ("60","40")
+        counts = a.exact([data[k,first][metric]-data[k,second][metric] for k in FRESH])
+        counts["adjusted"] = min(1,3*counts["p"])
+        tests.append(dict(test=metric,first=first,second=second,**counts))
+    out.mkdir(parents=True)
+    a.write(out/"origins.csv",(dict(seed=k,arm=arm,**v) for (k,arm),v in data.items()))
+    a.write(out/"effects.csv",tests)
+    a.write(out/"rank.csv",(r for arm in ARMS[:2] for r in rankings(data,arm)))
+
+
 def analyze(root,out):
     data = {**records(root/"panel.csv",ARMS),**records(root/"boundary.csv",EXTRA)}
     out.mkdir(parents=True)
@@ -76,5 +90,6 @@ if __name__=="__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("root",type=Path)
     cli.add_argument("out",type=Path)
+    cli.add_argument("--fresh",action="store_true")
     args = cli.parse_args()
-    analyze(args.root,args.out)
+    (fresh if args.fresh else analyze)(args.root,args.out)
