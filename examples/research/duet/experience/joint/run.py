@@ -27,10 +27,14 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("out",type=Path)
     cli.add_argument("--jobs",type=int,default=6)
+    cli.add_argument("--direct", action="store_true",
+                     help="apply the same debits in a temporary native kernel at -O2")
     args = cli.parse_args()
+    if args.jobs < 1:
+        cli.error("--jobs must be positive")
     start = time.monotonic()
     with tempfile.TemporaryDirectory() as work, ThreadPoolExecutor(args.jobs) as pool:
-        exe = build(Path(work),src=HERE/"world.cpp")
+        exe = build(Path(work),direct=args.direct,src=HERE/"world.cpp")
         def one(case):
             seed,arm = case
             request = f"{seed} {label(arm)} {arm[1:]}\n"
