@@ -1797,12 +1797,14 @@ include examples/research/duet/experience/STATIONARY_PLAN.md
 include examples/research/duet/experience/TRANSPORT.md
 include examples/research/duet/experience/TRANSPORT_PLAN.md
 include examples/research/duet/experience/aperiodic/CROSSOVER.md
+include examples/research/duet/experience/aperiodic/DURATION.md
 include examples/research/duet/experience/aperiodic/GARDEN.md
 include examples/research/duet/experience/aperiodic/PLAN.md
 include examples/research/duet/experience/aperiodic/audit.py
 include examples/research/duet/experience/aperiodic/calendar.cpp
 include examples/research/duet/experience/aperiodic/cross.cpp
 include examples/research/duet/experience/aperiodic/cross.py
+include examples/research/duet/experience/aperiodic/describe.py
 include examples/research/duet/experience/aperiodic/environment.hpp
 include examples/research/duet/experience/aperiodic/garden.hpp
 include examples/research/duet/experience/aperiodic/garden.py
@@ -1816,6 +1818,7 @@ include examples/research/duet/experience/bias/replay.cpp
 include examples/research/duet/experience/bias/study.py
 include examples/research/duet/experience/bias/world.cpp
 include examples/research/duet/experience/carry/PLAN.md
+include examples/research/duet/experience/carry/analyze.py
 include examples/research/duet/experience/carry/run.py
 include examples/research/duet/experience/carry/world.cpp
 include examples/research/duet/experience/ceiling/PLAN.md
@@ -2061,6 +2064,8 @@ include examples/research/duet/experience/prospective/check.cpp
 include examples/research/duet/experience/prospective/panel.cpp
 include examples/research/duet/experience/prospective/study.py
 include examples/research/duet/experience/prospective/test_prospective.py
+include examples/research/duet/experience/random_pair/pilot.cpp
+include examples/research/duet/experience/random_pair/setup.hpp
 include examples/research/duet/experience/relay/PLAN.md
 include examples/research/duet/experience/relay/README.md
 include examples/research/duet/experience/relay/REPLICATION.md
@@ -2140,6 +2145,7 @@ include examples/research/duet/experience/stationary.py
 include examples/research/duet/experience/test_followup.py
 include examples/research/duet/experience/test_growth.py
 include examples/research/duet/experience/thrift/PLAN.md
+include examples/research/duet/experience/thrift/case.cpp
 include examples/research/duet/experience/timing/PLAN.md
 include examples/research/duet/experience/timing/RESULTS.md
 include examples/research/duet/experience/timing/cases.csv
