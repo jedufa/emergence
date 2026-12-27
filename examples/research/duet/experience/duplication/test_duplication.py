@@ -5,7 +5,7 @@ import unittest
 
 from examples.research.duet.experience.duplication import analyze as a
 from examples.research.duet.experience.duplication.activation import audit as v, subsets
-from examples.research.duet.experience.duplication.access.decisions import tighter, residual
+from examples.research.duet.experience.duplication.access.decisions import tighter, residual, past
 
 
 class Panel(unittest.TestCase):
@@ -63,6 +63,18 @@ class Decision(unittest.TestCase):
     def test_no_edit_and_output_only(self):
         for u,x,m in product(range(-6,7),(-1,0,1),range(-3,4)):
             self.assertEqual(residual.change(u,x,x,m),m*x)
+
+    def test_new_history_distinction(self):
+        # The old gather vote reads -A. Give its spare one link to the previous B.
+        wires = ((-1,()),(0,((0,-1),)))+((0,()),)*3
+        motors = ((0,0,0,0,0,2,0),)+((0,)*7,)*4
+        def read(seq,pos):
+            return past.dense((wires,motors),seq,0,pos,1,(0,0,0,0,0,50,0))
+        left,right = read((1,1,1),2),read((1,1,16),2)
+        self.assertEqual(left[0][:-1],right[0][:-1])
+        self.assertEqual((left[0][-1],right[0][-1]),(0,1))
+        self.assertEqual((left[1],right[1]),(0,5))
+        self.assertEqual(read((1,1,1),11),read((1,1,16),11))
 
     def test_input_only(self):
         for u,x,y in product(range(-6,7),(-1,0,1),(-1,0,1)):

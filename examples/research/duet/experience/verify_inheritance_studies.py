@@ -86,6 +86,26 @@ def assignments(archive=None):
         require(shared==({3920000071} if name=='price' else set()),'unexpected overlap '+name)
         print(name, n, 'scheduled identifiers, earlier matches', sorted(shared), flush=True)
         seen.update(keys)
+    return seen
+
+
+def check_proposal(keys,known,folder=HERE):
+    """Check proposed identifiers against reservations plus known table columns."""
+    values = list(keys)
+    require(values and len(set(values))==len(values),'empty or repeated proposal')
+    require(all(type(x) is int and 0<=x<2**32 for x in values),'outside uint32')
+    used = set(known)
+    fields = {'seed','origin','key','field','future','next'}
+    for path in folder.rglob('*.csv'):
+        with path.open(newline='') as src:
+            rows = csv.reader(src)
+            cols = [i for i,k in enumerate(next(rows,[])) if fields.intersection(k.split('_'))]
+            if cols:
+                for row in rows:
+                    used.update(int(row[i]) for i in cols if i<len(row) and row[i].isdigit())
+    overlap = used.intersection(values)
+    require(not overlap,'proposed identifiers already in use '+str(sorted(overlap)))
+    print('Checked',len(values),'proposed identifiers against',len(used),'known entries.')
 
 
 def check_manifest():
@@ -132,7 +152,7 @@ def verify(sections,node):
         for script,*args in checks[group]:
             python(HERE/script,*args)
     if not sections:
-        modules = ['duplication.test_duplication','natural_ties.test_natural_ties',
+        modules = ['test_inheritance_studies','duplication.test_duplication','natural_ties.test_natural_ties',
                    'linkage.test_linkage','linkage.pivot.test_pivot','linkage.pivot.test_followups',
                    'linkage.pivot.histories.test_histories','headroom.from_birth.transfer.test_transfer',
                    'headroom.from_birth.transfer.test_overlap','headroom.from_birth.transfer.switch.test_switch']
@@ -153,9 +173,15 @@ if __name__=='__main__':
     cli.add_argument('--history',action='store_true',help='also verify first protocol commits in full public clone')
     cli.add_argument('--node',action='store_true',help='also run the JavaScript enumeration checks')
     cli.add_argument('--archive',type=Path,help='extracted historical evidence data directory')
+    cli.add_argument('--propose',type=Path,help='only check prospective keys, one unsigned integer per line')
     opts = cli.parse_args()
     check_manifest()
     protocols(opts.history)
-    assignments(opts.archive)
-    verify(opts.section,opts.node)
+    reserved = assignments(opts.archive)
+    if opts.propose:
+        values = opts.propose.read_text().splitlines()
+        require(all(re.fullmatch(r'[0-9]+',v) for v in values),'one decimal key per line')
+        check_proposal(map(int,values),reserved)
+    else:
+        verify(opts.section,opts.node)
     print('All requested checks passed.')

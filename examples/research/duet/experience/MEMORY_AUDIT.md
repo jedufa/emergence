@@ -107,3 +107,16 @@ exclude this one key throughout.
   expected failures and two deselections are a software regression
   check. They do not qualify a GPU route or establish the validity
   of the scientific hypotheses.
+
+## Before the next experiment
+
+Put its proposed keys in an external text file, one unsigned decimal
+integer per line. Run the new verifier with `--propose PATH` before
+adding any of those assignments to the repository. Add `--archive DIR`
+for the historical panels. The command checks current evidence hashes,
+the scheduled ranges above and recognized identifier columns in the
+current research tables. It rejects internal duplicates, collisions
+and out-of-range values. It writes no files and reserves nothing.
+The historical archive check is limited to the named panels. Future
+experiments still need to record schedules, including unused keys,
+and extend the checks to any new sources or naming conventions.
