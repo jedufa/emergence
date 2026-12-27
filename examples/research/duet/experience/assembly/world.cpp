@@ -3,17 +3,29 @@
 #include <cstdint>
 #include <set>
 #include <array>
-namespace assembly { std::uint64_t native_mask; }
+namespace assembly {
+std::uint64_t native_mask;
+bool edit_policy,edit_traits;
+}
+#ifdef ASSEMBLY_LINKAGE
+namespace linkage {
+int address(int block);
+void capture(const std::uint8_t* row,std::uint64_t tick);
+}
+#endif
 #define main opening_screen_main
 #include "../opening/world.cpp"
 #undef main
+#ifdef ASSEMBLY_LINKAGE
+#include "linkage.hpp"
+#endif
 
 namespace {
 struct RuleSet {
-    bool founder, whole, edit_native, edit_extra;
+    bool mirror, founder, whole, edit_native, edit_extra;
     explicit RuleSet(const std::string& arm, int part)
-        : founder(arm=="founder"), whole(founder || arm=="whole" || arm=="linked"),
-          edit_native(arm=="native"), edit_extra(arm=="memory") {
+        : mirror(arm=="mirror"), founder(mirror || arm=="founder"), whole(founder || arm=="whole" || arm=="linked"),
+          edit_native(arm=="native" || arm=="policy" || arm=="trait"), edit_extra(arm=="memory") {
         if (arm=="full" || arm=="linked" || (arm=="early" && part==1) || (arm=="late" && part==2))
             edit_native=edit_extra=true;
     }
@@ -62,8 +74,13 @@ struct Census : Watch {
         const auto* traits=field<std::int16_t>(z.w.row,kTraitAllelesOffset);
         bool original[2][2]={{true,true},{true,true}};
         for (int block=0;block<kRecombinationBlocks;++block) {
+#ifdef ASSEMBLY_LINKAGE
+            const int address=linkage::expected[block];
+#else
+            const int address=rule.whole ? 0:block;
+#endif
             const auto v=counter_rng4x32(key,kDomainRecombination |
-                (std::uint64_t(rule.whole ? 0:block)<<32),e.agent_id,e.parent_a_id,e.parent_b_id);
+                (std::uint64_t(address)<<32),e.agent_id,e.parent_a_id,e.parent_b_id);
             const auto bits=v.x^v.y^v.z^v.w;
             for (int k=8*block;k<8*block+8;++k) {
                 unsigned draws[2]{};
@@ -74,7 +91,8 @@ struct Census : Watch {
                 }
                 for (int a=0;a<2;++a) {
                     const int copy=(bits>>a)&1, p=parents[a];
-                    const bool hit=rule.edit_native && (draws[a]&65535u)<kMutationThresholdV2;
+                    const bool permitted=k<kPolicyLoci ? assembly::edit_policy : assembly::edit_traits;
+                    const bool hit=permitted && (draws[a]&65535u)<kMutationThresholdV2;
                     const int delta=hit ? ((draws[a]&65536u) ? 1:-1) : 0;
                     if (k<kPolicyLoci) {
                         const int value=policy[policy_allele_index(copy,k,p)];
@@ -98,7 +116,8 @@ struct Census : Watch {
         if (rule.founder) {
             // No newborn acts or mates again this tick. Preserve native
             // trait transmission and the true IDs of both parents.
-            const int parent=parents[counter_rng32(key,0x71d2e6u,e.agent_id,0,0)&1u];
+            const auto bit=counter_rng32(key,0x71d2e6u,e.agent_id,0,0)&1u;
+            const int parent=parents[bit^unsigned(rule.mirror)];
             for (int k=0;k<kPolicyLoci;++k) {
                 auto v=policy[policy_allele_index(0,k,parent)];
                 assert(v==policy[policy_allele_index(1,k,parent)]);
@@ -111,9 +130,15 @@ struct Census : Watch {
     }
 
     void birth(Arena& z,int j,const LifecycleEventRow& e,uint2 key) {
+#ifdef ALTERNATE_LINKAGE
+        linkage::recopy(z,j,e,key);
+#endif
         Watch::birth(z,j,e,key);
         const int p[]={z.by_id.at(e.parent_a_id),z.by_id.at(e.parent_b_id)};
         check(z,j,e,key,p);
+#ifdef ASSEMBLY_LINKAGE
+        linkage::record(z,j,e,key,p,last_opening_id);
+#endif
         const auto step=z.w.header()[kNextAbsoluteTick];
         const bool rest=!gate::action[p[0]] && !gate::action[p[1]];
         const bool two=std::min(e.parent_a_id,e.parent_b_id)>kInitialPopulation;
@@ -167,10 +192,18 @@ void snapshot(const std::string& path,Arena& z) {
 }
 
 int main(int argc,char** argv) {
-    const std::set<std::string> arms={"founder","whole","mix","linked","native","memory","early","late","full"};
+#ifdef ASSEMBLY_LINKAGE
+    const std::set<std::string> arms={"whole","split","bodies","weights","mix"};
+#else
+    const std::set<std::string> arms={"founder","whole","mix","linked","native","memory","early","late","full",
+                                        "policy","trait","mirror"};
+#endif
     unsigned seed;
     std::string name;
     if (argc!=2 || !(std::cin>>seed>>name) || !arms.contains(name)) return 2;
+#ifdef ASSEMBLY_LINKAGE
+    linkage::choose(name);
+#endif
     const std::string path=argv[1];
     gate::duration=2400;
     auto z=create(seed,bare,true,false,Rule{0,6,24,24,8,false,false,0});
@@ -184,6 +217,8 @@ int main(int argc,char** argv) {
         w.obs={};
         w.rule=RuleSet(name,i);
         assembly::native_mask=w.rule.mask();
+        assembly::edit_policy=w.rule.edit_native && name!="trait";
+        assembly::edit_traits=w.rule.edit_native && name!="policy";
         const auto start=header[kNextAbsoluteTick], hits=header[kMutationCount], blocks=header[kRecombinationCount];
         Test test;
         test.inspect=true;
@@ -204,6 +239,9 @@ int main(int argc,char** argv) {
             assert(!z->live() || (w.obs.closed_two && c.breeders>=2));
         }
         snapshot(path+std::to_string(i),*z);
+#ifdef ASSEMBLY_LINKAGE
+        linkage::emit(w.obs.first_closed);
+#endif
         w.obs.emit();
         m.emit();
         std::cout<<gate::duration<<','<<w.first<<','<<w.grand<<','<<w.two<<','
