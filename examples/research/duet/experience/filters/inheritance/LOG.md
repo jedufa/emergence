@@ -16,3 +16,13 @@
   validates this pair before counting. Recovered all 117 branches from
   those same captured streams. No observation or condition was replaced.
   A second build is run separately for comparison.
+* The planned full-row sham identity failed. The only differing
+  measurement over 36 paired windows was the number of point mutations
+  changing an allele. A silent allele closer to the ±3 boundary can
+  absorb a proposed step. Counts differed by 5, 1, 8, 3, 1, 4, 2, 2,
+  2 in field order. The sham had fewer in every field. The revised
+  check retains these values and requires every other original column
+  to match. All 24 development rows and 36 unedited challenge rows
+  matched the archived joint study. A second full run using the
+  alternate eligibility predicate, -O2 and pattern initialization
+  reproduced development.csv, windows.csv and traces.csv byte for byte.

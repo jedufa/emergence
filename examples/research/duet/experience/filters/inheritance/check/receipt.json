@@ -1,0 +1,217 @@
+{
+  "seed": 4082144908,
+  "field": 4082144908,
+  "mode": "IR",
+  "columns": [
+    "field",
+    "mode",
+    "part",
+    "live",
+    "marked",
+    "linked",
+    "complete",
+    "pattern",
+    "overlap",
+    "longest",
+    "origins",
+    "sites",
+    "newborns",
+    "passed",
+    "lost",
+    "restored"
+  ],
+  "records": [
+    [
+      "4082144908",
+      "IR",
+      "0",
+      "512",
+      "192",
+      "191",
+      "191",
+      "191",
+      "191",
+      "0",
+      "367",
+      "2589",
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    [
+      "4082144908",
+      "IR",
+      "1",
+      "103",
+      "103",
+      "103",
+      "62",
+      "98",
+      "98",
+      "36",
+      "2",
+      "1075",
+      "2466",
+      "24204",
+      "217",
+      "0"
+    ],
+    [
+      "4082144908",
+      "IR",
+      "2",
+      "215",
+      "215",
+      "215",
+      "115",
+      "210",
+      "210",
+      "56",
+      "2",
+      "2147",
+      "3267",
+      "30389",
+      "257",
+      "0"
+    ],
+    [
+      "4082144908",
+      "IR",
+      "3",
+      "487",
+      "487",
+      "482",
+      "114",
+      "459",
+      "456",
+      "85",
+      "2",
+      "3855",
+      "9264",
+      "77867",
+      "733",
+      "0"
+    ],
+    [
+      "4082144908",
+      "IR",
+      "4",
+      "512",
+      "512",
+      "506",
+      "15",
+      "480",
+      "478",
+      "106",
+      "2",
+      "3635",
+      "11213",
+      "83236",
+      "970",
+      "0"
+    ]
+  ],
+  "sequence_comparison": {
+    "distinct_original_strands": 1,
+    "distinct_edited_strands": 1,
+    "entry_copies_of_original_sequences": 2,
+    "entry_copies_of_edited_sequences": 4,
+    "terminal_exact_copies_of_edited_sequences": 0,
+    "originally_changed": {
+      "170316.1": [
+        "edge_0_2",
+        "input_2",
+        "motor_1_3",
+        "motor_1_4",
+        "motor_1_5",
+        "motor_1_6"
+      ],
+      "171232.0": [
+        "edge_0_2",
+        "input_2",
+        "motor_1_3",
+        "motor_1_4",
+        "motor_1_5",
+        "motor_1_6"
+      ]
+    }
+  },
+  "independent_counts": [
+    {
+      "part": 0,
+      "deaths": 0,
+      "bases": 0,
+      "dropped_by_truncation": 0,
+      "complete_and_expressed": 191,
+      "both_interval_sites_and_gather_and_pattern": 184,
+      "on_both_strands_and_pattern": 124,
+      "linked_copies_by_entry_strand": null
+    },
+    {
+      "part": 1,
+      "deaths": 2875,
+      "bases": 291416,
+      "dropped_by_truncation": 13,
+      "complete_and_expressed": 57,
+      "both_interval_sites_and_gather_and_pattern": 98,
+      "on_both_strands_and_pattern": 94,
+      "linked_copies_by_entry_strand": {
+        "170316.1": 34,
+        "171232.0": 170
+      }
+    },
+    {
+      "part": 2,
+      "deaths": 3155,
+      "bases": 441582,
+      "dropped_by_truncation": 26,
+      "complete_and_expressed": 111,
+      "both_interval_sites_and_gather_and_pattern": 210,
+      "on_both_strands_and_pattern": 196,
+      "linked_copies_by_entry_strand": {
+        "170316.1": 224,
+        "171232.0": 197
+      }
+    },
+    {
+      "part": 3,
+      "deaths": 8992,
+      "bases": 1175916,
+      "dropped_by_truncation": 123,
+      "complete_and_expressed": 108,
+      "both_interval_sites_and_gather_and_pattern": 412,
+      "on_both_strands_and_pattern": 282,
+      "linked_copies_by_entry_strand": {
+        "170316.1": 267,
+        "171232.0": 639
+      }
+    },
+    {
+      "part": 4,
+      "deaths": 11188,
+      "bases": 1272282,
+      "dropped_by_truncation": 356,
+      "complete_and_expressed": 15,
+      "both_interval_sites_and_gather_and_pattern": 354,
+      "on_both_strands_and_pattern": 214,
+      "linked_copies_by_entry_strand": {
+        "170316.1": 70,
+        "171232.0": 897
+      }
+    }
+  ],
+  "files": {
+    "census0": "3b84ab1f72f7bba4d389ab038fe8f5f19e54a17d0caf2862dc7283bc3b588f69",
+    "census1": "9e8d1aa48e241fee270a0599ab87fac4cc822a2c984bfc635f0a74b1b2a416ea",
+    "census2": "ee7d8e714048f79aad53896c01bd3c3b1d78ed0d13582d39b0d9aa8f140262b5",
+    "census3": "e6728f697e54db8559f21939a8fc782981212f892f0ff5a6f091987952b5de99",
+    "census4": "153da6014b33dead1ab9c6b17549b93f84f5b65043ef672d493bee4d3bc2799a",
+    "events": "94baf55c5039b4c99bd2d99d1e48a4c3ae5ada2225212472836d964fb06923ee",
+    "lengths": "47e78114c49ed40c314b78f5d1241b3105fa5f4bf1e5e54eac267e273eaa00c9",
+    "offspring": "1eab6682278c025cabe2e1ac4ca5fd7a8234dcd29da734cf402641c3d08dc88f",
+    "prefix": "207b3a5dd60407c3d0a180b0d3e35d7abe33cce5bb725d2d82ded000305da924",
+    "source": "abd39bf5f4a7ebd30e2951685c7ebb69e1ffbac1539fd6e517c56326fcdd6c94",
+    "windows": "9993718e172497ce2f6c6a61ff94cbfd1e61be294a494b297fbda177e3a169e7"
+  }
+}
