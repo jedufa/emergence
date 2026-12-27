@@ -26,3 +26,7 @@
   matched the archived joint study. A second full run using the
   alternate eligibility predicate, -O2 and pattern initialization
   reproduced development.csv, windows.csv and traces.csv byte for byte.
+* After 9909dc8, the first exception build had two main functions.
+  The included opening driver reset the preprocessor alias. No outcome
+  ran. Renamed the old entry point in the disposable build before
+  compiling and kept the declared comparison unchanged.

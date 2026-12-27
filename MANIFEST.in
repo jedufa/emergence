@@ -1983,6 +1983,7 @@ include examples/research/duet/experience/filters/inheritance/check/README.md
 include examples/research/duet/experience/filters/inheritance/check/observe.cpp
 include examples/research/duet/experience/filters/inheritance/check/receipt.json
 include examples/research/duet/experience/filters/inheritance/check/verify.py
+include examples/research/duet/experience/filters/inheritance/coordinates/PLAN.md
 include examples/research/duet/experience/filters/inheritance/data/development.csv
 include examples/research/duet/experience/filters/inheritance/data/doses.csv
 include examples/research/duet/experience/filters/inheritance/data/entry.csv
@@ -1991,8 +1992,18 @@ include examples/research/duet/experience/filters/inheritance/data/other_edits.c
 include examples/research/duet/experience/filters/inheritance/data/probes.csv
 include examples/research/duet/experience/filters/inheritance/data/traces.csv
 include examples/research/duet/experience/filters/inheritance/data/windows.csv
+include examples/research/duet/experience/filters/inheritance/dose/development.csv
+include examples/research/duet/experience/filters/inheritance/dose/episodes.csv
+include examples/research/duet/experience/filters/inheritance/dose/traces.csv
+include examples/research/duet/experience/filters/inheritance/dose/windows.csv
+include examples/research/duet/experience/filters/inheritance/exception.cpp
+include examples/research/duet/experience/filters/inheritance/exception.py
 include examples/research/duet/experience/filters/inheritance/followup.py
 include examples/research/duet/experience/filters/inheritance/lineage.cpp
+include examples/research/duet/experience/filters/inheritance/other/development.csv
+include examples/research/duet/experience/filters/inheritance/other/episodes.csv
+include examples/research/duet/experience/filters/inheritance/other/traces.csv
+include examples/research/duet/experience/filters/inheritance/other/windows.csv
 include examples/research/duet/experience/filters/inheritance/run.py
 include examples/research/duet/experience/filters/inheritance/screen.py
 include examples/research/duet/experience/filters/inheritance/small/README.md
@@ -2271,6 +2282,7 @@ include examples/research/duet/experience/opening/degree.hpp
 include examples/research/duet/experience/opening/family.py
 include examples/research/duet/experience/opening/follow.py
 include examples/research/duet/experience/opening/geometry.hpp
+include examples/research/duet/experience/opening/gradual/CUTOFF_PLAN.md
 include examples/research/duet/experience/opening/gradual/LOCAL_FOLLOWUP.md
 include examples/research/duet/experience/opening/gradual/PLAN.md
 include examples/research/duet/experience/opening/gradual/RADIUS_PLAN.md
