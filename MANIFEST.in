@@ -1734,6 +1734,7 @@ include examples/research/duet/ABSENCE.md
 include examples/research/duet/LIVE.md
 include examples/research/duet/ORDER.md
 include examples/research/duet/PLAN.md
+include examples/research/duet/SPACING.md
 include examples/research/duet/absence.cpp
 include examples/research/duet/absence.py
 include examples/research/duet/bias/PLAN.md
@@ -1753,6 +1754,8 @@ include examples/research/duet/panel.py
 include examples/research/duet/pilot.cpp
 include examples/research/duet/pilot.py
 include examples/research/duet/probe.hpp
+include examples/research/duet/spacing.cpp
+include examples/research/duet/spacing.py
 include examples/research/duet/tables.py
 include examples/research/patch_memory.cpp
 include examples/research/run_patch_memory.py
@@ -2747,6 +2750,7 @@ include tests/test_eiel_delay_stream.py
 include tests/test_eiel_device_selection.py
 include tests/test_eiel_diagnostic_closeout_builder_v1.py
 include tests/test_eiel_dispatch_planning.py
+include tests/test_eiel_duet_extensions.py
 include tests/test_eiel_duet_kernel.py
 include tests/test_eiel_duet_panel.py
 include tests/test_eiel_eed0_native_later_selection_gate_v1.py

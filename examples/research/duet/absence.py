@@ -24,17 +24,17 @@ def seeds(i):
     return 860000029+2053*i, 870000019+2111*i, 1-2*(i%2), 1-2*((i//2)%2)
 
 
-def validate(i, rows):
-    if len(rows) != len(ORDER):
+def validate(i, rows, order=ORDER, identity=seeds):
+    if len(rows) != len(order):
         raise ValueError("incomplete retention origin")
     previous = {}
-    for row, (arm,k) in zip(rows,ORDER):
-        if len(row) != len(HEADER) or row[:6] != list(map(str, (*seeds(i),arm,k))):
+    for row, (arm,k) in zip(rows,order):
+        if len(row) != len(HEADER) or row[:6] != list(map(str, (*identity(i),arm,k))):
             raise ValueError("wrong identity or order")
         r = dict(zip(HEADER[6:],map(int,row[6:])))
         if min(map(int,row[6:30])) < 0 or r["breeders"] > r["births"] or r["alive"] > 512:
             raise ValueError("invalid counts")
-        if (k in ("probe","transfer") or (arm=="no_mutation" and k.startswith("t"))) and r["mutations"]:
+        if (k in ("probe","transfer") or (arm in ("no_mutation","no_network") and k.startswith("t"))) and r["mutations"]:
             raise ValueError("unexpected network change")
         if (sum(r[key] for key in ("gg","gb","bg","bb")) != r["decisions"]
                 or r["good"] + r["bad"] > sum(r[key] for key in ("ggg","ggb","gbg","gbb"))
@@ -65,35 +65,35 @@ def validate(i, rows):
     return rows
 
 
-def run(path, jobs):
+def run(path, jobs, count=N, order=ORDER, identity=seeds, source=Path(__file__).with_suffix(".cpp")):
     with tempfile.TemporaryDirectory() as tmp:
         exe = Path(tmp)/"absence"
-        subprocess.run(panel.FLAGS+[Path(__file__).with_suffix(".cpp"),"-o",exe],check=True)
+        subprocess.run(panel.FLAGS+[source,"-o",exe],check=True)
         def one(i):
-            data = " ".join(map(str,seeds(i)))+"\n"
+            data = " ".join(map(str,identity(i)))+"\n"
             output = subprocess.check_output([exe],input=data,text=True)
-            return validate(i,list(csv.reader(output.splitlines())))
+            return validate(i,list(csv.reader(output.splitlines())),order,identity)
         with path.open("x",newline="") as f, ThreadPoolExecutor(jobs) as pool:
             w = csv.writer(f,lineterminator="\n")
             w.writerow(HEADER)
-            for batch in pool.map(one,range(N)):
+            for batch in pool.map(one,range(count)):
                 w.writerows(batch)
                 f.flush()
 
 
-def load(path):
+def load(path, count=N, order=ORDER, identity=seeds):
     with path.open() as f:
         reader = csv.reader(f)
         if next(reader)!=HEADER:
             raise ValueError("unexpected header")
         rows = list(reader)
-    if len(rows)!=N*len(ORDER):
+    if len(rows)!=count*len(order):
         raise ValueError("incomplete retention panel")
-    for i in range(N):
-        validate(i,rows[len(ORDER)*i:len(ORDER)*(i+1)])
-    return {key: {k:np.array([int(r[j]) for r in rows[i::len(ORDER)]])
+    for i in range(count):
+        validate(i,rows[len(order)*i:len(order)*(i+1)],order,identity)
+    return {key: {k:np.array([int(r[j]) for r in rows[i::len(order)]])
                   for j,k in enumerate(HEADER) if j not in (4,5)}
-            for i,key in enumerate(ORDER)}
+            for i,key in enumerate(order)}
 
 
 def effects(data):

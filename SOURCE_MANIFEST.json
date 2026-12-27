@@ -58,8 +58,8 @@
     },
     {
       "path": "MANIFEST.in",
-      "sha256": "47f59ddc6c1ff0efebf34f328dddbabbb0cd9260e0da7a22baff6c9523ddd30c",
-      "bytes": 238551,
+      "sha256": "ab74c198df37082e007eb63f57042601473cb1d6bcd150dbdaa7da880f5d564f",
+      "bytes": 238721,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -10407,6 +10407,12 @@
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
+      "path": "examples/research/duet/SPACING.md",
+      "sha256": "0c3521b9e65b5c1ee5757238f22fdd7c3ad8aa8ca7a3317e803b511c5a9866fb",
+      "bytes": 3642,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
       "path": "examples/research/duet/absence.cpp",
       "sha256": "ff7af676ddfbdf43c959f81e596181429f7c088fcbb7bfc668f6b6098fe87559",
       "bytes": 2345,
@@ -10414,8 +10420,8 @@
     },
     {
       "path": "examples/research/duet/absence.py",
-      "sha256": "0a12a56457322b88584984cd66ccd11457d940005f01f1f0ef44786b8fb1c883",
-      "bytes": 5684,
+      "sha256": "72dbb2d6daaa3ae7f4e6ac6616c87cfe067b2c0591b0f02d937685625db4b75f",
+      "bytes": 5869,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -10480,8 +10486,8 @@
     },
     {
       "path": "examples/research/duet/model.hpp",
-      "sha256": "b5df663efbb859f46e5319817959cb24f88a057c357a4d7557e1543787ebe498",
-      "bytes": 9533,
+      "sha256": "5c2dce5a4778ff65fa0c1c0c8cdb1d6fb4c84dc83e575ec0dd5ce31a2cd069c5",
+      "bytes": 9649,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -10518,6 +10524,18 @@
       "path": "examples/research/duet/probe.hpp",
       "sha256": "e152c920aa08329ea5fc09a4a4258969ec7032c8e9fed6bf8d1867e235dbc78f",
       "bytes": 2556,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/spacing.cpp",
+      "sha256": "0d68d85429bc7565ec8ff3ae0bf420eea065ff1a4db269b68c8375631479d81f",
+      "bytes": 2870,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/spacing.py",
+      "sha256": "091fa4e99a0320574531c81fd5d68a2f84b381b7fe393aadff5ed015fcf6ecd0",
+      "bytes": 2142,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -16482,6 +16500,12 @@
       "path": "tests/test_eiel_dispatch_planning.py",
       "sha256": "b33b77d1c9d556da1ceae7fe3f3b13c5d76ac0d4afa302ae94e118a712d299b6",
       "bytes": 3615,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "tests/test_eiel_duet_extensions.py",
+      "sha256": "93bdd4e3ab99d352e46df03f983932a1e08abcc5c22b772a93a67ae9cbb3b197",
+      "bytes": 3248,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {

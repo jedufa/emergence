@@ -57,6 +57,7 @@ struct Trial {
     int ticks, risk_a, risk_b, mutation, cleanup;
     bool noise_a{}, noise_b{}, cut{}, freeze{};
     int shift_a{}, shift_b{};
+    bool native_off{};  // Optional native-only mutation ablation in spacing.cpp.
 };
 inline int sign(unsigned x) { return x & 1u ? 1 : -1; }
 inline uint4 stream(uint2 key, int site) {
@@ -158,7 +159,8 @@ struct State {
                 z.h = z.g.next(z.h, read_a(ca,q.noise_a), read_b(cb,q.noise_b), !q.cut);
             }
             advance_reference_kernel(w.row, kStateBytes, w.scratch, sizeof(w.scratch),
-                w.events, kEventRowsPerTick, &w.count, 1, q.freeze ? (laws & ~kMutation) : laws,
+                w.events, kEventRowsPerTick, &w.count, 1,
+                (q.freeze || q.native_off) ? (laws & ~kMutation) : laws,
                 30, nullptr, tainted, actions, score, intake);
             assert(w.header()[kStatus] == 0 && w.header()[kNextAbsoluteTick] == tick+1);
             assert(w.header()[kActiveCount] + w.header()[kDeathCount] ==
