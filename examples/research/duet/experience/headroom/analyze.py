@@ -154,7 +154,7 @@ def manifest(path):
     return {f.name:sha256(f.read_bytes()).hexdigest() for f in path.iterdir() if f.is_file()}
 
 
-def verify(root):
+def verify_primary(root):
     require(manifest(root/"solo")==manifest(root/"alternative"), "alternate build differs")
     with tempfile.TemporaryDirectory() as work:
         out = Path(work)/"recomputed"
@@ -162,6 +162,15 @@ def verify(root):
         require(manifest(out)==manifest(root/"res"), "changed headroom tables")
     from examples.research.duet.experience.headroom import lineage
     lineage.verify(root)
+    return key
+
+
+def verify(root):
+    from examples.research.duet.experience.headroom import register, replay
+    key = verify_primary(root)
+    register.verify(root)
+    replay.verify(root, False)
+    replay.verify(root, True)
     return key
 
 
