@@ -1777,9 +1777,11 @@ include examples/research/duet/establish.py
 include examples/research/duet/exact.hpp
 include examples/research/duet/experience/EARNED_PLAN.md
 include examples/research/duet/experience/PAIR_PLAN.md
+include examples/research/duet/experience/PAYMENT_PLAN.md
 include examples/research/duet/experience/PLAN.md
 include examples/research/duet/experience/RESULTS.md
 include examples/research/duet/experience/STATIONARY_PLAN.md
+include examples/research/duet/experience/TRANSPORT.md
 include examples/research/duet/experience/TRANSPORT_PLAN.md
 include examples/research/duet/experience/confirm.cpp
 include examples/research/duet/experience/confirm.py
@@ -1807,8 +1809,14 @@ include examples/research/duet/experience/level/strict.py
 include examples/research/duet/experience/level/study.hpp
 include examples/research/duet/experience/level/test_level.py
 include examples/research/duet/experience/level/test_strict.py
+include examples/research/duet/experience/opposed/README.md
+include examples/research/duet/experience/opposed/observe.cpp
+include examples/research/duet/experience/opposed/observe.py
+include examples/research/duet/experience/opposed/test_opposed.py
 include examples/research/duet/experience/pair.cpp
 include examples/research/duet/experience/pair.py
+include examples/research/duet/experience/payment.cpp
+include examples/research/duet/experience/payment.py
 include examples/research/duet/experience/report.hpp
 include examples/research/duet/experience/screen.cpp
 include examples/research/duet/experience/screen.py
