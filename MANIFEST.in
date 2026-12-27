@@ -2104,7 +2104,14 @@ include examples/research/duet/experience/filters/inheritance/outputs/older/path
 include examples/research/duet/experience/filters/inheritance/outputs/older/run.py
 include examples/research/duet/experience/filters/inheritance/outputs/older/test_older.py
 include examples/research/duet/experience/filters/inheritance/outputs/older/ties/PLAN.md
+include examples/research/duet/experience/filters/inheritance/outputs/older/ties/README.md
 include examples/research/duet/experience/filters/inheritance/outputs/older/ties/condition.hpp
+include examples/research/duet/experience/filters/inheritance/outputs/older/ties/data/episodes.csv
+include examples/research/duet/experience/filters/inheritance/outputs/older/ties/data/outcomes.csv
+include examples/research/duet/experience/filters/inheritance/outputs/older/ties/data/probes.csv
+include examples/research/duet/experience/filters/inheritance/outputs/older/ties/data/records.json
+include examples/research/duet/experience/filters/inheritance/outputs/older/ties/data/tests.csv
+include examples/research/duet/experience/filters/inheritance/outputs/older/ties/data/windows.csv
 include examples/research/duet/experience/filters/inheritance/outputs/older/ties/run.py
 include examples/research/duet/experience/filters/inheritance/outputs/older/ties/test_ties.py
 include examples/research/duet/experience/filters/inheritance/outputs/older/ties/verify.py
@@ -2882,6 +2889,7 @@ include examples/research/duet/experience/upkeep/price.hpp
 include examples/research/duet/experience/upkeep/run.py
 include examples/research/duet/experience/upkeep/test_payment.py
 include examples/research/duet/experience/upkeep/world.cpp
+include examples/research/duet/experience/verify_continuation.py
 include examples/research/duet/experience/verify_memory.py
 include examples/research/duet/experience/verify_opportunity.py
 include examples/research/duet/experience/verify_paid.py

@@ -137,7 +137,7 @@ individual decisions without deciding whether a population persists.
 
 ### When did that older comparison matter?
 
-We [split the test](filters/inheritance/outputs/older/ties/PLAN.md)
+We [split the test](filters/inheritance/outputs/older/ties/README.md)
 according to whether the last two energy readings agreed. We
 specified the split after seeing the four earlier fields, then
 tested it on 12 additional food fields starting from the same
