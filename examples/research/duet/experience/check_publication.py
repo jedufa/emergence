@@ -56,9 +56,43 @@ def check(commit,proc,cache):
     return errors
 
 
+def prior_inventory(tip,proc,artifacts):
+    """Match the historical file list against its own revision, before this study."""
+    earlier=json.loads(read(proc,tip+":"+PREFIX+"HANDOFF_INVENTORY.json"))
+    commit=earlier["source_commit"]
+    subprocess.run(["git","merge-base","--is-ancestor",commit,tip],cwd=ROOT,check=True)
+    records=earlier["files"]
+    packages=earlier["artifacts"]
+    if len(records)!=904 or len({r["path"] for r in records})!=904:
+        raise ValueError("earlier source inventory")
+    for item in records:
+        name=item["path"]
+        blob=read(proc,commit+":"+name)
+        if len(blob)!=item["bytes"] or sha256(blob).hexdigest()!=item["sha256"]:
+            raise ValueError("earlier source "+name)
+    if len(packages)!=21 or len({r["name"] for r in packages})!=21:
+        raise ValueError("earlier artifact inventory")
+    print("Matched all 904 earlier Git objects to",commit)
+    if artifacts is None:
+        return
+    for item in packages:
+        name=item["name"]
+        if Path(name).name!=name:
+            raise ValueError("expected a plain filename")
+        f=artifacts/name
+        digest=sha256()
+        with f.open("rb") as src:
+            for chunk in iter(lambda:src.read(1024*1024),b""):
+                digest.update(chunk)
+        if f.stat().st_size!=item["bytes"] or digest.hexdigest()!=item["sha256"]:
+            raise ValueError("earlier artifact "+name)
+    print("Verified 21 earlier artifacts by size and SHA-256.")
+
+
 def main():
     arg=argparse.ArgumentParser(description=__doc__)
     arg.add_argument("--history",action="store_true")
+    arg.add_argument("--artifacts",type=Path,help="optional folder containing the 21 earlier files")
     args=arg.parse_args()
     tip=git("rev-parse","HEAD").decode().strip()
     commits=git("rev-list","--reverse",BASE+".."+tip).decode().splitlines() if args.history else [tip]
@@ -89,6 +123,7 @@ def main():
                 if not (date==r["public_time"] and first==read(proc,tip+":"+name)
                         and sha256(first).hexdigest()==r["current_sha256"]==r["snapshot_sha256"]):
                     raise ValueError("public snapshot "+name)
+            prior_inventory(tip,proc,args.artifacts)
         finally:
             proc.stdin.close()
     if proc.returncode:

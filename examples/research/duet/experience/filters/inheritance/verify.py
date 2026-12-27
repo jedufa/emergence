@@ -188,7 +188,15 @@ def main():
             root = args.recordings.resolve() if args.recordings else work
             for group in ("check","ancestry","history"):
                 script = "replay" if group=="history" else "verify"
-                invoke(f"{group}/{script}.py","--check" if args.recordings else "--out",root/group)
+                # Each default replay checks its receipt inside its own temporary
+                # directory. Only the history frame feeds the two screens below.
+                # Never remove or rewrite externally supplied recordings.
+                if args.recordings:
+                    invoke(f"{group}/{script}.py","--check",root/group)
+                elif group=="history":
+                    invoke(f"{group}/{script}.py","--out",root/group)
+                else:
+                    invoke(f"{group}/{script}.py")
             source = root/"history/source"
         if source:
             screens(source,work)
