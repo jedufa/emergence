@@ -64,8 +64,8 @@
     },
     {
       "path": "MANIFEST.in",
-      "sha256": "1ef0342662404f365b4015fbe135fb659da0ba1405d95bcdf52771b7c6588b15",
-      "bytes": 347086,
+      "sha256": "926554d8a98553676854e61aef61a1d6a2a2d25d9cf8865ed2f38d1a20ef1a4a",
+      "bytes": 347446,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -6964,8 +6964,8 @@
     },
     {
       "path": "engine/perf/cuda_full_evolution_v2/native/full_evolution_v2.cu",
-      "sha256": "60c8699a9b26a488b818c96d483644333547a9ced2fddaf20d79c4740471ca99",
-      "bytes": 211940,
+      "sha256": "cd1b4e24afc702b0369516cedec906781ef6e0b8a1b6108058295b6795a0a526",
+      "bytes": 215401,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -11451,6 +11451,18 @@
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
+      "path": "examples/research/duet/experience/cuda/archive_test.py",
+      "sha256": "5d5ffadfc9044bc3e2bd2d9e662b95e430a3f452681e2c2905c8c1b6a35b0703",
+      "bytes": 9601,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/dispatch.hpp",
+      "sha256": "7345bb5280c4d1116a2f5b3065134cc11ee9a5ec4a4763cb9c549472dcba1b12",
+      "bytes": 564,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
       "path": "examples/research/duet/experience/cuda/genes.hpp",
       "sha256": "f9cbec13c78bdb51c58d876cb0c410f93e4707adab27f9106c5b5e695ff65fd1",
       "bytes": 10116,
@@ -11460,6 +11472,30 @@
       "path": "examples/research/duet/experience/cuda/genes_test.cpp",
       "sha256": "e85f52e7b955be51cf33159a5461a055a711ab698455a7f003ad4fff11aca3b2",
       "bytes": 6794,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/overlay.hpp",
+      "sha256": "cd781684b0a89bd7ee909339ce24c7e7833ffdd4157ba8e2cb339f44bcd52757",
+      "bytes": 6839,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/protocol.hpp",
+      "sha256": "c071262084fee3770431cbe470d751fd885672949368e81dd31bb8c85b2076f0",
+      "bytes": 438,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/reference.cpp",
+      "sha256": "62a15b16637c3d09ba6ec4aedb04c2b35d4ab37ed93e3239ba2625e8281bf3aa",
+      "bytes": 11592,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/runner.cu",
+      "sha256": "b92af042d40aec02dd7f7a5155f0ffc67a36aac68ee9e5ffc68add6570622e7f",
+      "bytes": 6013,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {

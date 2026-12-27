@@ -1,4 +1,4 @@
-#if !defined(EIEL_W32_SERIAL_HOST) && !defined(EIEL_W32_WEEK)
+#if !defined(EIEL_W32_SERIAL_HOST) && !defined(EIEL_W32_WEEK) && !defined(EIEL_W32_DUET)
 #include <ATen/cuda/CUDAContext.h>
 #include <c10/cuda/CUDAGuard.h>
 #include <c10/cuda/CUDAException.h>
@@ -521,7 +521,7 @@ __device__ __forceinline__ std::uint32_t pack_features(
 __device__ int controller_action(
     const std::uint8_t* row, const int slot, const std::uint64_t mask,
     const uint2 tick_key, const int gather_offset = 0
-#ifdef EIEL_W32_SERIAL_HOST
+#if defined(EIEL_W32_SERIAL_HOST) || defined(EIEL_W32_DUET)
     , const int* action_adjustments = nullptr
 #endif
 ) {
@@ -579,7 +579,7 @@ __device__ int controller_action(
             );
         }
         if (action == 5) score += gather_offset;
-#ifdef EIEL_W32_SERIAL_HOST
+#if defined(EIEL_W32_SERIAL_HOST) || defined(EIEL_W32_DUET)
         // Add finite inputs before the ordinary score comparison and ties.
         if (action_adjustments) score += action_adjustments[action];
 #endif
@@ -638,6 +638,10 @@ __device__ __forceinline__ bool sites_are_cardinal_neighbors(
     const int dy = min(raw_dy, kWorldWidth - raw_dy);
     return dx + dy == 1;
 }
+
+#ifdef EIEL_W32_DUET
+#include "../../../../examples/research/duet/experience/cuda/overlay.hpp"
+#endif
 
 // Standalone research build only. Production builds omit every study hook.
 #ifdef EIEL_W32_WEEK
@@ -1033,7 +1037,15 @@ __device__ std::uint16_t choose_min_uid_mate(
     const auto* alive = field<std::uint32_t>(row, kAliveWordsOffset);
     const auto* ids = field<std::uint64_t>(row, kAgentIdOffset);
     const auto* expressed_traits = field<std::int16_t>(row, kExpressedTraitOffset);
+#ifdef EIEL_W32_DUET
+    auto eligible = [=] __device__ (int j) {
+        const int a = action_get(j);
+        return a == 0 || (a == 5 && field<std::uint64_t>(row, kHeaderOffset)[kNextAbsoluteTick] < 2400);
+    };
+    if (!is_alive(alive, slot) || !eligible(slot) ||
+#else
     if (!is_alive(alive, slot) || action_get(slot) != 0 ||
+#endif
         energy[slot] < reproduction_energy_threshold) {
         return kEmpty;
     }
@@ -1046,7 +1058,11 @@ __device__ std::uint16_t choose_min_uid_mate(
         ];
         if (candidate == kEmpty || candidate == static_cast<std::uint16_t>(slot) ||
             !is_alive(alive, static_cast<int>(candidate)) ||
+#ifdef EIEL_W32_DUET
+            !eligible(static_cast<int>(candidate)) ||
+#else
             action_get(static_cast<int>(candidate)) != 0 ||
+#endif
             energy[candidate] < reproduction_energy_threshold ||
             (expressed_traits[expressed_trait_index(0, candidate)] < 0) == sex) {
             continue;
@@ -1155,7 +1171,9 @@ __device__ void commit_births_reference(
     const int world,
     const int event_tick_base,
     const int minimum_energy
-#ifdef EIEL_W32_WEEK
+#ifdef EIEL_W32_DUET
+    , duet::Overlay* study
+#elif defined(EIEL_W32_WEEK)
     , Overlay* study
 #endif
 ) {
@@ -1256,7 +1274,10 @@ __device__ void commit_births_reference(
         occupancy[site] = static_cast<std::uint16_t>(child);
         set_alive(alive, child);
         action_set(child, 0);
-#ifdef EIEL_W32_WEEK
+#ifdef EIEL_W32_DUET
+        duet::born(*study, row, leader, parent_b, child, tick_rng_key,
+                   (capability_mask & kMutation) != 0u);
+#elif defined(EIEL_W32_WEEK)
         week_birth(study, row, leader, parent_b, child, tick_rng_key, tick);
 #endif
         write_event(
@@ -1878,11 +1899,18 @@ __global__ void advance_reference_kernel(
     , const int* adjustments = nullptr, int* realized_intake = nullptr
 #endif
 #endif
-#ifdef EIEL_W32_WEEK
+#ifdef EIEL_W32_DUET
+    , duet::Overlay* studies = nullptr
+#elif defined(EIEL_W32_WEEK)
     , Overlay* studies = nullptr
 #endif
 ) {
-#ifdef EIEL_W32_WEEK
+#ifdef EIEL_W32_DUET
+    auto* study = studies + blockIdx.x;
+#ifndef EIEL_W32_SERIAL_HOST
+    constexpr int minimum_energy = 60;
+#endif
+#elif defined(EIEL_W32_WEEK)
     if (!studies) {
         if (threadIdx.x == 0) {
             field<std::uint64_t>(state + blockIdx.x * row_stride, kHeaderOffset)[kStatus] = 9u;
@@ -2035,7 +2063,7 @@ __global__ void advance_reference_kernel(
             action_get, action_set, plan_winner, slot_plan,
             world_events, event_counts, static_cast<int>(blockIdx.x), event_tick_base,
             (capability_mask & kBalancedTransfer) ? max(30, minimum_energy) : minimum_energy
-#ifdef EIEL_W32_WEEK
+#if defined(EIEL_W32_WEEK) || defined(EIEL_W32_DUET)
             , study
 #endif
         );
@@ -2080,11 +2108,18 @@ __global__ __launch_bounds__(kThreads, 3) void advance_optimized_kernel(
     const std::int64_t science_event_birth_provenance_stride,
     const int temporal_k,
     const std::uint64_t uniform_capability_mask
-#ifdef EIEL_W32_WEEK
+#ifdef EIEL_W32_DUET
+    , duet::Overlay* studies
+#elif defined(EIEL_W32_WEEK)
     , Overlay* studies
 #endif
 ) {
-#ifdef EIEL_W32_WEEK
+#ifdef EIEL_W32_DUET
+    auto* study = studies + blockIdx.x;
+    const bool developing = (uniform_capability_mask & kMutation) != 0u;
+    __shared__ std::uint16_t diffused[kSites];
+    __shared__ int bills[kWarpsPerBlock];
+#elif defined(EIEL_W32_WEEK)
     Overlay* study = studies + blockIdx.x;
 #endif
     __shared__ unsigned long long winner_uids[kSites];
@@ -2156,7 +2191,9 @@ __global__ __launch_bounds__(kThreads, 3) void advance_optimized_kernel(
         );
     const int mutation_step = science_world_control == nullptr
         ? 1 : static_cast<int>(science_world_control[kScienceMutationStep]);
-#ifdef EIEL_W32_WEEK
+#ifdef EIEL_W32_DUET
+    constexpr int requested_threshold = 60;
+#elif defined(EIEL_W32_WEEK)
     constexpr int requested_threshold = 30;
 #else
     const int requested_threshold = science_world_control == nullptr
@@ -2286,6 +2323,14 @@ __global__ __launch_bounds__(kThreads, 3) void advance_optimized_kernel(
             }
         }
         __syncthreads();
+#ifdef EIEL_W32_DUET
+        if (!header[kActiveCount]) return;
+        auto* waste = field<std::uint16_t>(row, kWasteOffset);
+        for (int site = threadIdx.x; site < kSites; site += kThreads)
+            diffused[site] = duet::transport(waste, site);
+        __syncthreads();
+        int owed = 0;
+#endif
 #ifdef EIEL_W32_WEEK
         // Every lane observes the same immutable schedule. Finish the
         // single-writer snapshot before any site advances this tick.
@@ -2296,6 +2341,9 @@ __global__ __launch_bounds__(kThreads, 3) void advance_optimized_kernel(
 #endif
         std::uint64_t packed_tick_deltas = 0u;
         for (int site = static_cast<int>(threadIdx.x); site < kSites; site += kThreads) {
+#ifdef EIEL_W32_DUET
+            waste[site] = diffused[site];
+#endif
             packed_tick_deltas += update_site(
                 row, site, tick, site_tick_rng_key, capability_mask,
                 science_world_control, true
@@ -2309,7 +2357,19 @@ __global__ __launch_bounds__(kThreads, 3) void advance_optimized_kernel(
             int action = 0;
             std::uint16_t target = position[slot];
             if (is_alive(alive, slot)) {
-#ifdef EIEL_W32_WEEK
+#ifdef EIEL_W32_DUET
+                int scores[kActions];
+                duet::scores(*study, slot, developing, scores);
+                action = controller_action(row, slot, capability_mask, site_tick_rng_key, 0, scores);
+                duet::observe(*study, row, slot, action, tick, developing);
+                if (duet::owes(*study, row, slot, site_tick_rng_key)) {
+                    if (developing) ++owed;
+                    else {
+                        --energy[slot];  // already scored at the pre-payment balance
+                        ++study->tally[slot].paid;
+                    }
+                }
+#elif defined(EIEL_W32_WEEK)
                 const int offset = week_offset(study, row, slot, site_tick_rng_key, tick);
                 action = controller_action(row, slot, capability_mask, site_tick_rng_key, offset);
                 week_action(study, row, slot, action, tick);
@@ -2350,7 +2410,22 @@ __global__ __launch_bounds__(kThreads, 3) void advance_optimized_kernel(
                     is_alive(alive, slot) ? static_cast<std::uint8_t>(action) : 0u;
             }
         }
+#ifdef EIEL_W32_DUET
+        if (developing) {
+            for (int d = kWarpSize / 2; d; d >>= 1)
+                owed += __shfl_down_sync(0xffffffffu, owed, d);
+            if (threadIdx.x % kWarpSize == 0) bills[threadIdx.x / kWarpSize] = owed;
+        }
+#endif
         __syncthreads();
+#ifdef EIEL_W32_DUET
+        if (developing && threadIdx.x == 0) {
+            int bill = 0;
+            for (int w = 0; w < kWarpsPerBlock; ++w) bill += bills[w];
+            // Reuse scratch before mating. The barrier below publishes the debits.
+            duet::pool(*study, row, site_tick_rng_key, bill, mate_choices);
+        }
+#endif
         for (int site = static_cast<int>(threadIdx.x); site < kSites; site += kThreads) {
             winner_uids[site] = std::numeric_limits<unsigned long long>::max();
         }
@@ -2423,7 +2498,7 @@ __global__ __launch_bounds__(kThreads, 3) void advance_optimized_kernel(
                     science_world_control, true,
                     world_events, event_counts, static_cast<int>(blockIdx.x),
                     event_tick_base + slot, tick
-#ifdef EIEL_W32_WEEK
+#if defined(EIEL_W32_WEEK) || defined(EIEL_W32_DUET)
                     , study->spoiled
 #endif
                 );
@@ -2668,7 +2743,12 @@ __global__ __launch_bounds__(kThreads, 3) void advance_optimized_kernel(
                     science_birth_sites,
                     science_birth_base
                 );
-#ifdef EIEL_W32_WEEK
+#ifdef EIEL_W32_DUET
+                if (lane == 0) {
+                    duet::born(*study, row, leader, mate,
+                        static_cast<int>(child_slots_by_rank[rank]), site_tick_rng_key, developing);
+                }
+#elif defined(EIEL_W32_WEEK)
                 if (lane == 0) {
                     week_birth(study, row, leader, mate,
                         static_cast<int>(child_slots_by_rank[rank]), site_tick_rng_key, tick);
@@ -2725,6 +2805,10 @@ __global__ __launch_bounds__(kThreads, 3) void advance_optimized_kernel(
         if (header[kStatus] != 0u) {
             return;
         }
+#ifdef EIEL_W32_DUET
+        for (int slot = threadIdx.x; slot < kCapacity; slot += kThreads)
+            duet::remember(*study, row, slot);
+#endif
         finalize_tick_parallel(row, warp_summary_counts);
         __syncthreads();
     }
@@ -2734,7 +2818,7 @@ __global__ __launch_bounds__(kThreads, 3) void advance_optimized_kernel(
     }
 }
 
-#ifdef EIEL_W32_WEEK
+#if defined(EIEL_W32_WEEK) || defined(EIEL_W32_DUET)
 }  // namespace
 #else
 __global__ void force_test_conditions_kernel(
@@ -4928,5 +5012,5 @@ PYBIND11_MODULE(TORCH_EXTENSION_NAME, module) {
         &force_full_capacity_benchmark_fixture_v2
     );
 }
-#endif  // EIEL_W32_WEEK
+#endif  // standalone research builds
 #endif  // EIEL_W32_SERIAL_HOST
