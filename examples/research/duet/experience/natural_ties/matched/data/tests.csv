@@ -1,0 +1,11 @@
+first,second,endpoint,wins,losses,ties,sum_difference,p,adjusted,passed
+control,count_tie,decisions,19,0,0,92948732,3.81469726562e-06,3.81469726562e-05,1
+count_unequal,count_tie,decisions,10,9,0,66748718,1,1,0
+control,count_tie,survived,6,0,13,11,0.03125,0.3125,0
+count_unequal,count_tie,survived,6,0,13,11,0.03125,0.3125,0
+count_tie,count_unequal,direct_loss,12,7,0,1878223,0.359283447266,1,0
+control,type_tie,decisions,19,0,0,5992193,3.81469726562e-06,3.81469726562e-05,1
+type_unequal,type_tie,decisions,8,11,0,-5066828,0.647605895996,1,0
+control,type_tie,survived,0,0,19,0,1,1,0
+type_unequal,type_tie,survived,0,0,19,0,1,1,0
+type_tie,type_unequal,direct_loss,9,10,0,-343489,1,1,0
