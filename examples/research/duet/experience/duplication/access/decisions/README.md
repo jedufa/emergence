@@ -67,3 +67,38 @@ digests, reconstruct memory scores independently and compare both
 tables. The first Python attempt rejected adjacent lines as pairs.
 The archive interleaves comparisons. Group by field and comparison
 in the order of the audit, checking step, slot, agent and history.
+
+## Replay resolved all the open choices
+
+A subsequent [protocol](REPLAY_PLAN.md) returned to the original
+source population. We replayed the same site, private energy history
+and controller through the first different decisions. We measured
+the six missing native margins by comparing each action to rest and
+finding the smallest integer adjustment that wins. Both builds
+reproduced all 54 archived decisions. Both sides of every pair
+had identical [native values](native.csv). For the example above,
+gather's native margin over attack was 577. Attack originally won
+by 95. Under the edit, gather beats attack by **289**, and the
+next closest action is also attack.
+
+| Rule | Changed via input | Changed via output | Total changes | Switched to the other recorded action |
+| --- | ---: | ---: | ---: | ---: |
+| Blank | 0 | 0 | 0 | 0 |
+| Silent | 0 | 230 | 230 | 150 |
+| Random signs | 0 | 232.75 | 232.75 | 152.75 |
+| Relative | 202 | 0 | 202 | 120 |
+| Physical transfer | 202 | 224 | 426 | 270 |
+
+Each row covers 2,160 sensory or incoming proposals and 2,520
+output proposals. Random signs are an average. Every replay fell
+within its candidate set. The earlier inequalities guaranteed **none**
+of the silent changes even though 230 occurred. This reverses an
+impression one might get by comparing only lower bounds. The mechanism
+also differs. Silent copies can immediately use a new motor weight.
+The relative rule can immediately use a new input. A change to its
+output multiplier alone still multiplies zero. See [measurements](measured.csv)
+and [per-record winners](scored.csv) in units of 1/32.
+
+From this directory run `python3 -BS probe.py` and add `--alt` for the
+second native build. Run `python3 -BS actual.py` to verify scores
+without compiling. The [next test](RESIDUAL.md) allows both routes.
