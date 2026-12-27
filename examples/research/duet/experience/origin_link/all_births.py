@@ -116,6 +116,10 @@ def analyze(raw,out,verbose=False):
                     counts[row["mode"]]+=1
                     counts["any_parent"]+=bool(row["parental"])
                     counts["joint_births"]+=row["joint"]
+                    # A favorable strand can be canceled by the unedited partner.
+                    if not row["before_pair"]:
+                        counts["pair_failed"]+=1
+                        counts["single_pair_failed"]+=bool(row["standalone"])
                 if n and n>periods[-1]["peak"]:
                     periods[-1].update(peak=n,peak_step=tick+1)
                 if was and not n:
@@ -123,7 +127,10 @@ def analyze(raw,out,verbose=False):
             r=check_snapshot(step,live,frame)
             require(n==r["aligned"] and counts["aligned_births"]==
                     sum(counts[m] for m in ("single","pair","edited")),"alignment census")
-            for k in ("born","aligned_births","single","pair","edited","any_parent","joint_births"):
+            require(counts["pair_failed"]==counts["edited"]+counts["single_pair_failed"]
+                    and counts["single_pair_failed"]<=counts["single"],"unedited pair accounting")
+            for k in ("born","aligned_births","single","pair","edited","any_parent","joint_births",
+                      "pair_failed","single_pair_failed"):
                 r[k]=counts[k]
             windows.append(r)
             if verbose:

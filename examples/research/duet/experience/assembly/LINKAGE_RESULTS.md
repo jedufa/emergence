@@ -129,3 +129,55 @@ rest scored 139 against 131 for gathering. Every intact alternative
 would gather. The actual choice kept this parent eligible to reproduce.
 The test isolates that step. It cannot say what would have happened
 had the alternative policy governed the agent’s entire life.
+
+## Separating traits that actually affect the world
+
+The [active-trait supplement](ACTIVE.md), f2a38cf, keeps the original
+homolog choice for the mating trait on a matched birth. It gives the
+other five used traits separate addresses. This changes their linkage
+with one another and with the mating trait. It does not impose a new
+trait value. These additional histories reuse the 256 linkage origins.
+
+| Rule | Policy | Active trait assortment | Birth to two post-closure parents | Alive at 4,800 |
+| --- | --- | --- | ---: | ---: |
+| bodies | Intact | Together | 61 | 29 |
+| loose | Intact | Separate | 49 | 27 |
+| mix | Independent blocks | Together | 66 | 50 |
+| both | Independent blocks | Separate | 66 | 49 |
+
+| Predicted advantage | Birth, wins/losses/ties · adjusted p | Survival, wins/losses/ties · adjusted p |
+| --- | ---: | ---: |
+| loose over bodies | 23/35/198 · 0.888 | 15/17/224 · 1 |
+| both over mix | 32/32/192 · 1 | 26/27/203 · 1 |
+| both over loose | 35/18/203 · 0.162 | 35/13/208 · 0.0125 |
+
+None passed both tests with the separate factor of six. Giving each
+active trait its own draw changed survival for 53 seeds under independent
+policy blocks, despite a net difference of only one world. The policy
+comparison under separate active traits again passed on survival alone.
+Two of the 66 qualifying pairs under both had a parent that would not
+rest under any intact alternative. Both populations survived.
+
+Taken together, the most reliable comparison remains ordinary block
+inheritance versus whole homologs. Internal policy assortment has
+consistent evidence on survival here, with weaker evidence on the
+earlier birth endpoint. Assorting active traits alone has no demonstrated
+advantage in this experiment.
+
+## Reproduction and accounting
+
+| New simulation work on 256 starts | Histories | Steps until death or horizon | Decisions | Births |
+| --- | ---: | ---: | ---: | ---: |
+| Primary | 1,280 | 2,137,611 | 345,623,904 | 2,253,598 |
+| Timing supplement | 512 | 886,596 | 157,322,360 | 1,019,390 |
+| Active-trait supplement | 512 | 851,741 | 142,253,516 | 947,817 |
+| Total | 2,304 | 3,875,948 | 645,199,780 | 4,220,805 |
+
+We exclude control replays and alternative private scores from these
+totals. The two whole and mix controls at eight indices reproduced all
+16 baseline histories. The alternate implementation matched 56 histories
+from the primary and timing studies and 16 from the active-trait study.
+Independent scoring of all 537 observed pairs reproduced the actions in
+1,074 parental contexts under five policy pairs each. Some contexts
+repeat across treatments. The [reproduction guide](README.md) includes
+the commands and the [selected cases](WITNESS.md) have standalone replays.
