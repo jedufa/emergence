@@ -1878,6 +1878,7 @@ include examples/research/duet/experience/memory/ANATOMY.md
 include examples/research/duet/experience/memory/ANATOMY_PLAN.md
 include examples/research/duet/experience/memory/DURATION.md
 include examples/research/duet/experience/memory/DURATION_PLAN.md
+include examples/research/duet/experience/memory/EDGE_PLAN.md
 include examples/research/duet/experience/memory/ESTABLISH_PLAN.md
 include examples/research/duet/experience/memory/FLEXIBLE.md
 include examples/research/duet/experience/memory/FLEXIBLE_PLAN.md
@@ -1894,6 +1895,8 @@ include examples/research/duet/experience/memory/anatomy.py
 include examples/research/duet/experience/memory/cell.hpp
 include examples/research/duet/experience/memory/continue.cpp
 include examples/research/duet/experience/memory/duration.py
+include examples/research/duet/experience/memory/edge.cpp
+include examples/research/duet/experience/memory/edge.py
 include examples/research/duet/experience/memory/enumerate_paths.py
 include examples/research/duet/experience/memory/establish.cpp
 include examples/research/duet/experience/memory/establish.py
@@ -1913,6 +1916,7 @@ include examples/research/duet/experience/memory/small.py
 include examples/research/duet/experience/memory/test_anatomy.py
 include examples/research/duet/experience/memory/test_duration.py
 include examples/research/duet/experience/memory/test_early_schedule.py
+include examples/research/duet/experience/memory/test_edge.py
 include examples/research/duet/experience/memory/test_evidence.py
 include examples/research/duet/experience/memory/test_flexible.py
 include examples/research/duet/experience/memory/test_inplace.py
