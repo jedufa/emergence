@@ -62,8 +62,10 @@ the remaining scheduled windows have zero new activity.
 ```bash
 python3 -BS "$g/matched/foraging.py" fresh-pairs fresh-sequences --jobs 2
 python3 -BS "$g/matched/run.py" fresh-pairs-alt --alt --jobs 2
+python3 -BS "$g/matched/controls.py" --raw fresh-pairs --alt fresh-pairs-alt
 python3 -BS "$g/matched/verify.py" --raw fresh-pairs --alt fresh-pairs-alt
 python3 -BS "$g/matched/verify.py"
+python3 -BS "$g/matched/controls.py"
 python3 -BS "$g/matched/check_foraging.py" --raw fresh-sequences
 python3 -BS "$g/matched/check_foraging.py"
 ```
@@ -108,6 +110,25 @@ action cost only for cases of gathering privately switched to resting.
 An intervention-only replay may use
 `python3 -BS "$g/matched/run.py" fresh-pairs --jobs 2` instead of
 the first command and omit the two passive observation checks.
+
+The [paired controls](matched/controls.py) compare the raw byte
+streams first. The reader groups interleaved paired windows by
+trajectory and part for the compact tables. Running without raw files
+checks that the assigned control windows, transition totals and
+terminal state hashes reproduce the alternate-build receipt. Empty
+endpoint digests denote extinction. Six trajectories repeat earlier
+fields and are excluded from all new outcome analyses.
+
+For descriptive summaries `contrasts.csv` gives one row per origin.
+For each rule, positive differences in survival, population, births
+and living agent-steps favor the unequal intervention. The loss
+difference is tied minus unequal so positive values also indicate
+greater cost to the tied group. Each `type_minus_count` column
+subtracts the count-only difference from the direction-matched
+difference. Changes in that contrast can reflect both the composition
+and number of interventions. The `directions.csv` table sums the
+individual ordered choice transitions for each branch. Neither table
+adds a test to the planned family.
 
 ## Provenance and implementation checks
 

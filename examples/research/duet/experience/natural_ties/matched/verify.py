@@ -51,7 +51,12 @@ def read(folder):
             window=kind=="window"
             labels=run.WINDOW if window else run.TYPES
             (windows if window else types).append(dict(zip(labels,map(int,values),strict=True)))
-    return history,windows,types
+    # The paired driver emits both arms at each 3,600-step boundary.
+    # Group by continuation before checking its four consecutive windows.
+    # All calibration fields precede all fresh fields by construction.
+    def key(r):
+        return tuple(r[k] for k in run.LABEL)
+    return history,sorted(windows,key=key),sorted(types,key=key)
 
 
 def import_raw(raw):
@@ -258,15 +263,47 @@ def summarize(episodes):
     return origins,summary,tests
 
 
+def describe(origins,types):
+    """Descriptive contrasts only. Pairs have different common doses under the two rules."""
+    lookup={(r["seed"],r["branch"]):r for r in origins}
+    contrasts=[]
+    for seed in run.assign():
+        row={"seed":seed}
+        for method in METHODS:
+            a,b=(lookup[seed,method+suffix] for suffix in ("_tie","_unequal"))
+            row[method+"_dose"]=a["applied"]
+            for key in ("decisions","survived","live","births","direct_loss"):
+                # Orient the outcome deltas so positive means the tied arm fared worse.
+                sign=1 if key=="direct_loss" else -1
+                row[method+"_"+key]=sign*(a[key]-b[key])
+        for key in ("decisions","survived","live","births","direct_loss"):
+            row["type_minus_count_"+key]=row["type_"+key]-row["count_"+key]
+        contrasts.append(row)
+    totals=defaultdict(list)
+    for r in types:
+        if 1<=r["arm"]<=4:
+            totals[r["arm"],r["real"],r["other"]].append(r)
+    directions=[]
+    for (arm,before,after),rows in sorted(totals.items()):
+        group={k:sum(r[k] for r in rows) for k in ("candidates",*run.EFFECT)}
+        n=group["applied"]
+        loss=group["original"]-group["revised"]
+        directions.append(dict(branch=run.ARMS[arm],real=before,other=after,**group,direct_loss=loss,
+                               loss_per_change=Fraction(loss,n) if n else None))
+    return contrasts,directions
+
+
 def tables(data,raw=None):
     windows,types,states=import_raw(raw) if raw else compact(data)
     episodes=validate(windows,types,states)
     origins,summary,tests=summarize(episodes)
+    contrasts,directions=describe(origins,types)
     files={}
     for name,rows in (("windows",windows),("transitions",types)):
         files.update({k.replace("entered",name):v for k,v in parent.split(render(rows))})
     files.update({name+".csv":render(rows) for name,rows in (("episodes",episodes),("origins",origins),
-                                                           ("summary",summary),("tests",tests))})
+                                                           ("summary",summary),("tests",tests),
+                                                           ("contrasts",contrasts),("directions",directions))})
     receipt=dict(origins=19,fields=57,technical=6,arms=285,windows=len(windows),transitions=len(types),
                  plan_sha256=sha256((HERE/"PLAN.md").read_bytes()).hexdigest(),
                  files={k:sha256(v).hexdigest() for k,v in files.items()})

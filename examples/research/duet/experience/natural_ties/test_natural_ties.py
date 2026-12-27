@@ -2,7 +2,9 @@
 from fractions import Fraction
 from pathlib import Path
 import sys
+import tempfile
 import unittest
+import zlib
 
 if not __package__:
     sys.path.insert(0,str(Path(__file__).resolve().parents[5]))
@@ -84,6 +86,37 @@ class TestNatural(unittest.TestCase):
             matched.validate_effect(dict(x,revised=1))
         with self.assertRaises(ValueError):
             matched.validate_effect(dict(x,candidates=0))
+
+    def test_interleaved_windows(self):
+        def row(label,columns,arm,part):
+            return ",".join([label,"1","2",str(arm),str(part)]+["0"]*(len(columns)-4))+"\n"
+        with tempfile.TemporaryDirectory() as work:
+            folder=Path(work)
+            (folder/"prefix.z").write_bytes(zlib.compress(b""))
+            with (folder/"windows").open("w") as out:
+                out.write((",".join(["0"]*(len(run.HEADER)-1))+"\n")*28)
+                for part in range(1,5):
+                    for arm in (1,2):
+                        out.write(row("window",matched.run.WINDOW,arm,part))
+                        out.write(row("type",matched.run.TYPES,arm,part))
+            history,blocks,moves=matched.read(folder)
+            self.assertEqual(len(history),28)
+            for rows in (blocks,moves):
+                self.assertEqual([(r["arm"],r["part"]) for r in rows],
+                                 [(a,p) for a in (1,2) for p in range(1,5)])
+
+    def test_descriptive_contrasts(self):
+        cases=[]
+        for seed in f.ROSTER:
+            for branch,n in zip(matched.run.ARMS[1:5],(1,4,3,5)):
+                cases.append(dict(seed=seed,branch=branch,decisions=n,live=n,births=n,
+                                  direct_loss=9-n,survived=int(n>1),applied=3))
+        rows,directions=matched.describe(cases,[])
+        self.assertEqual((len(rows),len(directions)),(19,0))
+        self.assertEqual(rows[0]["count_decisions"],3)
+        self.assertEqual(rows[0]["type_direct_loss"],2)
+        self.assertEqual(rows[0]["type_minus_count_decisions"],-1)
+        self.assertEqual(rows[0]["type_minus_count_direct_loss"],-1)
 
     def test_signed_harvest(self):
         x=dict.fromkeys(forage.METRICS,0)
