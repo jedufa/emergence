@@ -1,5 +1,9 @@
 # The price of memory and the cost of easy reproduction
 
+Continue with [How memory evolved](OPPORTUNITY.md) for a replay from
+independent random policies, a survival forecast and a separate test
+of the cost of longer memory.
+
 27 December 2026 · W32 CPU experiments · base f7a9e6b · follows
 [Growing memory](GROWING.md).
 

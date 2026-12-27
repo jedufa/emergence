@@ -16,13 +16,13 @@ from examples.research.duet.experience.assembly import analyze as assembly, link
 from examples.research.duet.experience.cockpit import replay as viewer
 from examples.research.duet.experience.families import analyze as families, identity
 from examples.research.duet.experience.gate import analyze as gate, reciprocal
-from examples.research.duet.experience.headroom import analyze as headroom
+from examples.research.duet.experience.headroom import analyze as headroom, toll
 from examples.research.duet.experience.opening import analyze as opening, long_analysis, local, closure
 from examples.research.duet.experience.priority import analyze as priority
 from examples.research.duet.experience.origin_link import (
     replay, all_births, analyze as stress, earlier, history, cohort, other,
     allocate, persistence, validation, behavior, motors, forecast, swap)
-from examples.research.duet.experience.filters import analyze as filters, fields
+from examples.research.duet.experience.filters import analyze as filters, fields, exchange, vote, joint, withdraw
 from examples.research.duet.experience.upkeep.analyze import require
 
 
@@ -105,6 +105,10 @@ def audit_origin(root,tmp):
         check(tmp,link,folder,fn,args)
     filters.verify(root/"filters")
     fields.verify(root/"filters/fields")
+    exchange.verify(root/"filters/exchange")
+    vote.verify(root/"filters/vote")
+    joint.verify(root/"filters/joint")
+    withdraw.verify(root/"filters/withdraw")
     print("Verified the independent response calculation, transmission histories and intervention series.",flush=True)
 
 
@@ -141,6 +145,7 @@ def audit_panels(root,tmp):
         ("priority",priority.analyze,[root/"priority",root/"gate"])):
         check(tmp,root,name+"/res",fn,args)
     headroom.verify(root/"headroom")
+    toll.verify(root/"headroom/toll")
     print("Verified the capacity and age-specific tests.",flush=True)
 
 

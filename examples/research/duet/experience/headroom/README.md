@@ -22,6 +22,8 @@ See the [main results](RESULTS.md) and the plans in the order they were written.
 * [Mutation withdrawal](FROZEN.md) returns to all 48 move seeds and
   tests access to the seventh sign without new mutations after the switch.
   [Results](FROZEN_RESULTS.md) show which original successes persist.
+* [Storage charge](TOLL_RESULTS.md) introduces a width-dependent fee at
+  the risk increase on all 48 original move seeds.
 
 This starts with the study's prepared foragers, two empty memory strands
 per animal, and an artificial site sign. All extra sign memory used in an intact run
