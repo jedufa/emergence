@@ -1,8 +1,7 @@
 # Restoring the real fourth reading killed one population
 
-Of the 14
-populations that previously survived using C in place of D, **13 survived
-all four continuations**. In the remaining population restoring D at a
+Of the 14 populations that previously survived using C in place of D,
+**13 survived all four continuations**. In the remaining population restoring D at a
 particular group of outputs led to extinction in both tests. Both runs
 keeping C at those outputs ended with 512 agents. This was the focal
 prediction made in the [plan](PLAN.md) after examining earlier survivors.

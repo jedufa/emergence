@@ -93,8 +93,11 @@ forecast for superiority over the other.
 
 The simulation wrote development and challenge rows together. A
 separate reader took only the header and first 24 rows of each case.
-[All 256 forecasts](data/predictions.csv) were committed at
+[All 256 forecasts](data/predictions.csv) were committed locally at
 `1e15f9998d3c58483f6cecf11d26ff91e0ceb226` before examining outcomes.
+The [public copy](https://github.com/jedufa/emergence/commit/6d85d09b62bb933846d219251e59b7f419ee1463)
+precedes the [outcome tables](https://github.com/jedufa/emergence/commit/6387cf4e9feba2ddf9646a9be7d1e19caea4cd09)
+in branch history.
 The forecast file SHA-256 is
 `1d6d81939c8495ee3e8da152104c3694b67e547549219bda120d241ecd9565e4`.
 An independent calculation checked both flags with rational arithmetic

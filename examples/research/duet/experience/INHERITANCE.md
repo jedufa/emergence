@@ -160,6 +160,29 @@ population relied on older information. Even on unequal readings,
 some decisions changed. One field lost survival under that condition
 too. The tests do not establish how often such a strategy evolves.
 
+### Was older information visible with the third reading intact?
+
+A [separate check of saved states](origin_link/no_new/census/older/README.md)
+kept real histories at 72,000. It covered the ten ordinary and 12
+frozen survivors, with ten starting populations shared between
+the two groups. We compared the same agents on all three probes,
+requiring six readings and six memory rows. Each probe substituted
+one reading at a time.
+
+| Agents tested | Replace third with second | Replace fourth with fifth | Replace sixth with fifth |
+| --- | ---: | ---: | ---: |
+| 1,605 ordinary | 316 | 102 | 3 |
+| 1,477 frozen | 248 | 229 | 25 |
+
+The counts give agents with any difference in the seven memory
+scores. All 25 frozen responses to changing the sixth reading
+came from the same origin as the exceptional 337, this time on
+its own field without the earlier third-reading substitution.
+Four changed the sign of the rest versus gather contrast. In all
+four the two latest energy readings were equal. This check is
+exploratory. It cannot tell us whether the chosen action changed
+or whether the population needed the older information to survive.
+
 ### A control can become a dependency
 
 We also [returned the true fourth reading](filters/inheritance/outputs/restore/README.md)

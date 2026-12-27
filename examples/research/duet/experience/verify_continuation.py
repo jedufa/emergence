@@ -62,6 +62,7 @@ def main():
         ("inherited strands",O/"no_new/verify.py"),
         ("no-new-mutation seeds",O/"no_new/origins.py"),
         ("paired memory census",O/"no_new/census/verify.py"),
+        ("older readings in intact histories",O/"no_new/census/older/verify.py"),
         ("partial output substitutions",X/"verify.py"),
         ("exceptional wiring",X/"exceptions/verify.py"),
         ("fourth input restoration",X/"restore/verify.py"),
