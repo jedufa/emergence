@@ -16,7 +16,7 @@ The first comparison is the original conditional intervention, before
 the separate [equal-count experiment](../natural_ties/matched/PLAN.md).
 The other two are selected cases. Do not combine their denominators.
 
-The generator independently reconstructs the eight action scores and
+The generator independently reconstructs the scores for all eight combinations and
 checks the time of each retained coefficient. It refuses to generate the
 reader if the embedded summaries no longer match their source records.
 Its data drawer links to the original public files. It requires no network
