@@ -42,6 +42,9 @@ def same(out, ref):
 def verify(root):
     costs = root/"upkeep/panel.csv"
     random = root/"random_pair/panel.csv"
+    j = root/"joint"
+    joint.check_direct(j/"panel.csv", j/"forward.csv", j/"reverse.csv")
+    print("Verified both alternate charge builds against the four-way panel.", flush=True)
     calendars(root/"aperiodic")
     families(root/"prospective")
     vacancy(root/"vacancy")

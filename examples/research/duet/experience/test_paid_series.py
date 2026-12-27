@@ -13,6 +13,7 @@ if not __package__:
 from examples.research.duet.experience.carry_fresh import analyze as fresh, run as shared
 from examples.research.duet.experience.cycles import analyze as cycles
 from examples.research.duet.experience.fertility import analyze as fertility
+from examples.research.duet.experience.joint import analyze as joint
 from examples.research.duet.experience.native_return import run as native
 from examples.research.duet.experience.opportunity import run as opportunity
 from examples.research.duet.experience.return_path import replay
@@ -53,10 +54,42 @@ class CSVTest(unittest.TestCase):
     def table(self, name, header, data):
         path = self.root/name
         with path.open("w", newline="") as out:
-            writer = csv.writer(out)
+            writer = csv.writer(out, lineterminator="\n")
             writer.writerow(header)
             writer.writerows(data)
         return path
+
+
+class CombinedPanel(CSVTest):
+    def test_orders_and_exact_directions(self):
+        self.assertEqual(len(set(joint.CASES)), 160)
+        self.assertTrue(set(joint.SEEDS).isdisjoint(fertility.SEEDS + fertility.FRESH))
+        values = {(s, arm): dict(success=int(arm in ("S40", "S60") or (arm == "P60" and s == joint.SEEDS[0])))
+                  for s, arm in joint.CASES}
+        results = list(joint.effects(values))
+        self.assertEqual([(r["first"], r["second"], r["wins"], r["losses"], r["ties"]) for r in results],
+                         [("S60","P60",39,0,1), ("S60","S40",0,0,40), ("S60","P40",40,0,0),
+                          ("S40","P40",40,0,0), ("P60","P40",1,0,39)])
+        self.assertEqual(results[2]["adjusted"], Fraction(10, 2**40))
+        self.assertEqual(results[-1]["adjusted"], 1)
+
+    def test_native_build_comparison_is_sensitive_to_any_window(self):
+        header = ["condition", *upkeep.HEADER]
+        blocks = [[[arm, *r] for r in windows(seed, joint.label(arm), joint.SPEC)]
+                  for seed, arm in joint.CASES[:4]]
+        ref = self.table("ref", header, sum(blocks, []))
+        fwd = self.table("forward", header, blocks[0])
+        rev = self.table("reverse", header, sum(blocks[:0:-1], []))
+        with patch.object(joint, "CASES", joint.CASES[:4]):
+            joint.check_direct(ref, fwd, rev)
+            with self.assertRaisesRegex(ValueError, "differs"):
+                joint.check_direct(ref, fwd, fwd)
+            rev.write_bytes(rev.read_bytes().replace(b"256", b"255", 1))
+            with self.assertRaisesRegex(ValueError, "differs"):
+                joint.check_direct(ref, fwd, rev)
+            rev.write_bytes(b"".join(rev.read_bytes().splitlines(keepends=True)[:-1]))
+            with self.assertRaisesRegex(ValueError, "partial history"):
+                joint.check_direct(ref, fwd, rev)
 
 
 class FreshCosts(CSVTest):

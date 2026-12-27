@@ -27,6 +27,22 @@ def read(path):
     return data
 
 
+def check_direct(panel, forward, reverse):
+    """Check two separately built passes, retaining the order inside each history."""
+    def blocks(path):
+        header, *rows = path.read_bytes().splitlines(keepends=True)
+        n = len(SPEC)
+        a.require(header == (",".join(["condition", *a.HEADER]) + "\n").encode(),
+                  "direct header")
+        a.require(rows and len(rows) % n == 0, "partial history")
+        return [rows[k:k+n] for k in range(0, len(rows), n)]
+
+    expected = blocks(panel)
+    combined = blocks(forward) + blocks(reverse)[::-1]
+    a.require(len(expected) == len(CASES) and combined == expected,
+              "native debit replay differs")
+
+
 def effects(rows):
     for x,y in (("S60","P60"),("S60","S40"),("S60","P40"),("S40","P40"),("P60","P40")):
         counts=a.exact([rows[k,x]["success"]-rows[k,y]["success"] for k in SEEDS])
