@@ -1968,6 +1968,7 @@ include examples/research/duet/experience/from_zero.py
 include examples/research/duet/experience/gate/FUTURES.md
 include examples/research/duet/experience/gate/FUTURE_RESULTS.md
 include examples/research/duet/experience/gate/PLAN.md
+include examples/research/duet/experience/gate/RESULTS.md
 include examples/research/duet/experience/gate/STATIC.md
 include examples/research/duet/experience/gate/TIMING.md
 include examples/research/duet/experience/gate/analyze.py
@@ -1998,6 +1999,7 @@ include examples/research/duet/experience/headroom/FROZEN.md
 include examples/research/duet/experience/headroom/PLAN.md
 include examples/research/duet/experience/headroom/README.md
 include examples/research/duet/experience/headroom/REGISTER.md
+include examples/research/duet/experience/headroom/REGISTER_RESULTS.md
 include examples/research/duet/experience/headroom/RESULTS.md
 include examples/research/duet/experience/headroom/analyze.py
 include examples/research/duet/experience/headroom/blank.cpp
@@ -2234,9 +2236,11 @@ include examples/research/duet/experience/origin_link/HISTORY.md
 include examples/research/duet/experience/origin_link/MOTORS.md
 include examples/research/duet/experience/origin_link/OTHER_WORLDS.md
 include examples/research/duet/experience/origin_link/PLAN.md
+include examples/research/duet/experience/origin_link/README.md
 include examples/research/duet/experience/origin_link/RECURRENCE.md
 include examples/research/duet/experience/origin_link/RESULTS.md
 include examples/research/duet/experience/origin_link/SWAP.md
+include examples/research/duet/experience/origin_link/USE.md
 include examples/research/duet/experience/origin_link/VALIDATION.md
 include examples/research/duet/experience/origin_link/all_births.py
 include examples/research/duet/experience/origin_link/allocate.py
@@ -2284,6 +2288,7 @@ include examples/research/duet/experience/parity/test_payments.py
 include examples/research/duet/experience/payment.cpp
 include examples/research/duet/experience/payment.py
 include examples/research/duet/experience/priority/PLAN.md
+include examples/research/duet/experience/priority/RESULTS.md
 include examples/research/duet/experience/priority/allocate.hpp
 include examples/research/duet/experience/priority/analyze.py
 include examples/research/duet/experience/priority/build.py

@@ -147,4 +147,11 @@ def analyze(panel,frames,root,out):
 if __name__=="__main__":
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("out",type=Path)
-    launch(cli.parse_args().out)
+    cli.add_argument("--panel",type=Path)
+    cli.add_argument("--cases",type=Path)
+    args=cli.parse_args()
+    if bool(args.panel)!=bool(args.cases):
+        cli.error("--panel and --cases must be specified together")
+    launch(args.out)
+    if args.panel:
+        analyze(args.panel,args.cases,args.out,args.out/"res")
