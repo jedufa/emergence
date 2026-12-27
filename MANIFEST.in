@@ -1873,8 +1873,10 @@ include examples/research/duet/experience/chronicle/proofs.csv
 include examples/research/duet/experience/chronicle/replay.py
 include examples/research/duet/experience/chronicle/test_chronicle.py
 include examples/research/duet/experience/cockpit/PLAN.md
+include examples/research/duet/experience/cockpit/check.cjs
 include examples/research/duet/experience/cockpit/replay.py
 include examples/research/duet/experience/cockpit/trace.cpp
+include examples/research/duet/experience/cockpit/viewer.html
 include examples/research/duet/experience/confirm.cpp
 include examples/research/duet/experience/confirm.py
 include examples/research/duet/experience/contest/PLAN.md
@@ -2200,6 +2202,7 @@ include examples/research/duet/experience/origin/trace.cpp
 include examples/research/duet/experience/origin/trace.py
 include examples/research/duet/experience/origin_link/DIFFERENCE.md
 include examples/research/duet/experience/origin_link/HISTORY.md
+include examples/research/duet/experience/origin_link/OTHER_WORLDS.md
 include examples/research/duet/experience/origin_link/PLAN.md
 include examples/research/duet/experience/origin_link/RECURRENCE.md
 include examples/research/duet/experience/origin_link/analyze.py

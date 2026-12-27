@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emergence • Two beginnings</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--base:#0c161e;--mid:#142530;--line:#344551;--dim:#b3c4cf;--text:#f4f4ed;--mint:#78e1be;--peach:#ffad7b;--blue:#8ebdf5;--rose:#ff7084}
+body{margin:0 auto;background:var(--base);color:var(--text);font:15px/1.45 system-ui,sans-serif;max-width:1180px;padding:20px 30px 44px}
+button,input,select{font:inherit;accent-color:var(--mint)}
+button,select{cursor:pointer;background:var(--mid);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:7px 12px;min-height:38px;line-height:1.28}
+button:hover,select:hover{border-color:var(--mint);color:var(--mint)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--peach);outline-offset:3px}
+button[aria-pressed=true],button.emph{border-color:var(--mint);background:var(--mint);color:var(--base);font-weight:650}
+[hidden]{display:none!important}
+nav,header,.row,.bar,.chips,.legend,.hud{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header,.bar{justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding-bottom:13px;margin-bottom:16px}
+.brand{font-weight:740;font-size:13px;letter-spacing:.18em;text-transform:uppercase;display:flex;align-items:center;gap:12px}
+.brand svg{height:25px;width:25px}
+nav button{font-size:14px;padding:7px 14px}
+h1,h2,h3,p{margin:0}
+h1{font:normal clamp(27px,3.8vw,48px)/1.07 Georgia,serif;letter-spacing:-.03em}
+h2{font-size:19px;font-weight:650;line-height:1.25}
+h3{font-size:14px;font-weight:650}
+p{color:var(--dim)}
+.deck{margin:6px 0 16px}
+.kicker,.stamp,output,.stat b,.read,.step{font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.kicker,.stamp{font-size:12px;color:var(--dim);letter-spacing:.06em}
+.kicker{color:var(--mint);text-transform:uppercase;margin-bottom:7px}
+.stamp{display:block}
+.chips{gap:6px;margin:12px 0}
+.chips button{font-size:13px;padding:7px 10px;min-height:35px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(255px,.74fr);gap:18px;margin-top:12px}
+.world h2{display:flex;justify-content:space-between;align-items:baseline;gap:4px}
+.world h2 span{font-size:15px;color:var(--blue)}
+.world:nth-child(2) h2 span{color:var(--mint)}
+.world p{font-size:13px;min-height:21px;margin:3px 0 9px}
+canvas{display:block;width:100%;touch-action:manipulation}
+.board{background:#101f2a;border:1px solid #314857;cursor:crosshair;border-radius:9px;aspect-ratio:1/1}
+.hud{margin:9px 0 0;justify-content:space-between;font-size:13px;color:var(--dim);gap:3px}
+.hud b{display:block;font:600 19px/1.15 ui-monospace,monospace;color:var(--text)}
+aside{padding:18px;border:1px solid var(--line);background:#12232e;border-radius:12px;font-size:14px;min-width:0}
+aside h2{font:normal 24px/1.12 Georgia,serif;letter-spacing:-.02em;margin:4px 0 9px}
+aside p{margin:0 0 11px}
+.rule{margin:15px 0;height:1px;background:var(--line)}
+#person .stat{font-size:13px;margin:7px 0;color:var(--dim)}
+#person p{font-size:13px;margin-bottom:8px}
+#person strong{color:var(--mint)}
+#person button{font-size:13px;padding:5px 8px;min-height:32px}
+#trace{font-size:13px}
+#chart{height:62px;background:#10202a;border:1px solid #304652;border-radius:8px;cursor:crosshair}
+#scrub{width:100%;margin:2px 0;padding:0;cursor:ew-resize}
+.legend{color:var(--dim);font-size:13px;gap:6px 14px;margin:12px 0}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:100%}
+.legend i.ring{border:2px solid var(--rose);border-radius:50%}
+.legend i.baby{transform:rotate(45deg);background:var(--rose);border-radius:0}
+.legend i.rest{border:2px solid var(--mint);border-radius:2px}
+#clock{font-weight:650;font-size:19px;color:var(--mint)}
+.transport{margin-top:9px}
+#play{min-width:83px}
+small,.small{font-size:13px;color:var(--dim)}
+.chartTitle{margin:13px 0 7px;font-size:13px;color:var(--dim)}
+a{color:var(--mint)}
+footer{margin-top:22px;border-top:1px solid var(--line);padding-top:13px;color:var(--dim);font-size:13px}
+#loading{font-size:17px;margin:30px 0}
+.memory{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(290px,1fr);gap:23px;margin-top:19px}
+#lab label{display:block;color:var(--dim);margin-top:14px}
+#lab input{width:100%;margin:8px 0 0}
+#lab output{float:right;color:var(--text);font-size:19px}
+#lab svg{width:100%;display:block}
+#lab h2{margin-bottom:10px}
+#lab .large{font:normal 34px/1.1 Georgia,serif;color:var(--mint)}
+#lab #value{font-size:40px;color:var(--text);margin:10px 0}
+table{width:100%;font-size:14px;border-collapse:collapse}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+th{font-weight:550;color:var(--dim);font-size:13px}
+td:first-child{color:var(--mint);font-family:monospace}
+#loading strong{display:block}
+#lab .note{margin:12px 0}
+#family{display:flex;gap:5px;flex-wrap:wrap}
+#lab .stamp{color:var(--peach);line-height:1.6}
+@media(min-width:1000px){.timeWrap{max-width:100%;margin-top:3px}}
+@media(max-width:980px){
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+#info{grid-column:span 2;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+#info .rule{display:none}
+}
+@media(max-width:740px){
+body{padding:13px 15px 25px;font-size:14px}
+header{gap:10px}
+header .brand{width:100%;font-size:12px}
+nav button{font-size:13px;min-height:35px}
+.grid{gap:13px 10px}
+.memory{display:block}
+.memory aside{margin:12px 0}
+.world h2{display:block;font-size:16px}
+.world h2 span{display:block;font-size:13px}
+.world p{font-size:12px;line-height:1.25;min-height:30px}
+#info{display:block;padding:13px}
+#info .rule{display:block;margin:11px 0}
+#info h2{font-size:22px}
+.hud{font-size:11px;gap:3px}
+.hud b{font-size:15px}
+.legend{gap:5px 11px;margin:9px 0;font-size:12px}
+.bar{gap:7px}
+.chips{gap:5px}
+.chips button{padding:6px 8px;font-size:12px}
+#clock{font-size:16px}
+#chart{height:48px}
+.transport button,.transport select{padding:6px 10px}
+#play{min-width:67px}
+#lab .large{font-size:27px}
+}
+</style></head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 26 26" aria-hidden="true"><path fill="#78e1be" d="M1 1h10v10H1zM15 15h10v10H15zM1 15h10v10H1z"/><circle cx="20" cy="6" r="5" fill="#ffad7b"/></svg>Emergence <span style="color:#91a9b5;font-weight:450">/ W32</span></div>
+<nav><button id="worldTab" aria-pressed="true">01 &nbsp; World replay</button><button id="labTab" aria-pressed="false">02 &nbsp; Evolved memory</button></nav></header>
+<section id="world">
+<div class="kicker">Recorded worlds &nbsp; · &nbsp; Seed 4120010332</div>
+<h1>What changed at the first birth?</h1>
+<p class="deck">The same 256 founders start twice. For 2,400 steps, only the world on the right lets gathering parents reproduce.</p>
+<div id="loading" role="status">Reading the two local recordings…</div>
+<div id="scene" hidden>
+<div class="bar transport">
+ <div class="row"><button id="play" class="emph">Play</button><button id="prev" aria-label="Previous tick">−1</button><button id="next" aria-label="Next tick">+1</button>
+ <select id="speed" aria-label="Playback speed"><option value="4">4×</option><option value="24" selected>24×</option><option value="120">120×</option><option value="480">480×</option></select></div>
+ <div><output id="clock">8</output> <span class="stamp" style="display:inline">/ 4,800 ticks</span></div>
+</div>
+<div class="bar chartTitle"><div>Population · 0 to 512</div><div><span style="color:var(--blue)">Ordinary</span> &nbsp; / &nbsp; <span style="color:var(--mint)">Opening</span></div></div>
+<canvas id="chart" role="img" aria-label="Population of both histories by tick. Click anywhere to seek."></canvas>
+<input type="range" id="scrub" min="0" max="4800" value="8" aria-label="Tick">
+<div class="chips" id="chapters"></div>
+<div class="grid">
+<article class="world"><h2>Ordinary <span id="pop0"></span></h2><p id="subtitle0">Both parents must rest</p>
+<canvas class="board" id="view0" width="960" height="960" aria-label="Ordinary world, click to inspect a living agent"></canvas><div class="hud" id="hud0"></div></article>
+<article class="world"><h2>Opening <span id="pop1"></span></h2><p id="subtitle1"></p>
+<canvas class="board" id="view1" width="960" height="960" aria-label="Opening world, click to inspect a living agent"></canvas><div class="hud" id="hud1"></div></article>
+<aside id="info"><div><div class="kicker" id="eyebrow"></div><h2 id="story"></h2><p id="copy"></p></div><div class="rule"></div><div id="person"></div></aside>
+</div>
+<div class="legend"><span><i class="rest"></i>Rest</span><span><i style="background:var(--peach)"></i>Gather</span>
+<span><i style="background:#90aeca"></i>Move or attack</span><span><i class="baby"></i>Born now</span><span><i class="ring"></i>Parent now</span><span>× Death</span></div>
+<div class="bar"><label class="small"><input id="line" type="checkbox"> Highlight ancestors of the final population</label><span class="small">Tap a living agent to inspect its family.</span></div>
+<footer>These are real post-tick positions on a wrapping 32 × 32 grid. The view is shifted so the first family stays together across the map boundary. At high speed the display skips frames. Pausing and stepping shows every tick. Agent numbers are local to each world. The pair was chosen to illustrate a successful opening and a failed control. The full independent screen had 66 successes versus 1 in 256 starts. This early population had no three-reading path by the end.</footer>
+</div></section>
+<section id="lab" hidden>
+<div class="kicker">Another population &nbsp; · &nbsp; Seed 4130827752</div>
+<h1>How a memory learned to subtract</h1>
+<p class="deck">This population began with no extra memory. By tick 72,000, 488 of its 508 agents carried an exact energy comparison with a matching bias toward gathering or rest.</p>
+<div class="memory">
+<div>
+ <h2>Two routes into the same unit</h2>
+ <p>The older reading travels through an extra unit. It arrives just as the more recent reading takes the direct route.</p>
+ <svg viewBox="0 0 560 244" role="img" aria-label="The older balance enters unit zero with a negative sign, then unit one with a second sign flip, and is added to the negative second balance in unit two.">
+ <defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path fill="#b3c4cf" d="M0 0L6 3L0 6Z"/></marker></defs>
+ <g fill="#b3c4cf" font-size="15" font-family="system-ui"><text x="12" y="34">3 readings back</text><text x="12" y="150">2 readings back</text><text x="268" y="34">Relay</text><text x="403" y="93">Comparison</text></g>
+ <g fill="#192e3c" stroke="#375468" stroke-width="1.5"><rect x="12" y="48" rx="8" width="145" height="62"/><rect x="12" y="163" rx="8" width="145" height="62"/><rect x="237" y="48" rx="8" width="106" height="62"/><rect x="399" y="107" rx="8" width="146" height="72" style="stroke:#78e1be"/></g>
+ <g stroke="#b3c4cf" stroke-width="2" fill="none" marker-end="url(#arrow)"><path d="M158 79H233"/><path d="M344 79H367V125H395"/><path d="M158 194H366V161H395"/></g>
+ <g fill="#b3c4cf" text-anchor="middle" font-size="14" font-family="system-ui"><text x="84" y="69">Unit 0</text><text x="84" y="185">Unit 0</text><text x="290" y="69">Unit 1</text><text x="472" y="131">Unit 2</text><text x="196" y="66">× −1</text><text x="365" y="66">× +1</text><text x="282" y="181">× +1</text></g>
+ <g fill="#f2f6f0" font-family="monospace" font-size="23" text-anchor="middle"><text id="u0" x="84" y="97"></text><text id="u0b" x="84" y="214"></text><text id="u1" x="290" y="97"></text><text id="u2" x="472" y="163" fill="#78e1be"></text></g>
+ </svg>
+ <p class="note">Each time, unit 0 takes the negative balance. The longer route flips the sign again. The comparison is the third-most-recent balance minus the second-most-recent one. Changing just the newest reading has no effect on this unit.</p>
+ <h2>Five changes on one inherited strand</h2>
+ <table><thead><tr><th>Tick</th><th>Inherited contribution</th></tr></thead><tbody>
+ <tr><td>22,551</td><td>Energy input to unit 0</td></tr><tr><td>34,502</td><td>Rest output from unit 2</td></tr>
+ <tr><td>35,370</td><td>Unit 1 feeds unit 2</td></tr><tr><td>40,203</td><td>Unit 0 feeds unit 1</td></tr>
+ <tr><td>44,180</td><td>Direct connection from unit 0 to unit 2</td></tr>
+ </tbody></table>
+</div>
+<aside><h2>Try a recorded reading</h2>
+<p>Choose an agent from the final census. Then move a slider to test a hypothetical change with that agent’s weights.</p>
+<div class="chips" id="examples"><button>Gain</button><button>Unchanged</button><button>Loss</button></div>
+<div class="stamp" id="sample"></div>
+<label>Third most recent <output id="co"></output><input type="range" id="c" min="0" max="1023"></label>
+<label>Second most recent <output id="bo"></output><input type="range" id="b" min="0" max="1023"></label>
+<label>Most recent <output id="ao"></output><input type="range" id="a" min="0" max="1023"></label>
+<div class="rule"></div>
+<div class="stamp">UNIT 2</div><div id="value" class="read"></div>
+<div id="vote" class="large"></div><p id="points" class="note"></p>
+<p>The action score uses the sign of the difference. Its magnitude does not strengthen the vote. Other units and the inherited policy may reverse it.</p>
+<button id="reset">Restore readings</button>
+</aside>
+</div>
+<footer>Values are stored after each tick. The three examples are real histories at the end of the run. The calculator shows a single contribution to a possible next choice. The world did not run past 72,000. Its food risk has two interleaved streams, so a change in energy two decisions ago can help anticipate the next opportunity. An energy change can also reflect costs or reproduction. This particular scenario supplied the ecology, an energy input and a ceiling of six memory units.</footer>
+</section>
+<script>
+"use strict";
+const summary=__SUMMARY__;
+const tapes=["__TAPE0__","__TAPE2400__"];
+const by=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString("en-US");
+const mark=n=>n>0?"+"+fmt(n):fmt(n);
+const names=["Ordinary","Opening"], actions=["Rest","North","East","South","West","Gather","Attack","Born"];
+const tints=["#8ebdf5","#78e1be"], bg="#101f2a";
+let worlds=[], tick=8, playing=false, stamp=0, start=0, selected=[1,257], sample=0;
+const steps=[
+ [0,"Founders","A common start","All 256 agents have 30 energy and no extra memory. Their policies are random. These histories agree through tick 7."],
+ [8,"First split","Two parents gather","On the right, agents 18 and 19 reach 70 and 62 energy. Each pays 15. Their child appears across the wrapping boundary. It leaves no descendants at the end.",1,257],
+ [58,"First unit","A new memory unit","Agent 264 is born with a memory unit. A new unit can be blank. No three-reading pathway appears in this short run.",1,264],
+ [82,"Ancestry","The branch that lasts","Parents 135 and 234 produce agent 268. This is the earliest child in the ancestry of any final survivor. All 462 of them descend from it.",1,268],
+ [89,"Control birth","The same parents","In the ordinary world, 135 and 234 both rest and now have their first child. Its ID is 257. Numbers are assigned separately in each world.",0,257],
+ [179,"Rest together","A birth without gathering","On the right, two descendants both choose rest. Their child could be born under the usual action rule on this tick.",1,298],
+ [765,"Extinction","One world empties","The ordinary population is gone. It had 25 births. Its clock stops here. Only the other population continues."],
+ [2400,"Last open tick","The opening closes","379 agents remain on the right. From the next tick every birth requires two resting parents. The engine keeps their bodies, memory and surroundings."],
+ [2401,"Ordinary rules","The first tick after closure","Both parents rest. Together they pay 30 energy. The new child is the first of 5,827 births following closure.",1,4248],
+ [4800,"Endpoint","A population of descendants","There are 462 living agents after 9,818 births. Nine founders are common ancestors of all of them. The longest surviving line spans 103 generations."]
+];
+async function readTape(encoded){
+ const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+ const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate"));
+ const u=new Uint8Array(await new Response(stream).arrayBuffer());
+ const a=new Uint16Array(u.length/2);
+ for(let i=0;i<a.length;i++)a[i]=u[i]+256*u[a.length+i];
+ let p=0,frames=[],parents=[],birth=[],death=[],child=[],count=0;
+ for(let j=1;j<=256;j++)birth[j]=0;
+ while(p<a.length){
+  const [t,n,b,d]=[a[p++],a[p++],a[p++],a[p++]];
+  if(t!==frames.length||n>512)throw Error("Invalid frame");
+  const base=p;p+=4*n;
+  const newborn=p;
+  for(let j=0;j<b;j++){
+   const id=a[p++],x=a[p++],y=a[p++];
+   parents[id]=[x,y];birth[id]=t;
+   (child[x]??=[]).push(id);(child[y]??=[]).push(id);
+  }
+  const dead=p;
+  for(let j=0;j<d;j++){death[a[p]]=t;p+=2}
+  count+=b;frames.push({base,newborn,dead,n,b,d,total:count});
+ }
+ const final=frames.at(-1),line=new Set(),ends=[];
+ for(let p=final.base;p<final.newborn;p+=4){line.add(a[p]);ends.push(a[p])}
+ for(let i=parents.length-1;i>256;i--)if(line.has(i))for(const x of parents[i])line.add(x);
+ return {a,frames,parents,birth,death,child,line,ends};
+}
+function at(w,t){
+ const f=w.frames[t];if(!f)return null;
+ const living=new Map(),paid=new Set(),a=w.a;
+ for(let p=f.base;p<f.newborn;p+=4){
+  const v=a[p+3];
+  living.set(a[p],{id:a[p],pos:a[p+1],e:a[p+2],act:v&7,width:(v>>4)&7,fee:(v>>7)&1,change:(v>>8)-7});
+ }
+ for(let p=f.newborn;p<f.dead;p+=3){paid.add(a[p+1]);paid.add(a[p+2])}
+ return {...f,living,paid};
+}
+function xy(s){return [((s%32+4)%32)*30+15,((Math.floor(s/32)+9)%32)*30+15]}
+function board(k,f){
+ const canvas=by("view"+k),ctx=canvas.getContext("2d"),w=worlds[k];
+ const n=f?.n??0;
+ by("pop"+k).textContent=n?fmt(n)+" alive":"Extinct";
+ if(k===1)by("subtitle1").textContent=tick<=2400?"Gathering also counts":"Both parents must rest";
+ const hud=[["Born now",f?.b??0],["Deaths",f?.d??0],["Births so far",f?.total??w.frames.at(-1).total]];
+ by("hud"+k).innerHTML=hud.map(([name,total])=>"<div><b>"+fmt(total)+"</b>"+name+"</div>").join("");
+ ctx.fillStyle=bg;ctx.fillRect(0,0,960,960);
+ ctx.strokeStyle="#263745";ctx.lineWidth=1.3;ctx.beginPath();
+ for(let i=1;i<32;i++){ctx.moveTo(i*30,0);ctx.lineTo(i*30,960);ctx.moveTo(0,i*30);ctx.lineTo(960,i*30)}
+ ctx.stroke();
+ if(!f?.n){
+  ctx.fillStyle="#101c27c9";ctx.fillRect(0,0,960,960);ctx.textAlign="center";ctx.fillStyle="#f1eee8";
+  ctx.font="60px Georgia";ctx.fillText("Extinct",480,454);
+  ctx.font="34px system-ui";ctx.fillStyle="#adc2ce";ctx.fillText("Tick "+fmt(w.frames.length-1)+"  /  "+fmt(w.frames.at(-1).total)+" births",480,530);
+  return;
+ }
+ const fav=selected&&k===selected[0]?selected[1]:0;
+ const rel=w.parents[fav]||[];
+ const line=by("line").checked;
+ for(let p=f.dead;p<f.dead+2*f.d;p+=2){
+  const [x,y]=xy(w.a[p+1]);ctx.strokeStyle="#a48c9b";ctx.lineWidth=3;ctx.beginPath();
+  ctx.moveTo(x-7,y-7);ctx.lineTo(x+7,y+7);ctx.moveTo(x+7,y-7);ctx.lineTo(x-7,y+7);ctx.stroke();
+ }
+ if(f.living.has(fav)){
+  const [x,y]=xy(f.living.get(fav).pos);
+  for(const id of rel)if(f.living.has(id)){
+   const [u,v]=xy(f.living.get(id).pos);
+   if(Math.abs(x-u)>125||Math.abs(y-v)>125)continue;
+   ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke();
+  }
+ }
+ for(const v of f.living.values()){
+  const [x,y]=xy(v.pos),act=v.act;
+  ctx.globalAlpha=line&&!w.line.has(v.id)&&v.id!==fav ? .12 : 1;
+  ctx.fillStyle=act===7?(tick?"#ff7084":"#90aeca"):act===5?"#ffad7b":act===0?"#78e1be":"#90aeca";
+  if(act===7&&tick){
+   ctx.beginPath();ctx.moveTo(x,y-13);ctx.lineTo(x+13,y);ctx.lineTo(x,y+13);ctx.lineTo(x-13,y);ctx.closePath();ctx.fill();
+  }else if(act===0){
+   ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=4;ctx.strokeRect(x-7,y-7,14,14);
+  }else{
+   ctx.beginPath();ctx.arc(x,y,act===5?10:8,0,2*Math.PI);ctx.fill();
+  }
+  if(f.paid.has(v.id)||rel.includes(v.id)){
+   ctx.strokeStyle=rel.includes(v.id)?"#f8f2d3":"#ff7084";ctx.lineWidth=2.5;
+   ctx.beginPath();ctx.arc(x,y,13,0,2*Math.PI);ctx.stroke();
+  }
+ }
+ ctx.globalAlpha=1;
+ if(f.living.has(fav)){
+  const [x,y]=xy(f.living.get(fav).pos);
+  ctx.lineWidth=5;ctx.strokeStyle="#fdfbee";ctx.strokeRect(x-17,y-17,34,34);
+  ctx.font="bold 30px monospace";ctx.textAlign="center";
+  const l=Math.max(68,Math.min(x,892)),b=y<100?y+66:y-41;
+  ctx.fillStyle="#fffcef";ctx.fillRect(l-62,b-29,124,39);
+  ctx.fillStyle=bg;ctx.fillText("#"+fav,l,b);
+ }
+}
+function chart(){
+ const el=by("chart"),c=el.getContext("2d");
+ el.width=Math.max(1,2*el.clientWidth);el.height=Math.max(1,2*el.clientHeight);
+ const W=el.width,H=el.height;
+ const x=t=>t*W/4800;
+ for(const t of [765,2400]){
+  c.fillStyle="#38505a";c.fillRect(x(t),0,2,H);
+ }
+ worlds.forEach((w,i)=>{
+  c.beginPath();c.strokeStyle=tints[i];c.lineWidth=3;
+  for(let t=0;t<w.frames.length;t++){
+   const y=H-5-w.frames[t].n*(H-10)/512;
+   if(t)c.lineTo(x(t),y);else c.moveTo(x(t),y);
+  }
+  c.stroke();
+ });
+ c.fillStyle="#f6f5f0";c.fillRect(Math.min(W-3,x(tick)),0,3,H);
+}
+function details(frames){
+ const box=by("person");
+ if(!selected){
+  box.innerHTML="<h3>Follow an agent</h3><p>Tap a cell in either world. The border marks a selection and pale rings identify its living parents.</p>";
+  return;
+ }
+ const [k,id]=selected,w=worlds[k],p=frames[k]?.living.get(id),x=w.birth[id],y=w.death[id],kin=w.parents[id]||[];
+ const kids=w.child[id]||[];
+ let desc=new Set([id]);
+ for(const v of desc)for(const child of w.child[v]||[])desc.add(child);
+ const count=w.ends.filter(z=>desc.has(z)).length;
+ const status=p?(tick===0?"Founder":actions[p.act])+" · "+p.e+" energy<br>Age "+fmt(tick-x)+" · "+p.width+" memory unit"+(p.width===1?"":"s")+(p.act===5?"<br>Harvest "+mark(p.change):"")+(p.fee?" · Paid 1":"")+(frames[k].paid.has(id)?" · Paid 15":""):(tick<x?"Not yet born":"Died at "+fmt(y));
+ box.innerHTML="<div class='kicker'>"+names[k]+" · #"+id+"</div><div class='stat'>"+status+"</div><p>"+fmt(kids.length)+" direct children over life. <strong>"+fmt(count)+" of "+w.ends.length+"</strong> final agents "+(count===1?"has":"have")+" this ID in their family tree.</p><div id='family'></div>";
+ const jump=(caption,u,time)=>{
+  const button=document.createElement("button");button.textContent=caption;
+  button.onclick=()=>{pause();selected=[k,u];seek(time,false)};
+  by("family").append(button);
+ };
+ jump(x?"Birth "+fmt(x):"Founding",id,x);
+ for(const u of kin)jump("Parent "+u,u,x);
+ if(kids.length)jump("First child",kids[0],w.birth[kids[0]]);
+}
+function seek(t,auto=true){
+ tick=Math.max(0,Math.min(4800,Math.round(t)));
+ by("scrub").value=tick;by("clock").textContent="Tick "+fmt(tick);
+ const i=steps.findLastIndex(s=>tick>=s[0]);
+ const [when,name,title,copy,k,id]=steps[i];
+ if(auto)selected=id?[k,id]:null;
+ by("eyebrow").textContent="At tick "+fmt(when);
+ by("story").textContent=title;by("copy").textContent=copy;
+ [...by("chapters").children].forEach((el,j)=>el.setAttribute("aria-pressed",j===i));
+ let frames=worlds.map(w=>at(w,tick));
+ frames.forEach((f,j)=>board(j,f));chart();details(frames);
+}
+function pause(){playing=false;by("play").textContent=tick===4800?"Replay":"Play"}
+function animate(now){
+ if(!playing)return;
+ const t=Math.floor(start+(now-stamp)*Number(by("speed").value)/1000);
+ if(t!==tick)seek(t,false);
+ if(tick===4800)pause();else requestAnimationFrame(animate);
+}
+by("play").onclick=()=>{
+ if(playing){pause();return}
+ if(tick===4800)seek(0);
+ playing=true;by("play").textContent="Pause";stamp=performance.now();start=tick;requestAnimationFrame(animate)
+};
+by("speed").onchange=()=>{start=tick;stamp=performance.now()};
+function jump(t,auto=true){pause();seek(t,auto);pause()}
+by("prev").onclick=()=>jump(tick-1,false);
+by("next").onclick=()=>jump(tick+1,false);
+by("scrub").oninput=e=>jump(+e.target.value);
+by("chart").onclick=e=>jump(4800*(e.clientX-e.currentTarget.getBoundingClientRect().left)/e.currentTarget.clientWidth);
+by("line").onchange=()=>seek(tick,false);
+for(const [time,label] of steps){
+ const b=document.createElement("button");b.textContent=label;b.title="Tick "+fmt(time);b.onclick=()=>jump(time);
+ by("chapters").append(b);
+}
+for(let k of [0,1])by("view"+k).onclick=e=>{
+ const r=e.currentTarget.getBoundingClientRect();
+ const x=Math.floor(32*(e.clientX-r.left)/r.width),y=Math.floor(32*(e.clientY-r.top)/r.height);
+ const pos=((y+23)%32)*32+(x+28)%32;
+ let v=at(worlds[k],tick);
+ if(!v)return;
+ const hit=[...v.living.values()].find(a=>a.pos===pos);
+ if(hit){selected=[k,hit.id];jump(tick,false)}
+};
+const samples=[[203253,146,151,151,3,-2],[203174,54,54,54,5,-2],[203206,22,21,21,4,-2]];
+function calculate(){
+ const [id,origC,origB,origA,rest,gather]=samples[sample];
+ const [C,B,A]=["c","b","a"].map(k=>Number(by(k).value));
+ const change=C-B, points=96*Math.sign(change)*(rest-gather);
+ const altered=C!==origC||B!==origB||A!==origA;
+ by("sample").textContent=(altered?"HYPOTHETICAL · ":"RECORDED · ")+"AGENT "+id;
+ for(const [k,v] of Object.entries({u0:-C,u0b:-B,u1:C,u2:change,ao:A,bo:B,co:C})){by(k).textContent=String(v)}
+ by("value").textContent=C+" − "+B+" = "+change;
+ by("vote").textContent=points===0?"No preference":points>0?"Favors rest":"Favors gathering";
+ by("points").textContent="Rest weight "+rest+", gather weight "+gather+". The difference in their scores from this unit is "+mark(points)+" points.";
+}
+function example(i){
+ sample=i;
+ [...by("examples").children].forEach((b,k)=>b.setAttribute("aria-pressed",i===k));
+ ["c","b","a"].forEach((k,j)=>by(k).value=samples[i][j+1]);
+ calculate();
+}
+[...by("examples").children].forEach((b,i)=>b.onclick=()=>example(i));
+for(const k of ["c","b","a"])by(k).oninput=calculate;
+by("reset").onclick=()=>example(sample);
+example(0);
+function choose(lab){
+ pause();by("world").hidden=lab;by("lab").hidden=!lab;
+ by("worldTab").setAttribute("aria-pressed",!lab);by("labTab").setAttribute("aria-pressed",lab);
+ if(!lab&&worlds.length)chart();
+}
+by("worldTab").onclick=()=>choose(false);by("labTab").onclick=()=>choose(true);
+window.addEventListener("resize",()=>{if(worlds.length&&!by("world").hidden)chart()});
+document.addEventListener("keydown",e=>{
+ if(!worlds.length||by("world").hidden||["INPUT","SELECT","BUTTON"].includes(e.target.tagName))return;
+ if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();jump(tick+(e.key==="ArrowRight"?1:-1),false)}
+ if(e.code==="Space"){e.preventDefault();by("play").click()}
+});
+Promise.all(tapes.map(readTape)).then(values=>{
+ worlds=values;
+ for(const [i,w] of worlds.entries()){
+  const expected=summary.worlds[i];
+  if(w.frames.length!==expected.last+1||w.ends.length!==expected.alive||w.frames.at(-1).total!==expected.births)throw Error("Unexpected census");
+ }
+ by("scene").hidden=false;by("loading").hidden=true;seek(8)
+}).catch(e=>{by("loading").hidden=false;by("loading").textContent="Could not open the recordings. Use a current browser with local deflate support. "+e.message});
+</script></body></html>
