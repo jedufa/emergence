@@ -1798,6 +1798,8 @@ include examples/research/duet/experience/TRANSPORT.md
 include examples/research/duet/experience/TRANSPORT_PLAN.md
 include examples/research/duet/experience/aperiodic/CROSSOVER.md
 include examples/research/duet/experience/aperiodic/PLAN.md
+include examples/research/duet/experience/aperiodic/cross.cpp
+include examples/research/duet/experience/aperiodic/cross.py
 include examples/research/duet/experience/aperiodic/environment.hpp
 include examples/research/duet/experience/aperiodic/study.py
 include examples/research/duet/experience/aperiodic/world.cpp
@@ -2042,7 +2044,12 @@ include examples/research/duet/experience/parity/retrospective.py
 include examples/research/duet/experience/parity/test_payments.py
 include examples/research/duet/experience/payment.cpp
 include examples/research/duet/experience/payment.py
+include examples/research/duet/experience/prospective/ASSEMBLY_PLAN.md
 include examples/research/duet/experience/prospective/PLAN.md
+include examples/research/duet/experience/prospective/check.cpp
+include examples/research/duet/experience/prospective/panel.cpp
+include examples/research/duet/experience/prospective/study.py
+include examples/research/duet/experience/prospective/test_prospective.py
 include examples/research/duet/experience/relay/PLAN.md
 include examples/research/duet/experience/relay/README.md
 include examples/research/duet/experience/relay/REPLICATION.md
@@ -2135,6 +2142,7 @@ include examples/research/duet/experience/unforced/RESULTS.md
 include examples/research/duet/experience/unforced/one.cpp
 include examples/research/duet/experience/unforced/study.py
 include examples/research/duet/experience/upkeep/PLAN.md
+include examples/research/duet/experience/upkeep/analyze.py
 include examples/research/duet/experience/upkeep/price.hpp
 include examples/research/duet/experience/upkeep/run.py
 include examples/research/duet/experience/upkeep/world.cpp

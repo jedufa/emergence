@@ -58,8 +58,8 @@
     },
     {
       "path": "MANIFEST.in",
-      "sha256": "c330893c2a128a8f390a4c9a45f0bfabb2be2789509d459adbf1ab0a4a90d0cd",
-      "bytes": 264324,
+      "sha256": "c13b6c4df9e150afc57eef00acc706b15c2f9fc4e9a01a759d4099dcb8fba4da",
+      "bytes": 264843,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -10791,6 +10791,18 @@
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
+      "path": "examples/research/duet/experience/aperiodic/cross.cpp",
+      "sha256": "9a045226227ea3c0eeaa857c737f5dd1b60471c54f32f6bbe1140629172f9eb5",
+      "bytes": 3053,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/aperiodic/cross.py",
+      "sha256": "c0b16ebbb511e09dd1c9579419c0101b3aff4842ce06ee3c57b3e1609016c7e7",
+      "bytes": 6408,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
       "path": "examples/research/duet/experience/aperiodic/environment.hpp",
       "sha256": "98d7bc6bd70f0b65df6ea9e6a1ceb694a729767d78cdb98c541d0033b6cc0592",
       "bytes": 4370,
@@ -12255,9 +12267,39 @@
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
+      "path": "examples/research/duet/experience/prospective/ASSEMBLY_PLAN.md",
+      "sha256": "463e6a26efbfcd554a62a12ee3852bc68d4253f721ac874bb59a20ba3d6c31f0",
+      "bytes": 2804,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
       "path": "examples/research/duet/experience/prospective/PLAN.md",
       "sha256": "83520edf99de5b8d51f9eab617567ce598c454c72207c52a3e375ec846ee56a3",
       "bytes": 4246,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/prospective/check.cpp",
+      "sha256": "21b4462b8b1663eaa9514466c3ba996a30a07414233c07f3092d7ce6462c07c4",
+      "bytes": 1588,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/prospective/panel.cpp",
+      "sha256": "9b1eecb4b3e42dba8d7fb4606a99c58887ba29fd0c126a2af814b9ddd5694700",
+      "bytes": 7809,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/prospective/study.py",
+      "sha256": "659450c5418b363a51bf19fdfa09d7cba24cab264857b37449a899f269b968e6",
+      "bytes": 8753,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/prospective/test_prospective.py",
+      "sha256": "7213680e50f3f3d05a3dc17cbfa749220326a3f28eecbb630190d06753ceb543",
+      "bytes": 2300,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -12810,6 +12852,12 @@
       "path": "examples/research/duet/experience/upkeep/PLAN.md",
       "sha256": "a19b8fbb1e64c179198f71879807d47619ed815a9ef558906658cf0f46893c32",
       "bytes": 5690,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/upkeep/analyze.py",
+      "sha256": "1ca976d1b03b6dfcc3e565d4baf24b5c118f1e75c63355a539efc4c0c37fbf37",
+      "bytes": 8672,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
