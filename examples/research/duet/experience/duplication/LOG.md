@@ -32,3 +32,10 @@
   serializer overwrote the recorded step with the mutation direction.
   We separated the step and delta before publishing the table.
   The scored rows were byte-identical.
+* At 15:36 UTC the first 256 complete groups passed the paired
+  validation. The first panel checkpoint contains exactly those 768
+  rows in run order. It is intentionally incomplete. Reject it in the
+  full-panel verifier until all 512 keys are present. Alternate-build
+  checks started with a partial prefix for choosing the first three
+  entrants per arm. Later fixed keys were replayed before seeing the
+  main records. Compare all outcomes only against the completed panel.
