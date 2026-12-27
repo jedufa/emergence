@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Emergence · When memory matters</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172e31;--green:#00695e;--mint:#d6eee4;--rust:#99451f;--sand:#f5e4d7;--fog:#f3f5ef;--edge:#ccd6ce;--soft:#516367}
+body{margin:0;background:#f8f8f3;color:var(--ink);font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1060px,93%);margin:0 auto;padding-bottom:50px}
+header{padding:27px 0 0}
+.kicker,small,.fine{font:600 12px/1.55 ui-monospace,monospace;letter-spacing:.05em}
+.kicker{display:flex;justify-content:space-between;color:var(--green);text-transform:uppercase;gap:12px}
+h1,h2,.big{font:normal clamp(38px,5.3vw,65px)/1.07 Georgia,serif;letter-spacing:-.043em;margin:19px 0 10px}
+h2{font-size:clamp(28px,3.8vw,40px);margin-top:0}
+h3{font-size:17px;margin:0 0 7px;line-height:1.28}
+p{margin:7px 0 14px;max-width:76ch}
+header p,.intro{font-size:17px;color:var(--soft)}
+nav{display:flex;margin:24px 0 28px;border-bottom:1px solid var(--edge)}
+button,select{font:inherit;color:inherit;cursor:pointer;min-height:43px;background:white;border:1px solid var(--edge);border-radius:8px;padding:8px 14px}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #1971be;outline-offset:3px}
+button:hover{border-color:var(--green)}
+button[aria-pressed=true]{color:white;background:var(--green);border-color:var(--green)}
+nav button{flex:1;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;text-align:left;font-weight:650;line-height:1.25;padding:13px 10px}
+nav button[aria-pressed=true]{color:var(--green);background:var(--mint)}
+nav span{font:500 13px ui-monospace,monospace;display:inline-block;margin-right:10px}
+button span{pointer-events:none}
+.layout{display:grid;grid-template-columns:1.45fr 1fr;gap:20px;align-items:start;margin:21px 0}
+.box{padding:22px;border:1px solid var(--edge);background:#fff;border-radius:16px;min-width:0}
+.callout{background:var(--ink);color:#fff;border-color:transparent}
+.callout p{color:#d8e6e1}.callout small{color:#8de1c5}
+.big{font-size:48px;margin:9px 0 13px}
+label,small,.fine,footer,.muted{color:var(--soft)}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin:11px 0 15px}
+.btns button{font-size:14px;font-weight:600;flex:auto}
+a{color:var(--green);text-underline-offset:.18em}
+.legend{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin:10px 0 5px}
+.axis{display:flex;justify-content:space-between;color:var(--soft);font-size:12px;padding-left:34px}
+.line{display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:center;font:12px ui-monospace,monospace;margin:3px 0}
+.track{height:16px;position:relative;background:linear-gradient(to right,#e1e9e3 1px,transparent 1px) left center/25% 100%,var(--fog);border-right:1px solid #c9d5cf}
+.track i{position:absolute;height:4px;left:0;background:var(--rust);border-radius:0 4px 4px 0}
+.track i.live{background:var(--green)}
+#ladder{margin:8px 0 12px}
+#window{font-size:14px}
+#window td:first-child{text-align:left}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:right;border-bottom:1px solid var(--edge);padding:8px 3px}
+th:first-child,td:first-child{text-align:left}
+.tag{color:var(--green);font-weight:650}
+.note{padding:13px 16px;border-left:3px solid var(--rust);background:var(--sand);font-size:15px;margin-top:16px}
+.note p:last-child,.box p:last-child{margin-bottom:0}
+#edits{display:grid;gap:9px}
+#edits button{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:8px}
+#edits b{white-space:nowrap;font:600 14px ui-monospace,monospace}
+#combos{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:10px 0}
+#combos button{font-size:12px;line-height:1.4;padding:8px 3px;background:var(--fog)}
+#combos .gather{background:var(--mint)}
+#combos button[aria-pressed=true]{color:var(--ink);outline:2px solid var(--green)}
+#combos b{font:550 12px ui-monospace,monospace}
+#twins{display:flex;gap:4px;margin:12px 0;flex-wrap:wrap}
+#twins button{border:0;border-radius:6px;background:var(--fog);font-size:13px;width:calc(12.5% - 4px);padding:4px}
+#twins button[data-case="1"]{background:var(--sand)}
+#twins button[data-case="2"]{background:var(--mint)}
+#twins button[aria-pressed=true]{outline:2px solid var(--ink);color:var(--ink)}
+#twins button#original{width:100%;font-weight:600}
+#twins button:not([aria-pressed=true]){color:var(--ink)}
+.gauge{position:relative;width:100%;height:18px;border-radius:4px;background:var(--fog);margin:6px 0 15px;display:flex}
+.gauge i{display:block;background:var(--green)}
+.gauge i+i{background:#be632f}
+.details{font-size:14px}.details label{display:block;margin:10px 0}
+.details select{width:100%;margin-top:8px}
+footer{padding-top:17px;border-top:1px solid var(--edge);margin-top:22px;font-size:13px}
+summary{cursor:pointer;color:var(--green);font-weight:600}
+code{overflow-wrap:anywhere;white-space:normal}
+[hidden]{display:none!important}
+@media(max-width:740px){.layout{grid-template-columns:1fr;gap:12px}.box{padding:16px}nav button{font-size:14px;padding:9px 6px}nav span{display:block;margin:0 0 4px}.kicker{font-size:11px}.big{font-size:39px}nav{margin:16px 0 22px}}
+@media print{body{font-size:12px}nav,footer details{display:none}section[hidden]{display:block!important}section{break-before:page}#first{break-before:auto}.layout{grid-template-columns:1.4fr 1fr}.box{padding:12px}.callout{background:white;color:var(--ink)}.callout p,.callout small{color:var(--ink)}*{print-color-adjust:exact}}
+</style>
+<main>
+<header>
+<div class="kicker"><span>Emergence &nbsp; / &nbsp; CPU experiments</span><span>27 December 2026</span></div>
+<h1>When memory matters</h1>
+<p>What happens when an agent loses access to one earlier reading? Start with 19 populations, then zoom in on how a single inherited change can alter a decision.</p>
+</header>
+<nav aria-label="Explore the experiments">
+<button aria-pressed="true"><span>01</span>Older readings</button>
+<button aria-pressed="false"><span>02</span>One birth</button>
+<button aria-pressed="false"><span>03</span>Silent copies</button>
+</nav>
+<noscript>Open in a browser with JavaScript enabled to use the comparisons.</noscript>
+<section id="first">
+<h2>The third reading mattered most after a tie.</h2>
+<p class="intro">Each agent has a history of energy balances. We let the simulation keep updating that history. At decision time only, we could substitute one value. A tie means the two most recent balances were equal.</p>
+<div class="layout">
+<div class="box">
+<h3>Choose when to replace the third reading with the second</h3>
+<div id="conditions" class="btns">
+<button data-key="control">Never</button><button data-key="C_tie">On ties</button>
+<button data-key="C_unequal">On unequal readings</button><button data-key="C_all">Always</button>
+</div>
+<div class="legend"><strong>Time alive after the switch</strong><span>Steps</span></div>
+<div class="axis"><span>0</span><span>3,600</span><span>7,200</span><span>10,800</span><span>14,400</span></div>
+<div id="ladder" role="img"></div>
+<small>One row per origin · Three lines per row for three fresh food fields · Full length means the population survived to step 86,400.</small>
+</div>
+<div>
+<div class="box callout" aria-live="polite">
+<small>FIELDS WITH SURVIVORS</small>
+<div class="big" id="survival"></div>
+<p id="interpretation"></p>
+</div>
+<div class="box details" style="margin-top:12px">
+<label>Inspect an origin<select id="origin"></select></label>
+<table id="window"><thead><tr><th>Food field</th><th>Steps</th><th>Living at end</th></tr></thead><tbody></tbody></table>
+<p id="prediction"></p>
+</div>
+<div class="note"><strong>What the comparison leaves open</strong><p>Replacing a reading on ties changed more actions in the preliminary measurements. This test alone cannot separate timing from the number of actions disrupted.</p></div>
+</div>
+</div>
+<p>These were 19 previously successful populations drawn from two studies with 1,024 random starts each. All started the test at step 72,000. Reproduction continued and new mutation stopped. The 57 food fields are repeated tests of those 19 origins. Replacing the fourth reading with the fifth left all 57 alive under every schedule.</p>
+</section>
+<section hidden>
+<h2>Two changes worked together in one child.</h2>
+<p class="intro">At step 58,037, child 172781 inherited one of two versions of a memory unit. At step 58,060 the versions chose different actions. We reconstructed all eight combinations using the same body, site and history.</p>
+<div class="layout">
+<div class="box">
+<h3>Switch parts of the inherited unit</h3>
+<p>Each of the six most recent balances was 70.</p>
+<div id="edits">
+<button>Read the energy balance <b>0</b></button>
+<button>Send an output to gathering <b>0</b></button>
+<button>Subtract a signal from unit 3 <b>0</b></button>
+</div>
+<p class="fine">ALL EIGHT COMBINATIONS</p>
+<div id="combos"></div>
+<small>Digits follow the three switches from top to bottom. A 1 means the change is present.</small>
+</div>
+<div class="box callout" aria-live="polite">
+<small>CHOSEN ACTION</small><div class="big" id="chosen"></div>
+<p id="margin"></p><p id="logic"></p>
+<p>The other five actions all scored below rest. The third switch has no effect on this decision because the signal it reads was zero.</p>
+</div>
+</div>
+<div class="box">
+<h3>Two changes, 760 steps apart</h3>
+<p>The gathering output appeared at step 55,823. The sensor appeared at 56,583 on the same inherited path. Together they add a vote for gathering here. With six identical readings this example alone cannot show whether the agent needed an older balance.</p>
+<h3>Could the birth predict the fate of a population?</h3>
+<p>On the original field, one version left 405 agents alive and the other left none. We repeated the continuation from the birth on 16 fresh fields. In four fields only the first version survived. In four others only the second survived. Select a field to inspect its outcome.</p>
+<div id="twins"></div><div id="pair" aria-live="polite"></div>
+</div>
+<p class="muted">The follow-up compares the complete inherited versions. The switches above replay one decision. Only the two complete versions were followed forward in time.</p>
+</section>
+<section hidden>
+<h2>How can a silent copy begin to matter?</h2>
+<p class="intro">A spare unit can start with no effect on action scores. We tested one later edit at a time. Changing its inputs and changing its outputs each opened a different route to a new decision.</p>
+<div class="layout">
+<div class="box">
+<h3>Decisions changed by one proposed edit</h3>
+<p><span class="tag">■ Input or link</span> &nbsp; <span style="color:var(--rust)">■ Output</span></p>
+<div id="bars"></div>
+<small>Same 4,680 proposals per rule. Values are counts. A full bar would mean 10% of proposals. Random signs are averaged over the possible sign patterns.</small>
+</div>
+<div>
+<div class="box callout">
+<small>AGENT 171456 &nbsp; / &nbsp; STEP 57,605</small>
+<div class="big" id="action"></div>
+<p id="example"></p>
+<button id="edit" aria-pressed="false">Apply one sensory edit</button>
+</div>
+<div class="note"><strong>One selected origin</strong><p>The 36 eligible archive records come from just 13 distinct combinations of identity, field and step. Twenty-seven paired decisions supplied the evidence, including 18 sides with no spare capacity. These are possible changes on known inputs. None measures survival.</p></div>
+</div></div>
+<p>A silent copy has no output until one changes. Relative correction initially subtracts the duplicate's matching signal. The combined rule also allows an independent output to change. Its 432 changed choices are exactly the 202 input and 230 output effects already observed separately. No action was selected as a target.</p>
+</section>
+<footer>These are three separate comparisons in an artificial world. Only the first estimates the effect of replacing readings across independent origins. The other two explain selected decisions.
+<details style="margin-top:10px"><summary>Data and reproducibility</summary><p>All values here come from archived observations and controlled replays. The viewer works offline. Follow a file link for its public source. The string below each path is its SHA-256 digest.</p><div id="sources"></div></details>
+</footer></main>
+<script>
+'use strict'
+const data=@@DATA@@
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)]
+const fmt=n=>n.toLocaleString('en-US')
+function pressed(el,value){el.setAttribute('aria-pressed',String(value))}
+all('nav button').forEach((el,i)=>el.onclick=()=>{
+  all('nav button').forEach((b,k)=>pressed(b,i===k))
+  all('section').forEach((s,k)=>s.hidden=k!==i)
+})
+const seeds=[...new Set(data.fields.map(d=>d[0]))]
+const serial=i=>String(i+1).padStart(2,'0')
+const bySeed=s=>data.fields.filter(d=>d[0]===s)
+$('#origin').innerHTML=seeds.map((s,i)=>'<option value="'+s+'">'+serial(i)+' · '+s+'</option>').join('')
+let condition='C_tie'
+function draw(){
+  all('#conditions button').forEach(el=>pressed(el,el.dataset.key===condition))
+  const n=data.fields.filter(d=>d[3][condition][1]>0).length
+  $('#survival').textContent=n+' of 57'
+  $('#interpretation').textContent=({
+    control:'With all readings available, every population survived on all three food fields.',
+    C_tie:'All populations died on all three fields. The last extinction came just 2,606 steps after the switch.',
+    C_unequal:'All populations survived on all three fields when the replacement was restricted to unequal readings.',
+    C_all:'Replacing the third reading on every eligible decision also led to extinction across all fields.'
+  })[condition]
+  const current=Number($('#origin').value)
+  $('#ladder').setAttribute('aria-label',n+' of 57 populations survived across 19 origins')
+  $('#ladder').innerHTML=seeds.map((s,i)=>'<div class="line"><span style="'+
+    (current===s?'font-weight:bold;text-decoration:underline':'')+'">'+serial(i)+'</span><div class="track">'+
+    bySeed(s).map((d,j)=>{
+      const [t,k]=d[3][condition]
+      return '<i class="'+(k?'live':'')+'" title="'+s+' / '+d[1]+' · '+fmt(t)+' steps" style="top:'+(1+5*j)+'px;width:'+(t/144)+'%"></i>'
+    }).join('')+'</div></div>').join('')
+  const group=bySeed(current)
+  $('#window tbody').innerHTML=group.map(d=>'<tr><td>'+d[1]+'</td><td>'+fmt(d[3][condition][0])+
+    '</td><td>'+d[3][condition][1]+'</td></tr>').join('')
+  $('#prediction').textContent=(group[0][2]?'The forecast missed this origin’s vulnerability to replacing the third reading on ties.':
+    'The forecast correctly flagged this origin’s vulnerability to replacing the third reading on ties.')+
+    ' It identified only 4 of the 19 vulnerable origins.'
+}
+$('#origin').onchange=draw
+all('#conditions button').forEach(b=>b.onclick=()=>{condition=b.dataset.key;draw()})
+draw()
+const digits=i=>[1,2,4].map(b=>Number(Boolean(i&b))).join(' ')
+$('#combos').innerHTML=data.scores.map(([h,r,g],i)=>'<button class="'+(g>r?'gather':'')+
+  '"><b>'+digits(i)+'</b><br>'+(g>r?'Gather':'Rest')+'</button>').join('')
+let mask=7
+function choice(){
+  all('#edits button').forEach((b,i)=>{
+    const on=!!(mask&(1<<i))
+    pressed(b,on)
+    b.querySelector('b').textContent=on?(i===2?'−1':'+1'):'0'
+  })
+  all('#combos button').forEach((b,i)=>pressed(b,i===mask))
+  const [h,r,g]=data.scores[mask]
+  $('#chosen').textContent=g>r?'Gather':'Rest'
+  $('#margin').textContent='Gathering scores '+Math.abs(g-r)+' points '+(g>r?'above':'below')+' rest.'
+  $('#logic').textContent=(mask&1?'The unit holds '+h+'. ':'The unit holds zero. ')+
+    ((mask&3)===3?'Its output adds 96 points to gathering.':mask&2?'An output with no signal contributes nothing.':
+    'Without the output, no signal reaches gathering.')
+}
+all('#edits button').forEach((b,i)=>b.onclick=()=>{mask^=1<<i;choice()})
+all('#combos button').forEach((b,i)=>b.onclick=()=>{mask=i;choice()})
+choice()
+$('#twins').innerHTML=data.futures.map(([key,l,h],i)=>'<button data-case="'+
+  (l&&!h?1:h&&!l?2:0)+'" '+(i?'':'id="original"')+'>'+(i?serial(i-1):'Original field')+'</button>').join('')
+function future(i){
+  all('#twins button').forEach((b,k)=>pressed(b,i===k))
+  const [key,l,h]=data.futures[i]
+  $('#pair').textContent='Field '+key+' ended with '+l+' living agents in the original version and '+h+
+    ' in the version with all three changes.'
+}
+all('#twins button').forEach((b,i)=>b.onclick=()=>future(i))
+future(0)
+const labels=['Blank row','Silent copy','Random signs','Relative correction','Physical transfer','Combined rule']
+$('#bars').innerHTML=data.edits.map(([label,a,b],i)=>'<div class="legend"><strong>'+labels[i]+
+  '</strong><span>'+fmt(a)+' + '+fmt(b)+' = '+fmt(a+b)+'</span></div><div class="gauge"><i style="width:'+
+  (100*a/468)+'%"></i><i style="width:'+(100*b/468)+'%"></i></div>').join('')
+function example(edited){
+  const [g,a]=data.margin[+edited]
+  $('#action').textContent=g>a?'Gather':'Attack'
+  $('#example').textContent='With balances 34, 28 and 36, gathering scores '+fmt(g)+
+    ' and attack scores '+fmt(a)+'. '+(edited?'One input edit on a relative copy changes the winner.':
+    'Adding the unedited copy leaves the original scores intact.')
+  pressed($('#edit'),edited)
+  $('#edit').textContent=edited?'Undo the sensory edit':'Apply one sensory edit'
+}
+$('#edit').onclick=()=>example($('#edit').getAttribute('aria-pressed')!=='true')
+example(false)
+$('#sources').innerHTML=Object.entries(data.files).map(([p,h])=>'<p style="overflow-wrap:anywhere"><a href="https://github.com/jedufa/emergence/blob/@@REV@@/examples/research/duet/experience/'+p+'">'+p+'</a><br><code>'+h+'</code></p>').join('')
+</script>
+</html>
