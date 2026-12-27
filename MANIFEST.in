@@ -1780,7 +1780,9 @@ include examples/research/duet/establish.py
 include examples/research/duet/exact.hpp
 include examples/research/duet/experience/EARNED.md
 include examples/research/duet/experience/EARNED_PLAN.md
+include examples/research/duet/experience/GROWING.md
 include examples/research/duet/experience/LOG.md
+include examples/research/duet/experience/MEASUREMENTS.json
 include examples/research/duet/experience/MODERATE.md
 include examples/research/duet/experience/MODERATE_PLAN.md
 include examples/research/duet/experience/PAIR.md
@@ -1829,6 +1831,13 @@ include examples/research/duet/experience/crosscheck/test_diploid_oracle.py
 include examples/research/duet/experience/demo.py
 include examples/research/duet/experience/earned.cpp
 include examples/research/duet/experience/earned.py
+include examples/research/duet/experience/edge63/PLAN.md
+include examples/research/duet/experience/edge63/README.md
+include examples/research/duet/experience/edge63/describe.py
+include examples/research/duet/experience/edge63/divergence.cpp
+include examples/research/duet/experience/edge63/edge.cpp
+include examples/research/duet/experience/edge63/study.py
+include examples/research/duet/experience/edge63/test_edge63.py
 include examples/research/duet/experience/eligibility.cpp
 include examples/research/duet/experience/eligibility.py
 include examples/research/duet/experience/empty/PLAN.md
@@ -2031,7 +2040,10 @@ include examples/research/duet/experience/payment.py
 include examples/research/duet/experience/relay/PLAN.md
 include examples/research/duet/experience/relay/README.md
 include examples/research/duet/experience/relay/REPLICATION.md
+include examples/research/duet/experience/relay/RESULTS.md
 include examples/research/duet/experience/relay/check.cpp
+include examples/research/duet/experience/relay/readout.cpp
+include examples/research/duet/experience/relay/readout.py
 include examples/research/duet/experience/relay/replicate.py
 include examples/research/duet/experience/relay/score.py
 include examples/research/duet/experience/relay/study.py

@@ -1,0 +1,216 @@
+{
+  "bias": {
+    "effects": {
+      "records": 11,
+      "sha256": "3b79b480a10ca8d17bb97318775a8bdda732e56e921640d23bec80871fb4f1f5"
+    },
+    "raw": {
+      "records": 196608,
+      "sha256": "1264cac6620d7393a39b54c12f4f10f9b34b40cb9f125bed4c17c79206bd50d4"
+    }
+  },
+  "bias/ledger": {
+    "records": 29,
+    "sha256": "f4f51e2c4860fe872e44154d134ccec21a9aa14d8d9abd3d7b57460e9dde0cc6"
+  },
+  "bias/selected": {
+    "records": 28,
+    "sha256": "5ebbcc0cb8292e062551599dd43b2b4d0c27038bc7d1ef9682b64f88e7ca475b"
+  },
+  "ceiling": {
+    "effects": {
+      "records": 4,
+      "sha256": "4f1fa44d650ead1c5f06ff278eacd1ade50207a6f19ee2a3a576e2cc55639440"
+    },
+    "raw": {
+      "records": 2560,
+      "sha256": "4c0071f6c72a887d5ca3e62ecc6548431e64dc8dc609a4c2d894fd2c04f540c9"
+    }
+  },
+  "chronicle": {
+    "records": 2688,
+    "sha256": "46d85d00f910b063443094c26a6da65ab6eacc0d5da0062d77714bd4c4e15242"
+  },
+  "edge63": {
+    "divergence": {
+      "records": 5,
+      "sha256": "cd2732f092a8e3cd00b55c580656ba27db13e800e64d70630894dff2f58eb057"
+    },
+    "panel": {
+      "records": 352,
+      "sha256": "b937150c9b09f4a154cba82864d47bf5dff08476c3a97d01a32805804580bea7"
+    },
+    "summary": {
+      "records": 70,
+      "sha256": "ede2d35a92ab36138c519a63731d85f9818047f870c811c6ce5c920078bb1151"
+    }
+  },
+  "empty": {
+    "effects": {
+      "records": 3,
+      "sha256": "73fec2b0dd6a9aa477ae63003919943dff2f3bb1e9866197bb66787de6a4bc32"
+    },
+    "raw": {
+      "records": 34816,
+      "sha256": "7fe002942a37aed041cbc9abf9fe4a1a2fa18ae65ee3342f186c3458be8c0e45"
+    }
+  },
+  "growth": {
+    "effects": {
+      "records": 36,
+      "sha256": "e33aaaa2fac4229a8bee73517d42b2e575c7852b100c939469a620d25d79d469"
+    },
+    "raw": {
+      "records": 18432,
+      "sha256": "06f567f93c1a0a94e2b49e59fba4c8bfa8635893c5b8feb4f4c5fc174d4434aa"
+    }
+  },
+  "horizon": {
+    "effects": {
+      "records": 10,
+      "sha256": "9f3045bc4d02e3e3eaa33a06256d88f7e89d577add87ec195333d6d754550c4f"
+    },
+    "raw": {
+      "records": 1080,
+      "sha256": "b6cdc0821c6b4adff15629fa2b732eff7b315427109942a9878849ba2ea4ebc6"
+    }
+  },
+  "inherited/births": {
+    "records": 63443,
+    "sha256": "6523ef100a9b1d2dfde3b532b46a3a323224d36ec73391bddeb337977f24b400"
+  },
+  "inherited/windows": {
+    "records": 8141,
+    "sha256": "05c4e93a701be0ae9ae71a679650597c99d6ccefb590baf9ab9c98822f86ba79"
+  },
+  "launch": {
+    "effects": {
+      "records": 16,
+      "sha256": "76a075a389603d5fedc33d63066447a563152c9ba97f954052fadca4c40237c1"
+    },
+    "raw": {
+      "records": 4224,
+      "sha256": "1f568fd6dcc610e73aadc081e216c0d2873bf012fa22fa205c437ecb1f867df6"
+    }
+  },
+  "paired": {
+    "blank": {
+      "records": 2816,
+      "sha256": "74c20ae4d4f02ba32213faf328bc14ab0813cee6c0f390dd8d67d6e2f77e913e"
+    },
+    "effects": {
+      "records": 6,
+      "sha256": "7443f5c149cac5b47963bb4162630a53cd7b545414bb850881d082f19576391b"
+    },
+    "origins": {
+      "records": 128,
+      "sha256": "69bcae85ca35ca4e204f628b3098da84658002fc116b13281267156f5be926c3"
+    },
+    "relay": {
+      "records": 2816,
+      "sha256": "49dd54ffeed8b1c7f863bab79676cd8584c57d75a31bb54752cc663bb7af5fec"
+    }
+  },
+  "readout": {
+    "lag": {
+      "records": 5628,
+      "sha256": "dcc461860682a2d2a6e12932167f4b1a624029422ac93756ef18bcffb3117ec5"
+    },
+    "solo": {
+      "records": 28,
+      "sha256": "887cf9a4e2a46deba69f9f91fa2966a5be9f45a8ab4b4c8e3fb15e545752ff66"
+    },
+    "summary": {
+      "records": 12,
+      "sha256": "0a70adeea74b037a90b0eee323bbe2710c4721fd3b5660ce0e42f16e1f530e7d"
+    }
+  },
+  "relay": {
+    "comparisons": {
+      "records": 60,
+      "sha256": "bc22cbdb3d3caffb3216f070bba06a152e18a055c9b8735089c5a0fb62ed92b8"
+    },
+    "origins": {
+      "records": 96,
+      "sha256": "bb255b5848ef8be10cb2e99317e4376687306ea35d9eebaf4ee26755952469e8"
+    },
+    "relay": {
+      "records": 2112,
+      "sha256": "4694ad09805b6aafcad7fd29688bb46ef3538ae7c797343fc270dd6f57eb619c"
+    }
+  },
+  "reversal": {
+    "chromosomes": {
+      "records": 203158,
+      "sha256": "293b35b9a5569e3716878ebea23ad80b5e28d65ba6622d60c8f2c5ffbf9ed234"
+    },
+    "effects": {
+      "records": 30,
+      "sha256": "8cdfa20c7cab0b1dc72b74a8d6f5f4ee2e7f2738fa6f4433d1a9b1785fafb9de"
+    },
+    "windows": {
+      "records": 11200,
+      "sha256": "9ddf01bb957172470743e3cb0d2fc40ce7b2ed9529784c65ac7061d85860a516"
+    }
+  },
+  "roots/link": {
+    "records": 468,
+    "sha256": "24d4e7691ee74d6ab2cdfbd86e47bd1260cb38dd96c783902baaff11441f4cb5"
+  },
+  "roots/lives": {
+    "records": 214391,
+    "sha256": "065d1400f99ebfbcb038e21913f20e7fb0ed20eebb91aa28da95026e6121ca4b"
+  },
+  "roots/terminal": {
+    "records": 420,
+    "sha256": "e331566b9b9e324e38ff7a201797a83a7b7dc841323f26021ec791579b60e162"
+  },
+  "seven": {
+    "effects": {
+      "records": 6,
+      "sha256": "60e0063fbf774728a228d01b3097fe417eb788f9702c902e5e64315a84d327ac"
+    },
+    "raw": {
+      "records": 3456,
+      "sha256": "26e08b04031b10295d1a9323367bc68fd6cc66dce486f9f48eb0c96a142d0cb0"
+    }
+  },
+  "sparse": {
+    "effects": {
+      "records": 16,
+      "sha256": "cf89074b4833a0713c7d4f78880accd3637d4dd5f9904c2925af95cc2d315bf2"
+    },
+    "raw": {
+      "records": 5376,
+      "sha256": "4d7edc55d7aaa9ed7455e657e5a55bc0a446be6f9ca1d883d867242795aea1ca"
+    }
+  },
+  "timing": {
+    "effects": {
+      "records": 4,
+      "sha256": "db0caf56130c5ae565a8b22a1ffd27c5f8992b976c2a7218c9ea38e34aeb5fec"
+    },
+    "raw": {
+      "records": 2304,
+      "sha256": "dda72221905fe5a2608a7df90e4416d71e73352197659f222a09c6ccb531f2e4"
+    }
+  },
+  "timing/solo17": {
+    "records": 52,
+    "sha256": "8e315528d92d2b28eb41f470ae8501bb12b8b8e795bd1db3d0febe961f679fc3"
+  },
+  "timing/solo5": {
+    "records": 52,
+    "sha256": "da7b1a4b06e50071907ace33b8a4bc8a960a3b0431dc436b49adc21941e3b9a4"
+  },
+  "unforced": {
+    "effects": {
+      "records": 10,
+      "sha256": "04dab773951feda032105ac8705914b71753b216bce681a79720a54ce7ebf3c1"
+    },
+    "raw": {
+      "records": 131072,
+      "sha256": "dbdeec360480f669f0011194b0c75403f8a8f65f6a1aded79fd1f3318fd13d02"
+    }
+  }
+}

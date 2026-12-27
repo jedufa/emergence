@@ -1,5 +1,7 @@
 # Internal memory in W32 foragers
 
+**Continuation** · [Growing memory from zero and tracing a survival-changing mutation](GROWING.md) covers native founders, exact replays and the follow-up studies.
+
 This log continues the [earlier series](../WORKLOG.md). The goal was to
 explain why maximizing reproduction looked so much easier than developing
 new behavior. We removed the supplied prior reading, required every

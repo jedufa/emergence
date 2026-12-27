@@ -147,6 +147,22 @@ def add_followups(root, result):
         calculated = invoke(folder+"/study.py", path, "--check", "--against", prior)
         require(calculated == effects.read_bytes(), "different effects for "+folder)
         result[folder] = dict(raw=stats(path), effects=stats(effects))
+    with (HERE/"growth/contrasts.csv").open(newline="") as a, (root/"growth/fresh-effects.csv").open(newline="") as bfile:
+        require(list(csv.reader(a)) == list(csv.reader(bfile)), "different published growth contrasts")
+    groups = {}
+    for r in records(root/"timing/timing.csv"):
+        if int(r["part"]) < 22:
+            continue
+        key = r["seed"], r["constant"], r["phase"]
+        fields = groups.setdefault(key, dict.fromkeys(["probes", "different", "favors", "avoids"], 0))
+        for name in fields:
+            fields[name] += int(r[name])
+    for r in records(HERE/"timing/responses.csv"):
+        v = groups.pop((r["seed"], r["constant"], r["phase"]))
+        signed = (v["favors"]-v["avoids"])/max(1, v["probes"])
+        require(all(int(r[name]) == v[name] for name in v) and abs(float(r["response"])-signed) < 1e-9,
+                "different timing response")
+    require(not groups, "missing response")
     for ix in long_run.HASH:
         path = root/f"timing/solo{ix}.csv"
         long_run.verify(path, ix)
@@ -155,6 +171,24 @@ def add_followups(root, result):
                   and r["phase"] in ("source", "switch", "switch_parity")]
         same(actual, records(path), long_run.study.HEADER, "different extended replay")
         result["timing/solo"+str(ix)] = stats(path)
+
+
+    # Recompute the birth intervention and the post-pilot relay replication.
+    changed = root/"edge63"
+    expected = invoke("edge63/study.py", changed, "--read", "--bias", raw)
+    require(expected == (changed/"summary.csv").read_bytes(), "different birth intervention")
+    invoke("relay/score.py", root/"relay", root/"seven/seven.csv", "--check")
+    invoke("relay/replicate.py", root/"paired", "--check")
+    chosen = root/"readout"
+    require(invoke("relay/readout.py", chosen, "--check") == (chosen/"summary.csv").read_bytes(),
+            "different terminal probes")
+    trial = [r for r in records(root/"paired/blank.csv") if r["seed"] == "3560424555"
+             and r["phase"] in ("source", "hard")]
+    same(trial, records(chosen/"solo.csv"), list(trial[0]), "different seven-sign replay")
+    for folder, files in [("readout", ("solo", "lag", "summary")), ("edge63", ("panel", "summary", "divergence")),
+                          ("relay", ("relay", "origins", "comparisons")),
+                          ("paired", ("relay", "blank", "origins", "effects"))]:
+        result[folder] = {k: stats(root/folder/(k+".csv")) for k in files}
 
 
 def verify(root):
