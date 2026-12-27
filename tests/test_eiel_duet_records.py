@@ -81,9 +81,6 @@ def test_recovery_late_counts_exclude_start_and_do_not_pool_origins(tmp_path):
     assert x["timing"].tolist()==[1,-6] and x["cut"].tolist()==[12,0]
     assert x["ongoing"].tolist()==[-.5,.5] and x["rate"].tolist()==[1,-1]
     assert x["all_native"].tolist()==[0,0]
-    for v in d.values():
-        v["a"][:]=[1,-1]
-        v["b"][:]=[1,-1]
     # Exercise export without a grid. Use a single arm with all sign pairs.
     arm={k:np.zeros(4,dtype=int) for k in next(iter(d.values()))}
     arm["a"][:]=[1,-1,1,-1]

@@ -3,12 +3,12 @@ import argparse
 from pathlib import Path
 if __package__:
     from . import compare, panel, tables
-    from .experience import confirm, transport
+    from .experience import confirm, transport, earned, pair, stationary
 else:
     import sys
     sys.path.insert(0,str(Path(__file__).resolve().parents[3]))
     from examples.research.duet import compare, panel, tables
-    from examples.research.duet.experience import confirm, transport
+    from examples.research.duet.experience import confirm, transport, earned, pair, stationary
 
 
 def vectors(out, data, effects):
@@ -67,6 +67,14 @@ def feedback(source,out,study):
             **{"gather_after_"+s:tables.ratio(x["after_"+s].sum(),x["prev_"+s].sum())
                for s in ("pos","zero","neg")}))
     tables.write(out/"arms.csv",arms)
+    if study is pair:
+        x=d["2_own"]
+        response=study.effects(d)["live"]
+        tables.write(out/"audit.csv",[
+            dict(seed=seed,host=x["host"][i],survived=int(x["alive"][i]>0),
+                 **{k:x[k][i] for k in pair.HEADER[-6:]},
+                 difference=response[i])
+            for i,seed in enumerate(x["seed"])])
     if study is confirm:
         x=d["own"]
         response=study.effects(d)["response"]
@@ -83,7 +91,7 @@ def feedback(source,out,study):
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("study",choices=["agreement","personal","conserve"])
+    p.add_argument("study",choices=["agreement","personal","conserve","earned","pair","stationary"])
     p.add_argument("source",type=Path)
     p.add_argument("output",type=Path)
     args=p.parse_args()
@@ -91,4 +99,5 @@ if __name__=="__main__":
     if args.study=="agreement":
         agreement(args.source,args.output)
     else:
-        feedback(args.source,args.output,confirm if args.study=="personal" else transport)
+        studies={"personal":confirm,"conserve":transport,"earned":earned,"pair":pair,"stationary":stationary}
+        feedback(args.source,args.output,studies[args.study])
