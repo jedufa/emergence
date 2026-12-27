@@ -53,7 +53,7 @@ def alternative(directory):
 
 
 def ledger(directory, offsets, rows, expected_count=29):
-    require(len(offsets) == expected_count == len(rows) + 1, "boundary count differs")
+    require(len(offsets) == expected_count, "boundary count differs")
     previous = [0, 0]
     with (directory/"states.bin").open("rb") as a, (directory/"events.bin").open("rb") as b, (
             directory/"ledger.csv").open("x", newline="") as out:
@@ -66,6 +66,7 @@ def ledger(directory, offsets, rows, expected_count=29):
             require(size > 0 and length >= 0 and not length % 48, "invalid tape length")
             state, events = a.read(size), b.read(length)
             require(len(state) == size and len(events) == length, "short tape")
+            require(len(rows) + 1 == expected_count, "measurement count differs")
             t = rows[i-1]["start"] + rows[i-1]["ticks"] if i else 0
             births = rows[i-1]["born"] if i else 0
             alive = rows[i-1]["active"] if i else 256

@@ -1975,6 +1975,9 @@ include examples/research/duet/experience/invasion/test_timing.py
 include examples/research/duet/experience/invasion/timing.cpp
 include examples/research/duet/experience/invasion/timing.py
 include examples/research/duet/experience/joint/PLAN.md
+include examples/research/duet/experience/joint/analyze.py
+include examples/research/duet/experience/joint/run.py
+include examples/research/duet/experience/joint/world.cpp
 include examples/research/duet/experience/ladder.cpp
 include examples/research/duet/experience/ladder.py
 include examples/research/duet/experience/launch/PLAN.md
@@ -2076,6 +2079,7 @@ include examples/research/duet/experience/native_return/SURVIVOR.md
 include examples/research/duet/experience/native_return/analyze.py
 include examples/research/duet/experience/native_return/common.hpp
 include examples/research/duet/experience/native_return/context.hpp
+include examples/research/duet/experience/native_return/context.py
 include examples/research/duet/experience/native_return/expected.json
 include examples/research/duet/experience/native_return/history.cpp
 include examples/research/duet/experience/native_return/run.py
@@ -2140,7 +2144,10 @@ include examples/research/duet/experience/prospective/test_assembly.py
 include examples/research/duet/experience/prospective/test_childless.py
 include examples/research/duet/experience/prospective/test_family.py
 include examples/research/duet/experience/prospective/test_prospective.py
+include examples/research/duet/experience/prospective/vacancy.cpp
+include examples/research/duet/experience/prospective/vacancy.py
 include examples/research/duet/experience/prospective/vacancy_plan.md
+include examples/research/duet/experience/prospective/vacancy_results.md
 include examples/research/duet/experience/prospective/verify.py
 include examples/research/duet/experience/random_pair/PLAN.md
 include examples/research/duet/experience/random_pair/RESULTS.md
@@ -2264,6 +2271,7 @@ include examples/research/duet/experience/upkeep/run.py
 include examples/research/duet/experience/upkeep/test_payment.py
 include examples/research/duet/experience/upkeep/world.cpp
 include examples/research/duet/experience/verify_memory.py
+include examples/research/duet/experience/verify_paid.py
 include examples/research/duet/experience/verify_series.py
 include examples/research/duet/flux.hpp
 include examples/research/duet/ledger/README.md
