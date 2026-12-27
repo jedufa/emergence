@@ -2500,6 +2500,7 @@ include examples/research/duet/experience/linkage/pivot/find.cpp
 include examples/research/duet/experience/linkage/rows.hpp
 include examples/research/duet/experience/linkage/run.py
 include examples/research/duet/experience/linkage/test_linkage.py
+include examples/research/duet/experience/linkage/tests.cpp
 include examples/research/duet/experience/linkage/verify.py
 include examples/research/duet/experience/memory/ACQUIRED.md
 include examples/research/duet/experience/memory/ANATOMY.md
@@ -2590,6 +2591,8 @@ include examples/research/duet/experience/natural_ties/gate.hpp
 include examples/research/duet/experience/natural_ties/matched/FORAGING_PLAN.md
 include examples/research/duet/experience/natural_ties/matched/PLAN.md
 include examples/research/duet/experience/natural_ties/matched/branches.cpp
+include examples/research/duet/experience/natural_ties/matched/foraging.hpp
+include examples/research/duet/experience/natural_ties/matched/foraging.py
 include examples/research/duet/experience/natural_ties/matched/run.py
 include examples/research/duet/experience/natural_ties/matched/step.hpp
 include examples/research/duet/experience/natural_ties/matched/verify.py
