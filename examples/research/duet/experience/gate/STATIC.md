@@ -1,8 +1,8 @@
 # What changes immediately when eligibility changes?
 
 Added before generating the eight-arm panel. At the end of the action
-phase after deaths, sample actual ticks with absolute tick divisible by
-1024 in mild sources. Freeze positions, energy, sex, agent identifiers,
+phase after deaths, sample actual ticks when (absolute tick + seed) modulo
+1021 is zero in mild sources. Freeze positions, energy, sex, agent identifiers,
 rest decisions and vacancies. Recompute the birth decision under both
 thresholds and both choices of neighborhood on this identical state.
 Use the factual population limit and original cardinal birth sites.
@@ -18,3 +18,8 @@ Report descriptive results for the mild phase and by half. No additional
 significance test. Verify all factual allocations on sampled ticks
 against the native decisions and recorded admissions. Require exact
 counts and identities, including the location.
+
+Before running any of the new panel, changed the cadence from multiples
+of 1024 to the seed-offset odd stride above. The former would sample
+only the even tick and always align with block boundaries. The same
+seed has the same sample schedule in every arm.
