@@ -139,7 +139,7 @@ def verify(out, raw=None, sealed=FLAGS, *, verbose=True):
         same(out, temp/"new")
     if not verbose:
         return
-    print("Verified", len(panel.SEEDS), "new starts,", len(panel.ARMS["standard"]),
+    print("Verified", len(panel.SEEDS), "assigned starts,", len(panel.ARMS["standard"]),
           "matched price references and", len(panel.ARMS)*len(panel.CONTROLS), "compiler checks.")
     for name in ("scores", "enrichment", "paired"):
         print((out/(name + ".csv")).read_text().strip())

@@ -2424,16 +2424,19 @@ include examples/research/duet/experience/headroom/from_birth/transfer/audit.py
 include examples/research/duet/experience/headroom/from_birth/transfer/checkpoints.py
 include examples/research/duet/experience/headroom/from_birth/transfer/checkpoints/cheap_0.csv
 include examples/research/duet/experience/headroom/from_birth/transfer/checkpoints/cheap_1.csv
+include examples/research/duet/experience/headroom/from_birth/transfer/checkpoints/cheap_2.csv
 include examples/research/duet/experience/headroom/from_birth/transfer/checkpoints/standard_0.csv
 include examples/research/duet/experience/headroom/from_birth/transfer/comparisons.py
 include examples/research/duet/experience/headroom/from_birth/transfer/crosscheck.py
 include examples/research/duet/experience/headroom/from_birth/transfer/forecast.py
 include examples/research/duet/experience/headroom/from_birth/transfer/panel.py
+include examples/research/duet/experience/headroom/from_birth/transfer/sensitivity.py
 include examples/research/duet/experience/headroom/from_birth/transfer/switch/PLAN.md
 include examples/research/duet/experience/headroom/from_birth/transfer/switch/audit.py
 include examples/research/duet/experience/headroom/from_birth/transfer/switch/run.py
 include examples/research/duet/experience/headroom/from_birth/transfer/switch/test_switch.py
 include examples/research/duet/experience/headroom/from_birth/transfer/switch/world.cpp
+include examples/research/duet/experience/headroom/from_birth/transfer/test_overlap.py
 include examples/research/duet/experience/headroom/from_birth/transfer/test_transfer.py
 include examples/research/duet/experience/headroom/from_birth/world.cpp
 include examples/research/duet/experience/headroom/frozen.cpp
@@ -2577,6 +2580,7 @@ include examples/research/duet/experience/linkage/pivot/histories/REPLAY.md
 include examples/research/duet/experience/linkage/pivot/histories/analyze.py
 include examples/research/duet/experience/linkage/pivot/histories/inputs.py
 include examples/research/duet/experience/linkage/pivot/histories/test_histories.py
+include examples/research/duet/experience/linkage/pivot/pedigree.py
 include examples/research/duet/experience/linkage/pivot/study.py
 include examples/research/duet/experience/linkage/pivot/test_followups.py
 include examples/research/duet/experience/linkage/pivot/test_pivot.py

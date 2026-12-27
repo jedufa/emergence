@@ -8,11 +8,14 @@ without simulation.
 d=examples/research/duet/experience/headroom/from_birth/transfer
 python3 -BS "$d/../forecast/test_forecast.py"
 python3 -BS "$d/test_transfer.py"
+python3 -BS "$d/test_overlap.py"
 python3 -BS "$d/switch/test_switch.py"
 python3 -BS "$d/checkpoints.py"
 python3 -BS "$d/audit.py"
 python3 -BS "$d/switch/audit.py"
 python3 -BS "$d/crosscheck.py" --switch "$d/switch/data"
+python3 -BS "$d/sensitivity.py"
+python3 -BS "$d/sensitivity.py" --switch "$d/switch/data"
 ```
 
 The [transfer audit](audit.py) splits the window tables back into raw
@@ -25,6 +28,14 @@ check](crosscheck.py) reads raw windows without importing the study
 modules. It recomputes both flags, calibration, errors and all 14
 test decisions. It counts placements of flags at fixed outcomes
 and sums the probability of equally or more imbalanced signs.
+
+The CSV key check has a known limitation. It missed [one earlier
+assignment](OVERLAP_PLAN.md) in executable source. [sensitivity.py](sensitivity.py)
+recalculates the tests after dropping exactly that assigned key
+from all four treatments. It uses independent raw-window readings
+and checks both exact probability calculations. To regenerate the
+sensitivity tables in a new directory, add `--build --out DIRECTORY`
+to each of the last two commands using a separate path per command.
 
 For the optional historical key check, add `--archive` followed by the
 path to `Emergence_How_Memory_Evolved_Evidence.zip` to the transfer

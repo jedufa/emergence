@@ -9,7 +9,8 @@ series. None of those keys enters the new tests.
    preflight checked 375 earlier archived data CSVs against their
    extraction hashes and 7,983 distinct historical and concurrent
    identifiers, including keys recorded in the current research
-   folders. No collision with the 256 new keys. The identifier count
+   folders. This check missed [one earlier assignment](OVERLAP_PLAN.md)
+   recorded in executable source. The identifier count
    can increase as new studies enter the tree. The 64 standard-price
    keys are an intentional subset.
 2. Launch with two CPU workers. Each process runs one complete history
@@ -51,3 +52,9 @@ series. None of those keys enters the new tests.
    challenge results. Every block uses the original development
    reader. The previously planned full forecast is still required.
    Its rows must agree byte for byte with the concatenated blocks.
+8. Before unblinding, a search of executable schedules outside the
+   CSV inventory found that key 3920000071 was also used for an
+   earlier fertility experiment. See [the disclosure and sensitivity
+   plan](OVERLAP_PLAN.md). All primary tests keep that key. The
+   additional checks omit it everywhere and leave the thresholds
+   untouched. The audit message now says “assigned starts”.
