@@ -2618,8 +2618,16 @@ include examples/research/duet/experience/native_return/survivor.py
 include examples/research/duet/experience/natural_ties/PLAN.md
 include examples/research/duet/experience/natural_ties/README.md
 include examples/research/duet/experience/natural_ties/REPLAY.md
+include examples/research/duet/experience/natural_ties/data/episodes.csv
+include examples/research/duet/experience/natural_ties/data/errors.csv
+include examples/research/duet/experience/natural_ties/data/origins.csv
+include examples/research/duet/experience/natural_ties/data/outcomes.csv
+include examples/research/duet/experience/natural_ties/data/predictions.csv
+include examples/research/duet/experience/natural_ties/data/records.json
+include examples/research/duet/experience/natural_ties/data/tests.csv
 include examples/research/duet/experience/natural_ties/data/windows_01.csv
 include examples/research/duet/experience/natural_ties/data/windows_02.csv
+include examples/research/duet/experience/natural_ties/data/windows_03.csv
 include examples/research/duet/experience/natural_ties/decisions.json
 include examples/research/duet/experience/natural_ties/explore.mjs
 include examples/research/duet/experience/natural_ties/forecast.py
