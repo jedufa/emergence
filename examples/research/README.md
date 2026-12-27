@@ -4,6 +4,8 @@ This directory contains research controls and executable checks. Pin the full so
 
 ## W32
 
+See the [one-command W32 GPU study](week/README.md), its [work plan](week/PLAN.md) and [CPU findings](week/ACHIEVEMENTS.md) for the delayed-warning experiments.
+
 The seven original bits remain the default. The native initializer now finishes clearing memory before publishing its header. Movement expenditure follows the occupied site after movement resolves, including blocked attempts. Movement counters can therefore change even where state transitions agree. They include the movement charge only, excluding ordinary upkeep.
 
 Each optional control changes one mechanism. They are available in the generic native science world table and use the existing 22 fields. The older mutation-only scalar receipt remains restricted. The serial diagnostic uses a fixed fee of 30. A direct science table can set a different fee.

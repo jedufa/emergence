@@ -8,6 +8,7 @@
 #include <cstring>
 #include <iomanip>
 #include <iostream>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -83,7 +84,7 @@ bool solver(const Cell& m, int sign) {
 }
 }
 
-void print_world(const std::uint8_t* row, const Overlay* s) {
+static void write_world(std::ostream& out, const std::uint8_t* row, const Overlay* s) {
     const auto& c = s->item;
     alignas(64) std::uint8_t probe[row_bytes];
     std::memcpy(probe, row, row_bytes);
@@ -125,7 +126,7 @@ void print_world(const std::uint8_t* row, const Overlay* s) {
         switches += empty == 0 && full == 5;
         both += solves && empty == 0 && full == 5;
     }
-    std::cout << c.seed << ',' << c.arm << ',' << c.duration << ',' << c.gap << ',' << c.fee
+    out << c.seed << ',' << c.arm << ',' << c.duration << ',' << c.gap << ',' << c.fee
               << ',' << c.prefix << ',' << c.ticks << ',' << s->start_alive << ',' << s->train_alive
               << ',' << h[kActiveCount] << ',' << births << ',' << breeders << ',' << test_births
               << ',' << test_breeders << ',' << s->copies0 << ',' << copies << ',' << carriers
@@ -136,25 +137,51 @@ void print_world(const std::uint8_t* row, const Overlay* s) {
               << week_digest(s, sizeof(Overlay), week_digest(row, row_bytes)) << std::dec << '\n';
 }
 
+void print_world(const std::uint8_t* row, const Overlay* s) {
+    write_world(std::cout, row, s);
+}
+
 #ifdef WEEK_CPU_MAIN
 int main(int argc, char** argv) try {
-    if (argc != 1 && (argc != 3 || std::string_view(argv[1]) != "--k"))
-        throw std::invalid_argument("usage: reference [--k N] < cases.csv");
-    // Serial oracle always advances by one tick, independent of GPU chunking.
-    for (const auto& c : read_cases()) {
+    const bool follow = argc == 4 && std::string_view(argv[3]) == "--follow";
+    if (argc != 1 && ((argc != 3 && !follow) || std::string_view(argv[1]) != "--k"))
+        throw std::invalid_argument("usage: reference [--k N [--follow]] < cases.csv");
+    const auto cases = read_cases();
+    if (follow) {
+        for (const auto& c : cases)
+            if (c.prefix != cases.front().prefix || c.ticks != cases.front().ticks)
+                throw std::invalid_argument("follow requires matching prefixes and ticks");
+    }
+    // Buffer only the later CSV rows, never the worlds. Both groups retain
+    // input order and use the original schedule for all counters and probes.
+    std::ostringstream late;
+    for (const auto& c : cases) {
         World w(unsigned(c.seed));
         Overlay study{};
         study.item = c;
         for (auto& m : study.agent) m.site = -1;
-        for (int t = 0; t < c.prefix + c.ticks; ++t) {
+        const int horizon = c.prefix + c.ticks;
+        const int extra = follow ? 3 * (c.ticks - c.ticks * 3 / 4) : 0;
+        // Serial oracle always advances by one tick, independent of GPU chunking.
+        for (int t = 0; t < horizon + extra; ++t) {
             advance_reference_kernel(w.row, row_bytes, w.scratch, sizeof(w.scratch),
                 w.events, kEventRowsPerTick, &w.count, 1, kFullCapabilityMask | kBalancedTransfer,
                 30, nullptr, nullptr, nullptr, &study);
             if (w.header()[kStatus] != 0) throw std::runtime_error("CPU dispatch failed");
+            if (t + 1 == horizon) {
+                if (!validate_world(w.row, &study)) throw std::runtime_error("CPU invariant failed");
+                print_world(w.row, &study);
+            }
         }
-        if (!validate_world(w.row, &study)) throw std::runtime_error("CPU invariant failed");
-        print_world(w.row, &study);
+        if (follow) {
+            Overlay check = study;
+            check.item.ticks += extra;
+            if (!validate_world(w.row, &check)) throw std::runtime_error("CPU follow-up invariant failed");
+            write_world(late, w.row, &study);
+            if (!late) throw std::runtime_error("cannot buffer follow-up rows");
+        }
     }
+    if (follow) std::cout << late.str();
     return std::cout.flush() ? 0 : 1;
 } catch (const std::exception& e) {
     std::cerr << e.what() << '\n';

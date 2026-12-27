@@ -6,6 +6,7 @@ HEADER = tuple(("seed arm duration gap fee prefix ticks start_alive train_alive 
                 "births breeders test_births test_breeders copies0 copies carriers "
                 "decisions opportunities attempts spoiled skips reads mutations "
                 "positive negative food_switches both prefix_hash fork_hash state_hash").split())
+PANEL_HEADER = HEADER + tuple("late_" + key for key in HEADER)
 BUNDLE = 16
 ENVIRONMENTS = tuple(product((1, 2, 4, 8), (0, 400, 600, 700, 800, 850, 1400, 1600), (0, 16)))
 TOTAL = BUNDLE * 4194304
@@ -92,3 +93,37 @@ def validate(cases, rows):
 
 def born_bound(start, train, alive, births, test_births):
     return train <= start + births - test_births and alive <= train + test_births
+
+
+def extension(ticks):
+    """Continue the same world to four times the original test exposure."""
+    return 3 * (ticks - ticks * 3 // 4)
+
+
+def validate_panel(cases, rows):
+    """Check both snapshots, including histories and counts across the extra ticks."""
+    n = len(HEADER)
+    if len(cases) != len(rows) or any(len(row) != 2 * n for row in rows):
+        raise ValueError("incomplete dual-horizon output")
+    early, late = [r[:n] for r in rows], [r[n:] for r in rows]
+    validate(cases, early)
+    extended_cases, extended_rows = [], []
+    for c, a, b in zip(cases, early, late):
+        # The stored horizon determines the actual transfer time, so it must
+        # stay fixed. Only the bound on total active decisions is extended.
+        if (a[:9] != b[:9] or a[-3:-1] != b[-3:-1] or a[14] != b[14] or a[23] != b[23]
+                or int(a[10]) - int(a[12]) != int(b[10]) - int(b[12])
+                or any(int(a[j]) > int(b[j]) for j in (10, 11, 12, 13, 17, 18, 19, 20, 21, 22))):
+            raise ValueError("inconsistent history across horizons")
+        if a[9] == "0" and (b[9] != "0" or a[10:28] != b[10:28]):
+            raise ValueError("activity after extinction")
+        extra = extension(c[6])
+        births = int(b[10]) - int(a[10])
+        decisions = int(b[17]) - int(a[17])
+        if not (int(a[9]) <= decisions <= extra * 512 and births <= decisions // 2
+                and int(b[9]) <= int(a[9]) + births):
+            raise ValueError("inconsistent continuation population")
+        elapsed = c[6] + extra
+        extended_cases.append((*c[:6], elapsed))
+        extended_rows.append([*b[:6], str(elapsed), *b[7:]])
+    validate(extended_cases, extended_rows)

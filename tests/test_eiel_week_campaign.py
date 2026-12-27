@@ -39,11 +39,13 @@ def simulated(tmp_path, monkeypatch):
         assert [tuple(map(int, row[:7])) for row in rows] == cases
 
     fields = (*"abcdefg", "alive", "births", "breeders", "attempts", "spoiled", "reads", "mutations", "hash")
-    plan = SimpleNamespace(HEADER=fields, BUNDLE=16, TOTAL=96,
+    panel_fields = fields + tuple("late_" + key for key in fields)
+    plan = SimpleNamespace(HEADER=fields, PANEL_HEADER=panel_fields, BUNDLE=16, TOTAL=96,
+                           extension=lambda ticks: ticks, validate_panel=validate,
                            batch=inputs, calibration=lambda n: inputs(1000, n), validate=validate)
     monkeypatch.setattr(campaign, "plan", plan)
     monkeypatch.setattr(campaign.analyze, "plan", plan)
-    monkeypatch.setattr(campaign, "HEADER", (",".join(fields) + "\n").encode())
+    monkeypatch.setattr(campaign, "HEADER", (",".join(panel_fields) + "\n").encode())
 
     def build(directory, arch, check_stop):
         assert arch == "75"
@@ -64,7 +66,7 @@ if gpu and real and effect == "error":
     sys.exit(1)
 if gpu and real and effect == "short":
     rows.pop()
-for line in rows:
+for line in rows * (2 if "--follow" in sys.argv else 1):
     bad = gpu and (effect == "parity" or (effect == "spot" and real))
     print(line + (",0" if effect == "empty" else ",1") * 7 + (",wrong" if bad else ",ok"))
 """

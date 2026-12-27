@@ -60,7 +60,7 @@ struct DeviceBuffer {
 int parse_k(int argc, char** argv) {
     if (argc == 1) return 8;
     if (argc != 3 || std::string_view(argv[1]) != "--k")
-        throw std::invalid_argument("usage: runner [--k 1..64] < cases.csv");
+        throw std::invalid_argument("usage: runner [--k 1..64 [--follow]] < cases.csv");
     int k = 0;
     const std::string_view text(argv[2]);
     const auto parsed = std::from_chars(text.data(), text.data() + text.size(), k);
@@ -70,7 +70,7 @@ int parse_k(int argc, char** argv) {
     return k;
 }
 
-void batch(const std::vector<Case>& cases, int k) {
+void batch(const std::vector<Case>& cases, int k, bool follow) {
     if (cases.empty() || cases.size() > 8192)
         throw std::invalid_argument("batch requires 1..8192 worlds");
     const auto horizon = [](const Case& c) { return std::int64_t(c.prefix) + c.ticks; };
@@ -78,6 +78,8 @@ void batch(const std::vector<Case>& cases, int k) {
     for (const auto& c : cases) {
         if (total <= 0 || horizon(c) != total)
             throw std::invalid_argument("worlds must have the same positive total ticks");
+        if (follow && c.ticks != cases.front().ticks)
+            throw std::invalid_argument("follow requires matching prefixes and ticks");
     }
 
     // No K-sized event tensor. The optimized transition writes counters
@@ -102,33 +104,41 @@ void batch(const std::vector<Case>& cases, int k) {
         studies.upload(base, overlays.data(), count);
     }
 
-    for (auto remaining = total; remaining > 0;) {
-        const int steps = static_cast<int>(std::min<std::int64_t>(remaining, k));
-        advance_optimized_kernel<<<static_cast<unsigned>(n), kThreads>>>(
-            states.data, row_bytes, nullptr, 0, event_counts.data,
-            nullptr, 0, 0, nullptr,                    // direct sparse events
-            nullptr, nullptr,                           // action trace
-            nullptr, nullptr, nullptr, nullptr,          // child, parents, mutations
-            nullptr, nullptr, nullptr,                  // child slot, site, count
-            nullptr, 0,                                 // use W32 defaults
-            nullptr, 0, nullptr, 0,                      // agent and event metrics
-            nullptr, 0, nullptr, 0,                      // birth provenance
-            steps, kFullCapabilityMask | kBalancedTransfer, studies.data);
-        check(cudaGetLastError(), "launch W32 kernels");
-        remaining -= steps;
-    }
-    check(cudaDeviceSynchronize(), "execute W32 kernels");
+    // A follow-up continues the same GPU allocation. Only the validator's
+    // local copy gets a longer horizon so the held-out switch stays fixed.
+    const int ticks = cases.front().ticks;
+    const int extra = 3 * (ticks - ticks * 3 / 4);
+    for (int phase = 0; phase < (follow ? 2 : 1); ++phase) {
+        for (auto remaining = phase ? extra : total; remaining > 0;) {
+            const int steps = static_cast<int>(std::min<std::int64_t>(remaining, k));
+            advance_optimized_kernel<<<static_cast<unsigned>(n), kThreads>>>(
+                states.data, row_bytes, nullptr, 0, event_counts.data,
+                nullptr, 0, 0, nullptr,                    // direct sparse events
+                nullptr, nullptr,                           // action trace
+                nullptr, nullptr, nullptr, nullptr,          // child, parents, mutations
+                nullptr, nullptr, nullptr,                  // child slot, site, count
+                nullptr, 0,                                 // use W32 defaults
+                nullptr, 0, nullptr, 0,                      // agent and event metrics
+                nullptr, 0, nullptr, 0,                      // birth provenance
+                steps, kFullCapabilityMask | kBalancedTransfer, studies.data);
+            check(cudaGetLastError(), "launch W32 kernels");
+            remaining -= steps;
+        }
+        check(cudaDeviceSynchronize(), "execute W32 kernels");
 
-    for (std::size_t base = 0; base < n; base += slab) {
-        const auto count = std::min(n - base, slab);
-        states.download(base * row_bytes, rows.data(), count * row_bytes);
-        studies.download(base, overlays.data(), count);
-        for (std::size_t i = 0; i < count; ++i) {
-            const auto* row = rows.data() + i * row_bytes;
-            if (std::memcmp(&overlays[i].item, &cases[base + i], sizeof(Case)) != 0 ||
-                !validate_world(row, &overlays[i]))
-                throw std::runtime_error("invalid terminal world at lane " + std::to_string(base + i));
-            print_world(row, &overlays[i]);
+        for (std::size_t base = 0; base < n; base += slab) {
+            const auto count = std::min(n - base, slab);
+            states.download(base * row_bytes, rows.data(), count * row_bytes);
+            studies.download(base, overlays.data(), count);
+            for (std::size_t i = 0; i < count; ++i) {
+                const auto* row = rows.data() + i * row_bytes;
+                Overlay check = overlays[i];
+                if (phase) check.item.ticks += extra;
+                if (std::memcmp(&overlays[i].item, &cases[base + i], sizeof(Case)) != 0 ||
+                    !validate_world(row, &check))
+                    throw std::runtime_error("invalid terminal world at lane " + std::to_string(base + i));
+                print_world(row, &overlays[i]);
+            }
         }
     }
     if (!std::cout.flush()) throw std::runtime_error("cannot write terminal rows");
@@ -137,8 +147,9 @@ void batch(const std::vector<Case>& cases, int k) {
 
 int main(int argc, char** argv) {
     try {
-        const int k = parse_k(argc, argv);
-        batch(read_cases(), k);
+        const bool follow = argc == 4 && std::string_view(argv[3]) == "--follow";
+        const int k = parse_k(follow ? argc - 1 : argc, argv);
+        batch(read_cases(), k, follow);
         return 0;
     } catch (const DeviceError& e) {
         std::cerr << "CUDA: " << e.what() << '\n';

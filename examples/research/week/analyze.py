@@ -34,6 +34,7 @@ ARMS = (
     "noise_training", "bias_only", "scaffold", "scaffold_erase",
 )
 SIMPLE = (0, 1, 4, 13)
+ENDPOINTS = ("breeders", "test_breeders", "survival")
 # Control 17 is exploratory. Keep tests
 # involving different evolutionary histories separate from within-history forks.
 CONTRASTS = (
@@ -41,11 +42,16 @@ CONTRASTS = (
     *[(6, i, k) for i in (5, 7) for k in ("frequency", "retained", "survival")],
     *[(a, b, k) for a, b in ((8, 9), (8, 10), (8, 11), (14, 15))
       for k in ("test_breeders", "test_births", "survival")],
-    (8, 16, "test_breeders"), (8, 17, "test_breeders"),
+    *[(8, 16, k) for k in ENDPOINTS], (8, 17, "test_breeders"),
     *[(8, i, k) for i in (0, 1, 4, 12, 13, 14)
       for k in ("food_share", "breeders", "test_breeders", "survival")],
     *[(8, i, k) for i in (12, 14)
       for k in ("solver_share", "reverse_share", "joint_share", "excess_overlap")],
+)
+PANEL_CONTRASTS = CONTRASTS + (
+    (8, 2, "test_breeders"),
+    *[(8, 16, "late_" + k) for k in ENDPOINTS],
+    *[(8, i, "late_test_breeders") for i in (9, 10, 11, 17, 2)],
 )
 Z95 = NormalDist().inv_cdf(0.975)
 
@@ -80,7 +86,7 @@ class Paired:
         return "higher" if lo > 0 else "lower" if hi < 0 else "uncertain"
 
 
-def outcomes(row):
+def outcomes(row, late=None):
     x = dict(zip(plan.HEADER[7:-3], map(int, row[7:-3])))
     alive = x["alive"]
     x.update(
@@ -95,15 +101,21 @@ def outcomes(row):
         excess_overlap=((x["both"] * alive - x["food_switches"] * x["positive"])
                         / (alive * alive) if alive else 0),
     )
+    if late is not None:
+        if (row[:9] != late[:9] or row[-3:-1] != late[-3:-1] or
+                x["births"] - x["test_births"] != int(late[10]) - int(late[12])):
+            raise ValueError("unmatched history across horizons")
+        x.update(late_breeders=int(late[11]), late_test_breeders=int(late[13]),
+                 late_survival=int(int(late[9]) > 0))
     return x
 
 
 class Cell:
-    def __init__(self):
+    def __init__(self, contrasts):
         self.n = 0
         self.sums = [Counter() for _ in range(len(ARMS) + 2)]
-        self.effects = {c: Paired() for c in CONTRASTS}
-        # Index uses two bits for survival at the final tick, regardless of
+        self.effects = {c: Paired() for c in contrasts}
+        # Index uses two bits for survival at the early endpoint, regardless of
         # marker retention. Keep every seed in the denominator of each term.
         self.survival_pairs = [0] * 4
         self.marker_delta = [0.0] * 4
@@ -138,10 +150,20 @@ class Summary:
     def __init__(self):
         self.cells = {}
         self.blocks = 0
+        self.panel = None
 
     def add(self, rows):
-        if len(rows) != plan.BUNDLE or any(len(row) != len(plan.HEADER) for row in rows):
+        """Accept single snapshots for pilots, paired snapshots for the GPU panel."""
+        width = len(plan.HEADER)
+        if (len(rows) != plan.BUNDLE or len(rows[0]) not in (width, 2 * width)
+                or any(len(row) != len(rows[0]) for row in rows)):
             raise ValueError("incomplete seed block")
+        panel = len(rows[0]) == 2 * width
+        if self.panel is not None and panel != self.panel:
+            raise ValueError("cannot mix single and paired horizons")
+        if panel:
+            late = [r[width:] for r in rows]
+            rows = [r[:width] for r in rows]
         first = rows[0]
         if any(int(r[1]) != i or r[0] != first[0] or r[2:8] != first[2:8]
                or r[-3] != first[-3] for i, r in enumerate(rows)):
@@ -149,17 +171,21 @@ class Summary:
         for group in (rows[8:12], rows[14:16]):
             if any(r[-2] != group[0][-2] or r[8] != group[0][8] for r in group):
                 raise ValueError("unmatched history before test")
+        scores = [outcomes(row, late[i] if panel else None) for i, row in enumerate(rows)]
+        # Control 16 sees the outcome and may choose a different simple arm
+        # at each horizon and for each quantity. Control 17 makes a single
+        # training-only choice. Ties resolve to the first arm in SIMPLE.
+        horizons = ("", "late_") if panel else ("",)
+        pick = max(SIMPLE, key=lambda i: scores[i]["births"] - scores[i]["test_births"])
+        scores.append({h + k: max(scores[i][h + k] for i in SIMPLE)
+                       for h in horizons for k in ENDPOINTS})
+        scores.append({h + "test_breeders": scores[pick][h + "test_breeders"] for h in horizons})
+        self.panel = panel
         env = tuple(map(int, first[2:7]))
         if env not in self.cells:
-            self.cells[env] = Cell(), Cell()
+            comparisons = PANEL_CONTRASTS if panel else CONTRASTS
+            self.cells[env] = Cell(comparisons), Cell(comparisons)
         all_starts, reached = self.cells[env]
-        scores = [outcomes(row) for row in rows]
-        # These are statistics, never extra worlds. Control 16 sees the final
-        # outcome. Control 17 selects using training births alone. On equal
-        # training counts max() keeps the first arm in SIMPLE.
-        scores.append({"test_breeders": max(scores[i]["test_breeders"] for i in SIMPLE)})
-        pick = max(SIMPLE, key=lambda i: scores[i]["births"] - scores[i]["test_births"])
-        scores.append({"test_breeders": scores[pick]["test_breeders"]})
         all_starts.add(scores)
         if scores[0]["start_alive"] > 0:
             reached.add(scores)
@@ -170,7 +196,8 @@ class Summary:
             raise ValueError("no complete seed blocks")
         root = Path(root)
         root.mkdir(exist_ok=True, parents=True)
-        family = max(len(plan.ENVIRONMENTS), len(self.cells)) * len(CONTRASTS) * 2
+        comparisons = PANEL_CONTRASTS if self.panel else CONTRASTS
+        family = max(len(plan.ENVIRONMENTS), len(self.cells)) * len(comparisons) * 2
         adjusted = NormalDist().inv_cdf(1 - 0.025 / family)
         with output_file(root / "arms.csv") as f, output_file(root / "contrasts.csv") as g:
             arms, pairs = csv.writer(f), csv.writer(g)
@@ -231,6 +258,16 @@ class Summary:
             "A star means the family-adjusted interval excludes zero and the comparison "
             "meets the minimum sample checks. A question mark flags sparse data or no variation.",
         ]
+        if self.panel:
+            times = sorted({env[4] - env[4] * 3 // 4 for env in self.cells})
+            exposure = ", ".join(f"{t:,} and {4 * t:,}" for t in times)
+            lines += [
+                "",
+                f"Early and late observations follow the same worlds for {exposure} test ticks "
+                "after one transfer. The study length shown in the setting ends at the early "
+                "observation. The late observation includes the early test. All unqualified "
+                "outcomes are early. In the CSVs, late outcomes carry the prefix `late_`.",
+            ]
         lines += ["", "## Screening results across settings", "",
                   "| Outcome and controls | Higher | Lower | Uncertain | Sparse |",
                   "| --- | ---: | ---: | ---: | ---: |"]
@@ -242,7 +279,13 @@ class Summary:
             ("Test breeding children, intact versus best simple per seed", (8, 16, "test_breeders")),
             ("Test breeding children, intact versus training pick", (8, 17, "test_breeders")),
             ("Test breeding children, scaffold versus erased", (14, 15, "test_breeders")),
+            ("Late test breeding children, intact versus erased", (8, 9, "late_test_breeders")),
+            ("Late test breeding children, intact versus best simple per seed",
+             (8, 16, "late_test_breeders")),
+            ("Late test breeding children, intact versus training pick", (8, 17, "late_test_breeders")),
         ):
+            if not self.panel and comparison[2].startswith("late_"):
+                continue
             counts = Counter(pair[0].effects[comparison].direction(adjusted)
                              for pair in self.cells.values())
             lines.append(f"| {title} | {counts['higher']} | {counts['lower']} | "
@@ -279,6 +322,24 @@ class Summary:
              [("Clock", 8, 0, "test_breeders"), ("Ordinary", 8, 1, "test_breeders"),
               ("Hunger", 8, 4, "test_breeders"), ("Bias", 8, 13, "test_breeders"),
               ("Best", 8, 16, "test_breeders"), ("Training pick", 8, 17, "test_breeders")]),
+            ("Is there a crossover against the best simple alternative?",
+             "Compare intact evolution with control 16. For each seed take the best simple "
+             "arm separately for each outcome and horizon. Cumulative counts study-born "
+             "children that reproduced by that observation. Test counts only children born "
+             "after transfer that reproduced by then. Survival is the percentage point "
+             "difference in worlds with living agents. Look for an early deficit and late "
+             "advantage in the same outcome, each marked with a star. A sign change alone "
+             "is weak evidence. The two observations share a history.",
+             [("Early cumulative", 8, 16, "breeders"), ("Late cumulative", 8, 16, "late_breeders"),
+              ("Early test", 8, 16, "test_breeders"), ("Late test", 8, 16, "late_test_breeders"),
+              ("Early survival", 8, 16, "survival"), ("Late survival", 8, 16, "late_survival")]),
+            ("Does the readout still help in the longer test?",
+             "Compare late test breeding children of intact evolution with three changes "
+             "after identical training. Then compare with the same training pick as before "
+             "and the supplied informed rule. The last two controls have separate histories.",
+             [("Erase", 8, 9, "late_test_breeders"), ("Invert", 8, 10, "late_test_breeders"),
+              ("New cues", 8, 11, "late_test_breeders"),
+              ("Training pick", 8, 17, "late_test_breeders"), ("Informed", 8, 2, "late_test_breeders")]),
             ("Do the two responses occur together?",
              "Compare real and unrelated training cues. Joint is the difference in shares "
              "passing both probes in the same agent. Excess subtracts each world's product "
@@ -289,6 +350,8 @@ class Summary:
              [("Joint", 8, 12, "joint_share"), ("Excess", 8, 12, "excess_overlap"),
               ("Reversed", 8, 12, "reverse_share"), ("Survival", 8, 12, "survival")]),
         ):
+            if not self.panel and any(col[3].startswith("late_") for col in columns):
+                continue
             lines += ["", "## " + title, "", note, "",
                       "| Setting | Seeds | " + " | ".join(x[0] for x in columns) + " |",
                       "| --- | ---: |" + " ---: |" * len(columns)]
@@ -298,7 +361,7 @@ class Summary:
                 fields = [f"{duration} / {access} / {fee} / {prefix} / {ticks}", str(cell.n)]
                 for _, a, b, k in columns:
                     effect = cell.effects[a, b, k]
-                    scale = 1 if k in ("breeders", "test_breeders") else 100
+                    scale = 1 if k.endswith("breeders") else 100
                     mark = {"higher": "★", "lower": "★", "sparse": "?"}.get(
                         effect.direction(adjusted), ""
                     )
@@ -334,7 +397,7 @@ class Summary:
             f"two-sided Bonferroni limits over {family:,} comparisons including "
             "both subsets. Blank limits indicate fewer than two observations or no variation. "
             "Use the per-arm train_survival and survival columns to check for extinction "
-            "before the readout intervention and at the final tick, respectively. "
+            "before the readout intervention and at the first endpoint, respectively. "
             "The direction screen requires at least 64 pairs and 20 non-ties. "
             "These are descriptive screens. Repeated looks and data-dependent stopping "
             "are outside the adjustment. A partial run needs independent confirmation.",
@@ -371,12 +434,12 @@ def chunks(root):
             if not raw.endswith(b"\n") or b"\r" in raw or raw.count(b"\n") != count + 1:
                 raise ValueError(f"unexpected batch length or line terminator at {start}")
             table = csv.reader(io.StringIO(raw.decode("ascii")), strict=True)
-            if tuple(next(table)) != tuple(plan.HEADER):
+            if tuple(next(table)) != tuple(plan.PANEL_HEADER):
                 raise ValueError(f"schema mismatch at {start}")
             rows = list(table)
-            if len(rows) != count or any(len(row) != len(plan.HEADER) for row in rows):
+            if len(rows) != count or any(len(row) != len(plan.PANEL_HEADER) for row in rows):
                 raise ValueError(f"missing or incomplete world at {start}")
-            plan.validate(plan.batch(start, count), rows)
+            plan.validate_panel(plan.batch(start, count), rows)
             yield name, rows
             start += count
 

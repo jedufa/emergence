@@ -29,12 +29,22 @@ def test_cycle_balance_and_addressability_without_running_the_panel():
 def test_cpu_calibration_digest_and_history_invariants(tmp_path):
     campaign.build(tmp_path)
     cases = plan.calibration(32)
-    rows = campaign.execute(tmp_path / "reference", cases, 1)
+    rows = campaign.execute(tmp_path / "reference", cases, 1, follow=False)
     data = "".join(",".join(row) + "\n" for row in rows).encode("ascii")
     assert hashlib.sha256(data).hexdigest() == (
         "6d8d0369ffd9c86c665d5099ff670631760da97c799bac3e2324aca6928fa660"
     )
     campaign.require_activity(rows)
+    joined = campaign.execute(tmp_path / "reference", cases, 1)
+    n = len(plan.HEADER)
+    assert [r[:n] for r in joined] == rows
+    assert all(r[n + 6] == r[6] and r[n - 1] != r[-1] for r in joined)
+    assert plan.extension(6000) == 4500
+    for j in (0, 6, 8, 10, 23, n - 2):
+        changed = [r[:] for r in joined]
+        changed[0][n + j] = "123456"
+        with pytest.raises(ValueError):
+            plan.validate_panel(cases, changed)
     for i, j in ((3, -3), (10, -2), (15, -2)):
         changed = [r[:] for r in rows]
         changed[i][j] = f"{int(changed[i][j], 16) ^ 1:016x}"
@@ -56,3 +66,20 @@ def test_registered_endpoints_use_per_origin_maximum_and_keep_extinctions():
             r[plan.HEADER.index("alive")] = 4
         rows.append(r)
     assert replicate.endpoints(rows) == [6, 7, 4, -1, .75]
+
+
+def test_crossover_uses_opposite_early_and_late_directions():
+    import numpy as np
+    from examples.research.week import confirm
+
+    assert confirm.cases(0)[0] == (320000011, 0, 2, 1400, 0, 1500, 3600)
+    assert len({c[0] for i in range(confirm.N) for c in confirm.cases(i)}) == 192
+    early, late = [{a: np.zeros((2, len(plan.HEADER)), dtype=int)
+                    for a in confirm.ARMS} for _ in range(2)]
+    cumulative = plan.HEADER.index("breeders")
+    test = plan.HEADER.index("test_breeders")
+    early[4][0, cumulative], early[8][0, cumulative] = 15, 11
+    late[4][0, cumulative], late[13][0, cumulative], late[8][0, cumulative] = 17, 21, 29
+    for arm, value in ((8, 18), (9, 3), (10, 5), (11, 0)):
+        late[arm][0, test] = value
+    assert confirm.effects(early, late).tolist() == [[4, 8, 15, 13, 18], [0] * 5]

@@ -33,7 +33,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 NATIVE = REPO / "engine/perf/cuda_full_evolution_v2/native"
 DEFAULT_ROOT = Path.home() / ".local/share/emergence/w32-week"
-HEADER = (",".join(plan.HEADER) + "\n").encode("ascii")
+HEADER = (",".join(plan.PANEL_HEADER) + "\n").encode("ascii")
 LIMIT = 8192
 MIB = 1024**2
 FREE_DISK = 2048 * MIB
@@ -165,10 +165,13 @@ def build(directory, arch=None, check_stop=None):
     }}
 
 
-def execute(binary, cases, k, watch=None):
+def execute(binary, cases, k, watch=None, *, follow=True):
     payload = "".join(",".join(map(str, row)) + "\n" for row in cases).encode("ascii")
     started = time.monotonic()
-    with subprocess.Popen([binary, "--k", str(k)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+    command = [binary, "--k", str(k)]
+    if follow:
+        command.append("--follow")
+    with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                           stderr=subprocess.PIPE, start_new_session=True) as process:
         try:
             while True:
@@ -191,8 +194,13 @@ def execute(binary, cases, k, watch=None):
     if len(output) > 16384 * len(cases):
         raise ValueError("unexpectedly large result")
     rows = list(csv.reader(output.decode("ascii").splitlines()))
-    if len(rows) != len(cases) or any(len(row) != len(plan.HEADER) for row in rows):
+    n = len(cases)
+    if len(rows) != n * (2 if follow else 1) or any(len(row) != len(plan.HEADER) for row in rows):
         raise ValueError(f"{binary.name} returned incomplete data")
+    if follow:
+        joined = [a + b for a, b in zip(rows[:n], rows[n:])]
+        plan.validate_panel(cases, joined)
+        return joined
     plan.validate(cases, rows)
     return rows
 
@@ -201,7 +209,7 @@ def match(actual, expected):
     if actual != expected:
         for i, (row, ref) in enumerate(zip(actual, expected)):
             if row != ref:
-                names = [name for name, a, b in zip(plan.HEADER, row, ref) if a != b]
+                names = [name for name, a, b in zip(plan.PANEL_HEADER, row, ref) if a != b]
                 raise ValueError(f"CPU/GPU mismatch in lane {i} on {names}")
         raise ValueError("CPU/GPU output lengths differ")
 
@@ -261,7 +269,7 @@ def tune(directory, maximum, before, watch):
         observed = execute(cuda, cases, k, watch)
         elapsed = time.monotonic() - start
         match(observed, [oracle[i] for i in order])
-        records.append({"width": width, "k": k, "seconds": elapsed, "ticks": sum(inputs[0][-2:]),
+        records.append({"width": width, "k": k, "seconds": elapsed, "ticks": sum(inputs[0][-2:]) + plan.extension(inputs[0][-1]),
                         "cases_per_second": width / max(elapsed, 1e-6)})
 
     for width in sorted({min(maximum, n) for n in (128, 512, 1024, 2048, 4096, LIMIT)}):
@@ -316,7 +324,7 @@ class Campaign:
                 if git.returncode == 0:
                     commit = git.stdout.strip()
             atomic(manifest_path, {"source": self.fingerprint, "commit": commit,
-                                   "schema": list(plan.HEADER), "bundle": plan.BUNDLE,
+                                   "schema": list(plan.PANEL_HEADER), "bundle": plan.BUNDLE,
                                    "total": plan.TOTAL, "created": time.time()})
         (self.root / "chunks").mkdir(exist_ok=True)
         self.stop_file.unlink(missing_ok=True)
@@ -562,7 +570,7 @@ def main(argv=None):
             rows = execute(directory / "reference", cases, 1)
             require_activity(rows)
             match(rows[::-1], execute(directory / "reference", cases[::-1], 1))
-            print(f"CPU smoke passed for {len(rows)} lanes, GPU execution not tested.")
+            print(f"CPU smoke passed for {len(rows)} lanes at both horizons, GPU execution not tested.")
         return
     root = args.root
     if (args.status or args.stop) and not (root / ".lock").exists():

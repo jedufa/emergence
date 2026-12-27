@@ -81,8 +81,8 @@ def test_unpaired_histories_rejected(arm, field):
         analyze.Summary().add(rows)
 
 
-def write_chunk(root: Path, start, rows):
-    data = ("\n".join(",".join(r) for r in (plan.HEADER, *rows)) + "\n").encode("ascii")
+def write_chunk(root: Path, start, rows, header=plan.PANEL_HEADER):
+    data = ("\n".join(",".join(r) for r in (header, *rows)) + "\n").encode("ascii")
     path = root / "chunks" / f"{start:012d}-{len(rows):06d}-{hashlib.sha256(data).hexdigest()}.csv"
     path.parent.mkdir(exist_ok=True)
     path.write_bytes(data)
@@ -92,7 +92,7 @@ def write_chunk(root: Path, start, rows):
 def test_resume_validation_checks_integrity_before_replacing_report(tmp_path):
     # The fixture has already gone extinct at the switch. No data are missing.
     cases = plan.batch(0, 32)
-    rows = [row(case, prefix_hash=1, fork_hash=2, state_hash=3) for case in cases]
+    rows = [row(case, prefix_hash=1, fork_hash=2, state_hash=3) * 2 for case in cases]
     second = write_chunk(tmp_path, 16, rows[16:])
     with pytest.raises(ValueError, match="gap"):
         analyze.analyze(tmp_path)
@@ -131,6 +131,8 @@ def test_access_change_is_separate_from_constant_access(tmp_path):
         data = list(csv.DictReader(fh))
     assert {r["gap"] for r in data} == {"400", "1400"}
     assert {r["n"] for r in data} == {"1"}
+    assert not any(r["outcome"].startswith("late_") for r in data)
+    assert "crossover" not in text
 
 
 def test_sparse_tail_does_not_trigger_a_direction():
@@ -193,7 +195,7 @@ def test_exploratory_pick_uses_only_training_births_and_fixed_ties(tmp_path, pic
 
 def test_review_zip_contains_aggregate_files_and_no_machine_identifiers(tmp_path):
     cases = plan.batch(0, 16)
-    write_chunk(tmp_path, 0, [row(c, prefix_hash=1, fork_hash=2, state_hash=3) for c in cases])
+    write_chunk(tmp_path, 0, [row(c, prefix_hash=1, fork_hash=2, state_hash=3) * 2 for c in cases])
     path = str(tmp_path / "private-path")
     gpu = {"name": "NVIDIA GeForce GTX 1660", "uuid": "GPU-device-id", "memory.total": 6144}
     source = {"examples/research/week/plan.py": "a" * 64}
@@ -223,3 +225,76 @@ def test_review_zip_contains_aggregate_files_and_no_machine_identifiers(tmp_path
         assert meta["device"] == {"name": gpu["name"], "memory.total": 6144}
         assert meta["launches"] == [{"start": 0, "settings": {"hours": 168},
                                      "tuning": [{"width": 64}], "binaries": {"reference": "d" * 64}}]
+
+
+def test_dual_horizon_maximum_and_training_control(tmp_path):
+    # Arm 1 wins cumulative early and ties 4 for most training births. Each
+    # of the other three maxima comes from a different simple arm.
+    # Values are training births and the cumulative and test breeder counts
+    # at early and late observations.
+    arms = {
+        0: (40, 50, 11, 90, 55),
+        1: (60, 60, 12, 87, 35),
+        4: (60, 30, 20, 70, 67),
+        13: (10, 17, 13, 85, 80),
+        8: (70, 45, 19, 120, 95),
+        9: (70, 30, 11, 80, 60),
+        10: (70, 30, 10, 80, 51),
+        11: (70, 30, 8, 80, 50),
+        2: (60, 35, 18, 110, 97),
+    }
+    arms[5] = arms[0]
+    rows = []
+    for case in plan.batch(0, 16):
+        i = case[1]
+        training, early, early_test, late, late_test = arms.get(i, (40, 25, 16, 55, 41))
+        common = dict(start_alive=100, train_alive=100, copies0=7 if 5 <= i <= 7 else 0)
+        first = row(case, **common, births=training + 40, test_births=40, alive=100,
+                    breeders=early, test_breeders=early_test, decisions=1000)
+        last = row(case, **common, births=training + 100 + i % 5, test_births=100 + i % 5,
+                   alive=0 if i in (0, 1, 4, 5, 13) else 100,
+                   breeders=late, test_breeders=late_test, decisions=2000)
+        rows.append(first + last)
+    write_chunk(tmp_path, 0, rows)
+    text = analyze.analyze(tmp_path)
+    assert "16 worlds from 1 paired seed blocks" in text
+    assert "1,500 and 6,000 test ticks" in text
+    assert "crossover" in text and "Late cumulative" in text
+    assert "-15.000? | +30.000? | -1.000? | +15.000? | +0.000? | +100.000?" in text
+    with (tmp_path / "contrasts.csv").open() as fh:
+        data = {(int(r["control"]), r["outcome"]): float(r["difference"])
+                for r in csv.DictReader(fh) if r["candidate"] == "8" and r["subset"] == "all"}
+    assert [data[16, k] for k in ("breeders", "test_breeders", "survival")] == [-15, -1, 0]
+    assert [data[16, k] for k in ("late_breeders", "late_test_breeders", "late_survival")] == [30, 15, 1]
+    assert data[17, "test_breeders"] == 7
+    assert [data[i, "late_test_breeders"] for i in (9, 10, 11, 17, 2)] == [35, 44, 45, 60, -2]
+    with (tmp_path / "arms.csv").open() as fh:
+        intact = next(r for r in csv.DictReader(fh) if r["arm"] == "8")
+    assert float(intact["late_breeders"]) == 120
+    assert float(intact["late_test_breeders"]) == 95
+    assert float(intact["late_survival"]) == 1
+
+
+def test_chunks_must_contain_valid_continuations(tmp_path):
+    early = [row(c) for c in plan.batch(0, 16)]
+    old = write_chunk(tmp_path, 0, early, header=plan.HEADER)
+    with pytest.raises(ValueError, match="schema"):
+        list(analyze.chunks(tmp_path))
+    old.unlink()
+    rows = [r + r for r in early]
+    rows[0][plan.PANEL_HEADER.index("late_decisions")] = "1"
+    write_chunk(tmp_path, 0, rows)
+    with pytest.raises(ValueError, match="activity after extinction"):
+        list(analyze.chunks(tmp_path))
+
+
+def test_summary_refuses_mixed_or_unpaired_horizons():
+    early = block(21, 100)
+    joined = [r + r for r in early]
+    summary = analyze.Summary()
+    summary.add(early)
+    with pytest.raises(ValueError, match="mix"):
+        summary.add(joined)
+    joined[8][plan.PANEL_HEADER.index("late_fork_hash")] = "1" * 16
+    with pytest.raises(ValueError, match="unmatched history"):
+        analyze.Summary().add(joined)
