@@ -6,7 +6,7 @@ namespace {
 namespace memory {
 using namespace experience;
 enum Change { normal, disconnect, mute, duplicate, opposite, without_food, except_food,
-              all_flat, disable_delta, preserve_delta };
+              all_flat, disable_delta, preserve_delta, forget_old };
 struct Config {
     int bound=127;      // Internal dynamic range, one recovers ternary memory.
     int offset=32;
@@ -76,7 +76,7 @@ struct Config {
 // before clipping. Find channels carrying x(t) - x(t-1), up to a scalar.
 using Channels = std::array<bool,n>;
 Channels differences(const Config& net,const Genes& g) {
-    assert(n<=3 && net.topology==7 && !net.bias);
+    assert((n==2 || (n==3 && net.topology==7)) && !net.bias);
     Hidden a{},b{},c{};
     for (int i=0;i<n;++i) a[i]=net.weight(g.get(i));
     for (int i=0;i<n;++i)
@@ -85,6 +85,13 @@ Channels differences(const Config& net,const Genes& g) {
     for (int i=0;i<n;++i) {
         for (int j=0;j<n;++j) c[i]+=net.incoming(g,i,j)*b[j];
         delta[i]=a[i] && a[i]==-b[i] && !c[i];
+        // For an unrestricted two-unit circuit require the whole row of
+        // A squared to vanish, even for an arbitrary earlier hidden state.
+        if (net.topology!=7) for (int k=0;k<n;++k) {
+            int coeff=0;
+            for (int j=0;j<n;++j) coeff+=net.incoming(g,i,j)*net.incoming(g,j,k);
+            if (coeff) delta[i]=false;
+        }
     }
     return delta;
 }
@@ -110,9 +117,15 @@ struct History {
 // Intervention at scoring only. Retry from a blank state with the same
 // reading for the full input history (up to n ticks in a ranked circuit).
 Hidden flatten(const Config& net,const Agent& a,const History& h,Change op) {
-    assert(net.topology==7 && h.age>=2);
+    assert(h.age>=2);
+    if (op==forget_old) return net.next(a.g,net.next(a.g,Hidden{},h.from),h.to);
     Hidden same{};
-    for (int t=0;t<std::min(h.age,n);++t) same=net.next(a.g,same,h.to);
+    if (net.topology!=7) {
+        assert(op!=all_flat);
+        same=h.replay(net,a.g,h.to,normal);
+    } else {
+        for (int t=0;t<std::min(h.age,n);++t) same=net.next(a.g,same,h.to);
+    }
     if (op==all_flat) return same;
     auto delta=differences(net,a.g);
     for (int i=0;i<n;++i)
@@ -190,7 +203,7 @@ struct Run {
         q.stable+=outcome==3;
         q.absent+=outcome==0;
         if (op==disconnect) assert(outcome==0 || outcome==3);
-        if (net.topology==7 && n<=3 && op==normal && !net.bias) {
+        if ((n==2 || (net.topology==7 && n==3)) && op==normal && !net.bias) {
             const auto delta=differences(net,a.g);
             for (int i=0;i<n;++i) if (delta[i]) {
                 ++q.coded;
@@ -205,7 +218,7 @@ struct Run {
         assert(mutation>=0 && mutation<=1024);
         assert(!observe || (!mutation && (op==normal || op==disconnect)));
         const bool rewrite=op==duplicate || op==opposite || op==without_food || op==except_food;
-        const bool flattening=op==all_flat || op==disable_delta || op==preserve_delta;
+        const bool flattening=op==forget_old || op==all_flat || op==disable_delta || op==preserve_delta;
         const bool trace=observe || rewrite || flattening;
         z.reset();
         q={};
