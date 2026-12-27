@@ -2310,12 +2310,17 @@ include examples/research/duet/experience/headroom/from_birth/seven/summary.csv
 include examples/research/duet/experience/headroom/from_birth/seven/trajectory.csv
 include examples/research/duet/experience/headroom/from_birth/test_from_birth.py
 include examples/research/duet/experience/headroom/from_birth/trajectory.py
+include examples/research/duet/experience/headroom/from_birth/transfer/LOG.md
 include examples/research/duet/experience/headroom/from_birth/transfer/PLAN.md
 include examples/research/duet/experience/headroom/from_birth/transfer/audit.py
 include examples/research/duet/experience/headroom/from_birth/transfer/comparisons.py
 include examples/research/duet/experience/headroom/from_birth/transfer/forecast.py
 include examples/research/duet/experience/headroom/from_birth/transfer/panel.py
 include examples/research/duet/experience/headroom/from_birth/transfer/switch/PLAN.md
+include examples/research/duet/experience/headroom/from_birth/transfer/switch/audit.py
+include examples/research/duet/experience/headroom/from_birth/transfer/switch/run.py
+include examples/research/duet/experience/headroom/from_birth/transfer/switch/test_switch.py
+include examples/research/duet/experience/headroom/from_birth/transfer/switch/world.cpp
 include examples/research/duet/experience/headroom/from_birth/transfer/test_transfer.py
 include examples/research/duet/experience/headroom/from_birth/world.cpp
 include examples/research/duet/experience/headroom/frozen.cpp
