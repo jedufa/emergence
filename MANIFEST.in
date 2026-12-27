@@ -1700,9 +1700,15 @@ include examples/research/patch_memory.cpp
 include examples/research/run_patch_memory.py
 include examples/research/selection_window_design.py
 include examples/research/w32_study.hpp
+include examples/research/week/CROSSOVER.md
 include examples/research/week/PLAN.md
 include examples/research/week/analyze.py
 include examples/research/week/campaign.py
+include examples/research/week/confirm.py
+include examples/research/week/continue.cpp
+include examples/research/week/extend.py
+include examples/research/week/focal.cpp
+include examples/research/week/focal.py
 include examples/research/week/host_lanes.cpp
 include examples/research/week/overlay.hpp
 include examples/research/week/pilot.py
@@ -2924,6 +2930,7 @@ include tests/test_eiel_torch_rng_state_pack_v1.py
 include tests/test_eiel_w32_research_controls.py
 include tests/test_eiel_week_analysis.py
 include tests/test_eiel_week_campaign.py
+include tests/test_eiel_week_protocol.py
 include tests/test_eiel_work_lifecycle_v1_16.py
 include tests/test_eiel_work_manager_v1_4.py
 include tests/test_eiel_work_package_v1.py

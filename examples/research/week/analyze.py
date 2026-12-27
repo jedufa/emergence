@@ -18,6 +18,7 @@ import re
 import sqlite3
 from statistics import NormalDist
 import tempfile
+import zipfile
 
 if __package__:
     from . import plan
@@ -32,14 +33,16 @@ ARMS = (
     "informed_marker", "noise_marker", "intact", "erase", "invert", "test_noise",
     "noise_training", "bias_only", "scaffold", "scaffold_erase",
 )
-# All comparisons are decided before visiting the first outcome. Keep tests
+SIMPLE = (0, 1, 4, 13)
+# Control 17 is exploratory. Keep tests
 # involving different evolutionary histories separate from within-history forks.
 CONTRASTS = (
     *[(2, i, k) for i in (0, 1, 3, 4) for k in ("breeders", "survival")],
     *[(6, i, k) for i in (5, 7) for k in ("frequency", "retained", "survival")],
     *[(a, b, k) for a, b in ((8, 9), (8, 10), (8, 11), (14, 15))
       for k in ("test_breeders", "test_births", "survival")],
-    *[(8, i, k) for i in (0, 12, 13, 14)
+    (8, 16, "test_breeders"), (8, 17, "test_breeders"),
+    *[(8, i, k) for i in (0, 1, 4, 12, 13, 14)
       for k in ("food_share", "breeders", "test_breeders", "survival")],
     *[(8, i, k) for i in (12, 14)
       for k in ("solver_share", "reverse_share", "joint_share", "excess_overlap")],
@@ -98,7 +101,7 @@ def outcomes(row):
 class Cell:
     def __init__(self):
         self.n = 0
-        self.sums = [Counter() for _ in ARMS]
+        self.sums = [Counter() for _ in range(len(ARMS) + 2)]
         self.effects = {c: Paired() for c in CONTRASTS}
         # Index uses two bits for survival at the final tick, regardless of
         # marker retention. Keep every seed in the denominator of each term.
@@ -151,6 +154,12 @@ class Summary:
             self.cells[env] = Cell(), Cell()
         all_starts, reached = self.cells[env]
         scores = [outcomes(row) for row in rows]
+        # These are statistics, never extra worlds. Control 16 sees the final
+        # outcome. Control 17 selects using training births alone. On equal
+        # training counts max() keeps the first arm in SIMPLE.
+        scores.append({"test_breeders": max(scores[i]["test_breeders"] for i in SIMPLE)})
+        pick = max(SIMPLE, key=lambda i: scores[i]["births"] - scores[i]["test_births"])
+        scores.append({"test_breeders": scores[pick]["test_breeders"]})
         all_starts.add(scores)
         if scores[0]["start_alive"] > 0:
             reached.add(scores)
@@ -176,7 +185,7 @@ class Summary:
                     n = cell.n
                     if not n:
                         continue
-                    for i, sums in enumerate(cell.sums):
+                    for i, sums in enumerate(cell.sums[:len(ARMS)]):
                         arms.writerow((*env, subset, n, i, ARMS[i], *(sums[k] / n for k in metrics)))
                     for (a, b, k), p in cell.effects.items():
                         pairs.writerow((*env, subset, n, a, b, k, cell.sums[a][k] / n,
@@ -230,6 +239,8 @@ class Summary:
             ("Modifier frequency, informed versus neutral", (6, 5, "frequency")),
             ("Solver share, real versus unrelated cues", (8, 12, "solver_share")),
             ("Test breeding children, intact versus erased", (8, 9, "test_breeders")),
+            ("Test breeding children, intact versus best simple per seed", (8, 16, "test_breeders")),
+            ("Test breeding children, intact versus training pick", (8, 17, "test_breeders")),
             ("Test breeding children, scaffold versus erased", (14, 15, "test_breeders")),
         ):
             counts = Counter(pair[0].effects[comparison].direction(adjusted)
@@ -258,6 +269,16 @@ class Summary:
              [("Erase", 8, 9, "test_breeders"), ("Invert", 8, 10, "test_breeders"),
               ("New cues", 8, 11, "test_breeders"), ("Scaffold", 14, 15, "test_breeders"),
               ("Solver", 8, 12, "solver_share"), ("Food", 8, 12, "food_share")]),
+            ("Can the evolved rule beat simple alternatives?",
+             "Compare test breeding children of intact evolution with each simpler policy. "
+             "Best takes the largest of the four simple counts separately in each seed. "
+             "This retrospective comparison is control 16 in contrasts.csv. "
+             "Training pick is exploratory control 17. Within each seed, choose the simple "
+             "arm with the most births before the test, breaking ties in order 0, 1, 4, 13. "
+             "Evaluate its breeding children in the test. Neither comparison adds worlds.",
+             [("Clock", 8, 0, "test_breeders"), ("Ordinary", 8, 1, "test_breeders"),
+              ("Hunger", 8, 4, "test_breeders"), ("Bias", 8, 13, "test_breeders"),
+              ("Best", 8, 16, "test_breeders"), ("Training pick", 8, 17, "test_breeders")]),
             ("Do the two responses occur together?",
              "Compare real and unrelated training cues. Joint is the difference in shares "
              "passing both probes in the same agent. Excess subtracts each world's product "
@@ -301,7 +322,7 @@ class Summary:
             "alone cannot establish a direct advantage inside a surviving population.",
             "",
             "`arms.csv` contains per-world means. In `contrasts.csv` the candidate and control "
-            "are arm numbers. The effect is candidate minus control. Shares are fractions "
+            "are arm numbers except for derived controls 16 and 17. The effect is candidate minus control. Shares are fractions "
             "in both files. Final shares count extinctions as zero. Frequency counts living "
             "marker copies divided by twice the final population. Retention is the fraction "
             "of starts in the row with any marker left. Markers apply "
@@ -310,7 +331,7 @@ class Summary:
             "subset excludes only starts already extinct before the study.",
             "",
             f"Intervals use the paired standard error across seeds, normal 95% limits and "
-            f"two-sided Bonferroni limits over {family:,} planned comparisons including "
+            f"two-sided Bonferroni limits over {family:,} comparisons including "
             "both subsets. Blank limits indicate fewer than two observations or no variation. "
             "Use the per-arm train_survival and survival columns to check for extinction "
             "before the readout intervention and at the final tick, respectively. "
@@ -372,7 +393,61 @@ def analyze(root):
             summary.add(rows[i:i + plan.BUNDLE])
     if summary.blocks * plan.BUNDLE < reported:
         raise ValueError("the last recorded batch is missing")
-    return summary.write(root, snapshot.hexdigest())
+    report = summary.write(root, snapshot.hexdigest())
+    export_summary(root, snapshot.hexdigest(), summary.blocks)
+    return report
+
+
+def export_summary(root, snapshot, blocks):
+    """Create a small review packet without machine paths, UUIDs or raw world rows."""
+    def read(name):
+        p = root / name
+        return json.loads(p.read_text()) if p.is_file() else {}
+
+    def numbers(record, keys):
+        return {k: record[k] for k in keys if type(record.get(k)) in (int, float)}
+
+    def hashes(items, pattern):
+        return {k: v for k, v in items.items() if re.fullmatch(pattern, k)
+                and isinstance(v, str) and re.fullmatch(r"[a-f0-9]{64}", v)}
+
+    state, manifest = read("status.json"), read("manifest.json")
+    commit = manifest.get("commit")
+    meta = {"worlds": blocks * plan.BUNDLE, "blocks": blocks, "snapshot": snapshot,
+            "commit": commit if re.fullmatch(r"[a-f0-9]{40,64}", str(commit)) else None,
+            "source": hashes(manifest.get("source", {}),
+                             r"(?:examples/research|engine/perf)/(?:[\w-]+/)*[\w-]+\.\w+")}
+    meta.update(numbers(state, ("seconds", "width", "k", "case_rate", "sampled_peak_temperature_c",
+                                "sampled_peak_gpu_percent", "sampled_peak_device_used_mib")))
+    gpu = state.get("gpu", {})
+    meta["device"] = {k: gpu[k] for k in ("name", "memory.total", "compute_cap", "driver_version")
+                      if k in gpu and re.fullmatch(r"[\w .,+()-]+", str(gpu[k]))}
+    meta["launches"] = []
+    for path in sorted(root.glob("launch-*.json")):
+        record = read(path.name)
+        # Never copy full launch records or open-ended nested metadata. These
+        # can contain command paths, device IDs and local operator settings.
+        launch = numbers(record, ("start", "width", "k"))
+        launch["settings"] = numbers(record.get("settings", {}), (
+            "hours", "max_width", "max_cases", "free_vram_mib", "cooldown_c", "resume_c", "abort_c"
+        ))
+        launch["binaries"] = hashes(record.get("binaries", {}), r"reference|runner")
+        launch["tuning"] = [numbers(t, ("width", "k", "seconds", "ticks", "cases_per_second"))
+                            for t in record.get("tuning", [])]
+        meta["launches"].append(launch)
+    with tempfile.NamedTemporaryFile(dir=root, suffix=".part", delete=False) as out:
+        try:
+            with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as z:
+                for name in ("report.md", "arms.csv", "contrasts.csv", "marker_survival.csv"):
+                    z.write(root / name, name)
+                z.writestr("run.json", json.dumps(meta, indent=2, allow_nan=False) + "\n")
+            out.flush()
+            os.fsync(out.fileno())
+            out.close()
+            os.replace(out.name, root / "week_summary.zip")
+        finally:
+            Path(out.name).unlink(missing_ok=True)
+
 
 
 if __name__ == "__main__":

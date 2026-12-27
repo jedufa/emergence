@@ -177,3 +177,75 @@ def test_production_checks_rotate_arms_and_include_live_starts():
     pairs = [campaign.spot_lanes(i * 65536, rows) for i in range(16)]
     assert {second for _, second in pairs} == set(range(16, 32))
     assert all(first != second for first, second in pairs)
+
+
+def test_resume_preserves_peaks_and_completed_repeat_skips_device(simulated, monkeypatch):
+    root, args = simulated
+    status_path = root / "status.json"
+    (root / "inject").write_text("stop")
+    campaign.main(args)
+    initial = campaign.read_json(status_path)
+    assert initial["state"] == "paused"
+    assert initial["sampled_peak_gpu_percent"] == 92
+    assert initial["sampled_peak_temperature_c"] == 59
+    assert initial["sampled_peak_device_used_mib"] == 300
+    old = initial["gpu"]
+    monkeypatch.setattr(campaign, "device", lambda _: {
+        **old, "memory.free": 5800, "temperature.gpu": 42, "utilization.gpu": "50",
+    })
+    (root / "inject").unlink()
+    campaign.main(args)
+    completed = campaign.read_json(status_path)
+    assert completed["state"] == "complete"
+    assert completed["receipt"] != initial["receipt"]
+    assert (root / completed["receipt"]).exists()
+    assert completed["seconds"] > initial["seconds"]
+    assert completed["gpu"]["temperature.gpu"] == 42
+    assert all(completed[k] == v for k, v in initial.items() if k.startswith("sampled_peak_"))
+    assert all(32 <= i < 64 for i in completed["last_cpu_spot_indices"])
+    monkeypatch.setattr(campaign, "device", lambda _: pytest.fail("unexpected GPU access"))
+    campaign.main(args)
+    repeat = campaign.read_json(status_path)
+    for k in ("receipt", "cases", "seconds", "width", "k", "gpu", "case_rate",
+              "sampled_peak_gpu_percent", "sampled_peak_temperature_c",
+              "sampled_peak_device_used_mib", "last_cpu_spot_indices"):
+        assert completed[k] == repeat[k], k
+
+
+def test_recover_after_rename_before_status_publish(simulated, monkeypatch):
+    root, args = simulated
+    original = campaign.atomic
+
+    def interrupt(path, data):
+        original(path, data)
+        if path.suffix == ".csv":
+            raise KeyboardInterrupt
+
+    monkeypatch.setattr(campaign, "atomic", interrupt)
+    with pytest.raises(KeyboardInterrupt):
+        campaign.main(args)
+    interrupted = campaign.read_json(root / "status.json")
+    assert interrupted["state"] == "committing" and interrupted["cases"] == 0
+    assert interrupted["seconds"] > 0
+    monkeypatch.setattr(campaign, "atomic", original)
+    campaign.main(args)
+    final = campaign.read_json(root / "status.json")
+    assert final["cases"] == 64 and final["seconds"] > interrupted["seconds"]
+    assert campaign.read_json(root / final["receipt"])["start"] == 32
+    assert len(list((root / "chunks").glob("*.csv"))) == 2
+
+
+@pytest.mark.parametrize("seconds", [-1, None, "12", True, float("nan"), float("inf")])
+def test_bad_production_clock_is_not_a_fresh_budget(simulated, seconds):
+    root, args = simulated
+    (root / "status.json").write_text(json.dumps({"seconds": seconds}))
+    with pytest.raises(ValueError, match="cumulative production time"):
+        campaign.main(args)
+
+
+def test_second_spot_prefers_an_origin_reaching_the_held_out_period():
+    rows = [["0"] * 9 for _ in range(32)]
+    for row in rows:
+        row[7] = "1"
+    rows[24][8] = "1"
+    assert campaign.spot_lanes(0, rows)[1] == 24

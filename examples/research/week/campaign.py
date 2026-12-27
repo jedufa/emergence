@@ -226,7 +226,10 @@ def spot_lanes(start, rows):
     first = (epoch * 67 + 5) % len(rows)
     arm = (epoch * 5 + 8) % plan.BUNDLE
     live = [i for i in range(arm, len(rows), plan.BUNDLE) if rows[i][7] != "0"]
-    second = live[epoch % len(live)] if live else arm
+    # Prefer worlds that actually reached the held-out part of the trajectory.
+    trained = [i for i in live if len(rows[i]) > 8 and rows[i][8] != "0"]
+    candidates = trained or live
+    second = candidates[epoch % len(candidates)] if candidates else arm
     if first == second:
         first = (first + 1) % len(rows)
     return first, second
@@ -297,9 +300,8 @@ class Campaign:
         self.requested = False
         self.notice = None
         self.launch_device = None
-        self.peak_temp = self.peak_util = self.peak_used_mib = 0
-        self.width = self.k = self.started = self.last_log = 0
-        self.gpu = {}
+        self.started = None
+        self.last_log = 0
         manifest_path = self.root / "manifest.json"
         if manifest_path.exists():
             if read_json(manifest_path).get("source") != self.fingerprint:
@@ -320,8 +322,20 @@ class Campaign:
         self.stop_file.unlink(missing_ok=True)
         self.cases = recover(self.root)
         prior = read_json(self.status_path)
-        self.previous = prior.get("seconds", 0)
-        self.receipt = self.root / f"launch-{time.time_ns()}.json"
+        self.previous = prior.get("seconds", None if self.cases else 0)
+        if (type(self.previous) not in (int, float) or not math.isfinite(self.previous)
+                or self.previous < 0):
+            raise ValueError("missing or invalid cumulative production time in status.json")
+        # A summary-only repeat has no new build or device sample. Keep its actual
+        # provenance, and retain the high-water marks over all launches.
+        self.receipt = prior.get("receipt")
+        self.gpu = prior.get("gpu", {})
+        self.width = prior.get("width", 0)
+        self.k = prior.get("k", 0)
+        self.peak_temp = prior.get("sampled_peak_temperature_c", 0)
+        self.peak_util = prior.get("sampled_peak_gpu_percent", 0)
+        self.peak_used_mib = prior.get("sampled_peak_device_used_mib", 0)
+        self.last_spot = prior.get("last_cpu_spot_indices", [])
 
     def detach(self):
         # Parent stays connected through compilation and the parity/timing gate.
@@ -350,7 +364,7 @@ class Campaign:
         return True
 
     def seconds(self):
-        return self.previous + (time.monotonic() - self.started if self.started else 0)
+        return self.previous + (time.monotonic() - self.started if self.started is not None else 0)
 
     def report(self, state, message="", *, force=False):
         elapsed = self.seconds()
@@ -359,7 +373,7 @@ class Campaign:
         status = dict(state=state, pid=os.getpid(), cases=self.cases, next_index=self.cases,
                       seconds=elapsed, width=self.width, k=self.k, gpu=self.gpu, message=message,
                       case_rate=rate, eta_cases=estimate, max_cases=self.limit, hours=self.args.hours,
-                      updated=time.time(), receipt=self.receipt.name,
+                      updated=time.time(), receipt=self.receipt, last_cpu_spot_indices=self.last_spot,
                       sampled_peak_temperature_c=self.peak_temp,
                       sampled_peak_gpu_percent=self.peak_util,
                       sampled_peak_device_used_mib=self.peak_used_mib)
@@ -393,12 +407,12 @@ class Campaign:
 
     def watch(self):
         """Heartbeat during long GPU calls. Only safety failures interrupt a batch."""
-        if not self.started:
+        if self.started is None:
             self.check_stop()
         self.sample()
         if self.gpu["temperature.gpu"] >= 88:
             raise Pause("GPU reached 88 C. Incomplete batch discarded. Check cooling before resuming.")
-        self.report("running" if self.started else "checking", "Batch in flight")
+        self.report("running" if self.started is not None else "checking", "Batch in flight")
 
     def before(self):
         self.check_stop()
@@ -408,7 +422,7 @@ class Campaign:
         if self.gpu["temperature.gpu"] >= HOT:
             while self.gpu["temperature.gpu"] > COOL:
                 self.report("cooling", f"Waiting until GPU temperature is at most {COOL} C")
-                if self.started and self.seconds() >= self.duration:
+                if self.started is not None and self.seconds() >= self.duration:
                     return
                 for _ in range(20):
                     time.sleep(1)
@@ -438,11 +452,13 @@ class Campaign:
                     "cooldown_c": HOT, "resume_c": COOL, "abort_c": 88}
         record = {"gpu": self.gpu, "settings": settings, "start": self.cases,
                   "time": time.time(), **identity}
-        atomic(self.receipt, record)
+        receipt = self.root / f"launch-{time.time_ns()}.json"
+        atomic(receipt, record)
+        self.receipt = receipt.name
         self.report("checking", "Checking CPU parity and measuring GPU widths", force=True)
         self.width, self.k, results = tune(directory, max_width, self.before, self.watch)
         record.update(tuning=results, width=self.width, k=self.k)
-        atomic(self.receipt, record)
+        atomic(receipt, record)
         self.check_stop()
         self.report("ready", f"Selected batch {self.width}, K={self.k}", force=True)
 
@@ -462,11 +478,13 @@ class Campaign:
             try:
                 rows = execute(directory / "runner", cases, self.k, self.watch)
             except OutOfMemory:
-                self.width = (count // 2 // plan.BUNDLE) * plan.BUNDLE
-                if not self.width:
+                smaller = (count // 2 // plan.BUNDLE) * plan.BUNDLE
+                if not smaller:
                     raise
+                self.width = smaller
                 self.report("retry", f"Allocation failed. Retrying at {self.width} lanes", force=True)
                 continue
+            lanes = ()
             if self.cases >= next_check:
                 if self.fingerprint != sources():
                     raise RuntimeError("source changed during run")
@@ -474,10 +492,15 @@ class Campaign:
                 lanes = spot_lanes(self.cases, rows)
                 match([rows[i] for i in lanes], execute(directory / "reference",
                                                        [cases[i] for i in lanes], 1))
-                next_check = self.cases + 65536
+                next_check = (self.cases // 65536 + 1) * 65536
             data = HEADER + "".join(",".join(row) + "\n" for row in rows).encode("ascii")
             name = f"{self.cases:012d}-{count:06d}-{digest(data)}.csv"
+            # Persist active time first so a crash after the rename cannot
+            # credit a whole batch of work while resetting its time budget.
+            self.report("committing", f"Saving {count} validated worlds")
             atomic(self.root / "chunks" / name, data)
+            if lanes:
+                self.last_spot = [self.cases + i for i in lanes]
             self.cases += count
             self.report("running", f"Last batch {count} worlds, K={self.k}",
                         force=self.cases == count)
@@ -492,7 +515,7 @@ class Campaign:
         except Pause as stop:
             state, message = "paused", str(stop)
         self.previous = self.seconds()
-        self.started = 0
+        self.started = None
         if self.fingerprint != sources():
             raise RuntimeError("source changed, skipping analysis")
         if self.cases and shutil.disk_usage(self.root).free > FREE_DISK:
