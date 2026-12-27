@@ -95,7 +95,7 @@ def audit(directory,mode,reference=None):
 def sustained(rows):
     for period,sign in enumerate((1,-1,1),1):
         block=[r for r in rows if r["period"]==period][-2:]
-        if not all(r["active"] and r["own"]*sign>.10 for r in block):
+        if len(block)!=2 or not all(r["active"] and r["own"]*sign>.10 for r in block):
             return False
     return True
 
