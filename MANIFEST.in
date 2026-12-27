@@ -1794,6 +1794,9 @@ include examples/research/duet/experience/STATIONARY.md
 include examples/research/duet/experience/STATIONARY_PLAN.md
 include examples/research/duet/experience/TRANSPORT.md
 include examples/research/duet/experience/TRANSPORT_PLAN.md
+include examples/research/duet/experience/bias/PLAN.md
+include examples/research/duet/experience/bias/study.py
+include examples/research/duet/experience/bias/world.cpp
 include examples/research/duet/experience/chronicle/PLAN.md
 include examples/research/duet/experience/chronicle/README.md
 include examples/research/duet/experience/chronicle/audit.py
@@ -1824,6 +1827,7 @@ include examples/research/duet/experience/eligibility.py
 include examples/research/duet/experience/empty/PLAN.md
 include examples/research/duet/experience/empty/check.cpp
 include examples/research/duet/experience/empty/study.py
+include examples/research/duet/experience/empty/trace.hpp
 include examples/research/duet/experience/empty/world.cpp
 include examples/research/duet/experience/erosion/PLAN.md
 include examples/research/duet/experience/erosion/README.md

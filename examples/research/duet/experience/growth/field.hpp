@@ -123,12 +123,24 @@ struct Test {
     bool inspect=false;
     int from=1;      // which newer reading to copy to the targeted lag
     bool pad=false;   // repeat the oldest accessible reading instead of supplying zeros
+    int constant=32;  // native feature 0, unless explicitly rescaled in the founder study
 };
+
+// Replace only the constant multiplier at scoring. Do not edit the native row,
+// packed expression or either strand. The low lane of group 0 is feature 0.
+inline void adjust_constant(const std::uint8_t* row,int j,int constant,int* score) {
+    if (constant==32) return;
+    const auto* policy=field<std::int32_t>(row,kExpressedPolicyOffset);
+    for (int a=0;a<kActions;++a) {
+        const auto lane=std::int8_t(policy[expressed_policy_index(a,0,j)]&255);
+        score[a]+=(constant-32)*int(lane);
+    }
+}
 
 // Optional matched sign probes. Substitute the older observation in a
 // single decision. Keep native features, site, key and later inputs fixed.
 inline void inspect(const Arena& z,const Habitat& env,int j,const std::uint8_t* row,
-                    uint2 key,const int* factual,ReadingCounts& q) {
+                    uint2 key,const int* factual,ReadingCounts& q,int constant=32) {
     const auto& net=z.net[j];
     const auto& h=z.record[j];
     assert(env.kind==signal || env.delay<=2);
@@ -154,6 +166,7 @@ inline void inspect(const Arena& z,const Habitat& env,int j,const std::uint8_t* 
         const int x=env.kind==signal ? sign : after+1-sign*abs(amount);
         h.replay(net,env.bound,val,128,lag,x);
         net.scores(val,z.env.gain,adj);
+        adjust_constant(row,j,constant,adj);
         if (h.back(lag)==x) {
             assert(std::equal(net.h.begin(),net.h.end(),val));
             assert(std::equal(adj,adj+kActions,factual));
@@ -216,6 +229,7 @@ ReadingCounts play(Arena& z,const Habitat& env,int ticks,int risk,bool mutate,
                 net.scores(net.h.data(),z.env.gain,adj);
                 q.altered+=!std::equal(adj,adj+kActions,dest);
             } else net.scores(net.h.data(),z.env.gain,dest);
+            adjust_constant(w.row,j,test.constant,dest);
         }
         if (audit) {
             alignas(64) std::uint8_t shadow[kStateBytes];
@@ -224,7 +238,7 @@ ReadingCounts play(Arena& z,const Habitat& env,int ticks,int risk,bool mutate,
                 (void)update_site(shadow,i,tick,key,memory::mask,nullptr,false);
             for (int j=0;j<kCapacity;++j) if (site[j]>=0) {
                 expected[j]=controller_action(shadow,j,memory::mask,key,0,score+j*kActions);
-                inspect(z,env,j,shadow,key,score+j*kActions,q);
+                inspect(z,env,j,shadow,key,score+j*kActions,q,test.constant);
             }
         }
         advance_reference_kernel(w.row,kStateBytes,w.scratch,sizeof(w.scratch),
