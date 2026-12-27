@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 from examples.research.duet.experience.opening import (
-    analyze as short, follow, local, long_analysis as obs, replay, run,
+    analyze as short, closure, follow, local, long_analysis as obs, replay, run,
 )
 
 
@@ -57,6 +57,25 @@ class OpeningTest(unittest.TestCase):
         t["short",1]["altered"]=1
         row = next(obs.restrictions(1,"P0",t))
         self.assertEqual((row["changed_scores"],row["first_different_window"]),(3,3))
+
+    def test_closure_matches_full_history_if_already_extinct(self):
+        records = []
+        for study,name in ((local,"K4"),(follow,"P2400")):
+            t = obs.validate(1,name,extinct(study,name),study=study)
+            records.append((1,name,"a"*64,t))
+        closure.matched(*records)
+        cases = {record[:2]:closure.report(*record) for record in records}
+        effects = list(closure.effects(cases,[1]))
+        self.assertEqual(len(effects),5)
+        self.assertTrue(all(v["ties"]==1 for v in effects))
+        records[1][-1]["short",1]["births"]=1
+        with self.assertRaises(ValueError):
+            closure.matched(*records)
+        cases[1,"P2400"]["alive57600"]=1
+        cases[1,"K4"]["births"]=100
+        results = list(closure.effects(cases,[1]))
+        self.assertEqual(results[0]["wins"],1)
+        self.assertEqual(results[2]["wins"],1)
 
     def test_premature_funnel_and_missing_fee(self):
         rows = extinct()
