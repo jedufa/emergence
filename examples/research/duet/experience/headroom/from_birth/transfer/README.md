@@ -117,3 +117,12 @@ compiler checks and an independent recomputation. Eight technical
 replays matched exactly. The task tests evolutionary use of a
 supplied signal. The results leave individual learning and the
 origin of the signal untested.
+
+## When did the price matter?
+
+The [same 64 starts at all four price combinations](switch/README.md)
+separate the two time periods. All four survivors after standard
+development survived at either challenge price. Of seven survivors
+with cheaper storage throughout, five also survived a return to the
+standard price at the switch. All eight planned timing comparisons
+missed their thresholds.

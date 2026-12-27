@@ -72,3 +72,10 @@ series. None of those keys enters the new tests.
     `6d67eed86f86e04999758d8cfc80223cc292a70c995c0bd50435c76cd70b4ae3`.
     Seven workers launched after the final forecast was written,
     concurrently with the alternate replays, and rose to nine.
+11. All 128 crossover histories completed at 16:16 UTC, including
+    5,120 repeated windows, 2,048 additional changed-price windows
+    and first-step probes on 65,489 living slots. All diagonal records
+    matched. The independent computation verified the six main and
+    eight timing tests. The 63-pair sensitivity retained all timing
+    decisions. All 456 raw cases across both launches and technical
+    controls were in the final compressed recovery copy.
