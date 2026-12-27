@@ -67,6 +67,7 @@ def assignments(archive=None):
     from examples.research.duet.experience.natural_ties import run as ties
     from examples.research.duet.experience.natural_ties.matched import run as matched
 
+    from examples.research.duet.experience.duplication.withdrawal import replay
     old = study.run.ref.SEEDS
     seen = growth.origins.recent() | set(old)
     if archive:
@@ -79,6 +80,7 @@ def assignments(archive=None):
         ('conditional',76,[k for v in ties.roster().values() for k in v]),
         ('matched',57,[k for v in matched.assign().values() for k in v]),
         ('linkage',4096,[k for s in old for k in study.run.fields(s)]),
+        ('withdrawal',32,replay.FIELDS),
         ('pivot',81920,[k for s in old for f in [s,*study.run.fields(s)] for k in study.keys(s,f)]),
     ]:
         require(len(keys)==len(set(keys))==n,'reservation count '+name)
