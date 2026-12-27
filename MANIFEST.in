@@ -2060,10 +2060,15 @@ include examples/research/duet/experience/prospective/ASSEMBLY_PLAN.md
 include examples/research/duet/experience/prospective/CONTEXT_PLAN.md
 include examples/research/duet/experience/prospective/FAMILY_PLAN.md
 include examples/research/duet/experience/prospective/PLAN.md
+include examples/research/duet/experience/prospective/assembly.cpp
+include examples/research/duet/experience/prospective/assembly.py
 include examples/research/duet/experience/prospective/check.cpp
+include examples/research/duet/experience/prospective/check_assembly.cpp
 include examples/research/duet/experience/prospective/panel.cpp
 include examples/research/duet/experience/prospective/study.py
+include examples/research/duet/experience/prospective/test_assembly.py
 include examples/research/duet/experience/prospective/test_prospective.py
+include examples/research/duet/experience/random_pair/PLAN.md
 include examples/research/duet/experience/random_pair/pilot.cpp
 include examples/research/duet/experience/random_pair/setup.hpp
 include examples/research/duet/experience/relay/PLAN.md
