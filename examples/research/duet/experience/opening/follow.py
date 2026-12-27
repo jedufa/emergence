@@ -31,13 +31,13 @@ def build(path, alternate=False):
     return r.build(path,"alt" if alternate else "main",r.HERE/"long.cpp")
 
 
-def one(exe, key, work, solo=False):
+def one(exe, key, work, solo=False,*,level=config,header=HEADER):
     seed,name = key
-    arm,duration = config(name)
+    arm,duration = level(name)
     prefix = work/"prefix.raw"
     cmd = [exe,prefix]
     if solo:
-        cmd.extend([work/"states.bin",work/"events.bin"])
+        cmd.extend([work/"states.bin",work/"events.bin",work/"witness.csv"])
     result = subprocess.run(cmd, input=f"{seed} {arm} {duration}\n", text=True,
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     if result.returncode:
@@ -47,23 +47,23 @@ def one(exe, key, work, solo=False):
     spec = SOLO if solo else SPEC
     a.require(len(rows)==len(spec), "incomplete history")
     for row,(phase,i) in zip(rows,spec):
-        a.require(len(row)==len(HEADER) and row[HEADER.index("seed"):HEADER.index("start")]==
-                  [str(seed),arm,phase,str(i)] and row[HEADER.index("duration")]==str(duration),
+        a.require(len(row)==len(header) and row[header.index("seed"):header.index("start")]==
+                  [str(seed),arm,phase,str(i)] and row[-len(r.STANDARD)]==str(duration),
                   "wrong history key")
     a.validate(seed,arm,[row[-len(a.HEADER):] for row in rows],spec=spec)
     return rows,result.stderr.splitlines()
 
 
-def run(output, keys, jobs):
+def run(output, keys, jobs, *, compile_study=build, simulate=one, header=HEADER):
     start = time.monotonic()
     with tempfile.TemporaryDirectory() as work, ThreadPoolExecutor(jobs) as pool:
-        exe = build(Path(work))
+        exe = compile_study(Path(work))
         def task(key):
             with tempfile.TemporaryDirectory() as tmp:
-                return one(exe,key,Path(tmp))[0]
+                return simulate(exe,key,Path(tmp))[0]
         with output.open("x", newline="") as out:
             writer = csv.writer(out,lineterminator="\n")
-            writer.writerow(HEADER)
+            writer.writerow(header)
             for i, rows in enumerate(pool.map(task,keys),1):
                 writer.writerows(rows)
                 out.flush()

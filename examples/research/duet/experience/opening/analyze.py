@@ -133,12 +133,30 @@ def effects(cases,seeds=r.SEEDS):
         yield contrast(("paired",duration),("independent",duration),"alive4800")
 
 
+def conditional(cases):
+    # Descriptive groups chosen after seeing the screen. No paired tests.
+    for name in r.TYPES:
+        for duration in r.DURATIONS:
+            group = [v for (k,a1,d),v in cases.items() if a1==name and d==duration]
+            for label,subset in [
+                ("no_control_birth",[v for v in group if not cases[v["seed"],name,0]["births"]]),
+                ("birth_no_rest_pair",[v for v in group if v["births"] and not v["resting"]]),
+                ("rest_pair",[v for v in group if v["resting"]]),
+                ("at_closure_2400",[v for v in group if v["alive2400"]]),
+            ]:
+                yield dict(layout=name,duration=duration,subset=label,n=len(subset),
+                           **{k:sum(v[k]>0 for v in subset) for k in (
+                               "with_gather","first_birth","grand","two","alive2400",
+                               "later_births","later_breeders","alive4800")})
+
+
 def analyze(panel,out):
     cases,controls,ordinary = read(panel)
     out.mkdir(parents=True)
     a.write(out/"origins.csv",cases.values())
     a.write(out/"totals.csv",totals(cases))
     a.write(out/"effects.csv",effects(cases))
+    a.write(out/"conditional.csv",conditional(cases))
     return controls,ordinary
 
 

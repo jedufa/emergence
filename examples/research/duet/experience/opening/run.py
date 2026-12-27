@@ -65,7 +65,7 @@ def patch(path, alt):
     path.write_text(s)
 
 
-def build(root, mode="main", source=HERE/"world.cpp"):
+def build(root, mode="main", source=HERE/"world.cpp", *, customize=None):
     a.require(mode in ("main","clean","alt"), "invalid build")
     exe = root/mode
     flags = ["-O3"]
@@ -82,6 +82,8 @@ def build(root, mode="main", source=HERE/"world.cpp"):
         level = tmp/HERE.parent.relative_to(REPO)/"level/study.hpp"
         level.write_text(replace(level, level.read_text(), "&& actions[p]==0);",
                          "&& gate::allowed(actions[p], w.header()[kNextAbsoluteTick]-1));"))
+        if customize is not None:
+            customize(tmp/native/"full_evolution_v2.cu", level, tmp/HERE.relative_to(REPO), mode=="alt")
         source = tmp/source.relative_to(REPO)
     subprocess.run(["g++", "-std=c++20", "-fno-strict-aliasing", "-DDUET_UNITS=2",
                     *flags, source, "-o", exe], check=True)

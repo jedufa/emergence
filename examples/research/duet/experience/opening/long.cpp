@@ -6,6 +6,7 @@
 #include "../bias/replay.cpp"
 #undef main
 #include <bitset>
+#include "witness.hpp"
 
 namespace {
 using Roots = std::bitset<kInitialPopulation>;
@@ -18,17 +19,23 @@ struct Family {
 struct LongWatch : Watch {
     Family family[kCapacity]{};
     Recorder recorder;
+    Witness witness;
     explicit LongWatch(const std::string& path,std::FILE* log): Watch(path),recorder(log) {
         for (int j=0;j<kInitialPopulation;++j) family[j].founders.set(j);
     }
     void birth(Arena& z,int j,const LifecycleEventRow& e,uint2 key) {
         Watch::birth(z,j,e,key);
+        if (witness.out) witness.newborn(z,j);
         const auto x=z.by_id.at(e.parent_a_id),y=z.by_id.at(e.parent_b_id);
         const auto& a=family[x];
         const auto& b=family[y];
         const bool gathers=gate::action[x]==5 || gate::action[y]==5;
         family[j]=Family{a.founders|b.founders,1+std::max(a.height,b.height),
                          a.gathering_parent || b.gathering_parent || gathers};
+    }
+    void value(const Arena& z,int j,const std::uint8_t* row,uint2 key,int action,bool bad) {
+        Watch::value(z,j,row,key,action,bad);
+        if (witness.out) witness.choice(z,j,row,key,action,expected[j]);
     }
     void after(Arena& z,std::uint64_t tick) {
         Watch::after(z,tick);
@@ -98,9 +105,9 @@ void window(unsigned seed,const std::string& arm,Arena& z,LongWatch& w,const Hab
 int main(int argc,char** argv) {
     unsigned seed;
     std::string arm;
-    if ((argc!=2 && argc!=4) || !(std::cin>>seed>>arm>>gate::duration) ||
+    if ((argc!=2 && argc!=5) || !(std::cin>>seed>>arm>>gate::duration) ||
         (arm!="own128" && arm!="pool128") || (gate::duration && gate::duration!=2400)) return 2;
-    const bool solo=argc==4;
+    const bool solo=argc==5;
     auto* out=solo ? std::fopen(argv[2],"wbx") : nullptr;
     auto* log=solo ? std::fopen(argv[3],"wbx") : nullptr;
     if (solo && (!out || !log)) return 3;
@@ -108,6 +115,12 @@ int main(int argc,char** argv) {
     initialize(*z,seed,true);
     const Habitat env(seed,interleaved,2,limit,60);
     LongWatch w(argv[1],log);
+    if (solo) {
+        w.witness.out=std::fopen(argv[4],"wbx");
+        if (!w.witness.out) return 3;
+        std::fputs("event,step,uid,parent_a,parent_b,width,depth,action,short,third,"
+                   "recent,second,older,site,intake\n",w.witness.out);
+    }
     w.pool=arm=="pool128";
     if (solo) boundary(*z,out,log);
     for (int i=1;i<=24;++i) window(seed,arm,*z,w,env,"source",i,out);
@@ -118,6 +131,6 @@ int main(int argc,char** argv) {
         for (int i=1;i<=4;++i) window(seed,arm,*copy,b,env,phase,i,nullptr);
     }
     for (int i=1;i<=4;++i) window(seed,arm,*z,w,env,"hard",i,out);
-    if (solo && (std::fclose(out) || std::fclose(log))) return 4;
+    if (solo && (std::fclose(out) || std::fclose(log) || std::fclose(w.witness.out))) return 4;
     return std::cout.flush() ? 0 : 1;
 }
