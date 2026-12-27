@@ -7,7 +7,7 @@ memory from the cost of constructing a path below it. A circuit can have
 room for a delay without expressing it, express it without changing a
 winner, or change decisions without improving survival.
 
-Read the plans in the order they were written.
+See the [main results](RESULTS.md), then the plans in the order they were written.
 
 * [Primary comparison](PLAN.md) uses 48 new seeds under four ways of
   growing or capping an ordered circuit.
@@ -15,9 +15,11 @@ Read the plans in the order they were written.
   selected replay and varies all 4,096 possible twelve-sign histories.
 * [Positive control](REGISTER.md) gives three additional populations per
   seed a permanent shift-register architecture, using the first 24 seeds.
+* [Blank survivor](BLANK.md) follows both memory strands of one responding
+  animal back to the founders. It was designed after observing survival.
 
 This starts with the study's prepared foragers, two empty memory strands
-per animal, and an artificial site sign. All memory used in an intact run
+per animal, and an artificial site sign. All extra sign memory used in an intact run
 must be built after tick zero. The primary move and link variants supply
 a useful structural operation, and the register supplies an order for
 remembering signs. The experiment cannot establish how an untouched
@@ -61,7 +63,7 @@ python3 -BS "$D/analyze.py" my-headroom-run --check
 ```
 
 The second command regenerates every history and all private challenges,
-plus standalone replays of the two preselected examples. It requires a
+plus standalone replays of the selected examples. It requires a
 new output directory and can take hours. The last command also works on
 the archived output directory with Python alone. It checks identities,
 order, paired comparisons, eligibility, physical counts, census limits,
@@ -81,6 +83,8 @@ scores, checking the recorded fingerprints for each agent and intervention.
 * `register/panel.csv` and `register/ages.csv` store the extra control
   histories and age probes. `register/res/` holds the corresponding
   summaries, including thirteen paired tests.
+* `blank/` contains the separate blank survivor replay, the pre-shock
+  census and the selected animal’s transmissions, paths and interventions.
 
 No private intervention feeds an intact population. Count the paired
 seeds as the observations, retaining the ties. Neither branches nor

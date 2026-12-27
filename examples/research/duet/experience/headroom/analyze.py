@@ -166,9 +166,10 @@ def verify_primary(root):
 
 
 def verify(root):
-    from examples.research.duet.experience.headroom import register, replay
+    from examples.research.duet.experience.headroom import blank, register, replay
     key = verify_primary(root)
     register.verify(root)
+    blank.verify(root)
     replay.verify(root, False)
     replay.verify(root, True)
     return key

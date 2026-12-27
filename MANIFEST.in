@@ -1949,6 +1949,9 @@ include examples/research/duet/experience/fertility/RESULTS.md
 include examples/research/duet/experience/fertility/analyze.py
 include examples/research/duet/experience/fertility/run.py
 include examples/research/duet/experience/fertility/world.cpp
+include examples/research/duet/experience/filters/RESULTS.md
+include examples/research/duet/experience/filters/analyze.py
+include examples/research/duet/experience/filters/test_filters.py
 include examples/research/duet/experience/founding/PILOT.md
 include examples/research/duet/experience/founding/PLAN.md
 include examples/research/duet/experience/founding/RESULTS.md
@@ -1990,11 +1993,15 @@ include examples/research/duet/experience/growth/study.py
 include examples/research/duet/experience/headroom/ACCESS.md
 include examples/research/duet/experience/headroom/ATTRIBUTION.md
 include examples/research/duet/experience/headroom/BLANK.md
+include examples/research/duet/experience/headroom/BLANK_RESULTS.md
+include examples/research/duet/experience/headroom/FROZEN.md
 include examples/research/duet/experience/headroom/PLAN.md
 include examples/research/duet/experience/headroom/README.md
 include examples/research/duet/experience/headroom/REGISTER.md
 include examples/research/duet/experience/headroom/RESULTS.md
 include examples/research/duet/experience/headroom/analyze.py
+include examples/research/duet/experience/headroom/blank.cpp
+include examples/research/duet/experience/headroom/blank.py
 include examples/research/duet/experience/headroom/check.cpp
 include examples/research/duet/experience/headroom/lineage.cpp
 include examples/research/duet/experience/headroom/lineage.py
@@ -2007,6 +2014,7 @@ include examples/research/duet/experience/headroom/replay.py
 include examples/research/duet/experience/headroom/replays.csv
 include examples/research/duet/experience/headroom/reproduce.py
 include examples/research/duet/experience/headroom/run.py
+include examples/research/duet/experience/headroom/test_blank.py
 include examples/research/duet/experience/headroom/test_headroom.py
 include examples/research/duet/experience/headroom/test_register.py
 include examples/research/duet/experience/headroom/test_replay.py
@@ -2227,6 +2235,7 @@ include examples/research/duet/experience/origin_link/MOTORS.md
 include examples/research/duet/experience/origin_link/OTHER_WORLDS.md
 include examples/research/duet/experience/origin_link/PLAN.md
 include examples/research/duet/experience/origin_link/RECURRENCE.md
+include examples/research/duet/experience/origin_link/RESULTS.md
 include examples/research/duet/experience/origin_link/SWAP.md
 include examples/research/duet/experience/origin_link/VALIDATION.md
 include examples/research/duet/experience/origin_link/all_births.py
@@ -2253,6 +2262,8 @@ include examples/research/duet/experience/origin_link/replay.json
 include examples/research/duet/experience/origin_link/replay.py
 include examples/research/duet/experience/origin_link/run.py
 include examples/research/duet/experience/origin_link/stress.cpp
+include examples/research/duet/experience/origin_link/swap.hpp
+include examples/research/duet/experience/origin_link/swap.py
 include examples/research/duet/experience/origin_link/test_assignment.py
 include examples/research/duet/experience/origin_link/test_link.py
 include examples/research/duet/experience/origin_link/test_origin_prediction.py
