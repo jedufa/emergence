@@ -1842,11 +1842,16 @@ include examples/research/duet/experience/level/strict.py
 include examples/research/duet/experience/level/study.hpp
 include examples/research/duet/experience/level/test_level.py
 include examples/research/duet/experience/level/test_strict.py
+include examples/research/duet/experience/memory/ACQUIRED.md
+include examples/research/duet/experience/memory/DURATION_PLAN.md
 include examples/research/duet/experience/memory/FLEXIBLE_PLAN.md
 include examples/research/duet/experience/memory/PLAN.md
 include examples/research/duet/experience/memory/acquire.cpp
 include examples/research/duet/experience/memory/acquire.py
+include examples/research/duet/experience/memory/acquisition.hpp
 include examples/research/duet/experience/memory/cell.hpp
+include examples/research/duet/experience/memory/continue.cpp
+include examples/research/duet/experience/memory/duration.py
 include examples/research/duet/experience/memory/explore.py
 include examples/research/duet/experience/memory/flexible.py
 include examples/research/duet/experience/memory/links.py
@@ -1856,6 +1861,7 @@ include examples/research/duet/experience/memory/paths.cpp
 include examples/research/duet/experience/memory/rank.py
 include examples/research/duet/experience/memory/screen.cpp
 include examples/research/duet/experience/memory/small.py
+include examples/research/duet/experience/memory/test_duration.py
 include examples/research/duet/experience/memory/test_flexible.py
 include examples/research/duet/experience/memory/test_single_energy.py
 include examples/research/duet/experience/moderate.cpp
