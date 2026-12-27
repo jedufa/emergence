@@ -12,8 +12,9 @@ else:
     from run import ARMS, HEADER, KEYS, require, schedule
 
 
-def validate(seed, arm, rows, solo=False):
-    spec = schedule(arm, solo)
+def validate(seed, arm, rows, solo=False, *, spec=None, switch=None):
+    if spec is None:
+        spec = schedule(arm, solo)
     require(len(spec)==len(rows), "short episode")
     out = {}
     for (phase, part), r in zip(spec, rows):
@@ -42,18 +43,19 @@ def validate(seed, arm, rows, solo=False):
                 and v["up_attempts"]+v["down_attempts"]<=2*b, "inheritance")
         require(max(v["siblings"],v["parents"])<=v["related"]<=min(b,v["siblings"]+v["parents"]),
                 "kinship")
+        price = switch if switch and phase in ("short","switch") else arm
         x, y, f = v["exposure"], v["squared"], v["paid"]
         require(f==v["billed"] and f<=d and x<=6*d and x<=y<=6*x and x*x<=d*y
                 and v["empty_payers"]<=f and v["payer_width"]<=min(x,6*(f-v["empty_payers"]))
-                and v["payer_width"]>=f-v["empty_payers"] and (arm!="free" or not f)
-                and (not arm.startswith("own") or not v["empty_payers"]), "fee")
+                and v["payer_width"]>=f-v["empty_payers"] and (price!="free" or not f)
+                and (not price.startswith("own") or not v["empty_payers"]), "fee")
         require(v["audited"]==v["checks"]<=d and v["probes"]<=v["checks"]
                 and v["favors"]+v["avoids"]+v["same"]==v["probes"]
                 and v["favors"]+v["avoids"]<=v["different"]<=v["probes"]-v["weak"]
                 and v["switches"]==v["to_food"]+v["to_rest"]+v["other"]<=v["checks"]
                 and v["wins"]+v["losses"]<=v["to_food"]+v["to_rest"]
                 and v["wins"]<=v["credit"]<=8*v["wins"] and v["losses"]<=v["regret"]<=8*v["losses"]
-                and v["altered"]<=d and not (v["altered"] if phase in ("source","hard") else v["checks"]),
+                and v["altered"]<=d and not (v["altered"] if phase in ("source","hard","switch") else v["checks"]),
                 "decision audit")
         out[phase,part]=v
     return out

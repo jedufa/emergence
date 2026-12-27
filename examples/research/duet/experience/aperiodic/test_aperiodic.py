@@ -77,3 +77,24 @@ def test_calendar_matches_dense_reference():
         assert abs(r["risk"] - (144 if prior else 384)/1024) < 0.02
         assert abs(r["lag1"] - (0.875 if one else 0.20)) < 0.03
         assert abs(r["lag2"] - (0.875**2 if one else 0.85)) < 0.03
+
+
+def test_common_inputs_separate_earlier_and_recent_effects():
+    from examples.research.duet.experience.aperiodic import garden
+
+    rows = [["1", "two", tag, "1", "48", "48", "48", "0", "0"]
+            for tag in garden.BACKGROUNDS]
+    earlier = garden.validate((1, "two"), rows, 1)
+    assert earlier["own"] == dict(earlier=1, recent=0, preference=1)
+    for row in rows:
+        row[6], row[7] = "0", "48"
+    recent = garden.validate((1, "two"), rows, 1)
+    assert recent["fixed"] == dict(earlier=0, recent=1, preference=-1)
+    outcome = garden.contrasts(recent, earlier)
+    assert outcome["preference_shift"] == outcome["fixed_shift"] == 2
+    assert min(outcome.values()) == 1
+    with pytest.raises(ValueError, match="invalid assay counts"):
+        garden.validate((1, "two"), rows, 2)
+    rows[0][5] = "49"
+    with pytest.raises(ValueError, match="invalid assay counts"):
+        garden.validate((1, "two"), rows, 1)

@@ -1,6 +1,7 @@
 """Cross irregular one- and two-step exposure with independent future schedules."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
 import csv
 from fractions import Fraction
 from pathlib import Path
@@ -12,7 +13,7 @@ import time
 HERE = Path(__file__).resolve().parent
 if not __package__:
     sys.path.insert(0, str(HERE.parents[4]))
-from examples.research.duet.experience.aperiodic import study
+from examples.research.duet.experience.aperiodic import garden, study
 
 ORDER = ("one", "two")
 PROBES = "eligible older_only newer_only both".split()
@@ -60,21 +61,35 @@ def validate(key, rows, future="both", reference=None):
 
 def run(path, cases, jobs=1, future="both", reference=None):
     start = time.monotonic()
-    with tempfile.TemporaryDirectory() as work, path.open("x", newline="") as out:
+    with ExitStack() as stack:
+        work = stack.enter_context(tempfile.TemporaryDirectory())
+        out = stack.enter_context(path.open("x", newline=""))
+        if future == "both":
+            assay = path.with_name(path.stem+"-garden.csv")
+            second = csv.writer(stack.enter_context(assay.open("x", newline="")), lineterminator="\n")
+            second.writerow(garden.HEADER)
         exe = Path(work)/"cross"
         subprocess.run(["g++", "-std=c++20", "-fno-strict-aliasing", "-O3",
                         "-DDUET_UNITS=2", HERE/"cross.cpp", "-o", exe], check=True)
 
         def one(key):
-            text = subprocess.check_output([exe], input=f"{key[0]} {key[1]} {future}\n", text=True)
+            side = Path(work)/f"{key[0]}-{key[1]}.csv"
+            args = [exe, side] if future == "both" else [exe]
+            text = subprocess.check_output(args, input=f"{key[0]} {key[1]} {future}\n", text=True)
             rows = list(csv.reader(text.splitlines()))
-            validate(key, rows, future, reference)
-            return rows
+            data = validate(key, rows, future, reference)
+            counts = []
+            if future == "both":
+                counts = list(csv.reader(side.read_text().splitlines()))
+                garden.validate(key, counts, data["source", 24]["active"])
+            return rows, counts
 
         writer = csv.writer(out, lineterminator="\n")
         writer.writerow(HEADER)
         with ThreadPoolExecutor(jobs) as pool:
-            for i, rows in enumerate(pool.map(one, cases), 1):
+            for i, (rows, counts) in enumerate(pool.map(one, cases), 1):
+                if counts:
+                    second.writerows(counts)
                 writer.writerows(rows)
                 out.flush()
                 if i % 2 == 0 or i == len(cases):

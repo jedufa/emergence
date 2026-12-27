@@ -1804,6 +1804,8 @@ include examples/research/duet/experience/aperiodic/calendar.cpp
 include examples/research/duet/experience/aperiodic/cross.cpp
 include examples/research/duet/experience/aperiodic/cross.py
 include examples/research/duet/experience/aperiodic/environment.hpp
+include examples/research/duet/experience/aperiodic/garden.hpp
+include examples/research/duet/experience/aperiodic/garden.py
 include examples/research/duet/experience/aperiodic/study.py
 include examples/research/duet/experience/aperiodic/test_aperiodic.py
 include examples/research/duet/experience/aperiodic/world.cpp
@@ -1814,6 +1816,8 @@ include examples/research/duet/experience/bias/replay.cpp
 include examples/research/duet/experience/bias/study.py
 include examples/research/duet/experience/bias/world.cpp
 include examples/research/duet/experience/carry/PLAN.md
+include examples/research/duet/experience/carry/run.py
+include examples/research/duet/experience/carry/world.cpp
 include examples/research/duet/experience/ceiling/PLAN.md
 include examples/research/duet/experience/ceiling/RESULTS.md
 include examples/research/duet/experience/ceiling/study.py
@@ -2051,6 +2055,7 @@ include examples/research/duet/experience/payment.cpp
 include examples/research/duet/experience/payment.py
 include examples/research/duet/experience/prospective/ASSEMBLY_PLAN.md
 include examples/research/duet/experience/prospective/CONTEXT_PLAN.md
+include examples/research/duet/experience/prospective/FAMILY_PLAN.md
 include examples/research/duet/experience/prospective/PLAN.md
 include examples/research/duet/experience/prospective/check.cpp
 include examples/research/duet/experience/prospective/panel.cpp
@@ -2134,6 +2139,7 @@ include examples/research/duet/experience/stationary.cpp
 include examples/research/duet/experience/stationary.py
 include examples/research/duet/experience/test_followup.py
 include examples/research/duet/experience/test_growth.py
+include examples/research/duet/experience/thrift/PLAN.md
 include examples/research/duet/experience/timing/PLAN.md
 include examples/research/duet/experience/timing/RESULTS.md
 include examples/research/duet/experience/timing/cases.csv
@@ -2149,6 +2155,7 @@ include examples/research/duet/experience/unforced/one.cpp
 include examples/research/duet/experience/unforced/study.py
 include examples/research/duet/experience/upkeep/PLAN.md
 include examples/research/duet/experience/upkeep/analyze.py
+include examples/research/duet/experience/upkeep/episode.hpp
 include examples/research/duet/experience/upkeep/price.hpp
 include examples/research/duet/experience/upkeep/run.py
 include examples/research/duet/experience/upkeep/world.cpp
