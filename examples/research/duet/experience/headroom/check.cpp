@@ -208,6 +208,54 @@ void register_fixture() {
     assert(a.wins==2 && a.losses==2 && a.credit==13 && a.regret==4);
 }
 
+// Verify that the extra audit hooks change no decisions or data carried
+// by descendants. This deliberately wired fixture is separate from all
+// research origins. Exercise multiple windows and newborn slot reuse.
+void observer_fixture() {
+    struct Silent : Budget {
+        bool muted;
+        void birth(Arena& w,int slot,const LifecycleEventRow& e,uint2 key) {
+            Budget::birth(w,slot,e,key);
+            shift(w.net[slot],muted);
+        }
+    };
+    const Habitat env(123u,signal,7,limit,60);
+    for (bool muted:{false,true}) {
+        auto z=std::make_unique<Arena>(123u,Rule{7,12,24,24,0,false,false,0},60,64);
+        for (int j=0; j<kCapacity; ++j) if (z->w.alive(j)) {
+            auto& g=z->genes[j];
+            g.copy[0].bases[input(0)]=1;
+            g.copy[0].bases[motor(6,5)]=2;
+            z->net[j].express(g,false);
+            shift(z->net[j],muted);
+        }
+        auto clean=std::make_unique<Arena>(*z);
+        Sites sites;
+        long born=0,probes=0,changed=0;
+        for (int part=0; part<5; ++part) {
+            Register tracked(sites,env,muted);
+            Silent untracked{{Growth::blank},muted};
+            Test inspect;
+            inspect.inspect=true;
+            const auto r=play(*z,env,57,336,true,inspect,tracked);
+            const auto s=play(*clean,env,57,336,true,Test{},untracked);
+            assert(!s.checks && !std::memcmp(z->w.row,clean->w.row,kStateBytes));
+            assert(r.active==s.active && r.births==s.births && r.gathers==s.gathers);
+            assert(tracked.changed==untracked.changed && tracked.audit.kept<=tracked.changed);
+            assert(tracked.audit.switches<=r.different && tracked.audit.same_site<=r.probes);
+            for (int j=0; j<kCapacity; ++j) if (z->w.alive(j)) {
+                assert(z->net[j].h==clean->net[j].h);
+                for (int side:{0,1})
+                    assert(z->genes[j].copy[side].bases==clean->genes[j].copy[side].bases);
+            }
+            born+=r.births;
+            probes+=tracked.audit.same_site;
+            changed+=tracked.audit.switches;
+        }
+        assert(born && probes && bool(changed)==!muted);
+    }
+}
+
 // Fixed pre-action fixture. No simulation or usable ancestry is assumed.
 // Thirteen complete histories cover every width. The remaining records
 // are short, to test that the fixed-age comparison excludes them.
@@ -248,5 +296,6 @@ int main(int argc,char** argv) {
     phase();
     register_fixture();
     minimum_routes();
+    observer_fixture();
     if (argc==3) fixture(argv[1],argv[2]);
 }

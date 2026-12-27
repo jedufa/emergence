@@ -1991,7 +1991,9 @@ include examples/research/duet/experience/headroom/ACCESS.md
 include examples/research/duet/experience/headroom/ATTRIBUTION.md
 include examples/research/duet/experience/headroom/BLANK.md
 include examples/research/duet/experience/headroom/PLAN.md
+include examples/research/duet/experience/headroom/README.md
 include examples/research/duet/experience/headroom/REGISTER.md
+include examples/research/duet/experience/headroom/RESULTS.md
 include examples/research/duet/experience/headroom/analyze.py
 include examples/research/duet/experience/headroom/check.cpp
 include examples/research/duet/experience/headroom/lineage.cpp
@@ -2000,9 +2002,13 @@ include examples/research/duet/experience/headroom/operator.hpp
 include examples/research/duet/experience/headroom/register.cpp
 include examples/research/duet/experience/headroom/register.hpp
 include examples/research/duet/experience/headroom/register.py
+include examples/research/duet/experience/headroom/replay.py
+include examples/research/duet/experience/headroom/replays.csv
+include examples/research/duet/experience/headroom/reproduce.py
 include examples/research/duet/experience/headroom/run.py
 include examples/research/duet/experience/headroom/test_headroom.py
 include examples/research/duet/experience/headroom/test_register.py
+include examples/research/duet/experience/headroom/test_replay.py
 include examples/research/duet/experience/headroom/test_truth.py
 include examples/research/duet/experience/headroom/truth.py
 include examples/research/duet/experience/headroom/world.cpp
@@ -2213,6 +2219,7 @@ include examples/research/duet/experience/origin_link/ASSIGNMENT.md
 include examples/research/duet/experience/origin_link/BEHAVIOR.md
 include examples/research/duet/experience/origin_link/CALENDAR.md
 include examples/research/duet/experience/origin_link/DIFFERENCE.md
+include examples/research/duet/experience/origin_link/EARLIER.md
 include examples/research/duet/experience/origin_link/FORECAST.md
 include examples/research/duet/experience/origin_link/HISTORY.md
 include examples/research/duet/experience/origin_link/MOTORS.md
@@ -2229,7 +2236,9 @@ include examples/research/duet/experience/origin_link/behavior.hpp
 include examples/research/duet/experience/origin_link/behavior.py
 include examples/research/duet/experience/origin_link/cohort.py
 include examples/research/duet/experience/origin_link/difference.py
+include examples/research/duet/experience/origin_link/earlier.py
 include examples/research/duet/experience/origin_link/exchange.hpp
+include examples/research/duet/experience/origin_link/forecast.py
 include examples/research/duet/experience/origin_link/history.hpp
 include examples/research/duet/experience/origin_link/history.py
 include examples/research/duet/experience/origin_link/motors.cpp
