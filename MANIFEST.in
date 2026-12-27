@@ -1847,6 +1847,9 @@ include examples/research/duet/experience/growth/pilot.cpp
 include examples/research/duet/experience/growth/pilot.py
 include examples/research/duet/experience/growth/study.cpp
 include examples/research/duet/experience/growth/study.py
+include examples/research/duet/experience/horizon/PLAN.md
+include examples/research/duet/experience/horizon/study.py
+include examples/research/duet/experience/horizon/world.cpp
 include examples/research/duet/experience/independent/PLAN.md
 include examples/research/duet/experience/independent/RESULTS.md
 include examples/research/duet/experience/independent/SIGNALS.md
@@ -2028,9 +2031,12 @@ include examples/research/duet/experience/selection/test_merit.py
 include examples/research/duet/experience/selection/test_shadow.py
 include examples/research/duet/experience/sense.hpp
 include examples/research/duet/experience/sparse/PLAN.md
+include examples/research/duet/experience/sparse/README.md
+include examples/research/duet/experience/sparse/check.cpp
 include examples/research/duet/experience/sparse/clock.hpp
 include examples/research/duet/experience/sparse/pilot.cpp
 include examples/research/duet/experience/sparse/study.py
+include examples/research/duet/experience/sparse/test_sparse.py
 include examples/research/duet/experience/sparse/world.cpp
 include examples/research/duet/experience/stationary.cpp
 include examples/research/duet/experience/stationary.py
