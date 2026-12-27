@@ -1,0 +1,225 @@
+{
+  "sample": {
+    "ticks": 68400,
+    "decisions": 34196213,
+    "sampled": 6839165,
+    "births": 210919,
+    "checked_copies": 421838
+  },
+  "C": {
+    "origins": 19,
+    "pairs": 3116,
+    "tiedOnly": 543,
+    "otherOnly": 206,
+    "both": 85,
+    "neither": 2282,
+    "matchedGap": 0.10815147625160462,
+    "omitOne": [
+      0.1012613875262789,
+      0.1155137676292814
+    ],
+    "tie": {
+      "eligible": 5172786,
+      "input": 1105588,
+      "scores": 1102562,
+      "actions": 751391,
+      "toRest": 720555,
+      "toFood": 19717,
+      "matched": 0.20154043645699615,
+      "inputRate": 0.2137316332050079,
+      "scorePerInput": 0.9972629948950242,
+      "choicePerScore": 0.6814954623866957,
+      "choicePerInput": 0.6796302058271255
+    },
+    "other": {
+      "eligible": 1536120,
+      "input": 436565,
+      "scores": 366182,
+      "actions": 169246,
+      "toRest": 90088,
+      "toFood": 54907,
+      "matched": 0.09338896020539153,
+      "inputRate": 0.28419980209879436,
+      "scorePerInput": 0.8387800213026697,
+      "choicePerScore": 0.4621909323778886,
+      "choicePerInput": 0.38767652010582615
+    },
+    "tests": {
+      "eligible": {
+        "wins": 14,
+        "losses": 5,
+        "ties": 0,
+        "p": 0.063568115234375,
+        "adjusted": 0.508544921875
+      },
+      "changedInput": {
+        "wins": 19,
+        "losses": 0,
+        "ties": 0,
+        "p": 0.000003814697265625,
+        "adjusted": 0.000030517578125
+      },
+      "matched": {
+        "wins": 18,
+        "losses": 1,
+        "ties": 0,
+        "p": 0.0000762939453125,
+        "adjusted": 0.0006103515625
+      },
+      "count": {
+        "wins": 19,
+        "losses": 0,
+        "ties": 0,
+        "p": 0.000003814697265625,
+        "adjusted": 0.000030517578125
+      }
+    }
+  },
+  "prior": {
+    "origins": 14,
+    "pairs": 2262,
+    "tiedOnly": 371,
+    "otherOnly": 178,
+    "both": 71,
+    "neither": 1642,
+    "matchedGap": 0.08532272325375774,
+    "omitOne": [
+      0.08084696823869104,
+      0.09416195856873823
+    ],
+    "tie": {
+      "eligible": 3871045,
+      "input": 813393,
+      "scores": 811254,
+      "actions": 540936,
+      "toRest": 518215,
+      "toFood": 14990,
+      "matched": 0.19540229885057472,
+      "inputRate": 0.21012233130847097,
+      "scorePerInput": 0.997370274885572,
+      "choicePerScore": 0.6667899326228284,
+      "choicePerInput": 0.6650364583909623
+    },
+    "other": {
+      "eligible": 1124571,
+      "input": 317738,
+      "scores": 315621,
+      "actions": 144463,
+      "toRest": 85027,
+      "toFood": 39328,
+      "matched": 0.11007957559681697,
+      "inputRate": 0.2825415202775103,
+      "scorePerInput": 0.9933372778830357,
+      "choicePerScore": 0.45771035514113445,
+      "choicePerInput": 0.45466075823477203
+    }
+  },
+  "alternatives": {
+    "origins": 5,
+    "pairs": 854,
+    "tiedOnly": 172,
+    "otherOnly": 28,
+    "both": 14,
+    "neither": 640,
+    "matchedGap": 0.1686182669789227,
+    "omitOne": [
+      0.16115107913669063,
+      0.17614424410540916
+    ],
+    "tie": {
+      "eligible": 1301741,
+      "input": 292195,
+      "scores": 291308,
+      "actions": 210455,
+      "toRest": 202340,
+      "toFood": 4727,
+      "matched": 0.21779859484777517,
+      "inputRate": 0.22446477448278881,
+      "scorePerInput": 0.9969643559951402,
+      "choicePerScore": 0.7224484051244731,
+      "choicePerInput": 0.7202553089546364
+    },
+    "other": {
+      "eligible": 411549,
+      "input": 118827,
+      "scores": 50561,
+      "actions": 24783,
+      "toRest": 5061,
+      "toFood": 15579,
+      "matched": 0.04918032786885246,
+      "inputRate": 0.28873111099771837,
+      "scorePerInput": 0.4255009383389297,
+      "choicePerScore": 0.4901604003085382,
+      "choicePerInput": 0.2085637102678684
+    }
+  },
+  "D": {
+    "origins": 19,
+    "pairs": 2198,
+    "tiedOnly": 15,
+    "otherOnly": 13,
+    "both": 0,
+    "neither": 2170,
+    "matchedGap": 0.0009099181073703367,
+    "omitOne": [
+      -0.0014612761811982464,
+      0.003396409509946628
+    ],
+    "tie": {
+      "eligible": 4234655,
+      "input": 941184,
+      "scores": 186550,
+      "actions": 14772,
+      "toRest": 10912,
+      "toFood": 2681,
+      "matched": 0.006824385805277525,
+      "inputRate": 0.22225753928005942,
+      "scorePerInput": 0.1982077893376853,
+      "choicePerScore": 0.07918520503886357,
+      "choicePerInput": 0.015695124439004487
+    },
+    "other": {
+      "eligible": 1223577,
+      "input": 320825,
+      "scores": 50395,
+      "actions": 7174,
+      "toRest": 1496,
+      "toFood": 4059,
+      "matched": 0.005914467697907188,
+      "inputRate": 0.26220254221843003,
+      "scorePerInput": 0.15707940465986128,
+      "choicePerScore": 0.1423553924000397,
+      "choicePerInput": 0.022361100288319176
+    },
+    "tests": {
+      "eligible": {
+        "wins": 5,
+        "losses": 14,
+        "ties": 0,
+        "p": 0.063568115234375,
+        "adjusted": 0.508544921875
+      },
+      "changedInput": {
+        "wins": 6,
+        "losses": 13,
+        "ties": 0,
+        "p": 0.1670684814453125,
+        "adjusted": 1
+      },
+      "matched": {
+        "wins": 4,
+        "losses": 2,
+        "ties": 13,
+        "p": 0.6875,
+        "adjusted": 1
+      },
+      "count": {
+        "wins": 16,
+        "losses": 2,
+        "ties": 1,
+        "p": 0.001312255859375,
+        "adjusted": 0.010498046875
+      }
+    }
+  }
+}

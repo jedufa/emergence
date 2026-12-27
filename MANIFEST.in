@@ -2524,6 +2524,9 @@ include examples/research/duet/experience/native_return/run.py
 include examples/research/duet/experience/native_return/survivor.json
 include examples/research/duet/experience/native_return/survivor.py
 include examples/research/duet/experience/natural_ties/PLAN.md
+include examples/research/duet/experience/natural_ties/README.md
+include examples/research/duet/experience/natural_ties/decisions.json
+include examples/research/duet/experience/natural_ties/explore.mjs
 include examples/research/duet/experience/natural_ties/forecast.py
 include examples/research/duet/experience/natural_ties/gate.hpp
 include examples/research/duet/experience/natural_ties/matched/PLAN.md
@@ -2538,6 +2541,7 @@ include examples/research/duet/experience/natural_ties/measurement/windows.csv
 include examples/research/duet/experience/natural_ties/paths.cpp
 include examples/research/duet/experience/natural_ties/run.py
 include examples/research/duet/experience/natural_ties/verify.py
+include examples/research/duet/experience/natural_ties/wiring.csv
 include examples/research/duet/experience/one_world.py
 include examples/research/duet/experience/opening/CLOSURE_PLAN.md
 include examples/research/duet/experience/opening/CLOSURE_RESULTS.md
