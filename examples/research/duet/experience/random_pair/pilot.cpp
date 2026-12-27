@@ -8,7 +8,8 @@ int main() {
         Tracker t(128);
         Habitat env(key,interleaved,2,limit,60);
         auto r=play(*z,env,2400,144,true,Test{},t);
-        std::cout<<key<<','<<mode<<','<<int(split)<<','<<c.food<<','<<c.energy<<','<<t.grand
+        // -1 when the initialization did not use this diagnostic draw.
+        std::cout<<key<<','<<mode<<','<<int(split)<<','<<(mode==Model::all ? -1 : c.food)<<','<<(mode==Model::single ? c.energy : -1)<<','<<t.grand
                  <<','<<t.two<<','<<t.first<<','<<r.active<<','<<r.births<<','<<r.ticks<<std::endl;
     }
 }

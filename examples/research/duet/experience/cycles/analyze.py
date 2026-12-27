@@ -53,6 +53,11 @@ def records(panel, garden, keys=run.KEYS):
                 a.require(row[:5]==[str(seed),route+"_"+str(period),policy,str(prev),str(prev*48)]
                           and len(row)==9 and all(0<=int(x)<=prev*48 for x in row[5:]), "assay mismatch")
                 rec[policy] = a.ratio(int(row[6])-int(row[7]),48*prev)
+                if policy=="own":
+                    pp,pn,np,nn = map(int,row[5:])
+                    rec["early_effect"] = a.ratio(pp+pn-np-nn,96*prev)
+                    rec["recent_effect"] = a.ratio(pp+np-pn-nn,96*prev)
+                    a.require(rec["early_effect"]-rec["recent_effect"]==rec["own"],"decomposition")
             summary[seed,route,period] = rec
     return summary
 

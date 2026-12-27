@@ -50,7 +50,11 @@ def validate(key,rows,branches,previous=None):
     original = [row[4:] for row in rows[:28]]
     f.study.validate(seed,original,gain)
     if previous:
-        a.require(original==[v for v in read(previous)[1:] if int(v[0])==seed],"past run differs")
+        with previous.open(newline="") as data:
+            cache = csv.reader(data)
+            a.require(next(cache,None)==f.study.HEADER,"previous header")
+            expected = [v for v in cache if v[:2]==[str(seed),str(gain)] and v[2] in ("source","hard")]
+        a.require(original==expected,"past run differs")
     if seed==f.SEED:
         data = "\n".join(",".join(r) for r in [f.study.HEADER,*original])+"\n"
         a.require(sha256(data.encode()).hexdigest()==f.ROWS,"original measurement digest")
@@ -127,6 +131,9 @@ def main():
         for key,rows in zip(keys,pool.map(lambda k:run(exe,k,args.out,args.previous), keys)):
             print(name(key),f"{time.monotonic()-start:.1f}s",flush=True)
             if key==KEYS[0]:
+                from examples.research.duet.experience.native_return.analyze import check
+                check(args.out/name(key))
+                print("Verified all 85 boundaries together with choice and population tables.")
                 print("All 29 previous state and event entries matched. Prior reduced intercept, CPU ecology.")
             for v in rows[27::28]:
                 print("Completed",v["start"]+v["ticks"],"alive",v["active"],"depth 3+",v["third"],

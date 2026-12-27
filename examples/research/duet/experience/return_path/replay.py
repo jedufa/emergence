@@ -42,6 +42,12 @@ def preference(r):
     return (pn-np)/cases if cases else None
 
 
+def marginals(row):
+    # Descriptive decomposition. Flip each harvest while averaging the other.
+    n,pp,pn,np,nn=map(int,row[4:])
+    return ((pp+pn-np-nn)/(2*n),(pp+np-pn-nn)/(2*n)) if n else (None,None)
+
+
 def audit(directory,mode,reference=None):
     rows,assays,roots=[read(directory/(s+".raw")) for s in ("path","assay","ancestry")]
     steps=list(timing(mode))
@@ -72,6 +78,8 @@ def audit(directory,mode,reference=None):
             row=assays[2*i+j]
             a.require(row[:4]==[str(SEED),str(t),policy,str(active)],"context")
             scores.append(preference(row))
+            if not j:
+                earlier,recent=marginals(row)
         at+=actual
         grand=r["grand"]
         depth=int(root[5])
@@ -79,7 +87,8 @@ def audit(directory,mode,reference=None):
         history.append(dict(mode=mode,period=period,regime=label,tick=t,completed=at,risk=risk,
                             active=active,earnings=r["earned"]-r["lost"],decisions=r["decisions"],
                             births=r["births"],births_total=births,ancestry=depth,deep=r["deep"],
-                            width=a.ratio(r["power"],active),fees=r["paid"],own=scores[0],fixed=scores[1]))
+                            width=a.ratio(r["power"],active),fees=r["paid"],own=scores[0],fixed=scores[1],
+                            earlier=earlier,recent=recent))
     return history
 
 

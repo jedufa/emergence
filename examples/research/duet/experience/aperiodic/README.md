@@ -115,3 +115,36 @@ These analyses reuse the first 32 origins. For one unbranched
 trajectory pass `--one 0 --initial two --future two` to cross.py with
 a fresh output path and no reference panel. The duration series also
 supports `--one INDEX`. Independent paths do not need panel data.
+
+## Checks completed
+
+* The direct host build emitting zero for feature 14 reproduced all 28
+  windows from the selected uninterrupted history. The primary method
+  masks the corresponding weight in each action. Both keep every
+  inherited locus in place.
+* After extracting the shared environment implementation we repeated
+  both clock arms and all branches at index zero. All 76 measurement
+  rows matched. Replaying the same index with two-step exposure and
+  the new two-step future, without alternatives or the standardized
+  assay, matched all 28 cross-over rows on that path.
+* The [calendar audit](calendar.cpp) checked a dense reference against
+  the simulation's lazy recurrence at 81,100,800 site-ticks. It used
+  16 sites per origin across both mild exposures, the continuing two-step
+  challenge and both fresh challenges. A second check queried only every
+  67th tick with staggered starts and the final tick to exercise skipped
+  visits. Both checks passed. In the two fresh challenges the respective
+  lag-one and lag-two correlations were 0.875 and 0.765 for one-step
+  persistence, 0.199 and 0.850 for two-step persistence. After a safe
+  then spoiled outcome at a fixed site, the following observation was
+  spoiled 92.11% and 7.83% of the time respectively. Reversing the
+  outcomes gave 4.78% and 89.05%. These are field measurements without
+  conditioning on the presence of any agent.
+* All eight focused tests passed. Re-reading the measured tables
+  reproduced the effect summaries. The first attempted test launch
+  lacked pytest on that interpreter's import path. The rerun used the
+  available test dependencies. Neither invocation selected origins
+  or changed any evolutionary trajectory.
+
+These checks cover the CPU research implementation. The selected-run
+fingerprints verify measurements at observation boundaries. They do
+not trace every internal state or every decision in the world.
