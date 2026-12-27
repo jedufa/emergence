@@ -38,3 +38,16 @@ series. None of those keys enters the new tests.
    during restoration covered a smaller set of 4,589 identifiers.
    A private compressed backup now copies complete files in batches.
    It checks line counts and file integrity without interpreting outcomes.
+6. At 15:26 UTC a standard-price worker began in parallel with that
+   batch. The initial 64 cheaper histories completed at 15:29. We
+   called the original `group` function with resume enabled for the
+   remaining cheaper keys, running alongside standard-price cases in
+   separate directories. A local concurrency limit around case launches
+   let us change the worker count without changing inputs. Both
+   queues use the same `run.execute` as the original panel. The
+   recheck during restoration covered 6,670 identifiers at launch.
+7. For better recovery, we wrote [checkpoints](checkpoints.py) of
+   predictions for each complete block of 64 keys before reading
+   challenge results. Every block uses the original development
+   reader. The previously planned full forecast is still required.
+   Its rows must agree byte for byte with the concatenated blocks.

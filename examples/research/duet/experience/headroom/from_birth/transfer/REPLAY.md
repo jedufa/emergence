@@ -9,6 +9,7 @@ d=examples/research/duet/experience/headroom/from_birth/transfer
 python3 -BS "$d/../forecast/test_forecast.py"
 python3 -BS "$d/test_transfer.py"
 python3 -BS "$d/switch/test_switch.py"
+python3 -BS "$d/checkpoints.py"
 python3 -BS "$d/audit.py"
 python3 -BS "$d/switch/audit.py"
 python3 -BS "$d/crosscheck.py" --switch "$d/switch/data"
@@ -49,6 +50,9 @@ w=$(mktemp -d)
 python3 -BS "$d/panel.py" "$w/raw" --jobs 2
 python3 -BS "$d/forecast.py" "$w/raw" "$w/flags.csv"
 cmp "$w/flags.csv" "$d/predictions.csv"
+python3 -BS "$d/checkpoints.py" --raw "$w/raw" --folder "$w/blocks"
+python3 -BS "$d/checkpoints.py" --folder "$w/blocks" --predictions "$w/flags.csv"
+diff -r "$d/checkpoints" "$w/blocks"
 python3 -BS "$d/audit.py" "$w/data" --build --raw "$w/raw" --predictions "$w/flags.csv"
 diff -r "$d/data" "$w/data"
 python3 -BS "$d/switch/run.py" "$w/raw-switch" --jobs 2
