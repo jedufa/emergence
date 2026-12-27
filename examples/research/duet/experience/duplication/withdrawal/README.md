@@ -52,3 +52,27 @@ ordinary outputs. Mode 1 copies, mode 2 uses random signs. Arm 0
 is intact and arm 2 clears marks. Counts and terminal hashes use
 the same definition as in the main panel. The paired files each
 include all 32 trajectories, including the early failures.
+
+## Which row accounted for the difference on the original field?
+
+We then applied the [row plan](ROW_PLAN.md) to both original fields.
+In the [table](rows.csv), unit numbers begin at zero. Operation 0
+removes only the marks at that index. Operation 1 removes the marks
+at every other index. Entries and agents count what was removed.
+Unmarked material, including the rest of the same row, stays intact.
+
+For the copy origin, **only the third row** (index 2) gave extinction
+when its marks alone were removed and survival when its marks alone
+were retained. Removing those 365 entries from 246 agents led to
+extinction after 801 steps. Retaining them while clearing the other
+1,308 left 505 agents. Removing the 729 marks in the next row left
+512 agents. The number of affected entries alone does not explain
+the outcome. Several positions produced both directions in the
+random-sign population, including one with only seven marks.
+
+Run `python3 -BS rows.py` to check the complementary counts and
+unchanged controls. Add `--replay` to regenerate the two histories,
+all 20 interventions and their endpoints. Two different builds
+matched each discovery result and every observation and end hash.
+These are positions in living descendants. The comparison groups
+many physical entries and cannot identify one writing ancestor.
