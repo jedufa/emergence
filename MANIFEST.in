@@ -2105,8 +2105,13 @@ include examples/research/duet/experience/filters/inheritance/outputs/older/test
 include examples/research/duet/experience/filters/inheritance/outputs/older/ties/PLAN.md
 include examples/research/duet/experience/filters/inheritance/outputs/older/verify.py
 include examples/research/duet/experience/filters/inheritance/outputs/restore/PLAN.md
+include examples/research/duet/experience/filters/inheritance/outputs/restore/README.md
 include examples/research/duet/experience/filters/inheritance/outputs/restore/continue.cpp
+include examples/research/duet/experience/filters/inheritance/outputs/restore/data/episodes.csv
+include examples/research/duet/experience/filters/inheritance/outputs/restore/data/patterns.csv
+include examples/research/duet/experience/filters/inheritance/outputs/restore/data/windows.csv
 include examples/research/duet/experience/filters/inheritance/outputs/restore/run.py
+include examples/research/duet/experience/filters/inheritance/outputs/restore/test_restore.py
 include examples/research/duet/experience/filters/inheritance/outputs/restore/verify.py
 include examples/research/duet/experience/filters/inheritance/outputs/run.py
 include examples/research/duet/experience/filters/inheritance/outputs/split.hpp
