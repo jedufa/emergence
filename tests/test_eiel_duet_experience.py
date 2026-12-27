@@ -6,12 +6,12 @@ import subprocess
 import numpy as np
 import pytest
 
-from examples.research.duet.experience import confirm, screen, transport, earned, pair, stationary
+from examples.research.duet.experience import confirm, screen, transport, earned, pair, stationary, moderate, payment
 
 
 def test_disjoint_feedback_panels():
-    keys=[study.seeds(i) for study in (confirm,transport,earned,pair,stationary) for i in range(study.N)]
-    assert len({k for key in keys for k in key[:2]})==960
+    keys=[study.seeds(i) for study in (confirm,transport,earned,pair,stationary,moderate) for i in range(study.N)]
+    assert len({k for key in keys for k in key[:2]})==1152
     assert {q[2:] for q in keys}=={(8,8)}
     assert len(confirm.STAGES)==len(set(confirm.STAGES))==24
     assert len(transport.STAGES)==len(set(transport.STAGES))==56
@@ -114,6 +114,23 @@ def test_stationary_distinguishes_source_failure_and_host_failure():
     assert len(x)==10
     assert x["source"].tolist()==[1,0] and x["ramp"].tolist()==[0,-1]
     assert x["training"].tolist()==[0,4]
+
+
+def test_stress_test_uses_long_window_and_replication_uses_fresh_starts():
+    rows=records(moderate,screen.HEADER)
+    moderate.validate(moderate.seeds(0),rows)
+    rows[moderate.STAGES.index("last_start")][screen.HEADER.index("mutations")]="1"
+    with pytest.raises(ValueError,match="mutation"):
+        moderate.validate(moderate.seeds(0),rows)
+    d={k:dict(alive=np.array([0,5]),breeders=np.array([0,6]))
+       for k in payment.STAGES+moderate.STAGES}
+    d["ongoing_long"]["breeders"][:]=[2,3]
+    d["repeat_long"]["breeders"][:]=[3,2]
+    d["ongoing"]["breeders"][:]=[8,0]
+    d["repeat"]["breeders"][:]=[1,2]
+    assert payment.effects(d)["continuing"].tolist()==[-1,1]
+    assert moderate.effects(d)["continuing"].tolist()==[7,-2]
+    assert len(payment.STAGES)==21 and len(moderate.STAGES)==20
 
 
 def records(study,header):

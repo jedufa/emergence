@@ -3,12 +3,12 @@ import argparse
 from pathlib import Path
 if __package__:
     from . import compare, panel, tables
-    from .experience import confirm, transport, earned, pair, stationary
+    from .experience import confirm, transport, earned, pair, stationary, payment, moderate
 else:
     import sys
     sys.path.insert(0,str(Path(__file__).resolve().parents[3]))
     from examples.research.duet import compare, panel, tables
-    from examples.research.duet.experience import confirm, transport, earned, pair, stationary
+    from examples.research.duet.experience import confirm, transport, earned, pair, stationary, payment, moderate
 
 
 def vectors(out, data, effects):
@@ -55,7 +55,7 @@ def agreement(source,out):
 
 
 def feedback(source,out,study):
-    d=study.load(source)
+    d=study.load(source,source.with_name("pair.csv")) if study is payment else study.load(source)
     vectors(out,d,study.effects(d))
     arms=[]
     for k,x in d.items():
@@ -91,7 +91,7 @@ def feedback(source,out,study):
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("study",choices=["agreement","personal","conserve","earned","pair","stationary"])
+    p.add_argument("study",choices=["agreement","personal","conserve","earned","pair","stationary","payment","moderate"])
     p.add_argument("source",type=Path)
     p.add_argument("output",type=Path)
     args=p.parse_args()
@@ -99,5 +99,5 @@ if __name__=="__main__":
     if args.study=="agreement":
         agreement(args.source,args.output)
     else:
-        studies={"personal":confirm,"conserve":transport,"earned":earned,"pair":pair,"stationary":stationary}
+        studies={"personal":confirm,"conserve":transport,"earned":earned,"pair":pair,"stationary":stationary,"moderate":moderate,"payment":payment}
         feedback(args.source,args.output,studies[args.study])

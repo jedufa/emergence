@@ -58,3 +58,7 @@ Origin 930133468 reached the end of curve 3 and then failed in the recipient. Th
 Every success on the direct path also succeeded on curve 3. Its gain was positive in all four sign conventions. The two paths with 50 surviving transfers succeeded on different origins in 24 cases. A majority in future starts is unresolved. The direct branch is shorter, so the comparison changes duration, experience, opportunity for mutation and random trajectory together. Curves 1 to 3 have equal durations. Similar results for two schedules weaken the rationale for insisting on exactly 496 / 592.
 
 The intervals in each table use 20,000 paired whole-origin bootstrap resamples with two-sided Bonferroni tails across that study's seven effects. They do not cover the whole sequence of exploratory design choices. The two sets of 96 are independent. Population size, harvest and reproduction refer to a constructed W32 task.
+
+## Follow-up
+
+The [complete founder census](reachable/README.md) tests every reachable history, including failures.

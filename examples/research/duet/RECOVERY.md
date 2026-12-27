@@ -64,3 +64,7 @@ None of the scrambled or feedback-cut populations survived to the second period.
 ## What to try next
 
 Address the drop before full exposure. A [development screen](ramp/README.md) tried shared plateaus and staggered exposure on 12 of these origins. Its selected schedule was frozen for a [new independent experiment](ramp/PLAN.md). Keep late births, environment and continued mutation explicit. Neither improved cleanup nor better survival alone demonstrates a new decision rule.
+
+## Follow-up
+
+See the [independent schedule result](ramp/RESULTS.md) and the [lineage audit](anomaly/README.md) of the exceptional mistimed transfer.

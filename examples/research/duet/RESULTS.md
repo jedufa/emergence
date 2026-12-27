@@ -86,3 +86,7 @@ Circuit-only transfers elicited a stronger fixed-grid joint response than full t
 ## The ecology still matters
 
 The full genome gave 80 surviving transfers with one extra unit of waste removal per tick, 16 with one every fourth tick and zero with ordinary cleanup. The earlier recommendation of every fourth tick was for a different task and for continuing populations after adaptation. It cannot be carried across to founding new populations facing two hazards. In this experiment we supplied the additional environmental recovery. A behavioral replacement for it remains an open problem.
+
+## Follow-up
+
+The [founder bias analysis](bias/README.md), [retention studies](RETENTION.md), [longer forecasts](DEPTH.md), [transport comparison](RECOVERY.md) and [agreement experiment](AGREEMENT.md) test different parts of this result. The [personal feedback study](experience/RESULTS.md) removes both external warnings.

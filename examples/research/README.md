@@ -4,6 +4,8 @@ This directory contains research controls and executable checks. Pin the full so
 
 ## W32
 
+Start with [the two-reading experiments](duet/README.md) for the latest CPU results, [decision log](duet/WORKLOG.md) and [reproduction guide](duet/REPRODUCE.md). For an existing pinned GPU campaign see the [read-only snapshot](week/SNAPSHOT.md) and [paired crossover analysis](week/EXTENSION.md).
+
 See the [CPU two-tick study](delay/README.md) for experiments in which the circuit receives no risk clock, remembered site or gather veto. The [results](delay/RESULTS.md) include transfer to fresh populations, connection removal and a 12,600-tick stress test.
 
 See the [one-command W32 GPU study](week/README.md), its [work plan](week/PLAN.md) and [CPU findings](week/ACHIEVEMENTS.md) for the delayed-warning experiments.
