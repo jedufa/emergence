@@ -1,8 +1,30 @@
 #include "cell.hpp"
+#include <sstream>
 
 int main() {
     using namespace memory;
     static_assert(n==2);
+    // Construct a donor that died during a productive last source interval.
+    // The donor report retains those events. A host that never ran has none.
+    {
+        auto extinct=std::make_unique<State>(1050000013,Env{1,1,1,96});
+        extinct->w.header()[kActiveCount]=0;
+        extinct->m.births=7;
+        extinct->m.breeders=3;
+        extinct->m.mutations=5;
+        std::ostringstream result;
+        auto* stdout_buffer=std::cout.rdbuf(result.rdbuf());
+        Totals source{};
+        source.ticks=19;
+        source.emit(*extinct,true);
+        Totals host{};
+        host.emit(*extinct,true);
+        std::cout.rdbuf(stdout_buffer);
+        auto rows=result.str();
+        assert(rows.starts_with(",0,7,3,5,19,"));
+        assert(rows.substr(rows.find('\n')+1).find_first_not_of(",0\n")==std::string::npos);
+        assert(extinct->m.births==7);
+    }
     Config net{1023,0,0,1,1,2,7,1,1};
     for (int i=0;i<2;++i) {
         const int j=1-i;

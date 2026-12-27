@@ -139,7 +139,11 @@ struct Totals {
     long steady{},changed{},altered{};
     long matched{},prefer{},avoid{},stable{},absent{},coded{},inexact{};
     void emit(State& z,bool extended=false) const {
-        for (long x:{long(z.live()),z.m.births,z.m.breeders,z.m.mutations,ticks,decisions,
+        // A missing recipient uses its extinct source for the empty census.
+        // Its last nonempty source window may have included births.
+        const Counts empty{};
+        const auto& m=(!ticks && !z.live()) ? empty : z.m;
+        for (long x:{long(z.live()),m.births,m.breeders,m.mutations,ticks,decisions,
                     risk,gathers,risky,good,bad,earned,lost,first,checked,pairs,visible,up,down,
                     both,neither,steady,changed,altered}) std::cout << ',' << x;
         if (extended) for (long x:{matched,prefer,avoid,stable,absent,coded,inexact})
