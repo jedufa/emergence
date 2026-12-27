@@ -1815,6 +1815,8 @@ include examples/research/duet/experience/aperiodic/environment.hpp
 include examples/research/duet/experience/aperiodic/garden.hpp
 include examples/research/duet/experience/aperiodic/garden.py
 include examples/research/duet/experience/aperiodic/matched.hpp
+include examples/research/duet/experience/aperiodic/parts.cpp
+include examples/research/duet/experience/aperiodic/parts.py
 include examples/research/duet/experience/aperiodic/replay.py
 include examples/research/duet/experience/aperiodic/study.py
 include examples/research/duet/experience/aperiodic/test_aperiodic.py
@@ -1892,6 +1894,7 @@ include examples/research/duet/experience/erosion/run.py
 include examples/research/duet/experience/erosion/score.py
 include examples/research/duet/experience/erosion/study.cpp
 include examples/research/duet/experience/erosion/test_erosion.py
+include examples/research/duet/experience/fertility/BOUNDARY.md
 include examples/research/duet/experience/fertility/PLAN.md
 include examples/research/duet/experience/fertility/run.py
 include examples/research/duet/experience/fertility/world.cpp
@@ -2056,6 +2059,7 @@ include examples/research/duet/experience/microscope/viewer.html.in
 include examples/research/duet/experience/moderate.cpp
 include examples/research/duet/experience/moderate.py
 include examples/research/duet/experience/native_return/PLAN.md
+include examples/research/duet/experience/native_return/history.cpp
 include examples/research/duet/experience/one_world.py
 include examples/research/duet/experience/opportunity/PLAN.md
 include examples/research/duet/experience/opportunity/analyze.py

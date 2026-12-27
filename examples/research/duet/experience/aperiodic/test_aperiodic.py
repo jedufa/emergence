@@ -114,3 +114,43 @@ def test_duration_midrank_fisher_and_ties():
     assert duration.fisher([0]*10, group)["p"] == 1
     assert duration.paired([0, 0, 0])["p"] == 1
     assert duration.paired([1, 2, 3, 4, 0])["p"] == 0.125
+
+
+def test_mixed_signs_follow_the_designated_component(tmp_path):
+    import csv
+    from examples.research.duet.experience.aperiodic import parts
+
+    path = tmp_path/"example.csv"
+
+    def write(which, corrupt=False):
+        with path.open("w", newline="") as stream:
+            out = csv.writer(stream)
+            out.writerow(parts.HEADER)
+            for key in parts.schedule():
+                group, k, h, m = key
+                for width in range(6):
+                    out.writerow([*key, width, *([0]*7)])
+                perturb = int(corrupt and group == "mixed")
+                reference = parts.REFERENCE[h if which == "hidden" else m]
+                out.writerow([*key, 6, 512, 6144-perturb, 6144, *reference])
+
+    for component in ("hidden", "motor"):
+        write(component)
+        evidence = parts.summarize(path)
+        assert evidence["by_hidden"] == (component == "hidden")
+        assert evidence["by_motor"] == (component == "motor")
+    write("hidden", corrupt=True)
+    with pytest.raises(ValueError, match="motor edit changed hidden signs"):
+        parts.summarize(path)
+
+
+def test_same_recipients_before_both_transfer_futures():
+    from examples.research.duet.experience.aperiodic import transfer
+
+    rows = [[str(transfer.SEED), "one", mode, str(trial), phase, str(part),
+             *(["0"]*(len(transfer.HEADER)-6))]
+            for mode, trial, phase, part in transfer.schedule()]
+    rows[23][6] = rows[24][6] = "3"
+    rows[28][6] = "2"
+    with pytest.raises(ValueError, match="invalid transfer probe"):
+        transfer.validate("one", rows)
