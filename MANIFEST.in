@@ -1882,6 +1882,10 @@ include examples/research/duet/experience/level/strict.py
 include examples/research/duet/experience/level/study.hpp
 include examples/research/duet/experience/level/test_level.py
 include examples/research/duet/experience/level/test_strict.py
+include examples/research/duet/experience/limits/README.md
+include examples/research/duet/experience/limits/check_legacy.py
+include examples/research/duet/experience/limits/checks.cpp
+include examples/research/duet/experience/limits/supply.py
 include examples/research/duet/experience/memory/ACQUIRED.md
 include examples/research/duet/experience/memory/ANATOMY.md
 include examples/research/duet/experience/memory/ANATOMY_PLAN.md
@@ -1978,6 +1982,15 @@ include examples/research/duet/experience/rescue/place.hpp
 include examples/research/duet/experience/rescue/rescue.cpp
 include examples/research/duet/experience/rescue/rescue.py
 include examples/research/duet/experience/rescue/test_rescue.py
+include examples/research/duet/experience/reversal/PLAN.md
+include examples/research/duet/experience/reversal/build.py
+include examples/research/duet/experience/reversal/experiment.cpp
+include examples/research/duet/experience/reversal/pilot.cpp
+include examples/research/duet/experience/reversal/pilot.py
+include examples/research/duet/experience/reversal/score.py
+include examples/research/duet/experience/reversal/study.py
+include examples/research/duet/experience/reversal/trace.hpp
+include examples/research/duet/experience/reversal/weather.hpp
 include examples/research/duet/experience/screen.cpp
 include examples/research/duet/experience/screen.py
 include examples/research/duet/experience/selection/MERIT.md
