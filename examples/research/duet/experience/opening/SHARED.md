@@ -2,7 +2,8 @@
 
 Seed **4130827752**, index 79 of the [independent panel](LONG_PLAN.md),
 was its first shared-cost survivor in file order. We chose to trace this
-case after seeing it. It adds no replication to the panel. Every comparison
+case while the panel was running. At completion the planned fallback
+pointed to the same origin. It adds no replication to the panel. Every comparison
 below starts with this seed, with no imported agents, adjacent policy
 copies, assigned actions or added memory loci. Memory growth, a balance
 reading, a designed food process, an opening for reproduction and the
