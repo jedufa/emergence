@@ -87,14 +87,21 @@ struct Bill {
     void realized(int j,int x) const { assert(expected[j]==x); }
 
     void charge(Arena& z,uint2 key,int* scores) {
+        collect(z,key,scores,[](int,int width) { return width; });
+    }
+
+    template<class Size>
+    void collect(Arena& z,uint2 key,int* scores,Size charged_width) {
         int slots[kCapacity],n=0,bill=0;
         for (int j=0;j<kCapacity;++j) if (z.w.alive(j)) {
             const int width=z.net[j].size();
             slots[n++]=j;
             q.exposure+=width;
             q.squared+=width*width;
-            const bool owe=denom && width &&
-                int(counter_rng32(key,0x71d2c0u,z.w.ids()[j],0,0)&(denom-1))<width;
+            const int due=charged_width(j,width);
+            assert(0<=due && due<=width);
+            const bool owe=denom && due &&
+                int(counter_rng32(key,0x71d2c0u,z.w.ids()[j],0,0)&(denom-1))<due;
             fee[j]=owe && !pool;
             bill+=owe;
         }

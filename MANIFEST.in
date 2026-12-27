@@ -1852,6 +1852,9 @@ include examples/research/duet/experience/crosscheck/probe.cpp
 include examples/research/duet/experience/crosscheck/test_diploid_oracle.py
 include examples/research/duet/experience/demo.py
 include examples/research/duet/experience/dormant/PLAN.md
+include examples/research/duet/experience/dormant/graph.hpp
+include examples/research/duet/experience/dormant/study.py
+include examples/research/duet/experience/dormant/world.cpp
 include examples/research/duet/experience/earned.cpp
 include examples/research/duet/experience/earned.py
 include examples/research/duet/experience/edge63/PLAN.md
@@ -2029,6 +2032,10 @@ include examples/research/duet/experience/memory/threshold.cpp
 include examples/research/duet/experience/memory/threshold.py
 include examples/research/duet/experience/memory/unbroken.cpp
 include examples/research/duet/experience/memory/unbroken.py
+include examples/research/duet/experience/microscope/README.md
+include examples/research/duet/experience/microscope/capture.cpp
+include examples/research/duet/experience/microscope/extract.py
+include examples/research/duet/experience/microscope/test_microscope.py
 include examples/research/duet/experience/moderate.cpp
 include examples/research/duet/experience/moderate.py
 include examples/research/duet/experience/one_world.py
@@ -2101,6 +2108,7 @@ include examples/research/duet/experience/rescue/rescue.cpp
 include examples/research/duet/experience/rescue/rescue.py
 include examples/research/duet/experience/rescue/test_rescue.py
 include examples/research/duet/experience/return_path/PLAN.md
+include examples/research/duet/experience/return_path/TIME.md
 include examples/research/duet/experience/return_path/path.cpp
 include examples/research/duet/experience/reversal/DETAILS.md
 include examples/research/duet/experience/reversal/PILOT.md
