@@ -1824,6 +1824,7 @@ include examples/research/duet/experience/founding/pilot.py
 include examples/research/duet/experience/founding/run.py
 include examples/research/duet/experience/founding/test_founding.py
 include examples/research/duet/experience/independent/PLAN.md
+include examples/research/duet/experience/independent/audit.py
 include examples/research/duet/experience/independent/checks.cpp
 include examples/research/duet/experience/independent/compiler.py
 include examples/research/duet/experience/independent/independent.cpp
@@ -1864,7 +1865,9 @@ include examples/research/duet/experience/level/test_level.py
 include examples/research/duet/experience/level/test_strict.py
 include examples/research/duet/experience/memory/ACQUIRED.md
 include examples/research/duet/experience/memory/ANATOMY_PLAN.md
+include examples/research/duet/experience/memory/DURATION.md
 include examples/research/duet/experience/memory/DURATION_PLAN.md
+include examples/research/duet/experience/memory/ESTABLISH_PLAN.md
 include examples/research/duet/experience/memory/FLEXIBLE_PLAN.md
 include examples/research/duet/experience/memory/INPLACE_PLAN.md
 include examples/research/duet/experience/memory/PLAN.md
@@ -1877,6 +1880,8 @@ include examples/research/duet/experience/memory/cell.hpp
 include examples/research/duet/experience/memory/continue.cpp
 include examples/research/duet/experience/memory/duration.py
 include examples/research/duet/experience/memory/enumerate_paths.py
+include examples/research/duet/experience/memory/establish.cpp
+include examples/research/duet/experience/memory/establish.py
 include examples/research/duet/experience/memory/explore.py
 include examples/research/duet/experience/memory/flexible.py
 include examples/research/duet/experience/memory/inplace.cpp
@@ -1890,6 +1895,7 @@ include examples/research/duet/experience/memory/screen.cpp
 include examples/research/duet/experience/memory/small.py
 include examples/research/duet/experience/memory/test_anatomy.py
 include examples/research/duet/experience/memory/test_duration.py
+include examples/research/duet/experience/memory/test_early_schedule.py
 include examples/research/duet/experience/memory/test_flexible.py
 include examples/research/duet/experience/memory/test_inplace.py
 include examples/research/duet/experience/memory/test_single_energy.py

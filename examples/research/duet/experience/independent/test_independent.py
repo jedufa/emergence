@@ -71,3 +71,31 @@ def test_paired_contrasts_and_missing_observations():
     np.testing.assert_array_equal(x["isolated"],[1,3,0])
     np.testing.assert_array_equal(x["choice"],[.5,-.25,0])
     np.testing.assert_array_equal(x["longer"],[1,-1,0])
+
+
+def test_audit_rechecks_joint_origin_resampling(tmp_path):
+    from examples.research.duet.experience.independent import audit
+
+    cases=[]
+    for i in range(13):
+        case={k:dict(alive=0,breeders=0,matched=0,prefer=0,avoid=0)
+              for k in study.layout(study.PHASES)}
+        case[24,"intact"].update(alive=int(i%3==0),breeders=i*11,matched=i*6,prefer=i*2)
+        case[24,"ongoing"].update(alive=int(i%2==0),breeders=i*10)
+        case[6,"ongoing"].update(alive=int(i%7==0))
+        case[24,"same_on"].update(breeders=i*7)
+        case[24,"cut_on"].update(breeders=(12-i)*2)
+        cases.append(case)
+    data={name:{k:np.array([case[name][k] for case in cases])
+                for k in record}
+          for name,record in cases[0].items()}
+    report=study.summarize(study.effects(data),seed=134771,draws=20000)
+    path=tmp_path/"effects.csv"
+    with path.open("w",newline="") as f:
+        writer=csv.DictWriter(f,fieldnames=report[0].keys())
+        writer.writeheader()
+        writer.writerows(report)
+    audit.audit(cases,path)
+    cases[0][24,"intact"]["breeders"]+=1
+    with pytest.raises(ValueError,match="frozen_memory"):
+        audit.audit(cases,path)
