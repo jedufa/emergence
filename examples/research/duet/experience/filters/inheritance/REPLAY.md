@@ -181,3 +181,12 @@ fork. The birth row in later/prefix.csv covers the first 689 challenge
 steps. A dead branch can have an empty endpoint digest when the driver
 did not request an extinction frame. The two original later-birth
 controls retain both living and dead states for comparison.
+
+[The independent strand census](resilience_audit/README.md) checks
+its tables with no arguments. Pass the raw resilience directory to
+also test every endpoint against its starting strands. Run the five
+additional regression tests with
+
+```bash
+python3 -BS -m unittest examples.research.duet.experience.filters.inheritance.test_followups
+```
