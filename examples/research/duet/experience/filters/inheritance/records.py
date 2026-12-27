@@ -37,14 +37,16 @@ def results(root,fields,modes,logs):
         for key in fields[ix::len(folders)]:
             for m,arm in enumerate(modes):
                 rows=[[r.PREFIX,*next(w)] for j in range(4)]
-                table=long_analysis.validate(s.SEED,"S2400",dev+rows,spec=follow.SOLO)
-                xs=[table["hard",i] for i in range(1,5)]
+                phase="third" if arm=="isolated_third" else "hard"
+                spec=follow.SOLO[:24]+[(phase,i) for i in range(1,5)]
+                table=long_analysis.validate(s.SEED,"S2400",dev+rows,spec=spec)
+                xs=[table[phase,i] for i in range(1,5)]
                 v=xs[-1]
                 end=v["start"]+v["ticks"]
                 res=dict(field=key,arm=arm,end_tick=end,live=v["active"])
                 for name in ("decisions","births","altered","point_changes","up_attempts","down_attempts"):
                     res[name]=sum(x[name] for x in xs)
-                require(not res["altered"],"scoring intervention")
+                require(arm=="isolated_third" or not res["altered"],"scoring intervention")
                 p=d/f"{key}.{m}"
                 require(not v["active"] or p.is_file(),"missing survivor")
                 snap=post.frame(p,v["active"],end)[0] if p.is_file() else {}
@@ -74,8 +76,8 @@ def validate(rows,keys,modes):
         live=int(x["live"])
         require(0<=live<=512 and (not live or int(x["end_tick"])==72000) and len(x["windows"])==64
                 and 0<=int(x["births"])*2<=int(x["decisions"])<=512*(int(x["end_tick"])-57600)
-                and not int(x["altered"]) and all(0<=int(x[k])<=live for k in
+                and (x["arm"]=="isolated_third" or not int(x["altered"])) and all(0<=int(x[k])<=live for k in
                 ("older","curve","gap","rise","fall","gap_rise")),"invalid trajectory")
-        if x["arm"] in ("frozen","isolated","native_only"):
+        if x["arm"] in ("frozen","isolated","isolated_third","native_only"):
             require(not any(int(x[k]) for k in ("up_attempts","down_attempts","point_changes")),
                     "unexpected memory mutation")
