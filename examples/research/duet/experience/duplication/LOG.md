@@ -39,3 +39,26 @@
   checks started with a partial prefix for choosing the first three
   entrants per arm. Later fixed keys were replayed before seeing the
   main records. Compare all outcomes only against the completed panel.
+* The archive and CPU software checks were repeated on the restored
+  checkout. All five structural JavaScript programs, the paired-decision
+  check and the independent natural-history script ran from disk with
+  Node.js 24.24.0. All matched. Both short native builds recovered all
+  27 pairs of action margins. Python replay checked every proposed
+  action against the feasible set. The earlier continuation verifier
+  passed with the historical data archive, including membership,
+  regressions, reconstruction and generation of the original timeline.
+* The initial release attempts ran into missing Python test dependencies
+  or an unavailable import before the host restart. A restored Python
+  3.14 environment ran the suite but four evidence-manager CLI tests
+  failed because nested commands could not locate that interpreter.
+  We set EMERGENCE_PYTHON to the same executable and reran the entire
+  representative CPU gate. It reported 398 passes, one skip for
+  missing raw campaign evidence, two documented sentinel exclusions
+  and three expected failures for a missing historical runtime artifact.
+  No test selection or production source was changed.
+* The [reader](../memory_view/README.md) was generated twice with
+  matching bytes. Its JavaScript was exercised in Node with stand-in
+  document elements. Checks covered the 76 origin/condition combinations,
+  eight coefficient subsets, 17 paired futures and sensory edit/undo.
+  The local browser launcher lacked its executable. Page rendering was
+  not verified in a browser.

@@ -88,8 +88,7 @@ has been demonstrated.
 [Plan](CROSS_PLAN.md) · [Code](cross.mjs) · [Inputs](inputs.json)
 
 Run `node examples/research/duet/experience/duplication/access/cross.mjs`.
-The analysis ran in JavaScript on public data. The Node filesystem
-wrapper was not exercised. The final four fields count existing and
+The analysis ran in JavaScript on public data. The filesystem replay later passed under Node.js 24.24.0. The final four fields count existing and
 new distinctions, with the original numbering in the plan. Tally
 columns before storedChange give counts, not proportions.
 

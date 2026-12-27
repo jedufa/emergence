@@ -63,5 +63,4 @@ variation as damage. Sometimes a change in response may be useful.
 | 100,500,900 | [Rates](background_100_500_900.csv) | [Means](background_100_500_900_summary.csv) | [Checks](background_100_500_900.json) |
 
 Run `node examples/research/duet/experience/duplication/access/background.mjs`.
-The analysis ran in JavaScript using public Git inputs. Node filesystem
-integration was unavailable.
+The analysis ran in JavaScript using public Git inputs. The filesystem replay later passed under Node.js 24.24.0.

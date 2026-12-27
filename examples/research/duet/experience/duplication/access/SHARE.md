@@ -96,4 +96,4 @@ It uses bounded integer arithmetic and checks 35,400 directly stepped
 histories per grid against the optimized recurrence. Saturation counts
 are internal calculation counts including cached work. They are not
 estimates of real agents' saturation. The JavaScript computations
-ran on public Git data. The Node filesystem wrapper was not exercised.
+ran on public Git data. The filesystem replay later passed under Node.js 24.24.0.

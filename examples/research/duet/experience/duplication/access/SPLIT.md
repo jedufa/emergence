@@ -54,7 +54,7 @@ The [implementation](split.mjs) independently recomputes all three
 earlier novelty fractions on the first grid, verifies nested tests
 and checks 18,924 direct history evaluations against the coefficient
 calculation. All three analyses and their byte comparisons were run
-in JavaScript. Node filesystem integration was unavailable.
+in JavaScript. The filesystem replay later passed under Node.js 24.24.0.
 
 | Grid | Origin table | Comparisons |
 | --- | --- | --- |

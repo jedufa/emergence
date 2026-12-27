@@ -69,5 +69,4 @@ energy or prevent extinction.
   No packages or network needed.
 
 The computation and verification functions were run in a JavaScript
-runtime on the public Git files. The Node filesystem wrapper could
-not be run during the CPU host outage.
+runtime on the public Git files. The filesystem replay later passed under Node.js 24.24.0.
