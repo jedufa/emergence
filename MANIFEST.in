@@ -1822,6 +1822,7 @@ include examples/research/duet/experience/earned.py
 include examples/research/duet/experience/eligibility.cpp
 include examples/research/duet/experience/eligibility.py
 include examples/research/duet/experience/empty/PLAN.md
+include examples/research/duet/experience/empty/check.cpp
 include examples/research/duet/experience/empty/study.py
 include examples/research/duet/experience/empty/world.cpp
 include examples/research/duet/experience/erosion/PLAN.md
@@ -1889,6 +1890,7 @@ include examples/research/duet/experience/invasion/timing.py
 include examples/research/duet/experience/ladder.cpp
 include examples/research/duet/experience/ladder.py
 include examples/research/duet/experience/launch/PLAN.md
+include examples/research/duet/experience/launch/RESULTS.md
 include examples/research/duet/experience/launch/launch.cpp
 include examples/research/duet/experience/launch/start.hpp
 include examples/research/duet/experience/launch/study.py
@@ -1974,6 +1976,7 @@ include examples/research/duet/experience/memory/unbroken.cpp
 include examples/research/duet/experience/memory/unbroken.py
 include examples/research/duet/experience/moderate.cpp
 include examples/research/duet/experience/moderate.py
+include examples/research/duet/experience/one_world.py
 include examples/research/duet/experience/opposed/README.md
 include examples/research/duet/experience/opposed/observe.cpp
 include examples/research/duet/experience/opposed/observe.py
@@ -2035,6 +2038,10 @@ include examples/research/duet/experience/selection/shadow.hpp
 include examples/research/duet/experience/selection/test_merit.py
 include examples/research/duet/experience/selection/test_shadow.py
 include examples/research/duet/experience/sense.hpp
+include examples/research/duet/experience/spark/README.md
+include examples/research/duet/experience/spark/spark.py
+include examples/research/duet/experience/spark/test_spark.py
+include examples/research/duet/experience/spark/trace.cpp
 include examples/research/duet/experience/sparse/PLAN.md
 include examples/research/duet/experience/sparse/README.md
 include examples/research/duet/experience/sparse/check.cpp
@@ -2045,12 +2052,14 @@ include examples/research/duet/experience/sparse/test_sparse.py
 include examples/research/duet/experience/sparse/world.cpp
 include examples/research/duet/experience/stationary.cpp
 include examples/research/duet/experience/stationary.py
+include examples/research/duet/experience/test_growth.py
 include examples/research/duet/experience/transport.cpp
 include examples/research/duet/experience/transport.py
 include examples/research/duet/experience/unforced/PLAN.md
 include examples/research/duet/experience/unforced/one.cpp
 include examples/research/duet/experience/unforced/study.py
 include examples/research/duet/experience/verify_memory.py
+include examples/research/duet/experience/verify_series.py
 include examples/research/duet/flux.hpp
 include examples/research/duet/ledger/README.md
 include examples/research/duet/ledger/analyze.py
