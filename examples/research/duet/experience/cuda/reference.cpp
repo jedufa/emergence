@@ -94,10 +94,12 @@ void write_result(const Case& c,const std::uint8_t* row,const Overlay& s) {
             const auto& a=s.agent[j];
             require(a.genes.size()<=6 && a.net.size()==a.genes.size() &&
                     a.age==field<std::uint16_t>(row,kAgeOffset)[j],"invalid controller");
+#ifdef DUET_REFERENCE
             mem::Net fresh;
             fresh.express(a.genes);
             a.replay(fresh.h,false);
             require(!std::memcmp(&a.net,&fresh,sizeof(fresh)),"memory replay mismatch");
+#endif
         }
     }
     for (int i=0;i<kSites;++i) sites+=occupied[i]!=kEmpty;

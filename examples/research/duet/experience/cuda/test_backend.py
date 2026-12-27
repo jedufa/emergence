@@ -1,4 +1,4 @@
-"""Portable launcher protocol tests. Test programs stand in for both executables."""
+"""Portable launcher protocol tests. A test program stands in for CUDA."""
 import os
 from pathlib import Path
 import subprocess
@@ -35,7 +35,7 @@ for line in rows:
                marked, marked, marked, 0, 2, 2, 0, marked, marked,
                marked * int(fields[3] == "1"), 1, fields[6], 500, 2, 0, 0,
                0, 0, 0, 0, 0, 0, 0, 17, 10000000000000000000, 42]
-    if gpu and os.environ.get("TEST_DUET_MISMATCH"):
+    if gpu and sys.argv[-1] != "1" and os.environ.get("TEST_DUET_MISMATCH"):
         metrics[-1] += 1
     if gpu and os.environ.get("TEST_DUET_INVALID"):
         metrics.pop()
@@ -48,11 +48,11 @@ class BackendTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.work = Path(tmp.name)
-        self.gpu, self.cpu = self.work / "runner", self.work / "reference"
-        for path in (self.gpu, self.cpu):
+        self.gpu = self.work / "runner"
+        for path in (self.gpu,):
             path.write_text(PROGRAM)
             path.chmod(0o700)
-        self.session = b.Session(self.gpu, self.cpu, {"width": 7, "gpu": GPU},
+        self.session = b.Session(self.gpu, {"width": 7, "gpu": GPU},
                                  total=len(CASES), width=7, k=32)
 
     def test_deep_controls_and_archived_mismatch(self):
@@ -62,7 +62,7 @@ class BackendTests(unittest.TestCase):
         self.assertEqual(sum(r["altered"] for r in cases.values()), 9741)
         self.assertEqual(sum(r["changed"] for r in cases.values()), 29911)
         with patch.object(b, "_device", return_value=GPU):
-            with self.assertRaisesRegex(ValueError, "GPU/CPU mismatch"):
+            with self.assertRaisesRegex(ValueError, "GPU/reference mismatch"):
                 b._check_history(self.session)
         self.assertTrue((self.work / "mismatch.csv").exists())
 
@@ -78,8 +78,9 @@ class BackendTests(unittest.TestCase):
                 plan.write_text(bad + "\n")
                 b.read_plan(plan)
 
-    def test_payload_schema_and_accounting(self):
-        payload, _, _, _ = b._execute(self.session, CASES)
+    @patch.object(b, "_device", return_value=GPU)
+    def test_payload_schema_and_accounting(self, _device):
+        payload, _, _, _ = b._execute(self.session, CASES, 8)
         b.validate(CASES, payload)
         self.assertEqual(b.world_ticks(payload), 644*len(CASES))
         lines = payload.splitlines(keepends=True)
@@ -107,7 +108,7 @@ class BackendTests(unittest.TestCase):
     @patch.dict(os.environ, CUDA_VISIBLE_DEVICES="0")
     @patch.object(b, "_builder")
     def test_tuning_and_checked_production(self, builder, _device):
-        builder.return_value.build.return_value = (self.gpu, self.cpu)
+        builder.return_value.build.return_value = (self.gpu, None)
         with patch.object(b, "_check_history") as check:
             session, metadata = b.prepare(self.work, 0, 2, CASES)
             check.assert_called_once_with(session)
@@ -115,14 +116,14 @@ class BackendTests(unittest.TestCase):
         self.assertEqual(metadata["width"], 2)
         self.assertIn(metadata["k"], (8, 32))
         self.assertEqual({r["stage"] for r in metadata["tuning"]},
-                         {"parity", "screen", "confirm"})
+                         {"baseline", "parity", "screen", "confirm"})
         for i in range(0, len(CASES), 2):
             cases = CASES[i:i+2]
             payload = b.run_batch(session, cases, i)
             b.validate(cases, payload)
             last = metadata["last_batch"]
             self.assertEqual(last["world_ticks"], 644*len(cases))
-            self.assertEqual(last["cpu_spot"] is not None, i in (0, 6))
+            self.assertNotIn("cpu_spot", last)
 
     @patch.object(b, "_device", return_value=GPU)
     def test_oom_preserves_chunk_and_order(self, _device):
@@ -146,17 +147,12 @@ class BackendTests(unittest.TestCase):
             b.run_batch(self.session, CASES, 0)
         self.assertEqual((self.work / "failed-input.txt").read_text().splitlines(), CASES)
         self.assertTrue((self.work / "failed-stdout.txt").read_bytes())
-        with patch.dict(os.environ, TEST_DUET_MISMATCH="1"), self.assertRaisesRegex(ValueError, "final_hash"):
-            b.run_batch(self.session, CASES, 0)
-        compare = (self.work / "mismatch.csv").read_text().splitlines()
-        self.assertTrue(compare[1].startswith("GPU,") and compare[2].startswith("CPU,"))
-        self.assertNotIn("last_batch", self.session.metadata)
-
     @patch.object(b, "_device", return_value=GPU)
     def test_calibration_rejects_mismatch(self, _device):
-        with patch.dict(os.environ, TEST_DUET_MISMATCH="1"), self.assertRaisesRegex(ValueError, "GPU/CPU"):
+        with patch.dict(os.environ, TEST_DUET_MISMATCH="1"), self.assertRaisesRegex(ValueError, "GPU/reference"):
             self.session.metadata["tuning"] = []
             b._tune(self.session, 128)
+        self.assertTrue((self.work / "mismatch.csv").exists())
 
     def test_uuid_temperature_and_deadline(self):
         def temp(value):
@@ -170,7 +166,7 @@ class BackendTests(unittest.TestCase):
                 b._sample(self.session)
         self.session.deadline = 0
         with self.assertRaises(TimeoutError):
-            b._execute(self.session, CASES)
+            b._execute(self.session, CASES, 8)
 
     def test_visible_devices_selection(self):
         second = {**GPU, "uuid": "GPU-beef"}

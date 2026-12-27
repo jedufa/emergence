@@ -269,6 +269,9 @@ class Campaign:
             publish(self.chunks, f"{self.count:012d}-{digest(raw)}",
                     {"receipt.json": raw, "results.csv": payload})
             self.advance(record)
+            if self.args.pause_after_batch and self.count < self.total:
+                self.report("paused")
+                return
         self.report("complete")
 
     def run(self):
@@ -300,6 +303,7 @@ def main(argv=None):
     mode.add_argument("--status", action="store_true", help="print JSON status")
     mode.add_argument("--stop", action="store_true", help="stop cleanly after the current batch")
     mode.add_argument("--verify", action="store_true", help="audit a stopped run without a GPU")
+    mode.add_argument("--pause-after-batch", action="store_true", help="checkpoint once then exit")
     mode.add_argument("--detach", action="store_true", help="run in background after startup checks")
     args = cli.parse_args(argv)
     if (args.device is not None and args.device < 0) or not 1 <= args.max_width <= 8192:

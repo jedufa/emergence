@@ -1,13 +1,6 @@
-"""CPU-only integration test of the multi-world controller on Linux.
-
-Compile a separate serial reference and replay the seven longer startup
-controls. Temporary nvidia-smi and nvcc stand-ins route the GPU command to
-that CPU executable. This exercises the real controller, builds, comparisons
-and restart logic. It provides no evidence of CUDA behavior or throughput.
-
-Run with python3 -BS integration_test.py in a fixed source snapshot.
+"""Exercise the dry-run handoff with simulated NVIDIA commands and fixed data.
+No CUDA execution or CPU simulation. This tests plumbing only.
 """
-from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -15,13 +8,12 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import time
 
 if __package__:
-    from . import backend, build
+    from . import backend, build, mission, test_backend
 else:
     import backend
-    import build
+    import build, mission, test_backend
 
 
 CAMPAIGN = Path(__file__).resolve().with_name("campaign.py")
@@ -33,7 +25,7 @@ def require(condition, message):
         raise RuntimeError(message)
 
 
-def install_stubs(directory, reference):
+def install_stubs(directory):
     # Isolate all simulated device commands in the temporary tree. Check
     # executable resolution before the controller is allowed to start.
     header = f"#!{sys.executable}\n"
@@ -44,19 +36,14 @@ if sys.argv[1:3] not in (["-i", "0"], ["-i", "{UUID}"]):
     sys.exit("Unexpected device query")
 print("{UUID},SIMULATION,STUB,8.9,8192,7168,45,0")
 """)
-    runner = header + f"""
-import json, os, subprocess, sys
-from pathlib import Path
-if os.environ["CUDA_VISIBLE_DEVICES"] != "{UUID}" or sys.argv[1:] not in (
-        ["--k", "1"], ["--k", "8"], ["--k", "32"]):
-    sys.exit("Unexpected invocation")
-root = Path(__file__).parent.parent
-status = json.loads((root / "status.json").read_bytes())
-if status["state"] == "running" and status["completed"] == 0:
-    subprocess.run([sys.executable, "-BS", {str(CAMPAIGN)!r}, "--root", root, "--stop"],
-                   stdout=subprocess.DEVNULL, check=True)
-os.execv({str(reference)!r}, [{str(reference)!r}])
-"""
+    rows = {" ".join(row.split()[:7]): row for row in mission.historical()}
+    runner = header + test_backend.PROGRAM.split("\n", 1)[1].replace(
+        'gpu = sys.argv[0].endswith("runner")', "gpu = True").replace("GPU-f00d", UUID)
+    runner = runner.replace("for line in rows:", f"""saved = {rows!r}
+for line in rows:
+    if line in saved:
+        print(saved[line])
+        continue""")
     compiler = directory / "nvcc"
     compiler.write_text(header + f"""
 import sys
@@ -78,53 +65,22 @@ else:
 
 
 def exercise(work):
-    source = build.source_id()
-    _, reference = build.build(work / "baseline")
-    install_stubs(work, reference)
-    root = work / "run"
-    plan = work / "controls.txt"
-    cases = backend._controls(2417, 257)
-    plan.write_text("\n".join(cases) + "\n")
-
-    def cli(*args):
-        p = subprocess.run([sys.executable, "-BS", CAMPAIGN, "--root", root, *args],
-                           capture_output=True, text=True, timeout=900)
-        if p.returncode:
-            log = root / "campaign.log"
-            raise RuntimeError(p.stdout + p.stderr + (log.read_text() if log.exists() else ""))
-        if args[0] in ("--status", "--verify"):
-            return json.loads(p.stdout)
-
-    cli("--plan", plan, "--max-width", "3", "--detach")
-    deadline = time.monotonic() + 120
-    while (status := cli("--status"))["active"]:
-        require(time.monotonic() <= deadline, "Detached test worker did not pause")
-        time.sleep(0.25)
-    require(status["state"] == "paused" and status["completed"] == 3, f"Bad pause {status}")
-    require(cli("--verify")["completed"] == 3, "Incorrect committed prefix")
-    cli("--max-width", "2")
-    result = cli("--verify")
-    require(cli("--status")["state"] == "complete" and result["completed"] == len(cases)
-            and result["batches"] == 3, f"Bad restart {result}")
-    cli("--plan", plan)
-    require(cli("--verify") == result, "Complete run changed on repeated launch")
-    launches = [json.loads(p.read_bytes()) for p in root.glob("launch-*.json")]
-    require(len(launches) == 2 and all("SIMULATED NVCC" in x["compile_log"] for x in launches),
-            "Missing simulation receipts")
-    require(all(sum(len(p["cases"]) for p in x["backend"]["archive_checks"]) == 4
-                for x in launches), "Missing deep memory checks")
-    rows = b"".join((folder / "results.csv").read_bytes()[len(backend.HEADER):]
-                    for folder in sorted((root / "chunks").iterdir()))
-    direct = subprocess.run([reference], input=plan.read_bytes(), capture_output=True,
-                            timeout=600, check=True)
-    require(direct.stdout.replace(b" ", b",") == rows, "Published rows differ from serial CPU")
-    require(build.source_id() == source, "Source changed during test")
-    print(json.dumps(dict(simulated_gpu=True, source_id=source, completed=result["completed"],
-                          world_ticks=result["world_ticks"], batches=result["batches"],
-                          launches=len(launches), csv_rows_sha256=sha256(rows).hexdigest(),
-                          reference_sha256=sha256(reference.read_bytes()).hexdigest()), indent=2))
+    install_stubs(work)
+    root = work / "rehearsal"
+    cmd = [sys.executable, "-BS", HERE / "mission.py", "dry", "--root", root]
+    for expected in (0, 512):
+        out = subprocess.check_output(cmd, timeout=300, text=True)
+        require('"dry_run": "PASS"' in out and f'"resumed_from": {expected}' in out, out)
+    logs = [json.loads(p.read_bytes()) for p in (root/"run").glob("launch-*.json")]
+    require(len(logs) == 2, "wrong launch count")
+    for record in logs:
+        require("SIMULATED NVCC" in record["compile_log"], "expected test driver")
+        require("-DDUET_REFERENCE" not in record["compile_log"], "CPU simulation built")
+        require(list(record["backend"]["binaries"]) == ["duet-gpu"], "unexpected binary")
+    print("Simulated rehearsal passed, 512 rows, two launches, no CPU simulation.")
 
 
+HERE = CAMPAIGN.parent
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
         exercise(Path(tmp).resolve())

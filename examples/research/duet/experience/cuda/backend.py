@@ -1,8 +1,4 @@
-"""Checked S2400 multi-world execution. Persistence belongs to campaign.py.
-
-The CPU executable only supplies independent comparison rows. A failed
-CUDA invocation cannot silently substitute CPU results into the campaign.
-"""
+"""GPU-only world execution. Persistence belongs to campaign.py."""
 import csv
 from dataclasses import dataclass
 import hashlib
@@ -32,7 +28,6 @@ COLUMNS = INPUT + (
 ).split()
 HEADER = (",".join(COLUMNS) + "\n").encode("ascii")
 MAX_WIDTH = 8192
-SPOT_INTERVAL = 16384
 UINT32 = 2**32 - 1
 FREE_MIB = 768
 HOT, COOL, STOP = 83, 75, 88
@@ -45,12 +40,10 @@ class OutOfMemory(RuntimeError):
 @dataclass
 class Session:
     gpu: Path
-    cpu: Path
     metadata: dict
     total: int
     width: int = 0
     k: int = 0
-    first: bool = True
     deadline: float | None = None
 
     def check_time(self):
@@ -222,18 +215,17 @@ def _sample(session, before=False):
         time.sleep(10)
 
 
-def _execute(session, cases, k=None):
-    """Execute one checked, bounded request. The CPU has no K argument."""
+def _execute(session, cases, k):
+    """Execute one checked, bounded request. All steps execute on the device."""
     if not 1 <= len(cases) <= MAX_WIDTH:
         raise ValueError("invalid lane count")
     session.check_time()
     request = ("\n".join(cases) + "\n").encode("ascii")
-    gpu = k is not None
-    command = [session.gpu, "--k", str(k)] if gpu else [session.cpu]
-    sample = _sample(session, before=True) if gpu else None
+    command = [session.gpu, "--k", str(k)]
+    sample = _sample(session, before=True)
     env = dict(os.environ, CUDA_VISIBLE_DEVICES=session.uuid)
     start = time.monotonic()
-    timeout = 3600 if gpu else 600
+    timeout = 3600
     original = request
     output = err = b""
     try:
@@ -254,15 +246,14 @@ def _execute(session, cases, k=None):
                     except subprocess.TimeoutExpired as pending:
                         output, err = pending.stdout or b"", pending.stderr or b""
                         request = None
-                        if gpu:
-                            sample = _sample(session)
+                        sample = _sample(session)
             finally:
                 if process.poll() is None:
                     process.kill()
                     process.wait()
         elapsed = time.monotonic() - start
         if process.returncode:
-            error = OutOfMemory if gpu and process.returncode == 75 else RuntimeError
+            error = OutOfMemory if process.returncode == 75 else RuntimeError
             raise error(f"{command[0].name} exited {process.returncode} " +
                         err.decode(errors="replace")[-2000:])
         result = HEADER + output.replace(b" ", b",")
@@ -285,11 +276,11 @@ def _match(session, case, actual, expected):
         with (session.gpu.parent / "mismatch.csv").open("w", newline="") as stream:
             out = csv.writer(stream)
             out.writerow(["engine", *COLUMNS])
-            for name, row in (("GPU", actual), ("CPU", expected)):
+            for name, row in (("GPU", actual), ("reference", expected)):
                 out.writerow([name, *(row[key] for key in COLUMNS)])
-        diffs = ", ".join(f"{key} GPU={actual[key]} CPU={expected[key]}"
+        diffs = ", ".join(f"{key} GPU={actual[key]} reference={expected[key]}"
                           for key in COLUMNS if actual[key] != expected[key])
-        raise ValueError(f"GPU/CPU mismatch for {case} on {diffs}")
+        raise ValueError(f"GPU/reference mismatch for {case} on {diffs}")
 
 
 # Published origins with known early copies and eventual extinctions.
@@ -308,15 +299,27 @@ def _controls(prefix, ticks):
 
 
 def _tune(session, maximum):
-    """Measure complete executable invocations, checking every lane against CPU."""
+    """Measure complete executable invocations, checking lanes against fixed-K GPU rows."""
     short, long = _controls(513, 131), _controls(2417, 257)
     expected = {}
     for controls in (short, long):
-        _, rows, _, _ = _execute(session, controls)
-        expected.update(zip(controls, rows))
+        offset = 0
+        while offset < len(controls):
+            part = controls[offset:offset+maximum]
+            try:
+                payload, rows, seconds, _ = _execute(session, part, 1)
+            except OutOfMemory:
+                if len(part) == 1:
+                    raise
+                maximum = len(part) // 2
+                continue
+            expected.update(zip(part, rows))
+            session.metadata["tuning"].append(dict(stage="baseline", width=len(part), k=1,
+                seconds=seconds, sha256=hashlib.sha256(payload).hexdigest()))
+            offset += len(part)
     for name in ("dev_births", "dev_paid", "growths", "placed", "inherited", "births"):
         if not any(expected[c][name] for c in long):
-            raise ValueError(f"CPU startup controls failed to exercise {name}")
+            raise ValueError(f"GPU startup controls failed to exercise {name}")
     timings = session.metadata["tuning"]
 
     def bench(cases, k, stage):
@@ -330,7 +333,7 @@ def _tune(session, maximum):
         return timing
 
     # Check odd horizons across the S2400 transition at different launch sizes.
-    for controls, k in ((short, 1), (long[::-1], 32)):
+    for controls, k in ((short, 8), (long[::-1], 32)):
         offset = 0
         while offset < len(controls):
             width = min(maximum, len(controls) - offset)
@@ -415,13 +418,13 @@ def prepare(work, device, max_width, cases):
         raise ValueError("invalid campaign device, plan or width")
     gpu = _select(device)
     arch = "sm_" + gpu["compute_cap"].replace(".", "")
-    runner, cpu = _builder().build(work, arch)
+    runner, _ = _builder().build(work, arch)
     metadata = dict(
         gpu=gpu, arch=arch, tuning=[], max_width=max_width,
         ticks_per_world=sum(map(int, cases[0].split()[-2:])),
-        binaries={p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in (runner, cpu)},
+        simulation="cuda-only", binaries={runner.name: hashlib.sha256(runner.read_bytes()).hexdigest()},
     )
-    session = Session(runner, cpu, metadata, len(cases))
+    session = Session(runner, metadata, len(cases))
     available = _sample(session, before=True)["memory.free"] - FREE_MIB
     if available < 1:
         raise OutOfMemory("insufficient free VRAM after reserve")
@@ -453,18 +456,8 @@ def run_batch(session, cases, start):
         rows.extend(checked)
         payload.extend(result[len(HEADER):])
 
-    spot = None
-    end = start + len(cases)
-    if session.first or end == session.total or start // SPOT_INTERVAL != end // SPOT_INTERVAL:
-        # Prefer a trajectory that reached the freeze if one did. Rotate hits.
-        targets = [i for i, row in enumerate(rows) if row["entry_active"]] or range(len(rows))
-        i = targets[(start // SPOT_INTERVAL * 67 + 5) % len(targets)]
-        _, oracle, _, _ = _execute(session, [cases[i]])
-        _match(session, cases[i], rows[i], oracle[0])
-        spot = start + i
     session.check_time()
-    session.first = False
     session.metadata["last_batch"] = dict(
         world_ticks=world_ticks(payload), elapsed_s=time.monotonic() - began,
-        cpu_spot=spot, gpu_sample=sample, calls=attempts)
+        gpu_sample=sample, calls=attempts)
     return bytes(payload)

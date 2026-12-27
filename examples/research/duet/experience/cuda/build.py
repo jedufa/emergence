@@ -52,7 +52,8 @@ def build(work, arch=None):
 
         flags = [cxx, "-std=c++20", "-O3", "-fno-strict-aliasing"]
         run(cxx, "--version")
-        run(*flags, "-DDUET_REFERENCE", HERE / "reference.cpp", "-o", cpu)
+        if not arch:
+            run(*flags, "-DDUET_REFERENCE", HERE / "reference.cpp", "-o", cpu)
         if arch:
             nvcc = compiler()
             run(nvcc, "--version")
@@ -65,12 +66,12 @@ def build(work, arch=None):
                 *extra, "-o", gpu)
     if before != source_id():
         raise RuntimeError("source changed during build")
-    return gpu if arch else None, cpu
+    return (gpu, None) if arch else (None, cpu)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--build-only", metavar="sm_NN", help="also compile CUDA for this architecture")
+    parser.add_argument("--build-only", metavar="sm_NN", help="compile CUDA for this architecture")
     parser.add_argument("--out", type=Path, help="empty directory to retain binaries and build log")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as work:
