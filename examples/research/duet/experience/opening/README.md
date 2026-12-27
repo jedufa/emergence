@@ -16,7 +16,8 @@ All settings are opt-in. The original host and CUDA sources are untouched.
   Follow 96 further origins
   under four rules using only the number of occupied adjacent sites.
   No operator changes the mating law during a run.
-* [Closing after 2,400](CLOSURE_PLAN.md). Compare the unrestricted
+* [Closing after 2,400](CLOSURE_PLAN.md) and [results](CLOSURE_RESULTS.md).
+  Compare the unrestricted
   rule with a timed opening on those same 96 origins. This comparison
   was chosen after seeing some of the unrestricted histories.
 

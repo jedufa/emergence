@@ -1831,6 +1831,7 @@ include examples/research/duet/experience/aperiodic/world.cpp
 include examples/research/duet/experience/assembly/ACTIVE.md
 include examples/research/duet/experience/assembly/COMPONENTS.md
 include examples/research/duet/experience/assembly/LINKAGE.md
+include examples/research/duet/experience/assembly/LINKAGE_RESULTS.md
 include examples/research/duet/experience/assembly/PLAN.md
 include examples/research/duet/experience/assembly/README.md
 include examples/research/duet/experience/assembly/RESULTS.md
@@ -1875,6 +1876,7 @@ include examples/research/duet/experience/chronicle/test_chronicle.py
 include examples/research/duet/experience/cockpit/PLAN.md
 include examples/research/duet/experience/cockpit/check.cjs
 include examples/research/duet/experience/cockpit/replay.py
+include examples/research/duet/experience/cockpit/test_tape.py
 include examples/research/duet/experience/cockpit/trace.cpp
 include examples/research/duet/experience/cockpit/viewer.html
 include examples/research/duet/experience/confirm.cpp
@@ -2158,6 +2160,7 @@ include examples/research/duet/experience/native_return/survivor.json
 include examples/research/duet/experience/native_return/survivor.py
 include examples/research/duet/experience/one_world.py
 include examples/research/duet/experience/opening/CLOSURE_PLAN.md
+include examples/research/duet/experience/opening/CLOSURE_RESULTS.md
 include examples/research/duet/experience/opening/LOCAL_PLAN.md
 include examples/research/duet/experience/opening/LOCAL_RESULTS.md
 include examples/research/duet/experience/opening/LONG_PLAN.md
@@ -2210,6 +2213,7 @@ include examples/research/duet/experience/origin_link/HISTORY.md
 include examples/research/duet/experience/origin_link/OTHER_WORLDS.md
 include examples/research/duet/experience/origin_link/PLAN.md
 include examples/research/duet/experience/origin_link/RECURRENCE.md
+include examples/research/duet/experience/origin_link/all_births.py
 include examples/research/duet/experience/origin_link/allocate.py
 include examples/research/duet/experience/origin_link/analyze.py
 include examples/research/duet/experience/origin_link/assignment.cpp
@@ -2225,6 +2229,7 @@ include examples/research/duet/experience/origin_link/replay.json
 include examples/research/duet/experience/origin_link/replay.py
 include examples/research/duet/experience/origin_link/run.py
 include examples/research/duet/experience/origin_link/stress.cpp
+include examples/research/duet/experience/origin_link/test_assignment.py
 include examples/research/duet/experience/origin_link/test_link.py
 include examples/research/duet/experience/origin_link/trace.py
 include examples/research/duet/experience/origin_link/triangle.py

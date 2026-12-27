@@ -92,9 +92,11 @@ still change. An observed path alone cannot separate selection from drift.
 Across the nine treatments, all 298 surviving histories had at least
 one rest/rest birth to two nonfounders during the opening. They came
 from only 94 different seeds. In full the split was 49/93 with that
-earlier event versus 0/163 without. This is a retrospective marker.
-Worlds that died before closure also had fewer chances to show it. We
-never used the marker to continue or discard a world.
+earlier event versus 0/163 without. But 63 of the 64 worlds still alive
+at closure already showed it. Within this group survival was 49/63
+versus 0/1. This gives little information about forecasting the fate of
+a still-living population. We never used the retrospective marker to
+continue or discard a world.
 
 ## Do point edits in one class explain the difference?
 
