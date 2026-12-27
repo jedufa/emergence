@@ -7,7 +7,7 @@ memory from the cost of constructing a path below it. A circuit can have
 room for a delay without expressing it, express it without changing a
 winner, or change decisions without improving survival.
 
-See the [main results](RESULTS.md), then the plans in the order they were written.
+See the [main results](RESULTS.md) and the plans in the order they were written.
 
 * [Primary comparison](PLAN.md) uses 48 new seeds under four ways of
   growing or capping an ordered circuit.
@@ -15,8 +15,13 @@ See the [main results](RESULTS.md), then the plans in the order they were writte
   selected replay and varies all 4,096 possible twelve-sign histories.
 * [Positive control](REGISTER.md) gives three additional populations per
   seed a permanent shift-register architecture, using the first 24 seeds.
+  [Results and controls](REGISTER_RESULTS.md) separate storage from use.
 * [Blank survivor](BLANK.md) follows both memory strands of one responding
-  animal back to the founders. It was designed after observing survival.
+  animal back to the founders. Its [transmission record](BLANK_RESULTS.md)
+  is a selected example inspected after observing survival.
+* [Mutation withdrawal](FROZEN.md) returns to all 48 move seeds and
+  tests access to the seventh sign without new mutations after the switch.
+  [Results](FROZEN_RESULTS.md) show which original successes persist.
 
 This starts with the study's prepared foragers, two empty memory strands
 per animal, and an artificial site sign. All extra sign memory used in an intact run
@@ -35,6 +40,7 @@ No downloads, GPU, checkpoints, installation or raw archive are needed.
 D=examples/research/duet/experience/headroom
 python3 -BS "$D/replay.py"
 python3 -BS "$D/replay.py" --arm register
+python3 -BS "$D/replay.py" --arm blank --index 22
 ```
 
 Each command runs **one** population continuously from its prepared
@@ -85,6 +91,8 @@ scores, checking the recorded fingerprints for each agent and intervention.
   summaries, including thirteen paired tests.
 * `blank/` contains the separate blank survivor replay, the pre-shock
   census and the selected animal’s transmissions, paths and interventions.
+* `frozen/` stores the 48 intact move replays with the two
+  mutation-off challenges and their paired outcomes.
 
 No private intervention feeds an intact population. Count the paired
 seeds as the observations, retaining the ties. Neither branches nor

@@ -7,7 +7,7 @@ import unittest
 if not __package__:
     sys.path.insert(0,str(Path(__file__).resolve().parents[5]))
 from examples.research.duet.experience.origin_link import (
-    behavior, validation as valid, allocate, cohort, motors, trace as t)
+    forecast, behavior, validation as valid, allocate, cohort, motors, trace as t)
 
 
 class ProspectiveTest(unittest.TestCase):
@@ -45,6 +45,23 @@ class ProspectiveTest(unittest.TestCase):
                   ("input",3):-1,("edge",3,0):1,("edge",3,1):-1,("motor",3,0):1})
         self.assertEqual(motors.labels(g),{1,2,3})
         self.assertEqual(t.reconstruct(g,4,[42,50,53,60])[2:],(-5,11))
+
+    def test_impulse_expansion(self):
+        import random
+        rng=random.Random(24399)
+        for size in range(7):
+            for _ in range(120):
+                g={k:rng.randint(-2,2) for k in t.layout(size)}
+                self.assertEqual(forecast.recursive(g,size),motors.labels(g)-{3})
+        self.assertEqual(forecast.prediction(None,dict(active=0))["pattern_flag"],0)
+
+    def test_forecast_does_not_count_absences_as_entrants(self):
+        data=[dict(alive57600=a,alive72000=b,x=c) for a,b,c in
+              ((0,0,None),(512,0,3),(512,10,3),(512,0,1),(512,40,4))]
+        z=forecast.rankings(data,"x")
+        self.assertEqual((z["wins"],z["losses"],z["ties"],z["accuracy"]),(3,0,1,7/8))
+        self.assertEqual(len(forecast.SEEDS),512)
+        self.assertTrue(set(forecast.SEEDS).isdisjoint(valid.SEEDS+cohort.follow.SEEDS))
 
     def test_distinct_origins_and_fields(self):
         self.assertEqual(len(valid.SEEDS),len(set(valid.SEEDS)))

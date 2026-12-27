@@ -8,7 +8,7 @@ HERE = Path(__file__).resolve().parent
 if not __package__:
     sys.path.insert(0,str(HERE.parents[4]))
 from examples.research.duet.experience.headroom import (
-    analyze as a, blank, lineage, register, run
+    analyze as a, blank, frozen, lineage, register, run
 )
 
 
@@ -33,6 +33,8 @@ def reproduce(root, jobs):
     register.panel(root/"register",jobs)
     register.analyze(root,root/"register"/"res")
     blank.simulate(root)
+    frozen.panel(root,jobs)
+    frozen.analyze(root,root/"frozen"/"res")
     a.verify(root)
     print("Both panels and all selected replays verified.")
 

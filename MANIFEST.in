@@ -1952,6 +1952,8 @@ include examples/research/duet/experience/fertility/world.cpp
 include examples/research/duet/experience/filters/FIELDS.md
 include examples/research/duet/experience/filters/RESULTS.md
 include examples/research/duet/experience/filters/analyze.py
+include examples/research/duet/experience/filters/fields.py
+include examples/research/duet/experience/filters/test_fields.py
 include examples/research/duet/experience/filters/test_filters.py
 include examples/research/duet/experience/founding/PILOT.md
 include examples/research/duet/experience/founding/PLAN.md
@@ -1997,6 +1999,7 @@ include examples/research/duet/experience/headroom/ATTRIBUTION.md
 include examples/research/duet/experience/headroom/BLANK.md
 include examples/research/duet/experience/headroom/BLANK_RESULTS.md
 include examples/research/duet/experience/headroom/FROZEN.md
+include examples/research/duet/experience/headroom/FROZEN_RESULTS.md
 include examples/research/duet/experience/headroom/PLAN.md
 include examples/research/duet/experience/headroom/README.md
 include examples/research/duet/experience/headroom/REGISTER.md
@@ -2452,6 +2455,7 @@ include examples/research/duet/experience/upkeep/run.py
 include examples/research/duet/experience/upkeep/test_payment.py
 include examples/research/duet/experience/upkeep/world.cpp
 include examples/research/duet/experience/verify_memory.py
+include examples/research/duet/experience/verify_opportunity.py
 include examples/research/duet/experience/verify_paid.py
 include examples/research/duet/experience/verify_series.py
 include examples/research/duet/flux.hpp
