@@ -16,7 +16,7 @@ from examples.research.duet.experience.upkeep.run import require
 DATA=ref.HERE/"data"
 FIELDS=[3820000039+17383*i for i in range(4)]
 GROUPS=("intact","all","named","other")
-EXTRA="eligible_rows named_rows prior curve gap named other both cancel full".split()
+EXTRA="eligible_rows named_rows prior curve gap delta_named delta_other both cancel full".split()
 HEADER=["prefix",*EXTRA,*ref.HEADER[1:]]
 
 
