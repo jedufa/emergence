@@ -71,6 +71,12 @@ and 66.1%. We selected a 25% flag and a 240-tick effect margin for a
 [new panel](DURATION.md) before opening those fresh seeds. This does
 not change the first decision.
 
+## Follow-up
+
+The [cross-over and standardized decisions](CROSSOVER_RESULTS.md) found
+a reversal in which order of gains and losses favored gathering across
+the two exposures. The reciprocal survival test was inconclusive.
+
 ## Reproduction
 
 Use Python 3.10+ and a C++20 g++ on little-endian Linux. Only the tests

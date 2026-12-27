@@ -1797,6 +1797,7 @@ include examples/research/duet/experience/STATIONARY_PLAN.md
 include examples/research/duet/experience/TRANSPORT.md
 include examples/research/duet/experience/TRANSPORT_PLAN.md
 include examples/research/duet/experience/aperiodic/CROSSOVER.md
+include examples/research/duet/experience/aperiodic/CROSSOVER_RESULTS.md
 include examples/research/duet/experience/aperiodic/DURATION.md
 include examples/research/duet/experience/aperiodic/GARDEN.md
 include examples/research/duet/experience/aperiodic/PLAN.md
@@ -1855,6 +1856,7 @@ include examples/research/duet/experience/crosscheck/README.md
 include examples/research/duet/experience/crosscheck/probe.cpp
 include examples/research/duet/experience/crosscheck/test_diploid_oracle.py
 include examples/research/duet/experience/cycles/PLAN.md
+include examples/research/duet/experience/cycles/analyze.py
 include examples/research/duet/experience/cycles/run.cpp
 include examples/research/duet/experience/cycles/run.py
 include examples/research/duet/experience/demo.py
@@ -1888,6 +1890,7 @@ include examples/research/duet/experience/erosion/run.py
 include examples/research/duet/experience/erosion/score.py
 include examples/research/duet/experience/erosion/study.cpp
 include examples/research/duet/experience/erosion/test_erosion.py
+include examples/research/duet/experience/fertility/PLAN.md
 include examples/research/duet/experience/founding/PILOT.md
 include examples/research/duet/experience/founding/PLAN.md
 include examples/research/duet/experience/founding/RESULTS.md
@@ -2138,6 +2141,7 @@ include examples/research/duet/experience/return_path/expected.json
 include examples/research/duet/experience/return_path/family.hpp
 include examples/research/duet/experience/return_path/path.cpp
 include examples/research/duet/experience/return_path/replay.py
+include examples/research/duet/experience/return_path/study.py
 include examples/research/duet/experience/return_path/wait.cpp
 include examples/research/duet/experience/reversal/DETAILS.md
 include examples/research/duet/experience/reversal/PILOT.md
