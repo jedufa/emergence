@@ -149,6 +149,7 @@ def all_tables(data=DATA,raw=None,measurement=None):
     episodes=[]
     outcomes=[]
     if raw:
+        old_frames={int(v["seed"]):v for v in run.read(f.DATA/"frames.csv")}
         require({p.name for p in raw.iterdir()}==set(map(str,f.ROSTER)),"missing origins")
     else:
         stored=iter(r for part in sorted(data.glob("windows_*.csv")) for r in run.read(part))
@@ -159,21 +160,25 @@ def all_tables(data=DATA,raw=None,measurement=None):
         probe=next(previous)
         if raw:
             folder=raw/str(seed)
-            measured=measurement/str(seed)
+            measured=measurement/str(seed) if measurement else None
             raw_rows=f.raw_rows(folder)
             require(raw_rows[:28]==history and len(raw_rows)==112,"initial windows differ")
             rows=iter(raw_rows[28:])
             for name in ("source","entry"):
-                require(f.frame(folder,name)==f.frame(measured,name),"initial frame differs")
+                buf=f.frame(folder,name)
+                require(sha256(buf).hexdigest()==old_frames[seed][name],"initial frame digest")
+                if measured:
+                    require(buf==f.frame(measured,name),"initial frame differs")
             strands={x for pair,*_ in trace.snapshot(f.frame(folder,"entry")).values() for x in pair}
             births,mutations=(sum(int(r[k]) for r in history) for k in ("births","native_mutations"))
             tags=["source","entry"]
-            probe_tags=tags.copy()
-            if int(probe["active"]):
-                name=f"{fields[0]}.-2"
-                probe_tags.append(name)
-                check_frame(seed,f.frame(measured,name),probe,strands,births+int(probe["births"]),mutations)
-            receipts(measured,probe_tags)
+            if measured:
+                probe_tags=tags.copy()
+                if int(probe["active"]):
+                    name=f"{fields[0]}.-2"
+                    probe_tags.append(name)
+                    check_frame(seed,f.frame(measured,name),probe,strands,births+int(probe["births"]),mutations)
+                receipts(measured,probe_tags)
         else:
             rows=stored
         for field in fields[1:]:
@@ -227,16 +232,21 @@ def main():
     cli.add_argument("--data",type=Path,default=DATA)
     cli.add_argument("--raw",type=Path,help="parent of probe, probe-alt, test and test-alt")
     cli.add_argument("--archive",type=Path,help="optional earlier evidence data directory")
+    cli.add_argument("--reuse-measurement",action="store_true",
+                     help="verify archived measurement tables and hashes without rerunning the probe fields")
     cli.add_argument("--write",action="store_true")
     args=cli.parse_args()
-    if args.write and not args.raw:
-        cli.error("--write requires --raw")
+    if (args.write or args.reuse_measurement) and not args.raw:
+        cli.error("--write and --reuse-measurement require --raw")
     check_keys(args.archive)
     raw=measurement=None
     if args.raw:
-        measurement=args.raw/"probe"
         raw=args.raw/"test"
-        compare_alt(args.raw/"probe-alt",measurement)
+        if not args.reuse_measurement:
+            measurement=args.raw/"probe"
+            compare_alt(args.raw/"probe-alt",measurement)
+        else:
+            print("Using archived decisions. Checking entry digests on new test runs.")
         compare_alt(args.raw/"test-alt",raw)
     f.compare(f.generate(measurement),f.DATA,False)
     tables=all_tables(args.data,raw,measurement)
