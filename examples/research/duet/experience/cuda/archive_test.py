@@ -148,7 +148,8 @@ def check(exe, item):
                     for k, v in expected.items() if observed[k] != v}
             result.update(passed=not diff, differences=diff, checks=len(expected),
                           entry_sha256=observed["entry_sha256"], end_sha256=observed["end_sha256"],
-                          active=observed["active"], row_sha256=sha256(lines[0]).hexdigest())
+                          active=observed["active"], row=lines[0].decode("ascii"),
+                          row_sha256=sha256(lines[0]).hexdigest())
     except (OSError, subprocess.TimeoutExpired) as exc:
         result["error"] = type(exc).__name__
     return result

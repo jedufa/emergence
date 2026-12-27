@@ -6,6 +6,7 @@ CUDA invocation cannot silently substitute CPU results into the campaign.
 import csv
 from dataclasses import dataclass
 import hashlib
+import json
 import os
 from pathlib import Path
 import re
@@ -377,6 +378,38 @@ def _tune(session, maximum):
                             tuned_world_ticks_per_second=best["world_ticks_per_second"])
 
 
+def _historical_controls():
+    # Selected after observing the CPU outcomes. These are engineering checks.
+    # The short timing panel alone has no agents with depth >= 3 at the fork.
+    path = Path(__file__).with_name("archive.json")
+    archive = json.loads(path.read_bytes())
+    wanted = [(3957669562, 1, 0, i, 3957669562, 57600, 14400) for i in (2, 3, 4)]
+    wanted.append((3863005896, 0, 3, 0, 3863005896, 57600, 14400))
+    controls = {}
+    for case in wanted:
+        record, = (r for r in archive["results"] if tuple(r["case"]) == case)
+        line = record["row"].encode("ascii")
+        if not record["passed"] or hashlib.sha256(line).hexdigest() != record["row_sha256"]:
+            raise ValueError("invalid historical CPU evidence")
+        key = " ".join(map(str, case))
+        controls[key] = _check(key, line.replace(b" ", b","), len(controls))
+    return controls
+
+
+def _check_history(session):
+    expected = _historical_controls()
+    cases = list(expected)
+    # Use the selected K. Subdivide only to respect a small device or user cap.
+    log = []
+    for start in range(0, len(cases), session.width):
+        part = cases[start:start+session.width]
+        result, rows, seconds, _ = _execute(session, part, session.k)
+        for case, row in zip(part, rows):
+            _match(session, case, row, expected[case])
+        log.append(dict(cases=part, sha256=hashlib.sha256(result).hexdigest(), seconds=seconds))
+    session.metadata["archive_checks"] = log
+
+
 def prepare(work, device, max_width, cases):
     if not cases or (device is not None and device < 0) or not 1 <= max_width <= MAX_WIDTH:
         raise ValueError("invalid campaign device, plan or width")
@@ -393,6 +426,7 @@ def prepare(work, device, max_width, cases):
     if available < 1:
         raise OutOfMemory("insufficient free VRAM after reserve")
     _tune(session, min(max_width, len(cases), available))
+    _check_history(session)
     return session, metadata
 
 

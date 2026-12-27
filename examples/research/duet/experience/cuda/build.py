@@ -18,7 +18,7 @@ def source_id():
     for path in [NATIVE / "full_evolution_v2.cu", NATIVE / "serial_host_v1.hpp",
                  *(HERE / name for name in ("genes.hpp", "protocol.hpp", "overlay.hpp",
                                             "dispatch.hpp", "runner.cu", "reference.cpp",
-                                            "build.py", "backend.py", "campaign.py"))]:
+                                            "build.py", "backend.py", "campaign.py", "archive.json"))]:
         digest.update(path.relative_to(ROOT).as_posix().encode() + b"\0")
         digest.update(sha256(path.read_bytes()).digest())
     return digest.hexdigest()

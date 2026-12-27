@@ -1909,6 +1909,7 @@ include examples/research/duet/experience/crosscheck/README.md
 include examples/research/duet/experience/crosscheck/probe.cpp
 include examples/research/duet/experience/crosscheck/test_diploid_oracle.py
 include examples/research/duet/experience/cuda/OPERATIONS.md
+include examples/research/duet/experience/cuda/archive.json
 include examples/research/duet/experience/cuda/archive_test.py
 include examples/research/duet/experience/cuda/backend.py
 include examples/research/duet/experience/cuda/build.py
@@ -1917,6 +1918,7 @@ include examples/research/duet/experience/cuda/dispatch.hpp
 include examples/research/duet/experience/cuda/genes.hpp
 include examples/research/duet/experience/cuda/genes_test.cpp
 include examples/research/duet/experience/cuda/host_lanes.cpp
+include examples/research/duet/experience/cuda/integration_test.py
 include examples/research/duet/experience/cuda/overlay.hpp
 include examples/research/duet/experience/cuda/protocol.hpp
 include examples/research/duet/experience/cuda/reference.cpp

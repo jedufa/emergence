@@ -55,6 +55,17 @@ class BackendTests(unittest.TestCase):
         self.session = b.Session(self.gpu, self.cpu, {"width": 7, "gpu": GPU},
                                  total=len(CASES), width=7, k=32)
 
+    def test_deep_controls_and_archived_mismatch(self):
+        cases = b._historical_controls()
+        self.assertEqual(len(cases), 4)
+        self.assertEqual([r["removed"] for r in cases.values()], [365, 1308, 0, 0])
+        self.assertEqual(sum(r["altered"] for r in cases.values()), 9741)
+        self.assertEqual(sum(r["changed"] for r in cases.values()), 29911)
+        with patch.object(b, "_device", return_value=GPU):
+            with self.assertRaisesRegex(ValueError, "GPU/CPU mismatch"):
+                b._check_history(self.session)
+        self.assertTrue((self.work / "mismatch.csv").exists())
+
     def test_plan_canonical_bounds_duplicates(self):
         plan = self.work / "plan"
         plan.write_text("0 00 04 4  4294967295 57600 14400\n")
@@ -97,7 +108,9 @@ class BackendTests(unittest.TestCase):
     @patch.object(b, "_builder")
     def test_tuning_and_checked_production(self, builder, _device):
         builder.return_value.build.return_value = (self.gpu, self.cpu)
-        session, metadata = b.prepare(self.work, 0, 2, CASES)
+        with patch.object(b, "_check_history") as check:
+            session, metadata = b.prepare(self.work, 0, 2, CASES)
+            check.assert_called_once_with(session)
         builder.return_value.build.assert_called_once_with(self.work, "sm_75")
         self.assertEqual(metadata["width"], 2)
         self.assertIn(metadata["k"], (8, 32))
