@@ -56,10 +56,17 @@ def execute(exe,path,seed,cases,changes,digest,prefix):
                 print(*edit,file=f)
     with (path/"input").open() as f, (path/"windows").open("x") as out, (path/"traces").open("x") as err:
         subprocess.run([exe,path/"prefix",path/"source"],stdin=f,stdout=out,stderr=err,check=True)
+    return recover(path,cases,digest,prefix)
+
+
+def recover(path,cases,digest,prefix):
+    """Check all captured observations, including boundary()'s paired file offsets."""
     for name,value in (("source",digest),("prefix",prefix)):
         require(sha256((path/name).read_bytes()).hexdigest()==value,"wrong "+name)
     rows = list(csv.reader((path/"windows").read_text().splitlines()))
     traces = list(csv.reader((path/"traces").read_text().splitlines()))
+    size = (path/"source").stat().st_size
+    require(traces and traces.pop(0)==[f"{size} {size}"],"boundary offset")
     require(len(rows)==24+4*len(cases) and len(traces)==5*len(cases),"incomplete output")
     windows = []
     for i,(key,label) in enumerate(cases):
@@ -93,6 +100,10 @@ def launch(root,jobs,alt=False,exe=None):
             print("shard",i,"complete",round(time.monotonic()-start,1),flush=True)
             return result
         data = list(pool.map(one,range(jobs)))
+    collate(root,data)
+
+
+def collate(root,data):
     require(all(v[0]==data[0][0] for v in data),"different prefixes")
     windows = [v for k in FIELDS for _,rs,_ in data for v in rs if v[0]==k]
     traces = [v for k in FIELDS for _,_,rs in data for v in rs if int(v[0])==k]

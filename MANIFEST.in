@@ -1973,11 +1973,17 @@ include examples/research/duet/experience/filters/diagnose.py
 include examples/research/duet/experience/filters/exchange.py
 include examples/research/duet/experience/filters/fields.py
 include examples/research/duet/experience/filters/independent.hpp
+include examples/research/duet/experience/filters/inheritance/EXCEPTION.md
+include examples/research/duet/experience/filters/inheritance/FOLLOWUP.md
+include examples/research/duet/experience/filters/inheritance/LOG.md
 include examples/research/duet/experience/filters/inheritance/RUN.md
 include examples/research/duet/experience/filters/inheritance/SCREEN.md
+include examples/research/duet/experience/filters/inheritance/data/development.csv
 include examples/research/duet/experience/filters/inheritance/data/doses.csv
 include examples/research/duet/experience/filters/inheritance/data/entry.csv
 include examples/research/duet/experience/filters/inheritance/data/probes.csv
+include examples/research/duet/experience/filters/inheritance/data/traces.csv
+include examples/research/duet/experience/filters/inheritance/data/windows.csv
 include examples/research/duet/experience/filters/inheritance/lineage.cpp
 include examples/research/duet/experience/filters/inheritance/run.py
 include examples/research/duet/experience/filters/inheritance/screen.py
