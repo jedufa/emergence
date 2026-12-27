@@ -4,11 +4,16 @@
 namespace {
 using namespace duet;
 static_assert(n==4);
+#ifdef DUET_ACTIVATION
+constexpr int profile = DUET_ACTIVATION+1;
+#else
+constexpr int profile = (loci-intercept);
+#endif
 struct Origin {
     unsigned seed, host;
     int a, b, mu, arm;
     void emit(State& x, const char* stage, Probe p = {}) const {
-        std::cout << seed << ',' << host << ',' << a << ',' << b << ',' << (loci-intercept)
+        std::cout << seed << ',' << host << ',' << a << ',' << b << ',' << profile
                   << ',' << mu << ',' << arm;
         x.emit(stage);
         for (auto count:p.masks) std::cout << ',' << count;

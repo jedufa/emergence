@@ -19,7 +19,7 @@ constexpr int n = DUET_UNITS;
 static_assert(n >= 2 && n <= 6);
 constexpr auto laws = kFullCapabilityMask | kBalancedTransfer;
 constexpr int rec = 2*n, out = rec + n*n, intercept = out + n*kActions;
-#ifdef DUET_EVOLVE_INTERCEPT
+#if defined(DUET_EVOLVE_INTERCEPT) || defined(DUET_ACTIVATION)
 constexpr int loci = intercept + n;
 #else
 constexpr int loci = intercept;
@@ -38,6 +38,22 @@ struct Genes {
 #endif
             if (feedback) for (int j = 0; j < n; ++j) v += h[j] * get(rec+i*n+j);
             y[i] = (v > 0) - (v < 0);
+#ifdef DUET_ACTIVATION
+            // A mutable alternative nonlinearity. Keep the same four
+            // additional loci and mutation draws as the intercept model.
+            const int allele = get(intercept+i);
+            if (DUET_ACTIVATION==1 && allele) y[i]=abs(y[i]);
+            if (DUET_ACTIVATION==2 && allele) y[i]=int(y[i]>0);
+            if (DUET_ACTIVATION==3 && allele) y[i]=int(allele*y[i]>0);
+            if (DUET_ACTIVATION==4 && !i) y[i]=abs(y[i]);
+            if (DUET_ACTIVATION==5 && i<2) y[i]=int(y[i]>0);
+            if (DUET_ACTIVATION==6 && !i) y[i]=clamp_int(abs(v),0,3);
+            if (DUET_ACTIVATION==7 && !i) y[i]=clamp_int(v,-3,3);
+            if (DUET_ACTIVATION==8 && allele) y[i]=clamp_int(abs(v),0,3);
+            if (DUET_ACTIVATION==9 && allele) y[i]=clamp_int(allele>0 ? abs(v) : v,-3,3);
+            if (DUET_ACTIVATION==10 && allele) y[i]=clamp_int(v+allele*abs(v),-3,3);
+            if (DUET_ACTIVATION==11 && allele) y[i]=clamp_int(v,-3,3);
+#endif
         }
         return y;
     }

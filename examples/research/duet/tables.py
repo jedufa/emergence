@@ -4,13 +4,14 @@ import csv
 from pathlib import Path
 import numpy as np
 if __package__:
-    from . import absence, components, establish, panel, order, spacing
+    from . import absence, components, establish, panel, order, recovery, spacing
 else:
     import absence
     import components
     import establish
     import panel
     import order
+    import recovery
     import spacing
 
 
@@ -113,6 +114,7 @@ if __name__=="__main__":
     group.add_argument("--spacing",action="store_true")
     group.add_argument("--order",action="store_true")
     group.add_argument("--establish",action="store_true")
+    group.add_argument("--recovery",action="store_true")
     args = p.parse_args()
     args.output.mkdir(parents=True,exist_ok=False)
     if args.absence or args.spacing:
@@ -120,6 +122,9 @@ if __name__=="__main__":
     elif args.establish:
         d=establish.load(args.input)
         export(args.output,{str(a)+"_"+k:v for (a,k),v in d.items()},establish.effects(d))
+    elif args.recovery:
+        d=recovery.load(args.input)
+        export(args.output,{"_".join(k):v for k,v in d.items()},recovery.effects(d))
     elif args.order:
         d=order.load(args.input)
         export(args.output,{"_".join(k):v for k,v in d.items()},order.effects(d))
