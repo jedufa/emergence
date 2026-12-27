@@ -1,5 +1,6 @@
 """Audit the measured W32 series and independently regenerate its tables with stdlib Python."""
 import argparse
+import csv
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -39,9 +40,31 @@ def same(out, ref):
     a.require(actual==expected and bool(expected),"changed tables in "+str(ref))
 
 
+def intact_totals(root):
+    """Count work in the three fresh decision panels, excluding every fork and replay."""
+    seen = set()
+    totals = [0, 0, 0]
+    for name, origins, arms in (("fertility_fresh",96,2),("carry_fresh",64,2),("joint",40,4)):
+        seeds, histories = set(), set()
+        with (root/name/"panel.csv").open(newline="") as src:
+            for row in csv.DictReader(src):
+                if row["phase"] not in ("source","hard"):
+                    continue
+                seeds.add(row["seed"])
+                histories.add((row["seed"], row.get("condition", row["arm"])))
+                for i, key in enumerate(("ticks","decisions","births")):
+                    totals[i] += int(row[key])
+        a.require(len(seeds)==origins and len(histories)==origins*arms and seen.isdisjoint(seeds),
+                  "fresh panels reused a seed or omitted an arm")
+        seen.update(seeds)
+    a.require(totals == [30844868, 14834721684, 94373543], "intact workload changed")
+    print("Three fresh panels, intact ticks, decisions and births:", *totals, flush=True)
+
+
 def verify(root):
     costs = root/"upkeep/panel.csv"
     random = root/"random_pair/panel.csv"
+    intact_totals(root)
     j = root/"joint"
     joint.check_direct(j/"panel.csv", j/"forward.csv", j/"reverse.csv")
     print("Verified both alternate charge builds against the four-way panel.", flush=True)

@@ -75,3 +75,14 @@ optimization and automatic variable initialization. Both share the
 same lottery, controller and other rules. Compare all 48 windows per
 history, including zeros after extinction, and keep only 40 seeds
 as units of inference.
+
+For the archived second implementation, the forward runner produced the
+first 60 complete histories in normal order with three workers. We ended
+that pass at the split to avoid redoing the work of the six-worker pass,
+which rebuilt the executable and ran the remaining 100 in reverse case
+order. Within each history every window stayed in ordinary chronological
+order. The archive keeps both tables separately. The verifier restores
+case order only and compares every byte, including both headers, to the
+ordinary build. The single --direct command above reproduces the same
+content in one pass. These repeats test implementation, never outcomes
+on new seeds.

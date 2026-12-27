@@ -3,6 +3,8 @@
 27 December 2026 · W32 serial CPU research · continuation of
 [internal memory](LOG.md) from b017b5c.
 
+Continue with [the tests of memory costs, mating and repeated changes](PAID.md).
+
 **A single mutation changed the fate of a selected population.** A newborn
 acquired a link that let one unit subtract its previous balance from its
 current balance. In the exact history, 420 agents were still alive at
