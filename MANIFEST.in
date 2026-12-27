@@ -1852,6 +1852,7 @@ include examples/research/duet/experience/crosscheck/probe.cpp
 include examples/research/duet/experience/crosscheck/test_diploid_oracle.py
 include examples/research/duet/experience/demo.py
 include examples/research/duet/experience/dormant/PLAN.md
+include examples/research/duet/experience/dormant/check.cpp
 include examples/research/duet/experience/dormant/graph.hpp
 include examples/research/duet/experience/dormant/study.py
 include examples/research/duet/experience/dormant/world.cpp
@@ -2040,6 +2041,9 @@ include examples/research/duet/experience/moderate.cpp
 include examples/research/duet/experience/moderate.py
 include examples/research/duet/experience/one_world.py
 include examples/research/duet/experience/opportunity/PLAN.md
+include examples/research/duet/experience/opportunity/analyze.py
+include examples/research/duet/experience/opportunity/run.py
+include examples/research/duet/experience/opportunity/world.cpp
 include examples/research/duet/experience/opposed/README.md
 include examples/research/duet/experience/opposed/observe.cpp
 include examples/research/duet/experience/opposed/observe.py
@@ -2068,9 +2072,11 @@ include examples/research/duet/experience/parity/retrospective.py
 include examples/research/duet/experience/parity/test_payments.py
 include examples/research/duet/experience/payment.cpp
 include examples/research/duet/experience/payment.py
+include examples/research/duet/experience/prospective/ASSEMBLY.md
 include examples/research/duet/experience/prospective/ASSEMBLY_PLAN.md
 include examples/research/duet/experience/prospective/CHILDLESS_PLAN.md
 include examples/research/duet/experience/prospective/CONTEXT_PLAN.md
+include examples/research/duet/experience/prospective/DOSAGE_PLAN.md
 include examples/research/duet/experience/prospective/FAMILY_PLAN.md
 include examples/research/duet/experience/prospective/PLAN.md
 include examples/research/duet/experience/prospective/README.md
@@ -2078,9 +2084,15 @@ include examples/research/duet/experience/prospective/assembly.cpp
 include examples/research/duet/experience/prospective/assembly.py
 include examples/research/duet/experience/prospective/check.cpp
 include examples/research/duet/experience/prospective/check_assembly.cpp
+include examples/research/duet/experience/prospective/childless.cpp
+include examples/research/duet/experience/prospective/childless.py
+include examples/research/duet/experience/prospective/family.cpp
+include examples/research/duet/experience/prospective/family.py
 include examples/research/duet/experience/prospective/panel.cpp
 include examples/research/duet/experience/prospective/study.py
 include examples/research/duet/experience/prospective/test_assembly.py
+include examples/research/duet/experience/prospective/test_childless.py
+include examples/research/duet/experience/prospective/test_family.py
 include examples/research/duet/experience/prospective/test_prospective.py
 include examples/research/duet/experience/random_pair/PLAN.md
 include examples/research/duet/experience/random_pair/analyze.py
@@ -2189,9 +2201,11 @@ include examples/research/duet/experience/unforced/one.cpp
 include examples/research/duet/experience/unforced/study.py
 include examples/research/duet/experience/upkeep/PLAN.md
 include examples/research/duet/experience/upkeep/analyze.py
+include examples/research/duet/experience/upkeep/check.cpp
 include examples/research/duet/experience/upkeep/episode.hpp
 include examples/research/duet/experience/upkeep/price.hpp
 include examples/research/duet/experience/upkeep/run.py
+include examples/research/duet/experience/upkeep/test_payment.py
 include examples/research/duet/experience/upkeep/world.cpp
 include examples/research/duet/experience/verify_memory.py
 include examples/research/duet/experience/verify_series.py
