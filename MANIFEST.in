@@ -2571,6 +2571,7 @@ include examples/research/duet/experience/lineage/test_lineage.py
 include examples/research/duet/experience/lineage/trace.cpp
 include examples/research/duet/experience/lineage/witness.json
 include examples/research/duet/experience/linkage/PLAN.md
+include examples/research/duet/experience/linkage/README.md
 include examples/research/duet/experience/linkage/REPLAY.md
 include examples/research/duet/experience/linkage/TABLES.md
 include examples/research/duet/experience/linkage/data/checks.csv
@@ -2590,6 +2591,7 @@ include examples/research/duet/experience/linkage/measure.py
 include examples/research/duet/experience/linkage/pivot/EXAMPLES.md
 include examples/research/duet/experience/linkage/pivot/PLAN.md
 include examples/research/duet/experience/linkage/pivot/PROCEDURE.md
+include examples/research/duet/experience/linkage/pivot/README.md
 include examples/research/duet/experience/linkage/pivot/ancestry/PLAN.md
 include examples/research/duet/experience/linkage/pivot/ancestry/analyze.py
 include examples/research/duet/experience/linkage/pivot/ancestry/data/3860460236_3941358952.json
@@ -2599,6 +2601,9 @@ include examples/research/duet/experience/linkage/pivot/ancestry/data/3864435382
 include examples/research/duet/experience/linkage/pivot/ancestry/data/3867362891_3946653974.json
 include examples/research/duet/experience/linkage/pivot/ancestry/history.cpp
 include examples/research/duet/experience/linkage/pivot/ancestry/record.py
+include examples/research/duet/experience/linkage/pivot/ancestry/reports/changes.csv
+include examples/research/duet/experience/linkage/pivot/ancestry/reports/paths.csv
+include examples/research/duet/experience/linkage/pivot/ancestry/reports/records.json
 include examples/research/duet/experience/linkage/pivot/audit.py
 include examples/research/duet/experience/linkage/pivot/data/3860460236_3941358952.json
 include examples/research/duet/experience/linkage/pivot/data/3863005896_3863005896.json
@@ -2614,8 +2619,11 @@ include examples/research/duet/experience/linkage/pivot/dissect/data/3864435382_
 include examples/research/duet/experience/linkage/pivot/dissect/data/3864435382_3944408569.json
 include examples/research/duet/experience/linkage/pivot/dissect/data/3867362891_3946653974.json
 include examples/research/duet/experience/linkage/pivot/dissect/observation.cpp
+include examples/research/duet/experience/linkage/pivot/dissect/reports/effects.csv
+include examples/research/duet/experience/linkage/pivot/dissect/reports/records.json
 include examples/research/duet/experience/linkage/pivot/find.cpp
 include examples/research/duet/experience/linkage/pivot/histories/PLAN.md
+include examples/research/duet/experience/linkage/pivot/histories/README.md
 include examples/research/duet/experience/linkage/pivot/histories/REPLAY.md
 include examples/research/duet/experience/linkage/pivot/histories/analyze.py
 include examples/research/duet/experience/linkage/pivot/histories/data/balances_01.csv
@@ -2624,8 +2632,15 @@ include examples/research/duet/experience/linkage/pivot/histories/data/balances_
 include examples/research/duet/experience/linkage/pivot/histories/data/balances_04.csv
 include examples/research/duet/experience/linkage/pivot/histories/data/frames.csv
 include examples/research/duet/experience/linkage/pivot/histories/inputs.py
+include examples/research/duet/experience/linkage/pivot/histories/reports/contexts.csv
+include examples/research/duet/experience/linkage/pivot/histories/reports/records.json
+include examples/research/duet/experience/linkage/pivot/histories/reports/witnesses.json
 include examples/research/duet/experience/linkage/pivot/histories/test_histories.py
+include examples/research/duet/experience/linkage/pivot/parents.csv
 include examples/research/duet/experience/linkage/pivot/pedigree.py
+include examples/research/duet/experience/linkage/pivot/reports/changes.csv
+include examples/research/duet/experience/linkage/pivot/reports/records.json
+include examples/research/duet/experience/linkage/pivot/reports/tests.csv
 include examples/research/duet/experience/linkage/pivot/study.py
 include examples/research/duet/experience/linkage/pivot/test_followups.py
 include examples/research/duet/experience/linkage/pivot/test_pivot.py

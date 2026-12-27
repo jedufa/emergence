@@ -64,8 +64,8 @@
     },
     {
       "path": "MANIFEST.in",
-      "sha256": "a13abbba5655b1b3349ba695a4c7912dd4a4bba8b7e86edb27448ce7e9f9fc01",
-      "bytes": 341151,
+      "sha256": "21e628f231c61de400990dc4938adb17a7215d511163bdef6d0346d2e8b12ed8",
+      "bytes": 342334,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -15429,6 +15429,12 @@
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
+      "path": "examples/research/duet/experience/linkage/README.md",
+      "sha256": "0af72cc0a5e5b8a1647709381f714336c121fda897690e9e8b3525449c09e989",
+      "bytes": 5446,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
       "path": "examples/research/duet/experience/linkage/REPLAY.md",
       "sha256": "51c1ee0d941a0de49e5f9356a8918dc14e89aa20ce5308a3a498cb64cbe907be",
       "bytes": 6605,
@@ -15543,6 +15549,12 @@
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
+      "path": "examples/research/duet/experience/linkage/pivot/README.md",
+      "sha256": "06e7381dfa981f0118a3c2acce0655ef542e48307405fc2c67139dbff33a861f",
+      "bytes": 4910,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
       "path": "examples/research/duet/experience/linkage/pivot/ancestry/PLAN.md",
       "sha256": "35677256483e78cdae928e0dbc90a485e72f8cebedaf74c52fe94db49528ab68",
       "bytes": 2658,
@@ -15594,6 +15606,24 @@
       "path": "examples/research/duet/experience/linkage/pivot/ancestry/record.py",
       "sha256": "6738bf6719b14a4df349e6cbb88466fe9e297ac388309a52ac7c08d147fe7294",
       "bytes": 6122,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/linkage/pivot/ancestry/reports/changes.csv",
+      "sha256": "022d77444516b8a7a635d1c8019eb37fe0329a23638864c293111a4e1ecb48d5",
+      "bytes": 5304,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/linkage/pivot/ancestry/reports/paths.csv",
+      "sha256": "d8f08bc6f7f419a2ebf918c60fb73ba6f8d8c01ea550d62d8c77ec668ecea18f",
+      "bytes": 1015,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/linkage/pivot/ancestry/reports/records.json",
+      "sha256": "5be935041038ca2665d07e577fc048c3378b49f63402c0cd0687da2460522c8e",
+      "bytes": 1851,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -15687,6 +15717,18 @@
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
+      "path": "examples/research/duet/experience/linkage/pivot/dissect/reports/effects.csv",
+      "sha256": "4dc7bd3698e88473ae5208f54a60c530fc461772afaed90bfe0a577b57b7eb90",
+      "bytes": 1419,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/linkage/pivot/dissect/reports/records.json",
+      "sha256": "5af67260c923a324a6a7c09f81dccdef668e726ed6e564cfe3a086709fc2cbec",
+      "bytes": 1290,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
       "path": "examples/research/duet/experience/linkage/pivot/find.cpp",
       "sha256": "4d37d75fe8462baae1971a6b17a76a6091815fabab9f3d2c3f85bf921f2d1ed5",
       "bytes": 6678,
@@ -15696,6 +15738,12 @@
       "path": "examples/research/duet/experience/linkage/pivot/histories/PLAN.md",
       "sha256": "ba4dd551dd35064d09e71240fffde3751ba937b42e7b456570e2d403e508e7d4",
       "bytes": 2993,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/linkage/pivot/histories/README.md",
+      "sha256": "041524797eba41718f3c721c7d273c63247d1f4750d83d7c3d284a74643d78a4",
+      "bytes": 3859,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -15747,15 +15795,57 @@
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
+      "path": "examples/research/duet/experience/linkage/pivot/histories/reports/contexts.csv",
+      "sha256": "901c132b6b1724e8d35cf54908cae61c009736f475a13e03e6713943ccf862d9",
+      "bytes": 3046,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/linkage/pivot/histories/reports/records.json",
+      "sha256": "d79ce514df3b1ef49f993a602e207599ba39dbc9da47855e711bb46c830d98c8",
+      "bytes": 1309,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/linkage/pivot/histories/reports/witnesses.json",
+      "sha256": "25191d85a0e6b5fe64ffd4742e4c3764cab0c4cc45f7e22ce5de30ceef78fbf0",
+      "bytes": 17357,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
       "path": "examples/research/duet/experience/linkage/pivot/histories/test_histories.py",
       "sha256": "7bd77325dd3eaaef7a278f4eaa2c63c663329ceb3a01fe8a48bd26abd5e4378e",
       "bytes": 2230,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
+      "path": "examples/research/duet/experience/linkage/pivot/parents.csv",
+      "sha256": "87357bbe0f1a9b1b72163a7b606147a9b5df8cfdf335fe8bdffa16b2c97e9607",
+      "bytes": 766,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
       "path": "examples/research/duet/experience/linkage/pivot/pedigree.py",
       "sha256": "f84c893c3914cb11127e9c607f41caad0411bab19ca908164f3c5363ee88f8b0",
       "bytes": 4205,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/linkage/pivot/reports/changes.csv",
+      "sha256": "d98e2256fa2a470a4b92d49b57f6a9b2c2d5d67e4a1d7dddb1046d3250d113c8",
+      "bytes": 2220,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/linkage/pivot/reports/records.json",
+      "sha256": "48317f50c573583cdae1c751a91bf9833e03c7c02c721076acf1474b8b86f152",
+      "bytes": 1009,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/linkage/pivot/reports/tests.csv",
+      "sha256": "d4a9d12c3103324923dec3fa5cef54e9b6d0e488a26cb05d4bbded5117c8788c",
+      "bytes": 762,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
