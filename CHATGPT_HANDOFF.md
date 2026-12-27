@@ -1,6 +1,101 @@
 # Resume the Emergence investigation
 
-## Current CPU continuation on 27 December 2026
+## Current CPU results on 27 December 2026
+
+Use the public branch [codex/emergence-engine-repairs-20261227](https://github.com/jedufa/emergence/tree/codex/emergence-engine-repairs-20261227).
+This continuation starts after
+[225d569](https://github.com/jedufa/emergence/commit/225d569b44def42ba4bca37244c06cf43184a5cb).
+The GPU campaign is stopped. Leave it stopped. The new drivers are CPU
+experiments in the artificial gridworld. No production semantics were
+changed. The earlier handoffs, including their links and outstanding
+questions, remain below. Preserve failed starts, observational
+follow-ups, assignment corrections and interrupted attempts.
+
+Read in this order.
+
+1. [Current results and next experiments](examples/research/duet/experience/INHERITANCE_STUDIES.md)
+2. [36 public design, forecast and control receipts](examples/research/duet/experience/MEMORY_PROTOCOLS.csv)
+3. [Reproduction and publication audit](examples/research/duet/experience/MEMORY_AUDIT.md)
+4. [Earlier scientific context](examples/research/duet/experience/INHERITANCE.md)
+
+### Findings that affect the next decision
+
+* The [conditional intervention](examples/research/duet/experience/natural_ties/SURVIVAL.md)
+  separated 57 extinctions from 57 survivals in 19 previously
+  successful origins. Supplying the second balance for the third
+  was lethal when the last two agreed. The decision rule missed
+  15 origins. [Matching the changed actions](examples/research/duet/experience/natural_ties/matched/README.md)
+  narrowed the gap. After gaining energy and pausing, agents
+  gathered again 93.66% of the time. After a loss and pause they
+  did so 0.07% of the time.
+* [Copying](examples/research/duet/experience/duplication/README.md)
+  did not improve survival reliably over 512 starts. One
+  [selected history](examples/research/duet/experience/duplication/withdrawal/README.md)
+  survived 15 of 16 fresh food fields intact and none without
+  the remaining copied inputs.
+  On those same fields, removing just the 365 marked entries at
+  the third row lost all 16. Retaining those and removing all
+  other marks sustained all 16. Unmarked material remained intact.
+  The [early choices](examples/research/duet/experience/duplication/activation/README.md)
+  and [alternative encoding](examples/research/duet/experience/duplication/access/decisions/RESIDUAL.md)
+  answer different questions. Only the ordinary silent version
+  entered the new evolutionary trials.
+* [Intact inheritance and independent row switches](examples/research/duet/experience/linkage/README.md)
+  each gave 50 survivals from 972 new challenges entered. All
+  six primary comparisons missed. See [one inheritance path](examples/research/duet/experience/linkage/pivot/EXAMPLES.md)
+  for two changes required together at one choice. The direction of
+  the survival result did not carry over to new food fields.
+* [Halving the memory price](examples/research/duet/experience/headroom/from_birth/transfer/README.md)
+  raised depth on the supplied seven-step task. The paired survival
+  comparison missed. All eight [timing tests](examples/research/duet/experience/headroom/from_birth/transfer/switch/README.md)
+  also missed. Preserve the
+  [sealed forecasts](https://github.com/jedufa/emergence/commit/2f0c80133196ad45e07b52e8ea332fa27b0a4502)
+  and the [historical key exception](examples/research/duet/experience/headroom/from_birth/transfer/OVERLAP_PLAN.md).
+
+### Resume from a full clone
+
+```bash
+e=examples/research/duet/experience
+python3 -BS "$e/verify_inheritance_studies.py" --history
+python3 -BS "$e/verify_continuation.py"
+python3 -BS "$e/check_publication.py" --history
+python3 -BS "$e/memory_view/build.py" Emergence_When_Memory_Matters.html
+```
+
+See the [reader guide](examples/research/duet/experience/memory_view/README.md)
+for scope and checksum. It presents the first intervention and two
+selected controller examples. The new study verifier can take
+`--node` to enumerate structural comparisons and `--archive DIR` to
+include extracted historical panel data in key checks. The public
+commits are authoritative. Large native states can be regenerated
+from the individual replay guides.
+
+### Highest-value next work
+
+First trace the 365 retained entries in 3957669562 to the original
+writing events and first different actions. Separate sensors and
+incoming links. Repeat the four conditions on new fields with the
+roster and test fixed in advance. The third physical row and the
+third reading are separate observations. Do not assume one explains
+the other. Then test whether same-site food correlation across a pause
+explains the survival effect. Fix a field intervention and matched
+controls before opening new outcomes. Next price the proposed
+relative copy and define how conflicting or lost templates behave.
+Include equally wide, equally connected random controls. Never
+select a parent, template or mutation by a preferred behavior.
+Address founding under reduced assistance separately. The current
+data do not establish open-ended evolution or within-life learning.
+
+Check proposed identifiers **before** adding them to the tree with
+`python3 -BS "$e/verify_inheritance_studies.py" --propose PATH`.
+Then record the new design, keys and predictions before evaluating
+outcomes. Keep all technical corrections and prior versions. Stage
+only intended changes and rebuild both release manifests against
+those exact files before every public commit.
+
+---
+
+## Previous CPU continuation on 27 December 2026
 
 Use branch `codex/emergence-engine-repairs-20261227` of
 [jedufa/emergence](https://github.com/jedufa/emergence).
