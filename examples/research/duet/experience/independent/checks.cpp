@@ -1,8 +1,37 @@
 #define TEST_INDEPENDENT
 #include "independent.cpp"
 
+void sign_controls(const Config& net) {
+    // At scoring, pure delays or same-sign sums of positive readings
+    // have invariant sign. Include both directions and clipping boundaries.
+    constexpr int levels[]{1,30,31,59,60,1023,1024,32767};
+    for (int i:{0,1}) for (int x:{-1,0,1}) for (int y:{-1,0,1})
+    for (int link:{-1,0,1}) for (int before:levels) for (int after:levels) {
+        Agent a{};
+        auto& copy=a.g.copy[0];
+        copy[0]=x;
+        copy[1]=y;
+        copy[n+i]=1;
+        copy[rec+i*n+1-i]=link;
+        History h{};
+        h.save(a.h,before,0);
+        a.h=net.next(a.g,a.h,before);
+        h.save(a.h,after,0);
+        a.h=net.next(a.g,a.h,after);
+        auto same=h.replay(net,a.g,after,duplicate);
+        auto keep=flatten(net,a,h,preserve_delta);
+        auto drop=flatten(net,a,h,disable_delta);
+        auto motor=[](int value) {return clamp_int(value,-1,1);};
+        for (int j:{0,1}) {
+            assert(motor(keep[j])==motor(a.h[j]));
+            assert(motor(drop[j])==motor(same[j]));
+        }
+    }
+}
+
 int main() {
     const auto net=config(0);
+    sign_controls(net);
     assert(net.input(30)==30 && net.input(160)==160);
     auto src=std::make_unique<State>(1050000013,Env{1,1,1,96});
     start_at_thirty(*src,true);

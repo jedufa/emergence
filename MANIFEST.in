@@ -1803,6 +1803,7 @@ include examples/research/duet/experience/contest/spread.cpp
 include examples/research/duet/experience/contest/spread.py
 include examples/research/duet/experience/contest/tables.py
 include examples/research/duet/experience/contest/test_spread.py
+include examples/research/duet/experience/demo.py
 include examples/research/duet/experience/earned.cpp
 include examples/research/duet/experience/earned.py
 include examples/research/duet/experience/eligibility.cpp
@@ -1874,6 +1875,7 @@ include examples/research/duet/experience/memory/ESTABLISH_PLAN.md
 include examples/research/duet/experience/memory/FLEXIBLE_PLAN.md
 include examples/research/duet/experience/memory/INPLACE_PLAN.md
 include examples/research/duet/experience/memory/PLAN.md
+include examples/research/duet/experience/memory/UNBROKEN_PLAN.md
 include examples/research/duet/experience/memory/acquire.cpp
 include examples/research/duet/experience/memory/acquire.py
 include examples/research/duet/experience/memory/acquisition.hpp
@@ -1886,6 +1888,7 @@ include examples/research/duet/experience/memory/enumerate_paths.py
 include examples/research/duet/experience/memory/establish.cpp
 include examples/research/duet/experience/memory/establish.py
 include examples/research/duet/experience/memory/explore.py
+include examples/research/duet/experience/memory/fingerprints.txt
 include examples/research/duet/experience/memory/flexible.py
 include examples/research/duet/experience/memory/inplace.cpp
 include examples/research/duet/experience/memory/inplace.py
@@ -1899,9 +1902,13 @@ include examples/research/duet/experience/memory/small.py
 include examples/research/duet/experience/memory/test_anatomy.py
 include examples/research/duet/experience/memory/test_duration.py
 include examples/research/duet/experience/memory/test_early_schedule.py
+include examples/research/duet/experience/memory/test_evidence.py
 include examples/research/duet/experience/memory/test_flexible.py
 include examples/research/duet/experience/memory/test_inplace.py
 include examples/research/duet/experience/memory/test_single_energy.py
+include examples/research/duet/experience/memory/test_unbroken.py
+include examples/research/duet/experience/memory/unbroken.cpp
+include examples/research/duet/experience/memory/unbroken.py
 include examples/research/duet/experience/moderate.cpp
 include examples/research/duet/experience/moderate.py
 include examples/research/duet/experience/opposed/README.md
@@ -1953,6 +1960,7 @@ include examples/research/duet/experience/stationary.cpp
 include examples/research/duet/experience/stationary.py
 include examples/research/duet/experience/transport.cpp
 include examples/research/duet/experience/transport.py
+include examples/research/duet/experience/verify_memory.py
 include examples/research/duet/flux.hpp
 include examples/research/duet/ledger/README.md
 include examples/research/duet/ledger/analyze.py

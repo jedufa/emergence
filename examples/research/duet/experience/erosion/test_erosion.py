@@ -6,11 +6,7 @@ import subprocess
 import numpy as np
 import pytest
 
-if __package__:
-    from . import run, score
-else:
-    import run
-    import score
+from examples.research.duet.experience.erosion import run, score
 
 
 def test_factorial_scale_and_origin_pairing():
