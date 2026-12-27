@@ -144,3 +144,40 @@ The last loop compares generated population tables to Git. The static
 tables, selected recordings and historical lookups have their own
 checks above. Keep the output and error logs if any comparison fails.
 Exact host replay makes no portability claim for other architectures.
+
+## Later studies in the evidence branch
+
+These include the [selected second birth](alternative/README.md),
+[full-founder repeat](../../origin_link/independent/REPLAY.md),
+[resilience follow-up](RESILIENCE.md) and [date comparison](TIMING_RESULTS.md).
+Run from the repository root. The following checks use saved records.
+
+```bash
+d=examples/research/duet/experience/filters/inheritance
+python3 -BS "$d/../../origin_link/independent/verify.py"
+python3 -BS "$d/resilience.py" "$d/resilience"
+python3 -BS "$d/later.py" "$d/later"
+python3 -BS "$d/timing.py" "$d/timing"
+```
+
+For complete CPU regeneration use a new directory. Build only one
+study at a time. The timelines and original state digests are controls.
+The resilience analysis uses the full founder evidence to establish
+which origins qualify and how they performed on the original field.
+
+```bash
+set -e
+o=$(mktemp -d)
+python3 -BS "$d/alternative/replay.py" --out "$o/second-history"
+for panel in resilience later timing
+do
+    python3 -BS "$d/$panel.py" "$o/$panel" --raw "$o/raw-$panel" --run --jobs 4
+    diff -rq "$d/$panel" "$o/$panel"
+done
+```
+
+The timing and later episode counts start immediately **after** the
+fork. The birth row in later/prefix.csv covers the first 689 challenge
+steps. A dead branch can have an empty endpoint digest when the driver
+did not request an extinction frame. The two original later-birth
+controls retain both living and dead states for comparison.
