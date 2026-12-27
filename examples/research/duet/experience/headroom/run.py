@@ -27,12 +27,13 @@ def schedule(arm, solo=False):
             [(phase, i) for phase in branches + ["hard"] for i in range(1, 5)])
 
 
-def validate(case, rows, solo=False):
+def validate(case, rows, solo=False, *, spec=None):
     seed, arm = case
     cap = 6 if arm == "six" else 12
     data = {}
-    require(arm in ARMS and len(rows) == len(schedule(arm, solo)), "arm or row count")
-    for (phase, part), r in zip(schedule(arm, solo), rows, strict=True):
+    spec = schedule(arm, solo) if spec is None else spec
+    require(arm in ARMS and len(rows) == len(spec), "arm or row count")
+    for (phase, part), r in zip(spec, rows, strict=True):
         require(len(r) == len(HEADER) and r[:4] == [str(seed), arm, phase, str(part)],
                 "identity or schedule")
         v = dict(zip(HEADER[4:], map(int, r[4:]), strict=True))

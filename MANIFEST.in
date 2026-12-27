@@ -1949,6 +1949,7 @@ include examples/research/duet/experience/fertility/RESULTS.md
 include examples/research/duet/experience/fertility/analyze.py
 include examples/research/duet/experience/fertility/run.py
 include examples/research/duet/experience/fertility/world.cpp
+include examples/research/duet/experience/filters/FIELDS.md
 include examples/research/duet/experience/filters/RESULTS.md
 include examples/research/duet/experience/filters/analyze.py
 include examples/research/duet/experience/filters/test_filters.py
@@ -2005,6 +2006,8 @@ include examples/research/duet/experience/headroom/analyze.py
 include examples/research/duet/experience/headroom/blank.cpp
 include examples/research/duet/experience/headroom/blank.py
 include examples/research/duet/experience/headroom/check.cpp
+include examples/research/duet/experience/headroom/frozen.cpp
+include examples/research/duet/experience/headroom/frozen.py
 include examples/research/duet/experience/headroom/lineage.cpp
 include examples/research/duet/experience/headroom/lineage.py
 include examples/research/duet/experience/headroom/operator.hpp
@@ -2017,6 +2020,7 @@ include examples/research/duet/experience/headroom/replays.csv
 include examples/research/duet/experience/headroom/reproduce.py
 include examples/research/duet/experience/headroom/run.py
 include examples/research/duet/experience/headroom/test_blank.py
+include examples/research/duet/experience/headroom/test_frozen.py
 include examples/research/duet/experience/headroom/test_headroom.py
 include examples/research/duet/experience/headroom/test_register.py
 include examples/research/duet/experience/headroom/test_replay.py
