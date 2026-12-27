@@ -4,6 +4,8 @@ This directory contains research controls and executable checks. Pin the full so
 
 ## W32
 
+See the [CPU two-tick study](delay/README.md) for experiments in which the circuit receives no risk clock, remembered site or gather veto. The [results](delay/RESULTS.md) include transfer to fresh populations, connection removal and a 12,600-tick stress test.
+
 See the [one-command W32 GPU study](week/README.md), its [work plan](week/PLAN.md) and [CPU findings](week/ACHIEVEMENTS.md) for the delayed-warning experiments.
 
 The seven original bits remain the default. The native initializer now finishes clearing memory before publishing its header. Movement expenditure follows the occupied site after movement resolves, including blocked attempts. Movement counters can therefore change even where state transitions agree. They include the movement charge only, excluding ordinary upkeep.
