@@ -1861,6 +1861,7 @@ include examples/research/duet/experience/chronicle/proofs.csv
 include examples/research/duet/experience/chronicle/replay.py
 include examples/research/duet/experience/chronicle/test_chronicle.py
 include examples/research/duet/experience/cockpit/PLAN.md
+include examples/research/duet/experience/cockpit/trace.cpp
 include examples/research/duet/experience/confirm.cpp
 include examples/research/duet/experience/confirm.py
 include examples/research/duet/experience/contest/PLAN.md
@@ -1957,6 +1958,7 @@ include examples/research/duet/experience/growth/pilot.cpp
 include examples/research/duet/experience/growth/pilot.py
 include examples/research/duet/experience/growth/study.cpp
 include examples/research/duet/experience/growth/study.py
+include examples/research/duet/experience/headroom/ACCESS.md
 include examples/research/duet/experience/headroom/ATTRIBUTION.md
 include examples/research/duet/experience/headroom/PLAN.md
 include examples/research/duet/experience/headroom/REGISTER.md
@@ -2172,9 +2174,11 @@ include examples/research/duet/experience/payment.cpp
 include examples/research/duet/experience/payment.py
 include examples/research/duet/experience/priority/PLAN.md
 include examples/research/duet/experience/priority/allocate.hpp
+include examples/research/duet/experience/priority/analyze.py
 include examples/research/duet/experience/priority/build.py
 include examples/research/duet/experience/priority/counters.hpp
 include examples/research/duet/experience/priority/run.py
+include examples/research/duet/experience/priority/test_priority.py
 include examples/research/duet/experience/prospective/ASSEMBLY.md
 include examples/research/duet/experience/prospective/ASSEMBLY_PLAN.md
 include examples/research/duet/experience/prospective/CHILDLESS.md

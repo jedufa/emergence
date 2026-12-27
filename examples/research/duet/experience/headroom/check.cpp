@@ -103,6 +103,50 @@ void phase() {
     }
     assert(pos && neg);
 }
+// Constructive upper bounds in ACCESS.md. Prescribed legal edits on a
+// single strand, no inference about their probability or survival.
+void minimum_routes() {
+    for (int d=1; d<=12; ++d) for (int arm=0; arm<4; ++arm) {
+        const auto mode=arm==2 ? Growth::move : arm==1 ? Growth::link_only : Growth::blank;
+        Pair g;
+        g.reset(0);
+        auto& strand=g.copy[0];
+        int edits=0,appended=0;
+        auto point=[&](int address) {
+            assert(address<length(strand.size) && !strand.read(address));
+            strand.bases[address]=1;
+            ++edits;
+        };
+        auto grow=[&]() {
+            const int old=strand.size;
+            strand.edit(old+1);
+            appended+=connect(strand,old,mode);
+        };
+        grow();
+        point(input(0));
+        if (arm==2) point(motor(0,5));
+        for (int i=1; i<d; ++i) {
+            grow();
+            if (arm<2) point(link(i,i-1));
+        }
+        if (arm!=2) point(motor(d-1,5));
+        Circuit c;
+        c.express(g,false);
+        if (arm==3) shift(c,false);
+        assert(c.depth()==d && edits==(arm<2 ? d+1 : 2));
+        assert(appended==(arm==2 ? d-1 : 0));
+        for (int word=0; word<4096; ++word) {
+            std::fill(c.h.begin(),c.h.end(),0);
+            for (int i=11; i>=0; --i) c.step((word>>i)&1 ? 1 : -1,limit);
+            int scores[kActions];
+            c.scores(c.h.data(),96,scores);
+            const int value=(word>>(d-1))&1 ? 96 : -96;
+            for (int k=0; k<kActions; ++k)
+                assert(scores[k]==(k==5 ? value : 0));
+        }
+    }
+}
+
 void register_fixture() {
     // All non-input and motor loci deliberately contain nonzero noise.
     // The circuit must nevertheless be a pure delay at every address.
@@ -203,5 +247,6 @@ int main(int argc,char** argv) {
     selection();
     phase();
     register_fixture();
+    minimum_routes();
     if (argc==3) fixture(argv[1],argv[2]);
 }
