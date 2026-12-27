@@ -2076,6 +2076,11 @@ include examples/research/duet/experience/filters/inheritance/other/episodes.csv
 include examples/research/duet/experience/filters/inheritance/other/traces.csv
 include examples/research/duet/experience/filters/inheritance/other/windows.csv
 include examples/research/duet/experience/filters/inheritance/outputs/PLAN.md
+include examples/research/duet/experience/filters/inheritance/outputs/data/episodes.csv
+include examples/research/duet/experience/filters/inheritance/outputs/data/patterns.csv
+include examples/research/duet/experience/filters/inheritance/outputs/data/windows_0.csv
+include examples/research/duet/experience/filters/inheritance/outputs/data/windows_1.csv
+include examples/research/duet/experience/filters/inheritance/outputs/data/windows_2.csv
 include examples/research/duet/experience/filters/inheritance/outputs/drive.cpp
 include examples/research/duet/experience/filters/inheritance/outputs/restore/PLAN.md
 include examples/research/duet/experience/filters/inheritance/outputs/restore/continue.cpp
@@ -2208,6 +2213,7 @@ include examples/research/duet/experience/headroom/from_birth/five/origins.csv
 include examples/research/duet/experience/headroom/from_birth/five/summary.csv
 include examples/research/duet/experience/headroom/from_birth/five/trajectory.csv
 include examples/research/duet/experience/headroom/from_birth/forecast/PLAN.md
+include examples/research/duet/experience/headroom/from_birth/forecast/REPLAY.md
 include examples/research/duet/experience/headroom/from_birth/forecast/audit.py
 include examples/research/duet/experience/headroom/from_birth/forecast/panel.py
 include examples/research/duet/experience/headroom/from_birth/forecast/predict.py
@@ -2610,6 +2616,10 @@ include examples/research/duet/experience/origin_link/native_check.py
 include examples/research/duet/experience/origin_link/no_new/PLAN.md
 include examples/research/duet/experience/origin_link/no_new/README.md
 include examples/research/duet/experience/origin_link/no_new/REPLAY.md
+include examples/research/duet/experience/origin_link/no_new/census/README.md
+include examples/research/duet/experience/origin_link/no_new/census/census.csv
+include examples/research/duet/experience/origin_link/no_new/census/vectors.csv
+include examples/research/duet/experience/origin_link/no_new/census/verify.py
 include examples/research/duet/experience/origin_link/no_new/crosscheck.py
 include examples/research/duet/experience/origin_link/no_new/data/branches.csv
 include examples/research/duet/experience/origin_link/no_new/data/control.csv
