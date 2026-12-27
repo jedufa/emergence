@@ -133,6 +133,7 @@ void choice(const Arena& source,const Habitat& field,long high,long step) {
 }
 }
 
+#ifndef LINKAGE_PIVOT_NO_MAIN
 int main(int argc,char** argv) {
     unsigned seed,field_key;
     long k,target,step;
@@ -165,3 +166,4 @@ int main(int argc,char** argv) {
     }
     return (!std::fclose(out) && std::cout.flush()) ? 0 : 6;
 }
+#endif
