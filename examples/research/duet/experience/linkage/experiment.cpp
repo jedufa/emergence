@@ -77,6 +77,7 @@ void challenge(Arena& z,unsigned seed,unsigned field_key,Law law,std::FILE* out)
 }
 }
 
+#ifndef LINKAGE_NO_MAIN
 int main(int argc,char** argv) {
     unsigned seed;
     if (argc!=3 || !(std::cin>>seed)) return 2;
@@ -95,3 +96,4 @@ int main(int argc,char** argv) {
     }
     return (!std::fclose(out) && std::cout.flush()) ? 0 : 5;
 }
+#endif
