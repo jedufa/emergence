@@ -4,6 +4,7 @@
 #include "../bias/replay.cpp"
 #undef main
 #include <fstream>
+#include "common.hpp"
 
 namespace {
 struct Meter : Recorder {
@@ -24,12 +25,14 @@ int main(int argc,char** argv) {
     unsigned seed;
     int gain,price;
     std::string path;
-    if ((argc!=2 && argc!=4) || !(std::cin>>seed>>gain>>path>>price) || (gain!=0 && gain!=1) ||
+    if ((argc!=2 && argc!=4 && argc!=5) || !(std::cin>>seed>>gain>>path>>price) || (gain!=0 && gain!=1) ||
         (path!="121" && path!="111") || (price!=0 && price!=128)) return 2;
+    const bool solo=argc==5;
+    if (solo && (std::string(argv[4])!="solo" || gain!=1 || price || seed!=3356398932u)) return 2;
     std::ofstream copies(argv[1]);
-    auto* out=argc==4 ? std::fopen(argv[2],"wbx") : nullptr;
-    auto* log=argc==4 ? std::fopen(argv[3],"wbx") : nullptr;
-    if (!copies || (argc==4 && (!out || !log))) return 3;
+    auto* out=argc>=4 ? std::fopen(argv[2],"wbx") : nullptr;
+    auto* log=argc>=4 ? std::fopen(argv[3],"wbx") : nullptr;
+    if (!copies || (argc>=4 && (!out || !log))) return 3;
     auto z=create(seed,bare,false,false,Rule{0,6,24,24,8,false,false,0});
     Meter a(log);
     int constant=gain;
@@ -46,7 +49,7 @@ int main(int argc,char** argv) {
         }
         if (period) a.bill.denom=price;
         for (int i=1;i<=28;++i) {
-            if (i==25 && period) {
+            if (!solo && i==25 && period) {
                 for (std::string mode:{"short","target"}) {
                     auto w=std::make_unique<Arena>(*z);
                     auto b=a;
@@ -83,6 +86,7 @@ int main(int argc,char** argv) {
                      <<','<<a.born<<','<<a.empty_births<<','<<empty<<','<<loci
                      <<','<<a.first_tick<<','<<a.first_parent_birth<<','<<a.longest;
             q.emit();
+            if (solo) response(*z,constant,copies);
             if (out) boundary(*z,out,log);
         }
     }

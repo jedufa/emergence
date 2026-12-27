@@ -12,11 +12,9 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / "delay"))
 from paired import summarize  # noqa: E402
 
-if __package__:
-    from ..growth.pilot import OUTPUT
-else:
-    sys.path.insert(0, str(HERE.parent / "growth"))
-    from pilot import OUTPUT
+if not __package__:
+    sys.path.insert(0, str(HERE.parents[4]))
+from examples.research.duet.experience.growth.pilot import OUTPUT
 
 N = 48
 KEYS = [1951000017 + 42131*i for i in range(N)]

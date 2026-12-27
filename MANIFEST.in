@@ -1868,6 +1868,7 @@ include examples/research/duet/experience/crosscheck/probe.cpp
 include examples/research/duet/experience/crosscheck/test_diploid_oracle.py
 include examples/research/duet/experience/cycles/PLAN.md
 include examples/research/duet/experience/cycles/analyze.py
+include examples/research/duet/experience/cycles/replay.py
 include examples/research/duet/experience/cycles/run.cpp
 include examples/research/duet/experience/cycles/run.py
 include examples/research/duet/experience/demo.py
@@ -2068,12 +2069,16 @@ include examples/research/duet/experience/microscope/test_microscope.py
 include examples/research/duet/experience/microscope/viewer.html.in
 include examples/research/duet/experience/moderate.cpp
 include examples/research/duet/experience/moderate.py
+include examples/research/duet/experience/native_return/CONTEXT.md
 include examples/research/duet/experience/native_return/PLAN.md
 include examples/research/duet/experience/native_return/SURVIVOR.md
 include examples/research/duet/experience/native_return/analyze.py
+include examples/research/duet/experience/native_return/common.hpp
 include examples/research/duet/experience/native_return/expected.json
 include examples/research/duet/experience/native_return/history.cpp
 include examples/research/duet/experience/native_return/run.py
+include examples/research/duet/experience/native_return/survivor.json
+include examples/research/duet/experience/native_return/survivor.py
 include examples/research/duet/experience/one_world.py
 include examples/research/duet/experience/opportunity/PLAN.md
 include examples/research/duet/experience/opportunity/analyze.py

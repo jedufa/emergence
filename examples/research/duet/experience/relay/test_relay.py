@@ -3,12 +3,12 @@ import csv
 from pathlib import Path
 import tempfile
 import subprocess
+import sys
 import unittest
 
-if __package__:
-    from .study import HERE, KEYS, seven
-else:
-    from study import HERE, KEYS, seven
+if not __package__:
+    sys.path.insert(0,str(Path(__file__).resolve().parents[5]))
+from examples.research.duet.experience.relay.study import HERE, KEYS, seven
 
 
 class RelayTest(unittest.TestCase):
