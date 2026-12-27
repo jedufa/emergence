@@ -52,8 +52,8 @@ def alternative(directory):
     return directory/HERE.relative_to(REPO)/"bias/replay.cpp"
 
 
-def ledger(directory, offsets, rows):
-    require(len(offsets) == 29, "boundary count differs")
+def ledger(directory, offsets, rows, expected_count=29):
+    require(len(offsets) == expected_count == len(rows) + 1, "boundary count differs")
     previous = [0, 0]
     with (directory/"states.bin").open("rb") as a, (directory/"events.bin").open("rb") as b, (
             directory/"ledger.csv").open("x", newline="") as out:

@@ -29,3 +29,16 @@ two-sided sign procedure with factor eight for this follow-up only.
 Retain zeros. The 60 comparator is reused. Keep these exploratory
 results separate from the original three groups. Report source losses,
 the early and late birth counts and the rankings even if survival falls.
+
+## Forecast copied before opening either new arm
+
+The [40 masked origins](../aperiodic/DURATION.md) flagged six sources
+and separated all four survivors. Before simulation at the two new
+thresholds, apply that identical rule here. Flag a signed late mild
+response at least 0.25, including zero for missing, and compare the
+flag with intact 72,000 survival. Use two-sided Fisher exact p as there,
+with factor two, require positive direction and adjusted p below 0.05
+at each threshold. Report all four cells and both effect estimates.
+These arms share seeds. They also differ from the original application
+in calendar, native parity availability and mating threshold. They
+are a transfer check, not two independent replications.
