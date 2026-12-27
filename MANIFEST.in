@@ -1840,6 +1840,7 @@ include examples/research/duet/experience/founding/pilot.py
 include examples/research/duet/experience/founding/run.py
 include examples/research/duet/experience/founding/test_founding.py
 include examples/research/duet/experience/growth/PLAN.md
+include examples/research/duet/experience/growth/bridge.cpp
 include examples/research/duet/experience/growth/field.hpp
 include examples/research/duet/experience/growth/genome.hpp
 include examples/research/duet/experience/growth/pilot.cpp
@@ -1900,6 +1901,11 @@ include examples/research/duet/experience/limits/README.md
 include examples/research/duet/experience/limits/check_legacy.py
 include examples/research/duet/experience/limits/checks.cpp
 include examples/research/duet/experience/limits/supply.py
+include examples/research/duet/experience/lineage/README.md
+include examples/research/duet/experience/lineage/replay.py
+include examples/research/duet/experience/lineage/test_lineage.py
+include examples/research/duet/experience/lineage/trace.cpp
+include examples/research/duet/experience/lineage/witness.json
 include examples/research/duet/experience/memory/ACQUIRED.md
 include examples/research/duet/experience/memory/ANATOMY.md
 include examples/research/duet/experience/memory/ANATOMY_PLAN.md
@@ -2025,6 +2031,9 @@ include examples/research/duet/experience/stationary.cpp
 include examples/research/duet/experience/stationary.py
 include examples/research/duet/experience/transport.cpp
 include examples/research/duet/experience/transport.py
+include examples/research/duet/experience/unforced/PLAN.md
+include examples/research/duet/experience/unforced/one.cpp
+include examples/research/duet/experience/unforced/study.py
 include examples/research/duet/experience/verify_memory.py
 include examples/research/duet/flux.hpp
 include examples/research/duet/ledger/README.md
