@@ -12,7 +12,8 @@ All settings are opt-in. The original host and CUDA sources are untouched.
   72,000 steps with and without a short change to eligibility and with
   two payment rules. [One history](SHARED.md) traces births and decisions
   in an actual surviving family.
-* [Stationary eligibility](LOCAL_PLAN.md). Follow 96 further origins
+* [Stationary eligibility](LOCAL_PLAN.md) and [results](LOCAL_RESULTS.md).
+  Follow 96 further origins
   under four rules using only the number of occupied adjacent sites.
   No operator changes the mating law during a run.
 * [Closing after 2,400](CLOSURE_PLAN.md). Compare the unrestricted

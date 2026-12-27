@@ -2159,6 +2159,7 @@ include examples/research/duet/experience/native_return/survivor.py
 include examples/research/duet/experience/one_world.py
 include examples/research/duet/experience/opening/CLOSURE_PLAN.md
 include examples/research/duet/experience/opening/LOCAL_PLAN.md
+include examples/research/duet/experience/opening/LOCAL_RESULTS.md
 include examples/research/duet/experience/opening/LONG_PLAN.md
 include examples/research/duet/experience/opening/LONG_RESULTS.md
 include examples/research/duet/experience/opening/PLAN.md
@@ -2172,6 +2173,7 @@ include examples/research/duet/experience/opening/family.py
 include examples/research/duet/experience/opening/follow.py
 include examples/research/duet/experience/opening/geometry.hpp
 include examples/research/duet/experience/opening/local.py
+include examples/research/duet/experience/opening/local_selected.json
 include examples/research/duet/experience/opening/long.cpp
 include examples/research/duet/experience/opening/long_analysis.py
 include examples/research/duet/experience/opening/replay.py
@@ -2206,9 +2208,13 @@ include examples/research/duet/experience/origin_link/HISTORY.md
 include examples/research/duet/experience/origin_link/OTHER_WORLDS.md
 include examples/research/duet/experience/origin_link/PLAN.md
 include examples/research/duet/experience/origin_link/RECURRENCE.md
+include examples/research/duet/experience/origin_link/allocate.py
 include examples/research/duet/experience/origin_link/analyze.py
+include examples/research/duet/experience/origin_link/assignment.cpp
+include examples/research/duet/experience/origin_link/assignment.hpp
 include examples/research/duet/experience/origin_link/cohort.py
 include examples/research/duet/experience/origin_link/difference.py
+include examples/research/duet/experience/origin_link/exchange.hpp
 include examples/research/duet/experience/origin_link/history.hpp
 include examples/research/duet/experience/origin_link/history.py
 include examples/research/duet/experience/origin_link/other.py
