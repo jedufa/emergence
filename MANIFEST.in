@@ -1829,6 +1829,7 @@ include examples/research/duet/experience/aperiodic/transfer.py
 include examples/research/duet/experience/aperiodic/verify.py
 include examples/research/duet/experience/aperiodic/world.cpp
 include examples/research/duet/experience/assembly/COMPONENTS.md
+include examples/research/duet/experience/assembly/LINKAGE.md
 include examples/research/duet/experience/assembly/PLAN.md
 include examples/research/duet/experience/assembly/run.py
 include examples/research/duet/experience/assembly/world.cpp
@@ -2170,6 +2171,10 @@ include examples/research/duet/experience/parity/test_payments.py
 include examples/research/duet/experience/payment.cpp
 include examples/research/duet/experience/payment.py
 include examples/research/duet/experience/priority/PLAN.md
+include examples/research/duet/experience/priority/allocate.hpp
+include examples/research/duet/experience/priority/build.py
+include examples/research/duet/experience/priority/counters.hpp
+include examples/research/duet/experience/priority/run.py
 include examples/research/duet/experience/prospective/ASSEMBLY.md
 include examples/research/duet/experience/prospective/ASSEMBLY_PLAN.md
 include examples/research/duet/experience/prospective/CHILDLESS.md
