@@ -26,7 +26,7 @@ def calendar(seeds):
         n, bad, even, *values = map(int, row[1:])
         periods = 57600 if label.startswith("mild") else 14400
         sites = len(seeds)*16
-        if row[0] != label or len(values) != 12 or n != periods*sites:
+        if row[0] != label or len(values) != 16 or n != periods*sites:
             raise ValueError("invalid field total")
         result = dict(phase=label, observations=n, spoiled=bad, even=even,
                       risk=bad/n, even_minus_odd=2*(2*even-bad)/n)
@@ -35,6 +35,10 @@ def calendar(seeds):
             if m != n-(k+1)*sites or not (0 <= xy <= min(x, y) <= max(x, y) <= m):
                 raise ValueError("invalid lag count")
             result[f"lag{k+1}"] = (m*xy-x*y)/sqrt(x*(m-x)*y*(m-y))
+        pn, pn_bad, np, np_bad = values[12:]
+        if not (0 <= pn_bad <= pn and 0 <= np_bad <= np and 0 < pn+np <= n-2*sites):
+            raise ValueError("invalid conditional counts")
+        result.update(pn=pn, pn_risk=pn_bad/pn, np=np, np_risk=np_bad/np)
         yield result
 
 

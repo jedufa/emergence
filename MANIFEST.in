@@ -2064,6 +2064,7 @@ include examples/research/duet/experience/prospective/CHILDLESS_PLAN.md
 include examples/research/duet/experience/prospective/CONTEXT_PLAN.md
 include examples/research/duet/experience/prospective/FAMILY_PLAN.md
 include examples/research/duet/experience/prospective/PLAN.md
+include examples/research/duet/experience/prospective/README.md
 include examples/research/duet/experience/prospective/assembly.cpp
 include examples/research/duet/experience/prospective/assembly.py
 include examples/research/duet/experience/prospective/check.cpp
@@ -2073,8 +2074,11 @@ include examples/research/duet/experience/prospective/study.py
 include examples/research/duet/experience/prospective/test_assembly.py
 include examples/research/duet/experience/prospective/test_prospective.py
 include examples/research/duet/experience/random_pair/PLAN.md
+include examples/research/duet/experience/random_pair/analyze.py
 include examples/research/duet/experience/random_pair/pilot.cpp
+include examples/research/duet/experience/random_pair/run.py
 include examples/research/duet/experience/random_pair/setup.hpp
+include examples/research/duet/experience/random_pair/world.cpp
 include examples/research/duet/experience/relay/PLAN.md
 include examples/research/duet/experience/relay/README.md
 include examples/research/duet/experience/relay/REPLICATION.md
@@ -2095,6 +2099,7 @@ include examples/research/duet/experience/rescue/place.hpp
 include examples/research/duet/experience/rescue/rescue.cpp
 include examples/research/duet/experience/rescue/rescue.py
 include examples/research/duet/experience/rescue/test_rescue.py
+include examples/research/duet/experience/return_path/PLAN.md
 include examples/research/duet/experience/reversal/DETAILS.md
 include examples/research/duet/experience/reversal/PILOT.md
 include examples/research/duet/experience/reversal/PLAN.md
@@ -2155,6 +2160,7 @@ include examples/research/duet/experience/test_followup.py
 include examples/research/duet/experience/test_growth.py
 include examples/research/duet/experience/thrift/PLAN.md
 include examples/research/duet/experience/thrift/case.cpp
+include examples/research/duet/experience/thrift/replay.py
 include examples/research/duet/experience/timing/PLAN.md
 include examples/research/duet/experience/timing/RESULTS.md
 include examples/research/duet/experience/timing/cases.csv

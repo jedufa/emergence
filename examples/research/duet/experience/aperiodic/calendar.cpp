@@ -4,9 +4,15 @@
 namespace {
 struct Totals {
     long observations{},bad{},even{},x[3]{},y[3]{},xy[3]{},n[3]{};
+    long pn{},np{},pn_bad{},np_bad{};
     void add(const std::vector<unsigned>& q,int start,int end,int risk) {
         for (int i=start;i<end;++i) {
             const bool a=q[i]<unsigned(risk);
+            if (i>=start+2) {
+                const bool recent=q[i-1]<unsigned(risk), earlier=q[i-2]<unsigned(risk);
+                if (!earlier && recent) { ++pn; pn_bad+=a; }
+                if (earlier && !recent) { ++np; np_bad+=a; }
+            }
             ++observations;
             bad+=a;
             even+=a && !(i%2);
@@ -23,7 +29,7 @@ struct Totals {
         std::cout << label << ',' << observations << ',' << bad << ',' << even;
         for (int k=0;k<3;++k)
             std::cout << ',' << n[k] << ',' << x[k] << ',' << y[k] << ',' << xy[k];
-        std::cout << '\n';
+        std::cout << ',' << pn << ',' << pn_bad << ',' << np << ',' << np_bad << '\n';
     }
 };
 }

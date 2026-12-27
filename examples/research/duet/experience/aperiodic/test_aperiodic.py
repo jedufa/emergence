@@ -77,6 +77,9 @@ def test_calendar_matches_dense_reference():
         assert abs(r["risk"] - (144 if prior else 384)/1024) < 0.02
         assert abs(r["lag1"] - (0.875 if one else 0.20)) < 0.03
         assert abs(r["lag2"] - (0.875**2 if one else 0.85)) < 0.03
+        base = (144 if prior else 384)/1024
+        assert abs(r["pn_risk"] - (4*base+(28 if one else 1))/32) < 0.03
+        assert abs(r["np_risk"] - (4*base+(0 if one else 27))/32) < 0.03
 
 
 def test_common_inputs_separate_earlier_and_recent_effects():

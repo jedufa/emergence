@@ -33,8 +33,7 @@ def require(ok, msg):
         raise ValueError(msg)
 
 
-def build(tmp, direct=False):
-    src = HERE/"world.cpp"
+def build(tmp, direct=False, src=HERE/"world.cpp"):
     flags = ["-O3"]
     if direct:
         native = Path("engine/perf/cuda_full_evolution_v2/native")

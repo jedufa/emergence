@@ -12,18 +12,19 @@ else:
     from run import ARMS, HEADER, KEYS, require, schedule
 
 
-def validate(seed, arm, rows, solo=False, *, spec=None, switch=None):
+def validate(seed, arm, rows, solo=False, *, spec=None, switch=None, parents=None):
     if spec is None:
         spec = schedule(arm, solo)
     require(len(spec)==len(rows), "short episode")
+    parents = parents or {}
     out = {}
     for (phase, part), r in zip(spec, rows):
         require(len(r)==len(HEADER) and r[:4]==[str(seed), arm, phase, str(part)], "identity or order")
         v = dict(zip(HEADER[4:], map(int, r[4:])))
         require(min(v.values())>=0, "negative raw count")
-        old = out.get((phase, part-1)) if phase=="source" or part>1 else out["source", 24]
+        old = out.get((phase, part-1)) if phase=="source" or part>1 else out[parents.get(phase,("source",24))]
         t, d, a, b = [v[k] for k in ("ticks", "decisions", "active", "births")]
-        duration = 2400 if phase=="source" else 3600
+        duration = 2400 if phase in ("source","wait","rise") else 3600
         start = old["start"]+old["ticks"] if old else 0
         prev = old["active"] if old else 256
         require(v["start"]==start and t<=duration and (not a or t==duration)
@@ -48,14 +49,14 @@ def validate(seed, arm, rows, solo=False, *, spec=None, switch=None):
         require(f==v["billed"] and f<=d and x<=6*d and x<=y<=6*x and x*x<=d*y
                 and v["empty_payers"]<=f and v["payer_width"]<=min(x,6*(f-v["empty_payers"]))
                 and v["payer_width"]>=f-v["empty_payers"] and (price!="free" or not f)
-                and (not price.startswith("own") or not v["empty_payers"]), "fee")
+                and (price.startswith("pool") or not v["empty_payers"]), "fee")
         require(v["audited"]==v["checks"]<=d and v["probes"]<=v["checks"]
                 and v["favors"]+v["avoids"]+v["same"]==v["probes"]
                 and v["favors"]+v["avoids"]<=v["different"]<=v["probes"]-v["weak"]
                 and v["switches"]==v["to_food"]+v["to_rest"]+v["other"]<=v["checks"]
                 and v["wins"]+v["losses"]<=v["to_food"]+v["to_rest"]
                 and v["wins"]<=v["credit"]<=8*v["wins"] and v["losses"]<=v["regret"]<=8*v["losses"]
-                and v["altered"]<=d and not (v["altered"] if phase in ("source","hard","switch") else v["checks"]),
+                and v["altered"]<=d and not (v["altered"] if phase not in ("short","zero","third","blind") else v["checks"]),
                 "decision audit")
         out[phase,part]=v
     return out
