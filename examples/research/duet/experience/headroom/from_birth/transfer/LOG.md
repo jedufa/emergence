@@ -23,3 +23,18 @@ series. None of those keys enters the new tests.
    failed because the name `Probe` was already in use in an included
    header. Renaming that local record to `PriceProbe` made it compile.
    No simulation ran from the failed build.
+4. The first executor disconnected during simulation. The last observed
+   progress was 63 of 256 cheaper histories. Its temporary files were
+   unavailable on recovery. We did not inspect the challenge results
+   or issue any forecasts from that incomplete attempt. Its cases
+   contribute no extra observations.
+5. The replacement executor recovered the published scripts and earlier
+   forecast data. All 19 checks of logic and old fixtures passed again.
+   At 15:13 UTC the simulation restarted at the original first key.
+   The first batch called `panel.group` for the first 64 cheap keys
+   with two workers. The scripts used the same compiler, build flags,
+   driver digest and case recipe. The preflight had already checked
+   every key against the historical archive. The initial local recheck
+   during restoration covered a smaller set of 4,589 identifiers.
+   A private compressed backup now copies complete files in batches.
+   It checks line counts and file integrity without interpreting outcomes.
