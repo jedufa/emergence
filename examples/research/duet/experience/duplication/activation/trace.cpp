@@ -122,10 +122,15 @@ struct Follow : Spare {
                         std::swap(restore.copy[a].bases[k],add.copy[a].bases[k]);
                     }
                     if (!delta) continue;
-                    assert(tag.who && tag.hops);
+                    assert(tag.who);
                     int left[7],right[7],now[6],plain[6];
                     scores(z,j,restore,left);
                     scores(z,j,add,right);
+                    if (!tag.hops) {
+                        // A fresh terminal row can coexist with an older effective copy.
+                        assert(tag.who==z.w.ids()[j] && i+1==z.genes[j].size());
+                        assert(std::equal(left,left+7,actual) && std::equal(right,right+7,alt));
+                    }
                     std::cout<<a<<','<<i<<','<<tag.who<<','<<tag.when<<','<<tag.src<<','<<tag.hops
                              <<','<<contrast(x,i)<<','<<contrast(z.genes[j].copy[1-a],i)
                              <<','<<act(left)<<','<<act(right);
