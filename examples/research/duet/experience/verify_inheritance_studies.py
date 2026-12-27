@@ -141,7 +141,7 @@ def verify(sections,node):
                    (D+'activation/audit.py',),(D+'activation/subsets.py',)],
         'conditional':[(N+'verify.py',)],
         'matched':[(N+'matched/verify.py',),(N+'matched/controls.py',),(N+'matched/check_foraging.py',)],
-        'growth':[(D+'analyze.py',),(D+'crosscheck.py',),(D+'withdrawal/audit.py',),(D+'withdrawal/rows.py',),(D+'controls.py',),
+        'growth':[(D+'analyze.py',),(D+'crosscheck.py',),(D+'withdrawal/audit.py',),(D+'withdrawal/rows.py',),(D+'withdrawal/follow.py',),(D+'controls.py',),
                   (D+'activation/audit.py','--panel',HERE/D/'data/panel.csv')],
         'linkage':[(L+'verify.py',),(L+'pivot/audit.py',),
                    *((L+'pivot/'+s+'/analyze.py',) for s in ('dissect','ancestry','histories'))],

@@ -76,3 +76,35 @@ all 20 interventions and their endpoints. Two different builds
 matched each discovery result and every observation and end hash.
 These are positions in living descendants. The comparison groups
 many physical entries and cannot identify one writing ancestor.
+
+## The third row on the same 16 food fields
+
+This [last check](FOLLOW_PLAN.md) reused the fields above. We knew
+the outcomes for intact and full removal. Both controls reproduced
+exactly on each field. We kept the original unmarked wiring in all
+four treatments.
+
+| Marked inputs removed at the switch | Entries removed | Fields alive |
+| --- | ---: | ---: |
+| None | 0 | 15/16 |
+| All | 1,673 | 0/16 |
+| Third row only | 365 | 0/16 |
+| Every row except the third | 1,308 | 16/16 |
+
+On field 4019921796 the intact population died, yet retaining only
+the third row's marks among the original marked inputs gave survival.
+Every other field gave survival both intact and with just this
+group retained. No field survived without that group. The result
+localizes the dependence to a group of inputs in one population
+under these interventions. Its **physical third row** is distinct
+from the **third energy reading** used in the other study.
+Linking the two requires tracing how this particular wiring affected
+decisions. No additional p value is assigned to these reused fields.
+
+Run `python3 -BS follow.py` to check the [64 outcomes](follow.csv).
+Arm 0 keeps all marks, 2 removes all, 3 removes the third row's
+marks and 4 removes the complement. Use `--replay --jobs 8` to
+repeat the simulation. Each job takes two fields, regenerates
+the source, rechecks all five original hashes and compares both
+repeated controls to the first field study. This replicates
+computation on the same founder, never adds new founders.
