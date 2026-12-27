@@ -1,6 +1,7 @@
 # Exact public-source membership; regenerate with update_manifest.py.
 include .github/workflows/validation.yml
 include .gitignore
+include CHATGPT_HANDOFF.md
 include CONTRIBUTING.md
 include LICENSE
 include LICENSES/Apache-2.0.txt
@@ -1781,6 +1782,8 @@ include examples/research/duet/exact.hpp
 include examples/research/duet/experience/EARNED.md
 include examples/research/duet/experience/EARNED_PLAN.md
 include examples/research/duet/experience/GROWING.md
+include examples/research/duet/experience/HANDOFF_FILES.md
+include examples/research/duet/experience/HANDOFF_INVENTORY.json
 include examples/research/duet/experience/LOG.md
 include examples/research/duet/experience/MEASUREMENTS.json
 include examples/research/duet/experience/MODERATE.md
