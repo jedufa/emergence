@@ -1,0 +1,191 @@
+// Artificial W32 world with unannounced, locally persistent harvest risk.
+// No sign input. A circuit can observe its own realized change in energy.
+#pragma once
+#include "../model.hpp"
+
+namespace {
+namespace experience {
+using namespace duet;
+enum Mode { own, blind, inverted, unrelated, immediate, delayed, food_only, no_food };
+struct WorldRisk {
+    unsigned seed;
+    int length;
+    unsigned stamp[kSites]{};
+    WorldRisk(unsigned value,int interval) : seed(value), length(interval) {
+        assert(length>=1 && length<=512);
+        for (int j=0;j<kSites;++j)
+            stamp[j]=high_product(counter_rng32({seed,1u},0x71cf23u,j,0,0),unsigned(length));
+    }
+    bool bad(int site,std::uint64_t t,int risk) const {
+        const auto block=(t+stamp[site])/unsigned(length);
+        const auto x=counter_rng32({seed,1u},0x71cf21u,site,block,0);
+        return int(x&1023u)<risk;
+    }
+};
+struct Observation {
+    long bad_sites{},risky_attempts{},gathers{},positive{},negative{},t{},decisions{};
+    long previous[3]{},after[3]{};
+};
+struct Audit {
+    long checked{}, paired{}, up{}, down{}, both{}, neither{};
+    void emit() const {
+        std::cout << ',' << checked << ',' << paired << ',' << up << ',' << down << ',' << both << ',' << neither;
+    }
+};
+struct Rig {
+    std::array<int,kCapacity> prev{},lag{};
+    Observation m;
+    Audit audit;
+    std::array<Hidden,kCapacity> before{};
+    std::array<bool,kCapacity> sampled{};
+    void play(State& z,const WorldRisk& env,int steps,int risk,int mu,int mode,bool freeze,int removal=1,bool observe=false) {
+        assert(!freeze || !mu);
+        assert(0<=risk && risk<=1024 && steps>0 && mode>=own && mode<=no_food);
+        z.reset();
+        m={};
+        audit={};
+        assert(!observe || (freeze && mode==own));
+        auto& w=z.w;
+        int score[kCapacity*kActions],intake[kCapacity],actions[kCapacity];
+        int old[kCapacity];
+        std::uint64_t uid[kCapacity];
+        std::uint8_t spoiled[kSites]{};
+        int old_site[kCapacity];
+        const auto births=w.header()[kBirthCount];
+        auto* e=field<std::int16_t>(w.row,kEnergyOffset);
+        for (int k=0;k<steps && z.live();++k) {
+            const auto tick=w.header()[kNextAbsoluteTick];
+            if (removal && tick%removal==0) {
+                auto* trash=field<std::uint16_t>(w.row,kWasteOffset);
+                for (int i=0;i<kSites;++i) trash[i]-=trash[i]!=0;
+            }
+            const auto key=rng_tick_key(w.header(),tick);
+            ++m.t;
+            m.decisions+=z.live();
+            for (int j=0;j<kCapacity;++j) {
+                old_site[j]=-1;
+                if (!w.alive(j)) continue;
+                uid[j]=w.ids()[j];
+                old[j]=e[j];
+                const int site=w.positions()[j];
+                old_site[j]=site;
+                const auto& a=z.agents[j];
+                a.g.scores(a.h,z.env.gain,score+j*kActions);
+                spoiled[site]=env.bad(site,tick,risk);
+                m.bad_sites+=spoiled[site];
+                ++m.previous[1+prev[j]];
+            }
+            const bool check=observe && tick%19==7;
+            int expected[kCapacity]{};
+            if (check) {
+                // Use the same native state as the actual action competition.
+                alignas(64) std::uint8_t shadow[kStateBytes];
+                std::memcpy(shadow,w.row,kStateBytes);
+                const auto mask=laws & ~kMutation;
+                for (int site=0;site<kSites;++site)
+                    (void)update_site(shadow,site,tick,key,mask,nullptr,false);
+                for (int j=0;j<kCapacity;++j) if (w.alive(j)) {
+                    expected[j]=controller_action(shadow,j,mask,key,0,score+j*kActions);
+                    ++audit.checked;
+                    if (!sampled[j]) continue;
+                    // Sampled only after a nonempty gather by this same individual.
+                    // Gathering precludes reproduction and movement in that tick.
+                    const auto& a=z.agents[j];
+                    assert(a.g.next(before[j],prev[j],0)==a.h);
+                    unsigned choices=0;
+                    for (int i=0;i<2;++i) {
+                        int extra[kActions];
+                        const int d=i ? 1 : -1;
+                        a.g.scores(a.g.next(before[j],d,0),z.env.gain,extra);
+                        int action=controller_action(shadow,j,mask,key,0,extra);
+                        if (d==prev[j]) assert(action==expected[j]);
+                        choices |= unsigned(action==5)<<i;
+                    }
+                    ++audit.paired;
+                    audit.neither+=choices==0;
+                    audit.down+=choices==1;
+                    audit.up+=choices==2;
+                    audit.both+=choices==3;
+                }
+            }
+            advance_reference_kernel(w.row,kStateBytes,w.scratch,sizeof(w.scratch),
+                w.events,kEventRowsPerTick,&w.count,1,freeze ? (laws & ~kMutation) : laws,
+                30,nullptr,spoiled,actions,score,intake);
+            assert(w.header()[kStatus]==0 && w.header()[kNextAbsoluteTick]==tick+1);
+            assert(w.header()[kActiveCount]+w.header()[kDeathCount]==kInitialPopulation+w.header()[kBirthCount]);
+            z.by_id.resize(w.header()[kNextAgentId]);
+            for (int j=0;j<kCapacity;++j) {
+                if (old_site[j]>=0) {
+                    if (check) assert(actions[j]==expected[j]);
+                    if (actions[j]==5) {
+                        ++m.gathers;
+                        m.risky_attempts+=spoiled[old_site[j]];
+                        ++m.after[1+prev[j]];
+                    }
+                    if (intake[j]) assert(actions[j]==5 && (intake[j]<0)==bool(spoiled[old_site[j]]));
+                    if (intake[j]>0) { m.positive+=intake[j]; ++z.m.good; }
+                    if (intake[j]<0) { m.negative-=intake[j]; ++z.m.bad; }
+                    if (w.alive(j) && w.ids()[j]==uid[j]) {
+                        // Only the same surviving individual observes its own energy delta.
+                        const int delta=(e[j]>old[j])-(e[j]<old[j]);
+                        int x=delta;
+                        if (mode==blind) x=0;
+                        if (mode==inverted) x=-delta;
+                        if (mode==unrelated && delta) x=sign(counter_rng32(key,0x71cf22u,uid[j],0,0));
+                        if (mode==delayed) x=lag[j];
+                        if (mode==food_only && !intake[j]) x=0;
+                        if (mode==no_food && intake[j]) x=0;
+                        lag[j]=delta;
+                        if (observe) {
+                            sampled[j]=intake[j] && delta;
+                            before[j]=z.agents[j].h;
+                        }
+                        prev[j]=delta;
+                        auto& a=z.agents[j];
+                        a.h=a.g.next(a.h,x,0,mode!=immediate);
+                    }
+                }
+                const auto& event=w.events[kCapacity+j];
+                if (event.event_kind==2) {
+                    z.birth(j,event,key,mu);
+                    prev[j]=lag[j]=0;
+                    sampled[j]=false;
+                }
+            }
+        }
+        assert(long(w.header()[kBirthCount]-births)==z.m.births);
+        assert(m.previous[0]+m.previous[1]+m.previous[2]==m.decisions);
+        assert(m.after[0]+m.after[1]+m.after[2]==m.gathers);
+    }
+};
+struct Probe {
+    long g[3][5]{};
+    long contexts{};
+    void run(State& z) {
+        assert(z.w.header()[kNextAbsoluteTick]==0);
+        const auto key=rng_tick_key(z.w.header(),0);
+        auto* e=field<std::int16_t>(z.w.row,kEnergyOffset);
+        for (int j=0;j<kCapacity;++j) if (z.w.alive(j)) {
+            const auto& gene=z.agents[j].g;
+            const auto old=e[j];
+            contexts+=7;
+            for (int x:{-1,0,1}) {
+                auto h=gene.next({},x,0);
+                for (int t=1;t<=16;++t) {
+                    if ((t&(t-1))==0) {
+                        int extra[kActions];
+                        gene.scores(h,z.env.gain,extra);
+                        for (int energy=8;energy<=56;energy+=8) {
+                            e[j]=energy;
+                            g[x+1][__builtin_ctz(unsigned(t))]+=controller_action(z.w.row,j,laws,key,0,extra)==5;
+                        }
+                    }
+                    h=gene.next(h,0,0);
+                }
+            }
+            e[j]=old;
+        }
+    }
+};
+}  // namespace experience
+}  // namespace
