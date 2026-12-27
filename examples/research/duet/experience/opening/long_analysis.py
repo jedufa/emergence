@@ -201,6 +201,11 @@ def verify(root,*,study=f):
     if study is not f:
         study.check_controls(root)
     replay.verify(root,selected,study=study)
+    if study is f:
+        with (root/"res/origins.csv").open(newline="") as src:
+            first_shared = next(int(v["seed"]) for v in csv.DictReader(src)
+                                if v["name"]=="S2400" and int(v["alive72000"]))
+        replay.verify(root,(first_shared,"S2400"),shared=True)
     print(f"Verified {len(study.SEEDS)} matched starts, four histories each and both intact replays.")
 
 

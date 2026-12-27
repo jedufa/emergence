@@ -12,11 +12,11 @@ import tempfile
 if not __package__:
     sys.path.insert(0,str(Path(__file__).resolve().parents[5]))
 from examples.research.duet.experience import from_zero
-from examples.research.duet.experience.opening import follow as f, long_analysis as obs, run as r
+from examples.research.duet.experience.opening import family, follow as f, long_analysis as obs, run as r
 from examples.research.duet.experience.upkeep.analyze import require
 
 EVENT = struct.Struct("<5Q4H")
-FILES = ("path.csv","ledger.csv","witness.csv")
+FILES = ("path.csv","ledger.csv","witness.csv","family.csv")
 WITNESS = "event step uid parent_a parent_b width depth action short third recent second older site intake".split()
 
 
@@ -139,7 +139,9 @@ def fingerprint(out,key):
                 files={name:sha256((out/name).read_bytes()).hexdigest() for name in FILES})
 
 
-def manifest(study):
+def manifest(study,shared=False):
+    if shared:
+        return r.HERE/"shared.json"
     return r.HERE/("selected.json" if study is f else "local_selected.json")
 
 
@@ -163,17 +165,18 @@ def run(out,key,*,study=f,alternate=False,keep=False):
     seen = witness(out/"witness.csv",t)
     ledger = validate_ledger(out/"ledger.csv",t)
     ancestry(out/"events.bin",t,ledger,seen)
+    family.trace(out,t,ledger,seen)
     if not keep:
         for name in ("states.bin","events.bin"):
             (out/name).unlink()
     return t,seen
 
 
-def verify(root,key,*,study=f):
-    saved = json.loads(manifest(study).read_text())
+def verify(root,key,*,study=f,shared=False):
+    saved = json.loads(manifest(study,shared).read_text())
     target = selected_rows(root/"panel.csv",key,study)
     for build in ("solo","alternate"):
-        out = root/build
+        out = (root/"shared" if shared else root)/build
         require(fingerprint(out,key)==saved,"replay fingerprint")
         rows = read_csv(out/"path.csv",study.HEADER)
         require(rows==target,"intact replay differs from panel")
@@ -182,8 +185,8 @@ def verify(root,key,*,study=f):
         validate_ledger(out/"ledger.csv",t)
 
 
-def replay(out,*,study=f,alternate=False,keep=False):
-    target = json.loads(manifest(study).read_text())
+def replay(out,*,study=f,alternate=False,keep=False,shared=False):
+    target = json.loads(manifest(study,shared).read_text())
     key = target["seed"],target["name"]
     print("Replaying one outcome-selected history from empty added loci and random policies.")
     print("Origin",*key,flush=True)
@@ -201,19 +204,21 @@ def replay(out,*,study=f,alternate=False,keep=False):
 
 if __name__=="__main__":
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--out",type=Path,help="new directory for the three records")
+    cli.add_argument("--out",type=Path,help="new directory for the four records")
     cli.add_argument("--tapes",action="store_true",help="also retain binary tapes with --out")
     cli.add_argument("--alternate",action="store_true",help="use separately coded eligibility")
-    cli.add_argument("--local",action="store_true",help="replay the constant local rule experiment")
+    source = cli.add_mutually_exclusive_group()
+    source.add_argument("--shared",action="store_true",help="first S2400 survivor in panel order")
+    source.add_argument("--local",action="store_true",help="replay the constant local rule experiment")
     args = cli.parse_args()
     if args.local:
         from examples.research.duet.experience.opening import local as study
     else:
         study = f
     if args.out:
-        replay(args.out,study=study,alternate=args.alternate,keep=args.tapes)
+        replay(args.out,study=study,alternate=args.alternate,shared=args.shared,keep=args.tapes)
     elif args.tapes:
         cli.error("--tapes needs --out")
     else:
         with tempfile.TemporaryDirectory() as work:
-            replay(Path(work)/"history",study=study,alternate=args.alternate)
+            replay(Path(work)/"history",study=study,alternate=args.alternate,shared=args.shared)
