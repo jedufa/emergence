@@ -66,6 +66,23 @@ interactive view use the [reader generator](memory_view/README.md).
 The source tree contains compact observations, checksums and recreation
 procedures. Many large intermediate frames are regenerated on demand.
 
+## Identifier checks
+
+The new verifier compares assigned identifiers across all six schedules,
+including reserved fields for early extinctions and unused follow-ups.
+These counts are design checks. They say nothing about how many
+histories were actually simulated. With `--archive` pointing at the
+extracted historical evidence data directory, it also verifies the
+earlier panel hashes and checks the combined assignments against 6,109
+prior keys. This extends the earlier CSV scan to include schedules
+defined by source code. It covers the named suites only.
+
+The check exposed [one reused identifier](headroom/from_birth/transfer/OVERLAP_PLAN.md)
+in the price study. The [exclusion plan](https://github.com/jedufa/emergence/commit/69e81313a4d64cec407b053b3908daa3538fe1df)
+was added after partial forecasts and before opening the challenge
+outcomes. The assigned panel remains primary. The supplementary tables
+exclude this one key throughout.
+
 ## Failures and controls
 
 * The original assignment collided with an existing key. It stopped

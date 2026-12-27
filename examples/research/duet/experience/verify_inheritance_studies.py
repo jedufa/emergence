@@ -51,8 +51,41 @@ def protocols(history=False):
                 for p in (HERE/family).rglob('*PLAN.md')}
     expected.update([D+'AMENDMENT.md',N+'measurement/forecast.csv',N+'matched/controls.json'])
     expected.update(p.relative_to(HERE).as_posix() for p in (HERE/T/'checkpoints').glob('*.csv'))
+    if (HERE/T/'predictions.csv').exists():
+        expected.add(T+'predictions.csv')
     require(seen==expected,'record inventory '+str(sorted(seen^expected)))
     print('Matched',len(rows),'public plans, amendments, forecasts and controls.',flush=True)
+
+
+def assignments(archive=None):
+    """Check scheduled keys including unused reserves and identifiers absent from CSVs."""
+    if not __package__:
+        sys.path.insert(0,str(ROOT))
+    from examples.research.duet.experience.linkage.pivot import study
+    from examples.research.duet.experience.headroom.from_birth.transfer import panel
+    from examples.research.duet.experience.duplication import run as growth
+    from examples.research.duet.experience.natural_ties import run as ties
+    from examples.research.duet.experience.natural_ties.matched import run as matched
+
+    old = study.run.ref.SEEDS
+    seen = growth.origins.recent() | set(old)
+    if archive:
+        seen.update(growth.origins.historical(archive))
+    print('Checking against', len(seen), 'prior identifiers.', flush=True)
+    require(growth.origins.fertility.SEEDS[0]==3920000071,'historical assignment')
+    for name,n,keys in [
+        ('growth',512,growth.SEEDS),
+        ('price',256,panel.SEEDS),
+        ('conditional',76,[k for v in ties.roster().values() for k in v]),
+        ('matched',57,[k for v in matched.assign().values() for k in v]),
+        ('linkage',4096,[k for s in old for k in study.run.fields(s)]),
+        ('pivot',81920,[k for s in old for f in [s,*study.run.fields(s)] for k in study.keys(s,f)]),
+    ]:
+        require(len(keys)==len(set(keys))==n,'reservation count '+name)
+        shared = seen.intersection(keys)
+        require(shared==({3920000071} if name=='price' else set()),'unexpected overlap '+name)
+        print(name, n, 'scheduled identifiers, earlier matches', sorted(shared), flush=True)
+        seen.update(keys)
 
 
 def check_manifest():
@@ -90,8 +123,9 @@ def verify(sections,node):
                   (D+'activation/audit.py','--panel',HERE/D/'data/panel.csv')],
         'linkage':[(L+'verify.py',),(L+'pivot/audit.py',),
                    *((L+'pivot/'+s+'/analyze.py',) for s in ('dissect','ancestry','histories'))],
-        'price':[(T+'checkpoints.py',),(T+'audit.py',),(T+'crosscheck.py',)],
-        'switch':[(T+'switch/audit.py',),(T+'crosscheck.py','--switch',HERE/T/'switch/data')],
+        'price':[(T+'checkpoints.py',),(T+'audit.py',),(T+'crosscheck.py',),(T+'sensitivity.py',)],
+        'switch':[(T+'switch/audit.py',),(T+'sensitivity.py','--switch',HERE/T/'switch/data'),
+                  (T+'crosscheck.py','--switch',HERE/T/'switch/data')],
     }
     for group in sections or checks:
         require(group in checks,'unknown section '+group)
@@ -101,7 +135,7 @@ def verify(sections,node):
         modules = ['duplication.test_duplication','natural_ties.test_natural_ties',
                    'linkage.test_linkage','linkage.pivot.test_pivot','linkage.pivot.test_followups',
                    'linkage.pivot.histories.test_histories','headroom.from_birth.transfer.test_transfer',
-                   'headroom.from_birth.transfer.switch.test_switch']
+                   'headroom.from_birth.transfer.test_overlap','headroom.from_birth.transfer.switch.test_switch']
         python('-m','unittest',*[NAMESPACE+x for x in modules])
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)/'reader.html'
@@ -118,8 +152,10 @@ if __name__=='__main__':
     cli.add_argument('--section',action='append',help='choices, conditional, matched, growth, linkage, price or switch')
     cli.add_argument('--history',action='store_true',help='also verify first protocol commits in full public clone')
     cli.add_argument('--node',action='store_true',help='also run the JavaScript enumeration checks')
+    cli.add_argument('--archive',type=Path,help='extracted historical evidence data directory')
     opts = cli.parse_args()
     check_manifest()
     protocols(opts.history)
+    assignments(opts.archive)
     verify(opts.section,opts.node)
     print('All requested checks passed.')
