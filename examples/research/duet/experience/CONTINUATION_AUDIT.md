@@ -157,3 +157,27 @@ histories also matched every reported window and available native
 frame digest. Index 0 died at step 1,066. Index 9 reached 72,000
 with 450 agents and 213,695 cumulative births. The first is a
 deliberate check of the short failed paths in the panel.
+
+## Final check of the integrated investigation
+
+On the [integrated snapshot](https://github.com/jedufa/emergence/commit/a1c3f1931f01e91d148b11938e9383c55789a71d),
+a clean checkout matched all 1,118 manifest entries in the experience
+studies. The published history check read 58 commits after 760923b,
+verified the 34 plan copies and found only the seven intermediate
+discrepancies listed above. The working-tree guard covered 5,091
+files and returned no findings. The complete offline command with
+the earlier archive passed. The 42 embedded regression tests are
+a subset of the focused research suite. They add no new test cases
+to its total.
+
+The final replay used the shorter-lived temporary recordings and
+the GCC memory settings above. The combined command passed the
+original field, both pedigrees, the new birth histories and both
+independent replays. The first unedited recovery verified 27,430
+challenge births and ended with 396 agents. Of 792 memory strands,
+728 retained the changed sign at the marked site. Descent through
+the child's strand and preservation of that sign are different
+measurements.
+
+Only documentation and its manifest were updated after this
+verification snapshot.
