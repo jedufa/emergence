@@ -521,6 +521,9 @@ __device__ __forceinline__ std::uint32_t pack_features(
 __device__ int controller_action(
     const std::uint8_t* row, const int slot, const std::uint64_t mask,
     const uint2 tick_key, const int gather_offset = 0
+#ifdef EIEL_W32_SERIAL_HOST
+    , const int* action_adjustments = nullptr
+#endif
 ) {
     const auto* position = field<std::uint16_t>(row, kPositionOffset);
     const auto* energy = field<std::int16_t>(row, kEnergyOffset);
@@ -576,6 +579,10 @@ __device__ int controller_action(
             );
         }
         if (action == 5) score += gather_offset;
+#ifdef EIEL_W32_SERIAL_HOST
+        // Add finite inputs before the ordinary score comparison and ties.
+        if (action_adjustments) score += action_adjustments[action];
+#endif
         if (score > selected_score) {
             selected_score = score;
             selected = action;
@@ -801,6 +808,9 @@ __device__ std::uint64_t apply_agent_effects(
     const int world,
     const int death_event_row,
     const std::uint64_t tick, const std::uint8_t* spoiled = nullptr
+#ifdef EIEL_W32_SERIAL_HOST
+    , int* realized_intake = nullptr
+#endif
 ) {
     auto* header = field<std::uint64_t>(row, kHeaderOffset);
     auto* occupancy = field<std::uint16_t>(row, kOccupancyOffset);
@@ -849,6 +859,9 @@ __device__ std::uint64_t apply_agent_effects(
             min(4095, static_cast<int>(waste[site]) + uptake)
         );
         next_energy += (spoiled && spoiled[site]) ? -uptake : uptake;
+#ifdef EIEL_W32_SERIAL_HOST
+        if (realized_intake) realized_intake[slot] = spoiled && spoiled[site] ? -uptake : uptake;
+#endif
         if ((capability_mask & kEed) != 0u) {
             pending[site] = static_cast<std::uint16_t>(
                 min(4095, static_cast<int>(pending[site]) + uptake)
@@ -1861,6 +1874,9 @@ __global__ void advance_reference_kernel(
 #ifdef EIEL_W32_SERIAL_HOST
     , const int minimum_energy = 100, const int* offsets = nullptr,
     const std::uint8_t* spoiled = nullptr, int* actions_taken = nullptr
+#ifndef EIEL_W32_WEEK
+    , const int* adjustments = nullptr, int* realized_intake = nullptr
+#endif
 #endif
 #ifdef EIEL_W32_WEEK
     , Overlay* studies = nullptr
@@ -1946,12 +1962,15 @@ __global__ void advance_reference_kernel(
         for (int slot = 0; slot < kCapacity; ++slot) {
             int action = 0;
             std::uint16_t target = position[slot];
+#if defined(EIEL_W32_SERIAL_HOST) && !defined(EIEL_W32_WEEK)
+            if (realized_intake) realized_intake[slot] = 0;
+#endif
             if (is_alive(alive, slot)) {
                 action = controller_action(row, slot, capability_mask, tick_rng_key
 #ifdef EIEL_W32_WEEK
                     , week_offset(study, row, slot, tick_rng_key, tick)
 #elif defined(EIEL_W32_SERIAL_HOST)
-                    , offsets ? offsets[slot] : 0
+                    , offsets ? offsets[slot] : 0, adjustments ? adjustments + slot * kActions : nullptr
 #endif
                 );
 #ifdef EIEL_W32_WEEK
@@ -2000,7 +2019,7 @@ __global__ void advance_reference_kernel(
 #ifdef EIEL_W32_WEEK
                     , study->spoiled
 #elif defined(EIEL_W32_SERIAL_HOST)
-                    , spoiled
+                    , spoiled, realized_intake
 #endif
                 );
             }

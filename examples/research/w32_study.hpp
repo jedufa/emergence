@@ -24,7 +24,7 @@ struct World {
         auto* position = field<std::uint16_t>(row, kPositionOffset);
         auto* genes = field<std::int8_t>(row, kPolicyAllelesOffset);
         auto* traits = field<std::int16_t>(row, kTraitAllelesOffset);
-        assert(cut == 24 || cut == 32);
+        assert(cut >= 8 && cut <= 128 && cut % 8 == 0);
         for (int j = 0; j < kInitialPopulation; ++j) {
             position[j] = order[j];
             occupancy[order[j]] = j;

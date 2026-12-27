@@ -1696,6 +1696,13 @@ include examples/release/paired_cpu_reproduction.py
 include examples/release/paired_evolution.json
 include examples/research/README.md
 include examples/research/confirmation_panel.py
+include examples/research/delay/PLAN.md
+include examples/research/delay/checks.cpp
+include examples/research/delay/confirm.py
+include examples/research/delay/paired.py
+include examples/research/delay/screen.cpp
+include examples/research/delay/stream.hpp
+include examples/research/delay/transfer.cpp
 include examples/research/patch_memory.cpp
 include examples/research/run_patch_memory.py
 include examples/research/selection_window_design.py
@@ -2681,6 +2688,8 @@ include tests/test_eiel_cuda_v2_compact_science_capture_gpu.py
 include tests/test_eiel_cuda_v2_compact_science_capture_v1.py
 include tests/test_eiel_cuda_v2_science_capture_v1.py
 include tests/test_eiel_debug_closeout_matrix_driver_v1.py
+include tests/test_eiel_delay_paired.py
+include tests/test_eiel_delay_stream.py
 include tests/test_eiel_device_selection.py
 include tests/test_eiel_diagnostic_closeout_builder_v1.py
 include tests/test_eiel_dispatch_planning.py
