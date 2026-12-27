@@ -1798,10 +1798,13 @@ include examples/research/duet/experience/TRANSPORT.md
 include examples/research/duet/experience/TRANSPORT_PLAN.md
 include examples/research/duet/experience/aperiodic/CROSSOVER.md
 include examples/research/duet/experience/aperiodic/PLAN.md
+include examples/research/duet/experience/aperiodic/audit.py
+include examples/research/duet/experience/aperiodic/calendar.cpp
 include examples/research/duet/experience/aperiodic/cross.cpp
 include examples/research/duet/experience/aperiodic/cross.py
 include examples/research/duet/experience/aperiodic/environment.hpp
 include examples/research/duet/experience/aperiodic/study.py
+include examples/research/duet/experience/aperiodic/test_aperiodic.py
 include examples/research/duet/experience/aperiodic/world.cpp
 include examples/research/duet/experience/bias/PLAN.md
 include examples/research/duet/experience/bias/RESULTS.md
@@ -1809,6 +1812,7 @@ include examples/research/duet/experience/bias/ledger.csv
 include examples/research/duet/experience/bias/replay.cpp
 include examples/research/duet/experience/bias/study.py
 include examples/research/duet/experience/bias/world.cpp
+include examples/research/duet/experience/carry/PLAN.md
 include examples/research/duet/experience/ceiling/PLAN.md
 include examples/research/duet/experience/ceiling/RESULTS.md
 include examples/research/duet/experience/ceiling/study.py
@@ -2045,6 +2049,7 @@ include examples/research/duet/experience/parity/test_payments.py
 include examples/research/duet/experience/payment.cpp
 include examples/research/duet/experience/payment.py
 include examples/research/duet/experience/prospective/ASSEMBLY_PLAN.md
+include examples/research/duet/experience/prospective/CONTEXT_PLAN.md
 include examples/research/duet/experience/prospective/PLAN.md
 include examples/research/duet/experience/prospective/check.cpp
 include examples/research/duet/experience/prospective/panel.cpp

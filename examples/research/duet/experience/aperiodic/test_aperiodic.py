@@ -1,0 +1,79 @@
+"""Contract checks for the two paired panels and the lazy random field."""
+from copy import deepcopy
+from fractions import Fraction
+
+import pytest
+
+from examples.research.duet.experience.aperiodic import audit, cross, study
+
+
+def extinct(header, arm, schedule):
+    # A primary death at the very first step followed by scheduled empty rows.
+    rows = []
+    for phase, part in schedule:
+        record = dict.fromkeys(header, 0)
+        record.update(seed=1, phase=phase, part=part, start=int(bool(rows)))
+        record[header[1]] = arm
+        if not rows:
+            record.update(ticks=1, decisions=256)
+        rows.append(list(map(str, record.values())))
+    return rows
+
+
+def test_masked_denominator_and_forks():
+    rows = extinct(study.HEADER, "masked", study.schedule("masked"))
+    data = study.validate((1, "masked"), rows)
+    assert len(data) == 44
+    assert study.response(data) == 0
+    for corrupt in (rows[:-1], rows+[rows[-1]], rows[:-1]+[rows[-2]]):
+        with pytest.raises(ValueError):
+            study.validate((1, "masked"), corrupt)
+    for name in ("active", "ticks", "altered", "checks", "births"):
+        corrupt = deepcopy(rows)
+        corrupt[24][study.HEADER.index(name)] = "1"
+        with pytest.raises(ValueError):
+            study.validate((1, "masked"), corrupt)
+
+
+def test_same_sources_and_eligibility():
+    original = extinct(study.HEADER, "masked", study.schedule("masked"))
+    panel = {(1, "masked"): study.validate((1, "masked"), original)}
+    rows = extinct(cross.HEADER, "two", cross.schedule("both"))
+    data = cross.validate((1, "two"), rows, reference=panel)
+    assert len(data) == 32
+    assert cross.response(data) == 0
+    assert not any(cross.contrasts(data, data).values())
+    for name in cross.PROBES:
+        corrupt = deepcopy(rows)
+        corrupt[21][cross.HEADER.index(name)] = "1"
+        with pytest.raises(ValueError, match="matched decisions"):
+            cross.validate((1, "two"), corrupt)
+    panel[1, "masked"]["source", 1]["decisions"] = 255
+    with pytest.raises(ValueError, match="diverges"):
+        cross.validate((1, "two"), rows, reference=panel)
+
+
+def test_matched_direction_is_paired_by_origin():
+    def case(name):
+        data = {(t, 4): {"active": int(t == name)} for t in cross.ORDER}
+        for i in [22, 23, 24]:
+            data["source", i] = dict(older_only=int(name == "two"),
+                                     newer_only=int(name == "one"), eligible=2)
+        return data
+
+    one, two = case("one"), case("two")
+    assert cross.contrasts(one, two) == dict(one_future=1, two_future=1, matched=2,
+                                              preference_shift=1, older_two=Fraction(1, 2),
+                                              newer_one=Fraction(1, 2))
+    assert cross.contrasts(two, one)["matched"] == -2
+
+
+def test_calendar_matches_dense_reference():
+    rows = list(audit.calendar([1050000013]))
+    assert len(rows) == 5
+    for r in rows:
+        prior = r["phase"].startswith("mild")
+        one = r["phase"].endswith("one")
+        assert abs(r["risk"] - (144 if prior else 384)/1024) < 0.02
+        assert abs(r["lag1"] - (0.875 if one else 0.20)) < 0.03
+        assert abs(r["lag2"] - (0.875**2 if one else 0.85)) < 0.03
