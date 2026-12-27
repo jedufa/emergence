@@ -49,7 +49,8 @@ struct Pairs {
                   << up << ',' << down << ',' << both << ',' << neither;
     }
     void compare(const std::uint8_t* row,int j,uint2 key,const Agent& a,const History& h,
-                 Reading model,bool recur,int distance,int expected=-1) {
+                 Reading model,bool recur,int distance,int expected=-1,
+                 std::uint64_t mask_laws=laws & ~kMutation) {
         assert(distance>0 && h.to-distance>=1 && h.to+distance<=32767);
         ++paired;
         visible+=level(h.to-distance,model)!=level(h.to+distance,model);
@@ -59,7 +60,7 @@ struct Pairs {
             const auto state=h.read(a.g,previous,model,recur);
             int extra[kActions];
             a.g.scores(state,96,extra);
-            const int action=controller_action(row,j,laws & ~kMutation,key,0,extra);
+            const int action=controller_action(row,j,mask_laws,key,0,extra);
             if (expected>=0 && previous==h.from) assert(state==a.h && action==expected);
             mask|=unsigned(action==5)<<i;
         }
@@ -70,6 +71,26 @@ struct Pairs {
         if (!recur) assert(mask==0 || mask==3);
     }
 };
+
+// Optional strict ecology. The serial kernel initially transfers 30 from
+// each parent and 60 to the child. Rebalance the same family before anyone
+// reads energy, without affecting which matings committed.
+inline void split_fee(State& z,const int* actions) {
+    auto& w=z.w;
+    auto* e=field<std::int16_t>(w.row,kEnergyOffset);
+    for (int j=0;j<kCapacity;++j) {
+        const auto& birth=w.events[kCapacity+j];
+        if (birth.event_kind!=2) continue;
+        assert(w.alive(j) && w.ids()[j]==birth.agent_id && e[j]==60);
+        for (auto uid:{birth.parent_a_id,birth.parent_b_id}) {
+            const int p=z.by_id.at(uid);
+            assert(w.alive(p) && w.ids()[p]==uid && actions[p]==0);
+            assert(e[p]>=1 && e[p]<=32767-15);
+            e[p]=std::int16_t(e[p]+15);
+        }
+        e[j]=30;
+    }
+}
 
 struct Observer : Rig {
     History history[kCapacity]{};
@@ -87,10 +108,11 @@ struct Observer : Rig {
     // Mirror Rig::play for one unit of extra clearance per tick. The masks,
     // information timing, reproduction and environment all use the same kernel.
     void run(State& z,const WorldRisk& env,int steps,int risk,int mutation,
-             Reading model, Intervention op=intact, bool observe=false) {
+             Reading model, Intervention op=intact, bool observe=false, bool strict=false) {
         assert(mutation==8 || mutation==0);
         assert(!observe || (!mutation && (op==intact || op==cut)));
         const bool trace=observe || op==repeat;
+        const auto active=laws | (strict ? std::uint64_t(kSymmetricJungle) : 0u);
         if (trace) assert((model==raw || model==centered) && z.env.gain==96);
         pairs={};
         z.reset();
@@ -105,7 +127,8 @@ struct Observer : Rig {
         for (int k=0;k<steps && z.live();++k) {
             const auto tick=w.header()[kNextAbsoluteTick];
             auto* trash=field<std::uint16_t>(w.row,kWasteOffset);
-            for (int i=0;i<kSites;++i) trash[i]-=trash[i]!=0;
+            if (strict) ecology::diffuse(trash,4);
+            else for (int i=0;i<kSites;++i) trash[i]-=trash[i]!=0;
             const auto key=rng_tick_key(w.header(),tick);
             ++m.t;
             m.decisions+=z.live();
@@ -131,7 +154,7 @@ struct Observer : Rig {
             if (check) {
                 alignas(64) std::uint8_t shadow[kStateBytes];
                 std::memcpy(shadow,w.row,kStateBytes);
-                const auto mask=laws & ~kMutation;
+                const auto mask=active & ~kMutation;
                 for (int i=0;i<kSites;++i) (void)update_site(shadow,i,tick,key,mask,nullptr,false);
                 for (int j=0;j<kCapacity;++j) if (site[j]>=0) {
                     ++pairs.checked;
@@ -139,14 +162,15 @@ struct Observer : Rig {
                     const auto& h=history[j];
                     const int d=std::abs(h.to-h.from);
                     if (h.seen>=2 && h.food && d && h.to-d>=1 && h.to+d<=32767)
-                        pairs.compare(shadow,j,key,z.agents[j],h,model,op!=cut,d,expected[j]);
+                        pairs.compare(shadow,j,key,z.agents[j],h,model,op!=cut,d,expected[j],mask);
                 }
             }
             advance_reference_kernel(w.row,kStateBytes,w.scratch,sizeof(w.scratch),
-                w.events,kEventRowsPerTick,&w.count,1,mutation ? laws : (laws & ~kMutation),
-                30,nullptr,spoiled,actions,score,intake);
+                w.events,kEventRowsPerTick,&w.count,1,mutation ? active : (active & ~kMutation),
+                strict ? 31 : 30,nullptr,spoiled,actions,score,intake);
             assert(w.header()[kStatus]==0 && w.header()[kNextAbsoluteTick]==tick+1);
             assert(w.header()[kActiveCount]+w.header()[kDeathCount]==kInitialPopulation+w.header()[kBirthCount]);
+            if (strict) split_fee(z,actions);
             z.by_id.resize(w.header()[kNextAgentId]);
             for (int j=0;j<kCapacity;++j) {
                 if (site[j]>=0) {

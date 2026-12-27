@@ -6,7 +6,8 @@
 namespace {
 namespace experience {
 using namespace duet;
-enum Mode { own, blind, inverted, unrelated, immediate, delayed, food_only, no_food };
+enum Mode { own, blind, inverted, unrelated, immediate, delayed, food_only, no_food,
+            first_only, last_only, swap_pair, flatten_food, drop_opposed, keep_opposed };
 struct WorldRisk {
     unsigned seed;
     int length;
@@ -37,21 +38,53 @@ struct Economy {
     bool symmetric=false;
     int fee=30;
 };
+// This option gives the circuit two unprocessed readings from one tick.
+// The zero value leaves every original input mode unchanged.
+enum ReadingPair { no_pair, full_pair, centered_pair, bin_pair, fine_pair };
+inline int scale_energy(int e,ReadingPair sensor) {
+    switch (sensor) {
+        case full_pair: return e;
+        case centered_pair: return e-32;
+        case bin_pair: return clamp_i8(e/8-16)+12;
+        case fine_pair: return e/2-16;
+        default: std::abort();
+    }
+}
+// Removing one channel from a particular class of units keeps all
+// feedback terms and the other units' responses unchanged at this step.
+inline Hidden pair_update(const Genes& g,const Hidden& h,int first,int last,int mode,bool intake) {
+    if (mode==blind) first=last=0;
+    if (mode==swap_pair) std::swap(first,last);
+    if (mode==last_only || (mode==flatten_food && intake)) first=last;
+    if (mode==first_only) last=first;
+    Hidden y=g.next(h,first,last,mode!=immediate);
+    if (mode==drop_opposed || mode==keep_opposed) {
+        const auto flat=g.next(h,last,last);
+        for (int i=0;i<n;++i) {
+            const bool opposed=g.get(i)!=0 && g.get(i)==-g.get(i+n);
+            if (opposed==(mode==drop_opposed)) y[i]=flat[i];
+        }
+    }
+    return y;
+}
 struct Rig {
     std::array<int,kCapacity> prev{},lag{};
     Observation m;
     Audit audit;
     std::array<Hidden,kCapacity> before{};
     std::array<bool,kCapacity> sampled{};
+    std::array<int,kCapacity> distance{};
     void play(State& z,const WorldRisk& env,int steps,int risk,int mu,int mode,bool freeze,int removal=1,bool observe=false,
-              int transport=0,int minimum=30,Economy economy={}) {
+              int transport=0,int minimum=30,Economy economy={},ReadingPair sensor=no_pair) {
         assert(1<=economy.fee && economy.fee<=30);
         assert(1<=economy.credit && economy.credit<=2*economy.fee);
         const auto active_laws=laws | (economy.symmetric ? std::uint64_t(kSymmetricJungle) : 0u);
         assert(!transport || (!removal && transport>=4));
         assert(minimum>=30 && minimum<=100);
         assert(!freeze || !mu);
-        assert(0<=risk && risk<=1024 && steps>0 && mode>=own && mode<=no_food);
+        assert(sensor==no_pair ? mode<=no_food :
+               (mode==own || mode==blind || mode==immediate || mode>=first_only));
+        assert(0<=risk && risk<=1024 && steps>0 && mode>=own && mode<=keep_opposed);
         z.reset();
         bool gained[kCapacity]{};  // Positive intake and net gain in this window.
         m={};
@@ -104,12 +137,16 @@ struct Rig {
                     // Sampled only after a nonempty gather by this same individual.
                     // Gathering precludes reproduction and movement in that tick.
                     const auto& a=z.agents[j];
-                    assert(a.g.next(before[j],prev[j],0)==a.h);
+                    if (sensor==no_pair) assert(a.g.next(before[j],prev[j],0)==a.h);
                     unsigned choices=0;
                     for (int i=0;i<2;++i) {
                         int extra[kActions];
                         const int d=i ? 1 : -1;
-                        a.g.scores(a.g.next(before[j],d,0),z.env.gain,extra);
+                        const int x=sensor==no_pair ? d : scale_energy(e[j]-d*distance[j],sensor);
+                        const int y=sensor==no_pair ? 0 : scale_energy(e[j],sensor);
+                        const auto after=a.g.next(before[j],x,y);
+                        if (d==prev[j]) assert(after==a.h);
+                        a.g.scores(after,z.env.gain,extra);
                         int action=controller_action(shadow,j,mask,key,0,extra);
                         if (d==prev[j]) assert(action==expected[j]);
                         choices |= unsigned(action==5)<<i;
@@ -168,11 +205,20 @@ struct Rig {
                         lag[j]=delta;
                         if (observe) {
                             sampled[j]=intake[j] && delta;
+                            if (sensor!=no_pair) {
+                                distance[j]=abs(int(e[j])-old[j]);
+                                sampled[j]=sampled[j] && e[j]-distance[j]>=1 && e[j]+distance[j]<=32767;
+                            }
                             before[j]=z.agents[j].h;
                         }
                         prev[j]=delta;
                         auto& a=z.agents[j];
-                        a.h=a.g.next(a.h,x,0,mode!=immediate);
+                        if (sensor==no_pair) {
+                            a.h=a.g.next(a.h,x,0,mode!=immediate);
+                        } else {
+                            a.h=pair_update(a.g,a.h,scale_energy(old[j],sensor),
+                                            scale_energy(e[j],sensor),mode,intake[j]!=0);
+                        }
                     }
                 }
                 const auto& event=w.events[kCapacity+j];
