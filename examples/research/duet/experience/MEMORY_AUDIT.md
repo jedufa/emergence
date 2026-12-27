@@ -1,0 +1,92 @@
+# Recovering and verifying the inheritance studies
+
+This continuation started from public commit
+`225d569b44def42ba4bca37244c06cf43184a5cb` on
+`codex/emergence-engine-repairs-20261227`. All work here is on CPU
+research drivers. The production simulator and GPU campaign were left
+alone. The [earlier audit](CONTINUATION_AUDIT.md) retains its original
+scope and exceptions.
+
+## The evidence chain
+
+1. Read the [protocol ledger](MEMORY_PROTOCOLS.csv). Each entry gives
+   the public commit where the record first appeared, its byte count
+   and SHA-256. The ledger records designs, the corrected founder
+   series, sealed prediction tables and matched control receipts. It
+   includes retrospective investigations. A design committed before a
+   follow-up is not evidence that the underlying cases were unseen.
+   Check the population and prior knowledge in that design.
+2. The CPU host disconnected and the temporary working copy was lost.
+   The [outage record](INTERRUPTION.md) is a snapshot from that period.
+   Work continued on archived controller data. After restoring the
+   session we recovered the source from Git, confirmed the complete
+   tree at `1c3c6184`, and regenerated the assigned simulations from
+   their existing protocols. The new observations replace incomplete
+   attempts in analyses. Retrying a key adds no independent evidence.
+3. Public history is linear. We retrieved the original public commit
+   list back to the baseline. For the first 34 changes, reconstruction
+   used the 111 changed research paths in that interval, the initial
+   and corrected run script, and the recovered source tree. We rebuilt
+   the ordered membership file and manifest at each stage. Both Git
+   blob IDs matched the published versions at all 35 stages including
+   the baseline. For later changes we regenerated manifests from the
+   staged files, scanned changed content, checked public tree equality
+   against each local commit, and advanced the branch only from the
+   expected public parent. A local restoration commit was excluded.
+4. The restored checkout lacks some earlier Git commit objects. We
+   checked the available trees locally, the earlier public manifests
+   by the reconstruction above, and ledger files directly at the
+   public revisions. The commands below include two additional Git
+   checks for a full public clone. No local restoration ID is required.
+
+## Recompute the studies
+
+Use a complete checkout. The default checks require standard-library
+Python and do not launch the simulators. The optional JavaScript
+programs enumerate the structural assays and were tested from local
+files under Node.js 24.24.0.
+
+```bash
+e=examples/research/duet/experience
+python3 -BS "$e/verify_inheritance_studies.py"
+python3 -BS "$e/verify_inheritance_studies.py" --history --node
+python3 -BS "$e/verify_continuation.py"
+python3 -BS "$e/check_publication.py" --history
+python3 -BS tools/release/privacy_guard.py --working-tree-only
+```
+
+For just one comparison, add `--section` with `conditional`, `matched`,
+`growth`, `choices`, `linkage`, `price` or `switch` to the new verifier.
+The receipt checks also apply in this mode. For raw reruns use the
+[conditional and matched](natural_ties/REPLAY.md), [growth](duplication/REPLAY.md),
+[activation](duplication/activation/README.md), [linkage](linkage/REPLAY.md),
+[ancestry](linkage/pivot/PROCEDURE.md), [input replay](linkage/pivot/histories/REPLAY.md)
+and [price](headroom/from_birth/transfer/REPLAY.md) instructions. For an
+interactive view use the [reader generator](memory_view/README.md).
+The source tree contains compact observations, checksums and recreation
+procedures. Many large intermediate frames are regenerated on demand.
+
+## Failures and controls
+
+* The original assignment collided with an existing key. It stopped
+  before the first primary simulation. See the [amendment](duplication/AMENDMENT.md).
+* During restart some pre-outage observational summaries were available.
+  The original keys, endpoints, predictions and scoring rules remained
+  fixed. See the [growth log](duplication/LOG.md) for initial software
+  failures, the score replay and the representative CPU gate.
+* A [trace assertion](duplication/activation/INTERRUPTION.md) exposed
+  the coexistence of a fresh silent unit and two inherited copies.
+  Subsequent subset analysis retained the first rejected case. A raw
+  comparison initially omitted its two key columns. Fixing the reader
+  reproduced all measurements.
+* The consolidated verifier rejected an uncommitted ledger update
+  against the preceding manifest. After the ledger and manifest were
+  staged together the same checks passed. The first ledger draft
+  serialized a digest object in place of its hexadecimal value. We
+  corrected it and independently recomputed every byte count and hash
+  before its first publication.
+* Earlier research checks passed again with the original historical
+  archive. The CPU software suite's 398 passes, one skip, three
+  expected failures and two deselections are a software regression
+  check. They do not qualify a GPU route or establish the validity
+  of the scientific hypotheses.
