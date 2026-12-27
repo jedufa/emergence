@@ -1,0 +1,568 @@
+{
+  "seed": 3864435382,
+  "field": 3944408569,
+  "cutoffs": [
+    {
+      "start": 57600,
+      "ticks": 14400,
+      "living": 401,
+      "births": 28997,
+      "decisions": 4328830,
+      "paid": 167897,
+      "proposals": 113537,
+      "applied": 0,
+      "digest": "7ec2692070b1799ca95b8d4faad43ffb9494e67486a5b2884fa0d2478c370102"
+    },
+    {
+      "start": 57600,
+      "ticks": 1269,
+      "living": 0,
+      "births": 502,
+      "decisions": 133883,
+      "paid": 3855,
+      "proposals": 697,
+      "applied": 697,
+      "digest": "5cf4c6a4dba2ca826c9eba4232b1adee816c0e9f73131adc431cd93af16456d3"
+    },
+    {
+      "start": 57600,
+      "ticks": 1548,
+      "living": 0,
+      "births": 555,
+      "decisions": 142551,
+      "paid": 4292,
+      "proposals": 973,
+      "applied": 348,
+      "digest": "b03bfae566e5251769b3de1227d6961eabed85cb4e337d5a01324feea916c21b"
+    },
+    {
+      "start": 57600,
+      "ticks": 14400,
+      "living": 435,
+      "births": 35305,
+      "decisions": 5345841,
+      "paid": 207855,
+      "proposals": 139372,
+      "applied": 174,
+      "digest": "6ebbfef84c0ff04c5cafdf513cd31b56c107841d5b6b6705452a745991ab1028"
+    },
+    {
+      "start": 57600,
+      "ticks": 1440,
+      "living": 0,
+      "births": 469,
+      "decisions": 129446,
+      "paid": 3663,
+      "proposals": 669,
+      "applied": 261,
+      "digest": "b21223057d42511430adb2e3867edd2613f59400d8168688d2da0ec930de115e"
+    },
+    {
+      "start": 57600,
+      "ticks": 1293,
+      "living": 0,
+      "births": 558,
+      "decisions": 141225,
+      "paid": 4189,
+      "proposals": 1110,
+      "applied": 217,
+      "digest": "863c48516b85fdc590f62f73be94dac92bd96643b4a5e23fd519de7b8474ac25"
+    },
+    {
+      "start": 57600,
+      "ticks": 1610,
+      "living": 0,
+      "births": 691,
+      "decisions": 158655,
+      "paid": 5066,
+      "proposals": 1681,
+      "applied": 195,
+      "digest": "b4f36859e05cbf0c77cceb5505a0020d47e1fd4873f528c52d6936161ae8eaa0"
+    },
+    {
+      "start": 57600,
+      "ticks": 14400,
+      "living": 435,
+      "births": 35305,
+      "decisions": 5345841,
+      "paid": 207855,
+      "proposals": 139372,
+      "applied": 184,
+      "digest": "6ebbfef84c0ff04c5cafdf513cd31b56c107841d5b6b6705452a745991ab1028"
+    },
+    {
+      "start": 57600,
+      "ticks": 14400,
+      "living": 435,
+      "births": 35305,
+      "decisions": 5345841,
+      "paid": 207855,
+      "proposals": 139372,
+      "applied": 189,
+      "digest": "6ebbfef84c0ff04c5cafdf513cd31b56c107841d5b6b6705452a745991ab1028"
+    },
+    {
+      "start": 57600,
+      "ticks": 1610,
+      "living": 0,
+      "births": 691,
+      "decisions": 158655,
+      "paid": 5066,
+      "proposals": 1681,
+      "applied": 192,
+      "digest": "b4f36859e05cbf0c77cceb5505a0020d47e1fd4873f528c52d6936161ae8eaa0"
+    },
+    {
+      "start": 57600,
+      "ticks": 14400,
+      "living": 435,
+      "births": 35305,
+      "decisions": 5345841,
+      "paid": 207855,
+      "proposals": 139372,
+      "applied": 190,
+      "digest": "6ebbfef84c0ff04c5cafdf513cd31b56c107841d5b6b6705452a745991ab1028"
+    },
+    {
+      "start": 57600,
+      "ticks": 1610,
+      "living": 0,
+      "births": 691,
+      "decisions": 158655,
+      "paid": 5066,
+      "proposals": 1681,
+      "applied": 191,
+      "digest": "b4f36859e05cbf0c77cceb5505a0020d47e1fd4873f528c52d6936161ae8eaa0"
+    }
+  ],
+  "high": 191,
+  "event": {
+    "child": 166257,
+    "parent_a": 165134,
+    "parent_b": 165704,
+    "side": 1,
+    "row": 4,
+    "original": 0,
+    "step": 57670,
+    "choice_draw": 3811876585,
+    "swap_draw": 77369216,
+    "byte_offset": 284124,
+    "native": "7bb5d12ceb2615e69f5b6a099a5810c9124be2ec7ac7ddfec4b1b9f6d79c16e7",
+    "low": "1eefe0210edf077e083b7d27fcd50134e339473ae751b2956526f2097a998e33",
+    "high": "5ba701a90bca421cf186411fd63c2c2604aabc0e0eb73abcaf9951d4d2140913",
+    "packet_before": [
+      -2,
+      -1,
+      -2,
+      1,
+      0,
+      -1,
+      1,
+      0,
+      0,
+      2,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      0,
+      1,
+      1
+    ],
+    "packet_after": [
+      -1,
+      -1,
+      -1,
+      1,
+      0,
+      -1,
+      1,
+      0,
+      0,
+      2,
+      -1,
+      0,
+      0,
+      -1,
+      -1,
+      -1,
+      0,
+      2
+    ],
+    "partner": [
+      -1,
+      -1,
+      -1,
+      1,
+      0,
+      -1,
+      1,
+      0,
+      0,
+      2,
+      -1,
+      0,
+      0,
+      -1,
+      -1,
+      -1,
+      0,
+      2
+    ]
+  },
+  "choices": [
+    {
+      "step": 57707,
+      "uid": 166257,
+      "site": 933,
+      "energy": 27,
+      "low_action": 0,
+      "high_action": 5
+    }
+  ],
+  "low_fields": [
+    {
+      "field": 3944408569,
+      "start": 57670,
+      "ticks": 14330,
+      "living": 435,
+      "births": 35140,
+      "decisions": 5311999,
+      "paid": 207003,
+      "digest": "6ebbfef84c0ff04c5cafdf513cd31b56c107841d5b6b6705452a745991ab1028"
+    },
+    {
+      "field": 3949399179,
+      "start": 57670,
+      "ticks": 933,
+      "living": 0,
+      "births": 245,
+      "decisions": 81378,
+      "paid": 2357,
+      "digest": "2c923ab454af905df8f8478f757d898026eea4d3d3d9fdba65d8b80299100c2c"
+    },
+    {
+      "field": 3949399190,
+      "start": 57670,
+      "ticks": 1081,
+      "living": 0,
+      "births": 335,
+      "decisions": 94729,
+      "paid": 2600,
+      "digest": "0ee9700510c0e17242d2f38d40a09668e09d5c9e106448c0c2b14855c6a94139"
+    },
+    {
+      "field": 3949399201,
+      "start": 57670,
+      "ticks": 1684,
+      "living": 0,
+      "births": 300,
+      "decisions": 93450,
+      "paid": 2829,
+      "digest": "478ce78273b041124a8ed75b6eb687939e7ab804bd8c86777b9c8376aee20988"
+    },
+    {
+      "field": 3949399212,
+      "start": 57670,
+      "ticks": 951,
+      "living": 0,
+      "births": 315,
+      "decisions": 94797,
+      "paid": 2540,
+      "digest": "8f1128dc245a8033e1830611abd86f07ccd901f3a31f5e9ceaf6d427b142e841"
+    },
+    {
+      "field": 3949399223,
+      "start": 57670,
+      "ticks": 669,
+      "living": 0,
+      "births": 209,
+      "decisions": 75237,
+      "paid": 2114,
+      "digest": "812a003536fae2fc7a3baa04d37c57a938e14332e19ffc99a85a71b72fb66542"
+    },
+    {
+      "field": 3949399234,
+      "start": 57670,
+      "ticks": 1115,
+      "living": 0,
+      "births": 297,
+      "decisions": 89120,
+      "paid": 2468,
+      "digest": "f6c208d4cb083cf9a6de8cae83963a7cbae25db45f0f36d9d2d38eb35e82ed48"
+    },
+    {
+      "field": 3949399245,
+      "start": 57670,
+      "ticks": 824,
+      "living": 0,
+      "births": 222,
+      "decisions": 80553,
+      "paid": 2379,
+      "digest": "8a2ba555cf82d1d81a15ebf4e05833a2c6f25c967dc01f513b4b43bd3ef4fa2d"
+    },
+    {
+      "field": 3949399256,
+      "start": 57670,
+      "ticks": 4215,
+      "living": 0,
+      "births": 1231,
+      "decisions": 235841,
+      "paid": 9183,
+      "digest": "7d6aec9c843b9ca3e7921807ba911c20571dce679edba2921314ceb6266e3de6"
+    },
+    {
+      "field": 3949399267,
+      "start": 57670,
+      "ticks": 2167,
+      "living": 0,
+      "births": 868,
+      "decisions": 165553,
+      "paid": 5628,
+      "digest": "158558363c0a131d5af80fb3e79662f5bd3a7d299355e7d8035268dc29bffb78"
+    },
+    {
+      "field": 3949399278,
+      "start": 57670,
+      "ticks": 1261,
+      "living": 0,
+      "births": 422,
+      "decisions": 109569,
+      "paid": 3462,
+      "digest": "5123deae468489933f978b9e3044eb4fb0760e8cb5892f14b87f7d80b2f7020f"
+    },
+    {
+      "field": 3949399289,
+      "start": 57670,
+      "ticks": 981,
+      "living": 0,
+      "births": 246,
+      "decisions": 82628,
+      "paid": 2284,
+      "digest": "af1410494e33233c3d5f309e8d661df971b6a92d55243cc7c8aaa34ecdbb77f0"
+    },
+    {
+      "field": 3949399300,
+      "start": 57670,
+      "ticks": 1770,
+      "living": 0,
+      "births": 362,
+      "decisions": 99286,
+      "paid": 2947,
+      "digest": "a8ca2bfa0181b2006db887e7ed2821ef0e8d58a126682d28a15e6164e85b7fa1"
+    },
+    {
+      "field": 3949399311,
+      "start": 57670,
+      "ticks": 14330,
+      "living": 67,
+      "births": 7321,
+      "decisions": 1100424,
+      "paid": 41913,
+      "digest": "f80a72e3852c3fa5bbd543c617a966727d008c4134ddf322651070cd1ee5d99a"
+    },
+    {
+      "field": 3949399322,
+      "start": 57670,
+      "ticks": 1146,
+      "living": 0,
+      "births": 320,
+      "decisions": 95332,
+      "paid": 2920,
+      "digest": "23d51c7b02ba5da1d41f11881c00e0960262a86fcee60b8d2fd1e67465f8736e"
+    },
+    {
+      "field": 3949399333,
+      "start": 57670,
+      "ticks": 1598,
+      "living": 0,
+      "births": 243,
+      "decisions": 81262,
+      "paid": 2473,
+      "digest": "84652db2844384b51679ba01839d2c4cdf19f8ec680cffa98926770a059b2447"
+    },
+    {
+      "field": 3949399344,
+      "start": 57670,
+      "ticks": 1549,
+      "living": 0,
+      "births": 299,
+      "decisions": 92342,
+      "paid": 2719,
+      "digest": "ae9990bbdcee2b44872e773fbad6606efd9dc1a3a229e27196b0e9aa3c404d04"
+    }
+  ],
+  "high_fields": [
+    {
+      "field": 3944408569,
+      "start": 57670,
+      "ticks": 1540,
+      "living": 0,
+      "births": 526,
+      "decisions": 124813,
+      "paid": 4214,
+      "digest": "b4f36859e05cbf0c77cceb5505a0020d47e1fd4873f528c52d6936161ae8eaa0"
+    },
+    {
+      "field": 3949399179,
+      "start": 57670,
+      "ticks": 933,
+      "living": 0,
+      "births": 245,
+      "decisions": 81378,
+      "paid": 2357,
+      "digest": "2c923ab454af905df8f8478f757d898026eea4d3d3d9fdba65d8b80299100c2c"
+    },
+    {
+      "field": 3949399190,
+      "start": 57670,
+      "ticks": 1081,
+      "living": 0,
+      "births": 335,
+      "decisions": 94729,
+      "paid": 2600,
+      "digest": "0ee9700510c0e17242d2f38d40a09668e09d5c9e106448c0c2b14855c6a94139"
+    },
+    {
+      "field": 3949399201,
+      "start": 57670,
+      "ticks": 1684,
+      "living": 0,
+      "births": 300,
+      "decisions": 93450,
+      "paid": 2829,
+      "digest": "478ce78273b041124a8ed75b6eb687939e7ab804bd8c86777b9c8376aee20988"
+    },
+    {
+      "field": 3949399212,
+      "start": 57670,
+      "ticks": 1702,
+      "living": 0,
+      "births": 326,
+      "decisions": 94795,
+      "paid": 2610,
+      "digest": "ec6588ed297f8f4bdf7a9a25d6a30dd84e016dd8ce4666c15299185464920ecd"
+    },
+    {
+      "field": 3949399223,
+      "start": 57670,
+      "ticks": 14330,
+      "living": 446,
+      "births": 24514,
+      "decisions": 3499050,
+      "paid": 134222,
+      "digest": "2972c7287ac07a3a3f66cb074e922f54ef2db1b710038e127aea45c96630ce83"
+    },
+    {
+      "field": 3949399234,
+      "start": 57670,
+      "ticks": 1115,
+      "living": 0,
+      "births": 297,
+      "decisions": 89120,
+      "paid": 2468,
+      "digest": "f6c208d4cb083cf9a6de8cae83963a7cbae25db45f0f36d9d2d38eb35e82ed48"
+    },
+    {
+      "field": 3949399245,
+      "start": 57670,
+      "ticks": 1384,
+      "living": 0,
+      "births": 308,
+      "decisions": 98163,
+      "paid": 3136,
+      "digest": "9a9d1cb0a7b8ff629621952cc0f5b4f45da90655564e057de7d89d0688cba936"
+    },
+    {
+      "field": 3949399256,
+      "start": 57670,
+      "ticks": 2260,
+      "living": 0,
+      "births": 653,
+      "decisions": 142919,
+      "paid": 5023,
+      "digest": "c086443037987195dec469d8abbe86a3bb40bb1e2b0973d7b20dbffe513998aa"
+    },
+    {
+      "field": 3949399267,
+      "start": 57670,
+      "ticks": 920,
+      "living": 0,
+      "births": 254,
+      "decisions": 81302,
+      "paid": 2296,
+      "digest": "0a666bf0ce4b8e01dc5899c96db64e617bc2a60565d1eb14cbf52c5bae9f288e"
+    },
+    {
+      "field": 3949399278,
+      "start": 57670,
+      "ticks": 1730,
+      "living": 0,
+      "births": 570,
+      "decisions": 135644,
+      "paid": 4578,
+      "digest": "cc7d91d5896d6fe4608bd716bf55dd0b9f3b56fe1d9d441800e600a8adb6d305"
+    },
+    {
+      "field": 3949399289,
+      "start": 57670,
+      "ticks": 981,
+      "living": 0,
+      "births": 246,
+      "decisions": 82628,
+      "paid": 2284,
+      "digest": "af1410494e33233c3d5f309e8d661df971b6a92d55243cc7c8aaa34ecdbb77f0"
+    },
+    {
+      "field": 3949399300,
+      "start": 57670,
+      "ticks": 6844,
+      "living": 0,
+      "births": 2627,
+      "decisions": 433109,
+      "paid": 16082,
+      "digest": "be33e11176ded2b6203dfb479b08106076a063c5d59b119953cf17095b9702eb"
+    },
+    {
+      "field": 3949399311,
+      "start": 57670,
+      "ticks": 1662,
+      "living": 0,
+      "births": 375,
+      "decisions": 99494,
+      "paid": 2907,
+      "digest": "e6a2e7309f6ca0598766d8cceb726823b103c801c56421ef1b58e1ac366b5031"
+    },
+    {
+      "field": 3949399322,
+      "start": 57670,
+      "ticks": 958,
+      "living": 0,
+      "births": 278,
+      "decisions": 88850,
+      "paid": 2675,
+      "digest": "c5cc8edb4ef8e55980796ce84fba6ae1ae3c214d0baeac57b33adee8835259b8"
+    },
+    {
+      "field": 3949399333,
+      "start": 57670,
+      "ticks": 1598,
+      "living": 0,
+      "births": 243,
+      "decisions": 81262,
+      "paid": 2473,
+      "digest": "84652db2844384b51679ba01839d2c4cdf19f8ec680cffa98926770a059b2447"
+    },
+    {
+      "field": 3949399344,
+      "start": 57670,
+      "ticks": 964,
+      "living": 0,
+      "births": 271,
+      "decisions": 90108,
+      "paid": 2537,
+      "digest": "7178fef63f3c32ddc6f354b656396c72123c7d742902c62a78c23dc62180ea2f"
+    }
+  ]
+}
