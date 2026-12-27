@@ -13,7 +13,7 @@ if __package__:
     from ..delay.paired import summarize
     from .pilot import FLAGS
 else:
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "delay"))
+    sys.path.insert(1, str(Path(__file__).resolve().parents[1] / "delay"))
     from paired import summarize
     from pilot import FLAGS
 

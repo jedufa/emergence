@@ -4,7 +4,7 @@ import csv
 from pathlib import Path
 import numpy as np
 if __package__:
-    from . import absence, components, panel
+    from . import absence, components, panel, order, spacing
 else:
     import absence
     import components
@@ -81,11 +81,11 @@ def paired(path,out,parts=None):
         for i,k in enumerate(components.ORDER)])
 
 
-def withdrawal(path,out):
-    d = absence.load(path)
-    export(out,{"_".join(k):v for k,v in d.items()},absence.effects(d))
+def withdrawal(path,out,study=absence):
+    d = study.load(path)
+    export(out,{"_".join(k):v for k,v in d.items()},study.effects(d))
     records = []
-    for mode in absence.MODES:
+    for mode in study.MODES:
         before = d["shared","before"]["alive"]>0
         source = d[mode,"t6144"]["alive"]>0
         success = d[mode,"transfer"]["alive"]>0
@@ -105,9 +105,14 @@ if __name__=="__main__":
     group = p.add_mutually_exclusive_group()
     group.add_argument("--components",type=Path)
     group.add_argument("--absence",action="store_true")
+    group.add_argument("--spacing",action="store_true")
+    group.add_argument("--order",action="store_true")
     args = p.parse_args()
     args.output.mkdir(parents=True,exist_ok=False)
-    if args.absence:
-        withdrawal(args.input,args.output)
+    if args.absence or args.spacing:
+        withdrawal(args.input,args.output,spacing if args.spacing else absence)
+    elif args.order:
+        d=order.load(args.input)
+        export(args.output,{"_".join(k):v for k,v in d.items()},order.effects(d))
     else:
         paired(args.input,args.output,args.components)
