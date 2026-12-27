@@ -2094,8 +2094,16 @@ include examples/research/duet/experience/filters/inheritance/outputs/exceptions
 include examples/research/duet/experience/filters/inheritance/outputs/exceptions/verify.py
 include examples/research/duet/experience/filters/inheritance/outputs/older/PLAN.md
 include examples/research/duet/experience/filters/inheritance/outputs/older/ages.hpp
+include examples/research/duet/experience/filters/inheritance/outputs/older/data/episodes.csv
+include examples/research/duet/experience/filters/inheritance/outputs/older/data/outcomes.csv
+include examples/research/duet/experience/filters/inheritance/outputs/older/data/probes.csv
+include examples/research/duet/experience/filters/inheritance/outputs/older/data/records.json
+include examples/research/duet/experience/filters/inheritance/outputs/older/data/windows.csv
 include examples/research/duet/experience/filters/inheritance/outputs/older/paths.cpp
 include examples/research/duet/experience/filters/inheritance/outputs/older/run.py
+include examples/research/duet/experience/filters/inheritance/outputs/older/test_older.py
+include examples/research/duet/experience/filters/inheritance/outputs/older/ties/PLAN.md
+include examples/research/duet/experience/filters/inheritance/outputs/older/verify.py
 include examples/research/duet/experience/filters/inheritance/outputs/restore/PLAN.md
 include examples/research/duet/experience/filters/inheritance/outputs/restore/continue.cpp
 include examples/research/duet/experience/filters/inheritance/outputs/restore/run.py
