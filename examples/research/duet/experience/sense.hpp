@@ -1,7 +1,7 @@
 // Artificial W32 world with unannounced, locally persistent harvest risk.
 // No sign input. A circuit can observe its own realized change in energy.
 #pragma once
-#include "../model.hpp"
+#include "../flux.hpp"
 
 namespace {
 namespace experience {
@@ -38,7 +38,10 @@ struct Rig {
     Audit audit;
     std::array<Hidden,kCapacity> before{};
     std::array<bool,kCapacity> sampled{};
-    void play(State& z,const WorldRisk& env,int steps,int risk,int mu,int mode,bool freeze,int removal=1,bool observe=false) {
+    void play(State& z,const WorldRisk& env,int steps,int risk,int mu,int mode,bool freeze,int removal=1,bool observe=false,
+              int transport=0,int minimum=30) {
+        assert(!transport || (!removal && transport>=4));
+        assert(minimum>=30 && minimum<=100);
         assert(!freeze || !mu);
         assert(0<=risk && risk<=1024 && steps>0 && mode>=own && mode<=no_food);
         z.reset();
@@ -55,6 +58,7 @@ struct Rig {
         auto* e=field<std::int16_t>(w.row,kEnergyOffset);
         for (int k=0;k<steps && z.live();++k) {
             const auto tick=w.header()[kNextAbsoluteTick];
+            if (transport) ecology::diffuse(field<std::uint16_t>(w.row,kWasteOffset),transport);
             if (removal && tick%removal==0) {
                 auto* trash=field<std::uint16_t>(w.row,kWasteOffset);
                 for (int i=0;i<kSites;++i) trash[i]-=trash[i]!=0;
@@ -110,7 +114,7 @@ struct Rig {
             }
             advance_reference_kernel(w.row,kStateBytes,w.scratch,sizeof(w.scratch),
                 w.events,kEventRowsPerTick,&w.count,1,freeze ? (laws & ~kMutation) : laws,
-                30,nullptr,spoiled,actions,score,intake);
+                minimum,nullptr,spoiled,actions,score,intake);
             assert(w.header()[kStatus]==0 && w.header()[kNextAbsoluteTick]==tick+1);
             assert(w.header()[kActiveCount]+w.header()[kDeathCount]==kInitialPopulation+w.header()[kBirthCount]);
             z.by_id.resize(w.header()[kNextAgentId]);
