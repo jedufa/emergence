@@ -1779,6 +1779,7 @@ include examples/research/duet/ecology/screen.py
 include examples/research/duet/ecology/test_ecology.py
 include examples/research/duet/establish.py
 include examples/research/duet/exact.hpp
+include examples/research/duet/experience/CONTINUATION_AUDIT.md
 include examples/research/duet/experience/CONTINUATION_PROTOCOLS.csv
 include examples/research/duet/experience/EARNED.md
 include examples/research/duet/experience/EARNED_PLAN.md
@@ -1873,6 +1874,7 @@ include examples/research/duet/experience/ceiling/PLAN.md
 include examples/research/duet/experience/ceiling/RESULTS.md
 include examples/research/duet/experience/ceiling/study.py
 include examples/research/duet/experience/ceiling/world.cpp
+include examples/research/duet/experience/check_publication.py
 include examples/research/duet/experience/chronicle/PLAN.md
 include examples/research/duet/experience/chronicle/README.md
 include examples/research/duet/experience/chronicle/audit.py
@@ -2084,9 +2086,13 @@ include examples/research/duet/experience/filters/inheritance/outputs/data/windo
 include examples/research/duet/experience/filters/inheritance/outputs/data/windows_2.csv
 include examples/research/duet/experience/filters/inheritance/outputs/drive.cpp
 include examples/research/duet/experience/filters/inheritance/outputs/older/PLAN.md
+include examples/research/duet/experience/filters/inheritance/outputs/older/ages.hpp
+include examples/research/duet/experience/filters/inheritance/outputs/older/paths.cpp
+include examples/research/duet/experience/filters/inheritance/outputs/older/run.py
 include examples/research/duet/experience/filters/inheritance/outputs/restore/PLAN.md
 include examples/research/duet/experience/filters/inheritance/outputs/restore/continue.cpp
 include examples/research/duet/experience/filters/inheritance/outputs/restore/run.py
+include examples/research/duet/experience/filters/inheritance/outputs/restore/verify.py
 include examples/research/duet/experience/filters/inheritance/outputs/run.py
 include examples/research/duet/experience/filters/inheritance/outputs/split.hpp
 include examples/research/duet/experience/filters/inheritance/outputs/test_outputs.py
