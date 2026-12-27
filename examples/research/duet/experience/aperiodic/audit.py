@@ -38,11 +38,10 @@ def calendar(seeds):
         yield result
 
 
-def direct(panel, index=0):
+def alternate(seed):
     # The direct build keeps the native packed coefficients and emits the
     # value zero for feature 14. The ordinary build removes its coefficients.
     native = Path("engine/perf/cuda_full_evolution_v2/native")
-    seed = study.SEEDS[index]
     with tempfile.TemporaryDirectory() as work:
         folder = Path(work)
         for path in (Path("examples/research"), native):
@@ -59,8 +58,12 @@ def direct(panel, index=0):
                         "-ftrivial-auto-var-init=pattern", "-DDUET_UNITS=2",
                         folder/HERE.relative_to(REPO)/"world.cpp", "-o", exe], check=True)
         text = subprocess.check_output([exe], input=f"{seed} clock 1\n", text=True)
-    rows = list(csv.reader(text.splitlines()))
-    observed = study.validate((seed, "clock"), rows, solo=True)
+    return study.validate((seed, "clock"), list(csv.reader(text.splitlines())), solo=True)
+
+
+def direct(panel, index=0):
+    seed = study.SEEDS[index]
+    observed = alternate(seed)
     expected = dict(study.decode(panel, study.keys()))[seed, "masked"]
     for key, row in observed.items():
         if row != expected[key]:

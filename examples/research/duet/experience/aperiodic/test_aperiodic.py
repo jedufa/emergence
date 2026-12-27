@@ -98,3 +98,16 @@ def test_common_inputs_separate_earlier_and_recent_effects():
     rows[0][5] = "49"
     with pytest.raises(ValueError, match="invalid assay counts"):
         garden.validate((1, "two"), rows, 1)
+
+
+def test_duration_midrank_fisher_and_ties():
+    from examples.research.duet.experience.aperiodic import duration
+
+    assert duration.ranks([2, 4, 4, 8]) == [-3, 0, 0, 3]
+    assert duration.correlation([1, 1], [1, 2], test=True) == (None, 1)
+    assert duration.correlation([1, 2, 2, 3], [3, 2, 2, 1]) == (-1, None)
+    group = [1]*5+[0]*5
+    assert duration.fisher(group, group)["p"] == 2/252
+    assert duration.fisher([0]*10, group)["p"] == 1
+    assert duration.paired([0, 0, 0])["p"] == 1
+    assert duration.paired([1, 2, 3, 4, 0])["p"] == 0.125

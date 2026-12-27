@@ -2,7 +2,7 @@
 import argparse
 import json
 from pathlib import Path
-from statistics import mean
+from statistics import mean, median
 import sys
 
 HERE = Path(__file__).resolve().parent
@@ -31,6 +31,12 @@ def summarize(path, crossed=None, assay=None):
             results[phase] = dict(
                 survived=sum(bool(p[phase, 4]["active"]) for p in panels),
                 mean_ticks=mean(sum(p[phase, i]["ticks"] for i in range(1, 5)) for p in panels))
+            if phase != "hard":
+                gains = [sum(p["hard", i]["ticks"]-p[phase, i]["ticks"] for i in range(1, 5))
+                         for p in panels]
+                results[phase]["intact_duration_difference"] = dict(
+                    mean=mean(gains), median=median(gains), wins=sum(v > 0 for v in gains),
+                    losses=sum(v < 0 for v in gains), ties=gains.count(0))
         out[arm] = results
     if crossed is None:
         return out
