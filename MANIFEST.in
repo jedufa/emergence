@@ -1973,6 +1973,7 @@ include examples/research/duet/experience/filters/diagnose.py
 include examples/research/duet/experience/filters/exchange.py
 include examples/research/duet/experience/filters/fields.py
 include examples/research/duet/experience/filters/independent.hpp
+include examples/research/duet/experience/filters/inheritance/CONFIRM.md
 include examples/research/duet/experience/filters/inheritance/DETOUR.md
 include examples/research/duet/experience/filters/inheritance/EXCEPTION.md
 include examples/research/duet/experience/filters/inheritance/FIRST_BIRTH.md
@@ -1988,6 +1989,8 @@ include examples/research/duet/experience/filters/inheritance/analyze.py
 include examples/research/duet/experience/filters/inheritance/ancestry/README.md
 include examples/research/duet/experience/filters/inheritance/ancestry/receipt.json
 include examples/research/duet/experience/filters/inheritance/ancestry/verify.py
+include examples/research/duet/experience/filters/inheritance/birth/contrasts.csv
+include examples/research/duet/experience/filters/inheritance/birth/episodes.csv
 include examples/research/duet/experience/filters/inheritance/check/README.md
 include examples/research/duet/experience/filters/inheritance/check/observe.cpp
 include examples/research/duet/experience/filters/inheritance/check/receipt.json
@@ -2009,6 +2012,7 @@ include examples/research/duet/experience/filters/inheritance/data/entry.csv
 include examples/research/duet/experience/filters/inheritance/data/episodes.csv
 include examples/research/duet/experience/filters/inheritance/data/other_edits.csv
 include examples/research/duet/experience/filters/inheritance/data/probes.csv
+include examples/research/duet/experience/filters/inheritance/data/split.csv
 include examples/research/duet/experience/filters/inheritance/data/traces.csv
 include examples/research/duet/experience/filters/inheritance/data/unedited.csv
 include examples/research/duet/experience/filters/inheritance/data/windows.csv
@@ -2027,6 +2031,7 @@ include examples/research/duet/experience/filters/inheritance/exception/episodes
 include examples/research/duet/experience/filters/inheritance/exception/frames.csv
 include examples/research/duet/experience/filters/inheritance/exception/windows.csv
 include examples/research/duet/experience/filters/inheritance/first_birth.cpp
+include examples/research/duet/experience/filters/inheritance/first_birth.py
 include examples/research/duet/experience/filters/inheritance/followup.py
 include examples/research/duet/experience/filters/inheritance/lineage.cpp
 include examples/research/duet/experience/filters/inheritance/other/development.csv
@@ -2035,6 +2040,11 @@ include examples/research/duet/experience/filters/inheritance/other/traces.csv
 include examples/research/duet/experience/filters/inheritance/other/windows.csv
 include examples/research/duet/experience/filters/inheritance/post.py
 include examples/research/duet/experience/filters/inheritance/rare.cpp
+include examples/research/duet/experience/filters/inheritance/rare.py
+include examples/research/duet/experience/filters/inheritance/rare/episodes.csv
+include examples/research/duet/experience/filters/inheritance/rare/origins.csv
+include examples/research/duet/experience/filters/inheritance/rare/traces.csv
+include examples/research/duet/experience/filters/inheritance/records.py
 include examples/research/duet/experience/filters/inheritance/run.py
 include examples/research/duet/experience/filters/inheritance/screen.py
 include examples/research/duet/experience/filters/inheritance/shadow.cpp
@@ -2048,6 +2058,7 @@ include examples/research/duet/experience/filters/inheritance/small/classes.csv
 include examples/research/duet/experience/filters/inheritance/small/matches.csv
 include examples/research/duet/experience/filters/inheritance/small/scan.cpp
 include examples/research/duet/experience/filters/inheritance/small/scan.py
+include examples/research/duet/experience/filters/inheritance/split.py
 include examples/research/duet/experience/filters/inheritance/transport.csv
 include examples/research/duet/experience/filters/inheritance/transport.py
 include examples/research/duet/experience/filters/inheritance/unedited.cpp
