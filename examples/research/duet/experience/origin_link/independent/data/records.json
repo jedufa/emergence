@@ -1,0 +1,37 @@
+{
+  "intact": {
+    "origins": 1024,
+    "at2400": 269,
+    "at4800": 210,
+    "entrants": 209,
+    "survived": 10,
+    "short": 0,
+    "third": 0,
+    "births": 35392097,
+    "ticks": 13127259,
+    "decisions": 6070240234,
+    "paid": 77969816
+  },
+  "files": {
+    "panel.csv": {
+      "bytes": 12361416,
+      "rows": 36864,
+      "sha256": "a566b6c3519c15a144cbb1404e416e51cf311122e089af9917c731812577de88"
+    },
+    "control.csv": {
+      "bytes": 202639,
+      "rows": 576,
+      "sha256": "626737c851b6c5e2f298c54d99a2900793e8c1a3dd3be64aa7643bf5fe966ba5"
+    },
+    "states.csv": {
+      "bytes": 20590,
+      "rows": 219,
+      "sha256": "0d73d34b682496b2d81a463c12f8ec9a5981c2cc5480da36b2036f64e636b1a5"
+    },
+    "graphs.csv": {
+      "bytes": 2845813,
+      "rows": 54515,
+      "sha256": "7707807c6df5bb0ebb8108d6ad8d8be40203daa86f3c218662f0fd0aa6fdcdb8"
+    }
+  }
+}
