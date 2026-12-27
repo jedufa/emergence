@@ -1,10 +1,14 @@
 # Six-row Duet on CUDA
 
+**GPU-only update.** Use the [agent handoff](../../../../../GPU_AGENT.md).
+All rehearsal and campaign ticks execute on CUDA. The commands in the
+developer section below include separate CPU diagnostics and should be
+skipped on the campaign PC.
+
 **Phase 1, 27 December 2026.** The standalone W32 runner compiles for four
 CUDA targets. Historical CPU outcomes and cooperative host checks are
 [recorded here](CHECKS.md). Device execution, sustained speed and physical
-power-loss recovery remain unverified. No new campaign is configured or
-running. The [older warning experiment](../../../week/README.md) is separate.
+power-loss recovery remain unverified. No long run is selected. The [older warning experiment](../../../week/README.md) is separate.
 
 [Operating guide](OPERATIONS.md) · [Launcher](campaign.py) ·
 [CPU results](../INHERITANCE_STUDIES.md) · [Frozen cases](archive.json)
@@ -79,8 +83,8 @@ python3 -BS "$d/verify.py" --jobs 9 --integration
 ```
 
 The optional integration check needs 2 GiB free and can take several minutes.
-It substitutes temporary test commands for the NVIDIA tools and uses a real
-CPU oracle. It never submits GPU work. For a compile-only CUDA check use
+It substitutes temporary test commands for the NVIDIA tools and uses
+fixture rows. It never submits GPU work. For a compile-only CUDA check use
 a compatible native toolkit and host compiler, with nvcc on PATH or CUDA_HOME
 set. The architecture below is an example.
 

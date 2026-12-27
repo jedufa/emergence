@@ -1,5 +1,13 @@
 # CUDA preparation evidence, 27 December 2026
 
+**Historical record.** The measurements below describe the initial build.
+[The GPU-only update](../../../../../GPU_AGENT.md) supersedes its launcher and
+integration test. The update compiled again for all four targets, passed 11
+backend and six controller tests, and completed a simulated 512-row dry
+workflow with two launches using fixture outputs. No physical GPU was used.
+The updated launch source ID is
+`cbb9169a610988e2e3ff441fc9e91b7e8f8e092ec0eeb1cf0a655ed762860ad0`.
+
 **Decision.** Ready for an attended device comparison. A long unattended GPU
 campaign has not been validated. No production assignment, hardware timing,
 new evolutionary result or change of the scientific conclusions is recorded
@@ -28,7 +36,7 @@ a directory outside the source checkout.
 | [Optimized kernel on host](host_lanes.cpp) | Nine comparisons with K from 1 to 64. Includes shuffled scheduling, early extinction, the 2,400 transition, all five interventions and all five transmission laws. | Executes 256 cooperative contexts, checks every native and persistent study byte at dispatch ends, excludes spoilage scratch. Long prefixes fast-forward on CPU. Only windows around the switch use cooperative execution in those cases. |
 | Older W32 build | All 50 cooperative comparisons passed. Its CUDA executable also compiled for sm_89. | Regression test of shared code. No former campaign was resumed. |
 | Launcher and controller | 11 backend tests and six process tests passed, including damaged results, interruption, a stale cursor, exclusion of a second worker, incorrect device output, timeout and OOM behavior | Test doubles for device calls. |
-| [Restart rehearsal](integration_test.py) | A detached run paused at 3 of 7 historical controls. Resume at width two finished in three batches overall, across two launches. 16,874 executed world ticks. Repeated start left completed data intact. | Temporary GPU command forwarded to real CPU code. Both launches included the four long controls. Published rows matched direct CPU output byte for byte after delimiter conversion. No physical outage. |
+| [Original restart rehearsal](https://github.com/jedufa/emergence/blob/7fc81cc128b90c3790e1fc22a4c82fece64c6457/examples/research/duet/experience/cuda/integration_test.py) | A detached run paused at 3 of 7 historical controls. Resume at width two finished in three batches overall, across two launches. 16,874 executed world ticks. Repeated start left completed data intact. | Temporary GPU command forwarded to real CPU code. Both launches included the four long controls. Published rows matched direct CPU output byte for byte after delimiter conversion. No physical outage. |
 
 The serial reference and optimized code share genetics and other helpers.
 Agreement between them alone would miss a common mistake. [archive_test.py](archive_test.py)

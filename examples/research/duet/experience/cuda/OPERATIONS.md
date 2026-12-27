@@ -1,7 +1,7 @@
 # Operating a Duet GPU run
 
 This is the controller for a **future** test on a Linux NVIDIA computer. No
-production plan is included. The old W32 week campaign stays stopped and its
+production plan is selected. See the [single agent handoff](../../../../../GPU_AGENT.md) for the rehearsal and proposed study. The old W32 week campaign stays stopped and its
 files are incompatible with this controller. Do not reuse its directory.
 
 ## Start, observe and resume
@@ -23,7 +23,7 @@ c=examples/research/duet/experience/cuda/campaign.py
 python3 -BS "$c" --plan /path/to/approved-plan.txt --detach
 ```
 
-The command waits through compilation, CPU comparisons and timing before
+The command waits through compilation, GPU controls and timing before
 announcing the worker PID. Omit `--detach` to stay in the foreground. The
 worker exits when all assigned worlds are committed. A second worker cannot
 acquire the same run lock. Different run directories do **not** coordinate GPU
@@ -65,13 +65,13 @@ last status change. One long batch can legitimately keep that age rising.
   worlds, committed batches and worlds in the current batch, respectively.
 - `world_ticks` counts actual development and challenge steps through survival
   or extinction. `world_ticks_per_second` divides these by cumulative validated
-  batch time, including CPU spot checks, excluding compilation, tuning, disk
+  batch time, excluding compilation, tuning, disk
   publication, restarts and failed work. `remaining_seconds` is a rough
   extrapolation from completed worlds. A stop or crash can leave `status.json`
   one publication behind. `--verify` reads the saved results directly.
 - `last_batch` includes the most recent GPU sample for that batch, its actual
-  calls and CPU comparison index, when sampled. `width` and `k` during a run
-  are the selected logical batch size and kernel step setting. CPU comparisons
+  calls. `width` and `k` during a run
+  are the selected logical batch size and kernel step setting. Startup checks
   and calibration repetitions never count as completed worlds.
 - On `failed`, inspect `error` and the indicated `work-*` directory. Keep
   `failure.txt` and any failed input, output, error stream or comparison rows.
@@ -98,7 +98,7 @@ assignment, key overlap, controls and analysis remain separate design work.
 | `prefix` | 1 to 57,600 development ticks, constant within the file |
 | `ticks` | 1 to 14,400 challenge ticks, constant within the file |
 
-Every launch checks fixed CPU and GPU controls. It measures multiple widths
+Every launch checks fixed GPU controls against K=1 runs. It measures multiple widths
 and kernel step settings, confirms two leading candidates on longer controls
 when available, and records the choice. The default ceiling is 8,192 worlds,
 limited by remaining cases and free VRAM with a 768 MiB reserve estimate. Use
@@ -106,8 +106,8 @@ limited by remaining cases and free VRAM with a 768 MiB reserve estimate. Use
 throughput. Before accepting work, the selected K must also reproduce four
 [full-length historical controls](archive.json) with real memory use and row
 exchange. The launch record identifies these cases and their output digests.
-Each launch checks one real case against the CPU in its first batch,
-its last batch and each batch crossing a multiple of 16,384 assigned worlds.
+The launcher never builds or runs a CPU simulator. Production has no replay
+spot checks. Host work includes initialization, row accounting and disk I/O.
 A CUDA allocation failure can subdivide a batch. All parts must pass together.
 There is no production CPU fallback.
 
@@ -115,7 +115,7 @@ Before GPU work the launcher waits up to five minutes for a device at 83 °C or
 above to cool to 75 °C. A sample at 88 °C or higher fails the run. Sampling
 also occurs during long GPU calls at roughly ten-second intervals. The controller
 makes no changes to clocks or power limits. Each GPU invocation has a one-hour
-timeout, each CPU check ten minutes and each production batch an overall two-hour
+timeout and each production batch an overall two-hour
 deadline. A timeout stops the run. A smaller width can be tried on restart if a
 batch is too slow. The checkpoint interval is one whole batch, independent of
 wall time.

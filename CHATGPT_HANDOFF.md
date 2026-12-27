@@ -1,6 +1,16 @@
 # Resume the Emergence investigation
 
-## CUDA preparation on 27 December 2026
+## Latest instruction · GPU-only rehearsal
+
+Use [GPU_AGENT.md](GPU_AGENT.md) as the single operator handoff. The
+owner wants no CPU simulation or spot replays on the GPU computer.
+[3703513](https://github.com/jedufa/emergence/commit/3703513431b3d1438f976f2b01e220dc7a3e222c)
+adds a bounded rehearsal and a separate science plan generator.
+The simulated rehearsal passed. The real device run is still pending.
+Run the dry command on the owner's machine first. Report and discuss
+before launching a long campaign. The previous GPU campaign stays stopped.
+
+## Earlier CUDA preparation on 27 December 2026
 
 **Phase 1 complete. No GPU run has started.** Remain on
 [codex/emergence-engine-repairs-20261227](https://github.com/jedufa/emergence/tree/codex/emergence-engine-repairs-20261227).
