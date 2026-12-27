@@ -31,15 +31,19 @@ file. Those failures contribute zero under every treatment.
 
 The offline checks can compare stored digests and recorded values.
 Rechecking all world bytes or independently verifying that the first
-different action was the first one requires simulation. Optional
-`--archive DIR` on simulations and verification adds the
-[older panel files](../origin_link/no_new/origins.py) to the key check.
-Without it, the checks use recent schedules, the previous 1,024 origins
-and the current assignments. The pivot checker also avoids the
-concurrent growth and price schedules. We separately checked all
-4,096 main and 81,920 follow-up keys against 6,109 earlier keys
-including the archive, and the 569 concurrent assignments in
-`pivot/study.py`. There was no overlap.
+different action was the first one requires simulation. The optional
+`--archive DIR` on the main and cutoff drivers and verifiers adds
+the [older panel files](../origin_link/no_new/origins.py) to the
+recent schedules and the previous 1,024 origins. Among concurrent
+studies, [study.py](pivot/study.py) explicitly checks the 512 growth
+and 57 matched-dose assignments.
+
+The [cross-study verifier](../verify_inheritance_studies.py) with
+`--archive DIR` checked all current reservations against 6,109 prior
+identifiers and each other, including the price and conditional
+schedules. Neither the 4,096 main keys nor the 81,920 follow-up keys
+overlapped any of those assignments. The separate historical match
+in the price schedule is accounted for in the cross-study verifier.
 
 ## Test packet operations
 
