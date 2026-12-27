@@ -58,8 +58,8 @@
     },
     {
       "path": "MANIFEST.in",
-      "sha256": "c9a2745de05d4375dc1e4484f469c72922901f7447ce1c8364892b194245a62f",
-      "bytes": 285003,
+      "sha256": "d960175885d9427a95a4c6d410de46b6b27dae9d81191d914f0dbf5baa890324",
+      "bytes": 285268,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -11709,6 +11709,12 @@
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
+      "path": "examples/research/duet/experience/filters/EXCHANGE_RESULTS.md",
+      "sha256": "154de104192198e24efd668abee7d18f092b65c9c2bf43ecc7721c4e48772534",
+      "bytes": 6781,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
       "path": "examples/research/duet/experience/filters/FIELDS.md",
       "sha256": "d4a8e8bf78412de74a342b93a0bff7be889f8bd42517ff9819782f60bf439ff3",
       "bytes": 1857,
@@ -11751,9 +11757,27 @@
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
+      "path": "examples/research/duet/experience/filters/exchange.py",
+      "sha256": "740d628160bb6c23609c87f59a05943009dc0eaf4d6136bd2c8f834283c82b5f",
+      "bytes": 10744,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
       "path": "examples/research/duet/experience/filters/fields.py",
       "sha256": "215c90e70c28a3386fbe797eb3a9973d4c00ce619b7b7cde1d5d8a337d77d0cb",
       "bytes": 9942,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/filters/independent.hpp",
+      "sha256": "7bd45b9f6bbd523d85c9791f65c951dc50eb1c4a19ee5664bdbae0996c97782a",
+      "bytes": 2637,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/filters/test_exchange.py",
+      "sha256": "b3468aa07a39cbac0ee9de0ef945ce6ecfa2fc04f754e6b74514d03cb4c205ff",
+      "bytes": 3241,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {

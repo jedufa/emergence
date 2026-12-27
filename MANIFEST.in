@@ -1951,6 +1951,7 @@ include examples/research/duet/experience/fertility/run.py
 include examples/research/duet/experience/fertility/world.cpp
 include examples/research/duet/experience/filters/DIAGNOSIS.md
 include examples/research/duet/experience/filters/EXCHANGE.md
+include examples/research/duet/experience/filters/EXCHANGE_RESULTS.md
 include examples/research/duet/experience/filters/FIELDS.md
 include examples/research/duet/experience/filters/FIELD_RESULTS.md
 include examples/research/duet/experience/filters/JOINT.md
@@ -1958,7 +1959,10 @@ include examples/research/duet/experience/filters/RESULTS.md
 include examples/research/duet/experience/filters/VOTE.md
 include examples/research/duet/experience/filters/analyze.py
 include examples/research/duet/experience/filters/diagnose.py
+include examples/research/duet/experience/filters/exchange.py
 include examples/research/duet/experience/filters/fields.py
+include examples/research/duet/experience/filters/independent.hpp
+include examples/research/duet/experience/filters/test_exchange.py
 include examples/research/duet/experience/filters/test_fields.py
 include examples/research/duet/experience/filters/test_filters.py
 include examples/research/duet/experience/founding/PILOT.md
