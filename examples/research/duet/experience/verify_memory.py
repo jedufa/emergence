@@ -113,6 +113,11 @@ def verify(root):
     for i,parts in enumerate(zip(*blocks)):
         demo.record(i,parts)
     print("All 96 individual replay fingerprints agree.")
+    with tempfile.TemporaryDirectory() as work:
+        viewer=Path(work)/"reader.html"
+        execute("independent/viewer.py",fresh["independent"],viewer)
+        compare(viewer.read_bytes(),root.parent/"WORLD_READER.html")
+        print("Offline reader matches the independent panel.")
 
     for script,source,effects,args in (
         ("memory/acquire.py","acquire",m/"acquire-effects.csv",[]),
@@ -140,6 +145,8 @@ def verify(root):
             root/"contest/spread-tables.csv")
     compare(execute("independent/audit.py",fresh["independent"],root/"independent/effects.csv"),
             root/"independent/summary.csv")
+    compare(execute("independent/signals.py",fresh["independent"],fresh["unbroken"]),
+            root/"independent/signals.csv")
     compare(execute("memory/enumerate_paths.py"),m/"paths.csv")
     print(execute("memory/anatomy.py",m/"anatomy.csv","--flexible",m/"flexible.csv",
                   "--score-only").decode().strip())
@@ -182,7 +189,7 @@ def integrity(root):
     for item in hashes.read_text().splitlines():
         digest,name=item.split("  ",1)
         p=(root/name).resolve(strict=True)
-        if not p.is_relative_to(root) or name in seen:
+        if not p.is_relative_to(root) or name in seen or name!=p.relative_to(root).as_posix():
             raise ValueError("invalid or duplicate path")
         seen.add(name)
         if hashlib.sha256(p.read_bytes()).hexdigest()!=digest:

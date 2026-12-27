@@ -1835,8 +1835,12 @@ include examples/research/duet/experience/independent/checks.cpp
 include examples/research/duet/experience/independent/compiler.py
 include examples/research/duet/experience/independent/independent.cpp
 include examples/research/duet/experience/independent/pilot.py
+include examples/research/duet/experience/independent/reader.html
+include examples/research/duet/experience/independent/signals.py
 include examples/research/duet/experience/independent/study.py
 include examples/research/duet/experience/independent/test_independent.py
+include examples/research/duet/experience/independent/test_signals.py
+include examples/research/duet/experience/independent/viewer.py
 include examples/research/duet/experience/internal/PLAN.md
 include examples/research/duet/experience/internal/RESULTS.md
 include examples/research/duet/experience/internal/checks.cpp
@@ -1951,6 +1955,7 @@ include examples/research/duet/experience/payment.cpp
 include examples/research/duet/experience/payment.py
 include examples/research/duet/experience/report.hpp
 include examples/research/duet/experience/rescue/PLAN.md
+include examples/research/duet/experience/rescue/README.md
 include examples/research/duet/experience/rescue/REPRODUCE.md
 include examples/research/duet/experience/rescue/place.hpp
 include examples/research/duet/experience/rescue/rescue.cpp

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>Emergence · 96 histories of an energy comparison</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142f40;--bg:#fcfbf7;--green:#00695c;--orange:#a23a14;--dim:#45606c;--rule:#d6dfdb}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.53 system-ui,sans-serif}
+main{width:min(1060px,93%);margin:26px auto 70px}
+.top{display:flex;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid;letter-spacing:.12em;font-size:12px;font-weight:700;color:var(--green)}
+h1{font:700 clamp(30px,5vw,47px)/1.08 Georgia,serif;letter-spacing:-.03em;margin:28px 0 12px}
+h2{font:700 23px/1.2 Georgia,serif;margin:26px 0 6px}
+p{margin:4px 0 12px;max-width:79ch}
+.muted,small{color:var(--dim);font-size:14px}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:20px 0 14px}
+button,select{background:transparent;color:inherit;border:1px solid #8a9e9c;border-radius:4px;font:inherit;cursor:pointer;min-height:40px;padding:4px 10px}
+button:hover,select:hover{background:#e5efeb}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #c54810;outline-offset:3px}
+.tools strong{margin-right:auto;font-size:14px}
+.mini{display:grid;grid-template-columns:repeat(24,1fr);gap:4px;max-width:100%}
+.mini button{min-height:31px;font-size:13px;font-variant-numeric:tabular-nums;padding:2px;border-radius:3px;background:#dcece5;color:#005143;border:0}
+.mini .early{background:#155965;color:white}
+.mini .lost{background:#f9e3d6;color:#872d0a}
+.mini button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px;z-index:1}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13px;margin:14px 0 11px}
+.legend span:before{content:'';display:inline-block;background:var(--k);width:10px;height:10px;margin-right:6px}
+.data{display:grid;grid-template-columns:1.04fr 1fr;gap:32px;border-top:1px solid var(--rule);margin-top:24px}
+.box{padding:10px 0 0}
+#chart{width:100%;display:block}
+#tick{width:100%;accent-color:var(--green);cursor:pointer}
+output{display:block;color:var(--green);font-weight:600;font-size:15px;min-height:46px}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{text-align:right;line-height:1.3;padding:11px 6px;border-bottom:1px solid var(--rule)}
+th{font-size:12px;color:var(--dim);font-weight:600;vertical-align:bottom}
+td:first-child,th:first-child{text-align:left;padding-left:0}
+td:last-child{font-weight:bold;font-size:16px}
+td.live{color:var(--green)}
+td.dead{color:var(--orange)}
+#keys{font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+details{border-top:1px solid var(--rule);margin-top:16px;padding-top:12px;font-size:14px}
+summary{font-weight:650;cursor:pointer;margin-bottom:10px}
+@media(max-width:800px){.data{grid-template-columns:1fr;gap:0}.mini{grid-template-columns:repeat(12,1fr)}.tools strong{width:100%}}
+@media(max-width:500px){.mini{grid-template-columns:repeat(8,1fr)}main{margin-top:15px}.top{font-size:10px}table{font-size:12px}th{font-size:11px}td,th{padding:9px 3px}td:last-child{font-size:14px}button,select{font-size:14px}.tools{gap:5px}}
+</style>
+<main>
+<div class="top"><span>EMERGENCE &nbsp; / &nbsp; W32</span><span>STRICT TRANSFERS &nbsp; · &nbsp; 27 DEC 2026</span></div>
+<h1>How an energy comparison spread</h1>
+<p>Every population started with a blank circuit and one energy reading per tick. Eight survived the early transfer. Seventy more survived only after longer evolution. Eighteen failed both tests.</p>
+<div id="empty">Build this reader with viewer.py and the archived panel to inspect the data.</div>
+<section id="panel" hidden>
+<div class="tools">
+<strong>Choose a population</strong>
+<select id="filter" aria-label="Filter by transfer outcome">
+<option value="all">All 96 populations</option>
+<option value="early">Survived both</option>
+<option value="late">Survived later only</option>
+<option value="lost">Neither transfer</option>
+</select>
+<button id="back" aria-label="Previous population">←</button><button id="next" aria-label="Next population">→</button>
+</div>
+<div class="mini" id="grid" role="group" aria-label="Population index, starting at zero"></div>
+<div class="legend"><span style="--k:#155965">Both</span><span style="--k:#b9dfcd">Later only</span><span style="--k:#edaf8e">Neither</span></div>
+<div class="data">
+<section>
+<h2 id="who"></h2>
+<div id="keys"></div>
+<div class="box">
+<svg id="chart" viewBox="0 0 456 205" role="img" aria-label="Percentage of living agents carrying a comparison circuit"></svg>
+<label for="tick" class="muted">Inspect a source checkpoint</label>
+<input id="tick" min="0" max="24" type="range" value="24">
+<output id="readout" for="tick"></output>
+</div>
+</section>
+<section>
+<h2>What happened after transfer?</h2>
+<div class="muted">Each row starts with a new host of 256 agents.</div>
+<table>
+<thead><tr><th>Training<br>and test</th><th>Early<br>births</th><th>Alive at<br>1,800</th><th>Late<br>breeders</th><th>Alive at<br>7,200</th></tr></thead>
+<tbody id="trials"></tbody>
+</table>
+<p id="verdict" aria-live="polite" style="margin-top:13px;font-size:15px"></p>
+</section>
+</div>
+<details open><summary>Reading the evidence</summary>
+<p>The graph shows the fraction whose genes encode a signed difference between successive levels, before clipping. It does not measure how often this changes the chosen action. Each point is a separate census. The line connects observations.</p>
+<p>The early and late intact tests begin after 14,400 and 57,600 training ticks. Both controls use the later genes. Repeat substitutes the latest reading for the previous one at scoring. Cut disconnects all internal links. The tests keep new mutations active.</p>
+<p>Early births count the first 1,800 ticks. Late breeders are children born and themselves becoming parents in the next 5,400 ticks. Population survival means at least one living individual at the end. No test result between the two transfer dates is assumed.</p>
+</details>
+<details><summary>Conditions and provenance</summary>
+<p>All founders and children start with 30 units. Mating requires 60 per parent and costs 15 each. The native gathering cutoff starts at 64. Eight-tick site blocks carry a spoilage probability of 144 per 1,024 during evolution and 384 per 1,024 after transfer.</p>
+<p>Original panel from data/independent/fresh.csv. The protocol is a41aafb. The population index is zero-based. The 96 seed pairs are the units for comparisons. This file reads fixed results offline. It runs no new worlds.</p>
+</details>
+</section>
+</main>
+<script>
+const data=/* DATA */[];
+if(data.length===96){
+const $=id=>document.getElementById(id);
+$("empty").hidden=true;$("panel").hidden=false;
+const fmt=v=>v.toLocaleString("en-US");
+const group=d=>d.trials[0][3]?"early":d.trials[1][3]?"late":"lost";
+const label={early:"Survived both transfers",late:"Survived only after longer evolution",lost:"Neither transfer survived"};
+let index=0,visible=[];
+function plot(){
+  const d=data[index],k=Number($("tick").value);
+  const x=i=>47+i*16.1, y=f=>169-146*f;
+  const samples=[[0,256,0,0],...d.line];
+  let s="";
+  for(const p of [0,.5,1]){
+    s+='<path stroke="#d6dfdb" d="M47 '+y(p)+' H434"/><text x="40" y="'+(y(p)+4)+'" text-anchor="end">'+p*100+'%</text>';
+  }
+  for(const i of [0,6,12,18,24]){
+    s+='<text x="'+x(i)+'" y="188" text-anchor="middle">'+fmt(i*2400)+'</text>';
+  }
+  const points=samples.map(([a,b],i)=>x(i)+","+y(a/b)).join(" ");
+  s+='<polyline stroke="#00695c" stroke-width="2.4" points="'+points+'" fill="none"/>';
+  s+='<path stroke="#a23a14" stroke-dasharray="3 4" d="M'+x(k)+' 18 V169"/>';
+  samples.forEach(([a,b],i)=>{s+='<circle cx="'+x(i)+'" cy="'+y(a/b)+'" r="'+(i===k?5:2.6)+'" fill="'+(i===k?"#a23a14":"#00695c")+'"/>'});
+  $("chart").innerHTML='<g font-size="12" fill="#45606c">'+s+'</g>';
+  const [a,b]=samples[k];
+  $("readout").textContent="Tick "+fmt(k*2400)+"  ·  "+fmt(a)+" of "+fmt(b)+" carry the comparison ("+(a*100/b).toFixed(1)+"%).";
+  $("tick").setAttribute("aria-valuetext",$("readout").textContent);
+}
+function pick(i){
+  index=i;
+  for(const b of $("grid").children)b.setAttribute("aria-pressed",Number(b.value)===index);
+  const d=data[index];
+  $("who").textContent="Population "+index+"  /  Training";
+  $("keys").textContent="Source "+d.seed+"   ·   Host "+d.host;
+  $("trials").innerHTML=d.trials.map((row,j)=>{
+    const heading=["14,400 · intact","57,600 · intact","57,600 · repeat","57,600 · cut"][j];
+    return "<tr><td>"+heading+"</td>"+row.map((v,k)=>'<td class="'+(k===3?(v?"live":"dead"):"")+'">'+fmt(v)+"</td>").join("")+"</tr>";
+  }).join("");
+  $("verdict").textContent=label[group(d)]+". The repeat control produced "+fmt(d.trials[2][0])+" early births and died out by tick 1,800.";
+  plot();
+}
+function rebuild(){
+  const filter=$("filter").value;
+  $("grid").replaceChildren();visible=[];
+  data.forEach((d,i)=>{
+    const type=group(d);
+    if(filter!=="all"&&filter!==type)return;
+    const b=document.createElement("button");
+    b.value=i;b.textContent=i;b.className=type;b.title="Population "+i+" · "+label[type];
+    b.setAttribute("aria-label",b.title);b.onclick=()=>pick(i);visible.push(i);$("grid").append(b);
+  });
+  pick(visible.includes(index)?index:visible[0]);
+}
+function step(n){pick(visible[(visible.indexOf(index)+n+visible.length)%visible.length])}
+$("back").onclick=()=>step(-1);$("next").onclick=()=>step(1);
+$("filter").onchange=rebuild;$("tick").oninput=plot;
+rebuild();
+}
+</script>
+</html>
