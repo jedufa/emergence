@@ -60,10 +60,12 @@ the remaining scheduled windows have zero new activity.
 ## Matching the interventions
 
 ```bash
-python3 -BS "$g/matched/run.py" fresh-pairs --jobs 2
+python3 -BS "$g/matched/foraging.py" fresh-pairs fresh-sequences --jobs 2
 python3 -BS "$g/matched/run.py" fresh-pairs-alt --alt --jobs 2
 python3 -BS "$g/matched/verify.py" --raw fresh-pairs --alt fresh-pairs-alt
 python3 -BS "$g/matched/verify.py"
+python3 -BS "$g/matched/check_foraging.py" --raw fresh-sequences
+python3 -BS "$g/matched/check_foraging.py"
 ```
 
 The [second study](matched/PLAN.md) uses 57 different fields.
@@ -92,6 +94,20 @@ To price one actor's original movement keep all peers' selected
 actions fixed, then resolve occupancy and minimum-ID priority.
 The realized post-action energy before reproductive transfer must
 match the priced revised action after deducting the current memory bill.
+
+The [passive observation plan](matched/FORAGING_PLAN.md) adds separate
+measurements on the ordinary controls. For this replay, the primary
+driver with the [observer](matched/foraging.hpp) writes the same
+state and intervention records as the paired driver without it.
+The alternate build is always uninstrumented for this additional
+measurement. The raw verifier requires both versions to agree on the
+two calibration origins, including all six fresh control histories.
+Each observation row spans a 3,600-step reporting window. The
+`actual` and `opposite` columns count signed energy before the current
+action cost only for cases of gathering privately switched to resting.
+An intervention-only replay may use
+`python3 -BS "$g/matched/run.py" fresh-pairs --jobs 2` instead of
+the first command and omit the two passive observation checks.
 
 ## Provenance and implementation checks
 

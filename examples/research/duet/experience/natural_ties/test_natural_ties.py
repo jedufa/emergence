@@ -7,7 +7,7 @@ import unittest
 if not __package__:
     sys.path.insert(0,str(Path(__file__).resolve().parents[5]))
 from examples.research.duet.experience.natural_ties import run, forecast as f, verify as v
-from examples.research.duet.experience.natural_ties.matched import verify as matched
+from examples.research.duet.experience.natural_ties.matched import verify as matched, check_foraging as forage
 
 
 class TestNatural(unittest.TestCase):
@@ -84,6 +84,18 @@ class TestNatural(unittest.TestCase):
             matched.validate_effect(dict(x,revised=1))
         with self.assertRaises(ValueError):
             matched.validate_effect(dict(x,candidates=0))
+
+    def test_signed_harvest(self):
+        x=dict.fromkeys(forage.METRICS,0)
+        x.update(probes=2,different=2,actions=2,food=2,to_rest=2,
+                 good=1,bad=1,actual=2,opposite=10)
+        forage.check_counts(x)
+        with self.assertRaises(ValueError):
+            forage.check_counts(dict(x,opposite=9))
+        with self.assertRaises(ValueError):
+            forage.check_counts(dict(x,actual=7))
+        with self.assertRaises(ValueError):
+            forage.check_counts(dict(x,to_rest=1))
 
 
 if __name__=="__main__":
