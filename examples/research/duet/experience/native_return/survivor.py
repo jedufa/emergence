@@ -21,12 +21,13 @@ def hashes(directory):
     return {f:sha256((directory/f).read_bytes()).hexdigest() for f in ("path.csv","assay.csv","ledger.csv")}
 
 
-def replay(exe,route,d):
+def replay(exe,route,d,context=False):
     a.require(route in ("121","111"),"route")
     d.mkdir(parents=True)
     with tempfile.TemporaryDirectory() as work:
         tmp=Path(work)
-        result=subprocess.run([exe,tmp/"assay",tmp/"states.bin",tmp/"events.bin","solo"],
+        result=subprocess.run([exe,tmp/"assay",tmp/"states.bin",tmp/"events.bin","solo",
+                               *([d/"context.raw"] if context else [])],
                               input=f"{SEED} 1 {route} 0\n".encode(),capture_output=True)
         if result.returncode:
             raise RuntimeError(result.stderr[-400:])

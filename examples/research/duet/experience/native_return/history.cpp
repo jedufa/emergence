@@ -5,9 +5,10 @@
 #undef main
 #include <fstream>
 #include "common.hpp"
+#include "context.hpp"
 
 namespace {
-struct Meter : Recorder {
+struct Meter : Recorder, Context {
     upkeep::Bill bill{0,false};
     unsigned char fee[kCapacity]{};
     explicit Meter(std::FILE* log):Recorder(log) {}
@@ -25,9 +26,11 @@ int main(int argc,char** argv) {
     unsigned seed;
     int gain,price;
     std::string path;
-    if ((argc!=2 && argc!=4 && argc!=5) || !(std::cin>>seed>>gain>>path>>price) || (gain!=0 && gain!=1) ||
+    if ((argc!=2 && argc!=4 && argc!=5 && argc!=6) || !(std::cin>>seed>>gain>>path>>price) || (gain!=0 && gain!=1) ||
         (path!="121" && path!="111") || (price!=0 && price!=128)) return 2;
-    const bool solo=argc==5;
+    const bool solo=argc>=5;
+    std::ofstream detail;
+    if (argc==6) { detail.open(argv[5]); if (!detail) return 3; }
     if (solo && (std::string(argv[4])!="solo" || gain!=1 || price || seed!=3356398932u)) return 2;
     std::ofstream copies(argv[1]);
     auto* out=argc>=4 ? std::fopen(argv[2],"wbx") : nullptr;
@@ -41,6 +44,8 @@ int main(int argc,char** argv) {
     constant=32;
 #endif
     for (int period=0;period<3;++period) {
+        a.live[0]=a.live[1]=ChoiceTable{};
+        a.assay_constant=constant;
         const int lag=path[period]-'0';
         const Habitat env(seed,lag==1 ? energy : interleaved,lag,1023,60);
         if (!period && out) {
@@ -70,6 +75,7 @@ int main(int argc,char** argv) {
             const auto start=z->w.header()[kNextAbsoluteTick];
             const bool source=i<=24;
             a.bill.q={};
+            a.watch=argc==6 && i>=27;
             auto q=play(*z,env,source ? 2400 : 3600,source ? 144 : 384,true,t,a);
             assert(a.born==long(z->w.header()[kBirthCount]));
             assert(a.bill.q.billed==a.bill.q.paid);
@@ -86,10 +92,12 @@ int main(int argc,char** argv) {
                      <<','<<a.born<<','<<a.empty_births<<','<<empty<<','<<loci
                      <<','<<a.first_tick<<','<<a.first_parent_birth<<','<<a.longest;
             q.emit();
+            if (argc==6 && i==28) a.assay(*z,detail,(period+1)*72000);
             if (solo) response(*z,constant,copies);
             if (out) boundary(*z,out,log);
         }
     }
     if (out && (std::fclose(out) || std::fclose(log))) return 4;
+    if (argc==6 && !detail.flush()) return 4;
     return std::cout.flush() && copies.flush() ? 0 : 1;
 }
