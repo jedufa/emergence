@@ -18,7 +18,12 @@ namespace duet {
 constexpr int n = DUET_UNITS;
 static_assert(n >= 2 && n <= 6);
 constexpr auto laws = kFullCapabilityMask | kBalancedTransfer;
-constexpr int rec = 2*n, out = rec + n*n, loci = out + n*kActions;
+constexpr int rec = 2*n, out = rec + n*n, intercept = out + n*kActions;
+#ifdef DUET_EVOLVE_INTERCEPT
+constexpr int loci = intercept + n;
+#else
+constexpr int loci = intercept;
+#endif
 using Hidden = std::array<int, n>;
 using Copy = std::array<std::int8_t, loci>;
 struct Genes {
@@ -28,6 +33,9 @@ struct Genes {
         Hidden y{};
         for (int i = 0; i < n; ++i) {
             int v = a * get(i) + b * get(i+n);
+#ifdef DUET_EVOLVE_INTERCEPT
+            v += get(intercept+i);
+#endif
             if (feedback) for (int j = 0; j < n; ++j) v += h[j] * get(rec+i*n+j);
             y[i] = (v > 0) - (v < 0);
         }
@@ -58,6 +66,8 @@ struct Trial {
     bool noise_a{}, noise_b{}, cut{}, freeze{};
     int shift_a{}, shift_b{};
     bool native_off{};  // Optional native-only mutation ablation in spacing.cpp.
+    int minimum = 30;  // Each parent still transfers 30.
+    int diagonal = -1; // Optional joint-risk law. Risk on the BB pair, in 1024ths.
 };
 inline int sign(unsigned x) { return x & 1u ? 1 : -1; }
 inline uint4 stream(uint2 key, int site) {
@@ -67,6 +77,10 @@ inline int read_a(uint4 x, bool noise) { return sign(noise ? x.y : x.x); }
 inline int read_b(uint4 x, bool noise) { return sign(noise ? x.y >> 1 : x.w); }
 // The energy sign depends on the original trails, never on a readout intervention.
 inline bool spoiled(uint4 a, uint4 b, int category, const Trial& q) {
+    if (q.diagonal >= 0) {
+        const int cutoff[] = {0, q.risk_b, q.risk_a, q.diagonal};
+        return int(a.z & 1023u) < cutoff[category];
+    }
     return ((category & 2) && int(a.z & 1023u) < q.risk_a) ||
            ((category & 1) && int((b.z >> 10) & 1023u) < q.risk_b);
 }
@@ -126,6 +140,8 @@ struct State {
         assert(q.risk_a >= 0 && q.risk_a <= 1024 && q.risk_b >= 0 && q.risk_b <= 1024);
         assert(abs(q.shift_a) <= 1 && abs(q.shift_b) <= 1);
         assert(!q.freeze || !q.mutation);
+        assert(q.minimum >= 30 && q.minimum <= 300);
+        assert(q.diagonal >= -1 && q.diagonal <= 1024);
         int score[kCapacity*kActions], intake[kCapacity], actions[kCapacity], category[kCapacity];
         std::uint8_t tainted[kSites]{};
         const auto start = w.header()[kBirthCount];
@@ -161,7 +177,7 @@ struct State {
             advance_reference_kernel(w.row, kStateBytes, w.scratch, sizeof(w.scratch),
                 w.events, kEventRowsPerTick, &w.count, 1,
                 (q.freeze || q.native_off) ? (laws & ~kMutation) : laws,
-                30, nullptr, tainted, actions, score, intake);
+                q.minimum, nullptr, tainted, actions, score, intake);
             assert(w.header()[kStatus] == 0 && w.header()[kNextAbsoluteTick] == tick+1);
             assert(w.header()[kActiveCount] + w.header()[kDeathCount] ==
                    kInitialPopulation + w.header()[kBirthCount]);

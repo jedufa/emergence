@@ -6,6 +6,7 @@ namespace {
 namespace duet {
 struct Probe {
     long contexts{}, hits[4]{}, all{}, majority{}, lag_a[3]{}, lag_b[3]{};
+    long masks[16]{}, joint_pairs{}, majority_pairs{};
     void emit() const {
         std::cout << ',' << contexts;
         for (auto v : hits) std::cout << ',' << v;
@@ -27,7 +28,7 @@ Probe probe(State& s, bool feedback = true) {
     for (int j = 0; j < kCapacity; ++j) if (s.w.alive(j)) {
         const auto saved = energy[j];
         const auto& g = s.agents[j].g;
-        int correct = 0;
+        int correct = 0, pairs = 0;
         for (int history = 0; history < 64; ++history) {
             if (history & (bit_a | bit_b)) continue;
             unsigned hit[7]{};
@@ -49,10 +50,16 @@ Probe probe(State& s, bool feedback = true) {
                     }
                 }
             }
-            for (auto mask : hit) correct += mask == 1;
+            for (auto mask : hit) {
+                ++z.masks[mask];
+                correct += mask == 1;
+                pairs += mask == 9;
+            }
             z.contexts += 7;
         }
         energy[j] = saved;
+        z.joint_pairs += pairs;
+        z.majority_pairs += pairs > 56;
         z.all += correct;
         z.majority += correct > 56;
     }

@@ -4,11 +4,14 @@ import csv
 from pathlib import Path
 import numpy as np
 if __package__:
-    from . import absence, components, panel, order, spacing
+    from . import absence, components, establish, panel, order, spacing
 else:
     import absence
     import components
+    import establish
     import panel
+    import order
+    import spacing
 
 
 def write(path, records):
@@ -47,7 +50,9 @@ def export(path, data, effects):
         dict(a=a,b=b,**{k:x[(first["a"]==a)&(first["b"]==b)].mean() for k,x in effects.items()})
         for a,b in [(1,1),(-1,1),(1,-1),(-1,-1)]])
     write(path/"arms.csv",[row(k,v) for k,v in data.items() if not k.endswith("probe")])
-    write(path/"probes.csv",[grid(k,v) for k,v in data.items() if k.endswith("probe")])
+    probes = [grid(k,v) for k,v in data.items() if k.endswith("probe")]
+    if probes:
+        write(path/"probes.csv",probes)
 
 
 def paired(path,out,parts=None):
@@ -107,10 +112,14 @@ if __name__=="__main__":
     group.add_argument("--absence",action="store_true")
     group.add_argument("--spacing",action="store_true")
     group.add_argument("--order",action="store_true")
+    group.add_argument("--establish",action="store_true")
     args = p.parse_args()
     args.output.mkdir(parents=True,exist_ok=False)
     if args.absence or args.spacing:
         withdrawal(args.input,args.output,spacing if args.spacing else absence)
+    elif args.establish:
+        d=establish.load(args.input)
+        export(args.output,{str(a)+"_"+k:v for (a,k),v in d.items()},establish.effects(d))
     elif args.order:
         d=order.load(args.input)
         export(args.output,{"_".join(k):v for k,v in d.items()},order.effects(d))
