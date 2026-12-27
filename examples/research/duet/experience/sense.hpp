@@ -32,6 +32,10 @@ struct Audit {
         std::cout << ',' << checked << ',' << paired << ',' << up << ',' << down << ',' << both << ',' << neither;
     }
 };
+struct Economy {
+    int credit=60;
+    bool symmetric=false;
+};
 struct Rig {
     std::array<int,kCapacity> prev{},lag{};
     Observation m;
@@ -39,7 +43,9 @@ struct Rig {
     std::array<Hidden,kCapacity> before{};
     std::array<bool,kCapacity> sampled{};
     void play(State& z,const WorldRisk& env,int steps,int risk,int mu,int mode,bool freeze,int removal=1,bool observe=false,
-              int transport=0,int minimum=30) {
+              int transport=0,int minimum=30,Economy economy={}) {
+        assert(1<=economy.credit && economy.credit<=60);
+        const auto active_laws=laws | (economy.symmetric ? std::uint64_t(kSymmetricJungle) : 0u);
         assert(!transport || (!removal && transport>=4));
         assert(minimum>=30 && minimum<=100);
         assert(!freeze || !mu);
@@ -85,7 +91,7 @@ struct Rig {
                 // Use the same native state as the actual action competition.
                 alignas(64) std::uint8_t shadow[kStateBytes];
                 std::memcpy(shadow,w.row,kStateBytes);
-                const auto mask=laws & ~kMutation;
+                const auto mask=active_laws & ~kMutation;
                 for (int site=0;site<kSites;++site)
                     (void)update_site(shadow,site,tick,key,mask,nullptr,false);
                 for (int j=0;j<kCapacity;++j) if (w.alive(j)) {
@@ -113,7 +119,7 @@ struct Rig {
                 }
             }
             advance_reference_kernel(w.row,kStateBytes,w.scratch,sizeof(w.scratch),
-                w.events,kEventRowsPerTick,&w.count,1,freeze ? (laws & ~kMutation) : laws,
+                w.events,kEventRowsPerTick,&w.count,1,freeze ? (active_laws & ~kMutation) : active_laws,
                 minimum,nullptr,spoiled,actions,score,intake);
             assert(w.header()[kStatus]==0 && w.header()[kNextAbsoluteTick]==tick+1);
             assert(w.header()[kActiveCount]+w.header()[kDeathCount]==kInitialPopulation+w.header()[kBirthCount]);
@@ -152,6 +158,9 @@ struct Rig {
                 const auto& event=w.events[kCapacity+j];
                 if (event.event_kind==2) {
                     z.birth(j,event,key,mu);
+                    // Optional one-time construction cost in the serial study only.
+                    assert(e[j]==60);
+                    e[j]=std::int16_t(economy.credit);
                     prev[j]=lag[j]=0;
                     sampled[j]=false;
                 }
