@@ -58,8 +58,8 @@
     },
     {
       "path": "MANIFEST.in",
-      "sha256": "7375ce360cd3ac019d55b76b7208874191d0715ea684a7240c6636e0a60f5e1e",
-      "bytes": 284633,
+      "sha256": "c8bd589ae32946c7e1e2fec579d33b1f88d1c9860b999217b4ead0acc0362234",
+      "bytes": 284885,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -11697,6 +11697,12 @@
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
+      "path": "examples/research/duet/experience/filters/DIAGNOSIS.md",
+      "sha256": "9ced2378c0f0382ed8ab58a60a0aefcf2bfa15006cec73cad4dc80a21e26dbe6",
+      "bytes": 4146,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
       "path": "examples/research/duet/experience/filters/EXCHANGE.md",
       "sha256": "3dada7b417c3389af941f4fece1b3db3be4d360fd971e147d86f2766290c3dda",
       "bytes": 2038,
@@ -11721,9 +11727,21 @@
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
+      "path": "examples/research/duet/experience/filters/VOTE.md",
+      "sha256": "2b99cf0861efcba1b86074971b3be5786dfaa64a9fab7cbf0049c44f18f4848b",
+      "bytes": 1910,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
       "path": "examples/research/duet/experience/filters/analyze.py",
       "sha256": "1c46d3a7c7c9c539f44f89a5734fdd29308bcfd9d33523a18e638051ea02d434",
       "bytes": 16008,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/filters/diagnose.py",
+      "sha256": "773037121f8b4dc286da107f7878c5fd418e76eedb4b6edf0c382098075f7398",
+      "bytes": 4185,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -13482,6 +13500,12 @@
       "path": "examples/research/duet/experience/origin_link/RECURRENCE.md",
       "sha256": "398dfd1c5c6ec4dc747e01f3a4f57ce0bb54a2fcfda9b57834ddc671a2891fd3",
       "bytes": 2641,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/origin_link/REPLICATION.md",
+      "sha256": "d910324d23e4537d8f4672fc6bba89546cf0446445d26a4bbf852cfafaf46759",
+      "bytes": 5073,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
