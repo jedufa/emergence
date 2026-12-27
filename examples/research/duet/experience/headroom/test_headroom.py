@@ -10,7 +10,7 @@ import unittest
 
 if not __package__:
     sys.path.insert(0,str(Path(__file__).resolve().parents[5]))
-from examples.research.duet.experience.headroom import analyze as a, run
+from examples.research.duet.experience.headroom import analyze as a, lineage, run
 
 
 def extinct(arm):
@@ -30,7 +30,19 @@ class GrowthTest(unittest.TestCase):
             exe = Path(work)/"check"
             subprocess.run(["g++", "-std=c++20", "-fno-strict-aliasing", "-DDUET_UNITS=2",
                             "-O2", run.HERE/"check.cpp", "-o", exe], check=True)
-            subprocess.run([exe], check=True)
+            folder = Path(work)
+            raw = folder/"actions"
+            subprocess.run([exe, folder/"agents.csv", raw], check=True)
+            t = run.validate((run.SEEDS[0], "move"), extinct("move"))
+            t["source",24].update(active=256,power=78,deep=6,wide=6,births=13,moved=11)
+            with raw.open("rb") as src:
+                lineage.reduce_case(t,folder,folder,src)
+            with (folder/"tables.csv").open(newline="") as src:
+                self.assertEqual(len(list(csv.DictReader(src))), 13*3)
+            with (folder/"population.csv").open(newline="") as src:
+                totals = next(csv.DictReader(src))
+            self.assertEqual(totals["eligible"],"13")
+            self.assertEqual(totals["marked_copies"],"11")
 
     def test_panel(self):
         self.assertEqual(len(set(run.CASES)), 192)

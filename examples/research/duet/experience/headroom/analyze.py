@@ -160,6 +160,8 @@ def verify(root):
         out = Path(work)/"recomputed"
         key = analyze(root/"panel.csv",out,root/"solo")
         require(manifest(out)==manifest(root/"res"), "changed headroom tables")
+    from examples.research.duet.experience.headroom import lineage
+    lineage.verify(root)
     return key
 
 

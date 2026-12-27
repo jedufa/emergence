@@ -1,5 +1,6 @@
 // Isolate inheritance, movement of output coefficients, and cue phase.
-#include "operator.hpp"
+#define HEADROOM_SYNTHETIC
+#include "lineage.cpp"
 using namespace headroom;
 
 namespace {
@@ -101,11 +102,43 @@ void phase() {
     }
     assert(pos && neg);
 }
+// Fixed pre-action fixture. No simulation or usable ancestry is assumed.
+// Thirteen complete histories cover every width. The remaining records
+// are short, to test that the fixed-age comparison excludes them.
+void fixture(const char* raw_agents,const char* raw_actions) {
+    auto z=std::make_unique<Arena>(123u,Rule{0,12,24,24,0,false,false,0},60,64);
+    z->w.header()[kNextAbsoluteTick]=57600;
+    Record log;
+    for (int n=0; n<=12; ++n) {
+        assert(z->w.alive(n));
+        auto& genes=z->genes[n];
+        auto& s=genes.copy[0];
+        s.reset(n);
+        z->w.ids()[n]=257+n;
+        if (n) {
+            s.bases[input(0)]=1;
+            s.bases[motor(n-1,5)]=3;
+            for (int i=1; i<n; ++i) s.bases[link(i,i-1)]=1;
+            if (n>1) log.links[n][0].push_back({n-2,n-1,z->w.ids()[n],57588,0});
+        }
+        auto& net=z->net[n];
+        net.express(genes,false);
+        for (int i=0; i<12; ++i) {
+            const int v=(n+i)%3 ? 1 : -1;
+            net.step(v,limit);
+            z->record[n].push(v);
+        }
+    }
+    std::ofstream agents(raw_agents), actions(raw_actions,std::ios::binary);
+    census(*z,log,agents,actions);
+    assert(agents.flush() && actions.flush());
+}
 }
 
-int main() {
+int main(int argc,char** argv) {
     mutation();
     propagation();
     selection();
     phase();
+    if (argc==3) fixture(argv[1],argv[2]);
 }
