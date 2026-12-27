@@ -58,8 +58,8 @@
     },
     {
       "path": "MANIFEST.in",
-      "sha256": "ac95e87fb49b409a2dfc5ff95cae0acaeedba7a13d958aa055427074a95fe02e",
-      "bytes": 234477,
+      "sha256": "38df7ffa80d9bc673aa9eaebd0a5f275ee0c6a61cd9b5efa1cc8da8c2f448e26",
+      "bytes": 234660,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -10168,8 +10168,26 @@
     },
     {
       "path": "examples/research/README.md",
-      "sha256": "1f2ff515ce919fc559916ed1da0d021e71c021e9ad267b704bb421b375bc6b3c",
-      "bytes": 5575,
+      "sha256": "9af83c39b01177d4cc61938f0355f24ef4d8b49a3c3286d65f086f51de5548fe",
+      "bytes": 10357,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/confirmation_panel.py",
+      "sha256": "7e2cb3e26bb11ad4e10cdebdffd6914bec948ea1e0c4943cb506c12b30d9ca87",
+      "bytes": 1090,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/patch_memory.cpp",
+      "sha256": "d5463add68f77d5e099058a7ff838958b8a20c3fa9282ff109010eff43a1c0b1",
+      "bytes": 10794,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/run_patch_memory.py",
+      "sha256": "a76b9e17940fd2711c8708a5a35e114dc84de681d266b1fda9c1032dc8ad0718",
+      "bytes": 7564,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -16542,6 +16560,12 @@
       "path": "tests/test_eiel_option_d_m28_env_policy_receipt_contract.py",
       "sha256": "2a2bb9947633899f686787d5485b04bde25cbd16f7c917a506e93473ddcba64e",
       "bytes": 5967,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "tests/test_eiel_patch_memory_study.py",
+      "sha256": "5a32d6358797147338ace9da195d329779d1feaa53de70dba01e0d5354521a9a",
+      "bytes": 2076,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {

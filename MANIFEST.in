@@ -1695,6 +1695,9 @@ include examples/release/component_smoke.py
 include examples/release/paired_cpu_reproduction.py
 include examples/release/paired_evolution.json
 include examples/research/README.md
+include examples/research/confirmation_panel.py
+include examples/research/patch_memory.cpp
+include examples/research/run_patch_memory.py
 include examples/research/selection_window_design.py
 include examples/research/w32_study.hpp
 include experiments/README.md
@@ -2757,6 +2760,7 @@ include tests/test_eiel_option_d_m17_runner_drive_noise_receipt_v1.py
 include tests/test_eiel_option_d_m24_pcg64_route_promotion_decision.py
 include tests/test_eiel_option_d_m27_env_policy_pcg64_readiness_audit.py
 include tests/test_eiel_option_d_m28_env_policy_receipt_contract.py
+include tests/test_eiel_patch_memory_study.py
 include tests/test_eiel_physical_b136_acs_parity_v1.py
 include tests/test_eiel_physical_b136_direct_capture_route_v1.py
 include tests/test_eiel_planning_receipts.py

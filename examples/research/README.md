@@ -31,3 +31,39 @@ Run `python -m pytest -q tests/test_eiel_w32_research_controls.py` for executabl
 * The WDL memory assay distinguishes normal operation, reset with upkeep and full ablation. Check measured reset counts and charges. Record visibility and the scheduled hazard independently. A visible cue is not evidence that an agent uses memory.
 * For Workhorse indexed continuation see [scientific_control.py](../../engine/perf/cuda_full_evolution_v2/workhorse/scientific_control.py). Enable `--research-effects mutation_target delayed_charge fractional_growth` to isolate target sampling, carry fractional damage and test fractional resource growth. The resource multiplier is an experimental parameter. Compare depletion, empty gathers, damage and reproductive outcomes at matched exposure. The original adaptive expedition runner retains V1.
 * New science requests use `exact_tracked_genotype_state_id_v2` for signed diploid trait projections. Rebuild the native reducer. Keep V1 for existing literal identities and unversioned bundles. Report census presence, age survival with incomplete follow-up and unique population totals separately. Mixed ancestry is not direct evidence of retained behavior. Evaluate current actions on common states. Classification requiring independent cause or strategy evidence must stay unresolved when those observations are missing.
+
+## Does a warning improve ordinary gathering?
+
+Run in a new output directory with a C++20 compiler and the CPU research dependencies. The optional job count controls concurrent processes. Save the contrasts outside the output directory so the runner can require a fresh directory.
+
+```bash
+python examples/research/run_patch_memory.py --jobs 4 /tmp/w32-patch-run > /tmp/contrasts.csv
+python examples/research/run_patch_memory.py --score-only /tmp/w32-patch-run
+```
+
+All panels use the serial W32 study setup, subject 1, scattered founders, gather below 32, margin 32, normal mutation and recombination, balanced transfers, an eligibility floor of 30 and otherwise the historical laws. Each origin evolves once for 5,000 ticks or to extinction. We copy that state for each intervention and follow it for up to another 2,500 ticks. We count post-switch births, and separately the number of unique post-switch children subsequently named as parents during the same window. Late births have less follow-up. Every arm retains extinct starts. No charge is attached to memory.
+
+Each episode has a fresh fair sign at every site and a shared delay of 2–5 ticks. On warning, a site records its observer UID and sign. During a risky period, gathering still depletes actual food. On a spoiled site the actual uptake amount is debited instead of credited. The only possible policy intervention is to remove gather from the existing action competition. There is no separate answer or reward for correctness. All assisted controllers know the risk window. The clock baseline has exact timing. Match requires the same UID at the same site at warning and readout. A returning agent still qualifies. No cue transfers to offspring or replacements.
+
+| Treatment | Rule during risk |
+| --- | --- |
+| ordinary | Original policy |
+| clock | Veto gathering everywhere |
+| skip | Veto for matching agents regardless of sign |
+| informed | Veto if a matching warning said spoiled |
+| independent | Same readout using a separate fair sign |
+| reversed | Same readout using the opposite sign |
+| cautious | Veto unless a matching warning said good |
+| cautious_noise | Same fallback using the independent sign |
+
+The first six rules give the fixed panel, 64 origins starting at 50000017 with stride 1013. The second panel asks whether a rare modifier spreads among skip residents. It uses 128 different origins starting at 61000021 with stride 1031. Randomly chosen agents, one per 16 rounded up, receive one copy at the switch. Any carrier expresses the supplied rule. One of each parent's two copies transmits independently to the child. The marker has no mutation and is keyed by UID. The skip arm is a neutral marker. Ordinary, informed, reversed and independent rules apply only to carriers. Frequency uses living copies divided by twice the current population, zero after extinction. Separate frequency, retention, whole-population survival and births. An override allows a decision and need not change it.
+
+The windows panel varies risk duration across 1, 4 and 8 ticks using 64 further origins starting at 73000019 with stride 1021. The sign persists for that window. A fresh announcement occurs the tick after it ends. The clock, skip, ordinary, informed and independent arms were followed by two cautious controls after inspecting early runs. This is exploratory. Paired arms within a duration have the same externally scheduled weather. Different durations also change the timetable of later announcements.
+
+The challenge follows the windows study with 128 fresh origins starting at 87000023 with stride 1049. It tests a rare cautious modifier against residents using the clock rule during eight-tick windows. The neutral marker uses the same clock policy. The third arm uses a cautious modifier with independent signs. The primary comparison is final allele frequency against the neutral marker across all 128 starts. The earlier mixed panel has different residents and timing. Do not pool them.
+
+Contrasts use 20,000 percentile bootstrap draws of entire origins, seed 88888, including ties. Inspect both all-start and switch-eligible estimates. Intervals are descriptive and unadjusted for multiple comparisons. These are supplied policies and a supplied marker. No recurrent architecture or warning rule evolves from scratch in this assay.
+
+## Separate prospective GPU design
+
+`python examples/research/confirmation_panel.py` prints a 1,024-row manifest for the separate delayed-response replication. The earlier origin series beginning at 23000011 is retired because some seeds were used in timing tests. The new origin series and its transfers are reserved. Do not use them for development, benchmarks, configuration selection or the gathering assay. Generating the manifest runs no worlds.
