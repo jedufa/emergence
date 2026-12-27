@@ -158,7 +158,7 @@ inline void inspect(const Arena& z,const Environment& env,int j,const std::uint8
         debit+=h.fees[a];
         after=h.back(env.delay);
         const int prior=h.back(lag);
-        if (h.sites[a]!=field<std::uint16_t>(row,kPositionOffset)[j] || abs(amount)<=1 ||
+        if (h.sites[a]!=field<std::uint16_t>(row,kPositionOffset)[j] || abs(amount)<=debit ||
             prior+amount-debit!=after || after+debit-abs(amount)<1 ||
             after+debit+abs(amount)>limit) return;
     }
@@ -249,6 +249,8 @@ ReadingCounts play(Arena& z,const Environment& env,int ticks,int risk,bool mutat
             for (int j=0;j<kCapacity;++j) if (site[j]>=0) {
                 expected[j]=controller_action(shadow,j,memory::mask,key,0,score+j*kActions);
                 inspect(z,env,j,shadow,key,score+j*kActions,q,test.constant);
+                if constexpr (requires { observer.value(z,j,shadow,key,expected[j],poison[site[j]]); })
+                    observer.value(z,j,shadow,key,expected[j],poison[site[j]]);
             }
         }
         // An optional study debits the current occupants only. Its action
@@ -264,7 +266,11 @@ ReadingCounts play(Arena& z,const Environment& env,int ticks,int risk,bool mutat
         z.by_id.resize(w.header()[kNextAgentId]);
         for (int j=0;j<kCapacity;++j) {
             if (site[j]>=0) {
-                if (audit) assert(expected[j]==actions[j]);
+                if (audit) {
+                    assert(expected[j]==actions[j]);
+                    if constexpr (requires { observer.realized(j,intake[j]); })
+                        observer.realized(j,intake[j]);
+                }
                 q.gathers+=actions[j]==5;
                 if (intake[j]) assert(actions[j]==5 && (intake[j]<0)==bool(poison[site[j]]));
                 if (intake[j]>0) { ++q.good; q.earned+=intake[j]; }
