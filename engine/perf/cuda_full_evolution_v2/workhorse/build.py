@@ -59,6 +59,8 @@ BOUND_SOURCE_RELATIVE_PATHS_V2: Final[tuple[str, ...]] = (
     "engine/perf/cuda_full_evolution_v2/workhorse/science_demo.py",
     "engine/perf/cuda_full_evolution_v2/workhorse/semantic_cases.py",
     "engine/perf/cuda_full_evolution_v2/workhorse/semantic_evidence.py",
+    "engine/perf/cuda_full_evolution_v2/workhorse/scientific_control.py",
+    "engine/perf/cuda_full_evolution_v2/workhorse/native/science_effects_v2.cuh",
     "engine/perf/cuda_full_evolution_v2/workhorse/native/full_evolution_workhorse_v2.cu",
     "_artifacts/tw-cuda-full-evolution-reform-20260825/science_consumer_extension_contract.json",
     ARCHITECTURE_CONTRACT_RELATIVE_PATH_V2,

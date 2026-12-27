@@ -59,6 +59,10 @@ from engine.campaigns.cuda_full_evolution_v2_workhorse_resources import (
 from engine.perf.cuda_full_evolution_v2.workhorse.continuation import (
     workhorse_scientific_control_contract_v1,
 )
+from engine.perf.cuda_full_evolution_v2.workhorse.scientific_control import (
+    WORKHORSE_EFFECTS_V2,
+    workhorse_scientific_control_contract_v2,
+)
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -1159,15 +1163,23 @@ def materialize_indexed_continuation(args: argparse.Namespace) -> None:
         raise RuntimeError(
             "selected-world scientific controls must be supplied as an exact pair"
         )
-    scientific_control = (
-        None
-        if args.resource_multiplier is None
-        else workhorse_scientific_control_contract_v1(
+    effects = getattr(args, "research_effects", None)
+    if effects and args.resource_multiplier is None:
+        raise RuntimeError("research effects require both resource and mutation controls")
+    scientific_control = None
+    if args.resource_multiplier is not None:
+        control_fields = dict(
             effective_next_absolute_tick=start_next_tick,
             resource_multiplier=args.resource_multiplier,
             mutation_rate=args.mutation_rate,
         )
-    )
+        if effects:
+            mask = sum(WORKHORSE_EFFECTS_V2[key] for key in set(effects))
+            scientific_control = workhorse_scientific_control_contract_v2(
+                effects_mask=mask, **control_fields
+            )
+        else:
+            scientific_control = workhorse_scientific_control_contract_v1(**control_fields)
     continuation = workhorse_indexed_continuation_contract_v2(
         science_continuation_contract_sha256=science[
             "science_consumer_extension_contract_sha256"
@@ -1388,6 +1400,10 @@ def _parser() -> argparse.ArgumentParser:
     )
     continuation.add_argument("--resource-multiplier", type=float)
     continuation.add_argument("--mutation-rate", type=float)
+    continuation.add_argument(
+        "--research-effects", nargs="+", choices=sorted(WORKHORSE_EFFECTS_V2),
+        help="Opt in to versioned native controls for this continuation (legacy if omitted).",
+    )
     continuation.add_argument("--control-root", required=True)
     continuation.add_argument("--run-root", required=True)
     continuation.add_argument("--campaign-id", required=True)

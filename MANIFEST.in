@@ -1160,6 +1160,7 @@ include engine/perf/cuda_full_evolution_v2/direct_sparse_runtime.py
 include engine/perf/cuda_full_evolution_v2/direct_sparse_sustained_benchmark.py
 include engine/perf/cuda_full_evolution_v2/layout.py
 include engine/perf/cuda_full_evolution_v2/native/full_evolution_v2.cu
+include engine/perf/cuda_full_evolution_v2/native/serial_host_v1.hpp
 include engine/perf/cuda_full_evolution_v2/native_loader.py
 include engine/perf/cuda_full_evolution_v2/runtime.py
 include engine/perf/cuda_full_evolution_v2/science_extension.py
@@ -1177,6 +1178,7 @@ include engine/perf/cuda_full_evolution_v2/workhorse/dispatch_plan.py
 include engine/perf/cuda_full_evolution_v2/workhorse/indexed_checkpoint.py
 include engine/perf/cuda_full_evolution_v2/workhorse/layout.py
 include engine/perf/cuda_full_evolution_v2/workhorse/native/full_evolution_workhorse_v2.cu
+include engine/perf/cuda_full_evolution_v2/workhorse/native/science_effects_v2.cuh
 include engine/perf/cuda_full_evolution_v2/workhorse/native_loader.py
 include engine/perf/cuda_full_evolution_v2/workhorse/probe.py
 include engine/perf/cuda_full_evolution_v2/workhorse/science_demo.py
@@ -1692,6 +1694,9 @@ include engine/wrc/reducer/state.py
 include examples/release/component_smoke.py
 include examples/release/paired_cpu_reproduction.py
 include examples/release/paired_evolution.json
+include examples/research/README.md
+include examples/research/selection_window_design.py
+include examples/research/w32_study.hpp
 include experiments/README.md
 include experiments/README_TEMPLATES.md
 include experiments/USAGE.md
@@ -1971,6 +1976,7 @@ include tests/evolvability/phase_e/__init__.py
 include tests/evolvability/phase_e/test_e1_metrics_engine.py
 include tests/evolvability/phase_e/test_e2_failure_taxonomy.py
 include tests/evolvability/regression_all_phases.sh
+include tests/evolvability/test_ordinary_turnover.py
 include tests/evolvability/theme4/test_cog_p1_perception_selection_probe.py
 include tests/evolvability/theme4/test_cognitive_metrics_schema_contract.py
 include tests/evolvability/theme4/test_crb1_perception_readiness_bridge.py
@@ -2900,11 +2906,13 @@ include tests/test_eiel_tick_native_qualification_authority_v1.py
 include tests/test_eiel_tick_native_rolling_storage_v1.py
 include tests/test_eiel_tick_native_sampling_v1.py
 include tests/test_eiel_torch_rng_state_pack_v1.py
+include tests/test_eiel_w32_research_controls.py
 include tests/test_eiel_work_lifecycle_v1_16.py
 include tests/test_eiel_work_manager_v1_4.py
 include tests/test_eiel_work_package_v1.py
 include tests/test_eiel_work_package_v1_14.py
 include tests/test_eiel_work_package_v1_8.py
+include tests/test_eiel_workhorse_science_effects_v2.py
 include tests/test_eiel_workhorse_selected_world_observation_v1.py
 include tests/test_eiel_workspace_v1_4.py
 include tests/test_eiel_wra1_v1_17.py
@@ -3019,6 +3027,7 @@ include tests/tw_rngv2/test_cuda_v1.py
 include tests/tw_rngv2/test_normal_v1.py
 include tests/tw_rngv2/test_philox_v1.py
 include tests/tw_rngv2/test_stats_v1.py
+include tests/w32_reference_fixture.cpp
 include tests/wrc/test_atlas_adapters.py
 include tests/wrc/test_atlas_completion.py
 include tests/wrc/test_atlas_resume.py

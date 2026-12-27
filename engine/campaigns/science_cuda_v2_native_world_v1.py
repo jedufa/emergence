@@ -30,6 +30,10 @@ _CAPABILITY_CONTROL_BITS: Final[dict[str, int]] = {
     "reproduction.enabled": 1 << 4,
     "mutation.enabled": 1 << 5,
     "recombination.enabled": 1 << 6,
+    "reproduction.balanced_transfer.enabled": 1 << 7,
+    "inheritance.whole_copy.enabled": 1 << 8,
+    "environment.jungle.symmetric.enabled": 1 << 9,
+    "policy.random_ties.enabled": 1 << 10,
 }
 _FULL_CAPABILITY_MASK: Final[int] = (1 << 7) - 1
 
@@ -288,7 +292,7 @@ def _initial_capability_mask(
             pulse_start = schedule["start_absolute_tick"]
             value = bool(value) if pulse_start <= start_next_tick < (
                 pulse_start + schedule["duration_ticks"]
-            ) else True
+            ) else bool(_FULL_CAPABILITY_MASK & bit)
         mask = mask | bit if value else mask & ~bit
     return mask
 
@@ -408,7 +412,7 @@ class ScienceCudaV2NativeWorldV1:
         _digest(raw["science_ownership_sha256"], field="science_ownership_sha256")
         _digest(raw["control_digest"], field="control_digest")
         mask = raw["capability_mask_at_start"]
-        if type(mask) is not int or not 0 <= mask <= _FULL_CAPABILITY_MASK:
+        if type(mask) is not int or not 0 <= mask <= sum(_CAPABILITY_CONTROL_BITS.values()):
             raise ScienceCudaV2NativeWorldError(
                 "capability_mask_at_start is invalid"
             )
@@ -416,7 +420,12 @@ class ScienceCudaV2NativeWorldV1:
         _mapping(raw["initialization"], field="initialization")
         _mapping(raw["seed_bindings"], field="seed_bindings")
         _mapping(raw["time"], field="time")
-        _control_rows(raw["control_bindings"])
+        controls = _control_rows(raw["control_bindings"])
+        start = raw["time"].get("start_next_tick", 0)
+        if type(start) is not int or start < 0 or mask != _initial_capability_mask(
+            controls, start_next_tick=start
+        ):
+            raise ScienceCudaV2NativeWorldError("capability mask disagrees with controls")
         body = {key: raw[key] for key in required - {"control_digest"}}
         if canonical_sha256(body) != raw["control_digest"]["hex"]:
             raise ScienceCudaV2NativeWorldError(

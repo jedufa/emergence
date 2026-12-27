@@ -8,6 +8,9 @@
   },
   "carrier_preserved_trait_loci": [0],
   "profiles": [
+    {"profile_id": "native-forager-24-margin-32-v1", "base": {"kind": "constant", "policy": 0, "traits": 0}, "policy_edits": [{"alleles": [0, 1], "loci": [5], "value": -13}, {"alleles": [0, 1], "loci": [12], "value": -32}, {"alleles": [0, 1], "loci": [1, 2, 3, 4, 6], "value": -32}], "trait_edits": []},
+    {"profile_id": "native-forager-32-margin-32-v1", "base": {"kind": "constant", "policy": 0, "traits": 0}, "policy_edits": [{"alleles": [0, 1], "loci": [5], "value": -12}, {"alleles": [0, 1], "loci": [12], "value": -32}, {"alleles": [0, 1], "loci": [1, 2, 3, 4, 6], "value": -32}], "trait_edits": []},
+    {"profile_id": "native-forager-32-margin-0-v1", "base": {"kind": "constant", "policy": 0, "traits": 0}, "policy_edits": [{"alleles": [0, 1], "loci": [5], "value": -12}, {"alleles": [0, 1], "loci": [12], "value": -32}], "trait_edits": []},
     {"profile_id": "native-neutral-v1", "base": {"kind": "constant", "policy": 0, "traits": 0}, "policy_edits": [], "trait_edits": []},
     {"profile_id": "native-random-baseline-v1", "base": {"kind": "deterministic_random", "seed": 101, "policy_min": -4, "policy_max": 4, "trait_min": -8, "trait_max": 8}, "policy_edits": [], "trait_edits": []},
     {"profile_id": "native-single-locus-low-v1", "base": {"kind": "constant", "policy": 0, "traits": 0}, "policy_edits": [{"alleles": [0, 1], "loci": [5], "value": -100}], "trait_edits": []},

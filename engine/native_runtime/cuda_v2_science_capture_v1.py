@@ -101,6 +101,7 @@ _RECOMBINATION_BLOCKS = 16
 _RECOMBINATION_DOMAIN = 0x41
 _MUTATION_CAPABILITY_BIT = 1 << 5
 _RECOMBINATION_CAPABILITY_BIT = 1 << 6
+_WHOLE_COPY_CAPABILITY_BIT = 1 << 8
 _RNG_SEMANTIC_EPOCH = 3
 _HEADER_NEXT_ABSOLUTE_TICK = 1
 _HEADER_BIRTH_CAPABILITY_COUNTER = 10
@@ -623,6 +624,9 @@ def _reconstruct_child_pre_mutation_genome(
         absolute_tick=absolute_tick,
     )
     recombination_enabled = bool(mask & _RECOMBINATION_CAPABILITY_BIT)
+    whole_copy = bool(mask & _WHOLE_COPY_CAPABILITY_BIT)
+    if recombination_enabled and whole_copy:
+        raise ValueError("conflicting inheritance controls")
     pre_policy = [0] * (_POLICY_HAPLOTYPES * _POLICY_LOCI_PER_HAPLOTYPE)
     pre_trait = [0] * (_POLICY_HAPLOTYPES * _TRAIT_LOCI_PER_HAPLOTYPE)
     for block in range(_RECOMBINATION_BLOCKS):
@@ -632,9 +636,9 @@ def _reconstruct_child_pre_mutation_genome(
                 child_id=child_id,
                 parent_a_id=parent_a_id,
                 parent_b_id=parent_b_id,
-                linked_block=block,
+                linked_block=0 if whole_copy else block,
             )
-            if recombination_enabled
+            if recombination_enabled or whole_copy
             else 0
         )
         hap_a = recombination & 1

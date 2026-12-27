@@ -937,6 +937,11 @@ class LoopMixin:
                     )
                 elif not native_cxx26_scope_lock:
                     self.pop.reproduce_and_cull()
+                    record = getattr(self.behavior_logger, "record_turnover", None)
+                    if (record is not None
+                            and bool(getattr(self.sim_cfg, "behavior_log_enable", False))
+                            and not bool(getattr(self.sim_cfg, "recomb72_audit_enable", False))):
+                        record(gen, self.pop._structural_selection_funnel_turnover_gen)
                 _perf_add(self, buckets, "generation_reproduce_cull_total", t_generation_repro0)
                 if bool(getattr(self.sim_cfg, "recomb72_audit_enable", False)):
                     from evolution.recomb72_live_fixture import record_recomb72_live_generation_v1

@@ -496,8 +496,17 @@ def test_strategy_sufficient_statistics_are_fused_into_native_event_pass(
         assert receipt.agent_counts_by_strategy == (4, 3)
         assert receipt.offspring_born_by_strategy == (2, 2)
         assert receipt.offspring_survived_by_strategy_threshold == (
-            (2, 2, 2),
-            (2, 2, 2),
+            (1, 2, 2),  # agent 5 is born at tick 1
+            (1, 2, 2),
+        )
+        # At age 2 the younger child still has incomplete follow-up.
+        assert receipt.offspring_census_age_censored == (
+            (1, 2, 0), (2, 2, 0), (2, 1, 1)
+        )
+        assert receipt.population_metric_totals == tuple(
+            founder_three_metrics[i] + founder_one_metrics[i]
+            + sum(row[i] for row in terminal_metrics.values())
+            for i in range(21)
         )
         assert receipt.maximum_lineage_depth_by_strategy == (2, 2)
         assert receipt.parent_birth_events_by_strategy == (2, 3)
@@ -542,3 +551,56 @@ def test_strategy_sufficient_statistics_are_fused_into_native_event_pass(
         assert active[4].birth_tick == 0
         assert active[5].strategy_mask == 3
         assert active[5].birth_tick == 1
+
+@pytest.mark.parametrize("version", [1, 2])
+def test_native_tracked_projection_matches_python_for_every_trait_byte(
+    native_artifact: NativeCompactReducerArtifactV1, version: int,
+) -> None:
+    from collections import Counter
+
+    from emergence_contracts import tracked_genotype_state_id_v1, tracked_genotype_state_id_v2
+
+    project = tracked_genotype_state_id_v1 if version == 1 else tracked_genotype_state_id_v2
+    mode = f"exact_tracked_genotype_state_id_v{version}"
+    base = _pack_genome([0] * 224, [8] * 16 + [-12] * 16)
+    genomes = [base]
+    for i in range(224, 288):
+        edited = bytearray(base)
+        edited[i] ^= 1
+        genomes.append(bytes(edited))
+    ids = tuple(range(1, len(genomes) + 1))
+    for locus in range(16):
+        keys = [project(g, policy_loci=(), trait_loci=(locus,)) for g in genomes]
+        if version == 2:
+            assert {i for i, key in enumerate(keys[1:]) if key != keys[0]} == {
+                2 * locus, 2 * locus + 1, 32 + 2 * locus, 33 + 2 * locus
+            }
+        else:
+            assert {i for i, key in enumerate(keys[1:]) if key != keys[0]} == {
+                locus, 16 + locus
+            }
+        with create_native_compact_reducer_state_v1(
+            native_artifact, resident_capacities=(len(ids),),
+            start_next_absolute_ticks=(0,), mutation_segments=(((0, 1),),),
+            max_worker_threads=1,
+        ) as state:
+            state.configure_snapshot_world(
+                0, cell_id="trait-test", tracked_policy_loci=(),
+                tracked_trait_loci=(locus,), tracked_identity_mode=mode,
+            )
+            state.initialize_world(0, agent_ids=ids, packed_genomes=b"".join(genomes))
+            state.configure_strategy(
+                0, strategy_count=1, founder_agent_ids=ids,
+                founder_strategy_masks=(1,) * len(ids), threshold_ticks=(0,),
+                early_life_tick=0,
+            )
+            state.observe_strategy_snapshot(
+                0, active_agent_ids=ids, active_metric_rows=bytes(88 * len(ids)),
+            )
+            state.finalize_strategy(0, terminal_tick=0)
+            genotype = state.strategy_receipt(0).genotype_reproductive_attribution
+            assert genotype is not None
+            assert genotype["identity_mode"] == mode
+            assert {
+                row["genome_state_id"]: row["agent_count"] for row in genotype["groups"]
+            } == Counter(keys)

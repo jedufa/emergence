@@ -30,7 +30,7 @@ from .layout import workhorse_layout_v2
 from .native_loader import file_sha256
 from .scientific_control import (
     WorkhorseScientificControlError,
-    validate_workhorse_active_scientific_control_state_v1,
+    validate_workhorse_control,
 )
 
 
@@ -492,6 +492,16 @@ def inspect_workhorse_indexed_checkpoint_set_v1(
     return value, state_path
 
 
+def _control_state_matches_header(header, controls) -> bool:
+    # V1 stored controls outside the canonical payload. V2 persists the three
+    # native words, so an old manifest cannot silently strip the intervention.
+    if not header[20]:
+        return "effects_mask" not in controls["controls"]
+    return controls["native_mapping"]["ordered_values"] == [
+        header[24], header[25], header[20]
+    ]
+
+
 def materialize_workhorse_selected_world_checkpoint_v1(
     indexed_checkpoint_manifest_path: str | Path,
     destination: str | Path,
@@ -589,8 +599,8 @@ def materialize_workhorse_selected_world_checkpoint_v1(
             "selected Workhorse authority digests must be lowercase SHA-256"
         )
     try:
-        active_controls = validate_workhorse_active_scientific_control_state_v1(
-            active_scientific_control_state
+        active_controls = validate_workhorse_control(
+            active_scientific_control_state, captured=True
         )
     except WorkhorseScientificControlError as exc:
         raise WorkhorseIndexedCheckpointError(
@@ -627,6 +637,7 @@ def materialize_workhorse_selected_world_checkpoint_v1(
         len(state) != row["state_bytes"]
         or hashlib.sha256(state).hexdigest() != row["state_sha256"]
         or not header
+        or not _control_state_matches_header(header, active_controls)
         or header[0] != world_uid
         or header[1] != identity["checkpoint_at_tick"]
         or header[4] != 0
@@ -827,7 +838,7 @@ def inspect_workhorse_selected_world_checkpoint_v1(
         )
     try:
         validated_active_controls = (
-            validate_workhorse_active_scientific_control_state_v1(active_controls)
+            validate_workhorse_control(active_controls, captured=True)
         )
     except (TypeError, WorkhorseScientificControlError) as exc:
         raise WorkhorseIndexedCheckpointError(
@@ -934,6 +945,7 @@ def inspect_workhorse_selected_world_checkpoint_v1(
         or selected["world_uid"] <= 0
         or type(selected["rng_key"]) is not int
         or selected["rng_key"] < 0
+        or not _control_state_matches_header(header, validated_active_controls)
         or header[0] != selected["world_uid"]
         or header[1] != selected["checkpoint_at_tick"]
         or header[4] != 0

@@ -297,10 +297,10 @@ class MetricsLogger:
     # -----------------------------
     # Safe access helpers
     # -----------------------------
-    def _safe_fitness(self, agent) -> float:
+    def _safe_fitness(self, agent, sim_cfg=None) -> float:
         """Compute fitness(agent) with a safe fallback."""
         try:
-            return float(fitness_fn(agent))
+            return fitness_fn(agent, offspring_weight=getattr(sim_cfg, "offspring_fitness_weight", 1.0))
         except Exception:
             return 0.0
 
@@ -857,7 +857,7 @@ class MetricsLogger:
 
         biome_safe_frac, biome_wild_frac = _biome_fracs(agents)
 
-        fit = [self._safe_fitness(_unwrap_agent(a)) for a in agents] if agents else []
+        fit = [self._safe_fitness(_unwrap_agent(a), sim_cfg) for a in agents] if agents else []
         mean_fit = mean(fit) if fit else 0.0
         std_fit = std(fit) if fit else 0.0
         p90_fit = percentile(fit, 90) if fit else 0.0

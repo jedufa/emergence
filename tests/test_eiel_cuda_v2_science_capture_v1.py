@@ -1409,3 +1409,22 @@ def test_provider_continuation_loader_rejects_noncanonical_bytes_and_symlinks(
             request=request,
             frontier=linked_frontier,
         )
+
+
+def test_whole_copy_provenance_uses_same_draw_for_all_blocks(monkeypatch):
+    def draw(*args, linked_block, **kwargs):
+        assert linked_block == 0
+        return 3
+
+    monkeypatch.setattr(capture_adapter, "_native_child_recombination_bits", draw)
+    parent = {"policy": (0,) * 112 + (1,) * 112, "trait": (0,) * 16 + (1,) * 16}
+    child = {"policy": (1,) * 224, "trait": (1,) * 32}
+    replay = capture_adapter._reconstruct_child_pre_mutation_genome(
+        state_before=_native_header_state(), state_after=_native_header_state(next_tick=1),
+        world_uid=11, absolute_tick=0, child_id=44, parent_a_id=42, parent_b_id=43,
+        parent_a=_agent(42, tick=0, projection=parent),
+        parent_b=_agent(43, tick=0, projection=parent),
+        child=_agent(44, tick=1, projection=child, parent_a_id=42, parent_b_id=43),
+        native_control={"capability_mask": 1 << 8}, native_mutation_count=0,
+    )
+    assert replay.pre_state_id == replay.post_state_id

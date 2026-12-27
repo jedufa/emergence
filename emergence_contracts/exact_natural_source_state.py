@@ -187,7 +187,27 @@ def tracked_genotype_state_id_v1(
     policy_loci: Sequence[int],
     trait_loci: Sequence[int],
 ) -> str:
-    """Derive the carrier-compatible tracked identity without full-state collapse."""
+    """Replay the legacy, unsigned single-byte trait projection exactly."""
+    return _tracked_id(genome_bytes, policy_loci, trait_loci, legacy=True)
+
+
+def tracked_genotype_state_id_v2(
+    genome_bytes: bytes,
+    *,
+    policy_loci: Sequence[int],
+    trait_loci: Sequence[int],
+) -> str:
+    """Track both signed int16 alleles at every requested trait locus."""
+    return _tracked_id(genome_bytes, policy_loci, trait_loci, legacy=False)
+
+
+def _tracked_id(
+    genome_bytes: bytes,
+    policy_loci: Sequence[int],
+    trait_loci: Sequence[int],
+    *,
+    legacy: bool,
+) -> str:
 
     if not isinstance(genome_bytes, bytes) or len(genome_bytes) != 288:
         raise ExactNaturalSourceStateError("native genome bytes must be exactly 288 bytes")
@@ -195,7 +215,7 @@ def tracked_genotype_state_id_v1(
     trait = genome_bytes[224:]
     if not policy_loci and not trait_loci:
         return full_genome_state_id_v1(genome_bytes)
-    encoded = bytearray(b"tg1\x00")
+    encoded = bytearray(b"tg1\x00" if legacy else b"tg2\x00")
     encoded.extend(len(tuple(policy_loci)).to_bytes(2, "little"))
     for locus in policy_loci:
         _integer(locus, field="policy_locus")
@@ -210,13 +230,14 @@ def tracked_genotype_state_id_v1(
         if locus >= 16:
             raise ExactNaturalSourceStateError("trait locus is outside the native range")
         encoded.extend(int(locus).to_bytes(2, "little"))
-        # The native carrier addresses the byte-level genome ABI: its
-        # configured trait locus is a byte offset in the 32-byte trait
-        # region, with the second haplotype at ``16 + locus``.  Preserve that
-        # exact unsigned-byte projection rather than replacing it with a
-        # signed int16 interpretation.
-        encoded.extend(int(trait[locus]).to_bytes(2, "little", signed=False))
-        encoded.extend(int(trait[16 + locus]).to_bytes(2, "little", signed=False))
+        for copy in (0, 1):
+            index = 16 * copy + locus
+            if legacy:
+                encoded.extend(trait[index].to_bytes(2, "little"))
+            else:
+                # The two-byte little-endian representation already carries
+                # the sign bit. Keep both bytes, including for negative alleles.
+                encoded.extend(trait[2 * index:2 * index + 2])
     return "sha256:" + hashlib.sha256(bytes(encoded)).hexdigest()
 
 
@@ -549,6 +570,7 @@ __all__ = (
     "materialization_profile_id_v1",
     "resolve_exact_natural_source_state_v1",
     "tracked_genotype_state_id_v1",
+    "tracked_genotype_state_id_v2",
     "validate_exact_natural_source_state_bank_v1",
     "validate_exact_natural_source_state_ref_v1",
 )

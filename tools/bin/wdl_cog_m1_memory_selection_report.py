@@ -14,9 +14,9 @@ from pathlib import Path
 from typing import Any, Iterable, Mapping
 
 
-PLANNED_RUNS = 160
+PLANNED_RUNS = 240
 SEEDS = (101, 202, 303, 404, 505, 606, 707, 808, 909, 1001)
-TRAIT_ARMS = ("memory_normal", "memory_ablated")
+TRAIT_ARMS = ("memory_normal", "memory_ablated", "memory_reset")
 TRAITS = ("memory",)
 WORLDS = (
     "wdl_cog_m1_tuned_jungle_baseline",
@@ -71,6 +71,8 @@ KEY_METRICS = (
     "memory_ablation_active_flag",
     "memory_force_disabled_active_flag",
     "memory_reset_each_tick_active_flag",
+    "memory_reset_count_total",
+    "memory_use_measurement_available_flag",
     "prediction_enabled_fraction",
     "prediction_lr_mean",
     "effective_prediction_lr_mean",
@@ -257,6 +259,29 @@ def _parse_trait_arm(trait_arm: str) -> tuple[str, str]:
     return "", ""
 
 
+def _memory_runtime_summary(rows: list[Mapping[str, str]], condition: str) -> dict[str, int]:
+    """Audit the policy's observed GRU resets over all measured generations."""
+    measured = resets = mismatches = 0
+    expected_reset = condition in ("ablated", "reset")
+    for row in rows:
+        count = _num(row.get("memory_reset_count_total"))
+        if _num(row.get("memory_use_measurement_available_flag")) != 1.0:
+            # There can be no GRU evaluations after extinction.
+            if count not in (0.0, None):
+                mismatches += 1
+            continue
+        measured += 1
+        if count is None or count < 0 or not count.is_integer():
+            mismatches += 1
+            continue
+        resets += int(count)
+        if ((count > 0) != expected_reset
+                or _num(row.get("memory_force_disabled_active_flag")) != float(condition == "ablated")
+                or _num(row.get("memory_reset_each_tick_active_flag")) != float(expected_reset)):
+            mismatches += 1
+    return {"measured_generations": measured, "resets": resets, "mismatches": mismatches}
+
+
 def _run_record(row: Mapping[str, str]) -> dict[str, Any]:
     run_dir = Path(row["run_dir"])
     metrics_rows = _read_csv(run_dir / "metrics.csv")
@@ -289,6 +314,7 @@ def _run_record(row: Mapping[str, str]) -> dict[str, Any]:
         "init_arm": init_arm,
         "seed": seed,
         "metrics_rows": len(metrics_rows),
+        "memory_runtime": _memory_runtime_summary(metrics_rows, condition),
         "metrics_hash": _hash_file(run_dir / "metrics.csv"),
         "config_hash": _hash_file(run_dir / "config.json"),
         "manifest_hash": _stable_manifest_hash(run_dir / "manifest.json"),
@@ -304,6 +330,7 @@ def _run_record(row: Mapping[str, str]) -> dict[str, Any]:
             "enable_cognitive_trait_registry": bool(sim_cfg.get("enable_cognitive_trait_registry", False)),
             "enable_cognitive_status_metrics": bool(sim_cfg.get("enable_cognitive_status_metrics", False)),
             "enable_cognitive_budget_ledger": bool(sim_cfg.get("enable_cognitive_budget_ledger", False)),
+            "enable_experimental_memory_cost_charging": bool(sim_cfg.get("enable_experimental_memory_cost_charging", False)),
             "force_memory_disabled": bool(sim_cfg.get("force_memory_disabled", False)),
             "reset_memory_each_tick": bool(sim_cfg.get("reset_memory_each_tick", False)),
             "force_prediction_zero_lr": bool(sim_cfg.get("force_prediction_zero_lr", False)),
@@ -345,6 +372,7 @@ def _dependency_audit(output_root: Path, *, base_commit: str, workdir: str, devi
         "memory_control_status": {
             "status": "READY",
             "normal_flags": ["sim_cfg.force_memory_disabled=false", "sim_cfg.reset_memory_each_tick=false"],
+            "reset_flags": ["sim_cfg.force_memory_disabled=false", "sim_cfg.reset_memory_each_tick=true"],
             "ablated_flags": ["sim_cfg.force_memory_disabled=true", "sim_cfg.reset_memory_each_tick=true"],
             "source": "_spec/registry/v1/phaseIV_crb_m1_memory_readiness_bridge.yaml",
         },
@@ -403,7 +431,7 @@ def _scenario_summary(runs: list[Mapping[str, Any]]) -> list[dict[str, Any]]:
     return out
 
 
-def _paired_deltas(runs: list[Mapping[str, Any]]) -> list[dict[str, Any]]:
+def _paired_deltas(runs: list[Mapping[str, Any]], control: str = "ablated") -> list[dict[str, Any]]:
     by_key = {(r["trait"], r["condition"], r["world_context"], r["init_arm"], r["seed"]): r for r in runs}
     rows: list[dict[str, Any]] = []
     for trait in TRAITS:
@@ -413,7 +441,7 @@ def _paired_deltas(runs: list[Mapping[str, Any]]) -> list[dict[str, Any]]:
                 deltas: dict[str, list[float]] = {m: [] for m in INTERACTION_METRICS}
                 for seed in SEEDS:
                     n = by_key.get((trait, "normal", world, init_arm, seed))
-                    a = by_key.get((trait, "ablated", world, init_arm, seed))
+                    a = by_key.get((trait, control, world, init_arm, seed))
                     if not n or not a:
                         continue
                     row["paired_seed_count"] += 1
@@ -597,6 +625,10 @@ def _selection_summary(paired: list[Mapping[str, Any]], interactions: list[Mappi
 def _integrity(runs: list[Mapping[str, Any]], reward: Mapping[str, Any]) -> dict[str, Any]:
     failures: list[str] = []
     completed = [r for r in runs if int(r.get("metrics_rows") or 0) > 0]
+    expected = {(arm, world, init, seed) for arm in TRAIT_ARMS for world in WORLDS for init in INITS for seed in SEEDS}
+    actual = {(r["trait_arm"], r["world_context"], r["init_arm"], r["seed"]) for r in completed}
+    if expected != actual:
+        failures.append(f"missing={len(expected - actual)} unexpected={len(actual - expected)}")
     if len(completed) != PLANNED_RUNS:
         failures.append(f"completed_runs={len(completed)} planned_runs={PLANNED_RUNS}")
     for r in completed:
@@ -626,10 +658,16 @@ def _integrity(runs: list[Mapping[str, Any]], reward: Mapping[str, Any]) -> dict
             failures.append(f"{run_id} founder-balance metric mismatch")
         if trait == "memory":
             ablated = condition == "ablated"
-            if bool(flags.get("force_memory_disabled")) != ablated or bool(flags.get("reset_memory_each_tick")) != ablated:
+            reset = condition in ("ablated", "reset")
+            if bool(flags.get("force_memory_disabled")) != ablated or bool(flags.get("reset_memory_each_tick")) != reset:
                 failures.append(f"{run_id} memory ablation config mismatch")
-            if ablated and (final.get("memory_force_disabled_active_flag") or 0.0) <= 0.0:
-                failures.append(f"{run_id} memory ablation inactive")
+            if not flags.get("enable_experimental_memory_cost_charging"):
+                failures.append(f"{run_id} memory upkeep rule inactive")
+            runtime = r.get("memory_runtime") or {}
+            if not runtime.get("measured_generations"):
+                failures.append(f"{run_id} no measured GRU evaluations")
+            if runtime.get("mismatches"):
+                failures.append(f"{run_id} measured GRU resets disagree with the memory arm")
         if trait == "prediction":
             ablated = condition == "ablated"
             if bool(flags.get("force_prediction_zero_lr")) != ablated or bool(flags.get("reset_prediction_each_tick")) != ablated:
@@ -830,7 +868,10 @@ Direct cognition reward active: `{reward.get('direct_cognition_reward_active')}`
 Direct memory reward active: `{reward.get('direct_memory_reward_active')}`.
 
 ## Registry/matrix design
-160 planned runs: 2 memory arms x 4 world contexts x 2 init arms x 10 seeds.
+240 planned runs with 3 memory arms, 4 world contexts, 2 initializations and 10 seeds.
+The original decision compares normal with fully disabled memory and includes upkeep savings.
+The separate normal-minus-reset table compares information with the same upkeep rule.
+Realized costs may differ as population composition changes.
 
 ## Device and run settings
 CUDA, 24 generations, 80 steps/generation, population 64, grid 16, checkpoint bundle v2 every generation.
@@ -941,6 +982,7 @@ def main() -> int:
     completed = [r for r in runs if int(r.get("metrics_rows") or 0) > 0]
     scenario_rows = _scenario_summary(completed)
     paired = _paired_deltas(completed)
+    reset_pairs = _paired_deltas(completed, control="reset")
     interactions = _interaction_summary(paired)
     aggregate = _aggregate_effects(completed, paired, interactions)
     cost = _cost_sanity(completed)
@@ -956,6 +998,8 @@ def main() -> int:
         "integrity": output_root / "wdl_cog_m1_metric_integrity_summary.json",
         "scenario": output_root / "wdl_cog_m1_scenario_summary.csv",
         "paired": output_root / "wdl_cog_m1_paired_deltas.csv",
+        "reset": output_root / "wdl_cog_m1_normal_minus_reset.csv",
+        "reset_interaction": output_root / "wdl_cog_m1_normal_minus_reset_interaction.json",
         "trait_effect": output_root / "wdl_cog_m1_trait_effect_summary.json",
         "wdl_effect": output_root / "wdl_cog_m1_wdl_effect_summary.json",
         "interaction": output_root / "wdl_cog_m1_trait_x_wdl_interaction_summary.json",
@@ -971,6 +1015,8 @@ def main() -> int:
     _write_json(paths["integrity"], integrity)
     _write_csv(paths["scenario"], scenario_rows)
     _write_csv(paths["paired"], paired)
+    _write_csv(paths["reset"], reset_pairs)
+    _write_json(paths["reset_interaction"], {"rows": _interaction_summary(reset_pairs)})
     _write_json(paths["trait_effect"], aggregate["trait_effect"])
     _write_json(paths["wdl_effect"], aggregate["wdl_effect"])
     _write_json(paths["interaction"], aggregate["interaction"])

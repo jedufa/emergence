@@ -473,6 +473,8 @@ def _verify_batch_v1(
                 )
                 try:
                     validate_genotype_reproductive_attribution_v1(genotype_result)
+                    if genotype_result["identity_mode"] != contract["genotype_identity_mode"]:
+                        raise StrategyAttributionError("genotype projection differs from contract")
                 except StrategyAttributionError as error:
                     raise ScienceCampaignAtlasError(
                         f"batch {physical_batch_index} strategy world {world_id} genotype attribution differs"

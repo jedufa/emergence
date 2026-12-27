@@ -63,6 +63,10 @@ _DEFAULTS: Final[dict[str, int | float | bool]] = {
     "reproduction.enabled": True,
     "mutation.enabled": True,
     "recombination.enabled": True,
+    "reproduction.balanced_transfer.enabled": False,
+    "inheritance.whole_copy.enabled": False,
+    "environment.jungle.symmetric.enabled": False,
+    "policy.random_ties.enabled": False,
     "mutation.rate": 2048.0 / 65536.0,
     "mutation.step": 1,
     "environment.resource.carrying_base": 96,
@@ -88,6 +92,10 @@ _CAPABILITY_BITS: Final[dict[str, int]] = {
     "reproduction.enabled": 1 << 4,
     "mutation.enabled": 1 << 5,
     "recombination.enabled": 1 << 6,
+    "reproduction.balanced_transfer.enabled": 1 << 7,
+    "inheritance.whole_copy.enabled": 1 << 8,
+    "environment.jungle.symmetric.enabled": 1 << 9,
+    "policy.random_ties.enabled": 1 << 10,
 }
 
 
@@ -151,7 +159,13 @@ class _NativeWorldRuntimeRowV1:
             raise ScienceNativeWorldRuntimeError(
                 "native world control_bindings is not an array"
             )
-        return cls(payload=raw)
+        world = cls(payload=raw)
+        start = raw["time"].get("start_next_tick", 0)
+        if (type(start) is not int or start < 0
+                or type(raw["capability_mask_at_start"]) is not int
+                or raw["capability_mask_at_start"] != _runtime_row(world, start)[0]):
+            raise ScienceNativeWorldRuntimeError("capability mask disagrees with controls")
+        return world
 
     @property
     def control_digest(self) -> str:
@@ -273,6 +287,16 @@ def _runtime_row(
     for control_id, bit in _CAPABILITY_BITS.items():
         if values[control_id] is True:
             mask |= bit
+    if values["inheritance.whole_copy.enabled"] and values["recombination.enabled"]:
+        raise ScienceNativeWorldRuntimeError(
+            "whole-copy segregation requires recombination.enabled=false"
+        )
+    if values["reproduction.balanced_transfer.enabled"]:
+        fee = values["reproduction.energy_cost"]
+        if type(fee) is not int or not 1 <= fee <= 16383:
+            raise ScienceNativeWorldRuntimeError(
+                "balanced transfer needs a positive fee whose double fits int16"
+            )
     mutation_rate = values["mutation.rate"]
     if not isinstance(mutation_rate, (int, float)) or isinstance(mutation_rate, bool):
         raise ScienceNativeWorldRuntimeError("mutation.rate must be numeric")
@@ -305,6 +329,23 @@ def _runtime_row(
     if len(row) != NATIVE_WORLD_CONTROL_WIDTH_V1:
         raise ScienceNativeWorldRuntimeError("native world control width drifted")
     return row
+
+
+def _scattered_sites(world: _NativeWorldRuntimeRowV1, live: int) -> list[int] | None:
+    """Match the W32 study's reverse Fisher-Yates and std::mt19937 draw order."""
+    profile = world.payload["initialization"].get("spatial_placement_profile")
+    if profile != "w32_uniform_sites_mt19937_v1":
+        return None
+    import numpy as np
+
+    seed = _seed(world.payload["seed_bindings"], "founder")
+    generator = np.random.RandomState((seed + 808001) & 0xFFFFFFFF)
+    draws = generator.randint(0, 2**32, size=1023, dtype=np.uint32)
+    order = list(range(1024))
+    for j, draw in zip(range(1023, 0, -1), draws, strict=True):
+        k = int(draw) % (j + 1)
+        order[j], order[k] = order[k], order[j]
+    return order[:live]
 
 
 def _load_founder_registry(path: Path) -> tuple[dict[str, dict[str, Any]], str]:
@@ -594,6 +635,10 @@ class ScienceNativeWorldRuntimeProjectionV1:
             "live_counts": live_counts,
             "ordered_founder_assignments_sha256": _sha256(assignments),
         }
+        sites = [_scattered_sites(world, live) for world, live in
+                 zip(self.worlds, live_counts, strict=True)]
+        if any(row is not None for row in sites):
+            binding["ordered_scattered_sites_sha256"] = _sha256(sites)
         return {**binding, "binding_sha256": _sha256(binding)}
 
     def apply_founders_to_state(self, state: Any) -> dict[str, Any]:
@@ -786,7 +831,18 @@ class ScienceNativeWorldRuntimeProjectionV1:
             )
         alive.copy_(torch.tensor(alive_words, dtype=torch.int32, device=state.device))
         for world_index, live in enumerate(live_counts):
-            if live < INITIAL_POPULATION_V2:
+            sites = _scattered_sites(self.worlds[world_index], live)
+            if sites is not None:
+                owners = [65535] * 1024
+                for slot, site in enumerate(sites):
+                    owners[site] = slot
+                occupancy[world_index].copy_(
+                    torch.tensor(owners, dtype=torch.uint16, device=state.device)
+                )
+                positions[world_index, :live].copy_(
+                    torch.tensor(sites, dtype=torch.uint16, device=state.device)
+                )
+            elif live < INITIAL_POPULATION_V2:
                 inactive_sites = positions[
                     world_index, live:INITIAL_POPULATION_V2
                 ].to(torch.int64)

@@ -63,6 +63,9 @@ class TickInitMixin:
             st.action_switches = 0
             st.action_oscillations = 0
             st.drive_volatility = 0.0
+            # The selection penalty covers this generation, just like volatility.
+            # Keep prev_drive_delta for the first difference across the boundary.
+            st.drive_jitter = 0.0
             st.last_energy_delta = 0.0
             st.last_health_delta = 0.0
             st.last_injury_delta = 0.0

@@ -6,6 +6,8 @@
 #include <cuda.h>
 #include <cuda_runtime.h>
 
+#include "science_effects_v2.cuh"
+
 #include <algorithm>
 #include <cstdint>
 #include <iomanip>
@@ -17,6 +19,7 @@
 #include <vector>
 
 namespace py = pybind11;
+namespace effects = workhorse_effects_v2;
 
 #ifndef EIEL_WORKHORSE_WIDTH
 #error "EIEL_WORKHORSE_WIDTH is required"
@@ -97,6 +100,8 @@ constexpr int kWorldControlOffset = EIEL_SCRATCH_WORLD_CONTROL_OFFSET;
 constexpr int kScienceMutationThresholdControl = 16;
 constexpr int kScienceResourceMultiplierQ16Control = 17;
 constexpr int kScienceControlsApplied = 18;
+constexpr int kScienceEffects = 19;
+static_assert(kGenomeLoci == 32, "V2 mutation target needs exactly 32 loci");
 constexpr std::uint64_t kDefaultMutationThresholdU16 = 8192;
 constexpr std::uint64_t kDefaultResourceMultiplierQ16 = 65536;
 
@@ -133,7 +138,13 @@ enum HeaderWord : int {
     kMutationCount = 17,
     kRecombinationCount = 18,
     kLastEventCount = 19,
+    // These words remain zero on the historical V1 control path.
+    kActiveEffects = 20,
+    kDelayedDamageUnits = 21,
+    kEmptyGathers = 22,
     kFixtureFlags = 23,
+    kActiveMutationThreshold = 24,
+    kActiveResourceMultiplier = 25,
 };
 
 enum CapabilityBit : std::uint32_t {
@@ -155,6 +166,9 @@ enum RngDomain : std::uint64_t {
     kDomainRecombinationA = 0x41u,
     kDomainRecombinationB = 0x42u,
     kDomainMutation = 0x43u,
+    kDomainMutationTarget = 0x44u,
+    kDomainPatchFraction = 0x45u,
+    kDomainDelayFraction = 0x46u,
 };
 
 struct LifecycleEventRow {
@@ -175,6 +189,8 @@ struct PhysiologyCounterDeltasV2 {
     std::uint32_t wdl;
     std::uint32_t jungle;
     std::uint32_t eed;
+    std::uint32_t delay_damage;
+    std::uint32_t empty_gathers;
 };
 
 struct BirthCounterDeltasV2 {
@@ -320,6 +336,8 @@ __device__ __forceinline__ PhysiologyCounterDeltasV2 warp_sum_physiology(
         value.wdl += __shfl_down_sync(0xffffffffu, value.wdl, offset);
         value.jungle += __shfl_down_sync(0xffffffffu, value.jungle, offset);
         value.eed += __shfl_down_sync(0xffffffffu, value.eed, offset);
+        value.delay_damage += __shfl_down_sync(0xffffffffu, value.delay_damage, offset);
+        value.empty_gathers += __shfl_down_sync(0xffffffffu, value.empty_gathers, offset);
     }
     return value;
 }
@@ -355,6 +373,8 @@ __device__ __forceinline__ void commit_physiology_cta_totals(
             total.wdl += warp_totals[index].wdl;
             total.jungle += warp_totals[index].jungle;
             total.eed += warp_totals[index].eed;
+            total.delay_damage += warp_totals[index].delay_damage;
+            total.empty_gathers += warp_totals[index].empty_gathers;
         }
         auto* header = field<std::uint64_t>(row, kHeaderOffset);
         if (kBackendKind == 2) {
@@ -362,11 +382,15 @@ __device__ __forceinline__ void commit_physiology_cta_totals(
             header[kWdlCounter] += total.wdl;
             header[kJungleCounter] += total.jungle;
             header[kEedCounter] += total.eed;
+            header[kDelayedDamageUnits] += total.delay_damage;
+            header[kEmptyGathers] += total.empty_gathers;
         } else {
             if (total.patch) atomic_add_u64(header + kPatchCounter, total.patch);
             if (total.wdl) atomic_add_u64(header + kWdlCounter, total.wdl);
             if (total.jungle) atomic_add_u64(header + kJungleCounter, total.jungle);
             if (total.eed) atomic_add_u64(header + kEedCounter, total.eed);
+            if (total.delay_damage) atomic_add_u64(header + kDelayedDamageUnits, total.delay_damage);
+            if (total.empty_gathers) atomic_add_u64(header + kEmptyGathers, total.empty_gathers);
         }
     }
 }
@@ -580,7 +604,7 @@ __device__ __forceinline__ void environment_site(
     auto* birth_winner = field<std::uint64_t>(work, kBirthWinnerUidOffset);
     const auto* science_control = field<std::uint64_t>(work, kWorldControlOffset);
     const std::uint64_t resource_multiplier_q16 =
-        science_control[kScienceControlsApplied] == 0
+        !science_control[kScienceControlsApplied] && !science_control[kScienceEffects]
             ? kDefaultResourceMultiplierQ16
             : science_control[kScienceResourceMultiplierQ16Control];
     if (!(disable_mask & kDisablePatch)) {
@@ -588,8 +612,13 @@ __device__ __forceinline__ void environment_site(
             static_cast<unsigned>(patch[site]) + patch_pending[site]));
         patch_pending[site] = 0;
         const std::uint64_t unscaled_growth = 1u + patch[site] / 64u;
-        const std::uint64_t scaled_growth =
-            (unscaled_growth * resource_multiplier_q16) >> 16;
+        const auto product = unscaled_growth * resource_multiplier_q16;
+        std::uint64_t scaled_growth = product >> 16;
+        if ((science_control[kScienceEffects] & effects::kPatchGrowth) && (product & 65535u)) {
+            const auto* header = field<std::uint64_t>(row, kHeaderOffset);
+            scaled_growth = effects::round_q16(product, addressed_rng(
+                header, header[kNextAbsoluteTick], kDomainPatchFraction, site, 0, 0));
+        }
         resource[site] = static_cast<std::uint16_t>(min(
             static_cast<std::uint64_t>(4095),
             static_cast<std::uint64_t>(resource[site]) + scaled_growth));
@@ -823,9 +852,21 @@ __device__ __forceinline__ PhysiologyCounterDeltasV2 interact_and_physiology(
     }
     int cost = 1;
     if (!(disable_mask & kDisableJungle)) cost += jungle[site] / 32;
-    if (!(disable_mask & kDisableWdl)) cost += active[site] / 8;
+    const auto flags = field<std::uint64_t>(work, kWorldControlOffset)[kScienceEffects];
+    auto* header = field<std::uint64_t>(row, kHeaderOffset);
+    unsigned damage = (disable_mask & kDisableWdl) ? 0u : active[site] / 8u;
+    if (flags) {
+        deltas.empty_gathers = !gathered;
+        if ((flags & effects::kDelayCharge) && !(disable_mask & kDisableWdl)
+            && (active[site] & 7u)) {
+            damage = effects::delayed_charge(active[site], addressed_rng(
+                header, header[kNextAbsoluteTick], kDomainDelayFraction, site, 0, 0));
+        }
+        deltas.delay_damage = damage;
+    }
+    cost += static_cast<int>(damage);
     if (!(disable_mask & kDisableJungle)) health[slot] -= jungle[site] / 64;
-    if (!(disable_mask & kDisableWdl)) health[slot] -= active[site] / 8;
+    health[slot] -= static_cast<int>(damage);
     energy[slot] -= cost;
     if (energy[slot] < 0) {
         health[slot] += energy[slot];
@@ -1249,9 +1290,11 @@ __device__ __forceinline__ BirthCounterDeltasV2 construct_child(
     auto* genome_b = field<std::uint8_t>(row, kGenomeBOffset);
     auto* expressed = field<std::uint8_t>(row, kExpressedOffset);
     int mutation_locus = -1;
+    unsigned mutation_copy = 0;
+    unsigned mutation_bit = 7;
     const bool fixture = (header[kFixtureFlags] & kFixtureForceMutation) != 0;
     const std::uint64_t mutation_threshold =
-        control[kScienceControlsApplied] == 0
+        !control[kScienceControlsApplied] && !control[kScienceEffects]
             ? kDefaultMutationThresholdU16
             : control[kScienceMutationThresholdControl];
     if (!(disable_mask & kDisableMutation)) {
@@ -1263,7 +1306,15 @@ __device__ __forceinline__ BirthCounterDeltasV2 construct_child(
             ? (mutation_draw & 7u) == 0u
             : (mutation_draw & 0xffffu) < mutation_threshold;
         if (fixture || selected) {
-            mutation_locus = mutation_draw % kGenomeLoci;
+            if (control[kScienceEffects] & effects::kMutationTarget) {
+                const auto target = effects::mutation_target(addressed_rng(
+                    header, tick, kDomainMutationTarget, child_id, 0, 0));
+                mutation_locus = static_cast<int>(target.locus);
+                mutation_copy = target.copy;
+                mutation_bit = target.bit;
+            } else {
+                mutation_locus = mutation_draw % kGenomeLoci;
+            }
         }
     }
     for (int locus = 0; locus < kGenomeLoci; ++locus) {
@@ -1280,7 +1331,10 @@ __device__ __forceinline__ BirthCounterDeltasV2 construct_child(
                 second = genome_b[mate_index];
             }
         }
-        if (locus == mutation_locus) first ^= 0x80u;
+        if (locus == mutation_locus) {
+            if (mutation_copy == 0) first ^= 1u << mutation_bit;
+            else second ^= 1u << mutation_bit;
+        }
         genome_a[child_index] = first;
         genome_b[child_index] = second;
         expressed[child_index] = static_cast<std::uint8_t>(
@@ -1508,6 +1562,8 @@ __global__ void fused_world_temporal_v2(
                 physiology_deltas.wdl += one.wdl;
                 physiology_deltas.jungle += one.jungle;
                 physiology_deltas.eed += one.eed;
+                physiology_deltas.delay_damage += one.delay_damage;
+                physiology_deltas.empty_gathers += one.empty_gathers;
             }
         }
         commit_physiology_cta_totals(
@@ -1944,7 +2000,7 @@ __global__ void restore_agents_v2(std::uint8_t* state) {
     }
 }
 
-__global__ void validate_active_order_v2(std::uint8_t* state) {
+__global__ void validate_active_order_v2(std::uint8_t* state, std::uint8_t* scratch) {
     const int world = blockIdx.y;
     if (threadIdx.x != 0) return;
     std::uint8_t* row = state + static_cast<std::int64_t>(world) * kStateBytes;
@@ -1970,6 +2026,21 @@ __global__ void validate_active_order_v2(std::uint8_t* state) {
     std::uint64_t observed_alive = 0;
     for (int slot = 0; slot < kCapacity; ++slot) observed_alive += alive[slot] != 0;
     if (observed_alive != active_count) set_first_status(row, 8);
+    // Rehydrate V2 controls before any advance, including overflow rollback.
+    // The branch owner may still apply one explicit override at this frontier.
+    if (header[kActiveEffects]) {
+        if (header[kActiveEffects] > effects::kAll ||
+            header[kActiveMutationThreshold] > 65536 ||
+            header[kActiveResourceMultiplier] > 16 * 65536) {
+            set_first_status(row, 9);
+            return;
+        }
+        auto* work = scratch + static_cast<std::int64_t>(world) * kScratchBytes;
+        auto* target = field<std::uint64_t>(work, kWorldControlOffset);
+        target[kScienceEffects] = header[kActiveEffects];
+        target[kScienceMutationThresholdControl] = header[kActiveMutationThreshold];
+        target[kScienceResourceMultiplierQ16Control] = header[kActiveResourceMultiplier];
+    }
 }
 
 void validate_tensors(
@@ -2660,8 +2731,8 @@ void force_event_then_transaction_error_fixture(
     C10_CUDA_KERNEL_LAUNCH_CHECK();
 }
 
-__global__ void apply_science_controls_v1_kernel(
-    std::uint8_t* scratch,
+__global__ void apply_science_controls_kernel(
+    std::uint8_t* state, std::uint8_t* scratch,
     const std::int64_t* controls,
     std::int64_t control_stride
 ) {
@@ -2673,6 +2744,14 @@ __global__ void apply_science_controls_v1_kernel(
         static_cast<std::uint64_t>(controls[world * control_stride]);
     target[kScienceResourceMultiplierQ16Control] =
         static_cast<std::uint64_t>(controls[world * control_stride + 1]);
+    if (control_stride == 3) {
+        auto* row = state + static_cast<std::int64_t>(world) * kStateBytes;
+        auto* header = field<std::uint64_t>(row, kHeaderOffset);
+        target[kScienceEffects] = static_cast<std::uint64_t>(controls[world * control_stride + 2]);
+        header[kActiveEffects] = target[kScienceEffects];
+        header[kActiveMutationThreshold] = target[kScienceMutationThresholdControl];
+        header[kActiveResourceMultiplier] = target[kScienceResourceMultiplierQ16Control];
+    }
     __threadfence();
     target[kScienceControlsApplied] = 1;
 }
@@ -2701,6 +2780,10 @@ __global__ void validate_science_controls_v1_kernel(
              controls[world * control_stride] > 65536) status = 4;
     else if (controls[world * control_stride + 1] < 0 ||
              controls[world * control_stride + 1] > 16 * 65536) status = 5;
+    else if (control_stride == 2 && header[kActiveEffects]) status = 6;
+    else if (control_stride == 3 &&
+             (controls[world * control_stride + 2] < 1 ||
+              controls[world * control_stride + 2] > effects::kAll)) status = 7;
     statuses[world] = status;
 }
 
@@ -2715,21 +2798,25 @@ __global__ void read_science_controls_v1_kernel(
         scratch + static_cast<std::int64_t>(world) * kScratchBytes;
     const auto* source = field<std::uint64_t>(work, kWorldControlOffset);
     controls[world * control_stride] = static_cast<std::int64_t>(
-        source[kScienceControlsApplied] == 0
+        !source[kScienceControlsApplied] && !source[kScienceEffects]
             ? kDefaultMutationThresholdU16
             : source[kScienceMutationThresholdControl]
     );
     controls[world * control_stride + 1] = static_cast<std::int64_t>(
-        source[kScienceControlsApplied] == 0
+        !source[kScienceControlsApplied] && !source[kScienceEffects]
             ? kDefaultResourceMultiplierQ16
             : source[kScienceResourceMultiplierQ16Control]
     );
-    controls[world * control_stride + 2] = static_cast<std::int64_t>(
+    if (control_stride == 4) {
+        controls[world * control_stride + 2] = static_cast<std::int64_t>(source[kScienceEffects]);
+    }
+    controls[world * control_stride + control_stride - 1] = static_cast<std::int64_t>(
         source[kScienceControlsApplied]
     );
 }
 
-void apply_science_controls_v1(
+template<int Columns>
+void apply_science_controls(
     torch::Tensor state,
     torch::Tensor scratch,
     torch::Tensor controls,
@@ -2743,9 +2830,9 @@ void apply_science_controls_v1(
     TORCH_CHECK(
         controls.is_cuda() && controls.scalar_type() == torch::kInt64 &&
         controls.is_contiguous() && controls.dim() == 2 &&
-        controls.size(0) == state.size(0) && controls.size(1) == 2 &&
+        controls.size(0) == state.size(0) && controls.size(1) == Columns &&
         controls.device() == state.device(),
-        "science controls must be exact CUDA int64[B,2]"
+        "science controls must match the requested CUDA int64 ABI"
     );
     const torch::Tensor host_controls = controls.to(torch::kCPU);
     const auto values = host_controls.accessor<std::int64_t, 2>();
@@ -2775,7 +2862,7 @@ void apply_science_controls_v1(
         static_cast<unsigned>(state.size(0)), 1, 0, stream
     >>>(
         state.data_ptr<std::uint8_t>(), scratch.data_ptr<std::uint8_t>(),
-        controls.data_ptr<std::int64_t>(), controls.stride(0),
+        controls.data_ptr<std::int64_t>(), Columns,
         expected_next_absolute_tick, statuses.data_ptr<std::int64_t>()
     );
     C10_CUDA_KERNEL_LAUNCH_CHECK();
@@ -2788,16 +2875,17 @@ void apply_science_controls_v1(
             " with guard status ", status_values[world]
         );
     }
-    apply_science_controls_v1_kernel<<<
+    apply_science_controls_kernel<<<
         static_cast<unsigned>(state.size(0)), 1, 0, stream
     >>>(
-        scratch.data_ptr<std::uint8_t>(), controls.data_ptr<std::int64_t>(),
-        controls.stride(0)
+        state.data_ptr<std::uint8_t>(), scratch.data_ptr<std::uint8_t>(),
+        controls.data_ptr<std::int64_t>(), Columns
     );
     C10_CUDA_KERNEL_LAUNCH_CHECK();
 }
 
-torch::Tensor science_controls_readback_v1(torch::Tensor scratch) {
+template<int Columns>
+torch::Tensor science_controls_readback(torch::Tensor scratch) {
     TORCH_CHECK(
         scratch.is_cuda() && scratch.scalar_type() == torch::kUInt8 &&
         scratch.is_contiguous() && scratch.dim() == 2 &&
@@ -2807,7 +2895,7 @@ torch::Tensor science_controls_readback_v1(torch::Tensor scratch) {
     );
     c10::cuda::CUDAGuard guard(scratch.device());
     torch::Tensor result = torch::empty(
-        {scratch.size(0), 3},
+        {scratch.size(0), Columns + 1},
         torch::TensorOptions().dtype(torch::kInt64).device(scratch.device())
     );
     const auto stream = at::cuda::getCurrentCUDAStream(scratch.get_device());
@@ -2837,7 +2925,7 @@ void restore_derived(torch::Tensor state, torch::Tensor scratch) {
         state.data_ptr<std::uint8_t>()
     );
     validate_active_order_v2<<<dim3(1, B, 1), kThreads, 0, stream>>>(
-        state.data_ptr<std::uint8_t>()
+        state.data_ptr<std::uint8_t>(), scratch.data_ptr<std::uint8_t>()
     );
     C10_CUDA_KERNEL_LAUNCH_CHECK();
     // Restore is an explicit, non-timed owner boundary. Surface validation
@@ -3113,9 +3201,12 @@ PYBIND11_MODULE(TORCH_EXTENSION_NAME, module) {
     module.def("release_graph", &release_graph);
     module.def("advance", &advance);
     module.def("advance_diagnostic_ablation", &advance_diagnostic_ablation);
-    module.def("apply_science_controls_v1", &apply_science_controls_v1);
+    module.def("apply_science_controls_v1", &apply_science_controls<2>);
+    module.def("apply_science_controls_v2", &apply_science_controls<3>);
+    module.def("science_control_abi_version_v2", [] { return 2; });
+    module.def("science_controls_readback_v2", &science_controls_readback<3>);
     module.def("science_control_abi_version_v1", &science_control_abi_version_v1);
-    module.def("science_controls_readback_v1", &science_controls_readback_v1);
+    module.def("science_controls_readback_v1", &science_controls_readback<2>);
     module.def("canonicalize_events", &canonicalize_events);
     module.def("restore_derived", &restore_derived);
     module.def("force_causal_fixture", &force_causal_fixture);

@@ -28,6 +28,7 @@ from emergence_contracts import (
     COMPACT_SCIENCE_SNAPSHOT_SCHEMA_V1,
     SCIENCE_GENOTYPE_ATTRIBUTION_SCHEMA_V1,
     SCIENCE_GENOTYPE_IDENTITY_MODE_V1,
+    SCIENCE_GENOTYPE_IDENTITY_MODE_V2,
     SCIENCE_STRATEGY_ATTRIBUTION_DENOMINATOR_FIELDS_V1,
     ScienceWorldBundleV1,
     ScienceWorldRecordV1,
@@ -203,6 +204,7 @@ def strategy_attribution_contract_v1(
                 value.get("genotype_identity_mode")
                 not in {
                     SCIENCE_GENOTYPE_IDENTITY_MODE_V1,
+                    SCIENCE_GENOTYPE_IDENTITY_MODE_V2,
                     # A failed pre-repair run may be replayed from its
                     # source-bound materialization.  That materialization
                     # used this token before the direct identity was made
@@ -285,7 +287,9 @@ def validate_genotype_reproductive_attribution_v1(
         )
     if value.get("schema_version") != SCIENCE_GENOTYPE_ATTRIBUTION_SCHEMA_V1:
         raise StrategyAttributionError("genotype attribution result schema differs")
-    if value.get("identity_mode") != SCIENCE_GENOTYPE_IDENTITY_MODE_V1:
+    if value.get("identity_mode") not in (
+        SCIENCE_GENOTYPE_IDENTITY_MODE_V1, SCIENCE_GENOTYPE_IDENTITY_MODE_V2
+    ):
         raise StrategyAttributionError("genotype attribution identity mode differs")
     scope = value.get("identity_scope")
     if not isinstance(scope, Mapping) or set(scope) != {
@@ -815,7 +819,8 @@ def _read_dispatch(pointer: Mapping[str, Any], states: Mapping[str, _WorldState]
                 world_deaths += 1
                 state.deaths += 1
                 state.integrity["event_count"] += 1
-                state.death_events_by_strategy.update({strategy: 1 for strategy in agent.strategy_ids})
+                for strategy in agent.strategy_ids:
+                    state.death_events_by_strategy[strategy] += 1
                 if state.first_death_tick is None:
                     state.first_death_tick = tick
                 if state.extinction_tick is None and not any(item.alive for item in state.agents.values()):
@@ -863,35 +868,72 @@ def _read_dispatch(pointer: Mapping[str, Any], states: Mapping[str, _WorldState]
     return start, end
 
 
-def _sum_metrics(state: _WorldState) -> tuple[dict[str, dict[str, int]], dict[str, int]]:
+def _sum_metrics(
+    state: _WorldState,
+) -> tuple[dict[str, dict[str, int]], dict[str, int], dict[str, int]]:
+    all_totals = dict.fromkeys(COMPACT_SCIENCE_AGENT_METRIC_FIELDS_V1, 0)
     totals: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
     agent_counts: dict[str, int] = defaultdict(int)
     for agent in state.agents.values():
         metrics = agent.latest_metrics if agent.alive else agent.death_metrics
         if metrics is None:
             raise StrategyAttributionError("agent lacks terminal lifetime metrics")
+        for name in all_totals:
+            all_totals[name] += int(metrics[name])
         for strategy in agent.strategy_ids:
             agent_counts[strategy] += 1
             for name in COMPACT_SCIENCE_AGENT_METRIC_FIELDS_V1:
                 totals[strategy][name] += int(metrics[name])
-    return {key: dict(sorted(value.items())) for key, value in sorted(totals.items())}, dict(sorted(agent_counts.items()))
+    return (
+        {key: dict(sorted(value.items())) for key, value in sorted(totals.items())},
+        dict(sorted(agent_counts.items())),
+        all_totals,
+    )
+
+
+def _count_offspring(
+    totals: dict[int, list[int]], thresholds: Sequence[int],
+    birth: int, death: int | None, terminal: int,
+) -> None:
+    """Track unique offspring independent of the number of ancestry labels."""
+    age = (terminal if death is None else death) - birth
+    for tick in thresholds:
+        counts = totals.setdefault(tick, [0, 0, 0])
+        counts[0] += int(birth <= tick and (death is None or death > tick))
+        counts[1] += int(age > tick or (death is None and age == tick))
+        counts[2] += int(death is None and age < tick)
+
+
+def _population_survival(
+    thresholds: Sequence[int], totals: Mapping[int, Sequence[int]], births: int,
+) -> dict[str, Any]:
+    return {
+        "born": births,
+        **{
+            label: {str(tick): totals.get(tick, (0, 0, 0))[index] for tick in thresholds}
+            for index, label in enumerate(("alive_at_tick", "survived_to_age", "censored_before_age"))
+        },
+    }
 
 
 def _offspring_survival(state: _WorldState, terminal: int, early_life_tick: int) -> dict[str, Any]:
     thresholds = sorted({tick for tick in (*[100, 250, 500, 1000, 2500, 5000, 7500, early_life_tick], terminal) if 0 <= tick <= terminal})
     by_strategy: dict[str, dict[str, Any]] = defaultdict(lambda: {"born": 0, "survived_to": defaultdict(int), "lineage_depth_max": 0})
+    population: dict[int, list[int]] = {}
     for agent in state.agents.values():
         if agent.founder:
             continue
+        _count_offspring(population, thresholds, agent.birth_tick, agent.death_tick, terminal)
         for strategy in agent.strategy_ids:
             row = by_strategy[strategy]
             row["born"] += 1
             row["lineage_depth_max"] = max(row["lineage_depth_max"], agent.lineage_depth)
             for tick in thresholds:
-                if agent.death_tick is None or agent.death_tick > tick:
+                if agent.birth_tick <= tick and (agent.death_tick is None or agent.death_tick > tick):
                     row["survived_to"][str(tick)] += 1
     return {
         "threshold_ticks": thresholds,
+        "all_offspring": _population_survival(thresholds, population, state.births),
         "by_strategy": {
             strategy: {
                 "born": row["born"],
@@ -901,11 +943,6 @@ def _offspring_survival(state: _WorldState, terminal: int, early_life_tick: int)
             for strategy, row in sorted(by_strategy.items())
         },
     }
-
-
-def _early_active(state: _WorldState, tick: int) -> int:
-    candidates = [row for row in state.snapshots if int(row["absolute_tick"]) <= tick]
-    return int(candidates[-1]["active_count"]) if candidates else 0
 
 
 def _initially_mixed(state: _WorldState) -> bool:
@@ -922,78 +959,125 @@ def classify_causal_class_v1(
     early_life_tick: int = 10_000,
     pressure_control_survives: bool | None = None,
 ) -> dict[str, Any]:
-    """Apply the preregistered A--E decision rules without tuning a result."""
+    """Conservative interpretation of the A–E design.
 
+    A compact V1 death event lacks an unambiguous cause. A mixed ancestry
+    mask alone also cannot demonstrate the persistence of two strategies.
+    Preserve uncertainty unless the relevant independent evidence exists.
+    """
     first_death = result.get("time_to_first_death", {}).get("absolute_tick")
     first_birth = result.get("time_to_first_birth", {}).get("absolute_tick")
     extinction = result.get("extinction", {}).get("absolute_tick")
-    survival_curve = result.get("survival_curve", [])
-    early_rows = [
-        row
-        for row in survival_curve
-        if isinstance(row, Mapping)
-        and type(row.get("absolute_tick")) is int
-        and int(row["absolute_tick"]) <= early_life_tick
-    ]
-    early_active = int(early_rows[-1].get("active_count", 0)) if early_rows else 0
+    early = next(
+        (row for row in result.get("survival_curve", [])
+         if isinstance(row, Mapping) and row.get("absolute_tick") == early_life_tick),
+        {},
+    )
+    active = early.get("active_count")
     funnel = result.get("reproduction_funnel", {})
-    totals = funnel.get("all_agents", {}) if isinstance(funnel, Mapping) else {}
-    eligible = int(totals.get("reproduction_eligible_count", 0))
-    candidates = int(totals.get("mate_candidate_count", 0))
-    attempts = int(totals.get("birth_attempt_count", 0))
-    births = int(result.get("event_counts", {}).get("birth", 0))
-    mixed = bool(result.get("initial_composition", {}).get("mixed", False))
-    pressure = result.get("pressure_exposure", {})
-    onset = pressure.get("onset_absolute_tick")
-    reasons: list[str] = []
+    totals = funnel.get("all_agents", {})
+    no_opportunity = all(
+        totals.get(key) == 0 for key in (
+            "reproduction_eligible_count", "mate_candidate_count", "birth_attempt_count"
+        )
+    )
+    births = result.get("event_counts", {}).get("birth")
+    onset = result.get("pressure_exposure", {}).get("onset_absolute_tick")
+    evidence = result.get("causal_evidence", {})
     classification = "UNRESOLVED"
+    reason = "available observations do not uniquely separate A-E"
     if (
-        first_death is not None
-        and (first_birth is None or int(first_death) < int(first_birth))
-        and eligible == 0
-        and candidates == 0
-        and attempts == 0
-    ):
-        classification = "A"
-        reasons.append("death precedes any birth and all early reproduction denominators are zero")
-    elif early_active > 0 and births == 0 and eligible == 0 and candidates == 0 and attempts == 0:
-        classification = "B"
-        reasons.append("lineages remain alive through the early-life horizon without eligibility or opportunity")
-    elif (
-        births > 0
-        and early_active == 0
-        and (onset is None or extinction is None or int(extinction) <= int(onset))
-    ):
-        classification = "C"
-        reasons.append("births occur but no population remains through the early-life horizon outside pressure exposure")
-    elif (
-        onset is not None
-        and extinction is not None
-        and int(extinction) > int(onset)
-        and pressure_control_survives is True
+        onset is not None and extinction is not None
+        and extinction > onset and pressure_control_survives is True
+        and first_birth is not None and first_birth < onset
     ):
         classification = "D"
-        reasons.append("a paired no-pressure control survives while the exposed lineage goes extinct after pressure onset")
-    elif early_active > 0 and mixed and births > 0:
-        classification = "E"
-        reasons.append("mixed lineages persist with attributed reproduction; directional contrast requires a later preregistered test")
-    else:
-        reasons.append("available observations do not uniquely separate A-E")
+        reason = "reproduction preceded pressure and only the matched control survived to terminal"
+    elif active is None:
+        reason = "the exact early-life census is missing"
+    elif (
+        first_death is not None and first_death < early_life_tick
+        and active == 0 and births == 0 and no_opportunity
+        and extinction is not None and extinction < early_life_tick
+        and (onset is None or extinction < onset)
+    ):
+        if evidence.get("founder_death_cause") in ("energy", "ecological_damage"):
+            classification = "A"
+            reason = "recorded baseline loss before any reproductive opportunity"
+        else:
+            reason = "no opportunity was recorded, but baseline death cause is unverified"
+    elif active > 0 and births == 0 and no_opportunity:
+        classification = "B"
+        reason = "founders survive the early census without reproductive opportunity"
+    elif (
+        active == 0 and births and extinction is not None
+        and extinction < early_life_tick and (onset is None or extinction < onset)
+    ):
+        classification = "C"
+        reason = "births occurred before extinction in the unexposed early period"
+    elif active > 1 and births and result.get("initial_composition", {}).get("mixed"):
+        # A+B ancestry in two agents is consistent with a single current type.
+        # Require a separate, disjoint current-strategy census and a completed
+        # contrast (simply failing to measure a difference is insufficient).
+        current = early.get("active_by_current_strategy", {})
+        parents = funnel.get("parent_birth_events_by_current_strategy", {})
+        if (
+            isinstance(current, Mapping) and isinstance(parents, Mapping)
+            and all(type(n) is int and n >= 0 for n in current.values())
+            and sum(current.values()) == active
+            and sum(n > 0 and parents.get(key, 0) > 0 for key, n in current.items()) >= 2
+            and evidence.get("directional_contrast") == "no_directional_difference"
+        ):
+            classification = "E"
+            reason = "two current strategies persisted and reproduced without directional contrast"
+        else:
+            reason = "initial mixture does not establish a persistent reproductive contrast"
     return {
         "class": classification,
         "early_life_tick": early_life_tick,
-        "reasons": reasons,
+        "reasons": [reason],
         "pressure_control_survives": pressure_control_survives,
     }
 
 
+def _classify_worlds(
+    results: Sequence[dict[str, Any]], *, early_life_tick: int, pressure_factor: str
+) -> None:
+    """Pair only a unique pressure-free control at the same terminal frontier."""
+    controls: dict[tuple[Any, ...], list[bool]] = defaultdict(list)
+
+    def paired_key(row: Mapping[str, Any]) -> tuple[Any, ...]:
+        dimensions = row["dimension_bindings"]
+        return (
+            row["integrity"]["terminal_next_absolute_tick"],
+            tuple(sorted(
+                (name, value) for name, value in dimensions.items()
+                if name not in (pressure_factor, "factorial_index")
+            )),
+        )
+
+    for row in results:
+        if (
+            row["dimension_bindings"].get(pressure_factor) in ("off", "none", "disabled")
+            and row["pressure_exposure"]["onset_absolute_tick"] is None
+        ):
+            key = paired_key(row)
+            for snapshot in row["survival_curve"]:
+                if snapshot["absolute_tick"] == key[0]:
+                    controls[key].append(snapshot["active_count"] > 0)
+    for row in results:
+        controls_for_row = controls.get(paired_key(row), [])
+        row["causal_classification"] = classify_causal_class_v1(
+            row, early_life_tick=early_life_tick,
+            pressure_control_survives=(
+                controls_for_row[0] if len(controls_for_row) == 1 else None
+            ),
+        )
+
+
 def _world_result(state: _WorldState, *, terminal: int, early_life_tick: int) -> dict[str, Any]:
-    totals, agent_counts = _sum_metrics(state)
+    totals, agent_counts, all_totals = _sum_metrics(state)
     strategies = list(state.contract["strategy_ids"])
-    all_totals = {name: 0 for name in COMPACT_SCIENCE_AGENT_METRIC_FIELDS_V1}
-    for values in totals.values():
-        for name in all_totals:
-            all_totals[name] += int(values.get(name, 0))
     pressure = _pressure_exposure(state.world)
     pressure_end = state.extinction_tick if state.extinction_tick is not None else terminal
     pressure["exposed_tick_span"] = (
@@ -1048,6 +1132,7 @@ def _world_result(state: _WorldState, *, terminal: int, early_life_tick: int) ->
             "parent_pair_events": dict(sorted(state.parent_pair_events.items())),
             "mixed_parent_birth_count": state.mixed_parent_births,
             "assignment_mode": "parent_ancestry_union_v1",
+            "population_counting": "unique_agents_overlapping_ancestry_v2",
         },
         "offspring_survival": _offspring_survival(state, terminal, early_life_tick),
         "lineage": {
@@ -1065,7 +1150,7 @@ def _world_result(state: _WorldState, *, terminal: int, early_life_tick: int) ->
             "persistence_to_early_life_by_strategy": {
                 strategy: sum(
                     int(
-                        agent.birth_tick <= early_life_tick
+                        agent.birth_tick <= early_life_tick <= terminal
                         and (agent.death_tick is None or agent.death_tick > early_life_tick)
                         and strategy in agent.strategy_ids
                     )
@@ -1080,6 +1165,7 @@ def _world_result(state: _WorldState, *, terminal: int, early_life_tick: int) ->
             "terminal_next_absolute_tick": terminal,
             "all_agents_have_terminal_metrics": True,
             "strategy_identity_exact": True,
+            "strategy_identity_scope": "founder_ancestry",
         },
     }
 
@@ -1130,21 +1216,7 @@ def analyze_compact_science_strategy_attribution_v1(
     if snapshot_cursor != len(ordered_snapshots):
         raise StrategyAttributionError("snapshot ownership is incomplete")
     results = [_world_result(states[world.world_id], terminal=terminal, early_life_tick=early_life_tick) for world in bundle.worlds]
-    pressure_controls: dict[tuple[tuple[str, Any], ...], bool] = {}
-    for result in results:
-        dimensions = result.get("dimension_bindings", {})
-        key = tuple(sorted((str(name), value) for name, value in dimensions.items() if name not in {pressure_factor, "factorial_index"}))
-        if dimensions.get(pressure_factor) in {"off", "none", "disabled"}:
-            pressure_controls[key] = _early_active(states[result["world_id"]], early_life_tick) > 0
-    for result in results:
-        dimensions = result.get("dimension_bindings", {})
-        key = tuple(sorted((str(name), value) for name, value in dimensions.items() if name not in {pressure_factor, "factorial_index"}))
-        control = pressure_controls.get(key)
-        result["causal_classification"] = classify_causal_class_v1(
-            result,
-            early_life_tick=early_life_tick,
-            pressure_control_survives=control,
-        )
+    _classify_worlds(results, early_life_tick=early_life_tick, pressure_factor=pressure_factor)
     body = {
         "schema_version": STRATEGY_ATTRIBUTION_RESULT_SCHEMA_V1,
         "bundle_content_sha256": bundle.bundle_content_sha256().to_dict(),
@@ -1192,10 +1264,14 @@ class _StreamingWorldState:
     active: dict[int, _StreamingAgent] = field(default_factory=dict)
     seen_ids: set[int] = field(default_factory=set)
     snapshots: list[dict[str, Any]] = field(default_factory=list)
+    population_totals: dict[str, int] = field(
+        default_factory=lambda: dict.fromkeys(COMPACT_SCIENCE_AGENT_METRIC_FIELDS_V1, 0)
+    )
     metric_totals: dict[str, dict[str, int]] = field(
         default_factory=lambda: defaultdict(lambda: defaultdict(int))
     )
     agent_counts: dict[str, int] = field(default_factory=lambda: defaultdict(int))
+    population_offspring: dict[int, list[int]] = field(default_factory=dict)
     offspring_born: dict[str, int] = field(default_factory=lambda: defaultdict(int))
     offspring_survived: dict[str, dict[str, int]] = field(
         default_factory=lambda: defaultdict(lambda: defaultdict(int))
@@ -1277,6 +1353,8 @@ def _stream_add_terminal_metrics(
     agent: _StreamingAgent,
     metrics: Mapping[str, int],
 ) -> None:
+    for name in state.population_totals:
+        state.population_totals[name] += int(metrics[name])
     for strategy in agent.strategy_ids:
         totals = state.metric_totals[strategy]
         for name in COMPACT_SCIENCE_AGENT_METRIC_FIELDS_V1:
@@ -1291,21 +1369,23 @@ def _stream_add_offspring_survival(
     thresholds: Sequence[int],
     early_life_tick: int,
 ) -> None:
+    if not agent.founder and thresholds:
+        _count_offspring(
+            state.population_offspring, thresholds, agent.birth_tick, death_tick, thresholds[-1]
+        )
     # Persistence-to-early-life includes both founders and descendants.  The
     # separate offspring-survival denominator below intentionally excludes
     # founders, matching the reference reducer's offspring contract.
     for strategy in agent.strategy_ids:
-        if agent.birth_tick <= early_life_tick and (
+        if thresholds and agent.birth_tick <= early_life_tick <= thresholds[-1] and (
             death_tick is None or death_tick > early_life_tick
         ):
             state.persistence_to_early[strategy] += 1
         if agent.founder:
             continue
         for tick in thresholds:
-            # Preserve the reference reducer's survival denominator semantics:
-            # a recorded lineage is counted as surviving a threshold when its
-            # death is after that threshold (or it is alive at terminal).
-            if death_tick is None or death_tick > tick:
+            # Absolute event-tick census, inclusive birth and exclusive death.
+            if agent.birth_tick <= tick and (death_tick is None or death_tick > tick):
                 state.offspring_survived[strategy][str(tick)] += 1
 
 
@@ -1735,10 +1815,7 @@ def _stream_world_result(
         strategy: dict(sorted(state.metric_totals[strategy].items()))
         for strategy in sorted(state.metric_totals)
     }
-    all_totals = {
-        name: sum(int(values.get(name, 0)) for values in totals.values())
-        for name in COMPACT_SCIENCE_AGENT_METRIC_FIELDS_V1
-    }
+    all_totals = dict(state.population_totals)
     initial_profiles = state.world.semantic_inputs.to_value().get(
         "initialization", {}
     ).get("exact_founder_composition", [])
@@ -1795,9 +1872,13 @@ def _stream_world_result(
             "parent_pair_events": dict(sorted(state.parent_pair_events.items())),
             "mixed_parent_birth_count": state.mixed_parent_births,
             "assignment_mode": "parent_ancestry_union_v1",
+            "population_counting": "unique_agents_overlapping_ancestry_v2",
         },
         "offspring_survival": {
             "threshold_ticks": list(thresholds),
+            "all_offspring": _population_survival(
+                thresholds, state.population_offspring, state.births
+            ),
             "by_strategy": {
                 strategy: {
                     "born": state.offspring_born.get(strategy, 0),
@@ -1835,6 +1916,7 @@ def _stream_world_result(
             "terminal_next_absolute_tick": terminal,
             "all_agents_have_terminal_metrics": True,
             "strategy_identity_exact": True,
+            "strategy_identity_scope": "founder_ancestry",
         },
     }
 
@@ -1919,6 +2001,8 @@ def render_native_strategy_attribution_v1(
                     "native strategy receipt lacks direct genotype attribution"
                 )
             validate_genotype_reproductive_attribution_v1(genotype_result)
+            if genotype_result["identity_mode"] != contract["genotype_identity_mode"]:
+                raise StrategyAttributionError("genotype projection differs from contract")
         if any(
             len(row) != len(COMPACT_SCIENCE_AGENT_METRIC_FIELDS_V1)
             for row in receipt.terminal_metric_totals_by_strategy
@@ -1948,10 +2032,10 @@ def render_native_strategy_attribution_v1(
             for index_value, strategy_id in enumerate(strategy_ids)
             if receipt.agent_counts_by_strategy[index_value] > 0
         }
-        all_totals = {
-            name: sum(int(values.get(name, 0)) for values in totals.values())
-            for name in COMPACT_SCIENCE_AGENT_METRIC_FIELDS_V1
-        }
+        all_totals = dict(zip(
+            COMPACT_SCIENCE_AGENT_METRIC_FIELDS_V1,
+            receipt.population_metric_totals, strict=True,
+        ))
         agent_counts = {
             strategy_id: receipt.agent_counts_by_strategy[index_value]
             for index_value, strategy_id in enumerate(strategy_ids)
@@ -2073,9 +2157,15 @@ def render_native_strategy_attribution_v1(
                 "parent_pair_events": dict(sorted(parent_pair_events.items())),
                 "mixed_parent_birth_count": receipt.mixed_parent_birth_count,
                 "assignment_mode": "parent_ancestry_union_v1",
+                "population_counting": "unique_agents_overlapping_ancestry_v2",
             },
             "offspring_survival": {
                 "threshold_ticks": list(threshold_ticks),
+                "all_offspring": _population_survival(
+                    threshold_ticks,
+                    dict(zip(threshold_ticks, receipt.offspring_census_age_censored, strict=True)),
+                    receipt.birth_count,
+                ),
                 "by_strategy": {
                     strategy_id: {
                         "born": receipt.offspring_born_by_strategy[index_value],
@@ -2127,39 +2217,18 @@ def render_native_strategy_attribution_v1(
                 "terminal_next_absolute_tick": terminal,
                 "all_agents_have_terminal_metrics": True,
                 "strategy_identity_exact": True,
+                "strategy_identity_scope": "founder_ancestry",
             },
         }
         if direct_genotype:
             result["genotype_reproductive_attribution"] = dict(genotype_result)
-            result["integrity"]["genotype_identity_exact"] = True
+            result["integrity"]["genotype_identity_exact"] = (
+                genotype_result["identity_mode"] == SCIENCE_GENOTYPE_IDENTITY_MODE_V2
+                or not genotype_result["identity_scope"]["trait_loci"]
+            )
         results.append(result)
 
-    pressure_controls: dict[tuple[tuple[str, Any], ...], bool] = {}
-    for result in results:
-        dimensions = result.get("dimension_bindings", {})
-        key = tuple(
-            sorted(
-                (str(name), value)
-                for name, value in dimensions.items()
-                if name not in {pressure_factor, "factorial_index"}
-            )
-        )
-        if dimensions.get(pressure_factor) in {"off", "none", "disabled"}:
-            pressure_controls[key] = result["survival_curve"][-1]["active_count"] > 0
-    for result in results:
-        dimensions = result.get("dimension_bindings", {})
-        key = tuple(
-            sorted(
-                (str(name), value)
-                for name, value in dimensions.items()
-                if name not in {pressure_factor, "factorial_index"}
-            )
-        )
-        result["causal_classification"] = classify_causal_class_v1(
-            result,
-            early_life_tick=early_life_tick,
-            pressure_control_survives=pressure_controls.get(key),
-        )
+    _classify_worlds(results, early_life_tick=early_life_tick, pressure_factor=pressure_factor)
     body = {
         "schema_version": STRATEGY_ATTRIBUTION_RESULT_SCHEMA_V1,
         "bundle_content_sha256": world_bundle.bundle_content_sha256().to_dict(),
@@ -2293,34 +2362,7 @@ def analyze_compact_science_strategy_attribution_streaming_v1(
         )
         for world in bundle.worlds
     ]
-    pressure_controls: dict[tuple[tuple[str, Any], ...], bool] = {}
-    for result in results:
-        dimensions = result.get("dimension_bindings", {})
-        key = tuple(
-            sorted(
-                (str(name), value)
-                for name, value in dimensions.items()
-                if name not in {pressure_factor, "factorial_index"}
-            )
-        )
-        if dimensions.get(pressure_factor) in {"off", "none", "disabled"}:
-            pressure_controls[key] = (
-                states[result["world_id"]].snapshots[-1]["active_count"] > 0
-            )
-    for result in results:
-        dimensions = result.get("dimension_bindings", {})
-        key = tuple(
-            sorted(
-                (str(name), value)
-                for name, value in dimensions.items()
-                if name not in {pressure_factor, "factorial_index"}
-            )
-        )
-        result["causal_classification"] = classify_causal_class_v1(
-            result,
-            early_life_tick=early_life_tick,
-            pressure_control_survives=pressure_controls.get(key),
-        )
+    _classify_worlds(results, early_life_tick=early_life_tick, pressure_factor=pressure_factor)
     body = {
         "schema_version": STRATEGY_ATTRIBUTION_RESULT_SCHEMA_V1,
         "bundle_content_sha256": bundle.bundle_content_sha256().to_dict(),

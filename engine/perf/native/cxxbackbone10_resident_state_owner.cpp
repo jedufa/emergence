@@ -11503,7 +11503,9 @@ class ResidentRuntimeStateV10 {
             f_eff += meta_double(metadata_, "episode0_drive_jitter_fitness_weight", 0.0) * drive_jitter;
             f_eff += meta_double(metadata_, "episode0_selfharm_fitness_weight", 0.0) * episode0_selfharm;
         } else {
-            const double combined = ep0_pred + thrash + drive_jitter + episode0_selfharm;
+            const double combined =
+                (meta_bool(metadata_, "disable_prediction_error_selection_pressure", false) ? 0.0 : ep0_pred)
+                + thrash + drive_jitter + episode0_selfharm;
             f_eff += meta_double(metadata_, "episode0_fitness_weight", 0.0) * combined;
         }
 
@@ -11551,7 +11553,8 @@ class ResidentRuntimeStateV10 {
             - meta_double(metadata_, "coherence_thrashing_weight", 0.15) * thrash
             - meta_double(metadata_, "coherence_drive_volatility_weight", 0.08) * drive_volatility
             - meta_double(metadata_, "coherence_selfharm_weight", 3.0) * selfharm
-            - meta_double(metadata_, "coherence_pred_err_weight", 1.25) * pred_err_mean;
+            - (meta_bool(metadata_, "disable_prediction_error_selection_pressure", false)
+                ? 0.0 : meta_double(metadata_, "coherence_pred_err_weight", 1.25)) * pred_err_mean;
     }
 
     py::list behavior_rows_cpu(const int64_t generation_index) const {

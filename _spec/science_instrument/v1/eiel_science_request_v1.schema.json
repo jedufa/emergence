@@ -408,6 +408,9 @@
             "require_genotype_frequency_trajectory": {
               "type": "boolean"
             },
+            "tracked_identity_mode": {
+              "enum": ["exact_tracked_genotype_state_id_v1", "exact_tracked_genotype_state_id_v2"]
+            },
             "focal_tracked_genotype_state_ids": {
               "$ref": "#/$defs/nonemptyUniqueTextArray"
             }

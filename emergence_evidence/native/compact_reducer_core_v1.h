@@ -228,6 +228,17 @@ eiel_native_compact_state_configure_snapshot_world_v1(
     int32_t threshold_count,
     int64_t early_life_tick);
 
+/* Optional extensions preserve the original receipt layout for V1 callers. */
+EIEL_COMPACT_REDUCER_EXPORT int32_t
+eiel_native_compact_state_enable_diploid_traits_v2(
+    void* handle, int64_t world_index);
+
+EIEL_COMPACT_REDUCER_EXPORT int32_t
+eiel_native_compact_state_population_totals_v2(
+    const void* handle, int64_t world_index,
+    eiel_native_compact_i128_v1* output_totals, int64_t output_count,
+    uint64_t* offspring_rows, int64_t offspring_row_count);
+
 EIEL_COMPACT_REDUCER_EXPORT int32_t
 eiel_native_compact_state_configure_genotype_attribution_v1(
     void* handle,

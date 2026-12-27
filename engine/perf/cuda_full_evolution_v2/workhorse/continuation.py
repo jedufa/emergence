@@ -34,7 +34,9 @@ from .indexed_checkpoint import (
 from .scientific_control import (
     WORKHORSE_SCIENTIFIC_CONTROL_APPLICATION_SCHEMA_V1,
     WORKHORSE_SCIENTIFIC_CONTROL_CONTRACT_SCHEMA_V1,
-    WORKHORSE_SCIENTIFIC_CONTROL_NATIVE_ABI_V1,
+    WORKHORSE_SCIENTIFIC_CONTROL_CONTRACT_SCHEMA_V2,
+    WORKHORSE_SCIENTIFIC_CONTROL_NATIVE_EXPORTS_V2,
+    validate_workhorse_control,
     WORKHORSE_SCIENTIFIC_CONTROL_NATIVE_EXPORTS_V1,
     WorkhorseScientificControlError,
     validate_workhorse_scientific_control_contract_v1 as _validate_scientific_control,
@@ -82,6 +84,12 @@ def _checkpoint_ticks(
             "the run span and include the terminal tick"
         )
     return ticks
+
+
+def _scientific_control_abi(control: Mapping[str, Any]) -> tuple[int, tuple[str, ...]]:
+    if control["schema_version"] == WORKHORSE_SCIENTIFIC_CONTROL_CONTRACT_SCHEMA_V2:
+        return 2, WORKHORSE_SCIENTIFIC_CONTROL_NATIVE_EXPORTS_V2
+    return 1, WORKHORSE_SCIENTIFIC_CONTROL_NATIVE_EXPORTS_V1
 
 
 def workhorse_scientific_control_contract_v1(
@@ -154,13 +162,13 @@ def workhorse_indexed_continuation_contract_v2(
         start_next_tick=target.start_next_tick,
         target_next_tick=target_next_tick,
     )
-    scientific_control = (
-        None
-        if scientific_control_contract is None
-        else validate_workhorse_scientific_control_contract_v1(
-            scientific_control_contract
+    try:
+        scientific_control = (
+            None if scientific_control_contract is None
+            else validate_workhorse_control(scientific_control_contract, captured=False)
         )
-    )
+    except WorkhorseScientificControlError as exc:
+        raise WorkhorseIndexedContinuationError(str(exc)) from exc
     if (
         scientific_control is not None
         and scientific_control["effective_next_absolute_tick"]
@@ -203,10 +211,19 @@ def workhorse_indexed_continuation_contract_v2(
             selected_manifest, _state_path = (
                 inspect_workhorse_selected_world_checkpoint_v1(manifest_path)
             )
+            active = selected_manifest["active_scientific_control_state"]
+            if (
+                scientific_control is not None
+                and "effects_mask" in active["controls"]
+                and "effects_mask" not in scientific_control["controls"]
+            ):
+                raise WorkhorseIndexedContinuationError(
+                    "a V2 selected-world checkpoint requires V2 scientific controls"
+                )
             selected_authority = dict(selected_manifest["authority"])
-            selected_authority["active_control_state_sha256"] = selected_manifest[
-                "active_scientific_control_state"
-            ]["active_control_state_sha256"]
+            selected_authority["active_control_state_sha256"] = active[
+                "active_control_state_sha256"
+            ]
             selected_authorities.append(selected_authority)
             seen_selected_manifests.add(manifest_path)
     if selected_authorities and (
@@ -691,22 +708,19 @@ def run_workhorse_indexed_continuation_v2(
             native = controlled["native_mapping"]
             runtime_abi = native["runtime_abi"]
             requested_row = list(native["ordered_values"])
+            version, exports = _scientific_control_abi(controlled)
+            apply_name, version_name, readback_name = exports
             if runtime_abi != {
-                "abi_id": WORKHORSE_SCIENTIFIC_CONTROL_NATIVE_ABI_V1,
-                "required_exports": list(
-                    WORKHORSE_SCIENTIFIC_CONTROL_NATIVE_EXPORTS_V1
-                ),
-                "application_rule": (
-                    "FRESH_RESTORED_OWNER_AT_BOUND_BRANCH_TICK_ONCE"
-                ),
+                "abi_id": f"eiel_workhorse_scientific_control_native_abi_v{version}",
+                "required_exports": list(exports),
+                "application_rule": "FRESH_RESTORED_OWNER_AT_BOUND_BRANCH_TICK_ONCE",
             } or any(
-                not hasattr(loaded.module, export)
-                for export in WORKHORSE_SCIENTIFIC_CONTROL_NATIVE_EXPORTS_V1
+                not hasattr(loaded.module, export) for export in exports
             ):
                 raise WorkhorseIndexedContinuationError(
                     "sealed Workhorse artifact lacks the scientific-control ABI"
                 )
-            if loaded.module.science_control_abi_version_v1() != 1:
+            if getattr(loaded.module, version_name)() != version:
                 raise WorkhorseIndexedContinuationError(
                     "sealed Workhorse artifact reports another scientific-control ABI"
                 )
@@ -725,20 +739,20 @@ def run_workhorse_indexed_continuation_v2(
                 dtype=torch.int64,
                 device=owner.scratch.device,
             )
-            loaded.module.apply_science_controls_v1(
+            getattr(loaded.module, apply_name)(
                 owner.state,
                 owner.scratch,
                 control_tensor,
                 target.start_next_tick,
             )
             raw_readback_rows = (
-                loaded.module.science_controls_readback_v1(owner.scratch)
+                getattr(loaded.module, readback_name)(owner.scratch)
                 .detach()
                 .cpu()
                 .tolist()
             )
-            readback_rows = [row[:2] for row in raw_readback_rows]
-            application_flags = [row[2] for row in raw_readback_rows]
+            readback_rows = [row[:-1] for row in raw_readback_rows]
+            application_flags = [row[-1] for row in raw_readback_rows]
             if readback_rows != requested_rows:
                 raise WorkhorseIndexedContinuationError(
                     "Workhorse scientific-control readback differs before dispatch"
@@ -758,9 +772,7 @@ def run_workhorse_indexed_continuation_v2(
                 "requested_native_rows": requested_rows,
                 "readback_native_rows": readback_rows,
                 "native_application_flags": application_flags,
-                "runtime_entrypoints": list(
-                    WORKHORSE_SCIENTIFIC_CONTROL_NATIVE_EXPORTS_V1
-                ),
+                "runtime_entrypoints": list(exports),
             }
             control_application = {
                 **application_body,
@@ -1022,7 +1034,7 @@ def validate_workhorse_indexed_continuation_result_v2(
                 or control_application.get("native_application_flags")
                 != [1] * target.B
                 or control_application.get("runtime_entrypoints")
-                != list(WORKHORSE_SCIENTIFIC_CONTROL_NATIVE_EXPORTS_V1)
+                != list(_scientific_control_abi(controlled)[1])
                 or control_application.get("control_application_sha256")
                 != canonical_sha256(application_body)
             ):

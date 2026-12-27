@@ -927,6 +927,7 @@ def _validate_request_document(value: object) -> dict[str, object]:
                 "require_full_hereditary_attribution",
                 "require_genotype_frequency_trajectory",
                 "focal_tracked_genotype_state_ids",
+                "tracked_identity_mode",
             }
         ),
     )
@@ -968,6 +969,10 @@ def _validate_request_document(value: object) -> dict[str, object]:
                 configuration[field_name],
                 field=f"reduce.configuration.{field_name}",
             )
+    if "tracked_identity_mode" in configuration and configuration["tracked_identity_mode"] not in (
+        "exact_tracked_genotype_state_id_v1", "exact_tracked_genotype_state_id_v2"
+    ):
+        _fail("unknown tracked projection", field="reduce.configuration.tracked_identity_mode")
     focal_ids: tuple[str, ...] = ()
     if "focal_tracked_genotype_state_ids" in configuration:
         focal_ids = _validate_unique_text_array(

@@ -1219,7 +1219,7 @@ def _prepare_cuda_generation_call(
         float(config.coherence_thrashing_weight),
         float(config.coherence_drive_volatility_weight),
         float(config.coherence_selfharm_weight),
-        float(config.coherence_pred_err_weight),
+        0.0 if config.disable_prediction_error_selection_pressure else float(config.coherence_pred_err_weight),
         bool(config.env_policy_alias),
     )
     return _CudaGenerationNativeCall(

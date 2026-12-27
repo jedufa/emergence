@@ -1,3 +1,4 @@
+#ifndef EIEL_W32_SERIAL_HOST
 #include <ATen/cuda/CUDAContext.h>
 #include <c10/cuda/CUDAGuard.h>
 #include <c10/cuda/CUDAException.h>
@@ -15,6 +16,7 @@
 #include <vector>
 
 namespace py = pybind11;
+#endif
 
 namespace {
 
@@ -116,6 +118,11 @@ enum CapabilityBit : std::uint64_t {
     kBirth = 1u << 4,
     kMutation = 1u << 5,
     kRecombination = 1u << 6,
+    // Opt-in science rules. Preserve the seven historical bits for replay.
+    kBalancedTransfer = 1u << 7,
+    kWholeCopy = 1u << 8,
+    kSymmetricJungle = 1u << 9,
+    kRandomTies = 1u << 10,
 };
 
 enum ScienceWorldControlFieldV1 : int {
@@ -511,7 +518,10 @@ __device__ __forceinline__ std::uint32_t pack_features(
     return packed;
 }
 
-__device__ int controller_action(const std::uint8_t* row, const int slot) {
+__device__ int controller_action(
+    const std::uint8_t* row, const int slot, const std::uint64_t mask,
+    const uint2 tick_key, const int gather_offset = 0
+) {
     const auto* position = field<std::uint16_t>(row, kPositionOffset);
     const auto* energy = field<std::int16_t>(row, kEnergyOffset);
     const auto* health = field<std::int16_t>(row, kHealthOffset);
@@ -553,6 +563,7 @@ __device__ int controller_action(const std::uint8_t* row, const int slot) {
         static_cast<int>(resource[site]) - static_cast<int>(impact[site]) -
         static_cast<int>(terrain[site]) * 8
     );
+    int ties = 0;
     int selected = 0;
     int selected_score = std::numeric_limits<int>::min();
     for (int action = 0; action < kActions; ++action) {
@@ -564,9 +575,16 @@ __device__ int controller_action(const std::uint8_t* row, const int slot) {
                 score
             );
         }
+        if (action == 5) score += gather_offset;
         if (score > selected_score) {
             selected_score = score;
             selected = action;
+            ties = 1;
+        } else if (score == selected_score && (mask & kRandomTies)) {
+            // Reservoir sampling over maxima with dedicated per-action addresses.
+            ++ties;
+            const auto draw = counter_rng32(tick_key, 0x71cd29u, ids[slot], action, 0);
+            if (__umulhi(draw, static_cast<std::uint32_t>(ties)) == 0) selected = action;
         }
     }
     return selected;
@@ -736,7 +754,7 @@ __device__ std::uint64_t update_site(
         int after = before;
         if ((draw & 7u) == 0u) {
             after = min(63, before + 1);
-        } else if ((draw & 15u) == 1u) {
+        } else if ((draw & ((capability_mask & kSymmetricJungle) ? 7u : 15u)) == 1u) {
             after = max(0, before - 1);
         }
         jungle[site] = static_cast<std::uint8_t>(after);
@@ -745,6 +763,17 @@ __device__ std::uint64_t update_site(
         }
     }
     return packed_deltas;
+}
+
+// Includes blocked attempts. Position is the site occupied after movement.
+__device__ __forceinline__ int movement_debit(
+    const std::uint8_t* row, const int slot, const std::int64_t* controls
+) {
+    const auto site = field<std::uint16_t>(row, kPositionOffset)[slot];
+    const auto trait = field<std::int16_t>(row, kExpressedTraitOffset)[
+        expressed_trait_index(1, slot)];
+    return (controls ? static_cast<int>(controls[kScienceMovementCost]) : 1)
+        + field<std::uint8_t>(row, kTerrainOffset)[site] + (abs(static_cast<int>(trait)) & 1);
 }
 
 __device__ std::uint64_t apply_agent_effects(
@@ -758,7 +787,7 @@ __device__ std::uint64_t apply_agent_effects(
     std::int32_t* event_counts,
     const int world,
     const int death_event_row,
-    const std::uint64_t tick
+    const std::uint64_t tick, const std::uint8_t* spoiled = nullptr
 ) {
     auto* header = field<std::uint64_t>(row, kHeaderOffset);
     auto* occupancy = field<std::uint16_t>(row, kOccupancyOffset);
@@ -789,10 +818,7 @@ __device__ std::uint64_t apply_agent_effects(
         min(4095, static_cast<int>(waste[site]) + 1)
     );
     if (action >= 1 && action <= 4) {
-        const int movement_cost = science_world_control == nullptr
-            ? 1 : static_cast<int>(science_world_control[kScienceMovementCost]);
-        next_energy -= movement_cost + static_cast<int>(terrain[site]) +
-            (abs(static_cast<int>(traits[expressed_trait_index(1, slot)])) & 1);
+        next_energy -= movement_debit(row, slot, science_world_control);
     } else if (action == 0) {
         next_energy += 1;
     } else if (action == 5 && resource[site] != 0u) {
@@ -809,7 +835,7 @@ __device__ std::uint64_t apply_agent_effects(
         waste[site] = static_cast<std::uint16_t>(
             min(4095, static_cast<int>(waste[site]) + uptake)
         );
-        next_energy += uptake;
+        next_energy += (spoiled && spoiled[site]) ? -uptake : uptake;
         if ((capability_mask & kEed) != 0u) {
             pending[site] = static_cast<std::uint16_t>(
                 min(4095, static_cast<int>(pending[site]) + uptake)
@@ -1043,15 +1069,18 @@ __device__ void inherit_child_genome_reference(
     for (int block = 0; block < kRecombinationBlocks; ++block) {
         int hap_a = 0;
         int hap_b = 0;
-        if ((capability_mask & kRecombination) != 0u) {
+        if ((capability_mask & (kRecombination | kWholeCopy)) != 0u) {
             const auto* ids = field<std::uint64_t>(row, kAgentIdOffset);
             const std::uint32_t recombination = child_recombination_bits(
-                tick_rng_key, child_id, ids[parent_a], ids[parent_b], block
+                tick_rng_key, child_id, ids[parent_a], ids[parent_b],
+                (capability_mask & kWholeCopy) ? 0 : block
             );
             hap_a = static_cast<int>(recombination & 1u);
             hap_b = static_cast<int>((recombination >> 1) & 1u);
-            ++header[kRecombinationCapabilityCounter];
-            ++header[kRecombinationCount];
+            if (capability_mask & kRecombination) {
+                ++header[kRecombinationCapabilityCounter];
+                ++header[kRecombinationCount];
+            }
         }
         for (int lane = 0; lane < 8; ++lane) {
             const int linked_locus = block * 8 + lane;
@@ -1098,7 +1127,8 @@ __device__ void commit_births_reference(
     LifecycleEventRow* events,
     std::int32_t* event_counts,
     const int world,
-    const int event_tick_base
+    const int event_tick_base,
+    const int minimum_energy
 ) {
     if ((capability_mask & kBirth) == 0u) {
         return;
@@ -1116,7 +1146,7 @@ __device__ void commit_births_reference(
     auto* parent_b_ids = field<std::uint64_t>(row, kParentBIdOffset);
     for (int slot = 0; slot < kCapacity; ++slot) {
         site_winner_slots[slot] = static_cast<int>(
-            choose_min_uid_mate(row, slot, action_get)
+            choose_min_uid_mate(row, slot, action_get, minimum_energy)
         );
     }
     for (int slot = 0; slot < kCapacity; ++slot) {
@@ -1183,7 +1213,7 @@ __device__ void commit_births_reference(
         energy[parent_b] = static_cast<std::int16_t>(energy[parent_b] - 30);
         header[kNextAgentId] = child_id + 1u;
         position[child] = static_cast<std::uint16_t>(site);
-        energy[child] = 80;
+        energy[child] = (capability_mask & kBalancedTransfer) ? 60 : 80;
         health[child] = 100;
         age[child] = 0u;
         absolute_birth_tick[child] = tick;
@@ -1208,6 +1238,7 @@ __device__ void commit_births_reference(
     }
 }
 
+#ifndef EIEL_W32_SERIAL_HOST
 __device__ void commit_child_warp(
     std::uint8_t* row,
     const int parent_a,
@@ -1222,6 +1253,7 @@ __device__ void commit_child_warp(
     const std::uint64_t capability_mask,
     const std::uint32_t mutation_threshold,
     const int mutation_step,
+    const int child_energy,
     std::int64_t* science_agent_metrics,
     std::uint8_t* science_agent_birth_provenance,
     std::uint8_t* actions,
@@ -1256,7 +1288,7 @@ __device__ void commit_child_warp(
     const std::uint64_t parent_b_uid = ids[parent_b];
     if (lane == 0) {
         position[child] = site;
-        energy[child] = 80;
+        energy[child] = static_cast<std::int16_t>(child_energy);
         health[child] = 100;
         age[child] = 0u;
         absolute_birth_tick[child] = tick;
@@ -1266,10 +1298,10 @@ __device__ void commit_child_warp(
     }
     std::uint32_t recombination = 0u;
     if (lane < kRecombinationBlocks &&
-        (capability_mask & kRecombination) != 0u) {
+        (capability_mask & (kRecombination | kWholeCopy)) != 0u) {
         recombination = child_recombination_bits(
             recombination_tick_rng_key,
-            child_id, parent_a_uid, parent_b_uid, lane
+            child_id, parent_a_uid, parent_b_uid, (capability_mask & kWholeCopy) ? 0 : lane
         );
     }
     std::uint32_t mutation_count = 0u;
@@ -1279,9 +1311,9 @@ __device__ void commit_child_warp(
         const std::uint32_t block_recombination = __shfl_sync(
             kFullWarpMask, recombination, block
         );
-        const int hap_a = (capability_mask & kRecombination) != 0u
+        const int hap_a = (capability_mask & (kRecombination | kWholeCopy)) != 0u
             ? static_cast<int>(block_recombination & 1u) : 0;
-        const int hap_b = (capability_mask & kRecombination) != 0u
+        const int hap_b = (capability_mask & (kRecombination | kWholeCopy)) != 0u
             ? static_cast<int>((block_recombination >> 1) & 1u) : 0;
         if (linked_locus < kPolicyLoci) {
             policy[policy_allele_index(0, linked_locus, child)] =
@@ -1513,6 +1545,8 @@ __device__ void append_direct_sparse_events_v3(
     }
 }
 
+#endif
+
 __device__ void finalize_tick(std::uint8_t* row) {
     auto* header = field<std::uint64_t>(row, kHeaderOffset);
     const auto* alive = field<std::uint32_t>(row, kAliveWordsOffset);
@@ -1542,6 +1576,7 @@ __device__ void finalize_tick(std::uint8_t* row) {
     header[kNextAbsoluteTick] = completed_tick + 1u;
 }
 
+#ifndef EIEL_W32_SERIAL_HOST
 __device__ void finalize_tick_parallel(
     std::uint8_t* row,
     std::uint32_t* warp_summary_counts
@@ -1599,6 +1634,8 @@ __device__ void finalize_tick_parallel(
     }
 }
 
+#endif
+
 __global__ void initialize_kernel(
     std::uint8_t* state,
     const std::int64_t row_stride,
@@ -1634,12 +1671,20 @@ __global__ void initialize_kernel(
     const std::int64_t* science_world_control =
         science_world_controls == nullptr ? nullptr : science_world_controls +
             static_cast<std::int64_t>(blockIdx.x) * science_world_control_stride;
+#ifdef EIEL_W32_SERIAL_HOST
+    for (Index threadIdx{0}; threadIdx.x < kThreads; ++threadIdx.x) {
+#endif
     if (threadIdx.x < 24) {
         header[threadIdx.x] = 0u;
     }
     if (threadIdx.x < 16) {
         alive[threadIdx.x] = 0u;
     }
+#ifdef EIEL_W32_SERIAL_HOST
+    }
+#endif
+    // Complete the cooperative clear before lane zero publishes header fields.
+    __syncthreads();
     if (threadIdx.x == 0) {
         const std::uint64_t uid = static_cast<std::uint64_t>(world_uids[blockIdx.x]);
         header[kWorldUid] = uid;
@@ -1675,6 +1720,9 @@ __global__ void initialize_kernel(
             ),
             next_absolute_tick
         );
+#ifdef EIEL_W32_SERIAL_HOST
+    for (Index threadIdx{0}; threadIdx.x < kThreads; ++threadIdx.x) {
+#endif
     for (int site = static_cast<int>(threadIdx.x); site < kSites; site += kThreads) {
         occupancy[site] = kEmpty;
         const std::uint32_t site_draw = counter_rng32(
@@ -1716,7 +1764,12 @@ __global__ void initialize_kernel(
             }
         }
     }
+#ifdef EIEL_W32_SERIAL_HOST
+    }
+    for (Index threadIdx{0}; threadIdx.x < kThreads; ++threadIdx.x) {
+#else
     __syncthreads();
+#endif
     const int slot = static_cast<int>(threadIdx.x);
     if (slot < kInitialPopulation) {
         const int initial_site = slot == 34 ? 256 : slot;
@@ -1761,11 +1814,19 @@ __global__ void initialize_kernel(
         }
         set_alive(alive, slot);
     }
+#ifdef EIEL_W32_SERIAL_HOST
+    }
+    for (Index threadIdx{0}; threadIdx.x < kThreads; ++threadIdx.x) {
+#else
     __syncthreads();
+#endif
     for (int cache_slot = static_cast<int>(threadIdx.x); cache_slot < kCapacity;
          cache_slot += kThreads) {
         express_genome(row, cache_slot);
     }
+#ifdef EIEL_W32_SERIAL_HOST
+    }
+#endif
 }
 
 __global__ void advance_reference_kernel(
@@ -1778,7 +1839,14 @@ __global__ void advance_reference_kernel(
     std::int32_t* event_counts,
     const int temporal_k,
     const std::uint64_t capability_mask
+#ifdef EIEL_W32_SERIAL_HOST
+    , const int minimum_energy = 100, const int* offsets = nullptr,
+    const std::uint8_t* spoiled = nullptr, int* actions_taken = nullptr
+#endif
 ) {
+#ifndef EIEL_W32_SERIAL_HOST
+    constexpr int minimum_energy = 100;
+#endif
     if (threadIdx.x != 0) {
         return;
     }
@@ -1840,7 +1908,14 @@ __global__ void advance_reference_kernel(
             int action = 0;
             std::uint16_t target = position[slot];
             if (is_alive(alive, slot)) {
-                action = controller_action(row, slot);
+                action = controller_action(row, slot, capability_mask, tick_rng_key
+#ifdef EIEL_W32_SERIAL_HOST
+                    , offsets ? offsets[slot] : 0
+#endif
+                );
+#ifdef EIEL_W32_SERIAL_HOST
+                if (actions_taken) actions_taken[slot] = action;
+#endif
                 target = movement_target(position[slot], action);
                 if (action >= 1 && action <= 4 && occupancy[target] == kEmpty) {
                     const int old_winner = plan_winner[target];
@@ -1878,6 +1953,9 @@ __global__ void advance_reference_kernel(
                     capability_mask, nullptr, false, world_events,
                     event_counts, static_cast<int>(blockIdx.x),
                     event_tick_base + slot, tick
+#ifdef EIEL_W32_SERIAL_HOST
+                    , spoiled
+#endif
                 );
             }
         }
@@ -1890,7 +1968,8 @@ __global__ void advance_reference_kernel(
         commit_births_reference(
             row, tick, tick_rng_key, capability_mask,
             action_get, action_set, plan_winner, slot_plan,
-            world_events, event_counts, static_cast<int>(blockIdx.x), event_tick_base
+            world_events, event_counts, static_cast<int>(blockIdx.x), event_tick_base,
+            (capability_mask & kBalancedTransfer) ? max(30, minimum_energy) : minimum_energy
         );
         if (header[kStatus] != 0u) {
             return;
@@ -1899,6 +1978,9 @@ __global__ void advance_reference_kernel(
     }
 }
 
+#ifdef EIEL_W32_SERIAL_HOST
+}  // namespace
+#else
 __global__ __launch_bounds__(kThreads, 3) void advance_optimized_kernel(
     std::uint8_t* state,
     const std::int64_t row_stride,
@@ -2000,7 +2082,7 @@ __global__ __launch_bounds__(kThreads, 3) void advance_optimized_kernel(
         );
     const int mutation_step = science_world_control == nullptr
         ? 1 : static_cast<int>(science_world_control[kScienceMutationStep]);
-    const int reproduction_energy_threshold = science_world_control == nullptr
+    const int requested_threshold = science_world_control == nullptr
         ? 100 : clamp_int(
             static_cast<int>((
                 science_world_control[kScienceReproductionEnergyThreshold] *
@@ -2011,6 +2093,8 @@ __global__ __launch_bounds__(kThreads, 3) void advance_optimized_kernel(
         ? 30 : static_cast<int>(
             science_world_control[kScienceReproductionEnergyCost]
         );
+    const int reproduction_energy_threshold = (capability_mask & kBalancedTransfer)
+        ? max(requested_threshold, reproduction_energy_cost) : requested_threshold;
     const bool direct_sparse = direct_sparse_events != nullptr;
     LifecycleEventRow* world_events = events == nullptr ? nullptr : events +
         static_cast<std::int64_t>(blockIdx.x) * event_stride_rows;
@@ -2029,6 +2113,17 @@ __global__ __launch_bounds__(kThreads, 3) void advance_optimized_kernel(
     }
     __syncthreads();
     if (header[kStatus] != 0u) {
+        return;
+    }
+    // Raw control tensors may bypass the Python resolver. Reject the entire
+    // block before any tick writes, including for direct sparse dispatch.
+    if (capability_mask > (kFullCapabilityMask | kBalancedTransfer |
+                           kWholeCopy | kSymmetricJungle | kRandomTies) ||
+        ((capability_mask & kWholeCopy) && (capability_mask & kRecombination)) ||
+        ((capability_mask & kBalancedTransfer) && science_world_control != nullptr &&
+         (science_world_control[kScienceReproductionEnergyCost] < 1 ||
+          science_world_control[kScienceReproductionEnergyCost] > 16383))) {
+        if (threadIdx.x == 0) header[kStatus] = 8u;
         return;
     }
     if (header[kNextAbsoluteTick] > max_signed - static_cast<std::uint64_t>(temporal_k)) {
@@ -2125,7 +2220,7 @@ __global__ __launch_bounds__(kThreads, 3) void advance_optimized_kernel(
             int action = 0;
             std::uint16_t target = position[slot];
             if (is_alive(alive, slot)) {
-                action = controller_action(row, slot);
+                action = controller_action(row, slot, capability_mask, site_tick_rng_key);
                 target = movement_target(position[slot], action);
                 if (world_science_agent_metrics != nullptr) {
                     std::int64_t* metrics = world_science_agent_metrics +
@@ -2137,13 +2232,6 @@ __global__ __launch_bounds__(kThreads, 3) void advance_optimized_kernel(
                     science_health_before[slot] = health[slot];
                     if (action >= 1 && action <= 4) {
                         ++metrics[kScienceMovementAttempt];
-                        metrics[kScienceMovementCostTotal] +=
-                            (science_world_control == nullptr ? 1 :
-                                science_world_control[kScienceMovementCost]) +
-                            static_cast<std::int64_t>(terrain[position[slot]]) +
-                            (abs(static_cast<int>(expressed_traits[
-                                expressed_trait_index(1, slot)
-                            ])) & 1);
                     } else if (action == 5 && resource[position[slot]] != 0u) {
                         const int uptake_base = science_world_control == nullptr
                             ? 4 : static_cast<int>(science_world_control[
@@ -2246,6 +2334,10 @@ __global__ __launch_bounds__(kThreads, 3) void advance_optimized_kernel(
                     std::int64_t* metrics = world_science_agent_metrics +
                         static_cast<std::int64_t>(slot) *
                             kScienceAgentMetricWidthV1;
+                    if (actions[slot] >= 1u && actions[slot] <= 4u) {
+                        metrics[kScienceMovementCostTotal] +=
+                            movement_debit(row, slot, science_world_control);
+                    }
                     metrics[kScienceEnergyDelta] +=
                         static_cast<std::int64_t>(energy[slot]) -
                         science_energy_before[slot];
@@ -2465,6 +2557,7 @@ __global__ __launch_bounds__(kThreads, 3) void advance_optimized_kernel(
                     birth_id_base + static_cast<std::uint64_t>(rank),
                     tick, recombination_tick_rng_key, mutation_tick_rng_key,
                     capability_mask, mutation_threshold, mutation_step,
+                    (capability_mask & kBalancedTransfer) ? 2 * reproduction_energy_cost : 80,
                     world_science_agent_metrics,
                     world_science_agent_birth_provenance,
                     actions, mutation_counts_by_rank,
@@ -3276,7 +3369,9 @@ void advance_reference(
     TORCH_CHECK(scratch.device() == state.device(), "reference scratch device mismatch");
     TORCH_CHECK(temporal_k >= 1 && temporal_k <= 64, "temporal_k must be in [1,64]");
     check_events(state, events, event_counts, temporal_k, event_capacity_k);
-    TORCH_CHECK(capability_mask >= 0 && capability_mask <= kFullCapabilityMask,
+    TORCH_CHECK(capability_mask >= 0 && capability_mask <=
+        (kFullCapabilityMask | kBalancedTransfer | kWholeCopy | kSymmetricJungle | kRandomTies)
+        && !((capability_mask & kWholeCopy) && (capability_mask & kRecombination)),
         "capability mask is invalid");
     const c10::cuda::CUDAGuard guard(state.device());
     cudaStream_t stream = at::cuda::getCurrentCUDAStream();
@@ -3302,7 +3397,9 @@ void advance(
     check_state(state);
     TORCH_CHECK(temporal_k >= 1 && temporal_k <= 64, "temporal_k must be in [1,64]");
     check_events(state, events, event_counts, temporal_k, event_capacity_k);
-    TORCH_CHECK(capability_mask >= 0 && capability_mask <= kFullCapabilityMask,
+    TORCH_CHECK(capability_mask >= 0 && capability_mask <=
+        (kFullCapabilityMask | kBalancedTransfer | kWholeCopy | kSymmetricJungle | kRandomTies)
+        && !((capability_mask & kWholeCopy) && (capability_mask & kRecombination)),
         "capability mask is invalid");
     const c10::cuda::CUDAGuard guard(state.device());
     cudaStream_t stream = at::cuda::getCurrentCUDAStream();
@@ -4724,3 +4821,4 @@ PYBIND11_MODULE(TORCH_EXTENSION_NAME, module) {
         &force_full_capacity_benchmark_fixture_v2
     );
 }
+#endif  // EIEL_W32_SERIAL_HOST

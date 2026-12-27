@@ -230,7 +230,8 @@ def _effective_fitness(
         effective += config.episode0_selfharm_fitness_weight * episode0_selfharm
     else:
         effective += config.episode0_fitness_weight * (
-            episode0_pred + thrash + drive_jitter + episode0_selfharm
+            (0.0 if config.disable_prediction_error_selection_pressure else episode0_pred)
+            + thrash + drive_jitter + episode0_selfharm
         )
 
     pred_weight = config.coherence_pred_err_weight

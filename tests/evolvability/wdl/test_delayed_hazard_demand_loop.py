@@ -238,3 +238,24 @@ def test_wdl_active_phase_honors_configured_duration_and_cleans_up() -> None:
     assert int(np.count_nonzero(env.patch_delayed_hazard_event_id)) == 0
     assert int(np.sum(env.patch_delayed_hazard_prior_cue > 0)) == 0
     assert int(np.sum(env.patch_delayed_hazard_timer >= 0)) == 0
+
+
+@pytest.mark.parametrize("mode", ["visible", "disabled", "unobserved", "dropout"])
+def test_wdl_visibility_metrics_distinguish_scheduled_from_available_cues(mode):
+    from types import SimpleNamespace
+    from simulation.runner_pkg.runner_ticks_loop import TickLoopMixin
+
+    cfg = _env_cfg(wdl=True, observe=mode != "unobserved")
+    cfg.wdl_delayed_hazard_cue_enable = mode != "disabled"
+    cfg.wdl_delayed_hazard_observation_dropout_rate = float(mode == "dropout")
+    env = _make_env(cfg)
+    probe = SimpleNamespace(env=env, env_cfg=cfg)
+    for step in range(5):
+        apply_wdl_delayed_hazard_step(env, step)
+        TickLoopMixin._record_wdl_visibility(probe)
+
+    # The native v1 schedule flag is kept even on a silent event.
+    assert int(np.sum(env.patch_delayed_hazard_prior_cue)) == 1
+    assert probe._wdl_delayed_hazard_cue_cell_count_sum_gen == (2 if mode == "visible" else 0)
+    assert probe._wdl_delayed_hazard_active_without_prior_cue_count_gen == int(mode != "visible")
+    assert probe._wdl_delayed_hazard_cue_to_active_delay_count_gen == int(mode == "visible")

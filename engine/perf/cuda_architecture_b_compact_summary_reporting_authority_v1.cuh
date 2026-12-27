@@ -753,7 +753,8 @@ EIEL_REPORTING_AUTHORITY_DEVICE double effective_fitness_v1(
         effective += config.episode0_selfharm_fitness_weight * episode0_selfharm;
     } else {
         effective += config.episode0_fitness_weight
-            * (episode0_pred + thrash + drive_jitter + episode0_selfharm);
+            * ((config.disable_prediction_error_selection_pressure ? 0.0 : episode0_pred)
+                + thrash + drive_jitter + episode0_selfharm);
     }
     const bool disable_prediction =
         config.disable_prediction_error_selection_pressure != 0;

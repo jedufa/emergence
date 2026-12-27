@@ -46,6 +46,9 @@ SCIENCE_GENOTYPE_ATTRIBUTION_CAPABILITIES_V1: Final[tuple[str, ...]] = (
 SCIENCE_GENOTYPE_IDENTITY_MODE_V1: Final[str] = (
     "exact_tracked_genotype_state_id_v1"
 )
+SCIENCE_GENOTYPE_IDENTITY_MODE_V2: Final[str] = (
+    "exact_tracked_genotype_state_id_v2"
+)
 SCIENCE_GENOTYPE_ATTRIBUTION_SCHEMA_V1: Final[str] = (
     "eiel_science_genotype_reproductive_attribution_v1"
 )
@@ -185,7 +188,9 @@ def validate_strategy_attribution_configuration_v1(
     if type(direct_genotype) is not bool:
         errors.append("strategy_attribution.direct_genotype_attribution")
     elif direct_genotype:
-        if binding.get("genotype_identity_mode") != SCIENCE_GENOTYPE_IDENTITY_MODE_V1:
+        if binding.get("genotype_identity_mode") not in (
+            SCIENCE_GENOTYPE_IDENTITY_MODE_V1, SCIENCE_GENOTYPE_IDENTITY_MODE_V2
+        ):
             errors.append("strategy_attribution.genotype_identity_mode")
         if binding.get("genotype_denominator_fields") != list(
             SCIENCE_STRATEGY_ATTRIBUTION_DENOMINATOR_FIELDS_V1
@@ -228,7 +233,10 @@ def validate_hereditary_attribution_configuration_v1(
         errors.append("hereditary_attribution.event_kinds")
     if binding.get("identity_mode") != SCIENCE_HEREDITARY_ATTRIBUTION_IDENTITY_MODE_V1:
         errors.append("hereditary_attribution.identity_mode")
-    if binding.get("tracked_identity_mode") != SCIENCE_HEREDITARY_ATTRIBUTION_TRACKED_IDENTITY_MODE_V1:
+    if binding.get("tracked_identity_mode") not in (
+        SCIENCE_HEREDITARY_ATTRIBUTION_TRACKED_IDENTITY_MODE_V1,
+        SCIENCE_GENOTYPE_IDENTITY_MODE_V2,
+    ):
         errors.append("hereditary_attribution.tracked_identity_mode")
     if binding.get("lineage_mode") != "parent_ancestry_v1":
         errors.append("hereditary_attribution.lineage_mode")
@@ -263,6 +271,7 @@ __all__ = (
     "SCIENCE_GENOTYPE_ATTRIBUTION_CAPABILITIES_V1",
     "SCIENCE_GENOTYPE_ATTRIBUTION_SCHEMA_V1",
     "SCIENCE_GENOTYPE_IDENTITY_MODE_V1",
+    "SCIENCE_GENOTYPE_IDENTITY_MODE_V2",
     "SCIENCE_HEREDITARY_ATTRIBUTION_CAPABILITIES_V1",
     "SCIENCE_HEREDITARY_ATTRIBUTION_IDENTITY_MODE_V1",
     "SCIENCE_HEREDITARY_ATTRIBUTION_REQUIRED_FIELDS_V1",

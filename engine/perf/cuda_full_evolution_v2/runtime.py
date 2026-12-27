@@ -1961,7 +1961,8 @@ class CudaFullEvolutionRuntimeV2:
             )
         if (
             type(capability_mask) is not int
-            or not 0 <= capability_mask <= FULL_CAPABILITY_MASK_V2
+            or not 0 <= capability_mask <= (1 << 11) - 1
+            or (capability_mask & (1 << 8) and capability_mask & (1 << 6))
         ):
             raise CudaFullEvolutionRuntimeError("diagnostic capability mask is invalid")
         if reference and self.__reference_scratch is None:

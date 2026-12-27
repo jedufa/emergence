@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import csv
 import io
+import json
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Union
@@ -255,6 +256,25 @@ class BehaviorLogger:
             "behavior_rest_fraction": float(rest) / denom,
             "behavior_attack_fraction": float(attack) / denom,
         }
+
+    def record_turnover(self, generation: int, snapshot: dict) -> None:
+        """Record actual Python refill events separately from in-world births."""
+        reset = snapshot["status"].endswith("_reinitialized")
+        kept = set(snapshot["post_cull_alive_agent_ids"]) if not reset else set()
+        for aid, behavior in self._data.items():
+            behavior.kept_next = int(aid in kept)
+        row = {
+            "schema": "ordinary_python_turnover_v2",
+            "generation": int(generation),
+            "status": snapshot["status"],
+            "retained_ids": sorted(kept),
+            "refill_parent_pool_ids": snapshot["actual_refill_parent_pool_ids"],
+            "refill_births": snapshot["successful_reproduction_events"],
+            "hardcap_culled_ids": snapshot["hardcap_culled_agent_ids"],
+            "culled_ids": snapshot["culled_agent_ids"],
+        }
+        with (self.run_dir / "turnover.jsonl").open("a", encoding="utf-8") as stream:
+            stream.write(json.dumps(row, separators=(",", ":")) + "\n")
 
     def set_outcomes(self, agent_id: int, **kwargs):
         """

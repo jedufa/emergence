@@ -282,6 +282,7 @@ struct SnapshotPolicyMapping {
 };
 
 struct SnapshotConfiguration {
+    bool diploid_traits = false;
     bool configured = false;
     bool genotype_attribution_only = false;
     bool genotype_focal_filter_enabled = false;
@@ -318,6 +319,10 @@ struct GenotypeCounter {
 };
 
 struct StrategyState {
+    bool diploid_traits = false;
+    std::array<__int128, kMetricFields> population_totals{};
+    // Per threshold, count absolute census, survived to age, right censored.
+    std::array<std::uint64_t, kMaxThresholds * 3U> offspring_rows{};
     bool enabled = false;
     bool finalized = false;
     std::uint8_t strategy_count = 0U;
@@ -702,6 +707,8 @@ struct ReducerState {
     return sha256_bytes(canonical.data(), canonical.size());
 }
 
+[[nodiscard]] std::int16_t read_i16_le(const std::uint8_t* source) noexcept;
+
 [[nodiscard]] Digest256 tracked_genotype_state_digest(
     const std::array<std::uint8_t, kGenomeBytes>& genome,
     const SnapshotConfiguration& configuration) noexcept {
@@ -730,6 +737,9 @@ struct ReducerState {
         append_u16(bits);
     };
     for (const std::uint8_t value : kPrefix) canonical[cursor++] = value;
+    if (configuration.diploid_traits) {
+        canonical[2] = static_cast<std::uint8_t>('2');
+    }
     append_u16(static_cast<std::uint16_t>(configuration.policy_loci.size()));
     for (const std::uint16_t locus : configuration.policy_loci) {
         append_u16(locus);
@@ -740,10 +750,15 @@ struct ReducerState {
     append_u16(static_cast<std::uint16_t>(configuration.trait_loci.size()));
     for (const std::uint16_t locus : configuration.trait_loci) {
         append_u16(locus);
-        append_i16(static_cast<std::int16_t>(
-            genome[kPolicyValueCount + locus]));
-        append_i16(static_cast<std::int16_t>(
-            genome[kPolicyValueCount + kTraitLociPerHaplotype + locus]));
+        for (std::size_t copy = 0U; copy < 2U; ++copy) {
+            const std::size_t index = copy * kTraitLociPerHaplotype + locus;
+            if (configuration.diploid_traits) {
+                append_i16(read_i16_le(genome.data() + kPolicyValueCount + 2U * index));
+            } else {
+                // Replay the legacy unsigned byte projection for archived bundles.
+                append_i16(static_cast<std::int16_t>(genome[kPolicyValueCount + index]));
+            }
+        }
     }
     return sha256_bytes(canonical.data(), cursor);
 }
@@ -1414,8 +1429,9 @@ void append_genotype_counter_json(
     output.reserve(strategy.genotype_groups.size() * 512U + 512U);
     output.append(
         "{\"schema_version\":\"eiel_science_genotype_reproductive_attribution_v1\"");
-    output.append(
-        ",\"identity_mode\":\"exact_tracked_genotype_state_id_v1\"");
+    output.append(strategy.diploid_traits
+        ? ",\"identity_mode\":\"exact_tracked_genotype_state_id_v2\""
+        : ",\"identity_mode\":\"exact_tracked_genotype_state_id_v1\"");
     output.append(",\"identity_scope\":{\"policy_loci\":[");
     for (std::size_t index = 0U;
          index < strategy.genotype_policy_loci.size(); ++index) {
@@ -1832,6 +1848,21 @@ template <typename Function>
     const std::array<std::int64_t, kMetricFields>& metrics,
     const std::int64_t death_tick,
     const bool terminal_alive) noexcept {
+    if (!agent.founder) {
+        const auto age = death_tick - agent.birth_tick;  // terminal frontier if alive
+        for (std::size_t i = 0U; i < strategy->threshold_count; ++i) {
+            const auto t = strategy->thresholds[i];
+            auto* row = strategy->offspring_rows.data() + 3U * i;
+            // Each count is bounded by the checked total number of births.
+            if (agent.birth_tick <= t && (terminal_alive || death_tick > t)) ++row[0];
+            if (age > t || (terminal_alive && age == t)) ++row[1];
+            if (terminal_alive && age < t) ++row[2];
+        }
+    }
+    // Per-strategy rows can overlap. Count each agent once in the world total.
+    for (std::size_t field = 0U; field < kMetricFields; ++field) {
+        strategy->population_totals[field] += static_cast<__int128>(metrics[field]);
+    }
     const bool counters_ok = for_each_strategy_bit(
         agent.strategy_mask, strategy->strategy_count,
         [&](const std::uint8_t strategy_index) noexcept {
@@ -1844,15 +1875,16 @@ template <typename Function>
                 return false;
             }
             if (agent.birth_tick <= strategy->early_life_tick
-                && (terminal_alive || death_tick > strategy->early_life_tick)
+                && (death_tick > strategy->early_life_tick
+                    || (terminal_alive && death_tick == strategy->early_life_tick))
                 && !increment_u64(&strategy->persistence_to_early[index])) {
                 return false;
             }
             if (!agent.founder) {
                 for (std::size_t threshold = 0U;
                      threshold < strategy->threshold_count; ++threshold) {
-                    if ((terminal_alive
-                         || death_tick > strategy->thresholds[threshold])
+                    if (agent.birth_tick <= strategy->thresholds[threshold]
+                        && (terminal_alive || death_tick > strategy->thresholds[threshold])
                         && !increment_u64(
                             &strategy->offspring_survived[
                                 index * kMaxThresholds + threshold])) {
@@ -1892,6 +1924,7 @@ template <typename Function>
     strategy.threshold_count = static_cast<std::uint8_t>(
         configuration.thresholds.size());
     strategy.early_life_tick = configuration.early_life_tick;
+    strategy.diploid_traits = configuration.diploid_traits;
     strategy.genotype_policy_loci = configuration.policy_loci;
     strategy.genotype_trait_loci = configuration.trait_loci;
     strategy.genotype_focal_filter_enabled =
@@ -2876,6 +2909,54 @@ std::int32_t eiel_native_compact_state_configure_snapshot_world_v1(
     }
 }
 
+std::int32_t eiel_native_compact_state_enable_diploid_traits_v2(
+    void* const handle, const std::int64_t world_index) {
+    ReducerState* const state = mutable_state(handle);
+    if (state == nullptr) return EIEL_NATIVE_COMPACT_REDUCER_NULL_POINTER_V1;
+    if (state->poisoned) return EIEL_NATIVE_COMPACT_REDUCER_POISONED_V1;
+    if (world_index < 0
+        || static_cast<std::size_t>(world_index) >= state->worlds.size()) {
+        return EIEL_NATIVE_COMPACT_REDUCER_INVALID_WORLD_V1;
+    }
+    WorldState& world = state->worlds[static_cast<std::size_t>(world_index)];
+    if (!world.snapshot.configured || world.initialized || world.dispatch_count != 0U) {
+        return EIEL_NATIVE_COMPACT_REDUCER_INVALID_STATE_V1;
+    }
+    world.snapshot.diploid_traits = true;
+    return EIEL_NATIVE_COMPACT_REDUCER_SUCCESS_V1;
+}
+
+std::int32_t eiel_native_compact_state_population_totals_v2(
+    const void* const handle, const std::int64_t world_index,
+    eiel_native_compact_i128_v1* const output_totals,
+    const std::int64_t output_count,
+    std::uint64_t* const offspring_rows,
+    const std::int64_t offspring_row_count) {
+    const ReducerState* const state = immutable_state(handle);
+    if (state == nullptr || output_totals == nullptr || offspring_rows == nullptr) {
+        return EIEL_NATIVE_COMPACT_REDUCER_NULL_POINTER_V1;
+    }
+    if (state->poisoned) return EIEL_NATIVE_COMPACT_REDUCER_POISONED_V1;
+    if (world_index < 0
+        || static_cast<std::size_t>(world_index) >= state->worlds.size()) {
+        return EIEL_NATIVE_COMPACT_REDUCER_INVALID_WORLD_V1;
+    }
+    if (output_count != static_cast<std::int64_t>(kMetricFields)) {
+        return EIEL_NATIVE_COMPACT_REDUCER_INVALID_EXTENT_V1;
+    }
+    const StrategyState& strategy =
+        state->worlds[static_cast<std::size_t>(world_index)].strategy;
+    if (!strategy.enabled) return EIEL_NATIVE_COMPACT_REDUCER_INVALID_STATE_V1;
+    if (offspring_row_count != static_cast<std::int64_t>(strategy.threshold_count)) {
+        return EIEL_NATIVE_COMPACT_REDUCER_INVALID_EXTENT_V1;
+    }
+    std::copy_n(strategy.offspring_rows.begin(), 3U * strategy.threshold_count, offspring_rows);
+    for (std::size_t field = 0U; field < kMetricFields; ++field) {
+        store_i128(strategy.population_totals[field], &output_totals[field]);
+    }
+    return EIEL_NATIVE_COMPACT_REDUCER_SUCCESS_V1;
+}
+
 std::int32_t eiel_native_compact_state_configure_genotype_attribution_v1(
     void* const handle,
     const std::int64_t world_index) {
@@ -3590,6 +3671,7 @@ std::int32_t eiel_native_compact_state_configure_strategy_v1(
     strategy.strategy_count = strategy_width;
     strategy.threshold_count = static_cast<std::uint8_t>(threshold_count);
     strategy.early_life_tick = early_life_tick;
+    strategy.diploid_traits = world.snapshot.diploid_traits;
     strategy.genotype_policy_loci = world.snapshot.policy_loci;
     strategy.genotype_trait_loci = world.snapshot.trait_loci;
     strategy.genotype_focal_filter_enabled =

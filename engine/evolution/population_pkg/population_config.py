@@ -30,3 +30,6 @@ class PopConfig:
 
     # Optional hard cap for max_slots (0 = no cap).
     max_slots_cap: int = 0
+
+    # Ordinary Python turnover. False restores the historical cap-only branch.
+    turnover_on_overflow: bool = True

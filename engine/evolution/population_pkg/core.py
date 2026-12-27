@@ -21,10 +21,10 @@ The simulation runner performs per-step bookkeeping for coherence signals:
 Selection must actually *use* these signals, otherwise they're just pretty logs.
 
 We therefore rank agents by an **effective fitness**:
-    effective_fitness = base_fitness - coherence_penalties
+    effective_fitness = max(0, base_fitness + episode0 - coherence_penalties - late_cost)
 
-Base fitness remains defined in evolution/selection.py and should stay comparable
-across runs. Penalties are a pressure instrument, not a new "goal".
+The runner and ordinary population turnover use the same scorer from
+evolution/selection.py. Their score settings must be recorded with each run.
 
 Note:
 Population does not *require* sim_cfg, but if the runner sets self.sim_cfg on the
@@ -41,7 +41,7 @@ from env.env_config import EnvConfig
 from env.gridworld_pkg.corridor_cp0 import corridor_cp0_central_place_eligibility_enabled, corridor_cp0_filter_home_eligible_agents
 from env.gridworld_pkg.patch_world import patch_world_total_observation_size
 from agents.agent import Agent, format_lineage_id, normalize_lineage_stats
-from evolution.selection import fitness as base_fitness
+from evolution.selection import EffectiveFitnessMixin
 from evolution.population_pkg.population_config import PopConfig
 from evolution.population_pkg.slots import SlotPool
 from evolution.population_pkg.spawn import SpawnMixin
@@ -68,10 +68,10 @@ def _lineage_id(agent: Any) -> str:
     return str(getattr(stats, "lineage_id", "") or format_lineage_id(aid))
 
 
-def _lineage_counts(agents: List[Any]) -> Dict[str, int]:
+def _lineage_counts(agents: List[Any], *, include_dead: bool = False) -> Dict[str, int]:
     out: Dict[str, int] = {}
     for agent in list(agents or []):
-        if not bool(getattr(agent, "alive", True)):
+        if not include_dead and not bool(getattr(agent, "alive", True)):
             continue
         lid = _lineage_id(agent)
         out[lid] = out.get(lid, 0) + 1
@@ -95,7 +95,7 @@ class _EIELTraitInjectionSimProxy:
         self.pop = pop
         self.sim_cfg = sim_cfg
 
-class Population(SpawnMixin):
+class Population(SpawnMixin, EffectiveFitnessMixin):
     def __init__(
         self,
         env_cfg: EnvConfig,
@@ -234,32 +234,6 @@ class Population(SpawnMixin):
     # -----------------------------
     # Selection ranking
     # -----------------------------
-    def _effective_fitness(self, a: Agent) -> float:
-        f = float(base_fitness(a))
-        st = getattr(a, "stats", None)
-        if st is None:
-            return f
-
-        sim_cfg = getattr(self, "sim_cfg", None)
-
-        thrash_w = float(getattr(sim_cfg, "coherence_thrashing_weight", 0.15))
-        drive_w = float(getattr(sim_cfg, "coherence_drive_volatility_weight", 0.08))
-        selfharm_w = float(getattr(sim_cfg, "coherence_selfharm_weight", 3.0))
-        pred_w = float(getattr(sim_cfg, "coherence_pred_err_weight", 1.25))
-
-        switches = float(getattr(st, "action_switches", 0))
-        osc = float(getattr(st, "action_oscillations", 0))
-        thrash = 0.5 * switches + 1.0 * osc
-
-        drive_vol = float(getattr(st, "drive_volatility", 0.0))
-        selfharm = float(getattr(st, "selfharm_events", 0))
-
-        pe_sum = float(getattr(st, "pred_err_sum", 0.0))
-        pe_n = float(getattr(st, "pred_err_count", 0))
-        pred_err_mean = pe_sum / max(1.0, pe_n)
-
-        return f - thrash_w * thrash - drive_w * drive_vol - selfharm_w * selfharm - pred_w * pred_err_mean
-
     def _rank_agents_effective(self, agents: List[Agent]) -> List[Agent]:
         """Return agents ranked by effective fitness (best -> worst).
 
@@ -275,6 +249,28 @@ class Population(SpawnMixin):
 
         # Sort by fitness descending, then agent_id ascending for a deterministic tie-break.
         return sorted(agents, key=lambda a: (-scores[int(a.agent_id)], int(a.agent_id)))
+
+    def _turnover_partition(self, ranked):
+        """Return survivors, overflow removals and fractional culls in rank order."""
+        target = int(self.pop_cfg.population_size)
+        capped, overflow = ranked[:target], ranked[target:]
+        # Archived runs skipped fractional turnover whenever the cap was hit.
+        if overflow and not getattr(self.pop_cfg, "turnover_on_overflow", True):
+            return capped, overflow, []
+        k = max(0, int(len(capped) * float(self.pop_cfg.cull_fraction)))
+        return (capped[:-k], overflow, capped[-k:]) if k else (capped, overflow, [])
+
+    def _refill_candidates(self, survivors):
+        """Separate the eligible survivors from the truncated draw pool."""
+        if len(survivors) < 2 or len(survivors) >= int(self.pop_cfg.population_size):
+            return [], []
+        k = max(2, int(len(survivors) * float(self.pop_cfg.parent_fraction)))
+        eligible = survivors
+        if corridor_cp0_central_place_eligibility_enabled(self.env_cfg, getattr(self, "sim_cfg", None)):
+            env = getattr(self, "env", None)
+            eligible = corridor_cp0_filter_home_eligible_agents(env, survivors) if env is not None else []
+        # A lone parent cannot satisfy the distinct-parent draw loop.
+        return eligible, eligible[:k] if len(eligible) >= 2 else []
 
     def _maybe_apply_trait_injection_post_selection_pre_mutation(self) -> List[str]:
         """Apply Phase 5B trait injections at the post-selection-pre-mutation phase.
@@ -617,9 +613,8 @@ class Population(SpawnMixin):
         3) Refill: if below target, create new offspring via crossover+mutation.
 
         Phase 5B integration:
-        - Applies trait injections at the post-selection-pre-mutation phase, even on
-          the hard-cap early-return path (otherwise injections are silently skipped in
-          high-birth regimes).
+        - Applies trait injections after culling and before mutation, including
+          when legacy cap-only turnover leaves no vacancies.
         """
         active_inheritance_profile(getattr(self, "sim_cfg", None))
         if bool(
@@ -629,7 +624,10 @@ class Population(SpawnMixin):
             return
         alive = self.alive_agents()
         funnel_on = _lineage_funnel_enabled(getattr(self, "sim_cfg", None))
-        structural_funnel_on = _structural_selection_funnel_enabled(getattr(self, "sim_cfg", None))
+        structural_funnel_on = (
+            _structural_selection_funnel_enabled(getattr(self, "sim_cfg", None))
+            or bool(getattr(self.sim_cfg, "behavior_log_enable", False))
+        )
         if funnel_on:
             self._lineage_reproduction_funnel_turnover_gen = {
                 "schema_version": 1,
@@ -681,54 +679,26 @@ class Population(SpawnMixin):
         ranked = self._rank_agents_effective(alive)  # best -> worst
         target = int(self.pop_cfg.population_size)
 
-        # 1) HARD CAP
-        if len(ranked) > target:
-            hardcap_culled = list(ranked[target:])
-            for a in ranked[target:]:
-                a.alive = False
-            self.remove_dead()
-            # Phase 5B: ensure trait injections run even on the hard-cap path.
-            self._maybe_apply_trait_injection_post_selection_pre_mutation()
-            if funnel_on:
-                self._lineage_reproduction_funnel_turnover_gen.update(
-                    {
-                        "status": "hardcap",
-                        "hardcap_culled_counts": _lineage_counts(hardcap_culled),
-                        "culled_counts": _lineage_counts(hardcap_culled),
-                        "deaths_before_refill": len(hardcap_culled),
-                        "post_cull_alive_counts": _lineage_counts(self.alive_agents()),
-                        "post_refill_alive_counts": _lineage_counts(self.alive_agents()),
-                    }
-                )
-            if structural_funnel_on:
-                self._structural_selection_funnel_turnover_gen.update(
-                    {
-                        "status": "hardcap",
-                        "hardcap_culled_agent_ids": [int(getattr(a, "agent_id", -1)) for a in hardcap_culled],
-                        "culled_agent_ids": [int(getattr(a, "agent_id", -1)) for a in hardcap_culled],
-                        "post_cull_alive_agent_ids": [int(getattr(a, "agent_id", -1)) for a in self.alive_agents()],
-                        "post_refill_alive_agent_ids": [int(getattr(a, "agent_id", -1)) for a in self.alive_agents()],
-                    }
-                )
-            return
-
-        # 2) SELECTION TURNOVER (always)
-        cull_frac = float(self.pop_cfg.cull_fraction)
-        n_cull = int(len(ranked) * cull_frac)
-        culled_agents = list(ranked[-n_cull:]) if n_cull > 0 else []
-        if n_cull > 0:
+        survivors, hardcap_culled, fractional_culled = self._turnover_partition(ranked)
+        culled_agents = hardcap_culled + fractional_culled
+        if culled_agents:
             for a in culled_agents:
                 a.alive = False
             self.remove_dead()
-
-        alive = self.alive_agents()
+        if funnel_on:
+            self._lineage_reproduction_funnel_turnover_gen["hardcap_culled_counts"] = _lineage_counts(hardcap_culled, include_dead=True)
+        if structural_funnel_on:
+            self._structural_selection_funnel_turnover_gen["hardcap_culled_agent_ids"] = [
+                int(a.agent_id) for a in hardcap_culled
+            ]
+        alive = survivors
         if len(alive) < 2:
             self.init_random()
             if funnel_on:
                 self._lineage_reproduction_funnel_turnover_gen.update(
                     {
                         "status": "post_cull_low_population_reinitialized",
-                        "culled_counts": _lineage_counts(culled_agents),
+                        "culled_counts": _lineage_counts(culled_agents, include_dead=True),
                         "deaths_before_refill": len(culled_agents),
                         "post_cull_alive_counts": _lineage_counts(alive),
                         "post_refill_alive_counts": _lineage_counts(self.alive_agents()),
@@ -745,12 +715,12 @@ class Population(SpawnMixin):
                 )
             return
 
-        ranked = self._rank_agents_effective(alive)
+        ranked = survivors
         if funnel_on:
             self._lineage_reproduction_funnel_turnover_gen.update(
                 {
                     "status": "post_cull",
-                    "culled_counts": _lineage_counts(culled_agents),
+                    "culled_counts": _lineage_counts(culled_agents, include_dead=True),
                     "deaths_before_refill": len(culled_agents),
                     "post_cull_alive_counts": _lineage_counts(ranked),
                 }
@@ -764,7 +734,6 @@ class Population(SpawnMixin):
                 }
             )
 
-
         # -----------------------------
         # Phase 5B: Trait Injection hook (post-selection-pre-mutation)
         # -----------------------------
@@ -772,34 +741,25 @@ class Population(SpawnMixin):
 
         # 3) OPTIONAL REFILL
         if len(ranked) < target:
-            n_alive = len(ranked)
-            n_parents = max(2, int(n_alive * float(self.pop_cfg.parent_fraction)))
-            parents = ranked[:n_parents]
-            if corridor_cp0_central_place_eligibility_enabled(self.env_cfg, getattr(self, "sim_cfg", None)):
-                env = getattr(self, "env", None)
-                parents = corridor_cp0_filter_home_eligible_agents(env, ranked)[:n_parents] if env is not None else []
+            _, parents = self._refill_candidates(ranked)
             if structural_funnel_on:
                 self._structural_selection_funnel_turnover_gen["actual_refill_parent_pool_ids"] = [
                     int(getattr(a, "agent_id", -1)) for a in parents
                 ]
             if not parents:
-                self.init_random()
+                # A nonempty population can have zero or one home-eligible
+                # parent. Preserve survivors and retry after the next tick.
                 if funnel_on:
                     self._lineage_reproduction_funnel_turnover_gen.update(
-                        {
-                            "status": "no_refill_parents_reinitialized",
-                            "post_refill_alive_counts": _lineage_counts(self.alive_agents()),
-                        }
+                        status="insufficient_refill_parents",
+                        post_refill_alive_counts=_lineage_counts(self.alive_agents()),
                     )
                 if structural_funnel_on:
                     self._structural_selection_funnel_turnover_gen.update(
-                        {
-                            "status": "no_refill_parents_reinitialized",
-                            "post_refill_alive_agent_ids": [int(getattr(a, "agent_id", -1)) for a in self.alive_agents()],
-                        }
+                        status="insufficient_refill_parents",
+                        post_refill_alive_agent_ids=[int(a.agent_id) for a in self.alive_agents()],
                     )
                 return
-
             while len(self.agents) < target:
                 p1 = self.rng.choice(parents)
                 p2 = self.rng.choice(parents)
@@ -844,14 +804,14 @@ class Population(SpawnMixin):
         if funnel_on:
             self._lineage_reproduction_funnel_turnover_gen.update(
                 {
-                    "status": "completed",
+                    "status": "hardcap" if hardcap_culled and not fractional_culled else "completed",
                     "post_refill_alive_counts": _lineage_counts(self.alive_agents()),
                 }
             )
         if structural_funnel_on:
             self._structural_selection_funnel_turnover_gen.update(
                 {
-                    "status": "completed",
+                    "status": "hardcap" if hardcap_culled and not fractional_culled else "completed",
                     "post_refill_alive_agent_ids": [int(getattr(a, "agent_id", -1)) for a in self.alive_agents()],
                 }
             )

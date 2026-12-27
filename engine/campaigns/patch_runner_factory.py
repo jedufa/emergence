@@ -2023,7 +2023,18 @@ def _configure_wdl_overlay_v1(
         "cue_duration_ticks": env_cfg.wdl_delayed_hazard_cue_duration_steps,
         "active_duration_ticks": env_cfg.wdl_delayed_hazard_active_duration_steps,
         "intensity": intensity,
+        # On this v1 route the switch controls the entire cue phase. The
+        # active phase always follows it and never has a concurrent cue.
         "cue_visible_at_decision": cue_visible,
+        "cue_emission_enabled": env_cfg.wdl_delayed_hazard_cue_enable,
+        "cue_channel_available": bool(
+            env_cfg.wdl_delayed_hazard_cue_enable
+            and env_cfg.wdl_delayed_hazard_observation_enable
+            and env_cfg.patch_world_observation_enable
+            and env_cfg.wdl_delayed_hazard_observation_dropout_rate < 1.0
+        ),
+        "cue_present_during_active_hazard": False,
+        "prior_cue_semantics": "scheduled_site_event_only",
         "event_period_steps": env_cfg.wdl_delayed_hazard_event_period_steps,
         "radius": env_cfg.wdl_delayed_hazard_radius,
         "observation_dropout_rate": env_cfg.wdl_delayed_hazard_observation_dropout_rate,

@@ -23,7 +23,7 @@ from emergence_contracts import (
     ContentDigest,
     ContractError,
     SCIENCE_GENOTYPE_ATTRIBUTION_CAPABILITIES_V1,
-    SCIENCE_GENOTYPE_IDENTITY_MODE_V1,
+    SCIENCE_GENOTYPE_IDENTITY_MODE_V2,
     SCIENCE_HEREDITARY_ATTRIBUTION_CAPABILITIES_V1,
     SCIENCE_HEREDITARY_ATTRIBUTION_IDENTITY_MODE_V1,
     SCIENCE_HEREDITARY_ATTRIBUTION_SCHEMA_V1,
@@ -397,7 +397,20 @@ def _atlas_configuration(
             raise ScienceRequestV1CompilerError(
                 f"reducer {field} must be sorted, unique, and in range"
             )
-    return configuration
+    # Bind the projection on ordinary atlas requests as well as direct and
+    # hereditary attribution. Unversioned historical bundles replay as V1.
+    return {**configuration, "tracked_identity_mode": _tracked_identity_mode(configuration)}
+
+
+def _tracked_identity_mode(configuration: Mapping[str, Any]) -> str:
+    # Old requests carrying literal focal hashes cannot be migrated without
+    # their source genomes. Keep their interpretation until explicitly rebound.
+    default = (
+        SCIENCE_HEREDITARY_ATTRIBUTION_TRACKED_IDENTITY_MODE_V1
+        if configuration.get("focal_tracked_genotype_state_ids")
+        else SCIENCE_GENOTYPE_IDENTITY_MODE_V2
+    )
+    return str(configuration.get("tracked_identity_mode", default))
 
 
 def _strategy_attribution_configuration(
@@ -441,7 +454,7 @@ def _strategy_attribution_configuration(
         strategy_binding.update(
             {
                 "direct_genotype_attribution": True,
-                "genotype_identity_mode": SCIENCE_GENOTYPE_IDENTITY_MODE_V1,
+                "genotype_identity_mode": _tracked_identity_mode(configuration),
                 "genotype_denominator_fields": list(
                     SCIENCE_STRATEGY_ATTRIBUTION_DENOMINATOR_FIELDS_V1
                 ),
@@ -538,7 +551,7 @@ def _hereditary_attribution_configuration(
         "schema_version": SCIENCE_HEREDITARY_ATTRIBUTION_SCHEMA_V1,
         "event_kinds": list(SCIENCE_STRATEGY_ATTRIBUTION_EVENT_KINDS_V1),
         "identity_mode": SCIENCE_HEREDITARY_ATTRIBUTION_IDENTITY_MODE_V1,
-        "tracked_identity_mode": SCIENCE_HEREDITARY_ATTRIBUTION_TRACKED_IDENTITY_MODE_V1,
+        "tracked_identity_mode": _tracked_identity_mode(configuration),
         "lineage_mode": "parent_ancestry_v1",
         "focal_tracked_genotype_state_ids": list(focal_ids),
         "denominator_fields": list(SCIENCE_STRATEGY_ATTRIBUTION_DENOMINATOR_FIELDS_V1),

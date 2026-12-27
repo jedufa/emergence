@@ -371,6 +371,9 @@ def _world_observation(
             }
         )
     counters = {name: header[index] for name, index in _HEADER_COUNTERS}
+    if header[20]:
+        counters["delayed_damage_units"] = header[21]
+        counters["empty_gather_count"] = header[22]
     site_totals = {f"{name}_total": sum(fields[name]) for name in _SITE_FIELDS}
     occupied_site_count = sum(value != 0xFFFFFFFF for value in fields["occupancy"])
     body = {
@@ -527,6 +530,12 @@ def _build_observation(
     control = result.get("control_application")
     if not isinstance(control, Mapping):
         _fail("selected-world observation lacks authenticated control readback")
+    header = struct.unpack_from("<32Q", state)
+    if header[20] or "effects_mask" in (control.get("ordered_native_fields") or ()):
+        if not header[20] or control.get("readback_native_rows") != [
+            [header[24], header[25], header[20]]
+        ]:
+            _fail("selected-world V2 state disagrees with control readback")
     control_projection = {
         "control_contract_sha256": control.get("control_contract_sha256"),
         "applied_next_absolute_tick": control.get("applied_next_absolute_tick"),

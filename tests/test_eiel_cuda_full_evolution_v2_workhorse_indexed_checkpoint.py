@@ -37,6 +37,10 @@ from engine.perf.cuda_full_evolution_v2.workhorse import layout as workhorse_lay
 from engine.perf.cuda_full_evolution_v2.workhorse import probe
 from engine.perf.cuda_full_evolution_v2.workhorse.scientific_control import (
     workhorse_active_scientific_control_state_v1,
+    workhorse_active_scientific_control_state_v2,
+    workhorse_scientific_control_contract_v2,
+    validate_workhorse_control,
+    WorkhorseScientificControlError,
 )
 from engine.perf.cuda_full_evolution_v2 import benchmark as workhorse_benchmark
 
@@ -48,6 +52,7 @@ def _physical_checkpoint(
     rng_keys: list[int],
     temporal_k: int,
     tick: int = 25,
+    effects_mask: int = 0,
 ) -> tuple[dict[str, object], Path, Path]:
     shape = SUPPORTED_WORKHORSE_SHAPES_V2[0]
     contract = FullEvolutionCudaWorkhorseContractV2(
@@ -71,6 +76,8 @@ def _physical_checkpoint(
             header[4] = 0
             header[13] = rng_key
             header[14] = 4
+            if effects_mask:
+                header[20], header[24], header[25] = effects_mask, 8192, 65536
             struct.pack_into("<32Q", state, 0, *header)
             state[32 * 8 : 32 * 8 + 8] = world_uid.to_bytes(8, "little")
             handle.write(state)
@@ -143,14 +150,16 @@ def test_indexed_checkpoint_keeps_one_payload_and_reopens_every_world(
     ]
 
 
+@pytest.mark.parametrize("effects_mask", [0, 7])
 def test_selected_world_checkpoint_is_independent_and_repackable(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, effects_mask: int,
 ) -> None:
     metadata, manifest_path, state_path = _physical_checkpoint(
         tmp_path / "physical-selected",
         world_uids=[1901, 1902, 1903],
         rng_keys=[301, 302, 303],
         temporal_k=4,
+        effects_mask=effects_mask,
     )
     monkeypatch.setattr(
         indexed_checkpoint,
@@ -202,7 +211,12 @@ def test_selected_world_checkpoint_is_independent_and_repackable(
         rng_state_sha256="c" * 64,
         event_prefix_sha256="d" * 64,
         active_scientific_control_state=(
-            workhorse_active_scientific_control_state_v1(
+            workhorse_active_scientific_control_state_v2(
+                captured_next_absolute_tick=25,
+                resource_multiplier=1.0,
+                mutation_rate=0.125,
+                effects_mask=effects_mask,
+            ) if effects_mask else workhorse_active_scientific_control_state_v1(
                 captured_next_absolute_tick=25,
                 resource_multiplier=1.0,
                 mutation_rate=0.125,
@@ -272,10 +286,10 @@ def test_selected_world_checkpoint_is_independent_and_repackable(
             dispatch_plan=dispatch,
             checkpoint_ticks=[28, 30],
         )
-    controls = continuation_module.workhorse_scientific_control_contract_v1(
-        effective_next_absolute_tick=25,
-        resource_multiplier=1.5,
-        mutation_rate=0.25,
+    fields = dict(effective_next_absolute_tick=25, resource_multiplier=1.5, mutation_rate=0.25)
+    controls = (
+        workhorse_scientific_control_contract_v2(**fields, effects_mask=effects_mask)
+        if effects_mask else continuation_module.workhorse_scientific_control_contract_v1(**fields)
     )
     continuation = workhorse_indexed_continuation_contract_v2(
         science_continuation_contract_sha256="e" * 64,
@@ -297,7 +311,25 @@ def test_selected_world_checkpoint_is_independent_and_repackable(
     assert logical["source_active_control_state_sha256"] == reopened[
         "active_scientific_control_state"
     ]["active_control_state_sha256"]
-    assert controls["native_mapping"]["ordered_values"] == [16384, 98304]
+    assert controls["native_mapping"]["ordered_values"] == (
+        [16384, 98304, effects_mask] if effects_mask else [16384, 98304]
+    )
+    if effects_mask:
+        with pytest.raises(WorkhorseIndexedContinuationError, match="requires V2"):
+            workhorse_indexed_continuation_contract_v2(
+                science_continuation_contract_sha256="e" * 64,
+                repack_binding=repack,
+                dispatch_plan=dispatch,
+                checkpoint_ticks=[28, 30],
+                scientific_control_contract=(
+                    continuation_module.workhorse_scientific_control_contract_v1(**fields)
+                ),
+            )
+        invalid = deepcopy(controls)
+        invalid["native_mapping"]["ordered_values"][2] = 0
+        with pytest.raises(WorkhorseScientificControlError, match="recompute"):
+            validate_workhorse_control(invalid, captured=False)
+        return
 
     unsupported = deepcopy(controls)
     unsupported["controls"]["named.target.phenotype"] = 1.0

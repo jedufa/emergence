@@ -1,16 +1,17 @@
 harness_api: 1
-version: 1
+version: 2
 name: wdl_cog_m1_memory_selection_probe
 description: WDL-COG-M1 memory selection probe on the WDL delayed hazard demand world.
 intent:
   question: Does the WDL-1 delayed hazard / partial-observability demand loop produce reproducible memory-normal over memory-ablated
     selection under matched WDL-enabled vs WDL-disabled controls?
-  note: Bounded memory selection probe only; no intelligence, emergence, consciousness, prediction-selection, or general cognition
-    claims.
+  note: The reset arm keeps the memory upkeep rule enabled and clears recurrent state each tick.
+    The ablated arm also disables upkeep. Compare each separately with normal memory.
   axes:
   - trait_arm:
     - memory_normal
     - memory_ablated
+    - memory_reset
   - world_context:
     - wdl_cog_m1_tuned_jungle_baseline
     - wdl_cog_m1_tuned_jungle_wdl_enabled
@@ -29,6 +30,7 @@ axes:
     values:
     - memory_normal
     - memory_ablated
+    - memory_reset
     flags:
       memory_normal:
       - --knob
@@ -48,6 +50,21 @@ axes:
       memory_ablated:
       - --knob
       - sim_cfg.force_memory_disabled=true
+      - --knob
+      - sim_cfg.reset_memory_each_tick=true
+      - --knob
+      - sim_cfg.memory_pressure_scenario=true
+      - --knob
+      - sim_cfg.memory_pressure_type=delayed_hazard_readiness
+      - --knob
+      - sim_cfg.force_prediction_zero_lr=false
+      - --knob
+      - sim_cfg.reset_prediction_each_tick=false
+      - --knob
+      - sim_cfg.prediction_pressure_scenario=false
+      memory_reset:
+      - --knob
+      - sim_cfg.force_memory_disabled=false
       - --knob
       - sim_cfg.reset_memory_each_tick=true
       - --knob

@@ -523,6 +523,7 @@ def test_reproduction_funnel_requirement_binds_native_strategy_contract() -> Non
     raw["reduce"]["configuration"].update(
         {
             "require_reproduction_funnel_denominators": True,
+            "tracked_identity_mode": "exact_tracked_genotype_state_id_v1",
         }
     )
     request = validate_eiel_science_request_v1(raw)
@@ -531,6 +532,7 @@ def test_reproduction_funnel_requirement_binds_native_strategy_contract() -> Non
     reducer = world.reducers.to_value()[0]
     configuration = reducer["configuration"]
     binding = configuration["strategy_attribution"]
+    assert configuration["tracked_identity_mode"] == "exact_tracked_genotype_state_id_v1"
 
     assert binding["schema_version"] == SCIENCE_STRATEGY_ATTRIBUTION_SCHEMA_V1
     assert binding["event_kinds"] == list(SCIENCE_STRATEGY_ATTRIBUTION_EVENT_KINDS_V1)
@@ -556,7 +558,7 @@ def test_direct_genotype_reproductive_attribution_binds_exact_native_contract() 
     reducer = compilation.world_bundle.worlds[0].reducers.to_value()[0]
     binding = reducer["configuration"]["strategy_attribution"]
     assert binding["direct_genotype_attribution"] is True
-    assert binding["genotype_identity_mode"] == "exact_tracked_genotype_state_id_v1"
+    assert binding["genotype_identity_mode"] == "exact_tracked_genotype_state_id_v2"
     assert binding["genotype_denominator_fields"] == list(
         SCIENCE_STRATEGY_ATTRIBUTION_DENOMINATOR_FIELDS_V1
     )
@@ -570,6 +572,7 @@ def test_reproductive_attribution_requirements_default_to_unconfigured_reducer()
     compilation = compile_science_request_v1(request)
     reducer = compilation.world_bundle.worlds[0].reducers.to_value()[0]
     assert "strategy_attribution" not in reducer["configuration"]
+    assert reducer["configuration"]["tracked_identity_mode"] == "exact_tracked_genotype_state_id_v2"
 
 
 def test_exact_natural_source_policy_bindings_are_content_bound() -> None:

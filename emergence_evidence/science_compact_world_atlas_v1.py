@@ -49,7 +49,10 @@ from emergence_contracts import (
     canonical_json_bytes,
     canonical_sha256,
     reconstruct_compact_birth_genome_v1,
+    SCIENCE_GENOTYPE_IDENTITY_MODE_V1,
+    SCIENCE_GENOTYPE_IDENTITY_MODE_V2,
     tracked_genotype_state_id_v1,
+    tracked_genotype_state_id_v2,
     hereditary_attribution_configuration_v1,
 )
 from emergence_evidence.native_compact_reducer_v1 import (
@@ -930,11 +933,18 @@ def _tracked_genome_state_id(
     *,
     policy_loci: Sequence[int],
     trait_loci: Sequence[int],
+    tracked_identity_mode: str = SCIENCE_GENOTYPE_IDENTITY_MODE_V1,
 ) -> str:
     """Use the same tracked projection as the native compact carrier."""
 
+    if tracked_identity_mode == SCIENCE_GENOTYPE_IDENTITY_MODE_V1:
+        project = tracked_genotype_state_id_v1
+    elif tracked_identity_mode == SCIENCE_GENOTYPE_IDENTITY_MODE_V2:
+        project = tracked_genotype_state_id_v2
+    else:
+        raise CompactWorldAtlasReducerError("unknown tracked projection")
     try:
-        return tracked_genotype_state_id_v1(
+        return project(
             value,
             policy_loci=policy_loci,
             trait_loci=trait_loci,
@@ -1201,6 +1211,20 @@ def _blank_reconstruction(world: Any) -> dict[str, Any]:
     hereditary_contract = hereditary_attribution_configuration_v1(
         reducer_configuration
     )
+    modes = [
+        binding[key]
+        for binding, key in (
+            (strategy_contract, "genotype_identity_mode"),
+            (hereditary_contract, "tracked_identity_mode"),
+            (reducer_configuration, "tracked_identity_mode"),
+        )
+        if isinstance(binding, Mapping) and key in binding
+    ]
+    mode = modes[0] if modes else SCIENCE_GENOTYPE_IDENTITY_MODE_V1
+    if mode not in (SCIENCE_GENOTYPE_IDENTITY_MODE_V1, SCIENCE_GENOTYPE_IDENTITY_MODE_V2) or any(
+        item != mode for item in modes
+    ):
+        raise CompactWorldAtlasReducerError("inconsistent tracked genotype projections")
     focal_ids: tuple[str, ...] = ()
     if isinstance(hereditary_contract, Mapping):
         raw_focal_ids = hereditary_contract.get(
@@ -1219,6 +1243,7 @@ def _blank_reconstruction(world: Any) -> dict[str, Any]:
         "policy_loci": policy_loci,
         "trait_loci": trait_loci,
         "strategy_contract": strategy_contract,
+        "tracked_identity_mode": mode,
         "hereditary_contract": hereditary_contract,
         "hereditary_focal_ids": focal_ids,
         "hereditary_birth_spool": None,
@@ -1605,6 +1630,7 @@ def _initialize_reconstruction(
                 encoded,
                 policy_loci=reconstruction["policy_loci"],
                 trait_loci=reconstruction["trait_loci"],
+                tracked_identity_mode=reconstruction["tracked_identity_mode"],
             )
             if reconstruction["hereditary_contract"] is not None
             else None
@@ -1952,6 +1978,7 @@ def _reduce_dispatch_worlds(
                         child_encoded,
                         policy_loci=reconstruction["policy_loci"],
                         trait_loci=reconstruction["trait_loci"],
+                        tracked_identity_mode=reconstruction["tracked_identity_mode"],
                     )
                 if any(parent.born for parent in parents):
                     result["carrier_reproduction_birth_count"] += 1
@@ -3095,7 +3122,7 @@ def _finalize_world_atlas_v1(
             result["hereditary_attribution"] = {
                 "schema_version": "eiel_science_hereditary_attribution_v1",
                 "identity_mode": "full_genome_state_id_v1",
-                "tracked_identity_mode": "exact_tracked_genotype_state_id_v1",
+                "tracked_identity_mode": reconstruction["tracked_identity_mode"],
                 "reproductive_attribution_group_scope": (
                     "requested_focal_ids_v1"
                     if native_genotype_result is not None
@@ -3374,6 +3401,7 @@ class CompactWorldAtlasIncrementalReducerV1:
                         cell_id=world_id,
                         tracked_policy_loci=reconstruction["policy_loci"],
                         tracked_trait_loci=reconstruction["trait_loci"],
+                        tracked_identity_mode=reconstruction["tracked_identity_mode"],
                         strategy_count=strategy_count,
                         strategy_policy_masks=strategy_policy_masks,
                         threshold_ticks=threshold_ticks,
@@ -4622,6 +4650,9 @@ def _hereditary_tracked_id_v1(
         record.encoded,
         policy_loci=reconstruction["policy_loci"],
         trait_loci=reconstruction["trait_loci"],
+        tracked_identity_mode=reconstruction.get(
+            "tracked_identity_mode", SCIENCE_GENOTYPE_IDENTITY_MODE_V1
+        ),
     )
 
 

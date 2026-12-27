@@ -17,7 +17,10 @@ from emergence_contracts import (
     canonical_sha256,
     full_genome_bytes_v1,
     full_genome_state_id_v1,
+    SCIENCE_GENOTYPE_IDENTITY_MODE_V1,
+    SCIENCE_GENOTYPE_IDENTITY_MODE_V2,
     tracked_genotype_state_id_v1,
+    tracked_genotype_state_id_v2,
 )
 from emergence_contracts.science_compact_capture import (
     reconstruct_compact_birth_genome_v1,
@@ -73,6 +76,7 @@ def enumerate_exact_natural_snapshot_candidates_v1(
     tracked_identity: str,
     policy_loci: Sequence[int],
     trait_loci: Sequence[int],
+    tracked_identity_mode: str = SCIENCE_GENOTYPE_IDENTITY_MODE_V1,
 ) -> tuple[dict[str, Any], ...]:
     """Return all exact active candidates for an explicit tracked projection.
 
@@ -85,6 +89,12 @@ def enumerate_exact_natural_snapshot_candidates_v1(
         "sha256:"
     ):
         raise ExactNaturalSourceStateRecoveryError("tracked identity is invalid")
+    if tracked_identity_mode == SCIENCE_GENOTYPE_IDENTITY_MODE_V1:
+        project = tracked_genotype_state_id_v1
+    elif tracked_identity_mode == SCIENCE_GENOTYPE_IDENTITY_MODE_V2:
+        project = tracked_genotype_state_id_v2
+    else:
+        raise ExactNaturalSourceStateRecoveryError("tracked identity mode is invalid")
     catalog: dict[str, bytes] = {}
     for row in catalog_rows:
         genome_state_id = row.get("genome_state_id")
@@ -111,7 +121,7 @@ def enumerate_exact_natural_snapshot_candidates_v1(
                 "active snapshot refers to an absent exact genome row"
             )
         if (
-            tracked_genotype_state_id_v1(
+            project(
                 encoded, policy_loci=policy_loci, trait_loci=trait_loci
             )
             != tracked_identity

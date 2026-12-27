@@ -17,7 +17,15 @@ from engine.perf.cuda_full_evolution_v2.science_native_world_runtime_v1 import (
     founder_profile_policy_bindings_v1,
 )
 from emergence_evidence.science_strategy_attribution_v1 import (
+    _Agent,
     _StreamingAgent,
+    _StreamingWorldState,
+    _classify_worlds,
+    _offspring_survival,
+    _population_survival,
+    _stream_add_terminal_metrics,
+    _sum_metrics,
+    COMPACT_SCIENCE_AGENT_METRIC_FIELDS_V1,
     _stream_add_offspring_survival,
     classify_causal_class_v1,
     strategy_group_id_v1,
@@ -147,6 +155,7 @@ def test_strategy_union_is_deterministic_and_preserves_mixed_identity() -> None:
 
 def test_streaming_persistence_keeps_founders_and_excludes_them_from_offspring_denominator() -> None:
     state = SimpleNamespace(
+        population_offspring={},
         persistence_to_early=defaultdict(int),
         offspring_survived=defaultdict(lambda: defaultdict(int)),
     )
@@ -166,10 +175,12 @@ def test_streaming_persistence_keeps_founders_and_excludes_them_from_offspring_d
 
 
 def test_causal_classification_a_baseline_death() -> None:
-    result = classify_causal_class_v1(
-        _result(active_count=0, births=0, eligible=0, first_death=4, extinction=4)
-    )
-    assert result["class"] == "A"
+    row = _result(active_count=0, births=0, eligible=0, first_death=4, extinction=4)
+    assert classify_causal_class_v1(row)["class"] == "UNRESOLVED"
+    row["causal_evidence"] = {"founder_death_cause": "age"}
+    assert classify_causal_class_v1(row)["class"] == "UNRESOLVED"
+    row["causal_evidence"]["founder_death_cause"] = "energy"
+    assert classify_causal_class_v1(row)["class"] == "A"
 
 
 def test_causal_classification_b_survives_without_reproduction_opportunity() -> None:
@@ -200,7 +211,62 @@ def test_causal_classification_d_pressure_contrast() -> None:
 
 
 def test_causal_classification_e_mixed_persistence() -> None:
-    result = classify_causal_class_v1(
-        _result(active_count=12, births=3, eligible=4, mixed=True)
+    row = _result(active_count=12, births=3, eligible=4, mixed=True)
+    assert classify_causal_class_v1(row)["class"] == "UNRESOLVED"
+    row["survival_curve"][0]["active_by_current_strategy"] = {"a": 6, "b": 6}
+    row["reproduction_funnel"]["parent_birth_events_by_current_strategy"] = {"a": 3, "b": 3}
+    row["causal_evidence"] = {"directional_contrast": "no_directional_difference"}
+    assert classify_causal_class_v1(row)["class"] == "E"
+    row["survival_curve"][0]["active_count"] = 1
+    assert classify_causal_class_v1(row)["class"] == "UNRESOLVED"
+
+def test_unique_censuses_and_lifetime_totals_agree_across_python_reducers() -> None:
+    metrics = dict.fromkeys(COMPACT_SCIENCE_AGENT_METRIC_FIELDS_V1, 3)
+    records = [
+        _Agent(("a", "b"), 500, 1, alive=False, death_tick=600, death_metrics=metrics),
+        _Agent(("b",), 550, 2, latest_metrics=metrics),
+    ]
+    reference = SimpleNamespace(agents=dict(enumerate(records)), births=2)
+    result = _offspring_survival(reference, terminal=650, early_life_tick=600)
+    survival = result["all_offspring"]
+    assert survival["alive_at_tick"] == {"100": 0, "250": 0, "500": 1, "600": 1, "650": 1}
+    assert survival["survived_to_age"]["100"] == 1
+    assert survival["censored_before_age"]["250"] == 1
+    assert result["by_strategy"]["a"]["survived_to"] == {"500": 1}
+    totals, counts, all_agents = _sum_metrics(reference)
+    assert counts == {"a": 1, "b": 2}
+    assert all_agents == totals["b"]
+    stream = _StreamingWorldState(world=None, contract={}, start_tick=0)
+    ticks = result["threshold_ticks"]
+    for row in records:
+        agent = _StreamingAgent(row.strategy_ids, row.birth_tick, row.lineage_depth)
+        _stream_add_terminal_metrics(stream, agent, metrics)
+        _stream_add_offspring_survival(
+            stream, agent, death_tick=row.death_tick, thresholds=ticks, early_life_tick=600
+        )
+    assert stream.population_totals == all_agents
+    assert _population_survival(ticks, stream.population_offspring, 2) == survival
+    assert stream.offspring_survived["a"] == {"500": 1}
+
+
+def test_pressure_comparison_needs_unique_control_at_matching_terminal_horizon() -> None:
+    exposed = _result(
+        active_count=2, births=1, eligible=1, first_birth=100,
+        extinction=12000, pressure_onset=5000,
     )
-    assert result["class"] == "E"
+    control = _result(active_count=2, births=1, eligible=1, first_birth=100)
+    for row, regime in [(exposed, "early"), (control, "off")]:
+        row["dimension_bindings"] = {"pressure_regime": regime, "seed": 42}
+        row["integrity"] = {"terminal_next_absolute_tick": 25000}
+        row["survival_curve"].append({"absolute_tick": 25000, "active_count": 0})
+
+    def paired(*controls):
+        _classify_worlds([exposed, *controls], early_life_tick=10000, pressure_factor="pressure_regime")
+        return exposed["causal_classification"]["class"]
+
+    assert paired(control) == "UNRESOLVED"
+    control["survival_curve"][-1]["active_count"] = 1
+    assert paired(control) == "D"
+    assert paired(control, control.copy()) == "UNRESOLVED"
+    control["integrity"]["terminal_next_absolute_tick"] = 26000
+    assert paired(control) == "UNRESOLVED"

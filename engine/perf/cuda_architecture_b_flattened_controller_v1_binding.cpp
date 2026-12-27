@@ -3978,7 +3978,7 @@ pybind11::dict flattened_flat_dynamic_policy_food_birth_controller_v1(
         coherence_thrashing_weight,
         coherence_drive_volatility_weight,
         coherence_selfharm_weight,
-        coherence_pred_err_weight,
+        reporting_disable_prediction_error_selection_pressure ? 0.0 : coherence_pred_err_weight,
         status.data_ptr<int32_t>(),
         turnover_qualification_fault_stage,
         lifecycle_scratch_enabled

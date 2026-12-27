@@ -1819,6 +1819,10 @@ def test_wdl_existing_primitives_override_derived_internal_values(
     assert built.receipt["wdl"]["event_period_steps"] == 40
     assert built.receipt["wdl"]["radius"] == 2
     assert built.receipt["wdl"]["observation_dropout_rate"] == 0.25
+    assert built.receipt["wdl"]["cue_emission_enabled"] is False
+    assert built.receipt["wdl"]["cue_channel_available"] is False
+    assert built.receipt["wdl"]["cue_present_during_active_hazard"] is False
+    assert built.receipt["wdl"]["prior_cue_semantics"] == "scheduled_site_event_only"
 
 
 def test_wdl_period_override_fails_closed_when_phases_overlap(

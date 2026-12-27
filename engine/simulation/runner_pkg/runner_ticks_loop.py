@@ -71,6 +71,32 @@ class TickLoopMixin:
         elif missed_i > 0 and hit_i > 0:
             counts["policy_cache_partial_refill_ticks"] += 1
 
+    def _record_wdl_visibility(self) -> None:
+        """Count warnings available in the observation map, independent of occupancy."""
+        from env.gridworld_pkg.patch_world import wdl_visible_cue_map
+
+        current = wdl_visible_cue_map(self.env) > 0
+        prior = wdl_visible_cue_map(self.env, history=True) > 0
+        active = np.asarray(self.env.patch_delayed_hazard_active) > 0
+        hidden = prior & ~current & ~active
+        warned_active = int(np.count_nonzero(active & prior))
+        delay = max(1, int(getattr(self.env_cfg, "wdl_delayed_hazard_delay_steps", 8)))
+
+        def add(name, value):
+            setattr(self, name, getattr(self, name, 0) + int(value))
+
+        add("_wdl_delayed_hazard_tick_count_gen", 1)
+        add("_wdl_delayed_hazard_event_count_gen", self.env.wdl_delayed_hazard_event_count_last)
+        add("_wdl_delayed_hazard_cue_cell_count_sum_gen", np.count_nonzero(current))
+        add("_wdl_delayed_hazard_active_cell_count_sum_gen", np.count_nonzero(active))
+        add("_path1_drh0_cue_visible_steps_gen", current.any())
+        add("_path1_drh0_hidden_window_steps_gen", hidden.any())
+        add("_path1_drh0_hazard_active_steps_gen", active.any())
+        add("_wdl_delayed_hazard_cue_to_active_delay_sum_gen", delay * warned_active)
+        add("_wdl_delayed_hazard_cue_to_active_delay_count_gen", warned_active)
+        add("_wdl_delayed_hazard_cue_without_active_count_gen", np.count_nonzero(prior & ~active))
+        add("_wdl_delayed_hazard_active_without_prior_cue_count_gen", np.count_nonzero(active & ~prior))
+
     def _record_wdl_action_context_pre_env(self, alive, agent_ids_np, actions_np) -> None:
         """Record WDL cue/action context without changing actions or rewards."""
         cfg = getattr(self, "env_cfg", None)
@@ -81,7 +107,8 @@ class TickLoopMixin:
             return
         if not wdl_delayed_hazard_enabled(cfg):
             return
-        cue = np.asarray(getattr(self.env, "patch_delayed_hazard_cue"), dtype=np.float32)
+        from env.gridworld_pkg.patch_world import wdl_visible_cue_map
+        cue = wdl_visible_cue_map(self.env)
         active = np.asarray(getattr(self.env, "patch_delayed_hazard_active"), dtype=np.float32)
         pos_y = np.asarray(getattr(self.env, "agent_pos_y"), dtype=np.int32)
         pos_x = np.asarray(getattr(self.env, "agent_pos_x"), dtype=np.int32)
@@ -1852,30 +1879,7 @@ class TickLoopMixin:
             patch_abs_step = int(gen) * int(self.sim_cfg.steps_per_generation) + int(tick)
             self.env.patch_world_step(patch_abs_step)
             if bool(getattr(self.env_cfg, "wdl_delayed_hazard_enable", False)):
-                self._wdl_delayed_hazard_tick_count_gen = int(getattr(self, "_wdl_delayed_hazard_tick_count_gen", 0)) + 1
-                self._wdl_delayed_hazard_event_count_gen = int(getattr(self, "_wdl_delayed_hazard_event_count_gen", 0)) + int(getattr(self.env, "wdl_delayed_hazard_event_count_last", 0))
-                cue_cells = int(getattr(self.env, "wdl_delayed_hazard_cue_cell_count_last", 0))
-                active_cells = int(getattr(self.env, "wdl_delayed_hazard_active_cell_count_last", 0))
-                try:
-                    prior = np.asarray(getattr(self.env, "patch_delayed_hazard_prior_cue"), dtype=np.int8)
-                    cue = np.asarray(getattr(self.env, "patch_delayed_hazard_cue"), dtype=np.float32)
-                    active = np.asarray(getattr(self.env, "patch_delayed_hazard_active"), dtype=np.float32)
-                    hidden_cells = int(np.sum((prior > 0) & (cue <= 0.0) & (active <= 0.0)))
-                except Exception:
-                    hidden_cells = 0
-                self._wdl_delayed_hazard_cue_cell_count_sum_gen = float(getattr(self, "_wdl_delayed_hazard_cue_cell_count_sum_gen", 0.0)) + float(cue_cells)
-                self._wdl_delayed_hazard_active_cell_count_sum_gen = float(getattr(self, "_wdl_delayed_hazard_active_cell_count_sum_gen", 0.0)) + float(active_cells)
-                if cue_cells > 0:
-                    self._path1_drh0_cue_visible_steps_gen = int(getattr(self, "_path1_drh0_cue_visible_steps_gen", 0)) + 1
-                if hidden_cells > 0:
-                    self._path1_drh0_hidden_window_steps_gen = int(getattr(self, "_path1_drh0_hidden_window_steps_gen", 0)) + 1
-                if active_cells > 0:
-                    self._path1_drh0_hazard_active_steps_gen = int(getattr(self, "_path1_drh0_hazard_active_steps_gen", 0)) + 1
-                self._wdl_delayed_hazard_agent_cue_exposure_count_gen = int(getattr(self, "_wdl_delayed_hazard_agent_cue_exposure_count_gen", 0)) + int(cue_cells)
-                self._wdl_delayed_hazard_cue_to_active_delay_sum_gen = float(getattr(self, "_wdl_delayed_hazard_cue_to_active_delay_sum_gen", 0.0)) + float(getattr(self.env, "wdl_delayed_hazard_cue_to_active_delay_sum_last", 0.0))
-                self._wdl_delayed_hazard_cue_to_active_delay_count_gen = int(getattr(self, "_wdl_delayed_hazard_cue_to_active_delay_count_gen", 0)) + int(getattr(self.env, "wdl_delayed_hazard_cue_to_active_delay_count_last", 0))
-                self._wdl_delayed_hazard_cue_without_active_count_gen = int(getattr(self, "_wdl_delayed_hazard_cue_without_active_count_gen", 0)) + int(getattr(self.env, "wdl_delayed_hazard_cue_without_active_count_last", 0))
-                self._wdl_delayed_hazard_active_without_prior_cue_count_gen = int(getattr(self, "_wdl_delayed_hazard_active_without_prior_cue_count_gen", 0)) + int(getattr(self.env, "wdl_delayed_hazard_active_without_prior_cue_count_last", 0))
+                self._record_wdl_visibility()
             if bool(getattr(self.env_cfg, "prediction_demand_enable", False)):
                 self._prediction_demand_tick_count_gen = int(getattr(self, "_prediction_demand_tick_count_gen", 0)) + 1
                 self._prediction_demand_event_count_gen = int(getattr(self, "_prediction_demand_event_count_gen", 0)) + int(getattr(self.env, "prediction_demand_event_count_last", 0))
@@ -2983,54 +2987,7 @@ class TickLoopMixin:
                     _patch_abs_step = int(gen) * int(self.sim_cfg.steps_per_generation) + int(_tick)
                     self.env.patch_world_step(_patch_abs_step)
                     if bool(getattr(self.env_cfg, "wdl_delayed_hazard_enable", False)):
-                        self._wdl_delayed_hazard_tick_count_gen = int(
-                            getattr(self, "_wdl_delayed_hazard_tick_count_gen", 0)
-                        ) + 1
-                        self._wdl_delayed_hazard_event_count_gen = int(
-                            getattr(self, "_wdl_delayed_hazard_event_count_gen", 0)
-                        ) + int(getattr(self.env, "wdl_delayed_hazard_event_count_last", 0))
-                        cue_cells = int(getattr(self.env, "wdl_delayed_hazard_cue_cell_count_last", 0))
-                        active_cells = int(getattr(self.env, "wdl_delayed_hazard_active_cell_count_last", 0))
-                        try:
-                            prior = np.asarray(getattr(self.env, "patch_delayed_hazard_prior_cue"), dtype=np.int8)
-                            cue = np.asarray(getattr(self.env, "patch_delayed_hazard_cue"), dtype=np.float32)
-                            active = np.asarray(getattr(self.env, "patch_delayed_hazard_active"), dtype=np.float32)
-                            hidden_cells = int(np.sum((prior > 0) & (cue <= 0.0) & (active <= 0.0)))
-                        except Exception:
-                            hidden_cells = 0
-                        self._wdl_delayed_hazard_cue_cell_count_sum_gen = float(
-                            getattr(self, "_wdl_delayed_hazard_cue_cell_count_sum_gen", 0.0)
-                        ) + float(cue_cells)
-                        self._wdl_delayed_hazard_active_cell_count_sum_gen = float(
-                            getattr(self, "_wdl_delayed_hazard_active_cell_count_sum_gen", 0.0)
-                        ) + float(active_cells)
-                        if cue_cells > 0:
-                            self._path1_drh0_cue_visible_steps_gen = int(
-                                getattr(self, "_path1_drh0_cue_visible_steps_gen", 0)
-                            ) + 1
-                        if hidden_cells > 0:
-                            self._path1_drh0_hidden_window_steps_gen = int(
-                                getattr(self, "_path1_drh0_hidden_window_steps_gen", 0)
-                            ) + 1
-                        if active_cells > 0:
-                            self._path1_drh0_hazard_active_steps_gen = int(
-                                getattr(self, "_path1_drh0_hazard_active_steps_gen", 0)
-                            ) + 1
-                        self._wdl_delayed_hazard_agent_cue_exposure_count_gen = int(
-                            getattr(self, "_wdl_delayed_hazard_agent_cue_exposure_count_gen", 0)
-                        ) + int(cue_cells)
-                        self._wdl_delayed_hazard_cue_to_active_delay_sum_gen = float(
-                            getattr(self, "_wdl_delayed_hazard_cue_to_active_delay_sum_gen", 0.0)
-                        ) + float(getattr(self.env, "wdl_delayed_hazard_cue_to_active_delay_sum_last", 0.0))
-                        self._wdl_delayed_hazard_cue_to_active_delay_count_gen = int(
-                            getattr(self, "_wdl_delayed_hazard_cue_to_active_delay_count_gen", 0)
-                        ) + int(getattr(self.env, "wdl_delayed_hazard_cue_to_active_delay_count_last", 0))
-                        self._wdl_delayed_hazard_cue_without_active_count_gen = int(
-                            getattr(self, "_wdl_delayed_hazard_cue_without_active_count_gen", 0)
-                        ) + int(getattr(self.env, "wdl_delayed_hazard_cue_without_active_count_last", 0))
-                        self._wdl_delayed_hazard_active_without_prior_cue_count_gen = int(
-                            getattr(self, "_wdl_delayed_hazard_active_without_prior_cue_count_gen", 0)
-                        ) + int(getattr(self.env, "wdl_delayed_hazard_active_without_prior_cue_count_last", 0))
+                        self._record_wdl_visibility()
                     if bool(getattr(self.env_cfg, "prediction_demand_enable", False)):
                         self._prediction_demand_tick_count_gen = int(
                             getattr(self, "_prediction_demand_tick_count_gen", 0)

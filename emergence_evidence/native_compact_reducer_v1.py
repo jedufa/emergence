@@ -55,6 +55,8 @@ EXPORTED_SYMBOLS: Final[tuple[str, ...]] = (
     "eiel_native_compact_state_create_v1",
     "eiel_native_compact_state_configure_strategy_v1",
     "eiel_native_compact_state_configure_snapshot_world_v1",
+    "eiel_native_compact_state_enable_diploid_traits_v2",
+    "eiel_native_compact_state_population_totals_v2",
     "eiel_native_compact_state_configure_genotype_attribution_v1",
     "eiel_native_compact_state_configure_genotype_focal_ids_v1",
     "eiel_native_compact_state_configure_hereditary_birth_output_v1",
@@ -267,6 +269,8 @@ class NativeStrategyReceiptResultV1:
     death_events_by_strategy: tuple[int, ...]
     persistence_to_early_life_by_strategy: tuple[int, ...]
     terminal_alive_by_strategy: tuple[int, ...]
+    population_metric_totals: tuple[int, ...]
+    offspring_census_age_censored: tuple[tuple[int, int, int], ...]
     terminal_metric_totals_by_strategy: tuple[tuple[int, ...], ...]
     offspring_group_counts: tuple[tuple[int, int], ...]
     parent_pair_counts: tuple[tuple[int, int, int], ...]
@@ -727,6 +731,15 @@ def _configure_library(library: ctypes.CDLL) -> None:
     library.eiel_native_compact_state_configure_snapshot_world_v1.restype = (
         ctypes.c_int32
     )
+    library.eiel_native_compact_state_enable_diploid_traits_v2.argtypes = [
+        ctypes.c_void_p, ctypes.c_int64,
+    ]
+    library.eiel_native_compact_state_enable_diploid_traits_v2.restype = ctypes.c_int32
+    library.eiel_native_compact_state_population_totals_v2.argtypes = [
+        ctypes.c_void_p, ctypes.c_int64, ctypes.POINTER(I128V1), ctypes.c_int64,
+        uint64_p, ctypes.c_int64,
+    ]
+    library.eiel_native_compact_state_population_totals_v2.restype = ctypes.c_int32
     library.eiel_native_compact_state_configure_genotype_attribution_v1.argtypes = [
         ctypes.c_void_p,
         ctypes.c_int64,
@@ -1048,11 +1061,16 @@ class NativeCompactReducerStateV1:
         cell_id: str,
         tracked_policy_loci: Sequence[int],
         tracked_trait_loci: Sequence[int],
+        tracked_identity_mode: str = "exact_tracked_genotype_state_id_v1",
         strategy_count: int = 0,
         strategy_policy_masks: Mapping[str, int] | None = None,
         threshold_ticks: Sequence[int] = (),
         early_life_tick: int = 0,
     ) -> None:
+        if tracked_identity_mode not in (
+            "exact_tracked_genotype_state_id_v1", "exact_tracked_genotype_state_id_v2"
+        ):
+            raise NativeCompactReducerError("unknown tracked projection")
         policy_masks = dict(strategy_policy_masks or {})
         maximum_mask = (
             2**strategy_count - 1
@@ -1160,6 +1178,11 @@ class NativeCompactReducerStateV1:
             early_life_tick,
         )
         self._raise_state_status(status, "native snapshot configuration")
+        if tracked_identity_mode == "exact_tracked_genotype_state_id_v2":
+            status = self.artifact.library.eiel_native_compact_state_enable_diploid_traits_v2(
+                self._require_open(), world_index
+            )
+            self._raise_state_status(status, "native diploid projection")
 
     def configure_genotype_attribution(
         self,
@@ -1442,7 +1465,20 @@ class NativeCompactReducerStateV1:
         self._raise_state_status(status, "native strategy receipt")
         strategy_count = int(receipt.strategy_count)
         threshold_count = int(receipt.threshold_count)
+        population_totals = (I128V1 * DEATH_METRIC_FIELDS)()
+        offspring_rows = (ctypes.c_uint64 * (3 * threshold_count))()
+        status = self.artifact.library.eiel_native_compact_state_population_totals_v2(
+            self._require_open(), world_index, population_totals, DEATH_METRIC_FIELDS,
+            offspring_rows, threshold_count,
+        )
+        self._raise_state_status(status, "native unique population totals")
         return NativeStrategyReceiptResultV1(
+            offspring_census_age_censored=tuple(
+                tuple(offspring_rows[3 * i:3 * i + 3]) for i in range(threshold_count)
+            ),
+            population_metric_totals=tuple(
+                (int(value.high) << 64) + int(value.low) for value in population_totals
+            ),
             enabled=bool(receipt.enabled),
             finalized=bool(receipt.finalized),
             strategy_count=strategy_count,
@@ -1579,7 +1615,7 @@ class NativeCompactReducerStateV1:
             or result.get("schema_version")
             != "eiel_science_genotype_reproductive_attribution_v1"
             or result.get("identity_mode")
-            != "exact_tracked_genotype_state_id_v1"
+            not in ("exact_tracked_genotype_state_id_v1", "exact_tracked_genotype_state_id_v2")
             or result.get("group_scope")
             not in {None, "requested_focal_ids_v1"}
             or type(result.get("group_count")) is not int

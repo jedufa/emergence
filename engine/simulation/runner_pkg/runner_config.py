@@ -2045,6 +2045,8 @@ class SimConfig:
     force_prediction_default: bool = False
     reset_prediction_each_tick: bool = False
     disable_prediction_error_selection_pressure: bool = False
+    # Ordinary Python selection only. Zero removes the direct birth bonus.
+    offspring_fitness_weight: float = 1.0
     enable_experimental_prediction_cost_charging: bool = False
     prediction_cost_base: float = 0.0
     prediction_cost_per_lr: float = 0.001
@@ -2205,10 +2207,10 @@ class SimConfig:
     phase_e_e2_mutation_explosion_ratio: float = 0.75
     phase_e_e2_identity_mimicry_max_ratio: float = 0.15
 
-# -----------------------------
-# Legacy / general coherence penalty knobs
-# -----------------------------
-coherence_thrashing_weight: float = 0.15
-coherence_drive_jitter_weight: float = 0.08
-coherence_selfharm_weight: float = 3.0
-coherence_pred_err_weight: float = 1.25
+    # Selection and its pressure audit must read the same defaults.
+    coherence_thrashing_weight: float = 0.15
+    coherence_drive_jitter_weight: float = 0.08
+    coherence_selfharm_weight: float = 3.0
+    coherence_pred_err_weight: float = 1.25
+    coherence_episode0_pred_err_weight: float = 0.75
+    coherence_reset_shock_weight: float = 0.35

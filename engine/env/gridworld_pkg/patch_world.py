@@ -2115,9 +2115,24 @@ def _delayed_consequence_cue_observation_map(env: Any, cue_name: str, dropout_na
     return np.ascontiguousarray(cue * keep.astype(np.float32), dtype=np.float32)
 
 
-def _wdl_delayed_hazard_observation_cue_map(env: Any) -> np.ndarray:
+def wdl_visible_cue_map(env: Any, *, history: bool = False) -> np.ndarray:
+    """Visible current cue or visible history of this scheduled event.
+
+    The native v1 prior_cue buffer means scheduled, even in a cue-off arm.
+    Dropout is deterministic per site, so the very same mask projects both
+    views under fixed campaign settings. This does not imply agent uptake.
+    """
     cfg = getattr(env, "cfg", None)
-    cue = np.nan_to_num(np.clip(np.asarray(getattr(env, "patch_delayed_hazard_cue"), dtype=np.float32), 0.0, 1.0))
+    if not wdl_delayed_hazard_observation_enabled(cfg) or not getattr(cfg, "wdl_delayed_hazard_cue_enable", True):
+        return np.zeros_like(env.patch_delayed_hazard_cue, dtype=np.float32)
+    return _wdl_delayed_hazard_observation_cue_map(env, history=history)
+
+
+def _wdl_delayed_hazard_observation_cue_map(env: Any, *, history: bool = False) -> np.ndarray:
+    """Apply the native v1 deterministic dropout transform before channel gating."""
+    cfg = getattr(env, "cfg", None)
+    field = "patch_delayed_hazard_prior_cue" if history else "patch_delayed_hazard_cue"
+    cue = np.nan_to_num(np.clip(np.asarray(getattr(env, field), dtype=np.float32), 0.0, 1.0))
     dropout = _bounded(getattr(cfg, "wdl_delayed_hazard_observation_dropout_rate", 0.0), default=0.0, lo=0.0, hi=1.0)
     if dropout <= 0.0:
         return np.ascontiguousarray(cue, dtype=np.float32)
