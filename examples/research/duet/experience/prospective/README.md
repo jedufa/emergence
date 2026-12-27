@@ -91,10 +91,14 @@ outcome. This is a retrospective subgroup.
 | 3670150464 | 98034 | 5 / 4 | 455 / 0 |
 
 These outcomes show why a sensitive population history does not by
-itself demonstrate transmission. The [short-life follow-up](CHILDLESS_PLAN.md)
+itself demonstrate transmission. The [short-life follow-up](CHILDLESS.md)
 selects the shortest example to trace the intervening events. The
-[assembly audit](ASSEMBLY_PLAN.md) separately asks whether a child can
+[assembly audit](ASSEMBLY.md) separately asks whether a child can
 express a response through unchanged memory strands from its two parents.
+
+The [family replay and dosage check](FAMILY.md) show how easily a
+stronger readout can be mistaken for a newly assembled computation.
+The first family carried two nearly identical memory strands.
 
 ## Reproduce
 
@@ -123,3 +127,16 @@ row as well as by adjusting the energy feature at scoring.
 | panel.csv | `6f153a300ae53a09d6938cb6fe11d0cc1f5fd3a83c5ed611bce6b657d10ea1ca` |
 | effects.csv | `1a1de26ec3774ca64abf9d488299fdfcce999b2c7bb18efceebc43cd6773ad73` |
 | carriers.csv | `692e6eff0d5533c5f58e3594388dc2fd2cac7ba67e52c4480d944e96a966cfa6` |
+
+## Check the full evidence
+
+With all eleven CSV files together, run the following command and
+substitute that directory for DATA. This standard-library check reads
+the original panel, all 32 intact replays, the two selected histories
+and the single-origin dosage audit. It verifies the identities across
+those files, recomputes six derived summaries and prints fingerprints.
+It never chooses a different case or runs another simulation.
+
+```bash
+python3 -B examples/research/duet/experience/prospective/verify.py DATA
+```

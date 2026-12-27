@@ -1801,6 +1801,7 @@ include examples/research/duet/experience/aperiodic/DURATION.md
 include examples/research/duet/experience/aperiodic/GARDEN.md
 include examples/research/duet/experience/aperiodic/PLAN.md
 include examples/research/duet/experience/aperiodic/README.md
+include examples/research/duet/experience/aperiodic/TRANSFER.md
 include examples/research/duet/experience/aperiodic/audit.py
 include examples/research/duet/experience/aperiodic/calendar.cpp
 include examples/research/duet/experience/aperiodic/cross.cpp
@@ -1850,6 +1851,7 @@ include examples/research/duet/experience/contest/test_spread.py
 include examples/research/duet/experience/crosscheck/README.md
 include examples/research/duet/experience/crosscheck/probe.cpp
 include examples/research/duet/experience/crosscheck/test_diploid_oracle.py
+include examples/research/duet/experience/cycles/PLAN.md
 include examples/research/duet/experience/demo.py
 include examples/research/duet/experience/dormant/PLAN.md
 include examples/research/duet/experience/dormant/check.cpp
@@ -2074,9 +2076,11 @@ include examples/research/duet/experience/payment.cpp
 include examples/research/duet/experience/payment.py
 include examples/research/duet/experience/prospective/ASSEMBLY.md
 include examples/research/duet/experience/prospective/ASSEMBLY_PLAN.md
+include examples/research/duet/experience/prospective/CHILDLESS.md
 include examples/research/duet/experience/prospective/CHILDLESS_PLAN.md
 include examples/research/duet/experience/prospective/CONTEXT_PLAN.md
 include examples/research/duet/experience/prospective/DOSAGE_PLAN.md
+include examples/research/duet/experience/prospective/FAMILY.md
 include examples/research/duet/experience/prospective/FAMILY_PLAN.md
 include examples/research/duet/experience/prospective/PLAN.md
 include examples/research/duet/experience/prospective/README.md
@@ -2086,6 +2090,8 @@ include examples/research/duet/experience/prospective/check.cpp
 include examples/research/duet/experience/prospective/check_assembly.cpp
 include examples/research/duet/experience/prospective/childless.cpp
 include examples/research/duet/experience/prospective/childless.py
+include examples/research/duet/experience/prospective/dosage.cpp
+include examples/research/duet/experience/prospective/dosage.py
 include examples/research/duet/experience/prospective/family.cpp
 include examples/research/duet/experience/prospective/family.py
 include examples/research/duet/experience/prospective/panel.cpp
@@ -2094,6 +2100,7 @@ include examples/research/duet/experience/prospective/test_assembly.py
 include examples/research/duet/experience/prospective/test_childless.py
 include examples/research/duet/experience/prospective/test_family.py
 include examples/research/duet/experience/prospective/test_prospective.py
+include examples/research/duet/experience/prospective/verify.py
 include examples/research/duet/experience/random_pair/PLAN.md
 include examples/research/duet/experience/random_pair/analyze.py
 include examples/research/duet/experience/random_pair/pilot.cpp
