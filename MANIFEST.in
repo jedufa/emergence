@@ -1974,6 +1974,7 @@ include examples/research/duet/experience/filters/exchange.py
 include examples/research/duet/experience/filters/fields.py
 include examples/research/duet/experience/filters/independent.hpp
 include examples/research/duet/experience/filters/inheritance/SCREEN.md
+include examples/research/duet/experience/filters/inheritance/screen.py
 include examples/research/duet/experience/filters/inheritance/transport.csv
 include examples/research/duet/experience/filters/inheritance/transport.py
 include examples/research/duet/experience/filters/joint.py
@@ -2041,8 +2042,12 @@ include examples/research/duet/experience/headroom/blank.cpp
 include examples/research/duet/experience/headroom/blank.py
 include examples/research/duet/experience/headroom/check.cpp
 include examples/research/duet/experience/headroom/from_birth/PLAN.md
+include examples/research/duet/experience/headroom/from_birth/TRAJECTORY.md
 include examples/research/duet/experience/headroom/from_birth/analyze.py
+include examples/research/duet/experience/headroom/from_birth/replay.py
 include examples/research/duet/experience/headroom/from_birth/run.py
+include examples/research/duet/experience/headroom/from_birth/test_from_birth.py
+include examples/research/duet/experience/headroom/from_birth/trajectory.py
 include examples/research/duet/experience/headroom/from_birth/world.cpp
 include examples/research/duet/experience/headroom/frozen.cpp
 include examples/research/duet/experience/headroom/frozen.py
