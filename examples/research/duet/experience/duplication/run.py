@@ -16,7 +16,7 @@ from examples.research.duet.experience.opening import run as opening
 from examples.research.duet.experience.origin_link.no_new import origins
 from examples.research.duet.experience.upkeep.run import require
 
-SEEDS = [3950000033 + 16249*i for i in range(512)]
+SEEDS = [3950000034 + 16249*i for i in range(512)]
 ARMS = ("blank","copy","random")
 FORK = ("normal","third","remove")
 MEASURES = "active ticks decisions births paid altered".split()
