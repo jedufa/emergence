@@ -88,15 +88,15 @@ def validate_bins(data,treatment):
                 per_gather=(values["before"]-mean)/values["gathers"] if values["gathers"] else None)
 
 
-def analyze(panel,root,out):
-    expected=cohort.inputs(panel)
+def analyze(panel,root,out,*,sources=None,seeds=SEEDS,fields=FIELDS,labels=BINS):
+    expected=cohort.inputs(panel) if sources is None else sources
     with (root/"prefix.csv").open(newline="") as src:
         require(list(csv.reader(src))==[["seed","prefix"],*[[str(s),expected[s,"S2400"][2][0][0]]
-                for s in SEEDS]],"changed source prefix")
+                for s in seeds]],"changed source prefix")
     groups={}
     with (root/"bins.csv").open(newline="") as src:
         reader=csv.reader(src)
-        require(next(reader,None)==BINS,"bin labels")
+        require(next(reader,None)==labels,"bin labels")
         for raw in reader:
             r=dict(zip(BINS,map(int,raw),strict=True))
             groups.setdefault((r["seed"],r["field"],r["shuffled"]),[]).append(r)
@@ -105,11 +105,11 @@ def analyze(panel,root,out):
     with (root/"panel.csv").open(newline="") as src:
         reader=csv.reader(src)
         require(next(reader,None)==HEADER,"unexpected matched panel")
-        for seed in SEEDS:
+        for seed in seeds:
             original=expected[seed,"S2400"][2]
             require([next(reader,None) for _ in range(24)]==
                     [[str(seed),"-1",*r[1:]] for r in original[:24]],"mild history mismatch")
-            for field in [seed,*FIELDS]:
+            for field in [seed,*fields]:
                 episodes=[]
                 for arm in (0,1):
                     block=[next(reader,[]) for _ in range(4)]

@@ -1989,6 +1989,7 @@ include examples/research/duet/experience/growth/study.cpp
 include examples/research/duet/experience/growth/study.py
 include examples/research/duet/experience/headroom/ACCESS.md
 include examples/research/duet/experience/headroom/ATTRIBUTION.md
+include examples/research/duet/experience/headroom/BLANK.md
 include examples/research/duet/experience/headroom/PLAN.md
 include examples/research/duet/experience/headroom/REGISTER.md
 include examples/research/duet/experience/headroom/analyze.py
@@ -2212,6 +2213,7 @@ include examples/research/duet/experience/origin_link/ASSIGNMENT.md
 include examples/research/duet/experience/origin_link/BEHAVIOR.md
 include examples/research/duet/experience/origin_link/CALENDAR.md
 include examples/research/duet/experience/origin_link/DIFFERENCE.md
+include examples/research/duet/experience/origin_link/FORECAST.md
 include examples/research/duet/experience/origin_link/HISTORY.md
 include examples/research/duet/experience/origin_link/MOTORS.md
 include examples/research/duet/experience/origin_link/OTHER_WORLDS.md
@@ -2223,6 +2225,8 @@ include examples/research/duet/experience/origin_link/allocate.py
 include examples/research/duet/experience/origin_link/analyze.py
 include examples/research/duet/experience/origin_link/assignment.cpp
 include examples/research/duet/experience/origin_link/assignment.hpp
+include examples/research/duet/experience/origin_link/behavior.hpp
+include examples/research/duet/experience/origin_link/behavior.py
 include examples/research/duet/experience/origin_link/cohort.py
 include examples/research/duet/experience/origin_link/difference.py
 include examples/research/duet/experience/origin_link/exchange.hpp
@@ -2240,6 +2244,7 @@ include examples/research/duet/experience/origin_link/run.py
 include examples/research/duet/experience/origin_link/stress.cpp
 include examples/research/duet/experience/origin_link/test_assignment.py
 include examples/research/duet/experience/origin_link/test_link.py
+include examples/research/duet/experience/origin_link/test_origin_prediction.py
 include examples/research/duet/experience/origin_link/trace.py
 include examples/research/duet/experience/origin_link/triangle.py
 include examples/research/duet/experience/origin_link/validation.py
