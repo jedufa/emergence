@@ -2157,6 +2157,11 @@ include examples/research/duet/autopilot/lifetime/rosters/test_rosters.py
 include examples/research/duet/autopilot/lifetime/test_assay.py
 include examples/research/duet/autopilot/lifetime/threshold/LIVE_PLAN.md
 include examples/research/duet/autopilot/lifetime/threshold/PLAN.md
+include examples/research/duet/autopilot/lifetime/threshold/RANGE_PLAN.md
+include examples/research/duet/autopilot/lifetime/threshold/__init__.py
+include examples/research/duet/autopilot/lifetime/threshold/contexts.csv
+include examples/research/duet/autopilot/lifetime/threshold/entries.json
+include examples/research/duet/autopilot/lifetime/threshold/entry.py
 include examples/research/duet/autopilot/lifetime/transmission/PLAN.md
 include examples/research/duet/autopilot/lifetime/transmission/README.md
 include examples/research/duet/autopilot/lifetime/transmission/__init__.py
