@@ -2156,6 +2156,7 @@ include examples/research/duet/autopilot/lifetime/retention/mechanism.json
 include examples/research/duet/autopilot/lifetime/retention/mechanism.py
 include examples/research/duet/autopilot/lifetime/retention/parentage/DEBIT.md
 include examples/research/duet/autopilot/lifetime/retention/parentage/PLAN.md
+include examples/research/duet/autopilot/lifetime/retention/parentage/README.md
 include examples/research/duet/autopilot/lifetime/retention/parentage/UPKEEP.md
 include examples/research/duet/autopilot/lifetime/retention/parentage/__init__.py
 include examples/research/duet/autopilot/lifetime/retention/parentage/assembly/PLAN.md
@@ -2171,6 +2172,11 @@ include examples/research/duet/autopilot/lifetime/retention/parentage/measure.py
 include examples/research/duet/autopilot/lifetime/retention/parentage/native.py
 include examples/research/duet/autopilot/lifetime/retention/parentage/parents.csv
 include examples/research/duet/autopilot/lifetime/retention/parentage/propagation/PLAN.md
+include examples/research/duet/autopilot/lifetime/retention/parentage/propagation/README.md
+include examples/research/duet/autopilot/lifetime/retention/parentage/propagation/__init__.py
+include examples/research/duet/autopilot/lifetime/retention/parentage/propagation/chains.json
+include examples/research/duet/autopilot/lifetime/retention/parentage/propagation/run.py
+include examples/research/duet/autopilot/lifetime/retention/parentage/propagation/test_chains.py
 include examples/research/duet/autopilot/lifetime/retention/parentage/stale.hpp
 include examples/research/duet/autopilot/lifetime/retention/parentage/summary.json
 include examples/research/duet/autopilot/lifetime/retention/parentage/test_descent.py
