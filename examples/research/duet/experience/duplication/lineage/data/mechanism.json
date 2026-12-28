@@ -1,0 +1,208 @@
+{
+  "action_changes": {
+    "remove_all": 57,
+    "remove_complement": 37,
+    "remove_links": 30,
+    "remove_sensor": 7,
+    "remove_third": 37,
+    "replace_lag3": 19
+  },
+  "ancestry_nodes": 1220,
+  "gather_rest_changes_on_link_removal": 29,
+  "hops_range": [
+    77,
+    120
+  ],
+  "linear_mismatch_in_observed_histories": 0,
+  "link_removal_and_lag3_replacement_overlap": 16,
+  "roots": [
+    {
+      "sign": "-1",
+      "site": "31",
+      "source_row": "1",
+      "strand": "1",
+      "surviving_marks": 308,
+      "tick": "39025",
+      "writer": "114612"
+    },
+    {
+      "sign": "1",
+      "site": "22",
+      "source_row": "0",
+      "strand": "1",
+      "surviving_marks": 57,
+      "tick": "41941",
+      "writer": "123314"
+    }
+  ],
+  "row2_linear_polynomial_before_after_removing_the_link": [
+    {
+      "after": [
+        -1,
+        1,
+        -1
+      ],
+      "before": [
+        -1,
+        2,
+        -1
+      ],
+      "carriers": 137,
+      "changed_action": 28
+    },
+    {
+      "after": [
+        -1,
+        2,
+        -1
+      ],
+      "before": [
+        -1,
+        2,
+        -1
+      ],
+      "carriers": 24,
+      "changed_action": 0
+    },
+    {
+      "after": [
+        -1,
+        1,
+        0
+      ],
+      "before": [
+        -1,
+        1,
+        0
+      ],
+      "carriers": 21,
+      "changed_action": 0
+    },
+    {
+      "after": [
+        -1,
+        0,
+        0
+      ],
+      "before": [
+        -1,
+        1,
+        0
+      ],
+      "carriers": 8,
+      "changed_action": 1
+    },
+    {
+      "after": [
+        -1,
+        0,
+        -1
+      ],
+      "before": [
+        -1,
+        1,
+        -1
+      ],
+      "carriers": 5,
+      "changed_action": 0
+    },
+    {
+      "after": [
+        0,
+        0,
+        0
+      ],
+      "before": [
+        0,
+        0,
+        0
+      ],
+      "carriers": 3,
+      "changed_action": 0
+    },
+    {
+      "after": [
+        -1,
+        0,
+        -1
+      ],
+      "before": [
+        -1,
+        0,
+        -1
+      ],
+      "carriers": 3,
+      "changed_action": 0
+    },
+    {
+      "after": [
+        -1,
+        1,
+        -1
+      ],
+      "before": [
+        -1,
+        1,
+        -1
+      ],
+      "carriers": 2,
+      "changed_action": 0
+    },
+    {
+      "after": [
+        -1,
+        0,
+        1
+      ],
+      "before": [
+        -1,
+        -1,
+        1
+      ],
+      "carriers": 1,
+      "changed_action": 1
+    },
+    {
+      "after": [
+        0,
+        1,
+        0
+      ],
+      "before": [
+        0,
+        1,
+        0
+      ],
+      "carriers": 1,
+      "changed_action": 0
+    },
+    {
+      "after": [
+        -1,
+        1,
+        1
+      ],
+      "before": [
+        -1,
+        0,
+        1
+      ],
+      "carriers": 1,
+      "changed_action": 0
+    },
+    {
+      "after": [
+        -1,
+        0,
+        0
+      ],
+      "before": [
+        -1,
+        0,
+        0
+      ],
+      "carriers": 1,
+      "changed_action": 0
+    }
+  ]
+}
