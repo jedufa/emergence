@@ -43,6 +43,9 @@ def validate(folder,comparison):
         check(x('eligible_ticks')+x('singletons')<=x('ticks'),'timing')
         for k in ['entry',*r.OUTCOMES]:
             check(a.digest.fullmatch(row[k+'_inputs_sha256']),'missing auxiliary history')
+        for k in r.OUTCOMES[1:]:
+            if not x(k+'_altered'):
+                check(row[k+'_inputs_sha256']==row['normal_inputs_sha256'],'unmodified history drift')
     return {'energy':old,**{arm:[x for x in panel if x['arm']==arm] for arm in r.ARMS[1:]}}
 
 

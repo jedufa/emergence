@@ -2204,7 +2204,16 @@ include examples/research/duet/experience/duplication/establishment/replication/
 include examples/research/duet/experience/duplication/establishment/replication/replicate.py
 include examples/research/duet/experience/duplication/establishment/run.py
 include examples/research/duet/experience/duplication/feedback/PROTOCOL.md
+include examples/research/duet/experience/duplication/feedback/README.md
 include examples/research/duet/experience/duplication/feedback/analyze.py
+include examples/research/duet/experience/duplication/feedback/data/alternate.csv
+include examples/research/duet/experience/duplication/feedback/data/control-alt.csv
+include examples/research/duet/experience/duplication/feedback/data/control-main.csv
+include examples/research/duet/experience/duplication/feedback/data/energy.csv
+include examples/research/duet/experience/duplication/feedback/data/identity.txt
+include examples/research/duet/experience/duplication/feedback/data/panel.csv
+include examples/research/duet/experience/duplication/feedback/data/summary.csv
+include examples/research/duet/experience/duplication/feedback/data/tests.csv
 include examples/research/duet/experience/duplication/feedback/driver.py
 include examples/research/duet/experience/duplication/feedback/experiment.cpp
 include examples/research/duet/experience/duplication/feedback/run.py
@@ -2213,6 +2222,10 @@ include examples/research/duet/experience/duplication/feedback/stress.cpp
 include examples/research/duet/experience/duplication/feedback/stress.json
 include examples/research/duet/experience/duplication/feedback/stress.py
 include examples/research/duet/experience/duplication/feedback/timing/PROTOCOL.md
+include examples/research/duet/experience/duplication/feedback/timing/README.md
+include examples/research/duet/experience/duplication/feedback/timing/data/alt.csv
+include examples/research/duet/experience/duplication/feedback/timing/data/main.csv
+include examples/research/duet/experience/duplication/feedback/timing/data/summary.csv
 include examples/research/duet/experience/duplication/feedback/timing/schedule.hpp
 include examples/research/duet/experience/duplication/feedback/timing/study.py
 include examples/research/duet/experience/duplication/lineage/PLAN.md
