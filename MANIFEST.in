@@ -2197,6 +2197,7 @@ include examples/research/duet/autopilot/lifetime/threshold/LIVE_PLAN.md
 include examples/research/duet/autopilot/lifetime/threshold/ORDER_PLAN.md
 include examples/research/duet/autopilot/lifetime/threshold/PLAN.md
 include examples/research/duet/autopilot/lifetime/threshold/RANGE_PLAN.md
+include examples/research/duet/autopilot/lifetime/threshold/README.md
 include examples/research/duet/autopilot/lifetime/threshold/TRANSPLANT.md
 include examples/research/duet/autopilot/lifetime/threshold/__init__.py
 include examples/research/duet/autopilot/lifetime/threshold/contexts.csv
@@ -2216,6 +2217,9 @@ include examples/research/duet/autopilot/lifetime/threshold/orientation.json
 include examples/research/duet/autopilot/lifetime/threshold/orientation.py
 include examples/research/duet/autopilot/lifetime/threshold/span.json
 include examples/research/duet/autopilot/lifetime/threshold/span.py
+include examples/research/duet/autopilot/lifetime/threshold/strict.json
+include examples/research/duet/autopilot/lifetime/threshold/strict.py
+include examples/research/duet/autopilot/lifetime/threshold/test_threshold.py
 include examples/research/duet/autopilot/lifetime/threshold/transfer.json
 include examples/research/duet/autopilot/lifetime/threshold/transplant.cpp
 include examples/research/duet/autopilot/lifetime/threshold/transplant.py
