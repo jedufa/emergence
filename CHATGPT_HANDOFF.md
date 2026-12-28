@@ -4,7 +4,7 @@
 
 Use the main branch for new science. CPU and GPU are [peer scientific tracks](docs/release/CPU_GPU_RESEARCH_TRACKS.md). The [branch integration record](docs/release/SCIENCE_CONTINUITY_20261228.md#second-consolidation) records the source identities and tests. The [birth investigator](examples/research/duet/autopilot/README.md), [optional scientific consultation](examples/research/duet/autopilot/consult/README.md), compact research commands and [overnight admission](examples/research/duet/experience/cuda/overnight/README.md) now coexist.
 
-Review both tracks at every restart using `assist tracks --cpu CPU_ROOT --gpu GPU_ROOT` where roots are available. The next CPU delay study and GPU overnight design are independent priorities, not a hierarchy.
+Review both tracks at every restart using `assist tracks --cpu CPU_ROOT --gpu GPU_ROOT` where roots are available. The CPU mechanism investigation and GPU overnight design have independent next steps.
 
 Preserve each previous run's exact source revision for continuation and keep the original scientific evidence. Do not start the overnight design until the known identifier collisions are resolved and admission passes on the GPU machine. No new science ran as part of this source integration.
 
@@ -17,7 +17,16 @@ Use the [research commands](tools/assist/README.md) whenever possible to
 reduce token use. Keep full records on disk and check primary evidence
 before drawing conclusions. Follow the repository's `AGENTS.md` guidance.
 
-Read [the delay study](examples/research/duet/experience/duplication/delay/README.md)
+The [matched CPU study](examples/research/duet/experience/duplication/delay/matched/README.md)
+found a paired interaction. Signed harvest yielded 22/96 survivors with usable
+timing, 7/96 with ordinary inheritance and 8/96 with paid sham. Energy alone
+yielded zero in all three arms. The interaction estimates repeat the harvest
+contrasts because every energy contrast tied. All 421 early losses count.
+Check `assist investigate delay` and `assist memory` before follow-up.
+Keep the [combined interventions](examples/research/duet/experience/duplication/delay/matched/readings/PROTOCOL.md)
+separate from those six tests.
+
+For the earlier work, read [the delay study](examples/research/duet/experience/duplication/delay/README.md)
 and [replay guide](examples/research/duet/experience/duplication/delay/REPLAY.md)
 first. This completes the delayed-link experiment proposed in the previous
 handoff below. The earlier discovery record remains a baseline. No
@@ -56,13 +65,11 @@ Run the offline audit from the root, including the new studies.
 
     python3 -BS examples/research/duet/experience/verify_inheritance_studies.py --section memory
 
-**Next CPU priority.** Independently test usable delays against both
-ordinary and paid sham on the same fresh founders under both sensory
-conditions. Predeclare a paired interaction and count every assignment.
-The reported 96-key panels used distinct founders and different behavioral
-criteria. Do not treat them as one randomized factorial comparison.
-Investigate signed exception 1647796272 and the failed energy history
-1667406903 separately. Record the design and evidence, check current
+**Next CPU priority.** Test the joint effect of timing removal and
+substituting the third harvest on both fields. Five of 21 intact
+two-field survivors survived both timing removals. Check all 27 entrants,
+keep previous exception 1647796272 separate and treat the failed energy
+history 1667406903 as its own question. Record the design and evidence, check current
 reservations and audit the latest autopilot before a new survey. Preserve
 the old historical references, privacy boundary and overnight GPU scope.
 

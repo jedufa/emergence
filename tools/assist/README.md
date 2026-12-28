@@ -38,7 +38,95 @@ An unavailable root does not hide the other route. Use `--full` before the
 command for detailed supervisor records. This is local, read-only status, not
 an audit or launch permission.
 
-## Before and after
+## Routine work with less repeated input
+
+Run the following examples in a private working directory outside the
+checkout. Keep the shell in the repository root. Read each initial briefing
+before saving its checkpoint for subsequent use.
+
+```sh
+work=$(mktemp -d)
+export EIEL_ASSIST_METRICS="$work/costs.jsonl"
+emergence_assist resume --save "$work/start"
+emergence_assist memory --save "$work/notes"
+emergence_assist resume --restore "$work/start" --delta
+emergence_assist memory --restore "$work/notes"
+emergence_assist --full memory --lookup sensor-interaction
+emergence_assist metrics
+```
+
+- The resume checkpoint records Git identity and the content digests of
+  indexed regular files, including uncommitted changes. A version 2
+  checkpoint is required for `--delta`. Paths and previous notes stay in
+  the private checkpoint. Untracked contents are excluded. Review any
+  dirty checkout independently. Use `--full` before `resume` for every
+  changed path. A checkout without Git can use its own archive checkpoint.
+- [Reviewed observations](knowledge.json) carry source hashes, line
+  references, track and confidence. `memory` validates every citation
+  before returning a filtered answer. Filters retain limitations,
+  contradictions, failures and the next step for both tracks. It reports
+  altered or missing source files before accepting a new checkpoint.
+  Recheck the science before updating a citation. This registry is curated
+  and can miss new results until a reviewer records them.
+- To advance a checkpoint, add `--save NEW` to a restore and keep the new
+  file only after review. Neither checkpoint replaces evidence or
+  preserves uncommitted work. Protect private files and avoid sharing them.
+- `EIEL_ASSIST_METRICS` or the global `--metrics-path` enables per-command
+  accounting in an absolute owner-only file outside the checkout.
+  The ledger stores command category, mode, exit, status, response bytes
+  and elapsed microseconds including waits. It excludes argument values,
+  output text, paths, prompts, model calls and the metrics query itself.
+  A metrics write failure warns without changing the command outcome.
+  Use `metrics --session FILE` for optional cumulative session counters,
+  or `evaluate FILE` for [reviewed A/B results](EVALUATION.md) including
+  retry costs, missed evidence and measured allowance if available.
+
+For a small change, start with `code impact PATH --brief` and use
+`code impact PATH --why CONSUMER` for a shortest static dependency chain.
+Inspect source for conditional, generated and runtime relationships.
+`regress --changed REF --brief --logs NEW_DIR` reduces a successful
+mapped run to counts while retaining all logs and checks.json. Failures,
+unmapped paths and skips stay visible. The admission and budget tests use
+the release environment with CPU PyTorch, NumPy, PyYAML and pytest.
+For a verified delivery use `release verify --branch main --ci --wait 600
+--brief --receipt NEW_FILE` with an external path. Only an exact match
+with a saved receipt yields the short success answer.
+
+## Audited CPU investigations
+
+```sh
+emergence_assist investigate delay
+emergence_assist investigate birth "$BIRTH_ROOT"
+emergence_assist investigate birth "$BIRTH_ROOT" --case 2297014846 174285
+```
+
+The [matched panel](../../examples/research/duet/experience/duplication/delay/matched/README.md)
+audits 576 assignments, including early losses, before reporting six
+paired tests. Its two interactions repeat the corresponding harvest
+contrasts because no energy-only history survived. Do not count these
+as independent confirmations.
+
+Birth inspection runs the native auditor. By default it shows the first
+hit or the first screened case, limits, and up to eight additional hit keys.
+Use `--full` before the command to see all cases. To execute a new
+historical replay on CPU, first follow the [autopilot preparation
+steps](../../examples/research/duet/autopilot/README.md). Then run
+`emergence_assist investigate birth "$work/birth" --replay`. For an
+existing eligible prospect survey, use a **new** root followed by
+`--from-survey SURVEY --index N --limit N` with an independently cleared
+field allocation. Use `--resume` only with the same plan and source. No
+agent consultation or GPU launch is involved. Keep the private campaign
+and its full report for audit.
+
+Use `tracks --cpu ROOT --gpu ROOT > "$work/routes.json"` for a baseline,
+then repeat with `--since "$work/routes.json"`. A quiet reply is only a
+delta. Keep the complete baseline for the next poll. The same applies
+to `watch ROOT --since SNAPSHOT --brief`. Errors and interrupted jobs
+remain visible on repeated checks. Use `watch ROOT --after CURSOR` for
+subsequent consultation pages. A status observation is not an evidence
+audit. Live CPU timing studies show progress without revealing results.
+
+## First benchmark before incremental commands
 
 Measured on Linux using the public source tree of
 [8fce353156dd](https://github.com/jedufa/emergence/commit/8fce353156dd4bef4f96ae9761fed4a0468c675a)
@@ -109,7 +197,8 @@ emergence_assist code impact examples/research/duet/experience/duplication/spare
 ```
 
 The checkpoint saves the note, topic, revision and handoff identity outside
-the checkout. It cannot restore uncommitted edits. Deltas compare commits.
+the checkout. It cannot restore uncommitted edits. The legacy `--since`
+view compares committed paths.
 Evidence search ranks indexed Markdown and CSV passages with possible
 caveats and manifest status. Check the source, particularly when matches
 are missing, clipped or contradictory. Code navigation follows static
@@ -118,8 +207,11 @@ imports and includes. Generated and dynamic dependencies may be missed.
 ## Register a matched experiment and analyze every founder
 
 Save this example as `$work/pilot.json`. Use a shared private registry for
-real plans and pass any additional reserved identifiers as whitespace-separated
-integers with `--reserved FILE`.
+real plans. Creation checks the indexed tables and known fixed Duet
+schedules, including the full signed-copy GPU allocation. Supply private,
+dynamic and unindexed identifiers as whitespace-separated integers with
+`--reserved FILE`. Verification rechecks the saved plan and local conflicts.
+It does not reserve the historical identifiers a second time.
 
 ```json
 {"name":"pilot","backend":"cpu","first":1200000001,"stride":1009,"founders":12,"arms":["copy","sham"],"contrasts":[["copy","sham"]]}
@@ -205,7 +297,7 @@ one origin, successful validation, ancestry, a guarded update and remote
 readback. `release verify --branch main --ci --wait 600` also uses the
 authenticated GitHub CLI to check the push workflow for the exact revision.
 
-## Verification notes
+## Earlier verification notes
 
 - The ten selected suites passed locally with 117 tests, 69,629 differential
   births and the offline inheritance and panel audits. The panel verifier

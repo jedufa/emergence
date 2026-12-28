@@ -5,15 +5,26 @@ covers the task. This is the default way to reduce token use. Start with
 the smallest useful response, keep raw evidence on disk and expand only
 the relevant records. See [commands and measurements](tools/assist/README.md).
 
-- Start a research session with `assist resume`. Use `--topic` or restore
-  a private checkpoint to narrow the handoff.
+- Start with `assist resume` and `assist memory`. Save each response's
+  private checkpoint outside the checkout with `--save FILE`. After the
+  initial review use `resume --restore FILE --delta` and
+  `memory --restore FILE` with their respective checkpoints. Keep a new
+  checkpoint after reviewing changes. Resolve stale citations before use.
 - Use `evidence` to find findings and caveats, then `evidence --read FILE:LINE`
   to check the source. Use `code explain` or `code impact` before broad searches.
+  Use `code impact PATH --brief` first and `--why CONSUMER` for one path.
 - Treat CPU and GPU as peer research tracks. Follow the [shared lifecycle](docs/release/CPU_GPU_RESEARCH_TRACKS.md); review both tracks on restart and record independent readiness and priorities. Use `assist tracks` for a joint status report. Never silently substitute one backend for the other.
 - Use `experiment` for matched assignments, `analyze` for supported results,
   `watch` for campaign or autopilot status and `diagnose` for discrepancies.
+- Use `investigate delay` for the six registered tests and `investigate birth ROOT`
+  for audited birth cases. Use `tracks --since SNAPSHOT` for repeated checks.
 - Use `regress --changed REF --plan` to select checks, then run them.
-  Use `release` for source validation and authorized publication.
+  Use `--brief --logs DIR` to keep full logs outside the checkout.
+  Use `release` for source validation and authorized publication. Require
+  a saved `--receipt FILE` with brief revision checks.
+- For optional private measurement, set `EIEL_ASSIST_METRICS` to an absolute
+  file outside the checkout. Read `assist metrics` to see command costs.
+  Counts of output bytes or tokens do not measure total agent usage.
 
 Read the primary evidence when interpreting science, investigating a failure,
 or resolving omissions or contradictions. Use the underlying tools for

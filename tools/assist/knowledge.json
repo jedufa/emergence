@@ -1,0 +1,355 @@
+{
+  "schema": "emergence.memory.v1",
+  "records": [
+    {
+      "id": "peer-tracks",
+      "track": "both",
+      "kind": "decision",
+      "confidence": "policy",
+      "text": "Review both tracks independently. Pin backend, source and assignments. Keep early deaths, failures and nulls. A blocked route grants no permission to switch backends.",
+      "evidence": [
+        {
+          "at": "docs/release/CPU_GPU_RESEARCH_TRACKS.md:18",
+          "sha256": "3f6d3f5c41f479889729e4afd82cfa1de32380de27d6e50f96eae390c93433c1"
+        },
+        {
+          "at": "docs/release/CPU_GPU_RESEARCH_TRACKS.md:25",
+          "sha256": "3f6d3f5c41f479889729e4afd82cfa1de32380de27d6e50f96eae390c93433c1"
+        }
+      ]
+    },
+    {
+      "id": "signed-harvest",
+      "track": "cpu",
+      "kind": "finding",
+      "confidence": "supported",
+      "text": "On 192 fresh founders, 36 survived with signed harvest, 37 with its sign alone and one with energy alone. These counts do not establish that discarding magnitude helps.",
+      "evidence": [
+        {
+          "at": "examples/research/duet/experience/duplication/DISCOVERY.md:59",
+          "sha256": "170b293c9d5709a5a91b17ea2ea4531c6aada0188bd4f526318f0d8235b53ebe"
+        },
+        {
+          "at": "examples/research/duet/experience/duplication/DISCOVERY.md:73",
+          "sha256": "170b293c9d5709a5a91b17ea2ea4531c6aada0188bd4f526318f0d8235b53ebe"
+        }
+      ]
+    },
+    {
+      "id": "controller-width",
+      "track": "cpu",
+      "kind": "decision",
+      "confidence": "policy",
+      "text": "Keep six rows and the mating rule fixed during delay comparisons. Only 1,247 of 30,720 agents reached the row limit in the original copy sample. Optimal width remains open.",
+      "evidence": [
+        {
+          "at": "examples/research/duet/experience/duplication/DISCOVERY.md:90",
+          "sha256": "170b293c9d5709a5a91b17ea2ea4531c6aada0188bd4f526318f0d8235b53ebe"
+        },
+        {
+          "at": "examples/research/duet/experience/duplication/delay/README.md:206",
+          "sha256": "19c7b2985a7b2b9e6bd0557d84368d8816f48aae9974dcae8f41f2056a166b45"
+        }
+      ]
+    },
+    {
+      "id": "opening-assistance",
+      "track": "cpu",
+      "kind": "failure",
+      "confidence": "inconclusive",
+      "text": "Easing the parental balance threshold raised early survival from 40 to 53 of 192 fresh founders but missed the replication threshold (p = 0.079).",
+      "evidence": [
+        {
+          "at": "examples/research/duet/experience/duplication/DISCOVERY.md:176",
+          "sha256": "170b293c9d5709a5a91b17ea2ea4531c6aada0188bd4f526318f0d8235b53ebe"
+        }
+      ]
+    },
+    {
+      "id": "delay-survival",
+      "track": "cpu",
+      "kind": "finding",
+      "confidence": "supported",
+      "text": "With signed harvest in three phases, 13 of 96 survived with usable delays, two with paid sham and six with ordinary inheritance. Only the sham comparison was primary (adjusted p = 0.01477).",
+      "evidence": [
+        {
+          "at": "examples/research/duet/experience/duplication/delay/data/tests.csv:3",
+          "sha256": "8f5ec04b15e7a1bb0cd70015c8839f1e2c58193b83c77b0ddbe9e850c0cb9029"
+        },
+        {
+          "at": "examples/research/duet/experience/duplication/delay/README.md:42",
+          "sha256": "19c7b2985a7b2b9e6bd0557d84368d8816f48aae9974dcae8f41f2056a166b45"
+        }
+      ]
+    },
+    {
+      "id": "delay-actions",
+      "track": "cpu",
+      "kind": "failure",
+      "confidence": "inconclusive",
+      "text": "The signed study's other primary endpoint missed. Any sampled action switch occurred in 22 of 96 with delay and 18 with paid sham (adjusted p = 0.25).",
+      "evidence": [
+        {
+          "at": "examples/research/duet/experience/duplication/delay/data/tests.csv:2",
+          "sha256": "8f5ec04b15e7a1bb0cd70015c8839f1e2c58193b83c77b0ddbe9e850c0cb9029"
+        }
+      ]
+    },
+    {
+      "id": "timing-exception",
+      "track": "cpu",
+      "kind": "contradiction",
+      "confidence": "case",
+      "text": "Removing extra timing at scoring killed the same 12 of 13 signed survivors on both fields. Founder 1647796272 survived both flattened branches. Fields do not add founders.",
+      "evidence": [
+        {
+          "at": "examples/research/duet/experience/duplication/delay/README.md:60",
+          "sha256": "19c7b2985a7b2b9e6bd0557d84368d8816f48aae9974dcae8f41f2056a166b45"
+        }
+      ]
+    },
+    {
+      "id": "delay-path",
+      "track": "cpu",
+      "kind": "finding",
+      "confidence": "case",
+      "text": "In founder 1647277028, agent 150971 used one inherited tick to compare third and latest harvests. Removing that tick changed gather to rest at decision 50,415.",
+      "evidence": [
+        {
+          "at": "examples/research/duet/experience/duplication/delay/README.md:91",
+          "sha256": "19c7b2985a7b2b9e6bd0557d84368d8816f48aae9974dcae8f41f2056a166b45"
+        },
+        {
+          "at": "examples/research/duet/experience/duplication/delay/README.md:100",
+          "sha256": "19c7b2985a7b2b9e6bd0557d84368d8816f48aae9974dcae8f41f2056a166b45"
+        }
+      ]
+    },
+    {
+      "id": "balance-votes",
+      "track": "cpu",
+      "kind": "finding",
+      "confidence": "case",
+      "text": "In energy pilot 1647111814, one row compared fourth and third balances. Both populations survived substituting only the difference votes despite losing all carriers. Substituting both vote sets killed both.",
+      "evidence": [
+        {
+          "at": "examples/research/duet/experience/duplication/delay/README.md:125",
+          "sha256": "19c7b2985a7b2b9e6bd0557d84368d8816f48aae9974dcae8f41f2056a166b45"
+        },
+        {
+          "at": "examples/research/duet/experience/duplication/delay/README.md:152",
+          "sha256": "19c7b2985a7b2b9e6bd0557d84368d8816f48aae9974dcae8f41f2056a166b45"
+        }
+      ]
+    },
+    {
+      "id": "balance-replication",
+      "track": "cpu",
+      "kind": "failure",
+      "confidence": "inconclusive",
+      "text": "The energy-only pilot did not replicate. Zero of 96 fresh delay populations and one paid sham survived. Both adjusted p-values were 1. Founder 1667406903 responded strongly but died.",
+      "evidence": [
+        {
+          "at": "examples/research/duet/experience/duplication/delay/energy/tests.csv:3",
+          "sha256": "f4ebedb9ac0758bc6ea6446d0e5be4c97acf6891ae7844a18a5e8581621ce242"
+        },
+        {
+          "at": "examples/research/duet/experience/duplication/delay/README.md:187",
+          "sha256": "19c7b2985a7b2b9e6bd0557d84368d8816f48aae9974dcae8f41f2056a166b45"
+        }
+      ]
+    },
+    {
+      "id": "sensor-interaction",
+      "track": "cpu",
+      "kind": "finding",
+      "confidence": "supported",
+      "text": "Among 96 matched founders, signed harvest plus usable delays yielded 22 survivors, ordinary timing seven and paid sham eight. Both paired interactions passed after six-test correction. All three energy-only arms had zero survivors.",
+      "evidence": [
+        {
+          "at": "examples/research/duet/experience/duplication/delay/matched/README.md:3",
+          "sha256": "56b376599db5a2b07630016f86c7fecb4d773c8b591acf25b0c1309404cbd2a0"
+        },
+        {
+          "at": "examples/research/duet/experience/duplication/delay/matched/README.md:63",
+          "sha256": "56b376599db5a2b07630016f86c7fecb4d773c8b591acf25b0c1309404cbd2a0"
+        }
+      ]
+    },
+    {
+      "id": "matched-scope",
+      "track": "cpu",
+      "kind": "limitation",
+      "confidence": "inconclusive",
+      "text": "With all energy survival contrasts tied, the two interactions repeat the signed-harvest contrasts. These are dependent results. Sensor access changes the mutation options too. No inference of universal necessity or equivalence.",
+      "evidence": [
+        {
+          "at": "examples/research/duet/experience/duplication/delay/matched/README.md:23",
+          "sha256": "56b376599db5a2b07630016f86c7fecb4d773c8b591acf25b0c1309404cbd2a0"
+        },
+        {
+          "at": "examples/research/duet/experience/duplication/delay/matched/README.md:67",
+          "sha256": "56b376599db5a2b07630016f86c7fecb4d773c8b591acf25b0c1309404cbd2a0"
+        }
+      ]
+    },
+    {
+      "id": "matched-flattening",
+      "track": "cpu",
+      "kind": "finding",
+      "confidence": "observed",
+      "text": "Of 21 delay histories surviving both fields, 16 lost both under flattening at scoring and five survived both. Replacing the third harvest separately left zero original-field survivors across all harvest arms.",
+      "evidence": [
+        {
+          "at": "examples/research/duet/experience/duplication/delay/matched/README.md:76",
+          "sha256": "56b376599db5a2b07630016f86c7fecb4d773c8b591acf25b0c1309404cbd2a0"
+        },
+        {
+          "at": "examples/research/duet/experience/duplication/delay/matched/README.md:84",
+          "sha256": "56b376599db5a2b07630016f86c7fecb4d773c8b591acf25b0c1309404cbd2a0"
+        }
+      ]
+    },
+    {
+      "id": "forecast-miss",
+      "track": "cpu",
+      "kind": "failure",
+      "confidence": "case",
+      "text": "Both forecasts missed the only intact survivor among 64 starts. In founder 3695670965, restoring third-balance access after 64 ticks permitted survival and after 128 did not.",
+      "evidence": [
+        {
+          "at": "examples/research/duet/autopilot/checks/README.md:14",
+          "sha256": "ca3554b022e1452bc96de2df204d4c29082b961f2170245725572c821cb2dfc5"
+        },
+        {
+          "at": "examples/research/duet/autopilot/checks/README.md:37",
+          "sha256": "ca3554b022e1452bc96de2df204d4c29082b961f2170245725572c821cb2dfc5"
+        }
+      ]
+    },
+    {
+      "id": "consultation-removal",
+      "track": "cpu",
+      "kind": "contradiction",
+      "confidence": "case",
+      "text": "Removing a selected output did not always cause extinction. On field 2710396191, 344 survived. The four fields tested one origin, 2258686657.",
+      "evidence": [
+        {
+          "at": "examples/research/duet/autopilot/consult/PILOT.md:18",
+          "sha256": "d9f244adc97e68ba3930969d8b5c7082c18cfb531d43963941ed3285e1624a02"
+        }
+      ]
+    },
+    {
+      "id": "blind-investigation",
+      "track": "cpu",
+      "kind": "finding",
+      "confidence": "observed",
+      "text": "In two blind W32 blocks, 439 of 2,048 founders entered and 34 survived intact. None survived sustained substitution. For founder 2297014846, cancelling birth 174285 mattered despite zero surviving descendants. Parent transfers also changed.",
+      "evidence": [
+        {
+          "at": "examples/research/duet/autopilot/blind/RESULTS.md:58",
+          "sha256": "bd2b6387f56338691d375acb167f63e62531f83302feb802df9626ef12ede1ea"
+        },
+        {
+          "at": "examples/research/duet/autopilot/blind/RESULTS.md:22",
+          "sha256": "bd2b6387f56338691d375acb167f63e62531f83302feb802df9626ef12ede1ea"
+        }
+      ]
+    },
+    {
+      "id": "adaptive-search",
+      "track": "cpu",
+      "kind": "failure",
+      "confidence": "inconclusive",
+      "text": "On an enriched 32-founder panel, adaptive search found seven of twelve origins with field-dependent survival. The fixed schedule found eight for the same number of comparisons.",
+      "evidence": [
+        {
+          "at": "examples/research/duet/autopilot/blind/RESULTS.md:50",
+          "sha256": "bd2b6387f56338691d375acb167f63e62531f83302feb802df9626ef12ede1ea"
+        }
+      ]
+    },
+    {
+      "id": "cpu-next",
+      "track": "cpu",
+      "kind": "next",
+      "confidence": "planned",
+      "text": "Test the joint timing and reading substitutions for all 27 signed delay entrants, keeping earlier exception 1647796272 separate. A failed energy history, 1667406903, needs its own diagnosis.",
+      "evidence": [
+        {
+          "at": "examples/research/duet/experience/duplication/delay/matched/README.md:91",
+          "sha256": "56b376599db5a2b07630016f86c7fecb4d773c8b591acf25b0c1309404cbd2a0"
+        },
+        {
+          "at": "examples/research/duet/experience/duplication/delay/matched/readings/PROTOCOL.md:10",
+          "sha256": "f08a0660d23725da36fbda69088c3b575dc596d1d98d748e1a86274b00e31695"
+        }
+      ]
+    },
+    {
+      "id": "vector4",
+      "track": "gpu",
+      "kind": "finding",
+      "confidence": "observed",
+      "text": "The corrected vector4 W32 six-row replay matched 425,984 rows across 87 batches and 43 columns on compute capability 7.5. Reported active batch speedup was 26.28x. Original rows remain private.",
+      "evidence": [
+        {
+          "at": "examples/research/duet/experience/cuda/PROMOTION.md:7",
+          "sha256": "f48393adebfcc28f83a10a7d57db58aa793bf293ff6331d8399ff6a569520f36"
+        }
+      ]
+    },
+    {
+      "id": "cuda-scope",
+      "track": "gpu",
+      "kind": "limitation",
+      "confidence": "observed",
+      "text": "The overnight GPU route lacks the newer harvest sensor, mutable delays, recurrence and phase variants. Automatic GPU consultation is unavailable. CPU findings need separate route-specific tests.",
+      "evidence": [
+        {
+          "at": "examples/research/duet/experience/cuda/overnight/README.md:51",
+          "sha256": "905460d1fdc84ae217ec10a247c8d558d7331461b6a7460a5a865e4db55fbcc0"
+        },
+        {
+          "at": "docs/release/CPU_GPU_RESEARCH_TRACKS.md:55",
+          "sha256": "3f6d3f5c41f479889729e4afd82cfa1de32380de27d6e50f96eae390c93433c1"
+        }
+      ]
+    },
+    {
+      "id": "overnight-question",
+      "track": "gpu",
+      "kind": "hypothesis",
+      "confidence": "open",
+      "text": "When does third-balance dependence emerge? Test age, robustness across food fields and inherited strand exchange under fixed assignments. Horizon changes also move challenge onset.",
+      "evidence": [
+        {
+          "at": "examples/research/duet/experience/cuda/overnight/README.md:21",
+          "sha256": "905460d1fdc84ae217ec10a247c8d558d7331461b6a7460a5a865e4db55fbcc0"
+        },
+        {
+          "at": "examples/research/duet/experience/cuda/overnight/README.md:47",
+          "sha256": "905460d1fdc84ae217ec10a247c8d558d7331461b6a7460a5a865e4db55fbcc0"
+        }
+      ]
+    },
+    {
+      "id": "gpu-next",
+      "track": "gpu",
+      "kind": "next",
+      "confidence": "blocked",
+      "text": "The first stage B novel-field schedule collides with earlier campaigns. Amend assignments, check private reservations, pass device admission and the 512-world production rehearsal before any authorized launch.",
+      "evidence": [
+        {
+          "at": "examples/research/duet/experience/cuda/overnight/README.md:71",
+          "sha256": "905460d1fdc84ae217ec10a247c8d558d7331461b6a7460a5a865e4db55fbcc0"
+        },
+        {
+          "at": "examples/research/duet/experience/cuda/PROMOTION.md:53",
+          "sha256": "f48393adebfcc28f83a10a7d57db58aa793bf293ff6331d8399ff6a569520f36"
+        }
+      ]
+    }
+  ]
+}
