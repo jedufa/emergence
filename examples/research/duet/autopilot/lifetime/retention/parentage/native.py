@@ -15,7 +15,10 @@ def patch(cu, header, directory, alternate):
                 '    #include "../retention/parentage/stale.hpp"\n    Levels member')
     src.write_text(edit(src,code,'    w.finish();','    w.stale_finish();'))
     field = directory.parent/'growth/field.hpp'
-    field.write_text(edit(field,field.read_text(),
+    code=edit(field,field.read_text(),
+              'requires { observer.forks(z,score,poison,env.minimum); }',
+              'requires { observer.stale(z,score,poison,env.minimum); }')
+    field.write_text(edit(field,code,
                           '            observer.forks(z,score,poison,env.minimum);',
                           '            observer.stale(z,score,poison,env.minimum);'))
 
