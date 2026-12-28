@@ -82,8 +82,8 @@
     },
     {
       "path": "MANIFEST.in",
-      "sha256": "53492a0f82a8be295dce2d0bb62bb5497c001829404877d5cd81779fd29354c4",
-      "bytes": 455395,
+      "sha256": "e2d301839eeccbb7d462e9cae8dfacfb6f264abc64b9bfb651f208f81d9a4625",
+      "bytes": 455721,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -12975,6 +12975,18 @@
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
+      "path": "examples/research/duet/autopilot/lifetime/retention/parentage/debit.json",
+      "sha256": "91784dccdd02668c989eddeb1c4b9bc1c54403ded7e8e5648cb31e672284cd93",
+      "bytes": 10803,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/retention/parentage/debit.py",
+      "sha256": "06dd1891652dee921eb1ea32fd884506f07213bd5edfa1e7e0a35ca8c56d0bd8",
+      "bytes": 5172,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
       "path": "examples/research/duet/autopilot/lifetime/retention/parentage/descent.json",
       "sha256": "38787752c548b1a4d51e5ee00215f4a0c84f482b0fa2d25d5e77257c5265ee3e",
       "bytes": 23130,
@@ -12984,6 +12996,12 @@
       "path": "examples/research/duet/autopilot/lifetime/retention/parentage/descent.py",
       "sha256": "6a6b6d24d3c9f53bde66cd7a829f2a3c1304ebc022e07e38520a67d80fcc35b6",
       "bytes": 4445,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/retention/parentage/fees.py",
+      "sha256": "ed924cbc4afc7eaa23745107c9bd0d392027e181a74c94964ecec1c768b76423",
+      "bytes": 2780,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -13026,6 +13044,12 @@
       "path": "examples/research/duet/autopilot/lifetime/retention/parentage/test_descent.py",
       "sha256": "abca72c75f4576c872aef6589e4c1411a09b462190ac40a64119ce7aedb690e7",
       "bytes": 3892,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/retention/parentage/test_parentage.py",
+      "sha256": "5ccdd1133a2a281bc0be0f7a18afe2b3fa6ecf63233f5d63ea0ddf6720f68ff1",
+      "bytes": 2963,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {

@@ -2162,8 +2162,11 @@ include examples/research/duet/autopilot/lifetime/retention/parentage/assembly/P
 include examples/research/duet/autopilot/lifetime/retention/parentage/assembly/REVERSIONS.md
 include examples/research/duet/autopilot/lifetime/retention/parentage/contrast/AMOUNT.md
 include examples/research/duet/autopilot/lifetime/retention/parentage/contrast/PLAN.md
+include examples/research/duet/autopilot/lifetime/retention/parentage/debit.json
+include examples/research/duet/autopilot/lifetime/retention/parentage/debit.py
 include examples/research/duet/autopilot/lifetime/retention/parentage/descent.json
 include examples/research/duet/autopilot/lifetime/retention/parentage/descent.py
+include examples/research/duet/autopilot/lifetime/retention/parentage/fees.py
 include examples/research/duet/autopilot/lifetime/retention/parentage/measure.py
 include examples/research/duet/autopilot/lifetime/retention/parentage/native.py
 include examples/research/duet/autopilot/lifetime/retention/parentage/parents.csv
@@ -2171,6 +2174,7 @@ include examples/research/duet/autopilot/lifetime/retention/parentage/propagatio
 include examples/research/duet/autopilot/lifetime/retention/parentage/stale.hpp
 include examples/research/duet/autopilot/lifetime/retention/parentage/summary.json
 include examples/research/duet/autopilot/lifetime/retention/parentage/test_descent.py
+include examples/research/duet/autopilot/lifetime/retention/parentage/test_parentage.py
 include examples/research/duet/autopilot/lifetime/retention/parentage/witness/PLAN.md
 include examples/research/duet/autopilot/lifetime/retention/results.json
 include examples/research/duet/autopilot/lifetime/retention/run.py
