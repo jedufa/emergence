@@ -1799,6 +1799,8 @@ include examples/research/duet/autopilot/desk/reader.js
 include examples/research/duet/autopilot/desk/render.py
 include examples/research/duet/autopilot/desk/test_contract.py
 include examples/research/duet/autopilot/desk/test_render.py
+include examples/research/duet/autopilot/fieldwork/fresh/plan.json
+include examples/research/duet/autopilot/fieldwork/history/plan.json
 include examples/research/duet/autopilot/finder/PLAN.md
 include examples/research/duet/autopilot/finder/README.md
 include examples/research/duet/autopilot/finder/__init__.py
@@ -1814,6 +1816,8 @@ include examples/research/duet/autopilot/ingest/__init__.py
 include examples/research/duet/autopilot/ingest/__main__.py
 include examples/research/duet/autopilot/ingest/check_archive.py
 include examples/research/duet/autopilot/ingest/test_ingest.py
+include examples/research/duet/autopilot/inquiry/PROTOCOL.md
+include examples/research/duet/autopilot/inquiry/__init__.py
 include examples/research/duet/autopilot/lab.py
 include examples/research/duet/autopilot/mechanism/ENGINEERING.md
 include examples/research/duet/autopilot/mechanism/PLAN.md
