@@ -60,7 +60,7 @@ entrants alone is a different statistic.
   throughout development.
 * The [raw pairs](../readings/README.md) test whether the same
   information helps when the difference is left for the evolving
-  circuit to form. The [period study](period/PROTOCOL.md) changes the
+  circuit to form. The [period study](period/README.md) changes the
   schedule from the first tick of development.
 
 ## Reproduction
