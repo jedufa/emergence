@@ -1,0 +1,427 @@
+{
+  "families": {
+    "level": {
+      "counts": {
+        "anticipated": {
+          "coverage": 100,
+          "first": 0,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.0369935
+          ],
+          "missed_margins": {
+            "noise": 100,
+            "scrambled": 100,
+            "shortcut": 100
+          },
+          "missed_screen": 100,
+          "positive": false,
+          "target_met": true
+        },
+        "cue-only": {
+          "coverage": 100,
+          "first": 0,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.0369935
+          ],
+          "missed_margins": {
+            "noise": 100,
+            "scrambled": 100,
+            "shortcut": 100
+          },
+          "missed_screen": 100,
+          "positive": false,
+          "target_met": true
+        },
+        "finite": {
+          "coverage": 100,
+          "first": 0,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.0369935
+          ],
+          "missed_margins": {
+            "noise": 1,
+            "scrambled": 56,
+            "shortcut": 32
+          },
+          "missed_screen": 100,
+          "positive": false,
+          "target_met": true
+        },
+        "fixed": {
+          "coverage": 100,
+          "first": 0,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.0369935
+          ],
+          "missed_margins": {
+            "noise": 100,
+            "scrambled": 100,
+            "shortcut": 100
+          },
+          "missed_screen": 100,
+          "positive": false,
+          "target_met": true
+        },
+        "inference": {
+          "coverage": 100,
+          "first": 94,
+          "flags": 100,
+          "interval95": [
+            0.9630065,
+            1.0
+          ],
+          "missed_margins": {
+            "noise": 0,
+            "scrambled": 0,
+            "shortcut": 0
+          },
+          "missed_screen": 0,
+          "positive": true,
+          "target_met": true
+        },
+        "miss": {
+          "coverage": 100,
+          "first": 0,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.0369935
+          ],
+          "missed_margins": {
+            "noise": 100,
+            "scrambled": 100,
+            "shortcut": 100
+          },
+          "missed_screen": 100,
+          "positive": false,
+          "target_met": true
+        },
+        "one-shot": {
+          "coverage": 100,
+          "first": 86,
+          "flags": 100,
+          "interval95": [
+            0.9630065,
+            1.0
+          ],
+          "missed_margins": {
+            "noise": 0,
+            "scrambled": 0,
+            "shortcut": 0
+          },
+          "missed_screen": 0,
+          "positive": true,
+          "target_met": true
+        },
+        "periodic": {
+          "coverage": 100,
+          "first": 0,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.0369935
+          ],
+          "missed_margins": {
+            "noise": 100,
+            "scrambled": 100,
+            "shortcut": 100
+          },
+          "missed_screen": 100,
+          "positive": false,
+          "target_met": true
+        },
+        "random": {
+          "coverage": 100,
+          "first": 0,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.0369935
+          ],
+          "missed_margins": {
+            "noise": 100,
+            "scrambled": 100,
+            "shortcut": 100
+          },
+          "missed_screen": 100,
+          "positive": false,
+          "target_met": true
+        },
+        "scalar-clock": {
+          "coverage": 100,
+          "first": 0,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.0369935
+          ],
+          "missed_margins": {
+            "noise": 100,
+            "scrambled": 100,
+            "shortcut": 100
+          },
+          "missed_screen": 100,
+          "positive": false,
+          "target_met": true
+        },
+        "threshold": {
+          "coverage": 100,
+          "first": 0,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.0369935
+          ],
+          "missed_margins": {
+            "noise": 100,
+            "scrambled": 100,
+            "shortcut": 100
+          },
+          "missed_screen": 100,
+          "positive": false,
+          "target_met": true
+        },
+        "win-stay": {
+          "coverage": 100,
+          "first": 0,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.0369935
+          ],
+          "missed_margins": {
+            "noise": 100,
+            "scrambled": 100,
+            "shortcut": 100
+          },
+          "missed_screen": 100,
+          "positive": false,
+          "target_met": true
+        }
+      },
+      "panels_sha256": "e5826891595566009dd649be755bc77acff0d9fb8f046d876fbb2e69efd8f4e1"
+    },
+    "order": {
+      "counts": {
+        "anticipated": {
+          "coverage": 100,
+          "first": 0,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.0369935
+          ],
+          "missed_margins": {
+            "noise": 100,
+            "scrambled": 100,
+            "shortcut": 100
+          },
+          "missed_screen": 100,
+          "positive": false,
+          "target_met": true
+        },
+        "cue-only": {
+          "coverage": 100,
+          "first": 0,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.0369935
+          ],
+          "missed_margins": {
+            "noise": 100,
+            "scrambled": 100,
+            "shortcut": 100
+          },
+          "missed_screen": 100,
+          "positive": false,
+          "target_met": true
+        },
+        "finite": {
+          "coverage": 100,
+          "first": 0,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.0369935
+          ],
+          "missed_margins": {
+            "noise": 2,
+            "scrambled": 60,
+            "shortcut": 37
+          },
+          "missed_screen": 100,
+          "positive": false,
+          "target_met": true
+        },
+        "fixed": {
+          "coverage": 100,
+          "first": 0,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.0369935
+          ],
+          "missed_margins": {
+            "noise": 100,
+            "scrambled": 100,
+            "shortcut": 100
+          },
+          "missed_screen": 100,
+          "positive": false,
+          "target_met": true
+        },
+        "inference": {
+          "coverage": 100,
+          "first": 93,
+          "flags": 100,
+          "interval95": [
+            0.9630065,
+            1.0
+          ],
+          "missed_margins": {
+            "noise": 0,
+            "scrambled": 0,
+            "shortcut": 0
+          },
+          "missed_screen": 0,
+          "positive": true,
+          "target_met": true
+        },
+        "miss": {
+          "coverage": 100,
+          "first": 0,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.0369935
+          ],
+          "missed_margins": {
+            "noise": 100,
+            "scrambled": 100,
+            "shortcut": 100
+          },
+          "missed_screen": 100,
+          "positive": false,
+          "target_met": true
+        },
+        "one-shot": {
+          "coverage": 100,
+          "first": 86,
+          "flags": 100,
+          "interval95": [
+            0.9630065,
+            1.0
+          ],
+          "missed_margins": {
+            "noise": 0,
+            "scrambled": 0,
+            "shortcut": 0
+          },
+          "missed_screen": 0,
+          "positive": true,
+          "target_met": true
+        },
+        "periodic": {
+          "coverage": 100,
+          "first": 0,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.0369935
+          ],
+          "missed_margins": {
+            "noise": 100,
+            "scrambled": 100,
+            "shortcut": 100
+          },
+          "missed_screen": 100,
+          "positive": false,
+          "target_met": true
+        },
+        "random": {
+          "coverage": 100,
+          "first": 0,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.0369935
+          ],
+          "missed_margins": {
+            "noise": 100,
+            "scrambled": 100,
+            "shortcut": 100
+          },
+          "missed_screen": 100,
+          "positive": false,
+          "target_met": true
+        },
+        "scalar-clock": {
+          "coverage": 100,
+          "first": 0,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.0369935
+          ],
+          "missed_margins": {
+            "noise": 100,
+            "scrambled": 100,
+            "shortcut": 100
+          },
+          "missed_screen": 100,
+          "positive": false,
+          "target_met": true
+        },
+        "threshold": {
+          "coverage": 100,
+          "first": 0,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.0369935
+          ],
+          "missed_margins": {
+            "noise": 100,
+            "scrambled": 100,
+            "shortcut": 100
+          },
+          "missed_screen": 100,
+          "positive": false,
+          "target_met": true
+        },
+        "win-stay": {
+          "coverage": 100,
+          "first": 0,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.0369935
+          ],
+          "missed_margins": {
+            "noise": 100,
+            "scrambled": 100,
+            "shortcut": 100
+          },
+          "missed_screen": 100,
+          "positive": false,
+          "target_met": true
+        }
+      },
+      "panels_sha256": "a8a017243f94984f8a09d6d7c8f20ca8ddb6623b61fbea6e35b9d68237252a0e"
+    }
+  },
+  "panels_per_family": 100,
+  "schedules_per_panel": 8,
+  "scope": "synthetic control repeatability only",
+  "split": "held-out",
+  "version": "1.2"
+}

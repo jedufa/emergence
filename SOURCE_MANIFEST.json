@@ -82,8 +82,8 @@
     },
     {
       "path": "MANIFEST.in",
-      "sha256": "09d2cf6c085bbf021931f2f75f4a97a2f509cbbc364601c6c7e60fe501113d77",
-      "bytes": 412111,
+      "sha256": "f3c43f0a18415400470d9a2f618048eb3cb5a63deb2fdda0e8ea40d249eb8faf",
+      "bytes": 413545,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -10600,8 +10600,8 @@
     },
     {
       "path": "examples/research/duet/autopilot/RELEASE.sha256",
-      "sha256": "8691f334146764c38fc0a4090623fbb6c111045c8117c2c1c29ab450b9da020e",
-      "bytes": 28583,
+      "sha256": "f3cdb79cf4cecdd8e034dfc0b455d8a44994f2751761b1905af39c83a081485c",
+      "bytes": 30467,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -11649,9 +11649,21 @@
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
+      "path": "examples/research/duet/autopilot/lifetime/reversal/README.md",
+      "sha256": "de28211883ae92e9ea8a8f596c79d57f98ed6b31ce1953309e5a923b8831ef1a",
+      "bytes": 6961,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
       "path": "examples/research/duet/autopilot/lifetime/reversal/REPEAT_PLAN.md",
       "sha256": "8ea7bf1250bfdaf8a8b8af46803635cd1338d108eebc8dc3cdaa1f66e10b8c53",
       "bytes": 2134,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/reversal/REPEAT_RESULTS.md",
+      "sha256": "7acbdc1626de51210a5dcdb48bb9afcf76b1cdae589f715e01e37a839e4f4a23",
+      "bytes": 1768,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -11685,6 +11697,36 @@
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
+      "path": "examples/research/duet/autopilot/lifetime/reversal/data/actor-alt.sources",
+      "sha256": "b982077577799d60ca28bb2e3c1e9785e8eec235bd27e60539ca992cfeaa9bcd",
+      "bytes": 3210,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/reversal/data/actor-main.sources",
+      "sha256": "b7816da023eb7fc6c72be71c0feb86ee91313016336401896c010934b156f3ec",
+      "bytes": 3210,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/reversal/data/alt-level.sha256",
+      "sha256": "0f6167166ce758c1d86f6bd6b9953b7bd0267d697e0caaa4600768989df73068",
+      "bytes": 78,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/reversal/data/alt-order.sha256",
+      "sha256": "0d5c6c1a0e190f2930ccc7f1e2e8c4b9e2fc08c199ad32dbec57dd21b87ea874",
+      "bytes": 78,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/reversal/data/alt.sources",
+      "sha256": "c1a441c5b1a7cc79ab8db2b11866d511df8d5129d540d912c202f1e9b04687c8",
+      "bytes": 4155,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
       "path": "examples/research/duet/autopilot/lifetime/reversal/data/development.json",
       "sha256": "e72354fca8879ddb6dd75b40ee6975f123870209693c2cc4e4c0411c1dfc2f59",
       "bytes": 10342,
@@ -11694,6 +11736,48 @@
       "path": "examples/research/duet/autopilot/lifetime/reversal/data/held-out.json",
       "sha256": "5c1c7852c167341383e5cfe34505acf3ca86ccdf9940d03ab4f5ef25a636dfbb",
       "bytes": 10382,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/reversal/data/level-assay.jsonl",
+      "sha256": "e24acb1e3284f155a51eaae5463fe5d0c749aefefddb0447a590b0ca33fd8e31",
+      "bytes": 256328,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/reversal/data/level.jsonl",
+      "sha256": "0521eccb77e9ad858a69abf1d31753b4ecbea421e001f7e21e416602445c0021",
+      "bytes": 600504,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/reversal/data/main-level.sha256",
+      "sha256": "0f6167166ce758c1d86f6bd6b9953b7bd0267d697e0caaa4600768989df73068",
+      "bytes": 78,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/reversal/data/main-order.sha256",
+      "sha256": "0d5c6c1a0e190f2930ccc7f1e2e8c4b9e2fc08c199ad32dbec57dd21b87ea874",
+      "bytes": 78,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/reversal/data/main.sources",
+      "sha256": "ee78041f999eb4e8e9f3f5f7167b0c8092e96ced49066d324f0c2531e3877d63",
+      "bytes": 4155,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/reversal/data/order-assay.jsonl",
+      "sha256": "1d754b508f93cc6f29b6c6648de849f1eefd2733925f3539cfad7b583475b977",
+      "bytes": 218729,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/reversal/data/order.jsonl",
+      "sha256": "618ff3a955b7f182f7e1b958392f61da1fb99f41ef1a324b790261ab8778f8b0",
+      "bytes": 517160,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -11712,6 +11796,30 @@
       "path": "examples/research/duet/autopilot/lifetime/reversal/data/repeat-development.json",
       "sha256": "e2502a1eef0872630dab318b03da9abeec437a9e6e6160454266e0a9ea952c31",
       "bytes": 9802,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/reversal/data/repeat-held-out.json",
+      "sha256": "ff0b625ce6e73e2bd6af305c79a1c5f037bd812d3005bfe2ba6353de62ef3d2b",
+      "bytes": 9989,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/reversal/data/repeat-level.jsonl",
+      "sha256": "e5826891595566009dd649be755bc77acff0d9fb8f046d876fbb2e69efd8f4e1",
+      "bytes": 161590,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/reversal/data/repeat-order.jsonl",
+      "sha256": "a8a017243f94984f8a09d6d7c8f20ca8ddb6623b61fbea6e35b9d68237252a0e",
+      "bytes": 161577,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/reversal/data/summary.json",
+      "sha256": "0a2a44f8a04620eeb58370198db31c081e6b6ef7e907e232e7ebfc4ebfc5caf5",
+      "bytes": 12315,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {

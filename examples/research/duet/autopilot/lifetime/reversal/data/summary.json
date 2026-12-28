@@ -1,0 +1,630 @@
+{
+  "builds": [
+    "main",
+    "alt"
+  ],
+  "families": {
+    "level": {
+      "assay_sha256": "e24acb1e3284f155a51eaae5463fe5d0c749aefefddb0447a590b0ca33fd8e31",
+      "assigned": 256,
+      "assigned_interval95": [
+        0.0,
+        0.01478386
+      ],
+      "bounds": {
+        "both": 4,
+        "driven": 23,
+        "gap_both": 4,
+        "gap_variable": 4,
+        "persistent": 14,
+        "variable": 5
+      },
+      "branches": {
+        "ablated": {
+          "action_counts": [
+            3264,
+            64,
+            64,
+            0,
+            0,
+            1088,
+            0
+          ],
+          "changes_from_informative": 1,
+          "choices": 4480,
+          "first": [
+            272,
+            272
+          ],
+          "hits": 2176,
+          "last": [
+            272,
+            272
+          ],
+          "misses": 128,
+          "net": -128,
+          "never_six_of_eight": [
+            67,
+            67
+          ],
+          "post": [
+            544,
+            544
+          ]
+        },
+        "informative": {
+          "action_counts": [
+            3233,
+            64,
+            64,
+            0,
+            0,
+            1119,
+            0
+          ],
+          "changes_from_informative": 0,
+          "choices": 4480,
+          "first": [
+            272,
+            276
+          ],
+          "hits": 2175,
+          "last": [
+            274,
+            270
+          ],
+          "misses": 128,
+          "net": -130,
+          "never_six_of_eight": [
+            66,
+            66
+          ],
+          "post": [
+            546,
+            546
+          ]
+        },
+        "noise": {
+          "action_counts": [
+            3233,
+            64,
+            64,
+            0,
+            0,
+            1119,
+            0
+          ],
+          "changes_from_informative": 1,
+          "choices": 4480,
+          "first": [
+            272,
+            268
+          ],
+          "hits": 2175,
+          "last": [
+            270,
+            274
+          ],
+          "misses": 128,
+          "net": -130,
+          "never_six_of_eight": [
+            67,
+            66
+          ],
+          "post": [
+            542,
+            542
+          ]
+        },
+        "opposite": {
+          "action_counts": [
+            3233,
+            64,
+            64,
+            0,
+            0,
+            1119,
+            0
+          ],
+          "changes_from_informative": 1,
+          "choices": 4480,
+          "first": [
+            272,
+            276
+          ],
+          "hits": 2183,
+          "last": [
+            274,
+            270
+          ],
+          "misses": 128,
+          "net": -114,
+          "never_six_of_eight": [
+            63,
+            65
+          ],
+          "post": [
+            546,
+            546
+          ]
+        },
+        "reset": {
+          "action_counts": [
+            3234,
+            64,
+            64,
+            0,
+            0,
+            1118,
+            0
+          ],
+          "changes_from_informative": 1,
+          "choices": 4480,
+          "first": [
+            272,
+            276
+          ],
+          "hits": 2176,
+          "last": [
+            274,
+            270
+          ],
+          "misses": 128,
+          "net": -128,
+          "never_six_of_eight": [
+            66,
+            66
+          ],
+          "post": [
+            546,
+            546
+          ]
+        },
+        "scrambled": {
+          "action_counts": [
+            3234,
+            64,
+            64,
+            0,
+            0,
+            1118,
+            0
+          ],
+          "changes_from_informative": 1,
+          "choices": 4480,
+          "first": [
+            272,
+            276
+          ],
+          "hits": 2178,
+          "last": [
+            274,
+            270
+          ],
+          "misses": 128,
+          "net": -124,
+          "never_six_of_eight": [
+            66,
+            66
+          ],
+          "post": [
+            546,
+            546
+          ]
+        },
+        "sham": {
+          "action_counts": [
+            3233,
+            64,
+            64,
+            0,
+            0,
+            1119,
+            0
+          ],
+          "changes_from_informative": 0,
+          "choices": 4480,
+          "first": [
+            272,
+            276
+          ],
+          "hits": 2175,
+          "last": [
+            274,
+            270
+          ],
+          "misses": 128,
+          "net": -130,
+          "never_six_of_eight": [
+            66,
+            66
+          ],
+          "post": [
+            546,
+            546
+          ]
+        },
+        "steady": {
+          "action_counts": [
+            3233,
+            64,
+            64,
+            0,
+            0,
+            1119,
+            0
+          ],
+          "changes_from_informative": 1,
+          "choices": 4480,
+          "first": [
+            272,
+            268
+          ],
+          "hits": 2171,
+          "last": [
+            274,
+            274
+          ],
+          "misses": 128,
+          "net": -138,
+          "never_six_of_eight": [
+            63,
+            66
+          ],
+          "post": [
+            546,
+            542
+          ]
+        }
+      },
+      "census_sha256": "0521eccb77e9ad858a69abf1d31753b4ecbea421e001f7e21e416602445c0021",
+      "decisions": 2009729765,
+      "failed": 0,
+      "flags": 0,
+      "gaps": {
+        "both_correct": {
+          "individuals": 1,
+          "pairs": 4
+        },
+        "hidden": {
+          "individuals": 7,
+          "pairs": 48
+        },
+        "pairs": 560,
+        "scores": {
+          "individuals": 7,
+          "pairs": 48
+        },
+        "switches": {
+          "individuals": 1,
+          "pairs": 8
+        }
+      },
+      "ineligible": 0,
+      "lost": 186,
+      "nonempty": 55,
+      "pass_with_margins": 0,
+      "tested": 70,
+      "tested_interval95": [
+        0.0,
+        0.05202306
+      ],
+      "ticks": 4195403,
+      "updates": 136424,
+      "variable_choices": 1
+    },
+    "order": {
+      "assay_sha256": "1d754b508f93cc6f29b6c6648de849f1eefd2733925f3539cfad7b583475b977",
+      "assigned": 256,
+      "assigned_interval95": [
+        0.0,
+        0.01478386
+      ],
+      "bounds": {
+        "both": 10,
+        "driven": 23,
+        "gap_both": 4,
+        "gap_variable": 5,
+        "persistent": 13,
+        "variable": 11
+      },
+      "branches": {
+        "ablated": {
+          "action_counts": [
+            2997,
+            0,
+            0,
+            0,
+            0,
+            715,
+            0
+          ],
+          "changes_from_informative": 2,
+          "choices": 3712,
+          "first": [
+            233,
+            231
+          ],
+          "hits": 1849,
+          "last": [
+            233,
+            230
+          ],
+          "misses": 0,
+          "net": -14,
+          "never_six_of_eight": [
+            55,
+            55
+          ],
+          "post": [
+            466,
+            461
+          ]
+        },
+        "informative": {
+          "action_counts": [
+            2984,
+            0,
+            0,
+            0,
+            8,
+            720,
+            0
+          ],
+          "changes_from_informative": 0,
+          "choices": 3712,
+          "first": [
+            232,
+            230
+          ],
+          "hits": 1845,
+          "last": [
+            234,
+            230
+          ],
+          "misses": 8,
+          "net": -22,
+          "never_six_of_eight": [
+            54,
+            55
+          ],
+          "post": [
+            466,
+            460
+          ]
+        },
+        "noise": {
+          "action_counts": [
+            2990,
+            0,
+            0,
+            0,
+            2,
+            720,
+            0
+          ],
+          "changes_from_informative": 1,
+          "choices": 3712,
+          "first": [
+            234,
+            230
+          ],
+          "hits": 1850,
+          "last": [
+            234,
+            230
+          ],
+          "misses": 2,
+          "net": -12,
+          "never_six_of_eight": [
+            54,
+            55
+          ],
+          "post": [
+            468,
+            460
+          ]
+        },
+        "opposite": {
+          "action_counts": [
+            2991,
+            0,
+            0,
+            0,
+            1,
+            720,
+            0
+          ],
+          "changes_from_informative": 1,
+          "choices": 3712,
+          "first": [
+            230,
+            234
+          ],
+          "hits": 1862,
+          "last": [
+            230,
+            234
+          ],
+          "misses": 1,
+          "net": 12,
+          "never_six_of_eight": [
+            56,
+            54
+          ],
+          "post": [
+            460,
+            468
+          ]
+        },
+        "reset": {
+          "action_counts": [
+            2986,
+            0,
+            0,
+            0,
+            6,
+            720,
+            0
+          ],
+          "changes_from_informative": 1,
+          "choices": 3712,
+          "first": [
+            234,
+            229
+          ],
+          "hits": 1846,
+          "last": [
+            234,
+            230
+          ],
+          "misses": 6,
+          "net": -20,
+          "never_six_of_eight": [
+            54,
+            55
+          ],
+          "post": [
+            468,
+            459
+          ]
+        },
+        "scrambled": {
+          "action_counts": [
+            2988,
+            0,
+            0,
+            0,
+            4,
+            720,
+            0
+          ],
+          "changes_from_informative": 1,
+          "choices": 3712,
+          "first": [
+            233,
+            230
+          ],
+          "hits": 1847,
+          "last": [
+            234,
+            230
+          ],
+          "misses": 4,
+          "net": -18,
+          "never_six_of_eight": [
+            54,
+            55
+          ],
+          "post": [
+            467,
+            460
+          ]
+        },
+        "sham": {
+          "action_counts": [
+            2984,
+            0,
+            0,
+            0,
+            8,
+            720,
+            0
+          ],
+          "changes_from_informative": 0,
+          "choices": 3712,
+          "first": [
+            232,
+            230
+          ],
+          "hits": 1845,
+          "last": [
+            234,
+            230
+          ],
+          "misses": 8,
+          "net": -22,
+          "never_six_of_eight": [
+            54,
+            55
+          ],
+          "post": [
+            466,
+            460
+          ]
+        },
+        "steady": {
+          "action_counts": [
+            2988,
+            0,
+            0,
+            0,
+            4,
+            720,
+            0
+          ],
+          "changes_from_informative": 1,
+          "choices": 3712,
+          "first": [
+            230,
+            230
+          ],
+          "hits": 1837,
+          "last": [
+            230,
+            230
+          ],
+          "misses": 4,
+          "net": -38,
+          "never_six_of_eight": [
+            56,
+            55
+          ],
+          "post": [
+            460,
+            460
+          ]
+        }
+      },
+      "census_sha256": "618ff3a955b7f182f7e1b958392f61da1fb99f41ef1a324b790261ab8778f8b0",
+      "decisions": 1666706872,
+      "failed": 0,
+      "flags": 0,
+      "gaps": {
+        "both_correct": {
+          "individuals": 0,
+          "pairs": 0
+        },
+        "hidden": {
+          "individuals": 7,
+          "pairs": 48
+        },
+        "pairs": 464,
+        "scores": {
+          "individuals": 5,
+          "pairs": 30
+        },
+        "switches": {
+          "individuals": 0,
+          "pairs": 0
+        }
+      },
+      "ineligible": 0,
+      "lost": 198,
+      "nonempty": 51,
+      "pass_with_margins": 0,
+      "tested": 58,
+      "tested_interval95": [
+        0.0,
+        0.06211786
+      ],
+      "ticks": 3523668,
+      "updates": 113376,
+      "variable_choices": 2
+    }
+  },
+  "inputs_sha256": "a2307023ea0874766a1617a28cb01bec00d6372f277d2a0f5cba5962c4546bd4",
+  "oracle_sha256": "244ec12b890c8cea6051df0481450687d76a959cf23f723ad38601ab4e0cd65f",
+  "scope": "detached, fixed base scores, discovery only, no live resource changes",
+  "version": 1
+}
