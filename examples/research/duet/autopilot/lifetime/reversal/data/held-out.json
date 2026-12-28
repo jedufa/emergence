@@ -1,0 +1,439 @@
+{
+  "families": {
+    "level": {
+      "counts": {
+        "cue-only": {
+          "coverage_interval95": [
+            0.9630065,
+            1.0
+          ],
+          "covered": 100,
+          "flag_interval95": [
+            0.0,
+            0.0369935
+          ],
+          "flags": 0,
+          "flags_with_margins": 0,
+          "known_positive": false,
+          "margins_met": {
+            "noise": 0,
+            "shortcut": 0,
+            "shuffled": 0
+          },
+          "net_positive": 16,
+          "target_met": true
+        },
+        "finite": {
+          "coverage_interval95": [
+            0.9630065,
+            1.0
+          ],
+          "covered": 100,
+          "flag_interval95": [
+            0.0,
+            0.0369935
+          ],
+          "flags": 0,
+          "flags_with_margins": 0,
+          "known_positive": false,
+          "margins_met": {
+            "noise": 33,
+            "shortcut": 5,
+            "shuffled": 27
+          },
+          "net_positive": 100,
+          "target_met": true
+        },
+        "fixed": {
+          "coverage_interval95": [
+            0.9630065,
+            1.0
+          ],
+          "covered": 100,
+          "flag_interval95": [
+            0.0,
+            0.0369935
+          ],
+          "flags": 0,
+          "flags_with_margins": 0,
+          "known_positive": false,
+          "margins_met": {
+            "noise": 0,
+            "shortcut": 0,
+            "shuffled": 0
+          },
+          "net_positive": 0,
+          "target_met": true
+        },
+        "inference": {
+          "coverage_interval95": [
+            0.9630065,
+            1.0
+          ],
+          "covered": 100,
+          "flag_interval95": [
+            0.9630065,
+            1.0
+          ],
+          "flags": 100,
+          "flags_with_margins": 30,
+          "known_positive": true,
+          "margins_met": {
+            "noise": 100,
+            "shortcut": 38,
+            "shuffled": 81
+          },
+          "net_positive": 100,
+          "target_met": true
+        },
+        "miss": {
+          "coverage_interval95": [
+            0.9630065,
+            1.0
+          ],
+          "covered": 100,
+          "flag_interval95": [
+            0.0,
+            0.0369935
+          ],
+          "flags": 0,
+          "flags_with_margins": 0,
+          "known_positive": false,
+          "margins_met": {
+            "noise": 0,
+            "shortcut": 0,
+            "shuffled": 0
+          },
+          "net_positive": 0,
+          "target_met": true
+        },
+        "one-shot": {
+          "coverage_interval95": [
+            0.9630065,
+            1.0
+          ],
+          "covered": 100,
+          "flag_interval95": [
+            0.9630065,
+            1.0
+          ],
+          "flags": 100,
+          "flags_with_margins": 12,
+          "known_positive": true,
+          "margins_met": {
+            "noise": 79,
+            "shortcut": 27,
+            "shuffled": 60
+          },
+          "net_positive": 100,
+          "target_met": true
+        },
+        "periodic": {
+          "coverage_interval95": [
+            0.9630065,
+            1.0
+          ],
+          "covered": 100,
+          "flag_interval95": [
+            0.0,
+            0.0369935
+          ],
+          "flags": 0,
+          "flags_with_margins": 0,
+          "known_positive": false,
+          "margins_met": {
+            "noise": 0,
+            "shortcut": 0,
+            "shuffled": 0
+          },
+          "net_positive": 37,
+          "target_met": true
+        },
+        "random": {
+          "coverage_interval95": [
+            0.9630065,
+            1.0
+          ],
+          "covered": 100,
+          "flag_interval95": [
+            0.0,
+            0.0369935
+          ],
+          "flags": 0,
+          "flags_with_margins": 0,
+          "known_positive": false,
+          "margins_met": {
+            "noise": 0,
+            "shortcut": 0,
+            "shuffled": 0
+          },
+          "net_positive": 43,
+          "target_met": true
+        },
+        "threshold": {
+          "coverage_interval95": [
+            0.9630065,
+            1.0
+          ],
+          "covered": 100,
+          "flag_interval95": [
+            0.0,
+            0.0369935
+          ],
+          "flags": 0,
+          "flags_with_margins": 0,
+          "known_positive": false,
+          "margins_met": {
+            "noise": 0,
+            "shortcut": 0,
+            "shuffled": 0
+          },
+          "net_positive": 21,
+          "target_met": true
+        },
+        "win-stay": {
+          "coverage_interval95": [
+            0.9630065,
+            1.0
+          ],
+          "covered": 100,
+          "flag_interval95": [
+            0.0,
+            0.0369935
+          ],
+          "flags": 0,
+          "flags_with_margins": 0,
+          "known_positive": false,
+          "margins_met": {
+            "noise": 1,
+            "shortcut": 0,
+            "shuffled": 1
+          },
+          "net_positive": 0,
+          "target_met": true
+        }
+      },
+      "evidence_sha256": "86cb81284cb3cb9b05bae21880dd19035e58b38a0397bf8619d5109c6a24059e"
+    },
+    "order": {
+      "counts": {
+        "cue-only": {
+          "coverage_interval95": [
+            0.9630065,
+            1.0
+          ],
+          "covered": 100,
+          "flag_interval95": [
+            0.0,
+            0.0369935
+          ],
+          "flags": 0,
+          "flags_with_margins": 0,
+          "known_positive": false,
+          "margins_met": {
+            "noise": 0,
+            "shortcut": 0,
+            "shuffled": 0
+          },
+          "net_positive": 15,
+          "target_met": true
+        },
+        "finite": {
+          "coverage_interval95": [
+            0.9630065,
+            1.0
+          ],
+          "covered": 100,
+          "flag_interval95": [
+            0.0,
+            0.0369935
+          ],
+          "flags": 0,
+          "flags_with_margins": 0,
+          "known_positive": false,
+          "margins_met": {
+            "noise": 35,
+            "shortcut": 6,
+            "shuffled": 37
+          },
+          "net_positive": 100,
+          "target_met": true
+        },
+        "fixed": {
+          "coverage_interval95": [
+            0.9630065,
+            1.0
+          ],
+          "covered": 100,
+          "flag_interval95": [
+            0.0,
+            0.0369935
+          ],
+          "flags": 0,
+          "flags_with_margins": 0,
+          "known_positive": false,
+          "margins_met": {
+            "noise": 0,
+            "shortcut": 0,
+            "shuffled": 0
+          },
+          "net_positive": 0,
+          "target_met": true
+        },
+        "inference": {
+          "coverage_interval95": [
+            0.9630065,
+            1.0
+          ],
+          "covered": 100,
+          "flag_interval95": [
+            0.9630065,
+            1.0
+          ],
+          "flags": 100,
+          "flags_with_margins": 50,
+          "known_positive": true,
+          "margins_met": {
+            "noise": 100,
+            "shortcut": 64,
+            "shuffled": 78
+          },
+          "net_positive": 100,
+          "target_met": true
+        },
+        "miss": {
+          "coverage_interval95": [
+            0.9630065,
+            1.0
+          ],
+          "covered": 100,
+          "flag_interval95": [
+            0.0,
+            0.0369935
+          ],
+          "flags": 0,
+          "flags_with_margins": 0,
+          "known_positive": false,
+          "margins_met": {
+            "noise": 0,
+            "shortcut": 0,
+            "shuffled": 0
+          },
+          "net_positive": 0,
+          "target_met": true
+        },
+        "one-shot": {
+          "coverage_interval95": [
+            0.9630065,
+            1.0
+          ],
+          "covered": 100,
+          "flag_interval95": [
+            0.9630065,
+            1.0
+          ],
+          "flags": 100,
+          "flags_with_margins": 16,
+          "known_positive": true,
+          "margins_met": {
+            "noise": 76,
+            "shortcut": 41,
+            "shuffled": 59
+          },
+          "net_positive": 100,
+          "target_met": true
+        },
+        "periodic": {
+          "coverage_interval95": [
+            0.9630065,
+            1.0
+          ],
+          "covered": 100,
+          "flag_interval95": [
+            0.0,
+            0.0369935
+          ],
+          "flags": 0,
+          "flags_with_margins": 0,
+          "known_positive": false,
+          "margins_met": {
+            "noise": 0,
+            "shortcut": 0,
+            "shuffled": 0
+          },
+          "net_positive": 38,
+          "target_met": true
+        },
+        "random": {
+          "coverage_interval95": [
+            0.9630065,
+            1.0
+          ],
+          "covered": 100,
+          "flag_interval95": [
+            0.0,
+            0.0369935
+          ],
+          "flags": 0,
+          "flags_with_margins": 0,
+          "known_positive": false,
+          "margins_met": {
+            "noise": 0,
+            "shortcut": 0,
+            "shuffled": 0
+          },
+          "net_positive": 47,
+          "target_met": true
+        },
+        "threshold": {
+          "coverage_interval95": [
+            0.9630065,
+            1.0
+          ],
+          "covered": 100,
+          "flag_interval95": [
+            0.0,
+            0.0369935
+          ],
+          "flags": 0,
+          "flags_with_margins": 0,
+          "known_positive": false,
+          "margins_met": {
+            "noise": 0,
+            "shortcut": 0,
+            "shuffled": 0
+          },
+          "net_positive": 0,
+          "target_met": true
+        },
+        "win-stay": {
+          "coverage_interval95": [
+            0.9630065,
+            1.0
+          ],
+          "covered": 100,
+          "flag_interval95": [
+            0.0,
+            0.0369935
+          ],
+          "flags": 0,
+          "flags_with_margins": 0,
+          "known_positive": false,
+          "margins_met": {
+            "noise": 3,
+            "shortcut": 0,
+            "shuffled": 1
+          },
+          "net_positive": 1,
+          "target_met": true
+        }
+      },
+      "evidence_sha256": "746eb2e12be6710a2fc4a0aeccab4664d08d93253c72377014a40a953aa4ddec"
+    }
+  },
+  "n_per_strategy": 100,
+  "scope": "synthetic reader calibration only",
+  "split": "held-out",
+  "start": 9020001,
+  "version": 1
+}

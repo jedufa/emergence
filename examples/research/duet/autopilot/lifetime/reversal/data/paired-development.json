@@ -1,0 +1,474 @@
+{
+  "families": {
+    "level": {
+      "records_sha256": "eeac70a1b53c6e273b7c9860b0808122ccf6a076fc47848d1441078f4924656e",
+      "rows": {
+        "anticipated": {
+          "coverage": 24,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.1379762
+          ],
+          "margins": {
+            "noise": 0,
+            "scrambled": 0,
+            "shortcut": 0
+          },
+          "net": 0,
+          "optimistic": 7,
+          "original": 0,
+          "positive": false,
+          "screen": 0,
+          "target_met": true
+        },
+        "cue-only": {
+          "coverage": 24,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.1379762
+          ],
+          "margins": {
+            "noise": 0,
+            "scrambled": 0,
+            "shortcut": 0
+          },
+          "net": 0,
+          "optimistic": 0,
+          "original": 0,
+          "positive": false,
+          "screen": 0,
+          "target_met": true
+        },
+        "finite": {
+          "coverage": 24,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.1379762
+          ],
+          "margins": {
+            "noise": 9,
+            "scrambled": 9,
+            "shortcut": 8
+          },
+          "net": 24,
+          "optimistic": 0,
+          "original": 0,
+          "positive": false,
+          "screen": 0,
+          "target_met": true
+        },
+        "fixed": {
+          "coverage": 24,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.1379762
+          ],
+          "margins": {
+            "noise": 0,
+            "scrambled": 0,
+            "shortcut": 0
+          },
+          "net": 0,
+          "optimistic": 0,
+          "original": 0,
+          "positive": false,
+          "screen": 0,
+          "target_met": true
+        },
+        "inference": {
+          "coverage": 24,
+          "flags": 23,
+          "interval95": [
+            0.79758194,
+            0.99260654
+          ],
+          "margins": {
+            "noise": 24,
+            "scrambled": 23,
+            "shortcut": 24
+          },
+          "net": 24,
+          "optimistic": 24,
+          "original": 8,
+          "positive": true,
+          "screen": 24,
+          "target_met": true
+        },
+        "miss": {
+          "coverage": 24,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.1379762
+          ],
+          "margins": {
+            "noise": 0,
+            "scrambled": 0,
+            "shortcut": 0
+          },
+          "net": 0,
+          "optimistic": 0,
+          "original": 0,
+          "positive": false,
+          "screen": 0,
+          "target_met": true
+        },
+        "one-shot": {
+          "coverage": 24,
+          "flags": 15,
+          "interval95": [
+            0.42709962,
+            0.78840632
+          ],
+          "margins": {
+            "noise": 24,
+            "scrambled": 15,
+            "shortcut": 24
+          },
+          "net": 24,
+          "optimistic": 24,
+          "original": 1,
+          "positive": true,
+          "screen": 24,
+          "target_met": false
+        },
+        "periodic": {
+          "coverage": 24,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.1379762
+          ],
+          "margins": {
+            "noise": 0,
+            "scrambled": 0,
+            "shortcut": 0
+          },
+          "net": 0,
+          "optimistic": 0,
+          "original": 0,
+          "positive": false,
+          "screen": 0,
+          "target_met": true
+        },
+        "random": {
+          "coverage": 24,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.1379762
+          ],
+          "margins": {
+            "noise": 0,
+            "scrambled": 0,
+            "shortcut": 0
+          },
+          "net": 0,
+          "optimistic": 0,
+          "original": 0,
+          "positive": false,
+          "screen": 0,
+          "target_met": true
+        },
+        "scalar-clock": {
+          "coverage": 24,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.1379762
+          ],
+          "margins": {
+            "noise": 0,
+            "scrambled": 0,
+            "shortcut": 0
+          },
+          "net": 0,
+          "optimistic": 0,
+          "original": 0,
+          "positive": false,
+          "screen": 0,
+          "target_met": true
+        },
+        "threshold": {
+          "coverage": 24,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.1379762
+          ],
+          "margins": {
+            "noise": 0,
+            "scrambled": 0,
+            "shortcut": 0
+          },
+          "net": 0,
+          "optimistic": 0,
+          "original": 0,
+          "positive": false,
+          "screen": 0,
+          "target_met": true
+        },
+        "win-stay": {
+          "coverage": 24,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.1379762
+          ],
+          "margins": {
+            "noise": 0,
+            "scrambled": 0,
+            "shortcut": 0
+          },
+          "net": 0,
+          "optimistic": 0,
+          "original": 0,
+          "positive": false,
+          "screen": 0,
+          "target_met": true
+        }
+      }
+    },
+    "order": {
+      "records_sha256": "2a504e381e5c41943c048b7c9e086c407b4a394c0b01e489444252986879946e",
+      "rows": {
+        "anticipated": {
+          "coverage": 24,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.1379762
+          ],
+          "margins": {
+            "noise": 0,
+            "scrambled": 0,
+            "shortcut": 0
+          },
+          "net": 0,
+          "optimistic": 7,
+          "original": 0,
+          "positive": false,
+          "screen": 0,
+          "target_met": true
+        },
+        "cue-only": {
+          "coverage": 24,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.1379762
+          ],
+          "margins": {
+            "noise": 0,
+            "scrambled": 0,
+            "shortcut": 0
+          },
+          "net": 0,
+          "optimistic": 0,
+          "original": 0,
+          "positive": false,
+          "screen": 0,
+          "target_met": true
+        },
+        "finite": {
+          "coverage": 24,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.1379762
+          ],
+          "margins": {
+            "noise": 9,
+            "scrambled": 3,
+            "shortcut": 8
+          },
+          "net": 24,
+          "optimistic": 0,
+          "original": 0,
+          "positive": false,
+          "screen": 0,
+          "target_met": true
+        },
+        "fixed": {
+          "coverage": 24,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.1379762
+          ],
+          "margins": {
+            "noise": 0,
+            "scrambled": 0,
+            "shortcut": 0
+          },
+          "net": 0,
+          "optimistic": 0,
+          "original": 0,
+          "positive": false,
+          "screen": 0,
+          "target_met": true
+        },
+        "inference": {
+          "coverage": 24,
+          "flags": 20,
+          "interval95": [
+            0.64146929,
+            0.93321324
+          ],
+          "margins": {
+            "noise": 24,
+            "scrambled": 20,
+            "shortcut": 24
+          },
+          "net": 24,
+          "optimistic": 24,
+          "original": 10,
+          "positive": true,
+          "screen": 24,
+          "target_met": false
+        },
+        "miss": {
+          "coverage": 24,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.1379762
+          ],
+          "margins": {
+            "noise": 0,
+            "scrambled": 0,
+            "shortcut": 0
+          },
+          "net": 0,
+          "optimistic": 0,
+          "original": 0,
+          "positive": false,
+          "screen": 0,
+          "target_met": true
+        },
+        "one-shot": {
+          "coverage": 24,
+          "flags": 15,
+          "interval95": [
+            0.42709962,
+            0.78840632
+          ],
+          "margins": {
+            "noise": 24,
+            "scrambled": 15,
+            "shortcut": 24
+          },
+          "net": 24,
+          "optimistic": 24,
+          "original": 6,
+          "positive": true,
+          "screen": 24,
+          "target_met": false
+        },
+        "periodic": {
+          "coverage": 24,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.1379762
+          ],
+          "margins": {
+            "noise": 0,
+            "scrambled": 0,
+            "shortcut": 0
+          },
+          "net": 0,
+          "optimistic": 0,
+          "original": 0,
+          "positive": false,
+          "screen": 0,
+          "target_met": true
+        },
+        "random": {
+          "coverage": 24,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.1379762
+          ],
+          "margins": {
+            "noise": 0,
+            "scrambled": 0,
+            "shortcut": 0
+          },
+          "net": 0,
+          "optimistic": 0,
+          "original": 0,
+          "positive": false,
+          "screen": 0,
+          "target_met": true
+        },
+        "scalar-clock": {
+          "coverage": 24,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.1379762
+          ],
+          "margins": {
+            "noise": 0,
+            "scrambled": 0,
+            "shortcut": 0
+          },
+          "net": 0,
+          "optimistic": 0,
+          "original": 0,
+          "positive": false,
+          "screen": 0,
+          "target_met": true
+        },
+        "threshold": {
+          "coverage": 24,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.1379762
+          ],
+          "margins": {
+            "noise": 0,
+            "scrambled": 0,
+            "shortcut": 0
+          },
+          "net": 0,
+          "optimistic": 0,
+          "original": 0,
+          "positive": false,
+          "screen": 0,
+          "target_met": true
+        },
+        "win-stay": {
+          "coverage": 24,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.1379762
+          ],
+          "margins": {
+            "noise": 0,
+            "scrambled": 0,
+            "shortcut": 0
+          },
+          "net": 0,
+          "optimistic": 0,
+          "original": 0,
+          "positive": false,
+          "screen": 0,
+          "target_met": true
+        }
+      }
+    }
+  },
+  "n_per_family": 24,
+  "scope": "v1.1 matched synthetic diagnostic, no evolved origins",
+  "split": "development",
+  "start": 12001
+}
