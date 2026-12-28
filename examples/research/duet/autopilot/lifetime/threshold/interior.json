@@ -1,0 +1,156 @@
+{
+  "above_three": [
+    {
+      "contexts": {},
+      "driven_contrast": [
+        0,
+        5,
+        0,
+        0
+      ],
+      "quantum": 480,
+      "seed": 1784291612,
+      "slope": 4,
+      "uid": 175514
+    }
+  ],
+  "assigned": 512,
+  "candidates": [
+    {
+      "contexts": {
+        "32": {
+          "free": {
+            "gather": [
+              0,
+              -1,
+              -1,
+              -1
+            ],
+            "levels": [
+              -16,
+              74,
+              127
+            ],
+            "rest": [
+              -1,
+              -1,
+              -1,
+              -1
+            ]
+          }
+        }
+      },
+      "driven_contrast": [
+        1,
+        -1,
+        0,
+        0
+      ],
+      "quantum": 96,
+      "seed": 1783887071,
+      "slope": 2,
+      "uid": 165720
+    },
+    {
+      "contexts": {
+        "32": {
+          "free": {
+            "gather": [
+              -1,
+              -1,
+              -1,
+              -1
+            ],
+            "levels": [
+              -16,
+              29,
+              127
+            ],
+            "rest": [
+              -1,
+              0,
+              -1,
+              -1
+            ]
+          }
+        }
+      },
+      "driven_contrast": [
+        0,
+        -1,
+        0,
+        0
+      ],
+      "quantum": 96,
+      "seed": 1784276629,
+      "slope": 1,
+      "uid": 165637
+    }
+  ],
+  "exposed": 126,
+  "fixed_anchors": false,
+  "hits": {
+    "32": {
+      "fixed": 0,
+      "free": 2,
+      "local": 0,
+      "wide": 0
+    },
+    "abundant": {
+      "fixed": 0,
+      "free": 0,
+      "local": 0,
+      "wide": 0
+    }
+  },
+  "slope_quantum_sha256": "7ceceb5990265b439531291aa063c4ba019e1156fd68bbad69ef002cd120fd19",
+  "slopes": {
+    "-1": 28,
+    "-2": 16,
+    "-3": 12,
+    "-4": 5,
+    "-5": 2,
+    "-6": 1,
+    "0": 31,
+    "1": 16,
+    "2": 10,
+    "3": 4,
+    "4": 1
+  },
+  "spans": {
+    "128": {
+      "no_contrast": 23,
+      "permitted": 7,
+      "slope": 95,
+      "step": 1
+    },
+    "143": {
+      "no_contrast": 23,
+      "permitted": 7,
+      "slope": 95,
+      "step": 1
+    },
+    "32": {
+      "no_contrast": 23,
+      "slope": 95,
+      "step": 8
+    },
+    "48": {
+      "no_contrast": 23,
+      "slope": 95,
+      "step": 8
+    },
+    "64": {
+      "no_contrast": 23,
+      "permitted": 2,
+      "slope": 95,
+      "step": 6
+    },
+    "96": {
+      "no_contrast": 23,
+      "permitted": 2,
+      "slope": 95,
+      "step": 6
+    }
+  }
+}
