@@ -10,6 +10,7 @@ else:
 
 check = q.check
 SUBSET = set(q.STUDY)-{'exception','fresh_marks'}
+PREFIX = {'blank2048','copy2048','fresh2048','wiring2048'}
 P,H = q.duration.P,q.duration.H
 B,C,F,LB,LF,XB,XF,WF,RF = q.B,q.C,q.F,q.LB,q.LF,q.XB,q.XF,q.WF,q.RF
 CONTRASTS = dict(
@@ -28,6 +29,8 @@ def extract(panels, founders):
     work,saved = {},{}
     for k,(p,r) in panels.items():
         if p['founders']!=founders or r['state']!='completed':
+            continue
+        if founders==2048 and k not in PREFIX:
             continue
         if founders==8192 and k not in SUBSET:
             continue

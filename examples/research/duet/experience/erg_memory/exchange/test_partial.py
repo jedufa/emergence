@@ -38,6 +38,13 @@ class Identification(unittest.TestCase):
         self.assertEqual(z['failure_work_delta'],-6)
         self.assertEqual(z['failure_count_delta'],-1)
 
+    def test_old_prefix_boundary(self):
+        data = p.q.a.v.verify()
+        c,work,savings = p.extract(data,2048)
+        self.assertEqual(set(work),p.PREFIX)
+        data['later_panel'] = data['blank2048']
+        self.assertEqual(p.extract(data,2048),(c,work,savings))
+
     def test_saved(self):
         r = p.generate()
         self.assertEqual(p.q.a.v.read(Path(__file__).with_name('partial.json')),
