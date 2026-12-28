@@ -25,6 +25,20 @@ def customize(cu,level,directory,alternate):
             text=opening.replace(path,text,before,after)
         path.write_text(text)
     patch('growth/field.hpp',
+          # Observer only. Keep the two-slot records for legacy snapshot readers.
+          ('int sites[2]{}, amounts[2]{}, fees[2]{};',
+           'int sites[2]{}, amounts[2]{}, fees[2]{}; int pos3[3]{},take3[3]{},bill3[3]{};'),
+          ('sites[age%2]=site;', '''sites[age%2]=site;
+        pos3[age%3]=site;
+        take3[age%3]=amount;
+        bill3[age%3]=fee;'''),
+          ('assert(env.kind==signal || env.delay<=2);','assert(env.kind==signal || env.delay<=3);'),
+          ('(env.kind==signal || env.delay<=2) &&', '(env.kind==signal || env.delay<=3) &&'),
+          ('const int a=(h.age-env.delay)%2;', '''const int a=(h.age-env.delay)%3;
+        if (extra::law==3) assert(h.take3[a]==h.aux_back(env.delay));'''),
+          ('amount=h.amounts[a];','amount=h.take3[a];'),
+          ('debit+=h.fees[a];','debit+=h.bill3[a];'),
+          ('if (h.sites[a]!=','if (h.pos3[a]!='),
           ('aux_back(cut==2 && i==2 ? 1 : std::min(i,keep))',
            'aux_back(cut>=2 && i==cut ? 1 : std::min(i,keep))'))
     patch('duplication/feedback/experiment.cpp',
