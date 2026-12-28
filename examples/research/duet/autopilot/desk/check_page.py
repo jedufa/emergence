@@ -4,6 +4,7 @@ from collections import Counter
 import hashlib
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -16,8 +17,14 @@ def check(directory):
     folder = Path(directory)
     book = C.load(folder / 'book.json')
     page = (folder / 'Investigator.html').read_bytes()
-    # Do not execute arbitrary page scripts. Require the exact trusted local renderer output.
-    C.demand(page == render(book).encode('utf-8'), 'Investigator.html differs from the verified book and renderer')
+    # The campaign writes sorted book JSON. The HTML payload keeps insertion order.
+    # Compare canonical content first and render using that validated payload order.
+    # No script is run until every byte matches the local trusted renderer.
+    payloads = re.findall(rb'<script id="data" type="application/json">(.*?)</script>',page,re.S)
+    C.demand(len(payloads)==1, 'Investigator.html differs from the expected page structure')
+    ordered = C.decode(payloads[0]).get('snapshot')
+    C.demand(C.digest(ordered) == C.digest(book), 'Embedded snapshot differs from the verified book')
+    C.demand(page == render(ordered).encode('utf-8'), 'Investigator.html differs from the verified book and renderer')
     node = shutil.which('node')
     C.demand(node is not None, 'Node.js is required for the optional DOM logic checks')
     proc = subprocess.run([node, str(HERE / 'dom_test.js'), '--casebook'], input=page,

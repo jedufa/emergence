@@ -113,7 +113,7 @@ class TestReader(unittest.TestCase):
             page=root/'Investigator.html'
             for record in (obj,sample(False),C.load()):
                 with self.subTest(count=len(record['book']['cases'])):
-                    (root/'book.json').write_text(json.dumps(record),encoding='utf-8')
+                    (root/'book.json').write_text(json.dumps(record,sort_keys=True),encoding='utf-8')
                     page.write_bytes(render(record).encode())
                     before={p.name:p.read_bytes() for p in root.iterdir()}
                     proc=subprocess.run([sys.executable,'-B','-m','desk.check_page',folder],
@@ -126,6 +126,10 @@ class TestReader(unittest.TestCase):
                     self.assertEqual(before,{p.name:p.read_bytes() for p in root.iterdir()})
                     page.write_bytes(page.read_bytes()+b' ')
                     with self.assertRaisesRegex(ValueError,'differs'):
+                        check(root)
+                    other=sample(not record['book']['cases'])
+                    page.write_bytes(render(other).encode())
+                    with self.assertRaisesRegex(ValueError,'snapshot differs'):
                         check(root)
 
     def test_file_roundtrip(self):

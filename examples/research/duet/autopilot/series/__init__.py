@@ -28,7 +28,7 @@ def design(first, size, index, pairs, extra_cap, max_ticks=None):
     for folder in ('desk', 'finder', 'crosscheck'):
         sources.extend(sorted(p for p in (ROOT/folder).iterdir()
                               if p.suffix in ('.py','.js','.html','.md') and
-                              not p.name.startswith(('test_','dom_test','README'))))
+                              not p.name.startswith(('test_','dom_test','check_page','README'))))
     return dict(schema='duet.series/1', first=first, size=size, index=index,
                 pairs=pairs, extra_cap=extra_cap, max_ticks=max_ticks,
                 reserve_per_pair=ceiling, founders=2*size*pairs, template=a,
