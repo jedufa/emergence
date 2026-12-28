@@ -7,7 +7,23 @@ The [staged plan](PLAN.md) records which questions were chosen after
 the previous result. All conclusions below are conditional on this
 one selected founder history, not independent-founder tests.
 
-## Two writers, not 365 independent mutations
+## What happened next?
+
+* [Assembly](assembly/README.md) follows the two copies at birth,
+  the first changed winner and the later branch that learned to
+  distinguish opposing harvests. It tests the second copy separately.
+* [Function](function/README.md) identifies which motor vote mattered.
+  Two simultaneous edits rescued the population where each single
+  edit caused extinction. A separate introduction into one agent at
+  a time tests whether this result transfers to a rare variant.
+* [Accessible paths](routes/README.md) derives the physical edit
+  distances and counts possible strand pairs at all actual births.
+* [Natural carriers](natural/README.md) follows all 35 agents that
+  already expressed the simpler rule in the original history. Some
+  made better individual choices with this calculation. Its last
+  remaining strand combination disappeared at challenge tick 856.
+
+## Two writers of 365 inherited entries
 
 The third physical row's 365 marked physical entries descend from
 exactly two birth events:
