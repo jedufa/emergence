@@ -1,0 +1,312 @@
+{
+  "archived_sha256": "ecd38ca55b00234c865dc9ebacf3ebfd6ebf178d09fedb1493cb6c1013ebc7ff",
+  "arms": {
+    "neutral": {
+      "action0": 0,
+      "action1": 11,
+      "action2": 8,
+      "action3": 0,
+      "action4": 0,
+      "action5": 333,
+      "action6": 0,
+      "activity": 352,
+      "complete": 2,
+      "cue_flips": 0,
+      "deaths": 6,
+      "earned": 984,
+      "energy_deaths": 6,
+      "entry_loss": 0,
+      "health_deaths": 0,
+      "lost": 1014,
+      "movement": 60,
+      "net": -446,
+      "nonzero_at_switch": 0,
+      "phases": [
+        {
+          "correct": 63,
+          "exposed": 128,
+          "first8": 32,
+          "last8": 31,
+          "never_six_of_eight": 7,
+          "scheduled": 128
+        },
+        {
+          "correct": 29,
+          "exposed": 64,
+          "first8": 15,
+          "last8": 14,
+          "never_six_of_eight": 6,
+          "scheduled": 128
+        },
+        {
+          "correct": 15,
+          "exposed": 32,
+          "first8": 7,
+          "last8": 8,
+          "never_six_of_eight": 8,
+          "scheduled": 128
+        }
+      ],
+      "ticks": 352,
+      "upkeep": 4
+    },
+    "reset": {
+      "action0": 0,
+      "action1": 11,
+      "action2": 8,
+      "action3": 0,
+      "action4": 0,
+      "action5": 335,
+      "action6": 0,
+      "activity": 354,
+      "complete": 2,
+      "cue_flips": 6,
+      "deaths": 6,
+      "earned": 990,
+      "energy_deaths": 6,
+      "entry_loss": 0,
+      "health_deaths": 0,
+      "lost": 1020,
+      "movement": 60,
+      "net": -448,
+      "nonzero_at_switch": 0,
+      "phases": [
+        {
+          "correct": 62,
+          "exposed": 128,
+          "first8": 32,
+          "last8": 30,
+          "never_six_of_eight": 7,
+          "scheduled": 128
+        },
+        {
+          "correct": 30,
+          "exposed": 64,
+          "first8": 15,
+          "last8": 15,
+          "never_six_of_eight": 6,
+          "scheduled": 128
+        },
+        {
+          "correct": 15,
+          "exposed": 32,
+          "first8": 7,
+          "last8": 8,
+          "never_six_of_eight": 8,
+          "scheduled": 128
+        }
+      ],
+      "ticks": 354,
+      "upkeep": 4
+    },
+    "scrambled": {
+      "action0": 0,
+      "action1": 11,
+      "action2": 8,
+      "action3": 0,
+      "action4": 0,
+      "action5": 319,
+      "action6": 0,
+      "activity": 338,
+      "complete": 2,
+      "cue_flips": 4,
+      "deaths": 6,
+      "earned": 936,
+      "energy_deaths": 6,
+      "entry_loss": 0,
+      "health_deaths": 0,
+      "lost": 978,
+      "movement": 63,
+      "net": -447,
+      "nonzero_at_switch": 0,
+      "phases": [
+        {
+          "correct": 63,
+          "exposed": 128,
+          "first8": 32,
+          "last8": 31,
+          "never_six_of_eight": 6,
+          "scheduled": 128
+        },
+        {
+          "correct": 25,
+          "exposed": 62,
+          "first8": 15,
+          "last8": 10,
+          "never_six_of_eight": 7,
+          "scheduled": 128
+        },
+        {
+          "correct": 15,
+          "exposed": 32,
+          "first8": 7,
+          "last8": 8,
+          "never_six_of_eight": 8,
+          "scheduled": 128
+        }
+      ],
+      "ticks": 338,
+      "upkeep": 4
+    },
+    "sham": {
+      "action0": 0,
+      "action1": 11,
+      "action2": 8,
+      "action3": 0,
+      "action4": 0,
+      "action5": 335,
+      "action6": 0,
+      "activity": 354,
+      "complete": 2,
+      "cue_flips": 6,
+      "deaths": 6,
+      "earned": 990,
+      "energy_deaths": 6,
+      "entry_loss": 0,
+      "health_deaths": 0,
+      "lost": 1020,
+      "movement": 60,
+      "net": -448,
+      "nonzero_at_switch": 0,
+      "phases": [
+        {
+          "correct": 62,
+          "exposed": 128,
+          "first8": 32,
+          "last8": 30,
+          "never_six_of_eight": 7,
+          "scheduled": 128
+        },
+        {
+          "correct": 30,
+          "exposed": 64,
+          "first8": 15,
+          "last8": 15,
+          "never_six_of_eight": 6,
+          "scheduled": 128
+        },
+        {
+          "correct": 15,
+          "exposed": 32,
+          "first8": 7,
+          "last8": 8,
+          "never_six_of_eight": 8,
+          "scheduled": 128
+        }
+      ],
+      "ticks": 354,
+      "upkeep": 4
+    },
+    "steady": {
+      "action0": 0,
+      "action1": 11,
+      "action2": 8,
+      "action3": 0,
+      "action4": 0,
+      "action5": 335,
+      "action6": 0,
+      "activity": 354,
+      "complete": 2,
+      "cue_flips": 6,
+      "deaths": 6,
+      "earned": 978,
+      "energy_deaths": 6,
+      "entry_loss": 0,
+      "health_deaths": 0,
+      "lost": 1032,
+      "movement": 60,
+      "net": -472,
+      "nonzero_at_switch": 0,
+      "phases": [
+        {
+          "correct": 62,
+          "exposed": 128,
+          "first8": 32,
+          "last8": 30,
+          "never_six_of_eight": 7,
+          "scheduled": 128
+        },
+        {
+          "correct": 28,
+          "exposed": 64,
+          "first8": 15,
+          "last8": 13,
+          "never_six_of_eight": 6,
+          "scheduled": 128
+        },
+        {
+          "correct": 15,
+          "exposed": 32,
+          "first8": 7,
+          "last8": 8,
+          "never_six_of_eight": 8,
+          "scheduled": 128
+        }
+      ],
+      "ticks": 354,
+      "upkeep": 4
+    },
+    "switch": {
+      "action0": 0,
+      "action1": 11,
+      "action2": 8,
+      "action3": 0,
+      "action4": 0,
+      "action5": 335,
+      "action6": 0,
+      "activity": 354,
+      "complete": 2,
+      "cue_flips": 6,
+      "deaths": 6,
+      "earned": 990,
+      "energy_deaths": 6,
+      "entry_loss": 0,
+      "health_deaths": 0,
+      "lost": 1020,
+      "movement": 60,
+      "net": -448,
+      "nonzero_at_switch": 0,
+      "phases": [
+        {
+          "correct": 62,
+          "exposed": 128,
+          "first8": 32,
+          "last8": 30,
+          "never_six_of_eight": 7,
+          "scheduled": 128
+        },
+        {
+          "correct": 30,
+          "exposed": 64,
+          "first8": 15,
+          "last8": 15,
+          "never_six_of_eight": 6,
+          "scheduled": 128
+        },
+        {
+          "correct": 15,
+          "exposed": 32,
+          "first8": 7,
+          "last8": 8,
+          "never_six_of_eight": 8,
+          "scheduled": 128
+        }
+      ],
+      "ticks": 354,
+      "upkeep": 4
+    }
+  },
+  "branches": 48,
+  "branches_sha256": "e9e1b5a6f470dd8db943a7d1a7e063ba43125ec5ba8c0d893491d90949088682",
+  "builds": {
+    "alt": "4915296003327194a3aebd22f8a980a2c3114711cf2392777a53b265de8b9aa3",
+    "main": "121d24be835d0d59b269d361a2aea1133869fcdec68d8d8d2536b9538bedf115"
+  },
+  "entrants": 4,
+  "fixture_steps": 40,
+  "live_decisions": 2106,
+  "origins": 4,
+  "protocol": "duet.ecology.v1",
+  "receipts_sha256": "86bb8006160b5c0cc647305e76cbd8389e446fa3d358bb92aff6debe2ff63bce",
+  "scope": "historical CPU engineering only"
+}
