@@ -60,6 +60,14 @@ class Checks(unittest.TestCase):
         self.assertNotIn("joint", r)
         self.assertEqual(r["preservation"],{})
 
+    def test_contradictory_triangle(self):
+        c = cohort([tuple((m>>i)&1 for i in range(6)) for m in range(64)])
+        # Two copies of the same event cannot be mutually exclusive.
+        for i,j,k in ((0,1,32),(0,5,32),(1,5,0)):
+            c.shared[frozenset((s.SIX[i],s.SIX[j]))] = k
+        with self.assertRaisesRegex(ValueError, 'infeasible'):
+            s.measure(c,0)
+
     def test_missing_edge(self):
         c = cohort([(1,0,1,1,0,1),(0,1,0,0,1,0)])
         self.assertTrue(s.measure(c,0)["preservation"]["blank_vs_copy"]["passes"])

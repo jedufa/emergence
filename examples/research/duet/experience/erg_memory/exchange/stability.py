@@ -49,6 +49,12 @@ def measure(c, touched):
             result["missing"].append(name)
             continue
         result["paired"][name] = c.pair(i,j)
+    # Joint feasibility on each observed triple includes cross-law edges.
+    for tri in combinations(SIX,3):
+        if all(v in c.alive for v in tri):
+            edges = [c.intersection(*edge) for edge in combinations(tri,2)]
+            if None not in edges:
+                a.joint_bounds(c.size, *(c.alive[v] for v in tri), *edges)
     for i,j in combinations(RULES,2):
         x,y = X[i],X[j]
         four = i,j,x,y
