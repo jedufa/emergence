@@ -58,6 +58,24 @@ before planning GPU submissions. Use approved immutable summaries for handoff
 and retain the distinction between provisional progress, sealed reports and
 native audit.
 
+**ERG native grant processing.** Use `request_grant` (`POST /grant-requests`)
+to submit the purpose, expiry, and requested limits. Poll `get_grant_request`
+(`GET /grant-requests/{id}`) and pass the approved `grant_id` to
+`submit_experiment`. Reusing the same request ID and body returns the
+current decision.
+
+On the gateway workstation, `erg-grant list` shows requests. Apply the
+requested limits in one call with `erg-grant approve REQUEST_ID`. Use
+`erg-grant deny REQUEST_ID` for pending requests or
+`erg-grant revoke REQUEST_ID` to withdraw issued grants. The commands
+update the running gateway's grant ledger.
+
+Auto-approval is opt-in. The owner selects an existing approved native grant
+with `erg-grant auto-on POOL_GRANT_ID`. Eligible requests must match the
+pool's principal and fit its scope, expiry, and limits. Approved requests
+share the pool's remaining budget and queue. `erg-grant auto-off PRINCIPAL`
+returns future requests to manual review.
+
 Read the primary evidence when interpreting science, investigating a failure,
 or resolving omissions or contradictions. Use the underlying tools for
 unsupported cases. Keep existing audits, required tests, reservations and
