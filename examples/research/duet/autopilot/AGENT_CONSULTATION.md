@@ -1,6 +1,8 @@
 # Duet scientific autopilot • Agent consultation and campaign design
 
-**Proposed architecture · 28 December 2026 · CPU research only**
+**Architecture · 28 December 2026 · CPU research only**
+
+[Run the implemented supervisor](consult/README.md) or [inspect the pilot results](consult/PILOT.md). The first release implements the survey and mechanism loop below. **Agent triggering is opt-in on each invocation.** Missing or failed consultation leaves the scheduled CPU campaign intact. The implementation guide specifies supported providers and remaining limits. Broader pressure schedules and comparative scientific qualification remain future work.
 
 One useful test of this design is whether a scientist can go away for a week and return to a clear account of what the system learned, which explanations failed, what it spent and what remains uncertain. The agent may be present for only a few minutes of that week.
 
@@ -20,7 +22,7 @@ Imagine a [mechanism study](mechanism/study.py) finding a sensitive output outsi
 4. The CPU runner repeats the existing protocol, including its selection rule. A new field may test a different signature. Count only matching signatures with informative controls for the specific replication question. Report every exclusion. If none qualify, record insufficient evidence.
 5. A repeated effect in one lineage supports a local mechanism. A corresponding result in new founders warrants a broader test. A reversal prompts a context question. A failed replay opens an engineering incident. No outcome automatically establishes intelligence.
 
-This is an illustrative decision path. The current [autopilot](README.md) runs bounded studies offline. The broker, cross-study planner and memory described below are proposed additions.
+This is an illustrative decision path. The current [autopilot](README.md) runs bounded studies offline. The optional supervisor adds a broker, a bounded cross-study planner and memory in the output directory.
 
 ## System boundary
 

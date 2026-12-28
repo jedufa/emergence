@@ -1,6 +1,10 @@
 # A scientific autopilot for Duet
 
-Explore W32 memory with fresh random founders, forecast errors, paired interventions and explicit follow-up decisions. This is a bounded CPU research tool. It uses no LLM, account, network or GPU at runtime. It does not submit jobs to the GPU runner, change selection pressure, or modify the production simulator.
+Explore W32 memory with fresh random founders, forecast errors, paired interventions and explicit follow-up decisions. This is a bounded CPU research tool. The default workflow uses no LLM, account, network or GPU at runtime. It does not submit jobs to the GPU runner, change selection pressure, or modify the production simulator.
+
+## Optional consultations
+
+The [campaign supervisor](consult/README.md) runs surveys and mechanism tests with automatic audits. Agent calls are off by default. A profile explicitly enables advice for one invocation. Planned CPU work continues through missing credentials, bad proposals, outages and timeouts. See the [design](AGENT_CONSULTATION.md) and [pilot evidence](consult/PILOT.md).
 
 ## Run locally
 
