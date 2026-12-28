@@ -22,6 +22,16 @@ class Blocks(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'incompatible bounds'):
             v.combine([x,y],bound(2,10))
 
+    def test_entry(self):
+        from . import entry
+        result=entry.evaluate(self.data)
+        self.assertEqual(result,v.v.read(v.HERE/'entry.json'))
+        self.assertEqual(result['6144']['upper_union'],335)
+        self.assertEqual(entry.feasibility(10,4,[4,5,6]),
+                         dict(all_enter_slack=0,only_required_slack=0))
+        self.assertLess(entry.feasibility(10,4,[3,5,6])['all_enter_slack'],0)
+        self.assertLess(entry.feasibility(10,4,[4,5,7])['only_required_slack'],0)
+
     def test_pilot(self):
         from . import pilot
         c,fixed=pilot.pilot(self.data)

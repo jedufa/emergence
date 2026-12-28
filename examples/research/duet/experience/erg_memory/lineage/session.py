@@ -71,9 +71,10 @@ def audit(data):
     for n in v.SIZES:
         check(v.evaluate(data,n)==v.v.read(v.HERE/f'cut{n}.json'),'cut drift')
     if __package__:
-        from .blocks import pilot
+        from .blocks import pilot, entry
     else:
-        from erg_memory.lineage.blocks import pilot
+        from erg_memory.lineage.blocks import pilot, entry
+    check(entry.evaluate(data)==v.v.read(v.HERE/'entry.json'),'entry drift')
     check(pilot.evaluate(data)==v.v.read(v.HERE/'pilot.json'),'pilot drift')
     return result
 
