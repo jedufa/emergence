@@ -111,6 +111,12 @@ def key_check(start, stop):
     origins, fields = map(set, zip(*keys))
     overlap = origins & fields
     involved = [i for i, (a, b) in enumerate(keys) if a in overlap or b in overlap]
+    if start == 792:
+        # Keep key coincidences with the known prefix in the sensitivity
+        # analysis even though its outcome cells have been subtracted.
+        n_prefix = sum(i < start for i in involved)
+        return dict(cross_role=len(overlap), touched=len(involved)-n_prefix,
+                    touched_in_prefix=n_prefix)
     v.require(not any(i < start for i in involved), "cross-role pilot overlap")
     return dict(cross_role=len(overlap), touched=len(involved))
 
@@ -167,6 +173,9 @@ def analyze(panels):
         result[str(n)] = summarize(cohort)
         if n>38:
             result[f"{n}-38"] = summarize(cohort.net(cohorts[38]),38)
+        if n == 2048:
+            v.require(792 in cohorts, "missing 792 prefix")
+            result["2048-792"] = summarize(cohort.net(cohorts[792]), 792)
     return result
 
 

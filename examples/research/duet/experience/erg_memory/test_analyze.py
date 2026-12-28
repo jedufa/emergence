@@ -49,6 +49,18 @@ class Analyses(unittest.TestCase):
         self.assertEqual(a.key_check(38,792),dict(cross_role=0, touched=0))
         self.assertEqual(a.key_check(38,793),dict(cross_role=1, touched=2))
 
+    def test_retained_suffix_includes_both_roles_of_shared_keys(self):
+        self.assertEqual(a.key_check(0, 2048), dict(cross_role=5, touched=10))
+        self.assertEqual(a.key_check(792, 2048),
+                         dict(cross_role=5, touched=8, touched_in_prefix=2))
+        left = a.Cohort(792, {1: 161}, {a.COPY: 23, (1, 0, 4): 0})
+        right = a.Cohort(2048, {1: 399}, {a.COPY: 52, (1, 0, 4): 1},
+                         {frozenset((a.COPY, (1, 0, 4))): 0})
+        extra = a.summarize(right.net(left), 792)
+        self.assertEqual(extra["assigned"], 1256)
+        pair = extra["paired"]["copy_vs_copy_lag3"]
+        self.assertEqual((pair["losses"], pair["gains"]), (29, 1))
+
     def test_pilot(self):
         x = a.analyze(a.v.verify())["38"]
         self.assertEqual(x["growth"]["any"], [3,3])
