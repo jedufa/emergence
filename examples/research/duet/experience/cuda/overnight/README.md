@@ -52,6 +52,55 @@ The current GPU cannot run the newer personal harvest sensors, recurrence,
 two-/three-/four-phase variants or mutable delays. Do not port these during
 this campaign. The next ChatGPT thread develops them on CPU separately.
 
+## Local preparation and admission
+
+The local preparation adds [launch.py](launch.py), which compiles this frozen
+design through the existing EIEL campaign compiler, preflight, registered
+provider, storage guard and artifact lifecycle. Use this entry point for GPU
+execution. The original run.py remains the provider's internal scheduler and
+the offline analysis interface.
+
+Before preparing a new root, build a local JSON inventory with an
+`identifiers` array of every identifier reserved by previous and active local
+campaigns. Include identifiers recoverable from finalized reports and their
+source recipes. Refresh the inventory after any active campaign finishes.
+Set `DUET_PRIVATE_RESERVATIONS` to that file. It is copied into the private
+control directory and bound into the compiled plan. Any overlap rejects
+preparation before allocating the run root.
+
+Local review found collisions with the earlier five-hour campaigns,
+including the first B-stage novel-field schedule. The published bands require
+an explicit assignment amendment before launch. The original plan remains
+blocked by the collision check. Sample sizes, arms and scientific questions
+remain those in this guide.
+
+The current operator retention policy applies at terminal closeout. The
+canonical wrapper publishes one self-contained Markdown report containing the
+frozen manifest, aggregate counts, paired effects, maturation contrasts and
+selected replay identities. It then uses exact-root retirement for temporary
+raw outputs. An interrupted or failed run remains available for diagnosis and
+continuation. Audit working records before terminal closeout. Later replay
+regenerates inputs from the pinned source and manifest.
+
+After resolving collisions, use a fresh canonical runtime child on the fast
+filesystem, for example `${EIEL_RUNTIME_ROOT}/duet-night-science-YYYYMMDD`.
+Keep service logs outside that root.
+
+```bash
+export CXX=g++-13
+export DUET_PRIVATE_RESERVATIONS=/absolute/path/to/local-reservations.json
+P=examples/research/duet/experience/cuda/overnight
+./tools/bin/emergence-python "$P/launch.py" --root "$ROOT" --hours 12 --prepare
+./tools/bin/emergence-python "$P/launch.py" --root "$ROOT" --execute
+```
+
+Preparation compiles and checks the absolute-tick contract without GPU work.
+Execution performs hardware and storage admission and the mandatory rehearsal.
+Schedule execution after the current GPU job finishes. Use a detached systemd
+user service with an external log and a 15-hour outer limit to cover the
+one-hour rehearsal, twelve-hour science window and existing two-hour maximum
+drain. Source changes after preparation fail the artifact check.
+
 ## Execute
 
 On the owner's GPU machine, fetch latest main, use a clean **dedicated**
@@ -78,7 +127,8 @@ From the dedicated checkout:
     python3 -BS "$P/run.py" --root "$DATA_ROOT/duet-night-preview-20261228" --plan-only
     # Actual campaign (new root; no other GPU campaign running):
     ROOT="$DATA_ROOT/duet-night-science-20261228"
-    python3 -BS "$P/run.py" --root "$ROOT" --device 0 --hours 12
+    ./tools/bin/emergence-python "$P/launch.py" --root "$ROOT" --hours 12 --prepare
+    ./tools/bin/emergence-python "$P/launch.py" --root "$ROOT" --execute
 
 Local Codex should launch the final command in a durable detached user
 session/service with stdout and stderr logged **outside** the new root;
@@ -109,12 +159,13 @@ as usual; do not override the guards.
 
 ### Stop / resume / audit
 
-    python3 -BS "$P/run.py" --root "$ROOT" --status
-    python3 -BS "$P/run.py" --root "$ROOT" --stop
+    python3 -BS "$P/run.py" --root "$ROOT/durable/overnight" --status
+    python3 -BS "$P/run.py" --root "$ROOT/durable/overnight" --stop
     # After stop or reboot, only if the original deadline remains:
-    python3 -BS "$P/run.py" --root "$ROOT" --device 0 --hours 12 --resume
+    ./tools/bin/emergence-python "$P/launch.py" --root "$ROOT" --hours 12 --prepare
+    ./tools/bin/emergence-python "$P/launch.py" --root "$ROOT" --execute --resume
     # Once stopped, no GPU required:
-    python3 -BS "$P/run.py" --root "$ROOT" --audit
+    python3 -BS "$P/run.py" --root "$ROOT/durable/overnight" --audit
 
 A stop is graceful; during rehearsal it takes effect after the rehearsal.
 Inspect the active child's status and worker log for progress. A restart
@@ -126,7 +177,9 @@ reports; do not run while the campaign is active.
 
 ## Return to ChatGPT
 
-Keep the entire root on local storage: manifest.json, rehearsal/,
+During execution and any interrupted recovery, keep the working root on local storage.
+After the canonical terminal audit, the report-only policy above applies.
+The temporary inner root contains manifest.json, rehearsal/,
 immutable plans, child inputs, launch receipts, chunks, worker logs,
 failed-work evidence, per-stage report.json, matched maturation reports
 and summary.json. No raw science data goes into public GitHub. Give the

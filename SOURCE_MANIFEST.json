@@ -76,8 +76,8 @@
     },
     {
       "path": "MANIFEST.in",
-      "sha256": "13417ca386b6e18248e7eab94c5b7b17b73137732466c11ebff9fea53feb631e",
-      "bytes": 382330,
+      "sha256": "a9e451868419078cddf09dddaeddd0b63f1f3af123a522cdb03549c379d7deca",
+      "bytes": 382469,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -12148,14 +12148,26 @@
     },
     {
       "path": "examples/research/duet/experience/cuda/overnight/README.md",
-      "sha256": "62381ba5da007cf1fc9e959db8b1d1aa85faf323da463c22d973f3862c1c9ec8",
-      "bytes": 9109,
+      "sha256": "d35cc22e42ada721a9c2962ed170b7f656b9616b0bd7436e25bc938f4287a7b4",
+      "bytes": 12149,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/overnight/launch.py",
+      "sha256": "324caf533682612607ef4a4ed8cccf65eb245c3a990ce307d010f1c82477ec79",
+      "bytes": 12660,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
       "path": "examples/research/duet/experience/cuda/overnight/run.py",
-      "sha256": "83c38a53e62f22671184c6a64873c8c73cb9057bb933eb4a8a19896de67a32e9",
-      "bytes": 19494,
+      "sha256": "8e91cc7ec464e39d025ed9d277940d713feadd910d07d2aece977d2b1d0f4dc6",
+      "bytes": 19679,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/overnight/test_launch.py",
+      "sha256": "73637868473ca88059ce50f180e0cf4017e81fe72ea74d3e32c99979470340b5",
+      "bytes": 1788,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {

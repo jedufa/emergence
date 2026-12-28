@@ -6,6 +6,7 @@ import fcntl
 import hashlib
 import itertools
 import json
+import os
 from pathlib import Path
 import shutil
 import signal
@@ -67,6 +68,10 @@ def reserve_check():
     def check(value):
         if any(b <= value < b+N*ROUNDS for b in bands):
             raise ValueError(f"prior identifier overlaps registered band: {value}")
+    private = os.environ.get("DUET_PRIVATE_RESERVATIONS")
+    if private:
+        for value in json.loads(Path(private).read_bytes())["identifiers"]:
+            check(value)
     for value in inventory.assignments():
         check(value)
     for row in production.mission.historical():
