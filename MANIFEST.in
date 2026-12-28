@@ -3143,11 +3143,13 @@ include examples/research/duet/experience/erg_memory/OVERLAP.md
 include examples/research/duet/experience/erg_memory/PLAN.md
 include examples/research/duet/experience/erg_memory/SMALL_PANELS.md
 include examples/research/duet/experience/erg_memory/analyze.py
+include examples/research/duet/experience/erg_memory/check_exports.py
 include examples/research/duet/experience/erg_memory/data/blank792.json
 include examples/research/duet/experience/erg_memory/data/combined.json
 include examples/research/duet/experience/erg_memory/data/copy792.json
 include examples/research/duet/experience/erg_memory/data/copy8192.json
 include examples/research/duet/experience/erg_memory/data/fresh792.json
+include examples/research/duet/experience/erg_memory/data/growth792.json
 include examples/research/duet/experience/erg_memory/data/intersection.json
 include examples/research/duet/experience/erg_memory/data/overlap.json
 include examples/research/duet/experience/erg_memory/data/reading.json
@@ -3180,6 +3182,7 @@ include examples/research/duet/experience/erg_memory/plans/switch_lag792.json
 include examples/research/duet/experience/erg_memory/plans/transmission.json
 include examples/research/duet/experience/erg_memory/test_analyze.py
 include examples/research/duet/experience/erg_memory/test_duration.py
+include examples/research/duet/experience/erg_memory/test_exports.py
 include examples/research/duet/experience/erg_memory/test_verify.py
 include examples/research/duet/experience/erg_memory/verify.py
 include examples/research/duet/experience/erosion/PLAN.md
