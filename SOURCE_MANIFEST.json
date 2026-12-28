@@ -82,8 +82,8 @@
     },
     {
       "path": "MANIFEST.in",
-      "sha256": "83780b2a2762a8602ae26bd98b20ef4b4ba74601471b6c010089e675d9f8a6f5",
-      "bytes": 423051,
+      "sha256": "3b4ac3cc3da0a4040abb25eef3266d8890b15eb9089c7f2e6b1417fd48d90fbd",
+      "bytes": 424446,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -10600,8 +10600,8 @@
     },
     {
       "path": "examples/research/duet/autopilot/RELEASE.sha256",
-      "sha256": "9f77d69a0e41862807afdc0f5f72331d13a645361c629870257f06110afdbaec",
-      "bytes": 42841,
+      "sha256": "80b3688d9d79ea1d748c169714379769c471ed05a02618e714908f084411bb8c",
+      "bytes": 44686,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -11721,9 +11721,117 @@
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
+      "path": "examples/research/duet/autopilot/lifetime/inheritance/PAYOFF_PLAN.md",
+      "sha256": "0a263975e3899f3e8646870605fce7052e48778583ce1cb30ec1cdc8e2f09047",
+      "bytes": 1250,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
       "path": "examples/research/duet/autopilot/lifetime/inheritance/PLAN.md",
       "sha256": "e5b206a8f695f83373a0fc65333113564909a9682512063a0c87a6f8af6d0bc3",
       "bytes": 2455,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/inheritance/README.md",
+      "sha256": "355f99b783f64ba622034af3fa0fe12081a7e1e644b937b966c9d5799821954b",
+      "bytes": 4135,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/inheritance/__init__.py",
+      "sha256": "2c949af2b59d4c1c05edba8d4c0340fe6c37ca053dc8096fdaa456f344bc1480",
+      "bytes": 52,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/inheritance/choices.hpp",
+      "sha256": "9bf9ca62d33c387938586fcfdc139a6e2b8b6c8727415144ec49b3d2f6d2916e",
+      "bytes": 3457,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/inheritance/data/choices-1.txt",
+      "sha256": "a50215c6870c90fbc776d03a3fd6668a18a4c9df296dfed094767cc539a10e14",
+      "bytes": 498829,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/inheritance/data/choices-2.txt",
+      "sha256": "b9e6dc12a7e5754a703cf2525556c6bc829c8767019e6f23be770fa0338c66be",
+      "bytes": 499158,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/inheritance/data/choices-3.txt",
+      "sha256": "2fabf2eefe16e4c18e6ff28837e17812d91e4d5087f72a9468b946d2602f640c",
+      "bytes": 499300,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/inheritance/data/choices-4.txt",
+      "sha256": "bc5c84055e27c2e3d80cf93db550b77eaa0a622c7297758699c6ee56843ddea8",
+      "bytes": 497828,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/inheritance/data/choices-5.txt",
+      "sha256": "9a38cd9d7aae9d864ae6f25b625a339f247c39d11a96173d0c59ca0933c9fc18",
+      "bytes": 499728,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/inheritance/data/choices-6.txt",
+      "sha256": "ff8e8eb9be450dede9bfc7a5eb84891726ddd905b855a3934c68f8649d27d14e",
+      "bytes": 30500,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/inheritance/data/individuals.csv",
+      "sha256": "13dce9c718d25c432728c5e676e516d2c4eb714e7e110f3d66353a91510c2bdc",
+      "bytes": 12282,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/inheritance/data/last.json",
+      "sha256": "f85f8d0751509c8f8f524a3b615521aca0bc9940c1e4e7723c09800aca864c35",
+      "bytes": 10856,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/inheritance/data/matches.txt",
+      "sha256": "427e519a92248a1a23a0c04284d430ad8d5061d68ba18807f4bb3fc44d4e7c39",
+      "bytes": 615991,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/inheritance/data/summary.json",
+      "sha256": "68959ccbad4171340b65555bf58c33673a3b277ea235301f82bc0cf50184c56e",
+      "bytes": 5456,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/inheritance/last.py",
+      "sha256": "1c70e083ce54683aaf7c0ad8261132136c43b1878224d6517889acd2b4e497cd",
+      "bytes": 2557,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/inheritance/native.py",
+      "sha256": "d03060d32fc1f2af3acd40340b9b29d6db82631b36856a1fd2ad4f8b0b38eee7",
+      "bytes": 3362,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/inheritance/run.py",
+      "sha256": "82336c92bfb8dbd2df29f9d855bbd7a20de28164fe48ce1505677e349267e29a",
+      "bytes": 7472,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/inheritance/test_inheritance.py",
+      "sha256": "893c44a955f2889896952cc83e536c2e99ccacc2a04720c22e5aac51e3808fba",
+      "bytes": 1149,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
