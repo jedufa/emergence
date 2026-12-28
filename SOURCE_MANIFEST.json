@@ -82,8 +82,8 @@
     },
     {
       "path": "MANIFEST.in",
-      "sha256": "826c1f1011f84f44f9542494ad5d2e034eccf9b8bde660c2848378a0a5fdfbbb",
-      "bytes": 452564,
+      "sha256": "0a13438c308135d8a874c0d13b78fe477b4809669b0c91b38e41206f2dce66ef",
+      "bytes": 453927,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -20475,6 +20475,12 @@
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
+      "path": "examples/research/duet/experience/erg_memory/lineage/blocks/PLAN.md",
+      "sha256": "d44c0f5f048c3497f1a8d841359728badf1f2be4a086dbd531b8410dc21da171",
+      "bytes": 3298,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
       "path": "examples/research/duet/experience/erg_memory/lineage/certificates/README.md",
       "sha256": "c0ab8a12579406b3ca950d15d1fc7796787b40e550cfce11e586b5d3707afb9c",
       "bytes": 3859,
@@ -20664,6 +20670,102 @@
       "path": "examples/research/duet/experience/erg_memory/plans/overlap.json",
       "sha256": "f62624f9ed955ec65a1fe2f531b2d57e7169bdd53123165775f649344ccf1bb9",
       "bytes": 1958,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/erg_memory/plans/partition2048_c.json",
+      "sha256": "776ba602e6aa0c8264f99e5411157edef2180e4d41ae15b093b1f4b242b60c37",
+      "bytes": 1776,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/erg_memory/plans/partition2048_f.json",
+      "sha256": "2383c2427cff977165112cf79f719fa847e89457d1440cf6005f89fb486cdbbf",
+      "bytes": 1673,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/erg_memory/plans/partition2048_rc.json",
+      "sha256": "3ee5061bada7aa7d6ba42ba830e3d3b5ca6f5fa81ff82f0f6eec296fc46655c1",
+      "bytes": 1682,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/erg_memory/plans/partition2048_rf.json",
+      "sha256": "c18c909f285998b95ad6faa9f33dfc5cc263cc8f338907f0eb22398dc6c2da5c",
+      "bytes": 1783,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/erg_memory/plans/partition2048_wc.json",
+      "sha256": "54864df18ab17790963ac07718df615a502cc3d3e7d6901c36a129383bf4c582",
+      "bytes": 1789,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/erg_memory/plans/partition2048_wf.json",
+      "sha256": "bca185ef68433dcdd5556b0047098630e8b5a8c008d8fd22cb77b1099b7be4a3",
+      "bytes": 1795,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/erg_memory/plans/partition2048_xb.json",
+      "sha256": "1f36364b58cc1d1b9c8e6480227e0cb833a938139223f5677e6cc8d8f9baf4cc",
+      "bytes": 1804,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/erg_memory/plans/partition2048_xc.json",
+      "sha256": "260236f6a0450d84d26cb6b33acb61dc09047a966c53e040cf3374e24036d008",
+      "bytes": 1783,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/erg_memory/plans/partition2048_xf.json",
+      "sha256": "585ca583186064744c71db938dbb672872916ce9036483d194fc3b2b1b91290a",
+      "bytes": 1804,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/erg_memory/plans/partition792_rc.json",
+      "sha256": "0a168e37210b33c833d289509dc02fef80e2531a47df623bec818ce3e99d012e",
+      "bytes": 1877,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/erg_memory/plans/partition792_rf.json",
+      "sha256": "63af3a9e0f4bc1ac4eac1b101400ec2eb9c37ffba530b8cbdb6def79a294998b",
+      "bytes": 1876,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/erg_memory/plans/partition792_wc.json",
+      "sha256": "0ef8ed23fb124eacf058399ddd560646e7619f77a51a4de843700e72cac9b5d8",
+      "bytes": 1783,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/erg_memory/plans/partition792_wf.json",
+      "sha256": "470a7b6a3a48a11247168405c312024f190ebc25bbb749cfa4773e96a066e032",
+      "bytes": 1887,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/erg_memory/plans/partition792_xb.json",
+      "sha256": "e5c6e0cbae261a508d9e09b0fe02fd42d48b31a4b593469d9da21812075e67d0",
+      "bytes": 1891,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/erg_memory/plans/partition792_xc.json",
+      "sha256": "f62955a89bd1bdea42680c343675635ca9180cda2cb72ba1f584db3eed03fafd",
+      "bytes": 1886,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/erg_memory/plans/partition792_xf.json",
+      "sha256": "c45f91ae62666af917c14ab3acfe2617a68a6e68202ae53a181b2a3400182c19",
+      "bytes": 1892,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {

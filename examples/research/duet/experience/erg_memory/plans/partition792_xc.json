@@ -1,0 +1,58 @@
+{
+  "founders": 792,
+  "arms": [
+    {
+      "arm_id": "copy_exchange",
+      "mode": 1,
+      "law": 2,
+      "intervention": 0
+    },
+    {
+      "arm_id": "copy_withdraw",
+      "mode": 1,
+      "law": 0,
+      "intervention": 1
+    },
+    {
+      "arm_id": "fresh_exchange",
+      "mode": 2,
+      "law": 2,
+      "intervention": 0
+    },
+    {
+      "arm_id": "fresh_row3",
+      "mode": 2,
+      "law": 0,
+      "intervention": 2
+    },
+    {
+      "arm_id": "blank",
+      "mode": 0,
+      "law": 0,
+      "intervention": 0
+    },
+    {
+      "arm_id": "fresh",
+      "mode": 2,
+      "law": 0,
+      "intervention": 0
+    }
+  ],
+  "control_arm": "copy_exchange",
+  "question": "How stable are the growth contrasts across schedule blocks when paired to copy_exchange on the first 792 assignments?",
+  "hypothesis": "The exclusive copy advantage and the duration contribution of an intact private reading persist in separate blocks.",
+  "alternative": "The full schedule masks a concentration of the advantage in a single block or a reversal in the remainder.",
+  "prediction": "In the last 6144 assignments more than half of copy-only wins remain robust and more are robust for copy alone than fresh alone. Within each block predict positive total intact-minus-substitute time for each growth rule.",
+  "falsifier": "Reject a strict advantage if the upper bound is nonpositive, or a majority if its upper bound does not exceed half. Reject each time prediction for zero or negative ticks. Incomplete evidence stays open.",
+  "template": "duet.vector4.panel.v1",
+  "design_role": "exploratory",
+  "prefix_ticks": 57600,
+  "challenge_ticks": 14400,
+  "max_batch_width": 128,
+  "engine_sha256": "134232be2ef8b2263668a2ec01992acc9f1bfad4fc58f1644ffa36100cc4ef51",
+  "budget": {
+    "max_gpu_seconds": 1200,
+    "max_elapsed_seconds": 1800,
+    "max_artifact_bytes": 8589934592
+  }
+}
