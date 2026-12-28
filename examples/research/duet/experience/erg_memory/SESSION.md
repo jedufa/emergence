@@ -45,6 +45,29 @@ fitness.
    opposite behavior under a different order with the same last two
    meals. This supplies a demanding shortcut control for the next test.
 
+## Evidence at the telemetry hold
+
+The five new completed ERG panels added 188,416 verified condition
+rows and 2,647,331,803 logical world ticks. Reusing shared development
+reduced physical work to 1,650,157,883 ticks, a 37.7% reduction. The
+five jobs reported 4,116 elapsed seconds in total, or about 401,000
+physical ticks per reported second. This is measured GPU throughput.
+There was no matched CPU timing comparison.
+
+The cumulative register at this point contained **27 complete panels,
+359,128 condition rows and 4,996,860,268 logical ticks**, including
+two retrieved historical completions. Reused histories and nested
+cohorts do not increase the number of independent origins.
+[Time alive](exchange/TIME.md) gives the measured copy result and
+a secondary bound for the other growth rules.
+
+The [exception test](exchange/EXCEPTION.md) then entered a job-level
+hold. No result or duration was taken from its unfinished rows. See
+[admission history](ADMISSION.md). The custodian can reconcile the
+original job. Check its audit and approved summary before using it.
+The other [planned comparison](exchange/DURATION.md) was not submitted
+at that point. Avoid resubmission of the original job.
+
 ## Next discriminating observation
 
 For D2, test the same individual on opposed predictions. Break the
