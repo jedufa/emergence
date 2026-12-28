@@ -3493,7 +3493,9 @@ include examples/research/duet/experience/erg_memory/lineage/certificates/test_b
 include examples/research/duet/experience/erg_memory/lineage/compare.py
 include examples/research/duet/experience/erg_memory/lineage/duration.json
 include examples/research/duet/experience/erg_memory/lineage/interrupt.json
+include examples/research/duet/experience/erg_memory/lineage/session.py
 include examples/research/duet/experience/erg_memory/lineage/test_compare.py
+include examples/research/duet/experience/erg_memory/lineage/test_session.py
 include examples/research/duet/experience/erg_memory/lineage/test_timing.py
 include examples/research/duet/experience/erg_memory/lineage/timing.py
 include examples/research/duet/experience/erg_memory/plans/blank.json
