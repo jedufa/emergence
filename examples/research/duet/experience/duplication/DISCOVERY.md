@@ -178,7 +178,14 @@ threshold (p = 0.079). Keep the original mating rule while studying
 memory. [Opening study](establishment/README.md) ·
 [Replication](establishment/replication/README.md)
 
-## Next experiment
+## Follow-up to the original proposal
+
+The [priced delay experiment](delay/README.md) is now complete. The
+proposal below records the prediction before those runs. Survival
+improved against paid sham with signed harvest. The separate fresh
+energy-only test failed to repeat a promising pilot example.
+
+### Original prediction
 
 Test a general mutation that changes the delay of an existing
 connection by one step, with no reference to food, habitat period or

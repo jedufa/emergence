@@ -1,6 +1,58 @@
 # Resume the Emergence investigation
 
-## Live handoff — 28 December 2026
+## Current CPU result and restart point · 28 December 2026
+
+Read [the delay study](examples/research/duet/experience/duplication/delay/README.md)
+and [replay guide](examples/research/duet/experience/duplication/delay/REPLAY.md)
+first. This completes the delayed-link experiment proposed in the previous
+handoff below. The earlier discovery record remains a baseline. No
+production, GPU or reproduction changes were made.
+
+- In 96 fresh three-phase worlds per arm with signed personal harvest,
+  13 survived with usable delays, two with the same tariff and proposal
+  law but unusable delays, six with ordinary inheritance. The registered
+  delay versus paid sham survival comparison passed (adjusted p = 0.01477).
+  Any sampled action switch under third-harvest substitution missed
+  (22 versus 18, adjusted p = 0.25). The same 12 of the 13 delay survivors
+  failed on both fields under timing removal. Changing the field does
+  not add a founder.
+- The [signed example](examples/research/duet/experience/duplication/delay/data/scores.json)
+  used one extra tick to turn the first row's negated harvest into a
+  third-minus-latest comparison in the second row. See agent 150971.
+  The [balance example](examples/research/duet/experience/duplication/delay/data/energy-scores.json)
+  actually used fourth minus third without a harvest channel. In that
+  pilot world, only 23 of 512 expressed a voting difference row at
+  the switch, rising to 512 and 508 of 512 on intact fields. Substituting
+  only those final votes left both populations alive with zero carriers.
+  Substituting both their votes and the others' killed both populations.
+- The [fresh energy-only test](examples/research/duet/experience/duplication/delay/energy/tests.csv)
+  did not replicate the pilot success. Zero of 96 usable-delay worlds
+  survived, one paid sham did. Neither primary endpoint passed.
+- The [autopilot survey and audit](examples/research/duet/autopilot/checks/README.md)
+  ran separately on the pinned historical model. Both cutoffs missed
+  the only survivor on 64 starts. Restoring access after 64 ticks
+  allowed recovery, after 128 it did not, despite 226 still alive then.
+  Private observations and journals are in Emergence_Autopilot_CPU64_Evidence.zip.
+  The agent consultation design is still a proposal in this source snapshot.
+
+Run the offline audit from the root, including the new studies.
+
+    python3 -BS examples/research/duet/experience/verify_inheritance_studies.py --section memory
+
+**Next CPU priority.** Independently test usable delays against both
+ordinary and paid sham on the same fresh founders under both sensory
+conditions. Predeclare a paired interaction and count every assignment.
+The reported 96-key panels used distinct founders and different behavioral
+criteria. Do not treat them as one randomized factorial comparison.
+Investigate signed exception 1647796272 and the failed energy history
+1667406903 separately. Record the design and evidence, check current
+reservations and audit the latest autopilot before a new survey. Preserve
+the old historical references, privacy boundary and overnight GPU scope.
+
+## Previous live handoff · 28 December 2026
+
+The following records describe the starting point of the completed delay
+study and retain the original investigation context and operator guidance.
 
 **For the next ChatGPT thread:** continue the science as the same
 investigation, not a new project or a GPU engineering assignment. The
