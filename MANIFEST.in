@@ -1972,6 +1972,8 @@ include examples/research/duet/experience/cuda/README.md
 include examples/research/duet/experience/cuda/archive.json
 include examples/research/duet/experience/cuda/archive_test.py
 include examples/research/duet/experience/cuda/backend.py
+include examples/research/duet/experience/cuda/budget_campaign.py
+include examples/research/duet/experience/cuda/budget_manifest.py
 include examples/research/duet/experience/cuda/build.py
 include examples/research/duet/experience/cuda/campaign.py
 include examples/research/duet/experience/cuda/checks.json
@@ -2046,6 +2048,7 @@ include examples/research/duet/experience/cuda/stream/runner.cu
 include examples/research/duet/experience/cuda/stream/weather.cuh
 include examples/research/duet/experience/cuda/stream/work.py
 include examples/research/duet/experience/cuda/test_backend.py
+include examples/research/duet/experience/cuda/test_budget_campaign.py
 include examples/research/duet/experience/cuda/test_campaign.py
 include examples/research/duet/experience/cuda/test_production.py
 include examples/research/duet/experience/cuda/vector4_provider.py

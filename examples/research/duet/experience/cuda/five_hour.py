@@ -261,6 +261,24 @@ def run(run_id, max_tier):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--id", required=True)
-    parser.add_argument("--max-tier", choices=COHORT_SIZES, default="full")
+    parser.add_argument(
+        "--max-tier",
+        choices=COHORT_SIZES,
+        help="replay the original fixed signed-copy panel",
+    )
+    parser.add_argument(
+        "--until",
+        type=datetime.fromisoformat,
+        help="absolute campaign deadline with timezone, default five hours from launch",
+    )
     args = parser.parse_args()
-    run(args.id, args.max_tier)
+    if args.max_tier:
+        if args.until:
+            parser.error("--until applies to the budgeted campaign")
+        run(args.id, args.max_tier)
+    else:
+        if args.until and args.until.tzinfo is None:
+            parser.error("--until requires an explicit timezone")
+        from budget_campaign import run_budget
+
+        run_budget(args.id, args.until)

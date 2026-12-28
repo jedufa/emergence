@@ -31,7 +31,7 @@ GIB = 1024**3
 WIDTH = 28 * 256
 HORIZON = 72000
 SCOPE = "engineering_unqualified_real_use"
-STAGES = ("rehearsal", "calibration", "primary", "replication")
+STAGES = ("rehearsal", "calibration", "primary", "replication", "followup")
 
 
 def file_hash(path):
@@ -102,6 +102,8 @@ def compile_panel(root, stage, path, seconds):
         "analysis": HERE / "five_hour_analysis.py",
         "study": HERE / "five_hour.py",
     }
+    if stage == "followup":
+        files.update(manifest=HERE / "budget_manifest.py", scheduler=HERE / "budget_campaign.py")
     spec = {
         "schema_version": "eiel_campaign_v1",
         "campaign_id": root.parent.name + "-" + stage,
