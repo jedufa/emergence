@@ -11,6 +11,7 @@ from collections import defaultdict, deque
 
 ROOT = Path(__file__).resolve().parents[2]
 HANDOFF = "CHATGPT_HANDOFF.md"
+ROADMAP = "ROADMAP.md"
 SOURCE = (".py", ".h", ".hpp", ".cpp", ".cu", ".cuh", ".cc", ".c")
 LIMITS = re.compile(r"\b(limitations?|inconclusive|unpriced|uncertain|failed|contradict\w*|"
                     r"revers\w+|missed|no effect|not significant|does not|counterexample\w*)\b", re.I)
@@ -206,6 +207,20 @@ def resume(args):
                   sections=highlights if args.full else highlights[:8], section_count=len(highlights),
                   scope="Current handoff only. Changed paths compare committed revisions. Local operator state unavailable here.")
     report["pointers"] = re.findall(r"\]\(([^ )]+)\)", live)[:10]
+    # Keep the research goal visible when the live handoff is replaced.
+    # Older source archives may contain only the handoff.
+    if ROADMAP in cat.names:
+        roadmap = cat.data(ROADMAP)
+        text = roadmap.decode("utf8", errors="replace").replace("\r\n", "\n")
+        start = re.search(r"(?m)^## Start here[ \t]*$", text)
+        if start:
+            goal = text[start.end():].strip().partition("\n\n")[0]
+            pointer = ROADMAP + "#start-here"
+            report["direction"] = dict(source=pointer, goal=clip(goal, 360),
+                                       manifest=cat.status(ROADMAP, roadmap))
+            report["pointers"] = [pointer] + [p for p in report["pointers"] if p != pointer][:9]
+            report["scope"] = ("Roadmap goal and current handoff. Changed paths compare committed "
+                               "revisions. Local operator state unavailable here.")
     if since:
         report["delta"] = delta(cat.root, since, 1000 if args.full else 10)
     if previous:

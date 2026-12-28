@@ -1,5 +1,9 @@
 # Current GPU operator instructions
 
+See the [research roadmap](ROADMAP.md#start-here) for the goal, GPU
+milestones and evidence requirements. Separate elapsed ancestry depth
+from aggregate throughput. The roadmap grants no launch authority.
+
 CPU and GPU are peer research tracks under the [shared scientific lifecycle](docs/release/CPU_GPU_RESEARCH_TRACKS.md). This guide governs GPU execution only; CPU research continues independently.
 
 For new supported W32 Duet campaigns, the production route is

@@ -27,6 +27,8 @@ Emergence is an open-source computational laboratory for exploring how useful be
 
 ## The idea: build the world, not the intelligence
 
+Our [research roadmap](ROADMAP.md#start-here) asks whether populations can evolve the capacity to learn and regulate their own needs within days of computation. It sets out eight research directions, independent CPU and GPU milestones, and tests for misleading results.
+
 Most AI projects start by designing a system to perform a task. Emergence asks a different question:
 
 > **What kinds of environments and evolutionary pressures make adaptive capabilities worth developing?**

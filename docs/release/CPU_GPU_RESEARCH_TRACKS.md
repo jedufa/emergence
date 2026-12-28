@@ -2,6 +2,10 @@
 
 **Effective from the consolidated main branch, 28 December 2026.**
 
+Use the [research roadmap](../../ROADMAP.md#start-here) for the long-term
+objective and measurable milestones on both tracks. Record each track's
+evidence and unresolved limits separately in the [handoff](../../CHATGPT_HANDOFF.md).
+
 The project has one scientific objective and two execution tracks. CPU work
 is not merely preparation for GPU work, and GPU work is not merely validation
 of CPU work. Both may discover, challenge, reproduce and explain phenomena.

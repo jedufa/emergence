@@ -120,6 +120,24 @@ class PortableViews(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "invalid checkpoint"):
             self.call("resume", "--restore", str(path))
 
+    def test_roadmap_survives_handoff_replacement(self):
+        self.assertNotIn("direction", self.call("resume"))
+        self.put("ROADMAP.md", "# Plan\n\n## Start here\n\nStudy adaptation.\n\nOther work.\n")
+        self.assertNotIn("direction", self.call("resume"))  # Not indexed yet.
+        self.manifest()
+        pointer = "ROADMAP.md#start-here"
+        report = self.call("resume")
+        self.assertEqual(report["direction"], dict(source=pointer, goal="Study adaptation.", manifest="matches"))
+        self.assertNotIn("Other work", str(report))
+        (self.root/nav.HANDOFF).write_text(
+            "# Task\n\n[Plan](ROADMAP.md#start-here)\n\n**Next GPU priority.** Retest.\n")
+        updated = self.call("resume")
+        self.assertEqual(updated["direction"], report["direction"])
+        self.assertEqual(updated["pointers"], [pointer])
+        self.assertEqual(updated["sections"][-1]["excerpt"], "Retest.")
+        (self.root/nav.ROADMAP).unlink()
+        self.assertNotIn("direction", self.call("resume"))
+
     def test_prior_handoff_cannot_override_new_priority(self):
         (self.root/nav.HANDOFF).write_text(
             "# Task\n## Current CPU result\n" + "Evidence. "*100 +
