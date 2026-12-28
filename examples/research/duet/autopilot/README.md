@@ -5,6 +5,10 @@ Run a bounded tree of experiments, keep the controls and let the software decide
 
 Start with [the product design](design/PRODUCT.md), [what is implemented](design/DELIVERY.md), [the demonstration](blind/PROTOCOL.md) and [the review workflow](desk/README.md). The campaign uses real CPU simulations and frozen, interpretable rules. It operates independently of the GPU deployment. It does not claim general autonomous reasoning or scientific qualification.
 
+## The first blind run
+
+[Read what the investigator found](blind/RESULTS.md) across 2,048 new founder populations, including a consequential birth with no surviving descendants, a reversal under longer disruption and a forecast tradeoff on a second block. The [ordered machine output](blind/summary.json) keeps the cases and contrary evidence.
+
 ## Run one investigation
 
 Use Linux with a little-endian CPU, Python 3.11+, GNU patch and a C++20 g++. Run in this directory. In a repository checkout run `python3 -B prepare.py` once first. It verifies 28 inputs, copies them under an ignored directory and applies the CPU observation patch only there. The standalone private evidence archive already contains the staged copy and notices. No production engine or GPU path is modified.
