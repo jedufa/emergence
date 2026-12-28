@@ -1870,10 +1870,17 @@ include examples/research/duet/autopilot/inquiry/test_inquiry.py
 include examples/research/duet/autopilot/inquiry/test_relay.py
 include examples/research/duet/autopilot/inquiry/test_release.py
 include examples/research/duet/autopilot/lab.py
+include examples/research/duet/autopilot/lifetime/ARCHITECTURE.md
+include examples/research/duet/autopilot/lifetime/PERSISTENCE.md
 include examples/research/duet/autopilot/lifetime/README.md
+include examples/research/duet/autopilot/lifetime/RESULTS.md
 include examples/research/duet/autopilot/lifetime/__init__.py
 include examples/research/duet/autopilot/lifetime/assay.py
 include examples/research/duet/autopilot/lifetime/calibrate.py
+include examples/research/duet/autopilot/lifetime/held-out.json
+include examples/research/duet/autopilot/lifetime/persistence.cpp
+include examples/research/duet/autopilot/lifetime/persistence.json
+include examples/research/duet/autopilot/lifetime/persistence.py
 include examples/research/duet/autopilot/lifetime/pilot.json
 include examples/research/duet/autopilot/lifetime/test_assay.py
 include examples/research/duet/autopilot/mechanism/ENGINEERING.md

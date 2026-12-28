@@ -1,0 +1,42 @@
+{
+  "any_null": {
+    "0": 0,
+    "1": 0
+  },
+  "fixtures": [
+    "learner",
+    "random",
+    "fixed",
+    "cue-fixed",
+    "periodic",
+    "wsls",
+    "finite"
+  ],
+  "full_exposure": {
+    "0": 700,
+    "1": 700
+  },
+  "n_per_family": 100,
+  "passes": {
+    "0": {
+      "cue-fixed": 0,
+      "finite": 0,
+      "fixed": 0,
+      "learner": 91,
+      "periodic": 0,
+      "random": 0,
+      "wsls": 0
+    },
+    "1": {
+      "cue-fixed": 0,
+      "finite": 0,
+      "fixed": 0,
+      "learner": 94,
+      "periodic": 0,
+      "random": 0,
+      "wsls": 0
+    }
+  },
+  "scope": "synthetic controls only; no evolved agent or native world",
+  "start": 100000
+}
