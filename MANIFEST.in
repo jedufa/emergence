@@ -3139,7 +3139,9 @@ include examples/research/duet/experience/erg_memory/EXPANSION.md
 include examples/research/duet/experience/erg_memory/OVERLAP.md
 include examples/research/duet/experience/erg_memory/PLAN.md
 include examples/research/duet/experience/erg_memory/data/combined.json
+include examples/research/duet/experience/erg_memory/data/overlap.json
 include examples/research/duet/experience/erg_memory/data/reading.json
+include examples/research/duet/experience/erg_memory/history.py
 include examples/research/duet/experience/erg_memory/plans/blank.json
 include examples/research/duet/experience/erg_memory/plans/blank8192.json
 include examples/research/duet/experience/erg_memory/plans/combined.json
@@ -3151,6 +3153,8 @@ include examples/research/duet/experience/erg_memory/plans/position.json
 include examples/research/duet/experience/erg_memory/plans/reading.json
 include examples/research/duet/experience/erg_memory/plans/structure.json
 include examples/research/duet/experience/erg_memory/plans/transmission.json
+include examples/research/duet/experience/erg_memory/test_verify.py
+include examples/research/duet/experience/erg_memory/verify.py
 include examples/research/duet/experience/erosion/PLAN.md
 include examples/research/duet/experience/erosion/README.md
 include examples/research/duet/experience/erosion/REPRODUCE.md
