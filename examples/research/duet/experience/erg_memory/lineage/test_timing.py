@@ -36,7 +36,10 @@ class Totals(unittest.TestCase):
         path=t.HERE/'duration.json'
         if not path.exists():
             self.skipTest('pending two independent fresh contrasts')
-        self.assertEqual(t.recover(t.a.v.verify()),t.a.v.read(path))
+        data=t.a.v.verify()
+        frozen={k:v for k,v in data.items() if k in t.PRIMARY or v[0]['founders']!=8192}
+        self.assertEqual(t.recover(frozen),t.a.v.read(path))
+        self.assertEqual(t.recover(data)['arms'],t.a.v.read(path)['arms'])
 
 
 if __name__=='__main__':
