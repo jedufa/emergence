@@ -16,10 +16,11 @@ FAIL_TICKS = {d.C: 11000, d.L: 1, d.W: 1000, d.R: 1024, d.X: 650}
 TIMES = {k: H * len(v) + (E - len(v)) * FAIL_TICKS[k] for k, v in LIVE.items()}
 
 
-def panel(name, founders=N):
+def panel(name, founders=N, copies=1):
     stem = d.NAMES[founders][name]
     plan = d.verify.read(d.verify.HERE / "plans" / (stem + ".json"))
-    development = P * E + 100 * (founders - E)
+    entered = E * copies
+    development = P * entered + 100 * (founders - entered)
     arms = d.DESIGNS[name]
     rows = len(arms) * founders
     control = arms[0]
@@ -27,22 +28,24 @@ def panel(name, founders=N):
                   plan_sha256="2" * 64, native_receipt_sha256="3" * 64)
     timestamp = "2026-12-28T16:23:00Z"
     summary = dict(**shared, assigned_rows=rows, committed_rows=rows,
-                   independent_founders=founders, observed_founders=founders, early_extinctions=rows-len(arms)*E,
+                   independent_founders=founders, observed_founders=founders, early_extinctions=rows-len(arms)*entered,
                    analysis_sha256=d.verify.ANALYSES[d.verify.ORIGINAL], missing_rows=0, contradictions=[],
                    truncated=False, controls=["synthetic"], limitations=["synthetic"],
                    observed_at=timestamp, snapshot_sha256="4"*64, arms=[], contrasts=[])
     for i, a in enumerate(arms):
-        summary["arms"].append(dict(arm_id=a, challenge_entrants=E, assigned_rows=founders,
-                                    observed_rows=founders, early_extinctions=founders-E, missing_rows=0,
-                                    informative_controls=0 if i else E, survived_challenge=len(LIVE[a])))
+        summary["arms"].append(dict(arm_id=a, challenge_entrants=entered, assigned_rows=founders,
+                                    observed_rows=founders, early_extinctions=founders-entered, missing_rows=0,
+                                    informative_controls=0 if i else entered,
+                                    survived_challenge=copies * len(LIVE[a])))
         if i:
-            gain, loss = len(LIVE[a]-LIVE[control]), len(LIVE[control]-LIVE[a])
+            gain = copies * len(LIVE[a] - LIVE[control])
+            loss = copies * len(LIVE[control] - LIVE[a])
             summary["contrasts"].append(dict(
                 comparison_id=f"contrast-{i}", control_arm=control, treatment_arm=a, unit="founder",
                 planned_pairs=founders, complete_pairs=founders, excluded_pairs=0, negative_pairs=loss,
                 positive_pairs=gain, informative_pairs=gain+loss, tied_pairs=founders-gain-loss,
                 effect=(gain-loss)/founders, uncertainty=None))
-    logical = len(arms) * development + sum(TIMES[a] for a in arms)
+    logical = len(arms) * development + copies * sum(TIMES[a] for a in arms)
     # A child split can add a second physical prefix for a founder.
     physical = logical - (len(arms)-1) * development + 100
     perf = dict(active_batch_seconds=1, elapsed_seconds=1, charged_gpu_seconds=1,
@@ -57,6 +60,12 @@ def panel(name, founders=N):
                   performance=perf, terminal_reason=None, updated_at=timestamp,
                   native_plan_sha256=d.verify.native_digest(plan), export_sha256="5"*64, summary=summary)
     return plan, record
+
+
+def hold(record):
+    del record["summary"], record["export_sha256"]
+    record.update(state="held", audit_state="not_started", terminal_reason="test_hold",
+                  native_receipt_sha256=None)
 
 
 class DurationTests(unittest.TestCase):
@@ -80,7 +89,7 @@ class DurationTests(unittest.TestCase):
         del mixed["mark_lag792"]
         incomplete = d.analyze(mixed, 792)
         self.assertEqual(incomplete["missing"], ["mark_lag792"])
-        self.assertFalse(incomplete["differences"])
+        self.assertNotIn("copy_minus_lag3", incomplete["differences"])
         self.assertFalse(d.analyze(mixed)["missing"])
         mixed["mark_lag792"] = self.panels["mark_lag"]
         with self.assertRaisesRegex(ValueError, "unexpected duration design"):
@@ -117,14 +126,105 @@ class DurationTests(unittest.TestCase):
 
     def test_held_or_absent_panels_never_vote(self):
         self.assertFalse(d.analyze({})["differences"])
-        _, r = self.panels["mark_lag"]
-        del r["summary"], r["export_sha256"]
-        r.update(state="held", audit_state="not_started", terminal_reason="test_hold",
-                 native_receipt_sha256=None)
-        out = d.analyze(self.panels)
+        hold(self.panels["mark_lag"][1])
+        out = d.analyze({k: self.panels[k] for k in ("mark_lag", "mark_intact")})
         self.assertEqual(out["held"], ["mark_lag"])
-        self.assertEqual(out["missing"], ["mark_lag"])
+        self.assertIn("mark_lag", out["missing"])
         self.assertFalse(out["differences"])
+
+    def test_held_five_arm_work_excluded_from_triangle(self):
+        hold(self.panels["copy8192"][1])
+        triangle = {k: self.panels[k] for k in ("copy8192", "mark_lag", "mark_intact", "intact_lag")}
+        out = d.analyze(triangle)
+        self.assertEqual(out["held"], ["copy8192"])
+        self.assertNotIn("copy8192", out["logical_work"])
+        self.assertEqual(out["arm_logical_ticks"], {a: DEVELOPMENT+TIMES[a] for a in (d.C, d.L, d.W)})
+        self.assertEqual(len(out["differences"]), 3)
+        for a in (d.C, d.W):
+            item = out["differences"][a + "_minus_lag3"]
+            self.assertEqual(item["ticks"], TIMES[a] - TIMES[d.L])
+            self.assertEqual(item["left_only_survivors"], len(LIVE[a] - LIVE[d.L]))
+        self.assertEqual(len(d.analyze(self.panels)["differences"]), 10)
+
+    def test_other_two_sides_of_triangle(self):
+        for name, a, b in (("mark_lag", d.C, d.W), ("mark_intact", d.W, d.L)):
+            out = d.analyze({k: self.panels[k] for k in (name, "intact_lag")})
+            label = a + "_minus_" + b
+            self.assertEqual(list(out["differences"]), [label])
+            self.assertEqual(out["differences"][label]["ticks"], TIMES[a] - TIMES[b])
+            self.assertFalse(out["arm_logical_ticks"])
+
+    def test_triangle_integrality_and_redundant_sum(self):
+        triangle = {"intact_lag": 10, "mark_lag": 10, "mark_intact": 11}
+        with self.assertRaisesRegex(ValueError, "nonintegral"):
+            d.solve(triangle)
+        triangle["mark_intact"] = 22
+        with self.assertRaisesRegex(ValueError, "negative"):
+            d.solve(triangle)
+        perf = self.panels["copy8192"][1]["performance"]
+        perf["logical_world_ticks"] += 1
+        perf["logical_ticks_per_active_batch_second"] += 1
+        with self.assertRaisesRegex(ValueError, "inconsistent logical sums"):
+            d.analyze(self.panels)
+
+    def test_inconsistent_pair_cells(self):
+        # Margins and each pair fit separately, but three disjoint survivors
+        # cannot fit within two entrants.
+        counts = {d.C: 1, d.L: 1, d.W: 1}
+        pairs = {(d.C, d.L): (1, 1), (d.C, d.W): (1, 1), (d.L, d.W): (1, 1)}
+        with self.assertRaisesRegex(ValueError, "three-arm"):
+            d.check_pairs(2, counts, pairs)
+        with self.assertRaisesRegex(ValueError, "paired cells"):
+            d.check_pairs(2, counts, {(d.C, d.L): (-1, -1)})
+
+    def test_suffix_matched_complete_sums(self):
+        mixed = {name: panel(name, copies=2) for name in ("intact_lag", "mark_lag", "mark_intact")}
+        mixed.update({stem: panel(name, 792) for name, stem in d.NAMES[792].items()})
+        out = d.analyze(mixed, 7400)
+        self.assertEqual((out["founders"], out["entrants"]), (7400, E))
+        self.assertIn("intact_lag", out["derived_sums"])
+        self.assertEqual(set(out["logical_work"]), {"mark_lag", "mark_intact"})
+        self.assertEqual(len(out["differences"]), 3)
+        for a in (d.C, d.W):
+            item = out["differences"][a + "_minus_lag3"]
+            self.assertEqual(item["per_assigned"], (TIMES[a] - TIMES[d.L])/7400)
+            self.assertEqual(item["per_entrant"], (TIMES[a] - TIMES[d.L])/E)
+            self.assertEqual(item["left_only_survivors"], len(LIVE[a] - LIVE[d.L]))
+        hold(mixed["row_lag792"][1])
+        partial = d.analyze(mixed, 7400)
+        self.assertEqual(list(partial["differences"]), ["copy_minus_lag3"])
+        hold(mixed["mark_lag792"][1])
+        self.assertFalse(d.analyze(mixed, 7400)["differences"])
+
+    def test_suffix_needs_matched_engine_and_feasible_work(self):
+        self.assertFalse(d.analyze(self.panels, 7400)["differences"])
+        p, r = panel("mark_lag", 792)
+        mixed = {"mark_lag": self.panels["mark_lag"], "mark_lag792": (p, r)}
+        self.assertEqual(d.analyze(mixed, 7400)["entrants"], 0)
+        # With no entrants the suffix logical pair sum must be even.
+        r["performance"]["logical_world_ticks"] += 1
+        r["performance"]["logical_ticks_per_active_batch_second"] += 1
+        with self.assertRaisesRegex(ValueError, "common development"):
+            d.analyze(mixed, 7400)
+        p["engine_sha256"] = r["engine_sha256"] = "6" * 64
+        with self.assertRaisesRegex(ValueError, "incompatible cohort engines"):
+            d.analyze(mixed, 7400)
+
+    def test_suffix_can_match_survival_without_matching_duration(self):
+        mixed = {"intact_lag": panel("intact_lag", copies=2), "copy792": panel("copy8192", 792)}
+        out = d.analyze(mixed, 7400)
+        self.assertEqual(out["lag_survival"][d.C]["losses_on_substitution"], 2)
+        self.assertFalse(out["differences"])
+        self.assertFalse(out["logical_work"])
+
+    def test_suffix_checks_paired_cells(self):
+        p, r = panel("mark_lag", 792)
+        # Both sets of margins are correct, but the prefix has an extra
+        # joint survivor. That cell would be negative in the suffix.
+        r["summary"]["contrasts"][0].update(negative_pairs=1, positive_pairs=0,
+                                             informative_pairs=1, tied_pairs=791)
+        with self.assertRaisesRegex(ValueError, "paired cells"):
+            d.analyze({"mark_lag": self.panels["mark_lag"], "mark_lag792": (p, r)}, 7400)
 
     def test_inconsistent_budget_of_ticks(self):
         work = {k: r["performance"]["logical_world_ticks"] for k, (_, r) in self.panels.items()}
@@ -140,6 +240,8 @@ class DurationTests(unittest.TestCase):
         self.assertIsNone(d.contrast(0, 0, 0, 0, (0, 0))["per_entrant"])
         with self.assertRaisesRegex(ValueError, "joint-failure"):
             d.contrast(H, 1, 1, 0, (1, 0))
+        with self.assertRaisesRegex(ValueError, "joint-failure"):
+            d.contrast(H, 2, 1, 1, None)
 
     def test_wrong_arm_code(self):
         p, r = self.panels["row_lag"]
