@@ -20,6 +20,10 @@ import backend
 import build
 import campaign
 import production
+if __package__:
+    from . import amend
+else:
+    import amend
 
 N = 4096
 ROUNDS = 256
@@ -29,6 +33,21 @@ BASE = {"A": 1900000000, "B": 1910000000, "C": 1920000000}
 FIELDS = (1930000000, 1940000000, 1950000000)
 WIDTH = {"A14": 6, "A28": 6, "A57": 6, "B": 36, "C": 40}
 COLUMNS = backend.COLUMNS
+# The scheduler handles one design per process. Original plans remain valid
+# for auditing. Activation requires an explicitly amended local inventory.
+_REMAP = {}
+_RECIPE = None
+
+
+def resolve(key):
+    return _REMAP.get(key, key)
+
+
+def _set_assignment(record=None):
+    global _REMAP, _RECIPE
+    _REMAP = amend.validate_frozen(record) if record is not None else {}
+    _RECIPE = record
+
 
 
 def order(wave):
@@ -42,15 +61,15 @@ def cases(wave, stage, n=None):
     if not 0 <= wave < ROUNDS or not 1 <= n <= N or stage not in STAGES:
         raise ValueError("outside registered design")
     for i in range(wave*N, wave*N+n):
-        seed = BASE[stage[0]] + i
+        seed = resolve(BASE[stage[0]] + i)
         if stage.startswith("A"):
             arms = [(m, 0, a, seed) for m in range(3) for a in (0, 4)]
         elif stage == "B":
             arms = [(m, 0, a, f) for m in range(3)
-                    for f in (seed, FIELDS[0]+i, FIELDS[1]+i)
+                    for f in (seed, resolve(FIELDS[0]+i), resolve(FIELDS[1]+i))
                     for a in ((0, 4) if not m else (0, 1, 2, 3, 4))]
         else:
-            arms = [(m, l, a, FIELDS[2]+i) for m in range(3)
+            arms = [(m, l, a, resolve(FIELDS[2]+i)) for m in range(3)
                     for l in range(5) for a in ((0, 4) if not m else (0, 4, 1))]
         for m, l, a, f in arms:
             yield f"{seed} {m} {l} {a} {f} {PREFIX[stage]} 14400"
@@ -60,44 +79,32 @@ def plan_bytes(wave, stage):
     return ("\n".join(cases(wave, stage))+"\n").encode("ascii")
 
 
-def reserve_check():
-    """Reject overlaps with repository reservations and numeric CSV identifiers."""
-    sys.path.insert(0, str(build.ROOT))
-    from examples.research.duet.experience import verify_inheritance_studies as inventory
-    bands = (*BASE.values(), *FIELDS)
-    def check(value):
-        if any(b <= value < b+N*ROUNDS for b in bands):
-            raise ValueError(f"prior identifier overlaps registered band: {value}")
-    private = os.environ.get("DUET_PRIVATE_RESERVATIONS")
-    if private:
-        for value in json.loads(Path(private).read_bytes())["identifiers"]:
-            check(value)
-    for value in inventory.assignments():
-        check(value)
-    for row in production.mission.historical():
-        vals = row.split()
-        check(int(vals[0]))
-        check(int(vals[4]))
-    # Includes public autopilot outputs/calibration as well as older research.
-    fields = {"seed", "origin", "key", "field", "future", "next"}
-    for path in (build.ROOT/"examples/research/duet").rglob("*.csv"):
-        with path.open(newline="") as stream:
-            reader = csv.reader(stream)
-            cols = [i for i,k in enumerate(next(reader, [])) if fields.intersection(k.split("_"))]
-            for r in reader:
-                for i in cols:
-                    if i < len(r) and r[i].isdigit():
-                        check(int(r[i]))
-    for path in (build.ROOT/"examples/research/duet").rglob("seeds.txt"):
-        for token in path.read_text().split():
-            if token.isdecimal():
-                check(int(token))
+def reserve_check(inventory=None):
+    """Reject every overlap unless a frozen replacement matches a complete new check."""
+    _set_assignment()
+    if (*BASE.values(), *FIELDS) != amend.BANDS or N*ROUNDS != amend.SPAN:
+        raise ValueError("amendment design drift")
+    if inventory is None:
+        private = os.environ.get("DUET_PRIVATE_RESERVATIONS")
+        inventory = amend.read(Path(private)) if private else {"identifiers": []}
+    amend.admit(inventory, amend.public())
+    _set_assignment(inventory.get(amend.KEY))
 
 
 def freeze():
-    return dict(schema=1, n=N, rounds=ROUNDS, stages=STAGES, prefix=PREFIX,
-                base=BASE, fields=FIELDS, widths=WIDTH, source=production.source_id(),
-                design=hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
+    frozen = dict(schema=1, n=N, rounds=ROUNDS, stages=STAGES, prefix=PREFIX,
+                  base=BASE, fields=FIELDS, widths=WIDTH, source=production.source_id(),
+                  design=hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
+    if _RECIPE is not None:
+        frozen.update(schema=2, amendment=_RECIPE,
+                      amendment_sha256=hashlib.sha256(amend.encode(_RECIPE)).hexdigest(),
+                      planner_sha256=hashlib.sha256(Path(amend.__file__).read_bytes()).hexdigest())
+    return frozen
+
+
+def require_design(path):
+    if read(path) != json.loads(campaign.encode(freeze())):
+        raise ValueError("prepared overnight assignment or source changed")
 
 
 def read(path):
@@ -361,10 +368,21 @@ def report_stage(folder, wave, stage):
 
 
 def audit_design(manifest):
+    _set_assignment()
+    if manifest.exists() and read(manifest)["design"].get("schema") == 2:
+        try:
+            _set_assignment(read(manifest)["design"]["amendment"])
+            if read(manifest)["design"] != json.loads(campaign.encode(freeze())):
+                raise ValueError("changed amended design")
+        except Exception:
+            _set_assignment()
+            raise
+        return
     expected = json.loads(campaign.encode(freeze()))
     # Prior schedules have the same registered assignment and production
     # fingerprint. Audit only; execution still requires the exact source pin.
     originals = [dict(expected, design=h) for h in (
+        "97b18811f89d338bc16f75615c7d201a0ab2c3a6c31188e69fbde9293ac70d7e",
         "83c38a53e62f22671184c6a64873c8c73cb9057bb933eb4a8a19896de67a32e9",
         "7881dea84872fae410fc30e7282ef66d326d3bb0b3d0283be7406829c728d8b1",
         "8e91cc7ec464e39d025ed9d277940d713feadd910d07d2aece977d2b1d0f4dc6",
@@ -437,6 +455,7 @@ def main():
         gpu = backend._select(args.device)
         if gpu["compute_cap"] != "7.5":
             raise ValueError("requires promoted sm_75 vector4 route")
+        reserve_check()
         cfg = json.loads(campaign.encode(dict(design=freeze(), device=args.device,
                      uuid=gpu["uuid"], hours=args.hours)))
         if manifest.exists():
@@ -446,7 +465,6 @@ def main():
         else:
             if any(p.name != ".lock" for p in root.iterdir()):
                 raise ValueError("new run requires an empty root")
-            reserve_check()
             old = dict(cfg, started=None, deadline=None, commit=campaign.commit_id())
             save(manifest, old)
         if args.resume:

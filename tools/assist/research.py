@@ -150,8 +150,8 @@ def check_public(keys):
     fixed = [design(load(DUP / name)) for name in
              ("delay/matched/spec.json", "delay/matched/signal/spec.json")]
     ranges = [
-        # Overnight A/B/C founders and alternate fields.
-        *(range(first, first + 4096*256) for first in range(1900000000, 1960000000, 10000000)),
+        # Overnight A/B/C founders, alternate fields and opt-in replacement banks.
+        *(range(first, first + 4096*256 + 65536) for first in range(1900000000, 1960000000, 10000000)),
         # Autopilot prospect survey, prospect panel and mechanism fields.
         SURVEY,
         range(2480000309, 2480000309+104729*8000, 104729),

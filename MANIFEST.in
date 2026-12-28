@@ -2032,6 +2032,7 @@ include examples/research/duet/autopilot/lifetime/reversal_review/observer.py
 include examples/research/duet/autopilot/lifetime/reversal_review/replay.cpp
 include examples/research/duet/autopilot/lifetime/reversal_review/run.py
 include examples/research/duet/autopilot/lifetime/reversal_review/test_review.py
+include examples/research/duet/autopilot/lifetime/rosters/PAIRS.md
 include examples/research/duet/autopilot/lifetime/rosters/PLAN.md
 include examples/research/duet/autopilot/lifetime/test_assay.py
 include examples/research/duet/autopilot/lifetime/unselected/PLAN.md
@@ -2353,7 +2354,9 @@ include examples/research/duet/experience/cuda/host_lanes.cpp
 include examples/research/duet/experience/cuda/integration_test.py
 include examples/research/duet/experience/cuda/mission.py
 include examples/research/duet/experience/cuda/overlay.hpp
+include examples/research/duet/experience/cuda/overnight/AMENDMENT.md
 include examples/research/duet/experience/cuda/overnight/README.md
+include examples/research/duet/experience/cuda/overnight/amend.py
 include examples/research/duet/experience/cuda/overnight/launch.py
 include examples/research/duet/experience/cuda/overnight/run.py
 include examples/research/duet/experience/cuda/overnight/test_launch.py

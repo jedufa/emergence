@@ -6,7 +6,10 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-import launch
+if __package__:
+    from . import launch
+else:
+    import launch
 
 
 class Tests(unittest.TestCase):
@@ -34,6 +37,45 @@ class Tests(unittest.TestCase):
             self.assertEqual(request.profile_id,launch.PROFILE)
             self.assertEqual(plan["artifacts"]["private_reservations"]["sha256"],
                              launch.adapter.file_hash(root/"control/private-reservations.json"))
+
+
+
+
+class CatalogTests(unittest.TestCase):
+    def test_published_schedules(self):
+        from examples.research.duet.experience.memory import edge
+        from examples.research.duet.experience.sparse import study
+        a = launch.science.amend
+        self.assertEqual(a.relevant(int(v) for row in edge.cases() for v in row[:2]), set(a.EDGE_KEYS))
+        self.assertEqual(tuple(study.KEYS), a.SPARSE_KEYS)
+
+    def test_private_before_write(self):
+        import sys
+        with patch.object(sys, "argv", ["launch.py", "--root", str(launch.HERE), "--prepare"]):
+            with self.assertRaisesRegex(ValueError, "outside the checkout"):
+                launch.main()
+
+    def test_changed_inventory_after_prepare(self):
+        import sys
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            root = folder / "test"
+            inventory = folder / "reservations.json"
+            a = launch.science.amend
+            proposal = {"identifiers": [a.BANDS[0]]}
+            proposal[a.KEY] = a.recipe(set(proposal["identifiers"]))
+            inventory.write_bytes(a.encode(proposal))
+            self.addCleanup(launch.science._set_assignment)
+            with (patch.dict(os.environ, DUET_PRIVATE_RESERVATIONS=str(inventory)),
+                  patch.object(a, "public", return_value=set()),
+                  patch.object(sys, "argv", ["launch.py", "--root", str(root), "--prepare"])):
+                launch.main()
+                self.assertEqual(launch.science.read(root/"control/design.json")["schema"], 2)
+                proposal["identifiers"].append(321)
+                inventory.write_bytes(a.encode(proposal))
+                sys.argv[-1] = "--execute"
+                with self.assertRaisesRegex(ValueError, "inventory changed"):
+                    launch.main()
 
 
 if __name__ == "__main__":

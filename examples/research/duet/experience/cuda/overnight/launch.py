@@ -16,7 +16,10 @@ from engine.campaigns.contracts import ParameterContractV1
 from engine.campaigns.providers import ExecutionProviderRegistryV1, ResidentBatchRequestV1
 from engine.campaigns.report_only_closeout import closeout_report_only_run_v1
 from engine.campaigns.tick_native_control import assert_tick_native_plan_payload_v1
-import run as science
+if __package__:
+    from . import run as science
+else:
+    import run as science
 
 HERE = Path(__file__).resolve().parent
 PROFILE = "duet_overnight_sm75_v1"
@@ -45,8 +48,8 @@ def compile_plan(root, hours):
         "world": {"base": "duet_w32_s2400"},
         "policy": {"family": "duet_ordered_memory_six"},
         "parameters": {"hours": float(hours)},
-        "matrix": {"dimensions": [{"id": "origin", "values": [science.BASE["A"]]},
-                                   {"id": "food", "values": [science.FIELDS[0]]}],
+        "matrix": {"dimensions": [{"id": "origin", "values": [science.resolve(science.BASE["A"])]},
+                                   {"id": "food", "values": [science.resolve(science.FIELDS[0])]}],
                    "seed_bindings": {"origin": "ecology", "food": "task"}, "expected_cells": 1},
         "execution": {
             "execution_route_identity": "tick_native_execution_route_v1",
@@ -166,15 +169,18 @@ def main():
     mode.add_argument("--prepare", action="store_true")
     mode.add_argument("--execute", action="store_true")
     args = parser.parse_args()
-    root = args.root.expanduser().absolute()
+    root = args.root.expanduser().resolve()
+    if root.is_relative_to(science.amend.REPO):
+        raise ValueError("keep private campaign roots outside the checkout")
+    reservations = os.environ.get("DUET_PRIVATE_RESERVATIONS")
+    if not reservations:
+        raise ValueError("set DUET_PRIVATE_RESERVATIONS to the local audited identifier inventory")
+    inventory = science.amend.read(Path(reservations))
     if args.prepare:
-        reservations = os.environ.get("DUET_PRIVATE_RESERVATIONS")
-        if not reservations:
-            raise ValueError("set DUET_PRIVATE_RESERVATIONS to the local audited identifier inventory")
-        science.reserve_check()
+        science.reserve_check(inventory)
         root.mkdir(parents=True, mode=0o700, exist_ok=False)
         (root/"control").mkdir()
-        (root/"control/private-reservations.json").write_bytes(Path(reservations).read_bytes())
+        (root/"control/private-reservations.json").write_bytes(science.amend.encode(inventory) + b"\n")
         adapter.atomic_write_json(root/"control/design.json", science.freeze())
         plan = compile_plan(root, args.hours)
         assert_tick_native_plan_payload_v1(plan)
@@ -182,6 +188,11 @@ def main():
         print("Prepared", root/"execution_plan.json")
         return
     plan = science.read(root/"execution_plan.json")
+    frozen = (root/"control/private-reservations.json").read_bytes()
+    if frozen != science.amend.encode(inventory) + b"\n":
+        raise ValueError("current reservation inventory changed since preparation")
+    science.reserve_check(inventory)
+    science.require_design(root/"control/design.json")
     if os.environ.get("CXX") != "g++-13" or subprocess.check_output(
             ["git", "status", "--porcelain"], cwd=adapter.HERE.parents[4], text=True):
         raise ValueError("execution requires CXX=g++-13 and a clean checkout")

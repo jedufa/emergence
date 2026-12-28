@@ -65,14 +65,15 @@ Before preparing a new root, build a local JSON inventory with an
 campaigns. Include identifiers recoverable from finalized reports and their
 source recipes. Refresh the inventory after any active campaign finishes.
 Set `DUET_PRIVATE_RESERVATIONS` to that file. It is copied into the private
-control directory and bound into the compiled plan. Any overlap rejects
+control directory and bound into the compiled plan. Any unresolved overlap rejects
 preparation before allocating the run root.
 
-Local review found collisions with the earlier five-hour campaigns,
-including the first B-stage novel-field schedule. The published bands require
-an explicit assignment amendment before launch. The original plan remains
-blocked by the collision check. Sample sizes, arms and scientific questions
-remain those in this guide.
+The original plan overlaps previous runs and remains blocked. An
+[explicit assignment amendment](AMENDMENT.md) can replace only conflicting
+identifiers in a new private plan. Sample sizes, arm order, treatment,
+matched fields, waves and scientific questions remain fixed. Run the
+amendment on the GPU host with its complete updated local inventory
+before preparing a new root. Never apply it to a prior run.
 
 The current operator retention policy applies at terminal closeout. The
 canonical wrapper publishes one self-contained Markdown report containing the
@@ -88,8 +89,10 @@ Keep service logs outside that root.
 
 ```bash
 export CXX=g++-13
-export DUET_PRIVATE_RESERVATIONS=/absolute/path/to/local-reservations.json
 P=examples/research/duet/experience/cuda/overnight
+export DUET_PRIVATE_RESERVATIONS=/absolute/path/to/new-amended-reservations.json
+python3 -BS "$P/amend.py" /absolute/path/to/local-reservations.json --write "$DUET_PRIVATE_RESERVATIONS"
+python3 -BS "$P/amend.py" "$DUET_PRIVATE_RESERVATIONS" --verify
 ./tools/bin/emergence-python "$P/launch.py" --root "$ROOT" --hours 12 --prepare
 ./tools/bin/emergence-python "$P/launch.py" --root "$ROOT" --execute
 ```
@@ -112,10 +115,11 @@ No network/service installation is needed. Verify repository history and
 local private assignment inventories before launch: reserved founder bands
 are 1,900,000,000 / 1,910,000,000 / 1,920,000,000, and novel field bands
 1,930,000,000 / 1,940,000,000 / 1,950,000,000, each with offsets 0 through
-1,048,575. The script checks published numeric CSV identifiers, earlier
-registered schedules, historical CUDA rows and seed lists; private archives
-are not available to the preparing agent. Stop on any collision. Never
-silently change the seeds or reuse an earlier analysis root.
+1,048,575. Offsets 1,048,576 through 1,114,111 in each band are reserved
+for the explicit replacement step. The script checks the indexed CSV
+identifiers, fixed signed-copy plans and historical CUDA rows, seed lists
+and supplied inventory. Include all additional private reservations locally.
+Stop on unresolved collisions. Keep previous analysis roots intact.
 
 From the dedicated checkout:
 
@@ -161,9 +165,9 @@ as usual; do not override the guards.
 
     python3 -BS "$P/run.py" --root "$ROOT/durable/overnight" --status
     python3 -BS "$P/run.py" --root "$ROOT/durable/overnight" --stop
-    # After stop or reboot, only if the original deadline remains:
-    ./tools/bin/emergence-python "$P/launch.py" --root "$ROOT" --hours 12 --prepare
-    ./tools/bin/emergence-python "$P/launch.py" --root "$ROOT" --execute --resume
+    # After stop or reboot, only if the original deadline remains.
+    # The provider detects the saved worker manifest and requests resume.
+    ./tools/bin/emergence-python "$P/launch.py" --root "$ROOT" --execute
     # Once stopped, no GPU required:
     python3 -BS "$P/run.py" --root "$ROOT/durable/overnight" --audit
 

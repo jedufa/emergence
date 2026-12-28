@@ -4,7 +4,10 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
-import run
+if __package__:
+    from . import run
+else:
+    import run
 
 
 def synthetic(wave, stage, n):
@@ -172,6 +175,96 @@ class Tests(unittest.TestCase):
                 self.assertEqual(first, run.summarize(root, audit=True))
                 self.assertEqual(cache.read_bytes(), b"corrupt")
                 self.assertEqual(report.read_bytes(), b"stale")
+
+
+
+
+class AssignmentAmendmentTests(unittest.TestCase):
+    def setUp(self):
+        run._set_assignment()
+        self.addCleanup(run._set_assignment)
+
+    def test_alignment_and_restoration(self):
+        amend = run.amend
+        first = [base for base in amend.BANDS]
+        blocked = first + [b + amend.SPAN - 1 for b in first] + [first[4] + amend.SPAN]
+        inv = {"identifiers": list(reversed(blocked))}
+        with patch.object(amend, "public", return_value=set()), tempfile.TemporaryDirectory() as work:
+            with self.assertRaisesRegex(ValueError, "overlaps"):
+                run.reserve_check(inv)
+            inv[amend.KEY] = amend.recipe(set(blocked))
+            run.reserve_check(inv)
+            self.assertEqual(len(run._REMAP), 12)
+            self.assertEqual(run.resolve(first[4]), first[4]+amend.SPAN+1)
+            for wave in (0, run.ROUNDS-1):
+                for stage in run.STAGES:
+                    if wave == 0:
+                        rows = list(run.cases(wave, stage, 2))
+                    else:
+                        rows = list(run.cases(wave, stage))[-run.WIDTH[stage]:]
+                    self.assertEqual(len(rows), len(set(rows)))
+                    self.assertTrue(set(blocked).isdisjoint(
+                        int(r.split()[i]) for r in rows for i in (0,4)))
+            for stage in run.STAGES[:3]:
+                self.assertEqual(int(next(run.cases(0, stage)).split()[0]), first[0]+amend.SPAN)
+            self.assertEqual(run.resolve(first[0]+1), first[0]+1)
+            self.assertEqual({run.arm(r, "B")[-1] for r in synthetic(0, "B", 2)}, {0, 1, 2})
+            before = list(run.cases(0, "B", 2))
+            manifest = Path(work)/"manifest.json"
+            design = run.freeze()
+            run.save(manifest, {"design": design})
+            run._set_assignment()
+            self.assertNotEqual(before, list(run.cases(0, "B", 2)))
+            run.audit_design(manifest)
+            self.assertEqual(before, list(run.cases(0, "B", 2)))
+            run.save(Path(work)/"design.json", design)
+            run.require_design(Path(work)/"design.json")
+            design["amendment_sha256"] = "0"*64
+            run.save(manifest, {"design": design}, replace=True)
+            with self.assertRaisesRegex(ValueError, "changed"):
+                run.audit_design(manifest)
+            self.assertFalse(run._REMAP)
+
+    def test_guard_drift(self):
+        a = run.amend
+        seed = a.BANDS[0]
+        inventory = {"identifiers": [seed], a.KEY: a.recipe({seed})}
+        with patch.object(a, "public", return_value=set()):
+            run.reserve_check(inventory)
+            self.assertEqual(run.resolve(seed), seed+a.SPAN)
+            inventory["identifiers"].append(seed+a.SPAN)
+            with self.assertRaisesRegex(ValueError, "stale"):
+                run.reserve_check(inventory)
+            self.assertEqual(run.resolve(seed), seed)
+            inventory["identifiers"].pop()
+            inventory[a.KEY]["pairs"][0][1] += 1
+            with self.assertRaisesRegex(ValueError, "stale"):
+                run.reserve_check(inventory)
+        with patch.object(a, "public", return_value={seed+5}):
+            with self.assertRaisesRegex(ValueError, "stale"):
+                run.reserve_check(inventory)
+
+    def test_invalid_assignments(self):
+        a = run.amend
+        b = a.BANDS[0]
+        for pairs in ([[b,b]], [[b,b+a.SPAN+a.EXTRA]], [[b,b+a.SPAN],[b+1,b+a.SPAN]],
+                      [[b,b+a.SPAN],[b,b+a.SPAN+1]], [[b,a.BANDS[1]+a.SPAN]], [[b,True]]):
+            recipe = a.recipe({b})
+            recipe["pairs"] = pairs
+            with self.assertRaises(ValueError):
+                a.validate_frozen(recipe)
+        with self.assertRaisesRegex(ValueError, "exhausted"):
+            a.recipe({b, *range(b+a.SPAN, b+a.SPAN+a.EXTRA)})
+
+    def test_private_input_validation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            file = Path(tmp)/"inventory.json"
+            for data in ('{}', '{"identifiers": [true]}', '{"identifiers":[-1]}',
+                         '{"identifiers":["1900000000"]}', '{"identifiers":[4294967296]}',
+                         '{"identifiers": [], "identifiers": []}'):
+                file.write_text(data)
+                with self.assertRaises(ValueError):
+                    run.amend.read(file)
 
 
 if __name__ == "__main__":
