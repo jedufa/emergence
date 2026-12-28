@@ -3317,12 +3317,15 @@ include examples/research/duet/experience/erg_memory/exchange/README.md
 include examples/research/duet/experience/erg_memory/exchange/bounds.json
 include examples/research/duet/experience/erg_memory/exchange/bounds.py
 include examples/research/duet/experience/erg_memory/exchange/certificates.json
+include examples/research/duet/experience/erg_memory/exchange/partial.json
+include examples/research/duet/experience/erg_memory/exchange/partial.py
 include examples/research/duet/experience/erg_memory/exchange/results.json
 include examples/research/duet/experience/erg_memory/exchange/search.py
 include examples/research/duet/experience/erg_memory/exchange/session.py
 include examples/research/duet/experience/erg_memory/exchange/stability.py
 include examples/research/duet/experience/erg_memory/exchange/sums.py
 include examples/research/duet/experience/erg_memory/exchange/test_bounds.py
+include examples/research/duet/experience/erg_memory/exchange/test_partial.py
 include examples/research/duet/experience/erg_memory/exchange/test_session.py
 include examples/research/duet/experience/erg_memory/exchange/test_stability.py
 include examples/research/duet/experience/erg_memory/exchange/test_sums.py
