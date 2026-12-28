@@ -90,3 +90,32 @@ The [copy](data/copy792.json), [blank](data/blank792.json),
 records establish the results above. The [pilot](data/combined.json)
 and [overlap follow-up](data/intersection.json) supply the known prefix.
 All common counts agree. Held snapshots are logging records only.
+
+## Do populations last longer even when they eventually die?
+
+The four [registered pairs](SMALL_PANELS.md) and the original five-arm
+copy panel identify every difference in total challenge duration on the
+792 origins. The table includes the pilot. All 161 entrants share the
+same development histories within this comparison. Positive values mean
+longer duration than after substituting the second reading for the third.
+
+| Condition | Survivors | Extra ticks | Extra ticks per entrant | Possible net extra ticks among joint failures |
+| --- | ---: | ---: | ---: | ---: |
+| Intact | 23 | 314,370 | 1,952.6 | −16,807 to 314,370 |
+| All marks withdrawn | 17 | 228,229 | 1,417.6 | −16,554 to 228,229 |
+| Row three marks withdrawn | 21 | 284,728 | 1,768.5 | −17,651 to 284,728 |
+| Independent exchange | 24 | 321,665 | 1,997.9 | −23,911 to 321,665 |
+
+All four duration differences favored retaining the original reading.
+**The stronger prediction was unsupported in every comparison.** Each
+interval includes zero. For example, 23 additional intact survivors could
+account for up to 331,177 extra ticks, exceeding the measured 314,370.
+Population survival duration is distinct from individual lifespan.
+
+The intact difference is directly recoverable by subtracting 20,281,165
+logical ticks for withdrawal plus substitution from 20,595,535 for
+withdrawal plus intact scoring. The common development and withdrawal
+terms cancel. [The other contrasts](DURATION_PLAN.md) use the five-arm
+sum and the two further pairs. The four paired GPU executions each saved
+9,879,361 physical ticks relative to logical work. That saving does not
+enter the duration estimates.
