@@ -115,3 +115,21 @@ observations supersede them for scientific analysis. The 6,144 and
 16,384 assigned rows contribute once. Both active batch times equal
 those on the earlier incomplete snapshots, so exclude them from
 throughput comparisons. Neither job was resubmitted by this client.
+
+## Later exception comparison
+
+Five new 8,192-origin jobs finished and passed native and export
+checks. The [exception comparison](exchange/EXCEPTION.md) then reported
+a telemetry hold at 20:09:17 UTC. The [snapshot](data/exception.json)
+records 175 committed batches, 22,400 of 49,152 rows and 128 marked
+in flight. The audit had not started. The job gave no approved
+summary. None of its counters contributed to the results.
+
+At 20:10:23 UTC the status service reported online, a free lease,
+no active or queued jobs and no resource holds. The job itself still
+reported a nonretryable reconciliation hold. Native controls advertised
+pause and cancel. Resume belonged to the synthetic fixture. We stopped
+dispatch, kept the original job identity private and left the planned
+fresh withdrawal comparison unsubmitted. Host-side diagnostics are
+needed to determine the cause. The public telemetry repair for a
+specific process-exit race does not establish that race occurred here.

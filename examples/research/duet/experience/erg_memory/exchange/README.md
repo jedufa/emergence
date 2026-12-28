@@ -97,3 +97,6 @@ With SciPy available, run `python3 -B "$d/search.py"` for a new search
 and `python3 -B "$d/test_bounds.py"` for the additional synthetic search
 test. Search may find different examples at the same extrema. Every
 proposed solution must still pass the integer checks.
+
+[Time alive](TIME.md) asks a different question about how long
+populations lasted, including those that eventually failed.
