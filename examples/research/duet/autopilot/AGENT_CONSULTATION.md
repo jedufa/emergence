@@ -6,6 +6,8 @@
 
 One useful test of this design is whether a scientist can go away for a week and return to a clear account of what the system learned, which explanations failed, what it spent and what remains uncertain. The agent may be present for only a few minutes of that week.
 
+The [shared CPU/GPU research lifecycle](../../../../docs/release/CPU_GPU_RESEARCH_TRACKS.md) applies the same opt-in and deterministic fallback policy to both routes. The implemented proposal compiler is CPU-only; automatic GPU consultation must not be enabled without a typed GPU compiler, admission, budget enforcement and demonstrated end-to-end use.
+
 ## Scientific purpose
 
 Explore how changing pressures, their order and duration, and mutation mechanisms affect what simulated populations can do. We do not yet have a defensible definition of higher intelligence. Keep that question open. A population surviving longer, an unfamiliar signature or a rare birth can motivate an experiment. None earns an intelligence score or changes reproductive fitness.

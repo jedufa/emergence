@@ -1,5 +1,7 @@
 # Current GPU operator instructions
 
+CPU and GPU are peer research tracks under the [shared scientific lifecycle](docs/release/CPU_GPU_RESEARCH_TRACKS.md). This guide governs GPU execution only; CPU research continues independently.
+
 For new supported W32 Duet campaigns, the production route is
 [vector4](examples/research/duet/experience/cuda/PROMOTION.md).
 Follow that record and the updated

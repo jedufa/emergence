@@ -9,6 +9,7 @@ the relevant records. See [commands and measurements](tools/assist/README.md).
   a private checkpoint to narrow the handoff.
 - Use `evidence` to find findings and caveats, then `evidence --read FILE:LINE`
   to check the source. Use `code explain` or `code impact` before broad searches.
+- Treat CPU and GPU as peer research tracks. Follow the [shared lifecycle](docs/release/CPU_GPU_RESEARCH_TRACKS.md); review both tracks on restart and record independent readiness and priorities. Use `assist tracks` for a joint status report. Never silently substitute one backend for the other.
 - Use `experiment` for matched assignments, `analyze` for supported results,
   `watch` for campaign or autopilot status and `diagnose` for discrepancies.
 - Use `regress --changed REF --plan` to select checks, then run them.

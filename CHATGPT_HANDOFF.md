@@ -2,9 +2,13 @@
 
 ## Consolidated development baseline · 28 December 2026
 
-Use the main branch for new science. The [branch integration record](docs/release/SCIENCE_CONTINUITY_20261228.md#second-consolidation) records the source identities and tests. The [birth investigator](examples/research/duet/autopilot/README.md), [optional scientific consultation](examples/research/duet/autopilot/consult/README.md), compact research commands and [overnight admission](examples/research/duet/experience/cuda/overnight/README.md) now coexist.
+Use the main branch for new science. CPU and GPU are [peer scientific tracks](docs/release/CPU_GPU_RESEARCH_TRACKS.md). The [branch integration record](docs/release/SCIENCE_CONTINUITY_20261228.md#second-consolidation) records the source identities and tests. The [birth investigator](examples/research/duet/autopilot/README.md), [optional scientific consultation](examples/research/duet/autopilot/consult/README.md), compact research commands and [overnight admission](examples/research/duet/experience/cuda/overnight/README.md) now coexist.
+
+Review both tracks at every restart using `assist tracks --cpu CPU_ROOT --gpu GPU_ROOT` where roots are available. The next CPU delay study and GPU overnight design are independent priorities, not a hierarchy.
 
 Preserve each previous run's exact source revision for continuation and keep the original scientific evidence. Do not start the overnight design until the known identifier collisions are resolved and admission passes on the GPU machine. No new science ran as part of this source integration.
+
+**Next GPU priority.** Resolve the overnight identifier collisions, pass actual device admission and the production rehearsal, then pursue the supported fixed-assignment overnight experiment when authorized. Preserve existing GPU evidence. This route does not depend on the CPU delay study.
 
 ## Current CPU result and restart point · 28 December 2026
 

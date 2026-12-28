@@ -13,11 +13,11 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def parser():
-    from . import diagnose, navigate, research, engineering, benchmark
+    from . import diagnose, navigate, research, engineering, benchmark, tracks
     cli = argparse.ArgumentParser(prog="eiel assist", description=__doc__)
     cli.add_argument("--full", action="store_true", help="expand optional detail where supported")
     subs = cli.add_subparsers(dest="action", required=True)
-    for module in (navigate, research, diagnose, engineering, benchmark):
+    for module in (navigate, research, diagnose, engineering, benchmark, tracks):
         module.register(subs)
     return cli
 

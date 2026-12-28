@@ -22,6 +22,22 @@ Use `--full` before the command to expand details. An explicit failed check
 returns 1. Invalid inputs and execution errors return 2. A successful status
 read can still describe a failed campaign. Check the state and verdicts.
 
+## CPU and GPU peer status
+
+Use the [shared scientific lifecycle](../../docs/release/CPU_GPU_RESEARCH_TRACKS.md).
+
+```sh
+emergence_assist tracks --cpu "$CPU_ROOT" --gpu "$GPU_ROOT"
+```
+
+Repeat either flag for multiple roots; omit a flag for an explicit not-configured
+track. CPU supports consultation ledgers, birth investigators, paired campaigns
+and series. GPU supports production and overnight campaign roots. Both return
+route-specific progress with its unit and native report, not a combined count.
+An unavailable root does not hide the other route. Use `--full` before the
+command for detailed supervisor records. This is local, read-only status, not
+an audit or launch permission.
+
 ## Before and after
 
 Measured on Linux using the public source tree of

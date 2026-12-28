@@ -14,6 +14,8 @@ Companion: [OpenAPI draft](remote_gateway.openapi.json). Its paths, payloads and
 limits are proposals, not existing URLs. All example identifiers, hostnames,
 profiles and figures in this design are illustrative.
 
+The [shared CPU/GPU scientific lifecycle](../../../../docs/release/CPU_GPU_RESEARCH_TRACKS.md) governs both adapters as peers, with independent availability and no implicit backend fallback. The local `assist tracks` command now provides a common read-only projection of existing scheduler status; remote submission and GPU consultation remain proposed.
+
 ## 1. Baseline inspected and constraints
 
 Emergence main initially inspected at

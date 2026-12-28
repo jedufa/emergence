@@ -401,6 +401,7 @@ include archived-results/reports/selection-window-closeout.md
 include docs/figures/emergence-lab.svg
 include docs/figures/emergence-platform-architecture.svg
 include docs/release/BASELINE_DEBT.md
+include docs/release/CPU_GPU_RESEARCH_TRACKS.md
 include docs/release/PUBLIC_SCOPE.md
 include docs/release/SCIENCE_CONTINUITY_20261228.md
 include docs/release/VALIDATION.md
@@ -4110,6 +4111,7 @@ include tests/assist/test_diagnose.py
 include tests/assist/test_engineering.py
 include tests/assist/test_navigate.py
 include tests/assist/test_research.py
+include tests/assist/test_tracks.py
 include tests/conftest.py
 include tests/control_plane/__init__.py
 include tests/control_plane/test_control_plane_inbox.py
@@ -5572,6 +5574,7 @@ include tools/assist/diagnose.py
 include tools/assist/engineering.py
 include tools/assist/navigate.py
 include tools/assist/research.py
+include tools/assist/tracks.py
 include tools/benchmark_scientific_chronicle.py
 include tools/bin/__init__.py
 include tools/bin/apply_patch

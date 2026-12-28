@@ -5,6 +5,8 @@ Run a bounded tree of experiments, keep the controls and let the software decide
 
 Start with [the product design](design/PRODUCT.md), [what is implemented](design/DELIVERY.md), [the demonstration](blind/PROTOCOL.md) and [the review workflow](desk/README.md). The campaign uses real CPU simulations and frozen, interpretable rules. It operates independently of the GPU deployment. It does not claim general autonomous reasoning or scientific qualification.
 
+CPU and GPU are peer scientific tracks under the [shared research lifecycle](../../../../docs/release/CPU_GPU_RESEARCH_TRACKS.md). This component is the current CPU investigator; GPU work uses its native admitted adapter. Use the common `assist tracks` status report for both.
+
 ## Duet Autopilot 1.0.0 · Investigate a birth
 
 Read the [fresh trial and limits](fieldwork/RESULTS.md) and [what happened to the nine-tick newborn](fieldwork/history/RESULTS.md).
