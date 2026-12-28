@@ -82,8 +82,8 @@
     },
     {
       "path": "MANIFEST.in",
-      "sha256": "16bfbeb466581d129637319ec4f8ad0f4912b6248f22173978ef842742c29681",
-      "bytes": 420607,
+      "sha256": "595fbcb057560246ba2e1996c56c57824bcf1f175ab0e455231c915bebcbd492",
+      "bytes": 422471,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -10600,8 +10600,8 @@
     },
     {
       "path": "examples/research/duet/autopilot/RELEASE.sha256",
-      "sha256": "7b890a1a14e928581733e578ead31ceb5dac787fec5931afe4a25d3c69a000b7",
-      "bytes": 39597,
+      "sha256": "a3df74d0ca757968760bd44a39448d9937eb4796a586d7cf9027d67b24749af3",
+      "bytes": 42086,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -12336,6 +12336,156 @@
       "path": "examples/research/duet/autopilot/lifetime/rosters/PLAN.md",
       "sha256": "f9c82dd9451f7d4e8bef5999cd6e8be6ef33a6e9afdddceebf828a3851ef0c9f",
       "bytes": 3816,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/rosters/README.md",
+      "sha256": "268f63094777de22b7cb00e152d387416cf6c1c479866ea492f77949d80c3569",
+      "bytes": 9015,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/rosters/__init__.py",
+      "sha256": "d62e180813576e29f09fb8c5d4fd39c6d88a9d2a904a85967ea32a0236047ae8",
+      "bytes": 75,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/rosters/actors.py",
+      "sha256": "2192c63850ce2d511270350d9de7885c64037058b1ebe10ff1a6a0d62624fbb8",
+      "bytes": 2745,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/rosters/capture.py",
+      "sha256": "271fd633dcfc542657a0060a5bac3b11d11713ef07cc34b8c927fcb4f8831359",
+      "bytes": 4228,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/rosters/countercheck.py",
+      "sha256": "4c063a5a5e78dd9f1ddf062378eb5b304a38c5484591d28cf2e0add6b017d250",
+      "bytes": 2867,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/rosters/data/actor-alt.sources",
+      "sha256": "4800866b8bdf8e9d3f831a31fdfeffeabb6d1a555f45634876ddbf47de197436",
+      "bytes": 4093,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/rosters/data/actor-main.sources",
+      "sha256": "c33386decf2989ce86c141339b72ce6df897feb747bb1a32e89a03f86b585170",
+      "bytes": 4093,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/rosters/data/alt.sources",
+      "sha256": "bcdc834ee0e00c549a34356e7b9b8f1168112449c63a1929af2567f8fd15869a",
+      "bytes": 2971,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/rosters/data/countercheck.json",
+      "sha256": "c15ab30ae8e2bd1340b1455ca1ddb3a41bdea1b6e33e79653e7b9af33595f15b",
+      "bytes": 8269,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/rosters/data/level-1.jsonl",
+      "sha256": "e3c812f9b235e5f9594cb90474083b286115bd53ca15e54b1f5af7b1522a5ad3",
+      "bytes": 650953,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/rosters/data/level-2.jsonl",
+      "sha256": "a5e27de89a36ca5e3306fa419ae9666e2ba4a6537475b93e3abf2df3ceebd1fb",
+      "bytes": 598886,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/rosters/data/level-3.jsonl",
+      "sha256": "d7f925a55708de08f5094a58742a0914ca60f2cb5cde2ed6cdfd40416d0c00a6",
+      "bytes": 630834,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/rosters/data/level-4.jsonl",
+      "sha256": "8087468d879ed7d15da6aa21d9793df2a0320b623fed8ae5d5371c82dd73c925",
+      "bytes": 670142,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/rosters/data/level-5.jsonl",
+      "sha256": "3aa40d9519bdf9b8014ccf7d3a6eb1f9e7a3de9eb20bc3b1e648d66e6d2810a8",
+      "bytes": 224539,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/rosters/data/main.sources",
+      "sha256": "f539b0a21d99d1b69a9a61cb1d7ee19bcec87bb99a05195cc59935f2bd1af458",
+      "bytes": 2971,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/rosters/data/order-1.jsonl",
+      "sha256": "6f210b6f7599fb4055d3818402fe052eb7662f110051926be5e7a188bb045192",
+      "bytes": 652583,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/rosters/data/order-2.jsonl",
+      "sha256": "a8956be02828b2b7853da1b5190de59558b6711fa2b984b62ef18d52d499430a",
+      "bytes": 662862,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/rosters/data/order-3.jsonl",
+      "sha256": "def126b1889bf04ccf878eb5d49e67a530f47bd4aaccbd07ae50e97f7104d700",
+      "bytes": 693405,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/rosters/data/order-4.jsonl",
+      "sha256": "fe17a37f940de143426ab049eb530f804ea44711aa903c6711fff15979c9fdf3",
+      "bytes": 382835,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/rosters/data/origins.csv",
+      "sha256": "99c7978a1d57a99cd538522a2ae3a18277d4f9716261f98bae5de1897449393c",
+      "bytes": 31992,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/rosters/data/summary.json",
+      "sha256": "d5ec11ba143073d070ca0c6f455e337d848bd847e9103b2bd4df572342626a0b",
+      "bytes": 10112,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/rosters/records.py",
+      "sha256": "3536248dd2ff6360ed962cbafcdf2867c851bafdae14570950b45babe1b8d372",
+      "bytes": 3864,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/rosters/run.py",
+      "sha256": "e8b1de9ed3928174c54e6357d4a10c77785fe3527021e44c25b984c22bd6037e",
+      "bytes": 11798,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/rosters/screen.py",
+      "sha256": "293ed3199cdaa415134554fd69995c52d24e73280169684845421715e358c031",
+      "bytes": 3903,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/rosters/test_rosters.py",
+      "sha256": "1f29c4b8440551827826647061c755509be139b7be61d2ea1f2bcf975a488461",
+      "bytes": 4050,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
