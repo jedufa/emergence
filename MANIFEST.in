@@ -2165,6 +2165,8 @@ include examples/research/duet/autopilot/lifetime/retention/parentage/assembly/P
 include examples/research/duet/autopilot/lifetime/retention/parentage/assembly/README.md
 include examples/research/duet/autopilot/lifetime/retention/parentage/assembly/REVERSIONS.md
 include examples/research/duet/autopilot/lifetime/retention/parentage/assembly/__init__.py
+include examples/research/duet/autopilot/lifetime/retention/parentage/assembly/channel.json
+include examples/research/duet/autopilot/lifetime/retention/parentage/assembly/channel.py
 include examples/research/duet/autopilot/lifetime/retention/parentage/assembly/native.py
 include examples/research/duet/autopilot/lifetime/retention/parentage/assembly/origin.json
 include examples/research/duet/autopilot/lifetime/retention/parentage/assembly/origin.py
@@ -2174,6 +2176,7 @@ include examples/research/duet/autopilot/lifetime/retention/parentage/assembly/r
 include examples/research/duet/autopilot/lifetime/retention/parentage/assembly/run.py
 include examples/research/duet/autopilot/lifetime/retention/parentage/assembly/summary.json
 include examples/research/duet/autopilot/lifetime/retention/parentage/assembly/test_assembly.py
+include examples/research/duet/autopilot/lifetime/retention/parentage/assembly/test_channel.py
 include examples/research/duet/autopilot/lifetime/retention/parentage/assembly/test_origin.py
 include examples/research/duet/autopilot/lifetime/retention/parentage/contrast/AMOUNT.md
 include examples/research/duet/autopilot/lifetime/retention/parentage/contrast/PLAN.md

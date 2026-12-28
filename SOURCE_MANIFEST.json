@@ -82,8 +82,8 @@
     },
     {
       "path": "MANIFEST.in",
-      "sha256": "0eb646247b3b8359227cbad5de5e405ec0c0661a2a7d08a89191c33389f327fa",
-      "bytes": 459976,
+      "sha256": "1771ad65238e31957444b7d95964c8d52b4efdadf83b34a1a4af6cf376f21a8c",
+      "bytes": 460253,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -12993,6 +12993,18 @@
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
+      "path": "examples/research/duet/autopilot/lifetime/retention/parentage/assembly/channel.json",
+      "sha256": "a7154c554691be6837c6f91e419c2c9b70c8f469ab39a375ec28e5f1024832af",
+      "bytes": 5459,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/retention/parentage/assembly/channel.py",
+      "sha256": "62602ddf7810bea8f879c2625e0e18425e1f08c22a26eac31173d258390f7aad",
+      "bytes": 4975,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
       "path": "examples/research/duet/autopilot/lifetime/retention/parentage/assembly/native.py",
       "sha256": "e19147bda41a661c13f0ae1971353da3bd4a2d9c7b61742393f55c5bde7386d1",
       "bytes": 3363,
@@ -13044,6 +13056,12 @@
       "path": "examples/research/duet/autopilot/lifetime/retention/parentage/assembly/test_assembly.py",
       "sha256": "8cf41da8306c86bff2ebcc00a19be88d123b288f58c3b8785e224af65274a6ad",
       "bytes": 1566,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/retention/parentage/assembly/test_channel.py",
+      "sha256": "8859bedbebe1a479ee3c0158e2520d9929821476d9458a0f0931466721b307a1",
+      "bytes": 1281,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
