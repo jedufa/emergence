@@ -1,0 +1,40 @@
+{
+  "founders": 38,
+  "arms": [
+    {
+      "arm_id": "copy",
+      "mode": 1,
+      "law": 0,
+      "intervention": 0
+    },
+    {
+      "arm_id": "exchange",
+      "mode": 1,
+      "law": 2,
+      "intervention": 0
+    },
+    {
+      "arm_id": "inactive",
+      "mode": 1,
+      "law": 4,
+      "intervention": 0
+    }
+  ],
+  "control_arm": "copy",
+  "question": "Does independent exchange at challenge reproduction reduce survival compared with a restricted exchange control?",
+  "hypothesis": "Intact copy survivors are more sensitive to ordinary exchange than to restricted exchange.",
+  "alternative": "Restricted exchange causes at least as many losses.",
+  "prediction": "More losses for ordinary exchange than restricted exchange against intact.",
+  "falsifier": "No excess of paired losses for ordinary exchange.",
+  "template": "duet.vector4.panel.v1",
+  "design_role": "exploratory",
+  "prefix_ticks": 57600,
+  "challenge_ticks": 14400,
+  "max_batch_width": 128,
+  "engine_sha256": "134232be2ef8b2263668a2ec01992acc9f1bfad4fc58f1644ffa36100cc4ef51",
+  "budget": {
+    "max_gpu_seconds": 300,
+    "max_elapsed_seconds": 420,
+    "max_artifact_bytes": 4294967296
+  }
+}
