@@ -207,15 +207,41 @@ def run_budget(run_id, until):
             "git", "status", "--porcelain"
         ):
             raise RuntimeError("source changed")
-        notes = (
-            "Fixed lineage uses one field per independent draw. Fresh cohorts use one "
-            "paired founder average across four shared fields. Survival is active > 0 at "
-            "tick 72000, including developmental losses. Score is the weighted arm sum. "
-            "Replay make_rows with this manifest, namespace, key offset and unit count. "
-            "Every row uses development 57600 and challenge 14400 on sm_75 vector4. "
-            "These engineering runs use the native two-phase energy-only model."
+        markdown = "\n".join(
+            [
+                f"# Duet {study.name if index else stage}",
+                "",
+                "## Inputs",
+                "",
+                study.question
+                if index
+                else "Historical controls and the 512-world hardware rehearsal.",
+                "",
+                "## Settings",
+                "",
+                "W32 vector4, sm_75, development 57600 ticks, challenge 14400 ticks.",
+                "",
+                "## Results",
+                "",
+                f"{receipt['completed']} verified world assignments.",
+                "```json",
+                json.dumps(record, indent=2),
+                "```",
+                "",
+                "## Limitations",
+                "",
+                "This engineering panel uses the native two-phase energy-only model. "
+                "Fixed-lineage estimates describe one origin. Fresh cohorts average four fields per origin.",
+                "",
+                "## Reproduction",
+                "",
+                f"Use source {commit} with CXX=g++-13. "
+                "For a science panel, regenerate identifiers(namespace), skip key_offset accepted keys "
+                "and call make_rows with the recorded experiment and unit count. Verify the input digest. "
+                "For the rehearsal regenerate rehearsal_rows().",
+                "",
+            ]
         )
-        markdown = f"# Duet {study.name if index else stage}\n\n{notes}\n\n```json\n{json.dumps(record, indent=2)}\n```\n"
         retire(panel_id, panel, root / (panel_id + ".md"), markdown, commit)
         elapsed = time.monotonic() - start
         if index:
@@ -237,7 +263,16 @@ def run_budget(run_id, until):
     lines = [
         "# Duet five-hour sequential campaign",
         "",
-        f"Source commit `{commit}`.",
+        "## Inputs",
+        "",
+        f"Source commit `{commit}`. The manifest identifies the motivating CPU studies.",
+        "",
+        "## Settings",
+        "",
+        "W32, six memory rows, development to tick 57600, challenge to tick 72000.",
+        "",
+        "## Results",
+        "",
         "Completed panels are pooled by prespecified contrast. Approximate 95% intervals "
         "use paired independent-unit standard errors and are descriptive across this family.",
         "",
@@ -263,7 +298,7 @@ def run_budget(run_id, until):
     lines.extend(
         [
             "",
-            "## Interpretation and reproduction",
+            "## Limitations",
             "",
             "The selected copy lineage estimates generalization across food fields within that lineage. "
             "Other contrasts sample fresh paired origins and average four matched fields per origin. "
@@ -277,6 +312,9 @@ def run_budget(run_id, until):
             "The W32 environment uses the native energy sensor and two-phase food schedule. "
             "The CPU timing, recurrence and sensor interventions require different operators. "
             "These runs address related questions about mark withdrawal, reading use and transmission.",
+            "",
+            "## Reproduction",
+            "",
             f"Check out {commit}. Use the approved Python environment, g++-13, CUDA sm_75, "
             "K=64, development through tick 57600 and challenge through tick 72000. "
             "Reproduce a panel with identifiers(namespace), skip key_offset accepted keys, then "
