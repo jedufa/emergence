@@ -3488,10 +3488,13 @@ include examples/research/duet/experience/erg_memory/lineage/blocks/pilot.py
 include examples/research/duet/experience/erg_memory/lineage/blocks/test_blocks.py
 include examples/research/duet/experience/erg_memory/lineage/blocks/verify.py
 include examples/research/duet/experience/erg_memory/lineage/certificates/README.md
+include examples/research/duet/experience/erg_memory/lineage/certificates/bounds.json
 include examples/research/duet/experience/erg_memory/lineage/certificates/bounds.py
+include examples/research/duet/experience/erg_memory/lineage/certificates/certificates.json
 include examples/research/duet/experience/erg_memory/lineage/certificates/search.py
 include examples/research/duet/experience/erg_memory/lineage/certificates/test_bounds.py
 include examples/research/duet/experience/erg_memory/lineage/compare.py
+include examples/research/duet/experience/erg_memory/lineage/comparisons.json
 include examples/research/duet/experience/erg_memory/lineage/duration.json
 include examples/research/duet/experience/erg_memory/lineage/interrupt.json
 include examples/research/duet/experience/erg_memory/lineage/session.py
