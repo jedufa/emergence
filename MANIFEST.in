@@ -2118,9 +2118,14 @@ include examples/research/duet/autopilot/lifetime/retention/activation/timing.cs
 include examples/research/duet/autopilot/lifetime/retention/activation/transfers.csv
 include examples/research/duet/autopilot/lifetime/retention/activation/witness.py
 include examples/research/duet/autopilot/lifetime/retention/consequence/PLAN.md
+include examples/research/duet/autopilot/lifetime/retention/consequence/README.md
 include examples/research/duet/autopilot/lifetime/retention/consequence/__init__.py
 include examples/research/duet/autopilot/lifetime/retention/consequence/native.py
 include examples/research/duet/autopilot/lifetime/retention/consequence/observe.hpp
+include examples/research/duet/autopilot/lifetime/retention/consequence/pivotal.csv
+include examples/research/duet/autopilot/lifetime/retention/consequence/run.py
+include examples/research/duet/autopilot/lifetime/retention/consequence/summary.json
+include examples/research/duet/autopilot/lifetime/retention/consequence/test_first.py
 include examples/research/duet/autopilot/lifetime/retention/families/BLOCKS.md
 include examples/research/duet/autopilot/lifetime/retention/families/DESCENT.md
 include examples/research/duet/autopilot/lifetime/retention/families/DESCENT_RESULTS.md
