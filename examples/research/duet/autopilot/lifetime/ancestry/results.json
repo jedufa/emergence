@@ -1,0 +1,291 @@
+{
+  "d5_sha256": "c81a53488c982db1a92be9a3249768219df55fd1dedd2621c79a25d9b5fe435d",
+  "example": [
+    {
+      "additions": 1,
+      "age": 407,
+      "born": 57193,
+      "cohort": "entry",
+      "deletions": 0,
+      "depth": 188,
+      "donor_loci": 2022,
+      "eligible_duplications": 1,
+      "founder": 152,
+      "mutation_enabled": 188,
+      "native_hits": 758,
+      "native_targets": 24064,
+      "path": "short",
+      "point_changes": 20,
+      "point_targets": 2022,
+      "seed": 2936007318,
+      "tick": 57600,
+      "transmissions": 188,
+      "uid": 162787
+    },
+    {
+      "additions": 21,
+      "age": 407,
+      "born": 57193,
+      "cohort": "entry",
+      "deletions": 11,
+      "depth": 712,
+      "donor_loci": 7316,
+      "eligible_duplications": 11,
+      "founder": 23,
+      "mutation_enabled": 712,
+      "native_hits": 2906,
+      "native_targets": 91136,
+      "path": "long",
+      "point_changes": 61,
+      "point_targets": 7316,
+      "seed": 2936007318,
+      "tick": 57600,
+      "transmissions": 712,
+      "uid": 162787
+    }
+  ],
+  "members_sha256": "b68ca2c37de26649e6387047997e70d7289d779d0900b27c59c0f095a012dd56",
+  "panel_sha256": "cc5144cbdcdc08aedac07976896edcacf76a6f877c7fc0159f55f298f819ead9",
+  "samples": {
+    "endpoint": {
+      "founders_represented": {
+        "max": 4,
+        "min": 4,
+        "p25": 4,
+        "p50": 4,
+        "p75": 4
+      },
+      "live": {
+        "max": 487,
+        "min": 487,
+        "p25": 487,
+        "p50": 487,
+        "p75": 487
+      },
+      "long_p50": {
+        "max": 1086,
+        "min": 1086,
+        "p25": 1086,
+        "p50": 1086,
+        "p75": 1086
+      },
+      "short_p50": {
+        "max": 266,
+        "min": 266,
+        "p25": 266,
+        "p50": 266,
+        "p75": 266
+      },
+      "tick": {
+        "max": 72000,
+        "min": 72000,
+        "p25": 72000,
+        "p50": 72000,
+        "p75": 72000
+      },
+      "worlds": 1
+    },
+    "entry": {
+      "founders_represented": {
+        "max": 12,
+        "min": 2,
+        "p25": 3,
+        "p50": 6,
+        "p75": 9
+      },
+      "live": {
+        "max": 512,
+        "min": 512,
+        "p25": 512,
+        "p50": 512,
+        "p75": 512
+      },
+      "long_p50": {
+        "max": 885,
+        "min": 664,
+        "p25": 699,
+        "p50": 744,
+        "p75": 760
+      },
+      "short_p50": {
+        "max": 213,
+        "min": 188,
+        "p25": 192,
+        "p50": 196,
+        "p75": 199
+      },
+      "tick": {
+        "max": 57600,
+        "min": 57600,
+        "p25": 57600,
+        "p50": 57600,
+        "p75": 57600
+      },
+      "worlds": 16
+    },
+    "final_live": {
+      "founders_represented": {
+        "max": 12,
+        "min": 2,
+        "p25": 3,
+        "p50": 6,
+        "p75": 9
+      },
+      "live": {
+        "max": 487,
+        "min": 1,
+        "p25": 1,
+        "p50": 1,
+        "p75": 1
+      },
+      "long_p50": {
+        "max": 1086,
+        "min": 2,
+        "p25": 708,
+        "p50": 751,
+        "p75": 769
+      },
+      "short_p50": {
+        "max": 266,
+        "min": 1,
+        "p25": 195,
+        "p50": 198,
+        "p75": 200
+      },
+      "tick": {
+        "max": 72000,
+        "min": 654,
+        "p25": 58351,
+        "p50": 58504,
+        "p75": 58541
+      },
+      "worlds": 17
+    },
+    "founders": {
+      "founders_represented": {
+        "max": 256,
+        "min": 256,
+        "p25": 256,
+        "p50": 256,
+        "p75": 256
+      },
+      "live": {
+        "max": 256,
+        "min": 256,
+        "p25": 256,
+        "p50": 256,
+        "p75": 256
+      },
+      "long_p50": {
+        "max": 0,
+        "min": 0,
+        "p25": 0,
+        "p50": 0,
+        "p75": 0
+      },
+      "short_p50": {
+        "max": 0,
+        "min": 0,
+        "p25": 0,
+        "p50": 0,
+        "p75": 0
+      },
+      "tick": {
+        "max": 0,
+        "min": 0,
+        "p25": 0,
+        "p50": 0,
+        "p75": 0
+      },
+      "worlds": 17
+    },
+    "last": {
+      "founders_represented": {
+        "max": 12,
+        "min": 2,
+        "p25": 3,
+        "p50": 6,
+        "p75": 9
+      },
+      "live": {
+        "max": 1,
+        "min": 1,
+        "p25": 1,
+        "p50": 1,
+        "p75": 1
+      },
+      "long_p50": {
+        "max": 886,
+        "min": 2,
+        "p25": 707,
+        "p50": 747,
+        "p75": 757
+      },
+      "short_p50": {
+        "max": 215,
+        "min": 1,
+        "p25": 193,
+        "p50": 197,
+        "p75": 200
+      },
+      "tick": {
+        "max": 58815,
+        "min": 654,
+        "p25": 58346,
+        "p50": 58497,
+        "p75": 58539
+      },
+      "worlds": 16
+    },
+    "opening": {
+      "founders_represented": {
+        "max": 14,
+        "min": 4,
+        "p25": 8,
+        "p50": 9,
+        "p75": 12
+      },
+      "live": {
+        "max": 97,
+        "min": 4,
+        "p25": 34,
+        "p50": 41,
+        "p75": 68
+      },
+      "long_p50": {
+        "max": 12,
+        "min": 2,
+        "p25": 5,
+        "p50": 5,
+        "p75": 7
+      },
+      "short_p50": {
+        "max": 4,
+        "min": 1,
+        "p25": 2,
+        "p50": 3,
+        "p75": 3
+      },
+      "tick": {
+        "max": 512,
+        "min": 512,
+        "p25": 512,
+        "p50": 512,
+        "p75": 512
+      },
+      "worlds": 17
+    }
+  },
+  "sources": {
+    "alt": "c979b084f339d76cfb47abcbccac3fd440c63adeb5bb46ae30d90e92cf100f0d",
+    "main": "f8a26d8ec5d6f5ae87618682fc62cd92f04346a293d7280ee560213d80ace048"
+  },
+  "tables": {
+    "paths.csv": "cbd3707042678143119402e7368db4a151731d0fbc5a8ec09a3c9e0494bef75d",
+    "worlds.csv": "bde8ddca836e11ef52fcebbbef22c0f211d921979cc067e2c831139170ac71aa"
+  },
+  "transcripts": {
+    "cohorts": "701773864e73a87460d74a6d7c32239d562463eb24ae1c6769f35ca684ed2911",
+    "edges": "67cf007accd85252a02b4cdbe5ff0c7209036370040a70f81f146aea0c74ea36"
+  }
+}

@@ -9,6 +9,10 @@ CPU diagnostic. A living animal would have changing physiology,
 location and motor scores. The [living probe](../ecology/README.md)
 addresses different questions.
 
+The subsequent [feasibility checks](BOUNDS.md) rule out a screen pass
+for every sampled snapshot under this exact protocol, even with arbitrary
+feedback in the tested range. Interpret the null result accordingly.
+
 ## Coverage and mechanism
 
 Each origin is counted once. The Assist planner reserved separate

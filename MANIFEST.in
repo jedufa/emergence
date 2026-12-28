@@ -1907,6 +1907,14 @@ include examples/research/duet/autopilot/lifetime/access/oracle.py
 include examples/research/duet/autopilot/lifetime/access/run.py
 include examples/research/duet/autopilot/lifetime/access/test_access.py
 include examples/research/duet/autopilot/lifetime/ancestry/PLAN.md
+include examples/research/duet/autopilot/lifetime/ancestry/README.md
+include examples/research/duet/autopilot/lifetime/ancestry/depth.cpp
+include examples/research/duet/autopilot/lifetime/ancestry/paths.csv
+include examples/research/duet/autopilot/lifetime/ancestry/pedigree.py
+include examples/research/duet/autopilot/lifetime/ancestry/results.json
+include examples/research/duet/autopilot/lifetime/ancestry/run.py
+include examples/research/duet/autopilot/lifetime/ancestry/test_ancestry.py
+include examples/research/duet/autopilot/lifetime/ancestry/worlds.csv
 include examples/research/duet/autopilot/lifetime/assay.py
 include examples/research/duet/autopilot/lifetime/calibrate.py
 include examples/research/duet/autopilot/lifetime/continuity/PLAN.md
@@ -1960,6 +1968,7 @@ include examples/research/duet/autopilot/lifetime/readout/PLAN.md
 include examples/research/duet/autopilot/lifetime/readout/README.md
 include examples/research/duet/autopilot/lifetime/readout/probe.py
 include examples/research/duet/autopilot/lifetime/readout/summary.json
+include examples/research/duet/autopilot/lifetime/reversal/BOUNDS.md
 include examples/research/duet/autopilot/lifetime/reversal/CALIBRATION.md
 include examples/research/duet/autopilot/lifetime/reversal/PAIRED_PLAN.md
 include examples/research/duet/autopilot/lifetime/reversal/PAIRED_RESULTS.md
@@ -1970,6 +1979,7 @@ include examples/research/duet/autopilot/lifetime/reversal/REPEAT_RESULTS.md
 include examples/research/duet/autopilot/lifetime/reversal/V1_RESULTS.md
 include examples/research/duet/autopilot/lifetime/reversal/__init__.py
 include examples/research/duet/autopilot/lifetime/reversal/actor.cpp
+include examples/research/duet/autopilot/lifetime/reversal/bounds.py
 include examples/research/duet/autopilot/lifetime/reversal/census.py
 include examples/research/duet/autopilot/lifetime/reversal/controls.py
 include examples/research/duet/autopilot/lifetime/reversal/data/actor-alt.sources
@@ -1977,6 +1987,7 @@ include examples/research/duet/autopilot/lifetime/reversal/data/actor-main.sourc
 include examples/research/duet/autopilot/lifetime/reversal/data/alt-level.sha256
 include examples/research/duet/autopilot/lifetime/reversal/data/alt-order.sha256
 include examples/research/duet/autopilot/lifetime/reversal/data/alt.sources
+include examples/research/duet/autopilot/lifetime/reversal/data/bounds.json
 include examples/research/duet/autopilot/lifetime/reversal/data/development.json
 include examples/research/duet/autopilot/lifetime/reversal/data/held-out.json
 include examples/research/duet/autopilot/lifetime/reversal/data/level-assay.jsonl
@@ -1984,6 +1995,7 @@ include examples/research/duet/autopilot/lifetime/reversal/data/level.jsonl
 include examples/research/duet/autopilot/lifetime/reversal/data/main-level.sha256
 include examples/research/duet/autopilot/lifetime/reversal/data/main-order.sha256
 include examples/research/duet/autopilot/lifetime/reversal/data/main.sources
+include examples/research/duet/autopilot/lifetime/reversal/data/mechanism.json
 include examples/research/duet/autopilot/lifetime/reversal/data/order-assay.jsonl
 include examples/research/duet/autopilot/lifetime/reversal/data/order.jsonl
 include examples/research/duet/autopilot/lifetime/reversal/data/paired-development.json
@@ -1996,6 +2008,7 @@ include examples/research/duet/autopilot/lifetime/reversal/data/summary.json
 include examples/research/duet/autopilot/lifetime/reversal/level/assignments.csv
 include examples/research/duet/autopilot/lifetime/reversal/level/manifest.json
 include examples/research/duet/autopilot/lifetime/reversal/level/spec.json
+include examples/research/duet/autopilot/lifetime/reversal/mechanism.py
 include examples/research/duet/autopilot/lifetime/reversal/native.py
 include examples/research/duet/autopilot/lifetime/reversal/order/assignments.csv
 include examples/research/duet/autopilot/lifetime/reversal/order/manifest.json
@@ -2004,6 +2017,7 @@ include examples/research/duet/autopilot/lifetime/reversal/paired.py
 include examples/research/duet/autopilot/lifetime/reversal/protocol.py
 include examples/research/duet/autopilot/lifetime/reversal/repeat.py
 include examples/research/duet/autopilot/lifetime/reversal/study.py
+include examples/research/duet/autopilot/lifetime/reversal/test_bounds.py
 include examples/research/duet/autopilot/lifetime/reversal/test_paired.py
 include examples/research/duet/autopilot/lifetime/reversal/test_repeat.py
 include examples/research/duet/autopilot/lifetime/reversal/test_reversal.py
@@ -2018,6 +2032,7 @@ include examples/research/duet/autopilot/lifetime/reversal_review/observer.py
 include examples/research/duet/autopilot/lifetime/reversal_review/replay.cpp
 include examples/research/duet/autopilot/lifetime/reversal_review/run.py
 include examples/research/duet/autopilot/lifetime/reversal_review/test_review.py
+include examples/research/duet/autopilot/lifetime/rosters/PLAN.md
 include examples/research/duet/autopilot/lifetime/test_assay.py
 include examples/research/duet/autopilot/lifetime/unselected/PLAN.md
 include examples/research/duet/autopilot/lifetime/unselected/README.md

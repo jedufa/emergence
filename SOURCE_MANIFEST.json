@@ -82,8 +82,8 @@
     },
     {
       "path": "MANIFEST.in",
-      "sha256": "3cea052ec2634463dd88fc458e5ecf57930b0d491f1a137737fee058be1531e0",
-      "bytes": 415467,
+      "sha256": "11bd30dca7480742f84a6181e44a8f8625568b80b20d6c0a7fbbbd07a991b2ed",
+      "bytes": 416534,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -10600,8 +10600,8 @@
     },
     {
       "path": "examples/research/duet/autopilot/RELEASE.sha256",
-      "sha256": "2354e60765c271f17a9b2d5ad8342c89b1293bb4ecec87ee108bb6afae86fa68",
-      "bytes": 33039,
+      "sha256": "ab6c737a881807318b84815fc0871edc51910ba9e96ae5d2e249bc801d92e75b",
+      "bytes": 34481,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -11445,6 +11445,54 @@
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
+      "path": "examples/research/duet/autopilot/lifetime/ancestry/README.md",
+      "sha256": "fc18700981b56bd1ab78105cf5dc122cff62d83b545e1f137d630aaff7d52b98",
+      "bytes": 7580,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/ancestry/depth.cpp",
+      "sha256": "6d314e2f97cb7df9255abb4a65da9713d2f91b54b5446cf3ab372d178033986d",
+      "bytes": 6000,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/ancestry/paths.csv",
+      "sha256": "cbd3707042678143119402e7368db4a151731d0fbc5a8ec09a3c9e0494bef75d",
+      "bytes": 11472,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/ancestry/pedigree.py",
+      "sha256": "106b16266773cacae33811beaf91b7d22d01cb66afc42899142875d77450f22a",
+      "bytes": 7944,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/ancestry/results.json",
+      "sha256": "956be964a4b78bd727f3c0e12bfc18be8d0506329013b4a58f3c7c2aefea90f9",
+      "bytes": 5867,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/ancestry/run.py",
+      "sha256": "afbf196d24511f2d8210636d0f2dcc74dd07ec8f760b824b2ae9b96b7926b482",
+      "bytes": 6925,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/ancestry/test_ancestry.py",
+      "sha256": "089854600bf90bbfcbf044f030fd147f5dafbc922fd8f2cdd8fa5b60248df8d7",
+      "bytes": 6664,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/ancestry/worlds.csv",
+      "sha256": "bde8ddca836e11ef52fcebbbef22c0f211d921979cc067e2c831139170ac71aa",
+      "bytes": 11239,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
       "path": "examples/research/duet/autopilot/lifetime/assay.py",
       "sha256": "a3c2c268da6cd40c8b04754ab5bcfe59fe4f7a9931e435a343d1ac7dd198a6a2",
       "bytes": 7151,
@@ -11763,6 +11811,12 @@
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
+      "path": "examples/research/duet/autopilot/lifetime/reversal/BOUNDS.md",
+      "sha256": "6aa72efaf2e27510413dc071f819c29e39848f1a5c8101868c7373548be0a3d0",
+      "bytes": 5162,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
       "path": "examples/research/duet/autopilot/lifetime/reversal/CALIBRATION.md",
       "sha256": "6911f12fec03698152fa9e1888f06c1cefddd9d003951b8fc44070c6877e8d85",
       "bytes": 2744,
@@ -11788,8 +11842,8 @@
     },
     {
       "path": "examples/research/duet/autopilot/lifetime/reversal/README.md",
-      "sha256": "de28211883ae92e9ea8a8f596c79d57f98ed6b31ce1953309e5a923b8831ef1a",
-      "bytes": 6961,
+      "sha256": "b7ef1ba0964d8fccdce87f28934633454adaab6650b38c3f6230fd18c88bdf86",
+      "bytes": 7175,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -11820,6 +11874,12 @@
       "path": "examples/research/duet/autopilot/lifetime/reversal/actor.cpp",
       "sha256": "5d53a1331d68954a8091b607cf898f1b75f5b0db234ad6414b501f2e0fda0f90",
       "bytes": 1724,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/reversal/bounds.py",
+      "sha256": "17d6e19afc4ec23b95dce61b59a3afd35bc6c151bed79415430a2aa78651251a",
+      "bytes": 7319,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -11865,6 +11925,12 @@
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
+      "path": "examples/research/duet/autopilot/lifetime/reversal/data/bounds.json",
+      "sha256": "783a11577f165cf1d740bef78520ca759d50c986e5994f854035d3c4a88719f3",
+      "bytes": 16168,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
       "path": "examples/research/duet/autopilot/lifetime/reversal/data/development.json",
       "sha256": "e72354fca8879ddb6dd75b40ee6975f123870209693c2cc4e4c0411c1dfc2f59",
       "bytes": 10342,
@@ -11904,6 +11970,12 @@
       "path": "examples/research/duet/autopilot/lifetime/reversal/data/main.sources",
       "sha256": "ee78041f999eb4e8e9f3f5f7167b0c8092e96ced49066d324f0c2531e3877d63",
       "bytes": 4155,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/reversal/data/mechanism.json",
+      "sha256": "1fff8373223a02cd4e0ab357b7e934bba07a768c106d122bdab1fd8b7d2121aa",
+      "bytes": 8736,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -11979,6 +12051,12 @@
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
+      "path": "examples/research/duet/autopilot/lifetime/reversal/mechanism.py",
+      "sha256": "8266105e9d9b26e109aea5a27d62efd57d60782dfae1eeea283b6b39e8f5c145",
+      "bytes": 4232,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
       "path": "examples/research/duet/autopilot/lifetime/reversal/native.py",
       "sha256": "c09a232e95b27289585679e1e513e230aa86c71fd91abd4458e7cb9ba7e4e620",
       "bytes": 6652,
@@ -12024,6 +12102,12 @@
       "path": "examples/research/duet/autopilot/lifetime/reversal/study.py",
       "sha256": "78f5918553ceb14aa75c756f55602e75fadda0e841d38a615996b42fe729421a",
       "bytes": 6048,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/reversal/test_bounds.py",
+      "sha256": "47d61c5ea6f8eb394a699ac4108c5d4f52c4aead0f66bd2e1d418128806238ca",
+      "bytes": 2560,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -12108,6 +12192,12 @@
       "path": "examples/research/duet/autopilot/lifetime/reversal_review/test_review.py",
       "sha256": "ff1128e16ad52c62c7be87f683f1d787a920f69d09119f23c919f9ce7db1ea2d",
       "bytes": 6113,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/rosters/PLAN.md",
+      "sha256": "f9c82dd9451f7d4e8bef5999cd6e8be6ef33a6e9afdddceebf828a3851ef0c9f",
+      "bytes": 3816,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {

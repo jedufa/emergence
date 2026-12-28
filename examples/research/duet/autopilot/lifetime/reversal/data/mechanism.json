@@ -1,0 +1,439 @@
+{
+  "builds": [
+    "main",
+    "alt"
+  ],
+  "input_sha256": "eee5e8d9d4515c306a5a0f60e3057eb1f3a3bce5830a58461456b3cc47344ac3",
+  "records": [
+    {
+      "certificate": {
+        "excluded": true,
+        "maxima": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "patterns": {
+          "0000": 1023,
+          "5555": 1024
+        },
+        "rule": "first-row",
+        "table": [
+          5,
+          5,
+          0
+        ]
+      },
+      "intact": {
+        "gaps": [
+          {
+            "after": [
+              -36,
+              -84,
+              1023,
+              -48
+            ],
+            "before": [
+              -36,
+              -48,
+              987,
+              -12
+            ],
+            "branch": "informative",
+            "choices": [
+              5,
+              5,
+              5,
+              5
+            ],
+            "gap": 22
+          },
+          {
+            "after": [
+              84,
+              36,
+              -1011,
+              -48
+            ],
+            "before": [
+              -36,
+              -48,
+              1023,
+              -12
+            ],
+            "branch": "informative",
+            "choices": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "gap": 25
+          },
+          {
+            "after": [
+              108,
+              60,
+              -1023,
+              -48
+            ],
+            "before": [
+              108,
+              96,
+              -685,
+              -12
+            ],
+            "branch": "opposite",
+            "choices": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "gap": 22
+          },
+          {
+            "after": [
+              -60,
+              -108,
+              1023,
+              -48
+            ],
+            "before": [
+              108,
+              96,
+              -1023,
+              -12
+            ],
+            "branch": "opposite",
+            "choices": [
+              5,
+              5,
+              5,
+              5
+            ],
+            "gap": 25
+          }
+        ],
+        "input_sha256": "472b990ae01d879522a0be9c192b05eedd40686d308796196d196a2287e45159",
+        "trace_sha256": "b2cdf877c23a7bb2f229b5342c744de9361d9c45a51b45b8e645f5d329eee846"
+      },
+      "patterns": {
+        "0000": 1023,
+        "5555": 1024
+      },
+      "restored": {
+        "gaps": [
+          {
+            "after": [
+              -36,
+              -84,
+              1023,
+              -48
+            ],
+            "before": [
+              -36,
+              -48,
+              987,
+              -12
+            ],
+            "branch": "informative",
+            "choices": [
+              5,
+              5,
+              5,
+              5
+            ],
+            "gap": 22
+          },
+          {
+            "after": [
+              84,
+              36,
+              -1011,
+              -48
+            ],
+            "before": [
+              -36,
+              -48,
+              1023,
+              -12
+            ],
+            "branch": "informative",
+            "choices": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "gap": 25
+          },
+          {
+            "after": [
+              108,
+              60,
+              -1023,
+              -48
+            ],
+            "before": [
+              108,
+              96,
+              -685,
+              -12
+            ],
+            "branch": "opposite",
+            "choices": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "gap": 22
+          },
+          {
+            "after": [
+              -60,
+              -108,
+              1023,
+              -48
+            ],
+            "before": [
+              108,
+              96,
+              -1023,
+              -12
+            ],
+            "branch": "opposite",
+            "choices": [
+              5,
+              5,
+              5,
+              5
+            ],
+            "gap": 25
+          }
+        ],
+        "input_sha256": "472b990ae01d879522a0be9c192b05eedd40686d308796196d196a2287e45159",
+        "trace_sha256": "b2cdf877c23a7bb2f229b5342c744de9361d9c45a51b45b8e645f5d329eee846"
+      },
+      "seed": 1782673448,
+      "sham": {
+        "gaps": [
+          {
+            "after": [
+              -36,
+              -84,
+              1023,
+              -48
+            ],
+            "before": [
+              -36,
+              -48,
+              987,
+              -12
+            ],
+            "branch": "informative",
+            "choices": [
+              5,
+              5,
+              5,
+              5
+            ],
+            "gap": 22
+          },
+          {
+            "after": [
+              84,
+              36,
+              -1011,
+              -48
+            ],
+            "before": [
+              -36,
+              -48,
+              1023,
+              -12
+            ],
+            "branch": "informative",
+            "choices": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "gap": 25
+          },
+          {
+            "after": [
+              108,
+              60,
+              -1023,
+              -48
+            ],
+            "before": [
+              108,
+              96,
+              -685,
+              -12
+            ],
+            "branch": "opposite",
+            "choices": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "gap": 22
+          },
+          {
+            "after": [
+              -60,
+              -108,
+              1023,
+              -48
+            ],
+            "before": [
+              108,
+              96,
+              -1023,
+              -12
+            ],
+            "branch": "opposite",
+            "choices": [
+              5,
+              5,
+              5,
+              5
+            ],
+            "gap": 25
+          }
+        ],
+        "input_sha256": "472b990ae01d879522a0be9c192b05eedd40686d308796196d196a2287e45159",
+        "trace_sha256": "b2cdf877c23a7bb2f229b5342c744de9361d9c45a51b45b8e645f5d329eee846"
+      },
+      "uid": 166592,
+      "without_first": {
+        "gaps": [
+          {
+            "after": [
+              48,
+              -48,
+              -36,
+              -48
+            ],
+            "before": [
+              12,
+              -72,
+              -72,
+              -12
+            ],
+            "branch": "informative",
+            "choices": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "gap": 22
+          },
+          {
+            "after": [
+              48,
+              -48,
+              132,
+              -48
+            ],
+            "before": [
+              12,
+              -24,
+              -72,
+              -12
+            ],
+            "branch": "informative",
+            "choices": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "gap": 25
+          },
+          {
+            "after": [
+              48,
+              -48,
+              -36,
+              -48
+            ],
+            "before": [
+              84,
+              -72,
+              0,
+              -84
+            ],
+            "branch": "opposite",
+            "choices": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "gap": 22
+          },
+          {
+            "after": [
+              48,
+              -48,
+              132,
+              -48
+            ],
+            "before": [
+              84,
+              -24,
+              0,
+              -84
+            ],
+            "branch": "opposite",
+            "choices": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "gap": 25
+          }
+        ],
+        "input_sha256": "2831f3e312eff8b967155a17596db747a8d0ba7d90b1024959d1f67674a9476b",
+        "trace_sha256": "978005ff9eeea4e8182d9d625f20f5091b231c3cf3b1ae2a11250734710ab09b"
+      }
+    },
+    {
+      "certificate": {
+        "excluded": true,
+        "maxima": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "patterns": {
+          "0000": 2047
+        },
+        "rule": "signed-copies",
+        "table": [
+          0,
+          0,
+          0
+        ]
+      },
+      "patterns": {
+        "0000": 2047
+      },
+      "seed": 1793302850,
+      "uid": 167077
+    }
+  ],
+  "trace_sha256": "61144fa82c57a21854df3225f22b42dc2575c927a4d045c5a7a7a7463246855a",
+  "updates": 34792
+}

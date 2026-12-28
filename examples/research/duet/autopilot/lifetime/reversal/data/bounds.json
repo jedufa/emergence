@@ -1,0 +1,752 @@
+{
+  "families": {
+    "level": {
+      "assigned": 256,
+      "census_sha256": "0521eccb77e9ad858a69abf1d31753b4ecbea421e001f7e21e416602445c0021",
+      "cue": 3,
+      "reviewed": [
+        {
+          "queries": [
+            {
+              "box": [
+                [
+                  1023,
+                  1023
+                ],
+                [
+                  0,
+                  0
+                ]
+              ],
+              "branch": "informative",
+              "gap": 28,
+              "status": "excluded",
+              "target": [
+                0,
+                0,
+                5,
+                5
+              ],
+              "visited": 1
+            },
+            {
+              "box": [
+                [
+                  1023,
+                  1023
+                ],
+                [
+                  0,
+                  0
+                ]
+              ],
+              "branch": "opposite",
+              "gap": 28,
+              "status": "excluded",
+              "target": [
+                5,
+                5,
+                0,
+                0
+              ],
+              "visited": 1
+            },
+            {
+              "box": [
+                [
+                  1023,
+                  1023
+                ],
+                [
+                  0,
+                  0
+                ]
+              ],
+              "branch": "informative",
+              "gap": 48,
+              "status": "excluded",
+              "target": [
+                5,
+                5,
+                0,
+                0
+              ],
+              "visited": 1
+            },
+            {
+              "box": [
+                [
+                  1023,
+                  1023
+                ],
+                [
+                  0,
+                  0
+                ]
+              ],
+              "branch": "opposite",
+              "gap": 48,
+              "status": "excluded",
+              "target": [
+                0,
+                0,
+                5,
+                5
+              ],
+              "visited": 1
+            }
+          ],
+          "seed": 1781265046,
+          "status": "cue",
+          "uid": 170828
+        },
+        {
+          "queries": [
+            {
+              "box": [
+                [
+                  -1023,
+                  -1023
+                ],
+                [
+                  0,
+                  0
+                ]
+              ],
+              "branch": "informative",
+              "gap": 28,
+              "status": "excluded",
+              "target": [
+                0,
+                0,
+                5,
+                5
+              ],
+              "visited": 1
+            },
+            {
+              "box": [
+                [
+                  -1023,
+                  -1023
+                ],
+                [
+                  0,
+                  0
+                ]
+              ],
+              "branch": "opposite",
+              "gap": 28,
+              "status": "excluded",
+              "target": [
+                5,
+                5,
+                0,
+                0
+              ],
+              "visited": 1
+            },
+            {
+              "box": [
+                [
+                  -1023,
+                  -1023
+                ],
+                [
+                  0,
+                  0
+                ]
+              ],
+              "branch": "informative",
+              "gap": 48,
+              "status": "excluded",
+              "target": [
+                5,
+                5,
+                0,
+                0
+              ],
+              "visited": 1
+            },
+            {
+              "box": [
+                [
+                  -1023,
+                  -1023
+                ],
+                [
+                  0,
+                  0
+                ]
+              ],
+              "branch": "opposite",
+              "gap": 48,
+              "status": "excluded",
+              "target": [
+                0,
+                0,
+                5,
+                5
+              ],
+              "visited": 1
+            }
+          ],
+          "seed": 1781280029,
+          "status": "cue",
+          "uid": 165855
+        },
+        {
+          "certificate": {
+            "excluded": true,
+            "maxima": [
+              2,
+              2,
+              2,
+              2
+            ],
+            "patterns": {
+              "0000": 1023,
+              "5555": 1024
+            },
+            "rule": "first-row",
+            "table": [
+              5,
+              5,
+              0
+            ]
+          },
+          "seed": 1782673448,
+          "status": "scalar",
+          "uid": 166592
+        },
+        {
+          "queries": [
+            {
+              "box": [
+                [
+                  -48,
+                  -48
+                ],
+                [
+                  -985,
+                  975
+                ],
+                [
+                  -48,
+                  -48
+                ],
+                [
+                  -48,
+                  -48
+                ]
+              ],
+              "branch": "informative",
+              "gap": 28,
+              "status": "excluded",
+              "target": [
+                5,
+                0,
+                5,
+                0
+              ],
+              "visited": 1
+            },
+            {
+              "box": [
+                [
+                  -48,
+                  -48
+                ],
+                [
+                  -985,
+                  975
+                ],
+                [
+                  -48,
+                  -48
+                ],
+                [
+                  -48,
+                  -48
+                ]
+              ],
+              "branch": "opposite",
+              "gap": 28,
+              "status": "excluded",
+              "target": [
+                0,
+                5,
+                0,
+                5
+              ],
+              "visited": 1
+            },
+            {
+              "box": [
+                [
+                  -48,
+                  -48
+                ],
+                [
+                  -1023,
+                  975
+                ],
+                [
+                  -48,
+                  -48
+                ],
+                [
+                  -48,
+                  -48
+                ]
+              ],
+              "branch": "informative",
+              "gap": 48,
+              "status": "excluded",
+              "target": [
+                0,
+                5,
+                0,
+                5
+              ],
+              "visited": 1
+            },
+            {
+              "box": [
+                [
+                  -48,
+                  -48
+                ],
+                [
+                  -1023,
+                  975
+                ],
+                [
+                  -48,
+                  -48
+                ],
+                [
+                  -48,
+                  -48
+                ]
+              ],
+              "branch": "opposite",
+              "gap": 48,
+              "status": "excluded",
+              "target": [
+                5,
+                0,
+                5,
+                0
+              ],
+              "visited": 1
+            }
+          ],
+          "seed": 1783887071,
+          "status": "cue",
+          "uid": 165720
+        }
+      ],
+      "scalar": 1,
+      "structural": 66,
+      "tested": 70,
+      "unresolved": 0
+    },
+    "order": {
+      "assigned": 256,
+      "census_sha256": "618ff3a955b7f182f7e1b958392f61da1fb99f41ef1a324b790261ab8778f8b0",
+      "cue": 3,
+      "reviewed": [
+        {
+          "queries": [
+            {
+              "box": [
+                [
+                  -1023,
+                  -1023
+                ],
+                [
+                  -1023,
+                  -1023
+                ],
+                [
+                  -1023,
+                  -1023
+                ]
+              ],
+              "branch": "informative",
+              "gap": 28,
+              "status": "excluded",
+              "target": [
+                5,
+                0,
+                0,
+                5
+              ],
+              "visited": 1
+            },
+            {
+              "box": [
+                [
+                  -1023,
+                  -1023
+                ],
+                [
+                  -1023,
+                  -1023
+                ],
+                [
+                  -1023,
+                  -1023
+                ]
+              ],
+              "branch": "opposite",
+              "gap": 28,
+              "status": "excluded",
+              "target": [
+                0,
+                5,
+                5,
+                0
+              ],
+              "visited": 1
+            },
+            {
+              "box": [
+                [
+                  -1023,
+                  -1023
+                ],
+                [
+                  -1023,
+                  -1023
+                ],
+                [
+                  -1023,
+                  -1023
+                ]
+              ],
+              "branch": "informative",
+              "gap": 48,
+              "status": "excluded",
+              "target": [
+                0,
+                5,
+                5,
+                0
+              ],
+              "visited": 1
+            },
+            {
+              "box": [
+                [
+                  -1023,
+                  -1023
+                ],
+                [
+                  -1023,
+                  -1023
+                ],
+                [
+                  -1023,
+                  -1023
+                ]
+              ],
+              "branch": "opposite",
+              "gap": 48,
+              "status": "excluded",
+              "target": [
+                5,
+                0,
+                0,
+                5
+              ],
+              "visited": 1
+            }
+          ],
+          "seed": 1793123054,
+          "status": "cue",
+          "uid": 163741
+        },
+        {
+          "certificate": {
+            "excluded": true,
+            "maxima": [
+              2,
+              2,
+              2,
+              2
+            ],
+            "patterns": {
+              "0000": 2047
+            },
+            "rule": "signed-copies",
+            "table": [
+              0,
+              0,
+              0
+            ]
+          },
+          "seed": 1793302850,
+          "status": "scalar",
+          "uid": 167077
+        },
+        {
+          "queries": [
+            {
+              "box": [
+                [
+                  48,
+                  48
+                ],
+                [
+                  0,
+                  0
+                ],
+                [
+                  -1023,
+                  1023
+                ],
+                [
+                  48,
+                  48
+                ]
+              ],
+              "branch": "informative",
+              "gap": 28,
+              "point": [
+                48,
+                0,
+                23,
+                48
+              ],
+              "status": "relaxed-witness",
+              "target": [
+                0,
+                5,
+                5,
+                0
+              ],
+              "visited": 19
+            },
+            {
+              "box": [
+                [
+                  48,
+                  48
+                ],
+                [
+                  0,
+                  0
+                ],
+                [
+                  -1023,
+                  1023
+                ],
+                [
+                  48,
+                  48
+                ]
+              ],
+              "branch": "opposite",
+              "gap": 28,
+              "status": "excluded",
+              "target": [
+                5,
+                0,
+                0,
+                5
+              ],
+              "visited": 1
+            },
+            {
+              "box": [
+                [
+                  48,
+                  48
+                ],
+                [
+                  0,
+                  0
+                ],
+                [
+                  -1023,
+                  1023
+                ],
+                [
+                  48,
+                  48
+                ]
+              ],
+              "branch": "informative",
+              "gap": 48,
+              "status": "excluded",
+              "target": [
+                5,
+                0,
+                0,
+                5
+              ],
+              "visited": 1
+            },
+            {
+              "box": [
+                [
+                  48,
+                  48
+                ],
+                [
+                  0,
+                  0
+                ],
+                [
+                  -1023,
+                  1023
+                ],
+                [
+                  48,
+                  48
+                ]
+              ],
+              "branch": "opposite",
+              "gap": 48,
+              "point": [
+                48,
+                0,
+                23,
+                48
+              ],
+              "status": "relaxed-witness",
+              "target": [
+                0,
+                5,
+                5,
+                0
+              ],
+              "visited": 19
+            }
+          ],
+          "seed": 1793407731,
+          "status": "cue",
+          "uid": 170009
+        },
+        {
+          "queries": [
+            {
+              "box": [
+                [
+                  1023,
+                  1023
+                ],
+                [
+                  -48,
+                  -48
+                ],
+                [
+                  -1023,
+                  1023
+                ]
+              ],
+              "branch": "informative",
+              "gap": 28,
+              "status": "excluded",
+              "target": [
+                5,
+                0,
+                0,
+                5
+              ],
+              "visited": 1
+            },
+            {
+              "box": [
+                [
+                  1023,
+                  1023
+                ],
+                [
+                  -48,
+                  -48
+                ],
+                [
+                  -1023,
+                  1023
+                ]
+              ],
+              "branch": "opposite",
+              "gap": 28,
+              "status": "excluded",
+              "target": [
+                0,
+                5,
+                5,
+                0
+              ],
+              "visited": 1
+            },
+            {
+              "box": [
+                [
+                  1023,
+                  1023
+                ],
+                [
+                  -48,
+                  -48
+                ],
+                [
+                  -1023,
+                  1023
+                ]
+              ],
+              "branch": "informative",
+              "gap": 48,
+              "status": "excluded",
+              "target": [
+                0,
+                5,
+                5,
+                0
+              ],
+              "visited": 1
+            },
+            {
+              "box": [
+                [
+                  1023,
+                  1023
+                ],
+                [
+                  -48,
+                  -48
+                ],
+                [
+                  -1023,
+                  1023
+                ]
+              ],
+              "branch": "opposite",
+              "gap": 48,
+              "status": "excluded",
+              "target": [
+                5,
+                0,
+                0,
+                5
+              ],
+              "visited": 1
+            }
+          ],
+          "seed": 1793857221,
+          "status": "cue",
+          "uid": 171472
+        }
+      ],
+      "scalar": 1,
+      "structural": 54,
+      "tested": 58,
+      "unresolved": 0
+    }
+  },
+  "scope": "fixed genotype, age snapshot, native base, gain, cue and gap schedule; arbitrary feedback 12..84 at every training opportunity"
+}
