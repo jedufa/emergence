@@ -252,6 +252,23 @@ def check_failed(plan, record):
     check_work(plan, record, False)
 
 
+def check_recovery(plan, incident, final):
+    """Match the two observations without counting any incomplete rows."""
+    check_failed(plan, incident)
+    exact(final, state="completed", audit_state="verified_complete", **{
+        k: incident[k] for k in ("engine_sha256", "source_revision",
+                                 "native_plan_sha256", "plan_sha256")})
+    require(timestamp(final["updated_at"]) > timestamp(incident["updated_at"]),
+            "out-of-order recovery")
+    for section, metrics in (("rows", ("committed_rows", "committed_batches")),
+                             ("performance", ("physical_world_ticks", "logical_world_ticks"))):
+        for metric in metrics:
+            require(incident[section][metric] <= final[section][metric], "lost prefix")
+    # The host may retain progress counters from the failed snapshot.
+    # This association verifies the plan only. The private evidence custodian
+    # additionally matches the original job, snapshot and export bytes.
+
+
 def verify(root=HERE):
     """Read and validate the public projections. See module docstring."""
     for path in sorted((Path(root) / "attempts").glob("*.json")):
@@ -261,6 +278,9 @@ def verify(root=HERE):
         try:
             plan, record = read(Path(root) / "plans" / path.name), read(path)
             counts = check(plan, record)
+            prior = Path(root) / "attempts" / path.name
+            if prior.exists():
+                check_recovery(plan, read(prior), record)
         except (KeyError, ValueError, TypeError, OSError, OverflowError, AttributeError) as exc:
             raise ValueError(f"{path.name}: {exc}") from exc
         panels[path.stem] = plan, record

@@ -98,3 +98,20 @@ a free GPU and no holds. That status alone cannot resolve either
 failure. Neither job was resubmitted. All six earlier telemetry holds
 remain fully recovered. The public adapter maps several failures to a
 common code, so these incidents cannot be attributed to the old race.
+
+## Later observation of the two failed jobs
+
+A new authenticated resume returned both originals as completed.
+The fresh-sign withdrawal job was updated at 18:18:36 UTC and the
+row-three comparison at 18:19:18 UTC. The client retrieved each by its
+previous job identifier, matched the frozen plan, revision and engine,
+and verified the native audit status, approved bytes and summary digest.
+Both reported zero missing rows and no contradictions. The cause of
+the earlier process failures remains unknown here.
+
+The incident snapshots stay in [attempts](attempts). The complete
+[wiring](data/wiring2048.json) and [row-three](data/row_lag.json)
+observations supersede them for scientific analysis. The 6,144 and
+16,384 assigned rows contribute once. Both active batch times equal
+those on the earlier incomplete snapshots, so exclude them from
+throughput comparisons. Neither job was resubmitted by this client.

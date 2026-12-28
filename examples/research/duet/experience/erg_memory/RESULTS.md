@@ -257,3 +257,27 @@ The respective possible ranges are 629,479–3,796,642 and
 701,474–3,868,637. Their exact individual values remain unresolved.
 These bounds concern all entrants, including survivors. They cannot
 establish a duration advantage among joint failures.
+
+## What the two recovered jobs resolved
+
+See the [later observation](ADMISSION.md#later-observation-of-the-two-failed-jobs).
+The following results supersede the open contrasts above.
+
+* On the 1,256 extra fresh origins, loss of all marks cost two
+  survivals and rescued two failures. Row-three removal separately
+  cost two and rescued two. The affected origins need not be the same.
+  Substitution cost 23 and rescued none. Each loss gap of 21 remains
+  at least 13 after dropping the eight potentially affected indices.
+* In the full copy cohort, row-three removal followed by ordinary
+  scoring accumulated **2,203,205** more challenge ticks than
+  substitution. The five-arm equation then leaves **2,294,911** for
+  exchange. These are separate treatment arms. The second difference
+  follows by subtraction, without running another exchange comparison.
+  Both fall inside the previously reported bounds.
+
+The two advantages average 1,196.7 and 1,246.6 ticks per entrant.
+On the additional 7,400 origins they are 1,918,477 and 1,973,246 ticks
+in total. The full-cohort bounds for populations dying in both conditions
+still include zero (lower endpoints −86,236 and −66,525). A net duration
+advantage in those failures remains unproven. Run [duration.py](duration.py)
+to reconstruct all sums and [analyze.py](analyze.py) for paired survival.

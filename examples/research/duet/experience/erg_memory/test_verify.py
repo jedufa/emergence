@@ -180,6 +180,19 @@ class Checks(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "state"):
             v.check(plan, incident)
 
+    def test_native_recoveries_are_later_observations_of_the_same_plan(self):
+        for name in ("row_lag", "wiring2048"):
+            plan, actual = self.panels[name]
+            previous = v.read(v.HERE / "attempts" / (name + ".json"))
+            v.check_recovery(plan, previous, actual)
+            for key in ("plan_sha256", "source_revision", "native_plan_sha256"):
+                with self.assertRaisesRegex(ValueError, key):
+                    v.check_recovery(plan, previous, dict(actual, **{key: "0" * len(actual[key])}))
+            with self.assertRaisesRegex(ValueError, "out-of-order"):
+                v.check_recovery(plan, previous, dict(actual, updated_at=previous["updated_at"]))
+            with self.assertRaisesRegex(ValueError, "lost prefix"):
+                v.check_recovery(plan, previous, dict(actual, rows=dict(actual["rows"], committed_rows=0)))
+
     def test_held_is_never_an_outcome(self):
         p, r = next((p, r["prior_hold"]) for p, r in self.panels.values() if "prior_hold" in r)
         self.assertEqual(v.check(p, r), {})
