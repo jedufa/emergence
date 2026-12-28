@@ -31,3 +31,22 @@ Open `review/Investigator.html` after completion. The folder also contains Revie
 The detector never vetoes a founder. Survey, pulse, field, timing and event branches can share histories. Count founders separately. A surviving endpoint means at least one living agent at 14,400 ticks after the shock. Extinction can stop a branch early. A canceled birth may affect parental energy and later numerical identities, so always read the ID controls.
 
 The public distribution carries reviewed source, calibration and compact examples. Raw private research records and operator logs are excluded. The standalone evidence edition adds the original CPU subset, calibration records, development examples and new raw observations. The source derives from the Emergence W32 research hooks and keeps the original licenses and notices.
+
+## Verify the unattended experiment
+
+From the complete private archive, run the following commands. The first one works without launching a simulation. The second requires Node.js and exercises the local page in a test harness without dispatching work.
+
+```sh
+python3 -B proof.py blind
+python3 -B -m desk.check_page blind/review
+```
+
+For an independent reconstruction from a public checkout, stage the CPU sources as described above, then use an empty output folder.
+
+```sh
+REPLICA="$(mktemp -d)"
+python3 -B campaign.py start "$REPLICA" --first 2560 --size 1024 --index 3 --extra-cap 994 --jobs 6
+python3 -B proof.py "$REPLICA"
+```
+
+The comparison expects the published blind/summary.json from the results revision. It audits both missions, checks the frozen detector, and compares per-stage fingerprints of decompressed observations, the full review receipt and the ordered cases. Keep this revision of the code for exact comparisons. A visual change can change the receipt alone. A summary is evidence of recorded behavior, with no assurance of independent replication. To summarize a separate project, run `python3 -B proof.py "$WORK" --write my-summary.json` and compare against that file with `--compare my-summary.json`. The output path must be new.

@@ -33,3 +33,13 @@ For completed single missions use `python3 -B -m desk.discover /path/to/Run1 --o
 2. Ask for the case ID, controlled outcomes and strongest disconfirming row. Trace the provenance only as far as necessary. A repeated field is a paired context, not a new founding population.
 3. Propose a permitted comparison with two distinguishable predictions. If none exists, ask for a new measurement with the instrument action. Prefer a tighter claim when the proposed experiment does not distinguish the rivals.
 4. Save the decision, quote its ID and stop. No free text has execution authority. Starting another campaign requires a separate authorized invocation and new founder indices.
+
+## Optional offline page verification
+
+With Node.js 20+ available, set REVIEWDIR to a directory containing book.json and Investigator.html, then run the following command from the autopilot folder.
+
+```sh
+python3 -B -m desk.check_page "$REVIEWDIR"
+```
+
+The check validates the book revision and compares every HTML byte with a fresh render before executing any JavaScript. An offline Node DOM test double opens each case, compares the evidence export, navigates the coverage controls and tests search, budgets and all four review actions. The Python contract verifies each exported draft. This checks interaction logic only. It does not inspect pixels, authenticate the source evidence, write decisions or launch experiments.
