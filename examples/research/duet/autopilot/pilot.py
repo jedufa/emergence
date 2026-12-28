@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-from inquiry.engine import checked_plan, import_survey, init, read, run
+from inquiry.engine import checked_plan, import_survey, init, run
 from inquiry.policy import PER_ORIGIN, plan
 from prospect.build import ROOT
 from prospect.sim import require
@@ -18,8 +18,13 @@ def overlapping(first,starts):
 
 def status(root):
     p = checked_plan(root)
-    return dict(planned=p['starts'],surveyed=len(list((root/'survey/data').glob('*.z'))),
+    phase = ('reported' if (root/'receipt.json').is_file() else
+             'following up' if (root/'allocation.json').is_file() else
+             'survey complete' if (root/'survey/summary.json').is_file() else 'survey')
+    return dict(phase=phase, planned=p['starts'],surveyed=len(list((root/'survey/data').glob('*.z'))),
+                started_origins=len(list((root/'origins').glob('*/journal'))),
                 completed_origins=len(list((root/'origins').glob('*/casebook.json'))),
+                followup_files=sum(1 for _ in (root/'origins').rglob('*.z')),
                 followup_arm_ceiling=p['limit']*PER_ORIGIN,
                 receipt_present=(root/'receipt.json').is_file(),verified=False)
 
@@ -28,7 +33,7 @@ def parser():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('--version',action='version',version=VERSION)
     cmd = cli.add_subparsers(dest='command',required=True)
-    for k in ('start','from-survey','resume','status','audit','reproduce'):
+    for k in ('start','from-survey','resume','status','audit','reproduce','compare'):
         p=cmd.add_parser(k)
         p.add_argument('out',type=Path)
         if k=='start':
@@ -41,7 +46,7 @@ def parser():
             p.add_argument('--limit',type=int,default=24,help=f'Maximum traced survivors, up to {PER_ORIGIN} measured follow-ups each')
         if k!='status':
             p.add_argument('--jobs',type=int,default=4)
-        if k not in ('status','audit'):
+        if k not in ('status','audit','compare'):
             p.add_argument('--until',choices=['survey'])
     return cli
 
@@ -59,11 +64,11 @@ def main(args=None):
         import_survey(a.survey.resolve(),out,a.index,a.limit)
     if a.command=='reproduce':
         init(out,checked_plan(ROOT/'fieldwork/fresh'))
-    result = run(out,a.jobs,a.command=='audit',getattr(a,'until',None)=='survey')
-    if a.command=='reproduce' and 'revision' in result:
-        reference=ROOT/'fieldwork/fresh/release.json'
-        require(result['revision']==read(reference)['report_sha256'],'reproduction differs from released report')
-        result['compared_to_release']=True
+    if a.command!='compare':
+        result = run(out,a.jobs,a.command=='audit',getattr(a,'until',None)=='survey')
+    if a.command=='compare' or (a.command=='reproduce' and 'revision' in result):
+        from inquiry.release import record
+        result=record(out,a.jobs,compare=ROOT/'fieldwork/fresh/release.json')
     print(json.dumps(result,indent=2))
 
 

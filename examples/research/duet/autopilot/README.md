@@ -5,11 +5,25 @@ Run a bounded tree of experiments, keep the controls and let the software decide
 
 Start with [the product design](design/PRODUCT.md), [what is implemented](design/DELIVERY.md), [the demonstration](blind/PROTOCOL.md) and [the review workflow](desk/README.md). The campaign uses real CPU simulations and frozen, interpretable rules. It operates independently of the GPU deployment. It does not claim general autonomous reasoning or scientific qualification.
 
-## The first blind run
+## Duet Autopilot 1.0.0 · Investigate a birth
+
+The [birth investigator](inquiry/README.md) follows each survival change into experiments on the child, both parents, allocation order and later interactions. It can pick a particular tick from an extinct branch, intervene at that tick, test the adjacent tick and retry the intervention under new food conditions. It writes its own conclusions, exceptions and open questions. This version applies to the CPU investigation tool only.
+
+On Linux with Python 3.11+, GNU patch and a C++20 g++, run this in the autopilot directory. In a repository checkout run `python3 -B prepare.py` once first. The evidence edition already has the staged CPU sources.
+
+```sh
+WORK="$(mktemp -d)"
+python3 -B pilot.py start "$WORK" --first 12000 --starts 512 --index 13 --limit 8 --jobs 6
+python3 -B pilot.py audit "$WORK" --jobs 6
+```
+
+Open `Investigator.html` in the output directory. This is a substantial example. A survey can finish without a single consequential birth. Use `pilot.py status` to see counts during a run and `pilot.py resume` after an interruption. See [the decision rules](inquiry/PROTOCOL.md) and [the intervention definitions](causal_native/README.md).
+
+## Earlier paired campaigns
 
 [Read what the investigator found](blind/RESULTS.md) across 2,048 new founder populations, including a consequential birth with no surviving descendants, a reversal under longer disruption and a forecast tradeoff on a second block. The [ordered machine output](blind/summary.json) keeps the cases and contrary evidence.
 
-## Run one investigation
+## Run the broader paired investigation
 
 Use Linux with a little-endian CPU, Python 3.11+, GNU patch and a C++20 g++. Run in this directory. In a repository checkout run `python3 -B prepare.py` once first. It verifies 28 inputs, copies them under an ignored directory and applies the CPU observation patch only there. The standalone private evidence archive already contains the staged copy and notices. No production engine or GPU path is modified.
 

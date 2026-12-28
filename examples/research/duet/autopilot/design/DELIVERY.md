@@ -3,6 +3,7 @@
 | Capability | Working implementation | Boundary |
 |---|---|---|
 | Founders and matching | Native W32 CPU replay, two original challenge arms per entrant | One simulator family and horizon. Early deaths stay in the population denominator. |
+| Birth investigation | [Pilot](../inquiry/README.md) with a crossed payment experiment, stored reading swaps, dated mating exclusions and four further food histories per trigger | Finite intervention set. Identifiers, altered energy and alternative partner choices limit interpretation. |
 | Investigation | Precommitted selectors, observed signature ranking, timing search, conditional replications, birth interventions and a withheld field grid | The program selects targets, counts and contrasts inside supplied operations. It cannot invent new simulator hooks. |
 | Adaptive detection | Cross-validated one-variable search on one block, frozen prediction on the next | Forecast only. The detector never decides which worlds survive. |
 | Decisions | Local deterministic plans, an immutable casebook revision, review drafts, conflict checks, an append-only decision ledger, HTML and a terminal interface | No external messaging, paid API, continuous model, remote authorization or live graphics. |

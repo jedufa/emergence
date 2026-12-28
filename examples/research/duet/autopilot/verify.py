@@ -12,7 +12,7 @@ if __name__=='__main__':
     check('-m','unittest','discover','-s','reliability')
     check('-m','unittest','coordinator.test_mission','hunt.test_hunt','crosscheck.test_crosscheck',
         'series.test_series','origins.test_origins','finder.test_finder','ingest.test_ingest','stream.test_stream','desk.test_render','desk.test_contract')
-    check('-m','unittest','inquiry.test_inquiry','inquiry.test_relay','why_check.test_check',
+    check('-m','unittest','inquiry.test_inquiry','inquiry.test_relay','inquiry.test_release','why_check.test_check',
           'causal_native.test_worker.Offline','why_desk.test_render')
     if a.archive:
         check('-m','unittest','discover','-s','validation')
@@ -29,7 +29,8 @@ if __name__=='__main__':
             check('-m','routing.replay','panels/'+k,'--audit','routing/'+k+'.json')
         check('proof.py','blind')
         for label in ('history','fresh'):
-            check('pilot.py','audit','fieldwork/'+label,'--jobs','6')
+            check('-m','inquiry.release','fieldwork/'+label,'--jobs','6',
+                  '--compare','fieldwork/'+label+'/release.json')
         if shutil.which('node'):
             check('-m','desk.check_page','blind/review')
     print('All requested checks passed.')

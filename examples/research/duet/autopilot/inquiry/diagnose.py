@@ -39,10 +39,12 @@ def reasoning(e):
         line = 'Both parents paying preserved survival with or without the child. Waiving both payments led to extinction in both cases.'
     elif e['escrow'] and e['refund']:
         title = 'Alternative routes'
-        line = 'Keeping the child or retaining the two charges was enough for survival here. Removing both led to extinction.'
+        line = 'Keeping the child with both fees waived preserved survival. So did charging both parents without a child. Removing the child and both charges led to extinction.'
     else:
         title = 'Joint dependence'
         line = 'With both fees held fixed, the child mattered. With the child present, removing both fees also caused extinction.'
+    if title!='Numbering sensitive':
+        line += ' Single-parent payments are separate tests.'
     return title,line,fixed,effects
 
 
@@ -69,6 +71,8 @@ def trace_rows(event, raw, changes):
             when,k,v = min(options)
             word = dict(first_action='action',first_life='survival',first_reproduction='reproduction',
                         first_state='state')[k]
+            if k=='first_reproduction' and v['sham']['mate']==v['arm']['mate']:
+                word='offspring identifier'
             text.append(dict(tick=when,text=f"{desc} first showed a difference in a tracked bystander's {word} at agent {v['uid']}."))
         first = next((f['tick'] for f in raw[role]['frames'][t:] if not f['living']),None)
         if first:
@@ -127,7 +131,12 @@ def explain(case, raw, changes):
         base = op.split('_bar_')[0].split('_sense_')[0]
         ready = [r for r in future if r['ends']['sham'] and not r['ends'][base]]
         restores = sum(bool(r['ends'][op]) for r in ready)
-        facts.append(f"The additional rescue on {base} restored survival in {restores} of {len(ready)} new fields with a surviving intact branch and a failed {base} control.")
+        if ready:
+            facts.append(f"The additional intervention on {base} restored survival in {restores} of {len(ready)} new fields with a surviving intact branch and a failed {base} control.")
+        else:
+            facts.append(f"No new field kept the intact branch alive while the {base} control failed. The rescue could not be assessed again.")
+        if '_bar_' in op:
+            warnings.append('Only the targeted exclusion and its base were repeated in new fields. Timing specificity was tested in the original field alone.')
     if relays['matings']:
         warnings.append('Excluding a parent from mating can change the partner choices of other agents. Retesting the tick in another food sequence need not suppress the same pair.')
     if relays['sensors']:
@@ -145,7 +154,10 @@ def explain(case, raw, changes):
                       'refund_a':'refunding only A','refund_b':'refunding only B'}.get(key,key))
         if '_at_' in p:
             label += ' at tick '+p.split('_at_')[1]
-        facts.append(f"The contrast for {label} repeated in {count} of {len(contexts)} further fields with the same baseline status and a surviving sham.")
+        if contexts:
+            facts.append(f"The contrast for {label} repeated in {count} of {len(contexts)} further fields with the same baseline status and a surviving sham.")
+        else:
+            facts.append(f"No further field had both a surviving sham and the required baseline status to assess {label}.")
     if not matched:
         warnings.append('None of the four future fields repeated all six survival statuses.')
     if single_losses:

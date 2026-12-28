@@ -8,6 +8,7 @@ import unittest
 import zlib
 from pathlib import Path
 from unittest.mock import patch
+from inquiry.diagnose import reasoning
 
 from . import _ordered_probes, check, relays
 from .__main__ import main
@@ -154,6 +155,8 @@ def fixture(root):
         repeats = [dict(field=f,ends=bundle(SIX+probes+relay['repeat'],f),match=not (i==0 and f==FIELDS[-1]))
                    for f in FIELDS] if losses else []
         cases.append(dict(seed=SEED,group=group,event=event,ends=ends,hit=bool(losses),
+                          classification=reasoning(ends)[0] if losses else 'No endpoint flip',
+                          contrasts=reasoning(ends)[2] if losses else [],
                           stable=i==0,probes=probes,repeats=repeats,relays=relay))
     # 1 trace + 23 and 14 original arms + 8 null arms + 36 and 24 suffix arms.
     summary = dict(starts=3,entrants=2,survivors=1,origins=1,logged=4,eligible=4,screened=4,
@@ -206,6 +209,11 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(out['checks']['relay_extensions'],1)
         self.assertEqual(sum(out['executions'].values()),106)
         self.assertEqual(out['survey']['extinct_before_challenge'],1)
+
+    def test_reject_incorrect_interpretation(self):
+        self.reject(self.report,lambda d:d['cases'][0].update(classification='Child presence'),'primary interpretation')
+        self.reject(self.report,lambda d:d['cases'][1]['contrasts'][0].update(effect=7),'single-factor')
+        self.reject(self.report,lambda d:d['cases'][0]['contrasts'].pop(),'single-factor')
 
     def test_denominators(self):
         self.reject(self.root/'survey/summary.json',lambda d:d.update(entrants=1),'denominators')

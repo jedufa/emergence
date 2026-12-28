@@ -143,6 +143,27 @@ def _pattern(ends, roles):
     return tuple(bool(ends[op]) for op in roles)
 
 
+def _interpretation(ends, hit):
+    """Reconstruct every one-variable comparison from an independent list of pairs."""
+    if not hit:
+        return 'No endpoint flip',[]
+    if not ends['extra'] or bool(ends['cancel']) != bool(ends['reserve']):
+        label = 'Numbering sensitive'
+    else:
+        labels = {(False,False):'Joint dependence', (True,False):'Parent payments',
+                  (False,True):'Child presence', (True,True):'Alternative routes'}
+        label = labels[_pattern(ends,('escrow','refund'))]
+    interventions = {
+        'child presence': [('reserve','refund'),('escrow','sham'),('pay_a','refund_b'),('pay_b','refund_a')],
+        'A paying': [('reserve','pay_a'),('pay_b','escrow'),('refund','refund_b'),('refund_a','sham')],
+        'B paying': [('reserve','pay_b'),('pay_a','escrow'),('refund','refund_a'),('refund_b','sham')],
+    }
+    pairs = [dict(factor=factor,off=x,on=y,end_off=ends[x],end_on=ends[y],
+                  effect=int(bool(ends[y]))-int(bool(ends[x])))
+             for factor,edges in interventions.items() for x,y in edges]
+    return label,pairs
+
+
 def _inspect_case(folder, base, trace, event, case, suffixes, totals, checks, by_op):
     """Reconstruct screening first and conditionally require all extensions."""
     same(case['event'], event, 'wrong selected birth')
@@ -199,6 +220,9 @@ def _inspect_case(folder, base, trace, event, case, suffixes, totals, checks, by
                       relay_extensions=int(bool(relay['repeat'])))
     same(case['relays'],relay,'sensor or mating allocation')
     same(case['ends'],ends,'original endpoints')
+    label, pairs = _interpretation(ends,hit)
+    same(case['classification'],label,'primary interpretation')
+    same(sorted(case['contrasts'],key=encode),sorted(pairs,key=encode),'single-factor comparisons')
     _coverage(folder/'0', (op+'.z' for op in ends))
     fields = suffixes if hit else []
     _coverage(folder, ['0', *map(str,fields)])
