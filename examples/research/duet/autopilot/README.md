@@ -9,6 +9,8 @@ Start with [the product design](design/PRODUCT.md), [what is implemented](design
 
 Read the [fresh trial and limits](fieldwork/RESULTS.md) and [what happened to the nine-tick newborn](fieldwork/history/RESULTS.md).
 
+Use the **GitHub source checkout** of the Duet release for this example. In the public autopilot directory, `sha256sum --quiet -c RELEASE.sha256` checks the other files in this component before preparation. The repository-wide packaging manifests are outside this component release and still need regeneration before integration. The separate offline evidence edition uses its own `SHA256SUMS`.
+
 The [birth investigator](inquiry/README.md) follows each survival change into experiments on the child, both parents, allocation order and later interactions. It can pick a particular tick from an extinct branch, intervene at that tick, test the adjacent tick and retry the intervention under new food conditions. It writes its own conclusions, exceptions and open questions. This version applies to the CPU investigation tool only.
 
 On Linux with Python 3.11+, GNU patch and a C++20 g++, run this in the autopilot directory. In a repository checkout run `python3 -B prepare.py` once first. The evidence edition already has the staged CPU sources.
