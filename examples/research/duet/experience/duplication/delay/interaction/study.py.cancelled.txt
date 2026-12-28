@@ -1,0 +1,96 @@
+"""Registered matched six-condition delay panel; disjoint from prior studies."""
+import argparse
+import csv
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from hashlib import sha256
+import json
+from pathlib import Path
+import tempfile
+import time
+
+from examples.research.duet.experience.duplication.delay import run as r
+from tools.assist import research as assist
+
+HERE = Path(__file__).resolve().parent
+REFERENCE = HERE.parent/'data'
+a = r.a
+FILES = ('spec.json', 'assignments.csv', 'manifest.json', 'PLAN.md', 'study.py')
+
+
+def keys():
+    spec = assist.load(HERE/'spec.json')
+    assist.verify(HERE, spec)
+    with (HERE/'assignments.csv').open() as f:
+        for i, row in enumerate(csv.DictReader(f)):
+            sensor, arm = row['arm'].split('-')
+            yield i//6, int(row['seed']), int(row['field']), 3, sensor, arm
+
+
+def identity(mode, exe=None):
+    orig = (REFERENCE/(mode+'.sources')).read_bytes()
+    if exe:
+        a.check(r.identity(exe)==orig, 'transformed base drift')
+    return orig + ''.join(f'{sha256((HERE/name).read_bytes()).hexdigest()}  interaction/{name}\n'
+                          for name in FILES).encode('ascii')
+
+
+def validate(folder, mode):
+    a.check((folder/(mode+'.sources')).read_bytes()==identity(mode), 'source mismatch')
+    rows = a.read(folder/(mode+'.csv'))
+    expected = list(keys()) if mode=='main' else [
+        tuple(x[k] for k in a.IDS) for x in alternate(validate(folder, 'main'))]
+    a.check([tuple(x[k] for k in a.IDS) for x in rows]==expected, 'assignment mismatch')
+    for row in rows:
+        a.audit_row(row)
+    return rows
+
+
+def alternate(rows):
+    extra = [next((x for x in rows if x['sensor']==s and x['arm']=='delay' and x['active']), None)
+             for s in ('energy','intake')]
+    return [x for x in rows if x['idx']==0 or any(x is v for v in extra)]
+
+
+def run(folder, mode, jobs):
+    folder.mkdir(parents=True, exist_ok=True)
+    old = alternate(validate(folder, 'main')) if mode=='alt' else None
+    assignments = list(keys()) if old is None else [tuple(x[k] for k in a.IDS) for x in old]
+    with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(jobs) as pool:
+        exe = r.build.build(Path(tmp), mode)
+        receipt = identity(mode, exe)
+        r.save(folder/(mode+'.sources'), receipt)
+        cache = folder/('work-'+mode+'-'+sha256(receipt).hexdigest())
+        cache.mkdir(exist_ok=True)
+        def one(key):
+            dest = cache/('-'.join(map(str,key))+'.csv')
+            if not dest.exists():
+                r.table(dest, [r.execute(exe,key,cache)])
+            row, = a.read(dest)
+            a.check(tuple(row[k] for k in a.IDS)==key, 'cache identity')
+            a.audit_row(row)
+            return row
+        results = {}
+        start = time.monotonic()
+        fs = {pool.submit(one,k):k for k in assignments}
+        try:
+            for f in as_completed(fs):
+                results[fs[f]]=f.result()
+                if len(results)%24==0 or len(results)==len(assignments):
+                    print(mode,len(results),'/',len(assignments),round(time.monotonic()-start,1),'s',flush=True)
+        except BaseException:
+            for f in fs:
+                f.cancel()
+            raise
+        rows = [results[k] for k in assignments]
+        a.check(old is None or old==rows, 'alternate disagreement')
+        a.check(receipt==identity(mode), 'source changed')
+        r.table(folder/(mode+'.csv'), rows)
+
+
+if __name__=='__main__':
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument('out',type=Path)
+    cli.add_argument('--mode',choices=('main','alt'),default='main')
+    cli.add_argument('--jobs',type=int,choices=range(1,10),default=8)
+    args = cli.parse_args()
+    run(args.out,args.mode,args.jobs)
