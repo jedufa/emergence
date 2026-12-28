@@ -1,0 +1,392 @@
+{
+  "counts": [
+    {
+      "birth": 21,
+      "concordant": 3,
+      "concordant_birth": 0,
+      "concordant_variable": 0,
+      "decisions": 3,
+      "depth": 6,
+      "different_action": 116,
+      "different_state": 2098,
+      "different_vote": 72,
+      "directions": 4946,
+      "donor_action": 0,
+      "equal_age_examples": [
+        [
+          [
+            211820,
+            272
+          ],
+          [
+            211177,
+            272
+          ]
+        ],
+        [
+          [
+            211820,
+            274
+          ],
+          [
+            211177,
+            274
+          ]
+        ],
+        [
+          [
+            211820,
+            276
+          ],
+          [
+            211177,
+            276
+          ]
+        ]
+      ],
+      "first": {
+        "before": 0,
+        "concordant": true,
+        "different_action": false,
+        "different_state": true,
+        "different_vote": true,
+        "donor": [
+          211177,
+          272
+        ],
+        "donor_action": false,
+        "full": true,
+        "margin": 157,
+        "recipient": [
+          211820,
+          272
+        ],
+        "rest": true,
+        "signed": 35,
+        "state_margin": 35,
+        "vote_delta": -192,
+        "vote_margin": 35,
+        "with_state": 5,
+        "with_vote": 5
+      },
+      "full": 3,
+      "gate": "age",
+      "individuals": 1,
+      "pairs": 2473,
+      "parent_decisions": 0,
+      "rest": 3,
+      "two_way": 0,
+      "variable": 2554
+    },
+    {
+      "birth": 1546,
+      "concordant": 770,
+      "concordant_birth": 0,
+      "concordant_variable": 28,
+      "decisions": 98,
+      "depth": 6,
+      "different_action": 2544,
+      "different_state": 220254,
+      "different_vote": 23854,
+      "directions": 230810,
+      "donor_action": 159,
+      "equal_age_examples": [
+        [
+          [
+            211820,
+            272
+          ],
+          [
+            211177,
+            272
+          ]
+        ],
+        [
+          [
+            211820,
+            274
+          ],
+          [
+            211177,
+            274
+          ]
+        ],
+        [
+          [
+            211820,
+            276
+          ],
+          [
+            211177,
+            276
+          ]
+        ]
+      ],
+      "first": {
+        "before": 0,
+        "concordant": true,
+        "different_action": true,
+        "different_state": true,
+        "different_vote": true,
+        "donor": [
+          213589,
+          75
+        ],
+        "donor_action": true,
+        "full": true,
+        "margin": 26,
+        "recipient": [
+          203943,
+          9
+        ],
+        "rest": true,
+        "signed": 166,
+        "state_margin": 166,
+        "vote_delta": -192,
+        "vote_margin": 166,
+        "with_state": 5,
+        "with_vote": 5
+      },
+      "full": 781,
+      "gate": "parity",
+      "individuals": 28,
+      "pairs": 115405,
+      "parent_decisions": 0,
+      "rest": 773,
+      "two_way": 11,
+      "variable": 7396
+    },
+    {
+      "birth": 10,
+      "closest": {
+        "before": 0,
+        "concordant": false,
+        "different_action": false,
+        "different_state": true,
+        "different_vote": true,
+        "donor": [
+          204461,
+          199
+        ],
+        "donor_action": false,
+        "full": false,
+        "margin": 242,
+        "recipient": [
+          211177,
+          199
+        ],
+        "rest": false,
+        "signed": -50,
+        "state_margin": 50,
+        "vote_delta": -192,
+        "vote_margin": 50,
+        "with_state": 0,
+        "with_vote": 0
+      },
+      "concordant": 0,
+      "concordant_birth": 0,
+      "concordant_variable": 0,
+      "decisions": 0,
+      "depth": 12,
+      "different_action": 50,
+      "different_state": 1016,
+      "different_vote": 34,
+      "directions": 1750,
+      "donor_action": 0,
+      "full": 0,
+      "gate": "age",
+      "individuals": 0,
+      "pairs": 875,
+      "parent_decisions": 0,
+      "rest": 0,
+      "two_way": 0,
+      "variable": 622
+    },
+    {
+      "birth": 644,
+      "concordant": 408,
+      "concordant_birth": 0,
+      "concordant_variable": 9,
+      "decisions": 62,
+      "depth": 12,
+      "different_action": 1194,
+      "different_state": 98798,
+      "different_vote": 11226,
+      "directions": 102224,
+      "donor_action": 107,
+      "first": {
+        "before": 5,
+        "concordant": true,
+        "different_action": true,
+        "different_state": true,
+        "different_vote": true,
+        "donor": [
+          203943,
+          22
+        ],
+        "donor_action": true,
+        "full": true,
+        "margin": 18,
+        "recipient": [
+          204197,
+          128
+        ],
+        "rest": true,
+        "signed": 174,
+        "state_margin": 174,
+        "vote_delta": 192,
+        "vote_margin": 174,
+        "with_state": 0,
+        "with_vote": 0
+      },
+      "full": 411,
+      "gate": "parity",
+      "individuals": 19,
+      "pairs": 51112,
+      "parent_decisions": 0,
+      "rest": 408,
+      "two_way": 7,
+      "variable": 1778
+    },
+    {
+      "birth": 3,
+      "closest": {
+        "before": 0,
+        "concordant": false,
+        "different_action": false,
+        "different_state": true,
+        "different_vote": true,
+        "donor": [
+          212084,
+          91
+        ],
+        "donor_action": false,
+        "full": false,
+        "margin": 455,
+        "recipient": [
+          210839,
+          91
+        ],
+        "rest": false,
+        "signed": -263,
+        "state_margin": 263,
+        "vote_delta": -192,
+        "vote_margin": 263,
+        "with_state": 0,
+        "with_vote": 0
+      },
+      "concordant": 0,
+      "concordant_birth": 0,
+      "concordant_variable": 0,
+      "decisions": 0,
+      "depth": 24,
+      "different_action": 6,
+      "different_state": 212,
+      "different_vote": 2,
+      "directions": 312,
+      "donor_action": 0,
+      "full": 0,
+      "gate": "age",
+      "individuals": 0,
+      "pairs": 156,
+      "parent_decisions": 0,
+      "rest": 0,
+      "two_way": 0,
+      "variable": 92
+    },
+    {
+      "birth": 92,
+      "concordant": 93,
+      "concordant_birth": 0,
+      "concordant_variable": 1,
+      "decisions": 18,
+      "depth": 24,
+      "different_action": 386,
+      "different_state": 16176,
+      "different_vote": 1400,
+      "directions": 16444,
+      "donor_action": 50,
+      "first": {
+        "before": 5,
+        "concordant": true,
+        "different_action": true,
+        "different_state": true,
+        "different_vote": true,
+        "donor": [
+          208238,
+          201
+        ],
+        "donor_action": true,
+        "full": true,
+        "margin": 8,
+        "recipient": [
+          204461,
+          341
+        ],
+        "rest": true,
+        "signed": 184,
+        "state_margin": 184,
+        "vote_delta": 192,
+        "vote_margin": 184,
+        "with_state": 0,
+        "with_vote": 0
+      },
+      "full": 95,
+      "gate": "parity",
+      "individuals": 8,
+      "pairs": 8222,
+      "parent_decisions": 0,
+      "rest": 93,
+      "two_way": 5,
+      "variable": 266
+    },
+    {
+      "birth": 0,
+      "concordant": 0,
+      "concordant_birth": 0,
+      "concordant_variable": 0,
+      "decisions": 0,
+      "depth": 83,
+      "different_action": 0,
+      "different_state": 0,
+      "different_vote": 0,
+      "directions": 0,
+      "donor_action": 0,
+      "full": 0,
+      "gate": "age",
+      "individuals": 0,
+      "pairs": 0,
+      "parent_decisions": 0,
+      "rest": 0,
+      "two_way": 0,
+      "variable": 0
+    },
+    {
+      "birth": 0,
+      "concordant": 0,
+      "concordant_birth": 0,
+      "concordant_variable": 0,
+      "decisions": 0,
+      "depth": 83,
+      "different_action": 0,
+      "different_state": 0,
+      "different_vote": 0,
+      "directions": 0,
+      "donor_action": 0,
+      "full": 0,
+      "gate": "parity",
+      "individuals": 0,
+      "pairs": 0,
+      "parent_decisions": 0,
+      "rest": 0,
+      "two_way": 0,
+      "variable": 0
+    }
+  ],
+  "equal_parity": 11,
+  "matching_plan": "27fcdf79ffdb8b14c1f4e11250bbf88cd91dc84df547900d98805d1634c5afca",
+  "peak": 827,
+  "plan": "ecee174883cf050e84ed8acc7ce2b3d61d7f88eece874a9968e925d863f73fca",
+  "protocol": "duet.retention.age.v1",
+  "varying": 3
+}
