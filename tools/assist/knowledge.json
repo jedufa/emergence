@@ -486,15 +486,15 @@
       "track": "cpu",
       "kind": "next",
       "confidence": "planned",
-      "text": "Matched D3 timing and fixed-architecture signal studies complete. Cancelled overlapping replication is not evidence. D8/D2: run frozen held-out fixture calibration, then integrate real identity-preserving native individual probes; D5 continuity remains a priority.",
+      "text": "D8 synthetic held-out calibration passed scoped targets; native D2 remains unproven. Measure unselected evolved circuits and integrate identity-preserving native individual probes. D5 continuity remains a priority.",
       "evidence": [
         {
           "at": "ROADMAP.md:24",
           "sha256": "4d57eb564b47fa0a421ee284e61547d15061e099c0c055daa75835e5fd8b80dd"
         },
         {
-          "at": "examples/research/duet/autopilot/lifetime/README.md:54",
-          "sha256": "8b6e41a09801cbe70c2e60fafbc9d2bba54794f9f20ab5bed9d77a1527493aac"
+          "at": "examples/research/duet/autopilot/lifetime/RESULTS.md:5",
+          "sha256": "dad2b1a4e1955049a271fc3c0d42089582a126795dd9dcb8dc0cda1c8f55111d"
         },
         {
           "at": "examples/research/duet/autopilot/lifetime/README.md:70",
@@ -563,6 +563,27 @@
         {
           "at": "examples/research/duet/experience/cuda/PROMOTION.md:53",
           "sha256": "f48393adebfcc28f83a10a7d57db58aa793bf293ff6331d8399ff6a569520f36"
+        }
+      ]
+    },
+    {
+      "id": "lifetime-calibration",
+      "track": "cpu",
+      "kind": "limitation",
+      "confidence": "observed",
+      "text": "Held-out synthetic screen: 91/100 and 94/100 positives; no scenario with any null passing, two families. Not native learning. 63 selected recurrence witnesses retain hidden divergence at 64; bounded varying continuation changes action in only four. Private replay, not live learning or survival.",
+      "evidence": [
+        {
+          "at": "examples/research/duet/autopilot/lifetime/RESULTS.md:5",
+          "sha256": "dad2b1a4e1955049a271fc3c0d42089582a126795dd9dcb8dc0cda1c8f55111d"
+        },
+        {
+          "at": "examples/research/duet/autopilot/lifetime/RESULTS.md:28",
+          "sha256": "dad2b1a4e1955049a271fc3c0d42089582a126795dd9dcb8dc0cda1c8f55111d"
+        },
+        {
+          "at": "examples/research/duet/autopilot/lifetime/RESULTS.md:44",
+          "sha256": "dad2b1a4e1955049a271fc3c0d42089582a126795dd9dcb8dc0cda1c8f55111d"
         }
       ]
     }

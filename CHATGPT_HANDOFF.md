@@ -12,6 +12,22 @@ Preserve each previous run's exact source revision for continuation and keep the
 
 ## Current CPU result and restart point · 28 December 2026
 
+
+**Latest D8/D2 checkpoint.** The owner agreed the provisional [roadmap](ROADMAP.md).
+The concurrent D3 merge already answered the initial matched question;
+the attempted second assignment was [cancelled on key overlap](examples/research/duet/experience/duplication/delay/interaction/CANCELLED.md).
+Do not pool its 84 incomplete receipts. The [lifetime observer](examples/research/duet/autopilot/lifetime/README.md)
+passed held-out synthetic calibration (91/100 and 94/100 known positives,
+0/100 scenarios with any null passing in each family). [Native recurrence
+replay](examples/research/duet/autopilot/lifetime/RESULTS.md) found all 63
+selected witnesses retained distinct private state through 64 fixed
+future updates, but only four changed actions under bounded varying
+input; the even/odd discrepancy is important. Both CPU builds and a
+Python oracle agreed on 4,536 records. This is not a real learning result.
+Read the [route inventory](examples/research/duet/autopilot/lifetime/ARCHITECTURE.md)
+before designing the native isolated-individual hook. Continue D8/D2
+and D5; preserve GPU independence.
+
 **Default for every agent.** Start with `python3 -BS -m tools.eiel assist resume`.
 Use the [research commands](tools/assist/README.md) whenever possible to
 reduce token use. Keep full records on disk and check primary evidence
