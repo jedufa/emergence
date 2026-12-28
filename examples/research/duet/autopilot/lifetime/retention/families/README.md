@@ -98,14 +98,17 @@ the previous fourth row minus the current balance, but lacked the
 same long-lived signal. Its own fifth row ended at −55 in both copies.
 
 The child had the right parent's first four update rules, the left
-parent's fifth row and a combined motor readout. Its fifth-row values
-of **12 and −4** had opposite signs. The score for gathering stayed
+parent's fifth row and a combined motor readout. Going into choice
+86 the child's fourth row held 35 in one copy and 19 in the other.
+Both private updates then read 23. The fifth row used the previous
+fourth row, giving **35 − 23 = 12** and **19 − 23 = −4** for choice 87.
+The signs now differed. The score for gathering stayed
 at 308 while the score for resting moved from 168 to 360.
 
 The [component test](BLOCKS.md) found the following.
 
-* With the child's motor weights, only the right update rules plus the
-  left fifth row reproduced both action histories. Simply adding the
+* Of four hybrid tests with the child's motor weights, only the right
+  update rules plus the left fifth row reproduced both action histories. Simply adding the
   fifth row to the intact right controller or to the other possible
   donation did not suffice. The other motor weights also matter.
 * Silencing the fourth row's output still left the switch. Silencing
