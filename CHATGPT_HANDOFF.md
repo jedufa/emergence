@@ -2,7 +2,7 @@
 
 ## Consolidated development baseline · 28 December 2026
 
-Use the main branch for new science. CPU and GPU are [peer scientific tracks](docs/release/CPU_GPU_RESEARCH_TRACKS.md). The [branch integration record](docs/release/SCIENCE_CONTINUITY_20261228.md#second-consolidation) records the source identities and tests. The [birth investigator](examples/research/duet/autopilot/README.md), [optional scientific consultation](examples/research/duet/autopilot/consult/README.md), compact research commands and [overnight admission](examples/research/duet/experience/cuda/overnight/README.md) now coexist.
+Use the main branch for new science. Start with [the research goal and milestones](ROADMAP.md#start-here). CPU and GPU are [peer scientific tracks](docs/release/CPU_GPU_RESEARCH_TRACKS.md). The [branch integration record](docs/release/SCIENCE_CONTINUITY_20261228.md#second-consolidation) records the source identities and tests. The [birth investigator](examples/research/duet/autopilot/README.md), [optional scientific consultation](examples/research/duet/autopilot/consult/README.md), compact research commands and [overnight admission](examples/research/duet/experience/cuda/overnight/README.md) now coexist.
 
 Review both tracks at every restart using `assist tracks --cpu CPU_ROOT --gpu GPU_ROOT` where roots are available. The CPU mechanism investigation and GPU overnight design have independent next steps.
 
@@ -22,7 +22,10 @@ found a paired interaction. Signed harvest yielded 22/96 survivors with usable
 timing, 7/96 with ordinary inheritance and 8/96 with paid sham. Energy alone
 yielded zero in all three arms. The interaction estimates repeat the harvest
 contrasts because every energy contrast tied. All 421 early losses count.
-Check `assist investigate delay` and `assist memory` before follow-up.
+The independent alternate build reproduced all 576 histories. This
+comparison was registered before the roadmap landed. It has no prospective
+power calculation and cannot establish learning or intelligence. Check
+`assist investigate delay` and `assist memory` before follow-up.
 Keep the [combined interventions](examples/research/duet/experience/duplication/delay/matched/readings/PROTOCOL.md)
 separate from those six tests.
 

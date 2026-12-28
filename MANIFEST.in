@@ -15,6 +15,7 @@ include LICENSES/glibc-NOTICES.txt
 include MANIFEST.in
 include QUICKSTART.md
 include README.md
+include ROADMAP.md
 include SECURITY.md
 include SOURCE_MANIFEST.json
 include THIRD_PARTY_NOTICES.md
@@ -5595,6 +5596,7 @@ include tools/architecture/baselines/eiel_modular_legacy_imports_v1.json
 include tools/architecture/eiel_modular_compatibility_aliases_v1.json
 include tools/architecture/eiel_modular_import_guard_v1.py
 include tools/assist/EVALUATION.md
+include tools/assist/MEASUREMENTS.md
 include tools/assist/README.md
 include tools/assist/__init__.py
 include tools/assist/__main__.py

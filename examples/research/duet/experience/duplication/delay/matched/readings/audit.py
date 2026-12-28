@@ -26,6 +26,9 @@ def validate(row, parent, probe, intact):
     n,t,d,b,p,e,s,altered = (row[k] for k in a.MEASURES)
     check(all(type(row[k])==int and row[k]>=0 for k in a.MEASURES), "negative or invalid counter")
     check(0<t<=14400 and t<=d<=512*t and n<=512 and (not n or t==14400), "branch horizon")
+    # The first decision round includes every entrant. Each further
+    # executed tick needs at least one survivor. Only births add agents.
+    check(n<=parent["active"]+b and d>=parent["active"]+t-1, "branch population")
     check(b<=d and p<=min(d,e+s) and e<=6*d and s<=9*e and altered<=d, "branch costs or scores")
     for name in ("state_sha256", "memory_sha256"):
         check(re.fullmatch(r"[a-f0-9]{64}", row[name]), "invalid digest")

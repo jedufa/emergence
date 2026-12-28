@@ -92,6 +92,9 @@ def verify(state_bytes, memory_bytes, *, tick, active, births, intake=True, enab
     state = Reader(state_bytes)
     header = state.take("18Q")
     check((header[1],header[3],header[15])==(tick,active,births), "snapshot header")
+    check(header[2]==257+births and active+header[16]==256+births, "population accounting")
+    energy = Reader(state_bytes,24768).take("512h")
+    ages = Reader(state_bytes,26816).take("512H")
     live = int.from_bytes(state_bytes[31936:32000], "little")
     check(live.bit_count()==active, "live count")
     ids = Reader(state_bytes,32000).take("512Q")
@@ -103,9 +106,14 @@ def verify(state_bytes, memory_bytes, *, tick, active, births, intake=True, enab
         if not (live>>j)&1:
             continue
         agent, age = memory.take("Qi")
-        check(agent==ids[j] and agent not in seen and 0<=age<=tick, "live identity or age")
+        check(agent==ids[j] and 0<agent<header[2] and agent not in seen, "live identity")
+        check(0<=age<=tick and ages[j]==min(age,65535), "native age")
         seen.add(agent)
         history = [memory.take("ii") for _ in range(min(age,18))]
+        if age:
+            check(energy[j]==history[0][0], "native balance")
+        elif agent>256:
+            check(energy[j]==30, "newborn balance")
         clocks = [memory.take("90B") for _ in range(2)]
         queues = memory.take("180i")
         genes = []

@@ -221,8 +221,11 @@ def benchmark(args):
             checkpoint = Path(td)/"resume.json"
             call("resume", "--save", checkpoint)
             repeated = call("resume", "--restore", checkpoint, "--delta")
+            previous = json.loads(checkpoint.read_bytes())["checkpoint"]
+            if previous["head"] != resume["head"] or previous["handoff_sha256"] != resume["sha256"]:
+                raise ValueError("briefing changed during benchmark")
     same = not args.incremental or (not repeated["changed"] and repeated["cpu"] and repeated["gpu"]
-                                   and repeated["head"] == resume["head"] and not repeated.get("unavailable"))
+                                   and not repeated.get("unavailable"))
     check("resume", live, repeated, same and any("CPU" in x["section"] for x in resume["sections"])
           and any(p.endswith("delay/README.md") for p in resume["pointers"])
           and "paired interaction" in report and "Previous live handoff" not in report

@@ -1,5 +1,12 @@
 # Working in Emergence
 
+The goal is to evolve adaptive intelligence in days with progressively less
+hand-designed guidance, eventually testing an evolved controller in hardware.
+Read [the roadmap's starting point](ROADMAP.md#start-here) and the relevant
+milestone when choosing work. Keep this link visible in future handoffs.
+Preserve unselected histories. Memory, survival and throughput alone cannot
+establish intelligence. Hardware work is deferred.
+
 Use `python3 -BS -m tools.eiel assist` from the repository root whenever it
 covers the task. This is the default way to reduce token use. Start with
 the smallest useful response, keep raw evidence on disk and expand only

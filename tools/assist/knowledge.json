@@ -2,6 +2,27 @@
   "schema": "emergence.memory.v1",
   "records": [
     {
+      "id": "research-direction",
+      "track": "both",
+      "kind": "decision",
+      "confidence": "policy",
+      "text": "Evolve adaptation with less designer guidance. Protect unselected histories and test lifetime learning against simpler explanations. Memory and survival alone cannot establish intelligence. Hardware is deferred.",
+      "evidence": [
+        {
+          "at": "ROADMAP.md:5",
+          "sha256": "5cd84fd4ef29e50b77525d7e3121944c3486195ad6cf0121a11ec046fe3eca68"
+        },
+        {
+          "at": "ROADMAP.md:9",
+          "sha256": "5cd84fd4ef29e50b77525d7e3121944c3486195ad6cf0121a11ec046fe3eca68"
+        },
+        {
+          "at": "ROADMAP.md:26",
+          "sha256": "5cd84fd4ef29e50b77525d7e3121944c3486195ad6cf0121a11ec046fe3eca68"
+        }
+      ]
+    },
+    {
       "id": "peer-tracks",
       "track": "both",
       "kind": "decision",
@@ -9,12 +30,12 @@
       "text": "Review both tracks independently. Pin backend, source and assignments. Keep early deaths, failures and nulls. A blocked route grants no permission to switch backends.",
       "evidence": [
         {
-          "at": "docs/release/CPU_GPU_RESEARCH_TRACKS.md:18",
-          "sha256": "3f6d3f5c41f479889729e4afd82cfa1de32380de27d6e50f96eae390c93433c1"
+          "at": "docs/release/CPU_GPU_RESEARCH_TRACKS.md:22",
+          "sha256": "81695dea2b70d63adb552a1cadf7eb49ef923dd5802bc63c8f280a0cf5abfa5d"
         },
         {
-          "at": "docs/release/CPU_GPU_RESEARCH_TRACKS.md:25",
-          "sha256": "3f6d3f5c41f479889729e4afd82cfa1de32380de27d6e50f96eae390c93433c1"
+          "at": "docs/release/CPU_GPU_RESEARCH_TRACKS.md:29",
+          "sha256": "81695dea2b70d63adb552a1cadf7eb49ef923dd5802bc63c8f280a0cf5abfa5d"
         }
       ]
     },
@@ -312,8 +333,8 @@
           "sha256": "905460d1fdc84ae217ec10a247c8d558d7331461b6a7460a5a865e4db55fbcc0"
         },
         {
-          "at": "docs/release/CPU_GPU_RESEARCH_TRACKS.md:55",
-          "sha256": "3f6d3f5c41f479889729e4afd82cfa1de32380de27d6e50f96eae390c93433c1"
+          "at": "docs/release/CPU_GPU_RESEARCH_TRACKS.md:59",
+          "sha256": "81695dea2b70d63adb552a1cadf7eb49ef923dd5802bc63c8f280a0cf5abfa5d"
         }
       ]
     },

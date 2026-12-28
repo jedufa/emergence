@@ -38,6 +38,9 @@ An unavailable root does not hide the other route. Use `--full` before the
 command for detailed supervisor records. This is local, read-only status, not
 an audit or launch permission.
 
+See [measured response sizes and verification](MEASUREMENTS.md) for the
+comparison with the previous tools and the limits of each claim.
+
 ## Routine work with less repeated input
 
 Run the following examples in a private working directory outside the
@@ -60,7 +63,7 @@ emergence_assist metrics
   checkpoint is required for `--delta`. Paths and previous notes stay in
   the private checkpoint. Untracked contents are excluded. Review any
   dirty checkout independently. Use `--full` before `resume` for every
-  changed path. A checkout without Git can use its own archive checkpoint.
+  changed path or to repeat the SHA of an unchanged checkout. A checkout without Git can use its own archive checkpoint.
 - [Reviewed observations](knowledge.json) carry source hashes, line
   references, track and confidence. `memory` validates every citation
   before returning a filtered answer. Filters retain limitations,

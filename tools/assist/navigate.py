@@ -12,6 +12,7 @@ from collections import Counter, defaultdict, deque
 
 ROOT = Path(__file__).resolve().parents[2]
 HANDOFF = "CHATGPT_HANDOFF.md"
+ROADMAP = "ROADMAP.md"
 SOURCE = (".py", ".h", ".hpp", ".cpp", ".cu", ".cuh", ".cc", ".c", ".cxx", ".hxx", ".hh", ".ipp", ".inl", ".inc")
 LIMITS = re.compile(r"\b(limitations?|inconclusive|unpriced|uncertain|failed|contradict\w*|"
                     r"revers\w+|missed|no effect|not significant|does not|counterexample\w*)\b", re.I)
@@ -286,6 +287,10 @@ def _increment(previous, now, sections, manifest, full):
     if now["unavailable"]:
         result.update(unavailable=now["unavailable"][:cap], unavailable_count=len(now["unavailable"]))
     if not changed:
+        # The exact revision is already in the validated checkpoint. An
+        # unchanged poll still needs both priorities and any unavailable paths.
+        if not full:
+            del result["head"]
         return result
 
     a, b = previous["files"], now["files"]
@@ -318,6 +323,21 @@ def _increment(previous, now, sections, manifest, full):
     return result
 
 
+def _direction(cat):
+    # Keep the research goal visible when the live handoff is replaced.
+    # Older source archives may contain only the handoff.
+    if ROADMAP in cat.names:
+        roadmap = cat.data(ROADMAP)
+        text = roadmap.decode("utf8", errors="replace").replace("\r\n", "\n")
+        start = re.search(r"(?m)^## Start here[ \t]*$", text)
+        if start:
+            goal = text[start.end():].strip().partition("\n\n")[0]
+            pointer = ROADMAP + "#start-here"
+            return dict(source=pointer, goal=clip(goal, 360),
+                        manifest=cat.status(ROADMAP, roadmap))
+    return None
+
+
 def resume(args):
     cat = Catalog(ROOT)
     if HANDOFF not in cat.names:
@@ -344,6 +364,10 @@ def resume(args):
         checkpoint = _snapshot(cat, head, data, sections, topic, note)
         if args.delta:
             changes = _increment(previous, checkpoint, sections, manifest, args.full)
+            if args.full or previous["files"].get(ROADMAP) != checkpoint["files"].get(ROADMAP):
+                changes["direction"] = _direction(cat)
+            elif ROADMAP in checkpoint["files"]:
+                changes["scope"] = "Indexed files. See ROADMAP.md#start-here and assist tracks."
             if args.save:
                 changes["saved"] = _save(args.save, cat.root, checkpoint)
             return changes
@@ -359,6 +383,13 @@ def resume(args):
                   sections=_bounded(highlights, None if args.full else 8), section_count=len(highlights),
                   scope="Current handoff only. Changed paths compare committed revisions. Local operator state unavailable here.")
     report["pointers"] = re.findall(r"\]\(([^ )]+)\)", live)[:10]
+    direction = _direction(cat)
+    if direction:
+        pointer = direction["source"]
+        report["direction"] = direction
+        report["pointers"] = [pointer] + [p for p in report["pointers"] if p != pointer][:9]
+        report["scope"] = ("Roadmap goal and current handoff. Changed paths compare committed "
+                               "revisions. Local operator state unavailable here.")
     if since:
         report["delta"] = delta(cat.root, since, 1000 if args.full else 10)
     if previous:

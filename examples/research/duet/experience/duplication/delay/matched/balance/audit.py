@@ -24,6 +24,7 @@ def validate(r, parent, intact):
     n,t,d,b,p,e,s,altered = (r[k] for k in a.MEASURES)
     check(all(type(r[k])==int and r[k]>=0 for k in a.MEASURES), "negative or invalid counter")
     check(0<t<=14400 and t<=d<=512*t and n<=512 and (not n or t==14400), "invalid horizon")
+    check(n<=parent["active"]+b and d>=parent["active"]+t-1, "impossible population accounting")
     check(b<=d and p<=min(d,e+s) and e<=6*d and s<=9*e and altered<=d, "invalid charges or votes")
     for k in ("state_sha256","memory_sha256"):
         check(re.fullmatch(r"[a-f0-9]{64}",r[k]), "invalid digest")
