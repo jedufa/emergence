@@ -3,9 +3,102 @@
 The gateway serves the [typed wire contract](../remote_gateway.openapi.json)
 from a source checkout. It runs synthetic matched panels and allowlisted
 analysis, and exposes approved stopped vector4 evidence through a read-only
-projection. The native GPU execution capability is disabled. Read
+projection. Native GPU readiness depends on the deployed adapter and local admission;
+inspect the live capabilities rather than infer it from public source. Read
 the [implementation plan](../REMOTE_RESEARCH_GATEWAY_IMPLEMENTATION.md)
 for the remaining commissioning gates.
+
+## Researcher workflow (preferred for ChatGPT and Codex)
+
+Use the researcher-side client rather than manually assembling HTTP requests.
+The live capability registry and owner grant are authoritative: a native
+template must advertise a pinned engine and passed rehearsal before planning.
+The client never creates, requests, selects or expands grants and never
+substitutes the fixture for a native run.
+
+With a private client config outside Git, optionally use `token_env` instead
+of `token` to reference an injected credential (exactly one is required).
+Set `use_environment_proxy: true` only when the trusted client environment
+requires its configured HTTPS proxy; TLS certificate checks remain enabled,
+redirects remain refused and loopback HTTP cannot use this option. The relay
+and workstation transport are unchanged.
+
+```bash
+python -m examples.research.duet.autopilot.gateway.researcher overview --config CLIENT
+python -m examples.research.duet.autopilot.gateway.researcher panel --config CLIENT \
+  --spec PANEL.json --state CONTINUATION.json
+python -m examples.research.duet.autopilot.gateway.researcher panel --config CLIENT \
+  --state CONTINUATION.json --submit --grant APPROVED_GRANT --wait 120
+python -m examples.research.duet.autopilot.gateway.researcher panel --config CLIENT \
+  --state CONTINUATION.json --wait 120 --evidence SUMMARY.json
+python -m examples.research.duet.autopilot.gateway.researcher job --config CLIENT JOB_ID
+```
+
+The compact panel file supplies the scientific question, alternatives, control,
+founders, arms and explicit GPU/wall/storage budgets. Here is an illustrative
+native exploratory panel (adjust budgets to your actual approved grant):
+
+```json
+{
+  "founders": 16,
+  "arms": ["blank", "copy", "fresh"],
+  "control_arm": "blank",
+  "question": "Does copying change final survival?",
+  "hypothesis": "Copy improves survival.",
+  "alternative": "No improvement relative to blank.",
+  "prediction": "Positive paired copy effect.",
+  "falsifier": "Nonpositive paired copy effect.",
+  "budget": {
+    "max_gpu_seconds": 300,
+    "max_elapsed_seconds": 420,
+    "max_artifact_bytes": 4294967296
+  }
+}
+```
+
+Shorthand arms set mode blank/copy/fresh, law 0 and intervention 0. For
+other designs supply explicit arm objects (arm_id, mode, law, intervention).
+The client expands the default native template, exploratory role, one field,
+57,600 + 14,400 tick horizons, width 128, exact logical tick ceiling, live
+engine hash and matched survival analysis; the full resolved design is
+visible in the frozen plan before explicit submit. Override horizons, width,
+design role and parent IDs only deliberately. The server may reject even
+a schema-valid design when the installed route does not support it.
+The fixture is available only by selecting its template explicitly.
+
+Without `--submit`, a new workflow only preflights. With `--submit --grant`,
+that explicit intent is persisted before issuing a request: subsequent calls
+with the same private continuation resume that exact plan and grant, replaying
+the same request body/ID if a reply was lost. Pass the original spec only at
+creation; use a new continuation for a revised experiment. Held, expired,
+interrupted and rejected states are returned rather than silently resubmitted.
+Treat the wait duration as a polling budget, not the campaign deadline;
+an in-flight HTTP call may extend it. Interrupting the client does not cancel
+a local job. Protect continuation files (owner-only, separate from Git) since
+they contain scientific metadata, but never credentials. The command displays
+compact JSON by default; use `--pretty` before the subcommand for indented output.
+Job summaries retain audit class, complete denominators, contrasts, limitations
+and snapshot/receipt identities. Report physical/logical throughput separately
+and distinguish native active time from managed elapsed or charged GPU time.
+The client metrics identify HTTP read/mutation counts, cumulative API time
+and total invocation time (not hardware time or measured token consumption).
+The optional evidence output is an approved bounded summary, hash-checked and
+written without replacing a different file.
+
+For environments without a full Emergence checkout, produce a small explicit
+client-only bundle from trusted source:
+
+```bash
+python -m examples.research.duet.autopilot.gateway.researcher bundle erg-client.zip
+```
+
+Extract the archive into a fresh directory, install the project's jsonschema
+dependency if needed, and run `python researcher.py --help` or the same
+subcommands above. The archive excludes credentials, results, policy, host
+execution and state. It contains the versioned wire schema and existing
+client transport, so no deployed API schema or engine identity is hard-coded
+into the researcher workflow. Fetch the latest approved client source when
+an actual contract change is reported; do not bypass schema validation.
 
 ## Run locally
 

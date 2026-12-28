@@ -53,8 +53,12 @@ record material corrections, and flag issues that invalidate results, compromise
 safety or privacy, or cannot be fixed within the current authorization.
 
 For authorized remote Duet work use the [gateway](examples/research/duet/autopilot/gateway/README.md)
-and start with `research_resume`. Inspect the current native admission flag
-before planning GPU submissions. Use approved immutable summaries for handoff
+and prefer `python -m examples.research.duet.autopilot.gateway.researcher overview`
+for live readiness, `panel` for compact typed preflight and explicit-grant
+submission, and `job` for results. Save an owner-only continuation and resume
+with the same request IDs across interruptions; never silently re-submit
+with a fresh ID. Use the client-only bundle where a full checkout is unavailable.
+Inspect the current native admission flag before planning GPU submissions. Use approved immutable summaries for handoff
 and retain the distinction between provisional progress, sealed reports and
 native audit.
 

@@ -1859,10 +1859,12 @@ include examples/research/duet/autopilot/gateway/monitor.py
 include examples/research/duet/autopilot/gateway/observe.py
 include examples/research/duet/autopilot/gateway/panel.py
 include examples/research/duet/autopilot/gateway/policy.py
+include examples/research/duet/autopilot/gateway/researcher.py
 include examples/research/duet/autopilot/gateway/test_gateway.py
 include examples/research/duet/autopilot/gateway/test_history.py
 include examples/research/duet/autopilot/gateway/test_monitor.py
 include examples/research/duet/autopilot/gateway/test_observe.py
+include examples/research/duet/autopilot/gateway/test_researcher.py
 include examples/research/duet/autopilot/gateway/transport.py
 include examples/research/duet/autopilot/gateway/wire.py
 include examples/research/duet/autopilot/hunt/PLAN.md
