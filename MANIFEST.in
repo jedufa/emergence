@@ -2050,9 +2050,16 @@ include examples/research/duet/autopilot/lifetime/reversal_review/replay.cpp
 include examples/research/duet/autopilot/lifetime/reversal_review/run.py
 include examples/research/duet/autopilot/lifetime/reversal_review/test_review.py
 include examples/research/duet/autopilot/lifetime/reversal_witness/README.md
+include examples/research/duet/autopilot/lifetime/reversal_witness/TRANSFER.md
 include examples/research/duet/autopilot/lifetime/reversal_witness/TRANSFER_PLAN.md
 include examples/research/duet/autopilot/lifetime/reversal_witness/__init__.py
+include examples/research/duet/autopilot/lifetime/reversal_witness/data/native.csv
+include examples/research/duet/autopilot/lifetime/reversal_witness/data/panels.csv
+include examples/research/duet/autopilot/lifetime/reversal_witness/data/schedules.csv
+include examples/research/duet/autopilot/lifetime/reversal_witness/data/transfer.json
+include examples/research/duet/autopilot/lifetime/reversal_witness/test_transfer.py
 include examples/research/duet/autopilot/lifetime/reversal_witness/test_witness.py
+include examples/research/duet/autopilot/lifetime/reversal_witness/transfer.py
 include examples/research/duet/autopilot/lifetime/reversal_witness/witness.py
 include examples/research/duet/autopilot/lifetime/rosters/PAIRS.md
 include examples/research/duet/autopilot/lifetime/rosters/PLAN.md

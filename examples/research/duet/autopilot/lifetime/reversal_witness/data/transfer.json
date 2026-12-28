@@ -1,0 +1,167 @@
+{
+  "actors": [
+    "main",
+    "alt"
+  ],
+  "evidence": {
+    "native.csv": "cd961dbe96269e03ea085d57b5bf88015c3f57078a6c3a6d03c2a3fe64839109",
+    "panels.csv": "aeb159af44a161733d5e79ccbd0054505d4ae477662153f4db422baf4bd2222b",
+    "schedules.csv": "f1bac9bab8b485d1f58f17b01d8e4f377f2faaa6c1cf472e0b1a3705edf63a0c"
+  },
+  "protocol": "duet.witness.transfer.v1",
+  "results": {
+    "cold": {
+      "complete": 100,
+      "first": 0,
+      "first_hits": 12662,
+      "joint1": 3,
+      "joint2": 14,
+      "joint_both": 1,
+      "max_screen_and_net": 0,
+      "paired": 0,
+      "pairs": 800,
+      "parity": {
+        "even-even": {
+          "first_hits": 2287,
+          "joint1": 0,
+          "joint2": 0,
+          "joint_both": 0,
+          "paired": 0,
+          "pairs": 148,
+          "positive": 3,
+          "screen": 0,
+          "second_hits": 2232
+        },
+        "even-odd": {
+          "first_hits": 3012,
+          "joint1": 0,
+          "joint2": 0,
+          "joint_both": 0,
+          "paired": 0,
+          "pairs": 201,
+          "positive": 23,
+          "screen": 0,
+          "second_hits": 3349
+        },
+        "odd-even": {
+          "first_hits": 3043,
+          "joint1": 2,
+          "joint2": 14,
+          "joint_both": 1,
+          "paired": 0,
+          "pairs": 185,
+          "positive": 50,
+          "screen": 0,
+          "second_hits": 3518
+        },
+        "odd-odd": {
+          "first_hits": 4320,
+          "joint1": 1,
+          "joint2": 0,
+          "joint_both": 0,
+          "paired": 0,
+          "pairs": 266,
+          "positive": 39,
+          "screen": 0,
+          "second_hits": 4684
+        }
+      },
+      "passed": 0,
+      "positive": 115,
+      "screen": 0,
+      "second_hits": 13783
+    },
+    "level": {
+      "complete": 100,
+      "first": 0,
+      "first_hits": 13985,
+      "joint1": 43,
+      "joint2": 10,
+      "joint_both": 6,
+      "max_screen_and_net": 1,
+      "paired": 2,
+      "pairs": 800,
+      "passed": 0,
+      "positive": 309,
+      "screen": 2,
+      "second_hits": 13173
+    },
+    "order": {
+      "complete": 100,
+      "first": 0,
+      "first_hits": 12557,
+      "joint1": 1,
+      "joint2": 0,
+      "joint_both": 0,
+      "max_screen_and_net": 0,
+      "paired": 0,
+      "pairs": 800,
+      "passed": 0,
+      "positive": 57,
+      "screen": 0,
+      "second_hits": 12821
+    },
+    "threshold": {
+      "complete": 100,
+      "first": 0,
+      "first_hits": 16808,
+      "joint1": 124,
+      "joint2": 23,
+      "joint_both": 15,
+      "max_screen_and_net": 1,
+      "paired": 7,
+      "pairs": 800,
+      "parity": {
+        "even-even": {
+          "first_hits": 3363,
+          "joint1": 54,
+          "joint2": 23,
+          "joint_both": 15,
+          "paired": 7,
+          "pairs": 148,
+          "positive": 148,
+          "screen": 7,
+          "second_hits": 3030
+        },
+        "even-odd": {
+          "first_hits": 4554,
+          "joint1": 70,
+          "joint2": 0,
+          "joint_both": 0,
+          "paired": 0,
+          "pairs": 201,
+          "positive": 201,
+          "screen": 0,
+          "second_hits": 3581
+        },
+        "odd-even": {
+          "first_hits": 3616,
+          "joint1": 0,
+          "joint2": 0,
+          "joint_both": 0,
+          "paired": 0,
+          "pairs": 185,
+          "positive": 184,
+          "screen": 0,
+          "second_hits": 2665
+        },
+        "odd-odd": {
+          "first_hits": 5275,
+          "joint1": 0,
+          "joint2": 0,
+          "joint_both": 0,
+          "paired": 0,
+          "pairs": 266,
+          "positive": 266,
+          "screen": 0,
+          "second_hits": 4354
+        }
+      },
+      "passed": 0,
+      "positive": 799,
+      "screen": 7,
+      "second_hits": 13630
+    }
+  },
+  "updates": 12495184
+}

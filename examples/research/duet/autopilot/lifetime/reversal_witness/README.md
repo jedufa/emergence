@@ -89,6 +89,9 @@ the same cues, reversals and gaps will reproduce the two transitions
 indefinitely, with feedback earned afresh. This exact cycle supplies
 no additional independent trials.
 
+The [fresh transfer study](TRANSFER.md) found two successes in 800 level
+schedules and none in 800 order schedules. No repeat panel passed.
+
 ## Replay
 
 From repository root, omit `--native` for the fast scalar and dense
