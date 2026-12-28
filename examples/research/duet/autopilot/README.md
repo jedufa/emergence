@@ -1,43 +1,33 @@
-# A scientific autopilot for Duet
+# Emergence Investigator
+### A local scientific autopilot for Duet
 
-Explore W32 memory with fresh random founders, forecast errors, paired interventions and explicit follow-up decisions. This is a bounded CPU research tool. It uses no LLM, account, network or GPU at runtime. It does not submit jobs to the GPU runner, change selection pressure, or modify the production simulator.
+Run a bounded tree of experiments, keep the controls and let the software decide which histories need closer inspection. The first screen reports changed beliefs, exceptions and competing explanations. An operator or AI can ask for the observation behind each finding, check the selection rule and write a costed review. No model or network is required to run the investigation.
 
-## Run locally
+Start with [the product design](design/PRODUCT.md), [what is implemented](design/DELIVERY.md), [the demonstration](blind/PROTOCOL.md) and [the review workflow](desk/README.md). The campaign uses real CPU simulations and frozen, interpretable rules. It operates independently of the GPU deployment. It does not claim general autonomous reasoning or scientific qualification.
 
-From this directory on little-endian Linux, with Python 3.11+, GNU patch, and a C++20 g++ available, choose a new output directory outside the checkout. The small first example tests the workflow. It can produce only early extinctions.
+## Run one investigation
 
-```sh
-python3 -B prepare.py
-python3 -BS -m unittest discover -s reliability
-OUT="$(mktemp -d)"
-python3 -B -m prospect.survey "$OUT/samples/demo" --first 7820 --n 8 --jobs 2
-python3 -B -m prospect.survey "$OUT/samples/demo" --first 7820 --n 8 --audit
-```
-
-Preparation checks and copies 28 repository files, including notices, into an ignored staging directory. The patch adapts the historical CPU observation hooks and command loop in that copy, including the exact earlier version of the shared kernel used for this study. It never writes to the original source paths. The original source and third-party notices apply. If the inputs differ, stop and review the native changes before updating hashes. Use a fresh checkout for a new native version.
-
-A larger example follows. It includes a potentially expensive 512-start survey. Retain the same parameters to resume. The field controller requires at least 16 challenge entrants. The first call stops after 32 matched pairs. The last call buys the remaining 96 for a complete finite benchmark.
+Use Linux with a little-endian CPU, Python 3.11+, GNU patch and a C++20 g++. Run in this directory. In a repository checkout run `python3 -B prepare.py` once first. It verifies 28 inputs, copies them under an ignored directory and applies the CPU observation patch only there. The standalone private evidence archive already contains the staged copy and notices. No production engine or GPU path is modified.
 
 ```sh
-S="$OUT/samples/study"
-P="$OUT/panels/study"
-python3 -B -m prospect.survey "$S" --first 8192 --n 512 --jobs 4
-python3 -B -m prospect.panel "$S" "$P" --index 10 --jobs 4 --stop-after-adaptive
-python3 -B -m temporal.study "$S" "$OUT/timing/study" --jobs 4
-python3 -B -m mechanism.study "$S" "$OUT/masks/study" --index 10 --jobs 4
-python3 -B -m recovery.run "$S" "$OUT/release/study" --locked release/A/rules.json --jobs 4
-python3 -B -m prospect.panel "$S" "$P" --index 10 --jobs 4
-python3 -B view/build.py --root "$OUT" --out "$OUT/Review.html"
+WORK="$(mktemp -d)"
+python3 -B campaign.py start "$WORK" --first 4608 --size 1024 --index 5 --jobs 6
+python3 -B campaign.py audit "$WORK"
+python3 -B -m desk --book "$WORK/review/book.json" inbox
 ```
 
-Add `--audit` to a completed study command to check its stored observations and decisions. The included A rule is a fitted model for one conditional question. Its generality remains open. The field bench, sampling comparators and private historical regressions require appropriate completed inputs. Raw campaigns, operator state and historical evidence are intentionally outside this source distribution.
+The example is substantial. It starts two blocks of 1,024 random founder populations. Every entrant gets two challenge branches. The default ceiling adds up to 994 follow-ups **per block**. The second block uses the next 1,024 consecutive indices and the following field block. The internal labels D and E denote the first and second block of this pair. Preserve the plan to identify which run they came from. Repeating the same indices provides a reproducibility check. To obtain new histories change both start and field block after checking for collisions with prior runs. Repeated recovery fields are intentional.
 
-## What to look for
+For a small engineering check, select `--size 4 --extra-cap 0` and an unused start. It may yield only early losses. Use `--until first-survey` to pause. An interrupted or paused campaign continues with `python3 -B campaign.py resume "$WORK" --jobs 6`. View completion counts using `python3 -B campaign.py status "$WORK"`. Status checks presence and an audit checks contents. Keep the working directory on a local disk. Save the original source revision with the evidence.
 
-* [Origins](prospect/PROTOCOL.md) retain every founding population and both original predictions. A trial can die before the environmental change.
-* [Field selection](prospect/PANEL.md) allocates shared alternate food fields to predictions needing a check, plus coverage samples.
-* [Timing](temporal/PLAN.md) varies when an older balance is hidden from the scoring computation. [Restoration](recovery/PLAN.md) predicts survival using only pre-restoration observations.
-* [Mechanism](mechanism/PLAN.md) tests known and alternative impulse responses. Isolated removal and retention can disagree across environments.
-* [Journal](reliability/README.md) records bounded decisions. Retries may require more actual compute. A completed branch is evidence about one counterfactual, never a new founding population.
+Open `review/Investigator.html` after completion. The folder also contains Review.md, an inbox brief, the machine-readable book, an independent accounting report and a receipt. A structured decision can be exported from the page. It grants no launch authority. For a single objective choose `python3 -B lab.py run --help` and one of survey, coverage, events, timing or memory. Existing paired missions with the same model lock can be collected without a simulator using `python3 -B campaign.py collect "$WORK"`.
 
-Public code and calibration only. This exploratory tool adds observation, replay and counterfactual research paths. It makes no inherited claim of GPU compatibility, qualification or production performance.
+## Read the evidence
+
+- [Entry and forecast rules](prospect/PROTOCOL.md), [field allocation](prospect/PANEL.md) and [discovery by counterexample](mechanism/PLAN.md).
+- [Timing](temporal/PLAN.md), [recovery](recovery/PLAN.md), [reversal replication](reversals/PLAN.md) and [event search](hunt/PLAN.md).
+- [Automatic feature search](finder/README.md), [observer capacity](stream/README.md), [GPU result import](ingest/README.md) and [restart safeguards](reliability/README.md).
+
+The detector never vetoes a founder. Survey, pulse, field, timing and event branches can share histories. Count founders separately. A surviving endpoint means at least one living agent at 14,400 ticks after the shock. Extinction can stop a branch early. A canceled birth may affect parental energy and later numerical identities, so always read the ID controls.
+
+The public distribution carries reviewed source, calibration and compact examples. Raw private research records and operator logs are excluded. The standalone evidence edition adds the original CPU subset, calibration records, development examples and new raw observations. The source derives from the Emergence W32 research hooks and keeps the original licenses and notices.
