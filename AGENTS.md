@@ -23,8 +23,14 @@ the relevant records. See [commands and measurements](tools/assist/README.md).
 - Treat CPU and GPU as peer research tracks. Follow the [shared lifecycle](docs/release/CPU_GPU_RESEARCH_TRACKS.md); review both tracks on restart and record independent readiness and priorities. Use `assist tracks` for a joint status report. Never silently substitute one backend for the other.
 - Use `experiment` for matched assignments, `analyze` for supported results,
   `watch` for campaign or autopilot status and `diagnose` for discrepancies.
-- Use `investigate delay` for the six registered tests and `investigate birth ROOT`
-  for audited birth cases. Use `tracks --since SNAPSHOT` for repeated checks.
+- Use `power` for design sensitivity before opening outcomes. Use
+  `investigate delay` for the six registered comparisons and
+  `investigate signal` for the separate paired test. Use `investigate readings`
+  or `investigate balance` for selected histories, `investigate switch`
+  for phase changes, `investigate routes` or
+  `investigate forecast` for the entry analysis, `investigate birth ROOT`
+  for birth cases and `investigate archive` for the GPU reference rows.
+  Use `tracks --since SNAPSHOT` for repeated checks.
 - Use `regress --changed REF --plan` to select checks, then run them.
   Use `--brief --logs DIR` to keep full logs outside the checkout.
   Use `release` for source validation and authorized publication. Require
@@ -32,6 +38,7 @@ the relevant records. See [commands and measurements](tools/assist/README.md).
 - For optional private measurement, set `EIEL_ASSIST_METRICS` to an absolute
   file outside the checkout. Read `assist metrics` to see command costs.
   Counts of output bytes or tokens do not measure total agent usage.
+  Use `evaluate FILE` for paired, independently reviewed private sessions.
 
 Read the primary evidence when interpreting science, investigating a failure,
 or resolving omissions or contradictions. Use the underlying tools for

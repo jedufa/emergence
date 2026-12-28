@@ -1,0 +1,152 @@
+{
+  "branches": 112,
+  "decisions": 582157424,
+  "founders": [
+    1707194579,
+    1707336191,
+    1707713823,
+    1707772828,
+    1708150460,
+    1708327475,
+    1708445485,
+    1708516291
+  ],
+  "histories": 16,
+  "outcomes": {
+    "intake": {
+      "alternate": {
+        "losses": [
+          1707194579,
+          1707336191,
+          1707713823,
+          1707772828,
+          1708150460,
+          1708327475,
+          1708445485,
+          1708516291
+        ],
+        "rescues": [],
+        "switched_survival": 0,
+        "switched_ticks": [
+          825,
+          791,
+          731,
+          796,
+          1037,
+          844,
+          1028,
+          694
+        ],
+        "unchanged_survival": 8,
+        "unchanged_ticks": [
+          14400,
+          14400,
+          14400,
+          14400,
+          14400,
+          14400,
+          14400,
+          14400
+        ]
+      },
+      "original": {
+        "losses": [
+          1707194579,
+          1707336191,
+          1707713823,
+          1707772828,
+          1708150460,
+          1708327475,
+          1708445485,
+          1708516291
+        ],
+        "rescues": [],
+        "switched_survival": 0,
+        "switched_ticks": [
+          688,
+          1047,
+          855,
+          682,
+          757,
+          934,
+          931,
+          717
+        ],
+        "unchanged_survival": 8,
+        "unchanged_ticks": [
+          14400,
+          14400,
+          14400,
+          14400,
+          14400,
+          14400,
+          14400,
+          14400
+        ]
+      }
+    },
+    "silent": {
+      "alternate": {
+        "losses": [],
+        "rescues": [],
+        "switched_survival": 0,
+        "switched_ticks": [
+          1022,
+          1147,
+          735,
+          907,
+          705,
+          848,
+          1042,
+          855
+        ],
+        "unchanged_survival": 0,
+        "unchanged_ticks": [
+          882,
+          858,
+          764,
+          696,
+          843,
+          1169,
+          1081,
+          873
+        ]
+      },
+      "original": {
+        "losses": [],
+        "rescues": [],
+        "switched_survival": 0,
+        "switched_ticks": [
+          900,
+          845,
+          827,
+          764,
+          633,
+          961,
+          940,
+          1160
+        ],
+        "unchanged_survival": 0,
+        "unchanged_ticks": [
+          855,
+          857,
+          789,
+          733,
+          734,
+          769,
+          766,
+          1220
+        ]
+      }
+    }
+  },
+  "registration": "2b9163790ee0b783c5f18860834d6e84d17de203",
+  "schema": "duet.delay.switch.v1",
+  "scope": "Selected histories. Times follow founder order in each field. No independent replication.",
+  "sha256": {
+    "alt.csv": "dab9ecff4228786a28ed9701c7179dfbe761f955f492db9aca5977b9a781d57b",
+    "identity.json": "1963545e2e5db3cc12d63400136d3e22d6c9cd414f6acc66776ed829e9e095e9",
+    "main.csv": "dab9ecff4228786a28ed9701c7179dfbe761f955f492db9aca5977b9a781d57b"
+  },
+  "world_ticks": 1257963
+}

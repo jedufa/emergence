@@ -26,7 +26,16 @@ def _branches(root, identity):
     """Count complete canonical branch sets. Do not emit partial science results."""
     from examples.research.duet.experience.duplication.delay.matched.balance import audit as balance
     from examples.research.duet.experience.duplication.delay.matched.readings import audit as readings
-    if "panel" in identity.get("inputs", {}):
+    inputs = identity.get("inputs")
+    if not isinstance(inputs,dict):
+        raise ValueError("missing replay input receipts")
+    if set(inputs)=={"intake","silent"}:
+        from examples.research.duet.experience.duplication.delay.matched.switch import audit as switch
+        module, name = switch, "switch"
+        if identity != switch.run.identity():
+            raise ValueError("unrecognized switch study")
+        parents = switch.run.parents()
+    elif "panel" in inputs:
         module, name = balance, "balance"
         if identity != balance.study.identity():
             raise ValueError("unrecognized balance study")
@@ -36,7 +45,10 @@ def _branches(root, identity):
         if identity != readings.run.identity():
             raise ValueError("unrecognized readings study")
         parents = readings.run.cases()
-    by_seed = {str(r["seed"]):r for r in parents}
+    if name=="switch":
+        by_seed = {f"{r['seed']}-{arm}":(arm,r) for arm,r in parents}
+    else:
+        by_seed = {str(r["seed"]):r for r in parents}
     counts = dict(main=0,alt=0)
     for mode in counts:
         path = root/("work-"+mode)
@@ -142,15 +154,55 @@ def _delay(root):
                 next="Audit both builds after completion. Keep all assigned founders.")
 
 
+def _forecast(root):
+    """Count complete native row outputs without inferring worker liveness."""
+    from examples.research.duet.experience.duplication.delay.matched.routes import forecast
+    source = forecast.signal.DATA
+    if diagnose._read(root/"forecast-inputs.json")!=forecast.identity(source):
+        raise ValueError("unrecognized forecast")
+    entrants = {str(p["seed"]): p for p in forecast.ordered(source) if p["active"]}
+    counts = dict(main=0,alt=0)
+    for mode in counts:
+        path = root/("work-"+mode)
+        if path.is_symlink():
+            raise ValueError("invalid study directory")
+        if not path.exists():
+            continue
+        for child in path.iterdir():
+            if child.name not in entrants or child.is_symlink() or not child.is_dir():
+                raise ValueError("invalid replay directory")
+            try:
+                with diagnose._regular(child/"out") as stream:
+                    data = stream.read(4097)
+            except FileNotFoundError:
+                continue
+            if len(data)>4096:
+                raise ValueError("excess replay output")
+            if data.endswith(b"\n"):
+                row = entrants[child.name]
+                expected = [row["seed"], *(row[k] for k in forecast.run.a.HEADER
+                            if k not in forecast.run.a.IDS and k not in forecast.run.a.HASHES)]
+                if data!=(",".join(map(str,expected))+"\n").encode():
+                    raise ValueError("replay counter drift")
+                counts[mode] += 1
+    tables = all((root/f).is_file() for f in ("forecast.csv","forecast.json"))
+    return dict(adapter="forecast",progress=dict(unit="native rows per build",total=len(entrants),**counts),
+                native=dict(tables=tables,writer_lock=None),
+                next="No writer lock. Check the operator log for interruptions. Audit both builds and snapshots.")
+
+
 def _cpu(root, full):
     markers = (("consult", "manager.sqlite"), ("birth", "plan.json"),
-               ("paired", "campaign.json"), ("series", "series.json"), ("delay", "identity.json"))
+               ("paired", "campaign.json"), ("series", "series.json"), ("delay", "identity.json"),
+               ("forecast", "forecast-inputs.json"))
     kinds = [kind for kind, marker in markers if (root / marker).is_file()]
     if len(kinds) != 1:
         raise ValueError("expected exactly one supported CPU campaign marker")
     kind = kinds[0]
     if kind == "delay":
         return _delay(root)
+    if kind == "forecast":
+        return _forecast(root)
     if kind == "consult":
         detail = diagnose.consultation(root, 0, full)
         progress = {"unit": "supervisor runs", "by_state": detail["runs"]}

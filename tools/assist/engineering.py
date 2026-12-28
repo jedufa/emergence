@@ -23,6 +23,7 @@ MANIFESTS = ("MANIFEST.in", "SOURCE_MANIFEST.json")
 SUITES = {
     "assist": (".", (*PYTHON, "-m", "unittest", "discover", "-v", "-s", "tests/assist")),
     "overnight": (CUDA+"overnight", (*PYTHON, "-m", "unittest", "-v", "test_run")),
+    "archive": (CUDA, (*PYTHON, "verify.py", "--jobs", "3", "--integration")),
     "production": (CUDA, (*PYTHON, "test_production.py", "-v")),
     "controller": (CUDA, (*PYTHON, "test_campaign.py", "-v")),
     "backend": (CUDA, (*PYTHON, "test_backend.py", "-v")),
@@ -63,10 +64,16 @@ def select(paths):
     for path in paths:
         if path.endswith(("/spare.hpp", "/genes.hpp", "/genes_test.cpp", "/linkage/rows.hpp")):
             suites.add("genes")
-        if path.startswith(("tools/assist/", "tests/assist/")) or path in ("tools/eiel.py", "CHATGPT_HANDOFF.md"):
+        if path in ("AGENTS.md", "ROADMAP.md"):
+            suites.update(("assist","cpu"))
+        elif path.startswith(("tools/assist/", "tests/assist/")) or path in ("tools/eiel.py", "CHATGPT_HANDOFF.md"):
             suites.add("assist")
         elif path.startswith(CUDA):
             suites.update(("overnight", "backend", "production", "controller"))
+            if path.endswith((".cu", ".cuh", ".cpp", ".hpp", ".h")) or path in {
+                    CUDA+file for file in ("archive.json", "archive_test.py", "verify.py", "integration_test.py",
+                                          "backend.py", "build.py")}:
+                suites.add("archive")
             if path.startswith(CUDA+"overnight/") or path.endswith(("vector4_provider.py", "five_hour.py", "budget_campaign.py", "budget_manifest.py", "test_budget_campaign.py", "five_hour_plan.py", "five_hour_analysis.py")):
                 suites.update(("admission", "budget"))
         elif path.startswith(DUET+"autopilot/"):
@@ -137,6 +144,13 @@ def run_suite(name, logdir=None, full=False):
         result["skipped"] = sum(skipped)
     if not ok and code == 0:
         result["incomplete"] = "Missing, empty, deselected or insufficient checks."
+    if name == "archive":
+        for marker in (b"18/18 CPU archive comparisons passed", b"9 cooperative host comparisons passed",
+                       b"Simulated rehearsal passed, 512 rows, two launches", b"Host checks passed for"):
+            if marker not in data:
+                result["ok"] = ok = False
+                result["incomplete"] = "Missing host or archive verification"
+                break
     if name == "genes" and ok:
         result["result"] = lines[-1]
     if logdir:

@@ -17,7 +17,8 @@ def percent(before, after):
     return round(100*(before-after)/before, 2) if before else None
 
 
-def usage(path):
+def _reported_usage(path):
+    """Raw analyzer for evaluation.session. Keep parser exceptions inside its privacy boundary."""
     from tools.analysis.codex_session_efficiency import analyze_session
     r = analyze_session(path)
     totals = r["reported_final_session_usage"]
@@ -26,6 +27,9 @@ def usage(path):
     counts = {k: totals.get(k) for k in keys}
     if any(n is not None and (type(n) is not int or n < 0) for n in counts.values()):
         raise ValueError("invalid session counters")
+    if counts["total_tokens"] is not None and any(
+            n is not None and n > counts["total_tokens"] for n in counts.values()):
+        raise ValueError("inconsistent session counters")
     if None not in (counts["cached_input_tokens"], counts["input_tokens"]):
         counts["uncached_input_tokens"] = counts["input_tokens"] - counts["cached_input_tokens"]
         if counts["uncached_input_tokens"] < 0:
@@ -34,35 +38,40 @@ def usage(path):
                 searches_before_edit=r["searches_before_first_edit"])
 
 
+def _private_counts(paths):
+    """Apply the same identity, final-event and stable-file checks as evaluate."""
+    from .evaluation import Invalid, session, stamp
+
+    seen, snapshots, counts = set(), {}, []
+    profiles = {key:set() for key in ("cli_version", "model_provider", "model")}
+    missing = 0
+    try:
+        for path in paths:
+            row = session(Path(path).expanduser(), seen, profiles, snapshots)
+            missing += row.pop("missing_ids")
+            row.pop("missing_versions")
+            counts.append(row)
+        if any(stamp(p) != original for p, original in snapshots.items()):
+            raise Invalid("session changed during comparison")
+    except Invalid:
+        raise
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, IndexError, OverflowError, RuntimeError):
+        # File-system, timestamp and transcript parser errors can contain private text.
+        raise Invalid("unreadable, malformed or unsupported private session") from None
+    return counts, missing
+
+
+def usage(path):
+    """One validated, anonymous session for the private metrics report."""
+    counts, _ = _private_counts([path])
+    return counts[0]
+
+
 def sessions(args):
-    """Match complete, disjoint session files, without serializing transcripts."""
-    seen, pairs, summed = set(), [], []
-    identities = set()
-    missing_id = 0
-    for before, after in args.pair:
-        counts = []
-        for path in (before, after):
-            h = hashlib.sha256()
-            found = set()
-            with path.open("rb") as stream:
-                for raw in stream:
-                    h.update(raw)
-                    obj = json.loads(raw)
-                    if isinstance(obj, dict) and obj.get("type") == "session_meta":
-                        meta = obj.get("payload") or {}
-                        marker = meta.get("id") or meta.get("session_id")
-                        if marker:
-                            found.add(marker)
-            if len(found)>1 or identities.intersection(found):
-                raise ValueError("multiple or reused session identity")
-            identities.update(found)
-            missing_id += int(not found)
-            sha = h.digest()
-            if sha in seen:
-                raise ValueError("duplicate session content")
-            seen.add(sha)
-            counts.append(usage(path))
-        pairs.append(dict(before=counts[0], after=counts[1]))
+    """Match disjoint session files, without serializing transcripts."""
+    counts, missing_id = _private_counts(path for pair in args.pair for path in pair)
+    pairs = [dict(before=a, after=b) for a,b in zip(counts[::2], counts[1::2], strict=True)]
+    summed = []
     for side in ("before", "after"):
         summed.append({key: sum(p[side][key] for p in pairs)
                        for key in pairs[0][side]
@@ -136,6 +145,71 @@ def science_tasks(call, check, birth_root):
                 correct &= row["histogram"] == delay["tests"][key]["histogram"]
     correct &= delay["pairs_sha256"] == source["sha256"]["pairs.csv"]
     check("matched", raw, delay, correct)
+    for study in ("readings", "balance", "signal"):
+        raw = (DUP/"delay/matched"/study/"data/summary.json").read_bytes()
+        source = json.loads(raw)
+        brief = call("investigate", study)
+        correct = (brief["ok"] and brief["backend"] == "cpu"
+                   and brief["registration"] == source["registration"]
+                   and source["scope"] in brief["scope"])
+        if study == "readings":
+            correct &= brief["main_sha256"] == source["sha256"]["main.csv"]
+            for name, count in (("matched", 27), ("focal", 5), ("earlier", 1)):
+                values = source[name]
+                expected = {key: [[row[field][measure] for measure in ("survived", "lost", "rescued")]
+                                  for field in ("original", "alternate", "both")]
+                            for key, row in values["outcomes"].items()}
+                correct &= brief[name]["cases"] == values["cases"] == count
+                correct &= len(expected) == 8 and brief[name]["outcomes"] == expected
+        elif study == "balance":
+            correct &= brief["main_sha256"] == source["sha256"]["main.csv"]
+            correct &= brief["branches"] == 72 and brief["cases"] == source["cases"]
+        else:
+            correct &= brief["primary"] == source["primary"] and brief["primary"]["assigned"] == 128
+            correct &= brief["assigned"] == brief["alternate_rows"] == 256
+            correct &= brief["pairs_sha256"] == source["sha256"]["pairs.csv"]
+            for arm in ("intake", "silent"):
+                correct &= all(brief["arms"][arm][k] == source["arms"][arm][k]
+                               for k in ("entered", "early_losses", "survived", "novel", "both_fields",
+                                         "cut", "both_flat_losses", "exceptions"))
+        check(study, raw, brief, correct)
+    raw = (DUP/"delay/matched/switch/data/summary.json").read_bytes()
+    source = json.loads(raw)
+    phase = call("investigate", "switch")
+    correct = (phase["founders"] == 8 and phase["histories"] == 16 and phase["branches"] == 112
+               and phase["registration"] == source["registration"]
+               and phase["main_sha256"] == source["sha256"]["main.csv"])
+    for arm in ("intake", "silent"):
+        for field in ("original", "alternate"):
+            brief = phase["outcomes"][arm][field]
+            correct &= all(brief[k] == source["outcomes"][arm][field][k]
+                           for k in ("unchanged_survival", "switched_survival", "losses", "rescues"))
+    check("switch",raw,phase,correct)
+    entries = DUP/"delay/matched/routes/data"
+    for study, filename in (("routes", "entries.csv"), ("forecast","forecast.csv")):
+        raw = (entries/filename).read_bytes()
+        brief = call("investigate",study)
+        correct = brief["table_sha256"] == hashlib.sha256(raw).hexdigest()
+        if study == "forecast":
+            public = json.loads((entries/"forecast.json").read_bytes())
+            correct &= brief["assigned"] == 128 and brief["verdict"] == public["verdict"]
+            correct &= brief["early_losses"]+brief["observed"] == brief["assigned"]
+            correct &= brief["comparisons"]["equal_rule"] == public["comparisons"]["equal_rule"]
+            for name in ("always_loss","both_rule"):
+                correct &= all(brief["comparisons"][name][k] == public["comparisons"][name][k]
+                               for k in ("tp","tn","fp","fn","sensitivity","specificity","accuracy"))
+        else:
+            correct &= brief["histories"] == 31 and brief["groups"]["focal"]["same"] == 262
+            correct &= brief["groups"]["lost"]["same"] == 18
+        check(study,raw,brief,correct)
+    archive_path = DUP.parent / "cuda/archive.json"
+    raw = archive_path.read_bytes()
+    archive = call("investigate", "archive")
+    check("archive", raw, archive,
+          archive["ok"] and archive["archive_sha256"] == hashlib.sha256(raw).hexdigest()
+          and archive["source_checks"] == 613 and archive["native_prefix_checks_requiring_replay"] == 5
+          and (archive["cases"], archive["founders"], archive["columns"]) == (18, 4, 43)
+          and archive["comparison"] == "none")
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)/"notes.json"
         current = call("memory")
@@ -165,6 +239,9 @@ def benchmark(args):
     """Exercise all nine operations on bounded public inputs or disposable fixtures."""
     if args.birth_root and not args.science:
         raise ValueError("--birth-root requires --science")
+    if args.birth_root:
+        from .investigate import prepare_birth
+        prepare_birth()
     out = args.capture
     if args.vocabulary and not out:
         raise ValueError("use --capture with --vocabulary to retain the measured responses")
@@ -317,7 +394,8 @@ def benchmark(args):
                          "briefing and status snapshot. No inference about model usage.")
     if args.science:
         result.update(science=science, science_scope="Reported separately. Full registered summary vs six tests "
-                      "and descriptive checks, full reviewed notes vs unchanged revision, and optionally "
+                      "and descriptive checks, selected probes, signal contrast, entry tables vs summaries, archive accounting, "
+                      "full reviewed notes vs unchanged revision, and optionally "
                       "one named birth vs the historical report. Other cases still require separate review.")
     if out:
         (out/"report.json").write_text(encode(result)+"\n")

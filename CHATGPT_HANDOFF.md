@@ -8,7 +8,7 @@ Review both tracks at every restart using `assist tracks --cpu CPU_ROOT --gpu GP
 
 Preserve each previous run's exact source revision for continuation and keep the original scientific evidence. Do not start the overnight design until the known identifier collisions are resolved and admission passes on the GPU machine. No new science ran as part of this source integration.
 
-**Next GPU priority.** Resolve the overnight identifier collisions, pass actual device admission and the production rehearsal, then pursue the supported fixed-assignment overnight experiment when authorized. Preserve existing GPU evidence. This route does not depend on the CPU delay study.
+**Next GPU priority.** D3-G is blocked on the overnight assignments. Resolve the overnight identifier collisions, pass actual device admission and the production rehearsal, then pursue the supported fixed-assignment overnight experiment when authorized. Preserve existing GPU evidence. This route does not depend on the CPU delay study.
 
 ## Current CPU result and restart point · 28 December 2026
 
@@ -16,6 +16,14 @@ Preserve each previous run's exact source revision for continuation and keep the
 Use the [research commands](tools/assist/README.md) whenever possible to
 reduce token use. Keep full records on disk and check primary evidence
 before drawing conclusions. Follow the repository's `AGENTS.md` guidance.
+
+D3-C followed the paired interaction with a new test. Of 128 founders,
+20 survived with signed harvest and zero with an equally mutable silent
+input. Both CPU builds agreed on all 256 histories. The effect was +15.6 points, with a conservative
+95% interval from +5.8 to +24.2. The paired sign test gave
+p = 0.00000191. This tests the effect of delivering the reading over
+the whole population history, including development and challenge.
+It cannot distinguish learning by one agent. Use `assist investigate signal`.
 
 The [matched CPU study](examples/research/duet/experience/duplication/delay/matched/README.md)
 found a paired interaction. Signed harvest yielded 22/96 survivors with usable
@@ -26,8 +34,12 @@ The independent alternate build reproduced all 576 histories. This
 comparison was registered before the roadmap landed. It has no prospective
 power calculation and cannot establish learning or intelligence. Check
 `assist investigate delay` and `assist memory` before follow-up.
-Keep the [combined interventions](examples/research/duet/experience/duplication/delay/matched/readings/PROTOCOL.md)
-separate from those six tests.
+The [combined interventions](examples/research/duet/experience/duplication/delay/matched/readings/README.md)
+then tested all 27 harvest entrants plus one earlier exception. Both
+builds agreed on 448 challenges. Replacing the third harvest eliminated
+survival on both fields even without extra timing. The five focal
+histories tolerated adjacent substitutions. Earlier reference 1647796272
+also failed on replacing the second harvest. These are selected histories.
 
 For the earlier work, read [the delay study](examples/research/duet/experience/duplication/delay/README.md)
 and [replay guide](examples/research/duet/experience/duplication/delay/REPLAY.md)
@@ -68,13 +80,59 @@ Run the offline audit from the root, including the new studies.
 
     python3 -BS examples/research/duet/experience/verify_inheritance_studies.py --section memory
 
-**Next CPU priority.** Test the joint effect of timing removal and
-substituting the third harvest on both fields. Five of 21 intact
-two-field survivors survived both timing removals. Check all 27 entrants,
-keep previous exception 1647796272 separate and treat the failed energy
-history 1667406903 as its own question. Record the design and evidence, check current
-reservations and audit the latest autopilot before a new survey. Preserve
-the old historical references, privacy boundary and overnight GPU scope.
+**Follow-up evidence.** The [energy challenges](examples/research/duet/experience/duplication/delay/matched/balance/README.md)
+reproduced 72 branches from three histories. Lower spoilage rescued both
+fields for 1667406903. Pooling alone rescued one. Paid sham 1668221172
+still needed its fourth balance under heavy spoilage. The [opportunity
+audit](examples/research/duet/experience/duplication/delay/matched/OPPORTUNITIES.md)
+found an eligible timing site on 47.5% of signed-harvest proposals versus
+20.6% with energy alone. These counts helped motivate a distinct test of
+signal delivery while preserving the mutable receptor.
+
+The [registered comparison](examples/research/duet/experience/duplication/delay/matched/signal/README.md)
+used 128 paired assignments, 4,833,830 world ticks in the primary runs
+and 900 seconds including both builds and controls. At challenge entry
+there were 33 intake and 32 silent populations. Exposure and costs diverged
+despite identical rules. Actual survival on the alternate field repeated
+the main counts. It adds no new founders. The [entry reader](examples/research/duet/experience/duplication/delay/matched/routes/README.md)
+also found one population surviving both timing removals with only
+one of 512 live agents preserving exactly the same nonzero score change.
+
+D8-C entry forecast, exploratory. The locked rule caught both dual-field
+survivors among 33 entrants with one false alarm, founder 1707772828.
+Only two positives were observed where four were required. Keep the
+verdict **insufficient**. Neither this rule nor any Autopilot signal
+may discard unflagged assignments. Use `assist investigate forecast`.
+The [forecast plan](examples/research/duet/experience/duplication/delay/matched/routes/PLAN.md)
+was recorded during the 128-pair experiment before outcomes were opened,
+separately from the original question.
+
+D3-C [switch pilot](examples/research/duet/experience/duplication/delay/matched/switch/README.md).
+Eight outcome-selected founders entered with either developmental
+history. All survived both fields with continuous input and lost both
+when new readings stopped. Turning the signal on late rescued none.
+Late delivery still prolonged some histories. The 112 branches per
+build took 229 seconds across both builds, with no new founders. Use
+`assist investigate switch`. A prior history includes population and
+ecological differences. A switch cannot isolate a neural mechanism.
+
+**Next CPU priority.** D8-C and D2-C. Can a single young individual
+change its choices after the cue mapping reverses twice? First calibrate
+the reader against one-shot and slower adaptive controls, fixed delays,
+periodic responses and win-stay strategies. Include negative examples
+and withheld cases. Keep one identity, record deaths and opportunities
+and use matched uninformative and no-switch branches. Follow the roadmap
+before allocating any founders. Keep the D3 tests separate. Use
+`assist memory` for conflicting evidence and `assist power` only for
+appropriate paired sign-test designs.
+
+The [roadmap assay](ROADMAP.md#a-first-falsifiable-test) requires new
+identity and feedback records. Existing survival tables cannot answer
+it. Review the [D8 criteria](ROADMAP.md#d8-deterministic-measurement-and-discovery)
+before running a fresh calibration. Preserve both raw histories and
+independent replays. Use the private and public reservation checks before
+a new experiment. Keep six rows and the mating and billing rules fixed
+when comparing mechanisms.
 
 ## Previous live handoff · 28 December 2026
 

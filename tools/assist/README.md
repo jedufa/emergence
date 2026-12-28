@@ -30,9 +30,9 @@ Use the [shared scientific lifecycle](../../docs/release/CPU_GPU_RESEARCH_TRACKS
 emergence_assist tracks --cpu "$CPU_ROOT" --gpu "$GPU_ROOT"
 ```
 
-Repeat either flag for multiple roots; omit a flag for an explicit not-configured
-track. CPU supports consultation ledgers, birth investigators, paired campaigns
-and series. GPU supports production and overnight campaign roots. Both return
+Repeat either flag for multiple roots. Omit a flag for an explicit
+not-configured track. CPU supports consultation ledgers, birth investigators,
+paired campaigns, series and the delay, readings, balance, signal, forecast and switch studies. GPU supports production and overnight campaign roots. Both return
 route-specific progress with its unit and native report, not a combined count.
 An unavailable root does not hide the other route. Use `--full` before the
 command for detailed supervisor records. This is local, read-only status, not
@@ -58,6 +58,9 @@ emergence_assist --full memory --lookup sensor-interaction
 emergence_assist metrics
 ```
 
+- Resume checks the inventory and file metadata for concurrent changes
+  during capture. Use a quiet checkout or filesystem snapshot for a stable
+  view. An observed concurrent edit aborts the checkpoint.
 - The resume checkpoint records Git identity and the content digests of
   indexed regular files, including uncommitted changes. A version 2
   checkpoint is required for `--delta`. Paths and previous notes stay in
@@ -98,7 +101,15 @@ with a saved receipt yields the short success answer.
 ## Audited CPU investigations
 
 ```sh
+emergence_assist power --assigned 96 128 --non-tie-rate .15 --positive-share .90 --family 1 --predicted-positive
 emergence_assist investigate delay
+emergence_assist investigate delay --opportunities
+emergence_assist investigate readings
+emergence_assist investigate balance
+emergence_assist investigate signal
+emergence_assist investigate routes
+emergence_assist investigate forecast
+emergence_assist investigate switch
 emergence_assist investigate birth "$BIRTH_ROOT"
 emergence_assist investigate birth "$BIRTH_ROOT" --case 2297014846 174285
 ```
@@ -107,13 +118,33 @@ The [matched panel](../../examples/research/duet/experience/duplication/delay/ma
 audits 576 assignments, including early losses, before reporting six
 paired tests. Its two interactions repeat the corresponding harvest
 contrasts because no energy-only history survived. Do not count these
-as independent confirmations.
+as independent confirmations. Use `--opportunities` to count mutation targets
+and edits including early deaths. Use the [planning calculator](POWER.md)
+with hypothetical rates before opening a new study.
+
+The readings and balance reports cover selected histories from existing
+panels. For readings, compare losses and rescues with the untouched reading
+**at the same timing and field**. For balance, read each pair as final
+population and challenge duration. The [signal comparison](../../examples/research/duet/experience/duplication/delay/matched/signal/README.md)
+uses fresh founders and a single paired test. The [entry reader](../../examples/research/duet/experience/duplication/delay/matched/routes/README.md)
+checks relative score changes within the same agent. Its separate forecast
+uses only the intake arm and keeps all early deaths outside the classification
+denominator. Use `--full` for every founder, including early losses and
+each comparison's mistakes. The [switch pilot](../../examples/research/duet/experience/duplication/delay/matched/switch/README.md)
+reports outcomes for selected founders when delivery changes at the fork.
+Pass a private root after the study name to verify another complete replay. Use `--full` before
+`investigate` for the detailed audited record. The public counters support
+table audits. Rechecking hidden cells requires the original private snapshots
+or a fresh replay.
 
 Birth inspection runs the native auditor. By default it shows the first
 hit or the first screened case, limits, and up to eight additional hit keys.
-Use `--full` before the command to see all cases. To execute a new
-historical replay on CPU, first follow the [autopilot preparation
-steps](../../examples/research/duet/autopilot/README.md). Then run
+Use `--full` before the command to see all cases. For read-only birth
+audits and benchmarks on a fresh checkout, first run
+`python3 -BS examples/research/duet/autopilot/prepare.py` from the root.
+See the [autopilot preparation steps](../../examples/research/duet/autopilot/README.md).
+An explicitly requested CPU replay, resume or survey extension stages
+and checks its ignored copy automatically. For a historical replay run
 `emergence_assist investigate birth "$work/birth" --replay`. For an
 existing eligible prospect survey, use a **new** root followed by
 `--from-survey SURVEY --index N --limit N` with an independently cleared
@@ -128,6 +159,23 @@ to `watch ROOT --since SNAPSHOT --brief`. Errors and interrupted jobs
 remain visible on repeated checks. Use `watch ROOT --after CURSOR` for
 subsequent consultation pages. A status observation is not an evidence
 audit. Live CPU timing studies show progress without revealing results.
+The forecast counts complete native outputs by build. It has no supervisor
+lock. Use its process log to distinguish an active replay from a stalled one.
+
+## GPU reference evidence from a CPU checkout
+
+```sh
+emergence_assist investigate archive
+emergence_assist investigate archive --results "$ORDERED_CSV"
+emergence_assist regress --suite archive --brief --logs "$work/archive"
+```
+
+The first command checks the 18 archived rows against the pinned references.
+The second compares a header and all 18 rows in archive order, including all
+43 columns. A malformed table or reordered rows fail. The regression command
+builds the CPU oracle and cooperative host checks, replays the archived
+cases and verifies state prefixes. Allow scratch space for the integration
+checks. These commands do not execute device code or satisfy GPU admission.
 
 ## First benchmark before incremental commands
 

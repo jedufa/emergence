@@ -87,7 +87,7 @@ def reconstruct(genes, clocks, history, intake, enabled):
     return states, tuple(pending)
 
 
-def verify(state_bytes, memory_bytes, *, tick, active, births, intake=True, enabled=True):
+def verify(state_bytes, memory_bytes, *, tick, active, births, intake=True, enabled=True, observe=None):
     """Check one entry or endpoint. Births are cumulative from initialization."""
     state = Reader(state_bytes)
     header = state.take("18Q")
@@ -134,6 +134,8 @@ def verify(state_bytes, memory_bytes, *, tick, active, births, intake=True, enab
         for _,aux in history[:2]:
             _, amount = state.take("ii")
             check(aux==(amount if intake else 0), "harvest history")
+        if observe is not None:
+            observe(agent, tuple(genes), tuple(clocks), tuple(history), cells)
     state.done()
     memory.done()
     return total

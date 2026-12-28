@@ -49,6 +49,7 @@ def protocols(history=False):
             require(created==[commit] and git('show',commit+':'+name)==blob,'revision '+path)
     expected = {p.relative_to(HERE).as_posix() for family in (D,N,T,L)
                 for p in (HERE/family).rglob('*PLAN.md')}
+    expected.update(p.relative_to(HERE).as_posix() for p in (HERE/D/'delay/matched').rglob('PROTOCOL.md'))
     expected.update([D+'AMENDMENT.md',N+'measurement/forecast.csv',N+'matched/controls.json'])
     expected.update(p.relative_to(HERE).as_posix() for p in (HERE/T/'checkpoints').glob('*.csv'))
     if (HERE/T/'predictions.csv').exists():
@@ -149,7 +150,13 @@ def verify(sections,node):
             'outcomes/period/fields/analyze.py','outcomes/period/paths/analyze.py',
             'outcomes/period/paths/witness/analyze.py','outcomes/period/votes/analyze.py',
             'delay/verify.py','delay/test_audit.py','delay/matched/audit.py',
-            'delay/matched/test_matched.py')],
+            'delay/matched/test_matched.py',
+            'delay/matched/readings/audit.py','delay/matched/readings/test_readings.py',
+            'delay/matched/balance/audit.py','delay/matched/balance/test_balance.py',
+            'delay/matched/signal/audit.py','delay/matched/signal/test_signal.py',
+            'delay/matched/routes/audit.py','delay/matched/routes/forecast.py',
+            'delay/matched/routes/test_routes.py',
+            'delay/matched/switch/audit.py','delay/matched/switch/test_switch.py')],
         'matched':[(N+'matched/verify.py',),(N+'matched/controls.py',),(N+'matched/check_foraging.py',)],
         'growth':[(D+'analyze.py',),(D+'crosscheck.py',),(D+'withdrawal/audit.py',),(D+'withdrawal/rows.py',),(D+'withdrawal/follow.py',),(D+'controls.py',),
                   (D+'activation/audit.py','--panel',HERE/D/'data/panel.csv')],

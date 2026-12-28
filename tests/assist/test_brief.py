@@ -145,6 +145,14 @@ class Brief(unittest.TestCase):
         self.assertFalse(run("genes", b"")["ok"])
         self.assertFalse(run("genes", b"0 differential births passed\n")["ok"])
         self.assertTrue(run("genes", b"20 differential births passed, 1 twin\n")["ok"])
+        archive = [ordinary,b"18/18 CPU archive comparisons passed",b"9 cooperative host comparisons passed",
+                   b"Simulated rehearsal passed, 512 rows, two launches",b"Host checks passed for revision"]
+        self.assertTrue(run("archive", b"\n".join(archive))["ok"])
+        for i in range(len(archive)):
+            self.assertFalse(run("archive", b"\n".join(archive[:i]+archive[i+1:]))["ok"])
+        for name in ("archive.json","final/effects.cuh","genes_test.cpp","build.py"):
+            self.assertIn("archive", engineering.select([engineering.CUDA+name])[0])
+        self.assertEqual(engineering.select(["AGENTS.md","ROADMAP.md"]),(["assist","cpu"],[]))
         self.assertIn("pytest", engineering.SUITES["budget"][1])
         self.assertFalse(run("budget", b"2 skipped in 0.02s")["ok"])
         self.assertFalse(run("budget", b"1 passed, 1 deselected in 0.02s")["ok"])
@@ -179,7 +187,8 @@ class Brief(unittest.TestCase):
     def test_followup_reports_only_counts_and_stale_state(self):
         from examples.research.duet.experience.duplication.delay.matched.balance import study
         from examples.research.duet.experience.duplication.delay.matched.readings import run
-        for tag,module,total in (("balance",study,3),("readings",run,28)):
+        from examples.research.duet.experience.duplication.delay.matched.switch import run as switch
+        for tag,module,total in (("balance",study,3),("readings",run,28),("switch",switch,16)):
             path = self.root/tag
             path.mkdir()
             (path/".lock").touch()
@@ -214,3 +223,26 @@ class Brief(unittest.TestCase):
         self.assertNotIn(str(row["seed"]),str(report))
         (folder/"source.sha256").write_text("mismatch")
         self.assertEqual(self.invoke(*cmd)["tracks"]["cpu"][0]["availability"],"unavailable")
+
+    def test_forecast_counts_without_disclosing_outcomes_or_assuming_liveness(self):
+        from examples.research.duet.experience.duplication.delay.matched.routes import forecast
+        source = forecast.signal.DATA
+        (self.root/"forecast-inputs.json").write_text(json.dumps(forecast.identity(source)))
+        p = next(p for p in forecast.ordered(source) if p["active"])
+        path = self.root/"work-main"/str(p["seed"])
+        path.mkdir(parents=True)
+        cmd = ["tracks","--cpu",self.root]
+        def observe():
+            return self.invoke(*cmd)["tracks"]["cpu"][0]
+        (path/"out").write_bytes(b"partial")
+        self.assertEqual(observe()["progress"]["main"],0)
+        keys = forecast.run.a.HEADER
+        raw = [str(p["seed"]), *(str(p[k]) for k in keys[keys.index("at2400"):keys.index("prefix_sha256")])]
+        (path/"out").write_text(",".join(raw)+"\n")
+        report = observe()
+        self.assertEqual(report["progress"]["main"],1)
+        self.assertEqual(report["progress"]["total"],33)
+        self.assertIsNone(report["native"]["writer_lock"])
+        self.assertNotIn(str(p["seed"]),str(report))
+        (path/"out").write_bytes(b"bad\n")
+        self.assertEqual(observe()["availability"],"unavailable")

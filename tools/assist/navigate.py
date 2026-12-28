@@ -33,17 +33,37 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def _stamp(path):
+    """Best-effort concurrent edit detection, never a substitute for hashing."""
+    try:
+        info = path.lstat()
+    except (FileNotFoundError, NotADirectoryError):
+        return None
+    return (info.st_dev, info.st_ino, info.st_mode, info.st_size,
+            info.st_mtime_ns, info.st_ctime_ns)
+
+
 class Catalog:
     """Only indexed regular files below root. No traversal of untracked archives."""
-    def __init__(self, root):
+    def __init__(self, root, *, snapshot=False):
         self.root = Path(root).resolve()
         manifest = self.root / "SOURCE_MANIFEST.json"
+        self._stamps = {manifest: _stamp(manifest)} if snapshot else None
         if manifest.is_symlink():
             raise ValueError("manifest must be local")
         records = json.loads(manifest.read_bytes())["files"] if manifest.exists() else []
         self.hashes = {r["path"]: r["sha256"] for r in records}
-        tracked = git(self.root, "ls-files", "-z") if (self.root/".git").exists() else None
-        self.names = sorted(filter(None, tracked.split("\0"))) if tracked is not None else sorted(self.hashes)
+        self.index = None
+        if snapshot and (self.root/".git").exists():
+            # Bind the inventory and index digest to the same Git read.
+            entries = git(self.root, "ls-files", "--stage", "-z")
+            if entries is None:
+                raise ValueError("cannot read checkout index")
+            self.index = digest(entries.encode())
+            self.names = sorted(e.split("\t", 1)[1] for e in entries.split("\0") if e)
+        else:
+            tracked = git(self.root, "ls-files", "-z") if (self.root/".git").exists() else None
+            self.names = sorted(filter(None, tracked.split("\0"))) if tracked is not None else sorted(self.hashes)
         if not self.names:
             raise ValueError("expected a Git checkout or SOURCE_MANIFEST.json")
         if any(Path(p).is_absolute() or ".." in Path(p).parts for p in self.names):
@@ -52,10 +72,26 @@ class Catalog:
 
     def data(self, name):
         path = self.root / name
+        if self._stamps is not None and path not in self._stamps:
+            self._stamps[path] = _stamp(path)
         if not path.is_file() or path.resolve() != path or self.root not in path.parents:
             self.unavailable.append(name)
             return b""
         return path.read_bytes()
+
+    def verify_snapshot(self, head):
+        # A dirty file can change without altering Git's porcelain status.
+        # Recheck after the last requested view, before saving or reporting a
+        # delta. Keep these transient stamps out of the portable checkpoint.
+        if bool(head) != (self.root/".git").exists() or bool(head) != (self.index is not None):
+            raise ValueError("checkout changed during snapshot, retry")
+        if head:
+            entries = git(self.root, "ls-files", "--stage", "-z")
+            if (entries is None or digest(entries.encode()) != self.index
+                    or head != (git(self.root, "rev-parse", "HEAD") or "").strip()):
+                raise ValueError("checkout changed during snapshot, retry")
+        if any(_stamp(path) != before for path, before in self._stamps.items()):
+            raise ValueError("indexed files changed during snapshot, retry")
 
     def status(self, name, data):
         expected = self.hashes.get(name)
@@ -255,11 +291,10 @@ def _snapshot(cat, head, handoff, sections, topic, note):
                  note=note, files=files, unavailable=cat.unavailable.copy(),
                  sections=[[r["section"], digest(r["excerpt"].encode())] for r in sections])
     if head:
-        index = git(cat.root, "ls-files", "--stage", "-z")
         status = git(cat.root, "status", "--porcelain=v1", "--no-renames", "-z")
-        if index is None or status is None or head != (git(cat.root, "rev-parse", "HEAD") or "").strip():
+        if status is None:
             raise ValueError("cannot read stable checkout identity")
-        state.update(worktree="dirty" if status else "clean", index=digest(index.encode()),
+        state.update(worktree="dirty" if status else "clean", index=cat.index,
                      status=digest(status.encode()))
     else:
         state.update(archive=digest(os.fsencode(cat.root)), worktree="archive")
@@ -339,7 +374,7 @@ def _direction(cat):
 
 
 def resume(args):
-    cat = Catalog(ROOT)
+    cat = Catalog(ROOT, snapshot=args.save or args.delta)
     if HANDOFF not in cat.names:
         raise ValueError("no indexed handoff")
     data = cat.data(HANDOFF)
@@ -368,6 +403,7 @@ def resume(args):
                 changes["direction"] = _direction(cat)
             elif ROADMAP in checkpoint["files"]:
                 changes["scope"] = "Indexed files. See ROADMAP.md#start-here and assist tracks."
+            cat.verify_snapshot(head)
             if args.save:
                 changes["saved"] = _save(args.save, cat.root, checkpoint)
             return changes
@@ -399,6 +435,7 @@ def resume(args):
     if note:
         report["note"] = note
     if args.save:
+        cat.verify_snapshot(head)
         report["saved"] = _save(args.save, cat.root, checkpoint)
         report["worktree"] = checkpoint["worktree"]
     return report

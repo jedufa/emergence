@@ -6,7 +6,7 @@ import math
 from pathlib import Path
 
 from . import ROOT
-from .benchmark import percent, usage
+from .benchmark import percent, _reported_usage as usage
 
 SCHEMA = "assist.evaluation.v1"
 TARGETS = {"research": 60, "engineering": 50}

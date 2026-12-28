@@ -42,6 +42,19 @@ def _check(event):
     return event
 
 
+def _read_record(stream):
+    def unique(items):
+        record = dict(items)
+        if len(record) != len(items):
+            raise ValueError("duplicate metrics field")
+        return record
+
+    line = stream.readline(1024)
+    if not line.endswith(b"\n"):
+        raise ValueError("truncated metrics record")
+    return _check(json.loads(line, object_pairs_hook=unique))
+
+
 def _lock(stream, mode):
     until = time.monotonic()+0.3
     while True:
@@ -70,7 +83,7 @@ def record(path, args, started, size, exit_code, verified):
         # Catch a mistaken target without appending to an unrelated private file.
         if os.fstat(out.fileno()).st_size:
             out.seek(0)
-            _check(json.loads(out.readline(1024)))
+            _read_record(out)
             out.seek(-1, os.SEEK_END)
             if out.read(1) != b"\n":
                 raise ValueError("incomplete metrics ledger")
@@ -78,22 +91,27 @@ def record(path, args, started, size, exit_code, verified):
         out.flush()
 
 
-def report(args):
+def _totals(path):
     totals, groups = Counter(), {}
-    with _file(args.metrics_path, False) as stream:
+    with _file(path, False) as stream:
         _lock(stream, fcntl.LOCK_SH)
         end = os.fstat(stream.fileno()).st_size
         while stream.tell() < end:
-            line = stream.readline(1024)
-            if not line.endswith(b"\n"):
-                raise ValueError("truncated metrics record")
-            row = _check(json.loads(line))
+            row = _read_record(stream)
             group = groups.setdefault(row["action"]+"/"+row["mode"], Counter())
             for counter in (totals, group):
                 counter["calls"] += 1
                 counter[row["status"]] += 1
                 counter["bytes"] += row["bytes"]
                 counter["us"] += row["us"]
+    return totals, groups
+
+
+def report(args):
+    try:
+        totals, groups = _totals(args.metrics_path)
+    except (OSError, ValueError, TypeError, RuntimeError):
+        raise ValueError("unreadable or invalid private metrics ledger") from None
     actual = None
     if args.session:
         from .benchmark import usage
