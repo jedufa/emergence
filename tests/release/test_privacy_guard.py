@@ -83,3 +83,47 @@ def test_detached_head_history_is_checked(tmp_path, allowed_identity):
     # The workflow handles synthetic merge refs; the guard still rejects them.
     git("update-ref", "refs/pull/1/merge", "HEAD")
     assert "unexpected_ref_namespace" in {f["rule"] for f in inspect(tmp_path)["findings"]}
+
+
+def test_exact_historical_identity_exception_does_not_authorize_new_commits(tmp_path):
+    def git(*args, identity="123+fixture@users.noreply.github.com"):
+        return subprocess.check_output([
+            "git", "-C", str(tmp_path), "-c", "user.name=fixture",
+            "-c", f"user.email={identity}", *args,
+        ], stderr=subprocess.PIPE)
+
+    git("init", "-q", "--initial-branch=main")
+    policy = tmp_path / "tools/release/privacy-exceptions.json"
+    policy.parent.mkdir(parents=True)
+    manifest = tmp_path / "SOURCE_MANIFEST.json"
+
+    policy.write_text(json.dumps({"findings": []}))
+    historical = policy.with_name("historical-privacy-exceptions.json")
+
+    def write_policy(data):
+        historical.write_text(json.dumps(data))
+        manifest.write_text(json.dumps({"files": [{
+            "path": str(p.relative_to(tmp_path)),
+            "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
+        } for p in (policy, historical)]}))
+        git("add", ".")
+
+    write_policy({"findings": []})
+    old_identity = "fixture" + "@gmail.com"
+    git("commit", "-qm", "historical commit", identity=old_identity)
+    old = git("rev-parse", "HEAD").decode().strip()
+    write_policy({"findings": [], "historical_commit_identities": {
+        "reason": "exact historical fixture", "commits": [old],
+    }})
+    git("commit", "-qm", "approve exact history")
+    assert inspect(tmp_path)["status"] == "PASS"
+    assert inspect(tmp_path, check_history=False)["status"] == "PASS"
+    git("commit", "--allow-empty", "-qm", "new nonprivate identity", identity=old_identity)
+    new = git("rev-parse", "HEAD").decode().strip()
+    assert inspect(tmp_path)["findings"] == [{"rule": "commit_identity", "commit": new}]
+    write_policy({"findings": [], "historical_commit_identities": {
+        "reason": "exact historical fixture", "commits": [old, "0" * 40],
+    }})
+    assert "stale_historical_commit_identity_exceptions" in {
+        f["rule"] for f in inspect(tmp_path)["findings"]
+    }

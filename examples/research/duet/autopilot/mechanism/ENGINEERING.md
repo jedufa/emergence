@@ -1,0 +1,3 @@
+# First integration attempt
+
+The original passive signature counter preserved the living trajectories but skipped the historical intact branch observer. The exact replay check noticed differences in the exposure and target counts (for example 0 instead of 763 for the first 3,600-tick window of 2252486288). The controller stopped before any follow-ups. The corrected probe also calls the original observer in the intact condition, preserving the documented counters. A new run directory keeps the failed attempt apart. Access tests run only after a fresh replay has matched all original columns. The failed control receipts are kept as engineering artifacts and excluded from scientific counts.

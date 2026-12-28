@@ -1,0 +1,9 @@
+# Independent starts after B
+
+Use consecutive, disjoint blocks of 1,024 origins in the original progression. C starts at index 1536, D at 2560, E at 3584, F at 4608, G at 5632 and H at 6656. Panel block indices start with 2 for C. Run as many whole blocks in order as time permits. Do not select or stop based on survival results. Keep full negative denominators. Do not interpret origin seeds, alternate environment IDs or duration replays as proof of natural independence.
+
+All blocks carry both original forecasts and paired intact and sustained substitution challenges. Score all entrants. Also compare the union and intersection of the flags for a review queue. With five percent of entrants (round up), allocate one outcome-blind hash seat first, then rank by number of positive flags, then higher of normalized structural or signed behavioral scores, then seed. Compare to pure structural and behavioral rankings at the same queue size. This is a retrospective simulation of attention, never a filter on evidence generation.
+
+Use the original live field controller and follow with a sealed grid for at least C. Score new allocation rules only on panels generated after the corresponding design was frozen. Each controller receives only its own purchases and preexisting original results. Keep descriptive tick costs separate from origin counts.
+
+Repeat restoration studies using the A rule and two additional fields in at least C, compare all five durations using the fixed rules, and report errors and counterexamples as well as successful predictions. Interpret further studies as conditional. Keep any adaptation to the B results separate from the original locked measurements. Any larger tests may be stopped for wall time with explicit status and complete interrupted observations retained outside outcome aggregates.

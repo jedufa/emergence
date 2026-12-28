@@ -1,6 +1,21 @@
 # Resume the Emergence investigation
 
-## Latest instruction · GPU-only rehearsal
+## Current handoff · 28 December 2026
+
+Resume science from the consolidated main branch. See the
+[science continuity record](docs/release/SCIENCE_CONTINUITY_20261228.md)
+for immutable source references and retained evidence. The full Duet
+campaign completed; vector4 replay matched its scientific results.
+The new [GPU operator handoff](GPU_AGENT.md) and
+[production promotion](examples/research/duet/experience/cuda/PROMOTION.md)
+supersede the old rehearsal instructions below. Rehearse the new
+production adapter on the target GPU before starting another campaign.
+The [scientific autopilot](examples/research/duet/autopilot/README.md)
+is a separate exploratory CPU instrument, not a GPU execution route.
+
+The sections below are historical records, not current launch instructions.
+
+## Historical instruction · GPU-only rehearsal
 
 Use [GPU_AGENT.md](GPU_AGENT.md) as the single operator handoff. The
 owner wants no CPU simulation or spot replays on the GPU computer.
@@ -13,7 +28,7 @@ before launching a long campaign. The previous GPU campaign stays stopped.
 ## Earlier CUDA preparation on 27 December 2026
 
 **Phase 1 complete. No GPU run has started.** Remain on
-[codex/emergence-engine-repairs-20261227](https://github.com/jedufa/emergence/tree/codex/emergence-engine-repairs-20261227).
+[codex/emergence-engine-repairs-20261227](https://github.com/jedufa/emergence/tree/9630c297523735182785441be1776472a133b998).
 The owner asked to review the implementation and discuss the hardware test
 before any launch. The previous GPU campaign stays stopped. Its results
 directory and command are unrelated to the new experiment.
@@ -44,7 +59,7 @@ reruns any incomplete batch. There is no system startup service.
 
 ## CPU results on 27 December 2026
 
-Use the public branch [codex/emergence-engine-repairs-20261227](https://github.com/jedufa/emergence/tree/codex/emergence-engine-repairs-20261227).
+Use the public branch [codex/emergence-engine-repairs-20261227](https://github.com/jedufa/emergence/tree/9630c297523735182785441be1776472a133b998).
 This continuation starts after
 [225d569](https://github.com/jedufa/emergence/commit/225d569b44def42ba4bca37244c06cf43184a5cb).
 The GPU campaign is stopped. Leave it stopped. The new drivers are CPU

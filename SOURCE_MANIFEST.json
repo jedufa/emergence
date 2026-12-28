@@ -3,6 +3,12 @@
   "self_exclusion": "SOURCE_MANIFEST.json only; bind this file through Git or the distribution checksum",
   "files": [
     {
+      "path": ".github/FUNDING.yml",
+      "sha256": "47402fefd23e824eed7cb4626e6d17f536269d9a2e83e887bfe334e470229e14",
+      "bytes": 81,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
       "path": ".github/workflows/validation.yml",
       "sha256": "327f63b69eaa1b6fac0de7ad09dafd4e2ed4d8d3fd78ebc865aa325a9508ca30",
       "bytes": 2139,
@@ -16,8 +22,8 @@
     },
     {
       "path": "CHATGPT_HANDOFF.md",
-      "sha256": "62a068b5c6530a9e5cec6a6df1ba5b6a26126d9370dcbef310df6889a39f6b73",
-      "bytes": 33801,
+      "sha256": "0b121e119bd523ab20e9777c6bbe9e7421625f9f01af130e231f976643f89d81",
+      "bytes": 34593,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -28,8 +34,8 @@
     },
     {
       "path": "GPU_AGENT.md",
-      "sha256": "06a14f80442d5d1d42df8d9670c7c48c991274c683e2da6a9d0dae1c3f3c1b55",
-      "bytes": 13254,
+      "sha256": "8390d370b5cea2860382780478c9091f6858a6214f1da532107d6ea665750b30",
+      "bytes": 13728,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -70,8 +76,8 @@
     },
     {
       "path": "MANIFEST.in",
-      "sha256": "94b94143b5ab2955b04c4cb0371464e2df85ed15c9ae957e8711eae766df87d8",
-      "bytes": 348350,
+      "sha256": "165d793603b080d113d36890d99fb7875d63112e848b3bc8e91d5396e64e20cd",
+      "bytes": 355604,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -2400,6 +2406,12 @@
       "path": "docs/release/PUBLIC_SCOPE.md",
       "sha256": "2979f67533ba28c230d8a811a7dd829e53be5fb2a572df237b9f059c9d179da2",
       "bytes": 4305,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "docs/release/SCIENCE_CONTINUITY_20261228.md",
+      "sha256": "a6d0889377c0ac69c5778d8712cbff8df6c003e89e589456b6cfb427d96884f9",
+      "bytes": 3391,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -10545,6 +10557,330 @@
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
+      "path": "examples/research/duet/autopilot/.gitignore",
+      "sha256": "e675203672f5513861dbd76769eb09aabdbc2a22c54c7a50c9a89692c8cfec27",
+      "bytes": 65,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/README.md",
+      "sha256": "d0d749f2d83d194edc397528cb6b7f21eaeb0d87a8e93237d545d45d4c8d16f6",
+      "bytes": 3643,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/baseline/columns.json",
+      "sha256": "1e52971d38e24e277e6d13a9660965e865e57065393991993ce7092f2f6fea94",
+      "bytes": 1178,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/baseline/engine.py",
+      "sha256": "155515f17592da15e9c9c8208149c11dcd554fd274f1513a07d2bfb3f9cb99f7",
+      "bytes": 5251,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/mechanism/ENGINEERING.md",
+      "sha256": "f24e5dbb791d171eb5a5f67060f4eed339ae34d4c31a31f17c556c0e056fef5e",
+      "bytes": 696,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/mechanism/PLAN.md",
+      "sha256": "b5e4c0ea9868c5b049d00441fdf6f52c4be08e64b0fbad7f26b13b472be9ef1b",
+      "bytes": 3238,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/mechanism/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/mechanism/filter.hpp",
+      "sha256": "2830b7540aa1980b1138f2e6de88ffe7dad6889f8bf813d3c183dcc257e3f498",
+      "bytes": 2439,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/mechanism/rules.py",
+      "sha256": "e081a35e8ae10d4fa9b4e2ded326ce945cb36100a0bebf8bc467b3a9c6d2b31f",
+      "bytes": 3704,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/mechanism/study.py",
+      "sha256": "914f2c016d45ca2a3b9b4b94dd5de20e3389b5a7748a84c14b33a82215e313f2",
+      "bytes": 5985,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/mechanism/worker.py",
+      "sha256": "7976cd813c308c04360b0c4bea5ac7b796df5798dd6b02abd7808b1dc22fda85",
+      "bytes": 2740,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/native.json",
+      "sha256": "6e1f65cd06b67e57370156a5a7c2ed105baaba1b53be5766e0ab8730b090c20d",
+      "bytes": 5522,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/native.patch",
+      "sha256": "22d7327240ff887902bd2d3d99d8d06dd866ce07f1f7ef36bb7e88efce1c28fd",
+      "bytes": 20909,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/prepare.py",
+      "sha256": "66c855318f19877b9add74b7683885515b9f8844aa8db1e976be448db920d3eb",
+      "bytes": 1595,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/prospect/HOLDOUT.md",
+      "sha256": "3215e36e6aeeabea84c493a9b43ad35126b6621914ce1ecc98c5d812871bfa57",
+      "bytes": 1830,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/prospect/PANEL.md",
+      "sha256": "fb615687b759c728c00488857faf11b78b9e1832173e783cf85fe39c21a4cce4",
+      "bytes": 2161,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/prospect/PROTOCOL.md",
+      "sha256": "9007c1b80bb582780dd2164f0d716ce45f12a395e82eb53f343f79c58f222f1f",
+      "bytes": 2134,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/prospect/REPEAT.md",
+      "sha256": "0ead163eb8dfd6e319f8caa47aeb8b69982ae010e7d650d37aa47a3426fbff8f",
+      "bytes": 544,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/prospect/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/prospect/build.py",
+      "sha256": "0f4f49427d30c801e64a3844b7120fe0eef1875551456b4c675f853609bcaa41",
+      "bytes": 1304,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/prospect/native.cpp",
+      "sha256": "d3adac4a812fff79fc2a72493d5e21f91c65478d61b825bb18643a63adaf262a",
+      "bytes": 3668,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/prospect/panel.py",
+      "sha256": "116b465682a4cbaaa6d3865ba7933bfcbc7a98bc7fbbad303ce72d90e01030b5",
+      "bytes": 7510,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/prospect/policy.py",
+      "sha256": "c3e6cdd07e83dee6a03d09e7f276b76b09a063a53942abb449f3be2d13a362ca",
+      "bytes": 3557,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/prospect/sim.py",
+      "sha256": "70e0de387fb355e7be72adf1b6ff51ad3dd233bd50b04ae496bc56be3008a2f1",
+      "bytes": 7796,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/prospect/survey.py",
+      "sha256": "8a9b293a46c3957dd760f8416b5dc291bae4025d74303c32e3d3513cd542500e",
+      "bytes": 6055,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/recovery/PLAN.md",
+      "sha256": "b52ddf48e88e5dc15744c4599f3b9a93fd5f4ec95c685636065fe12ae99ad9e5",
+      "bytes": 3455,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/recovery/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/recovery/fit.py",
+      "sha256": "53fa204c497c6326f524b7f5aaf1e2c1785e3a31f204d703f921d1ec151853dd",
+      "bytes": 2292,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/recovery/observations.hpp",
+      "sha256": "dd07e11c5238402b4b9efd3befcd622ec579f1f24d55ca4f772d9d913cac15f2",
+      "bytes": 1500,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/recovery/observe.py",
+      "sha256": "148947dc216b61b676388013feda40e4e038cb6357394f25d1694d87d2866892",
+      "bytes": 2997,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/recovery/run.py",
+      "sha256": "cda61bfec38df40ae6805be7e0c691b0999820fcf92d0e206ff45a3f7ec39bd1",
+      "bytes": 8448,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/release/A/rules.json",
+      "sha256": "5a2e0b3735e7239a5559a9f07e945e5b15af4a6d0f494edbd052816670b41585",
+      "bytes": 864,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/reliability/README.md",
+      "sha256": "9740ee17ea52bb2d99f6de69c3ba15ede49520c4fb1037c23d2e7b9cf6af864c",
+      "bytes": 3206,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/reliability/__init__.py",
+      "sha256": "00af89a3eb715f4b36e5cc88507d13d0ea3938955e28e5edebbbee6e3c5b7178",
+      "bytes": 140,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/reliability/journal.py",
+      "sha256": "7b0eb9840359d22a3fedca0c0d1932f92af77c0c5fedbc3b28a6d6d6c3097269",
+      "bytes": 10818,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/reliability/test_journal.py",
+      "sha256": "fb7c20cd2fb97255cf0dffc35ee9b1c40a457b512e9fbe2afe81b3efcfc8d3ed",
+      "bytes": 8589,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/routing/PROTOCOL.md",
+      "sha256": "174888a43d90e2119e1a06b0754e5da421c68acc41f458a4564d0b1843c17fcc",
+      "bytes": 2788,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/routing/README.md",
+      "sha256": "3e70097ab0369fb89797240a726b7719de748b191d0117745614693d29fc9eb1",
+      "bytes": 2451,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/routing/__init__.py",
+      "sha256": "670d5c62a78e0b4dc8e6ff58085bafdbfd671c27b68a102b5fabc9db1bcb4c34",
+      "bytes": 49,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/routing/policy.py",
+      "sha256": "d77f35f07d730640fdcba8b8453e48a5e5464910b248375bf987b904ede3653a",
+      "bytes": 3210,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/routing/replay.py",
+      "sha256": "9beae2a75d3eaabfeb7ea8a508867b766fdc1d6bcc16f8a427fa47c564ff366b",
+      "bytes": 7204,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/sampling/PLAN.md",
+      "sha256": "51d1767a7366dcb4fa7a2b231d33e5fd399c8abb597276e40b829db3e07d3f92",
+      "bytes": 3635,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/sampling/README.md",
+      "sha256": "d77303d3c2d08136aa7cdf06d8dbaddd4cba62acee90dbc8f38a9531ccd8214a",
+      "bytes": 3687,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/sampling/__init__.py",
+      "sha256": "719d604c767a5dc7c8ac6b587eb4aea33d0ae8b804c7e56eb42d47f915866ac9",
+      "bytes": 63,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/sampling/data.py",
+      "sha256": "c4aecdd09da2b86f86b1da4ced475e3c8dbf23d84e82a7f306c9e312ec43dd46",
+      "bytes": 6816,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/sampling/policy.py",
+      "sha256": "5d2f8575a906137bfef05972d4d9423b7f3a2fb3f316ea1f8e612655c968c59d",
+      "bytes": 1167,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/sampling/run.py",
+      "sha256": "e709d028c5328fb40613ee94e8079d57e10be017b394eaad6da6db6a7b871f06",
+      "bytes": 6930,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/temporal/PLAN.md",
+      "sha256": "796e98d229981b9631f3b53a4fc6a4c0bcf776c4a294472f4c24778333ac01ff",
+      "bytes": 2633,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/temporal/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/temporal/policy.py",
+      "sha256": "dfeb960902ce02532b7997989231eadee341627279970fd8d468d6fa5eb63528",
+      "bytes": 2424,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/temporal/pulse.hpp",
+      "sha256": "908159f4fffd565d3b080e376e027ee8e48707b9dd74ba9cfa60c8fd8a9cabda",
+      "bytes": 1800,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/temporal/study.py",
+      "sha256": "c781d13535f14189b2f6c0e3cf4b56f5843da5477c0060e22e7fa3b3c6660a58",
+      "bytes": 5743,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/temporal/worker.py",
+      "sha256": "0c29944149d3ccf7d15744779a532f3524b6d8102a3147119c0dc4c64bc932b7",
+      "bytes": 3401,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/view/build.py",
+      "sha256": "40d087fcd91eef9eaa17ab66cdd3b0c469fb5f1659967f7630edea3fee358bbe",
+      "bytes": 21781,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
       "path": "examples/research/duet/bias/PLAN.md",
       "sha256": "11a21dad935b9dd64d48129c14eaa31c4817ab8fa9a8f5d294c7375e38e3e7d2",
       "bytes": 3112,
@@ -11464,14 +11800,20 @@
     },
     {
       "path": "examples/research/duet/experience/cuda/OPERATIONS.md",
-      "sha256": "edfa5ae128955ce99173553ec44287551339f09f801d149d6532c505a0ea68e3",
-      "bytes": 8554,
+      "sha256": "e18c1c9ced3dc1260ae52969d20a473f3cb32621faba509e98b125078d61644a",
+      "bytes": 9104,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/PROMOTION.md",
+      "sha256": "f48393adebfcc28f83a10a7d57db58aa793bf293ff6331d8399ff6a569520f36",
+      "bytes": 4516,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
       "path": "examples/research/duet/experience/cuda/README.md",
-      "sha256": "863b49eb15c51c32174e78a00d4e984dd0557a521a3c93a83bedfeb652de40c6",
-      "bytes": 9113,
+      "sha256": "809d196794b5994cb2fd58a5ff000b061d948303956fac0f85f2edbf2d3e9817",
+      "bytes": 9486,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -11511,9 +11853,231 @@
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
+      "path": "examples/research/duet/experience/cuda/diagnostics/CODEX_AGENT.md",
+      "sha256": "a7f697f741dd8058f06445a3832d1bd8b81ded8e090fc2c5f0cd267516ff7f2b",
+      "bytes": 306,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/diagnostics/README.md",
+      "sha256": "4e34284b262436012990b5da6dd6a52a3e98aab8ff70f1a5d80cab175e1a1c8b",
+      "bytes": 10261,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/diagnostics/collect.py",
+      "sha256": "52cb204d5edde88b897be4c7b6bc9de563a6cd42f980852d19c0257e04b8dbf9",
+      "bytes": 1162,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/diagnostics/diagnose.py",
+      "sha256": "beea895963d99e62f5c0fb3eae3e58d10897834c20a514f3b26fe75c13df8705",
+      "bytes": 29605,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/diagnostics/test_diagnose.py",
+      "sha256": "63f0bb0205053be6af2123467093c68b711b6a3a005088974ac9b0d377124873",
+      "bytes": 5365,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
       "path": "examples/research/duet/experience/cuda/dispatch.hpp",
       "sha256": "7345bb5280c4d1116a2f5b3065134cc11ee9a5ec4a4763cb9c549472dcba1b12",
       "bytes": 564,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/final/BENCH.md",
+      "sha256": "fff830bdaf843b1f6756bef00a299c514015c3e6a62151ed8a18bc49447a2fad",
+      "bytes": 7390,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/final/CODEX_AGENT.md",
+      "sha256": "6af4c8355eacda4e25496ee6fe0ba29b2950d0692a87a1cd7b05868a35fbfb61",
+      "bytes": 3073,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/final/README.md",
+      "sha256": "ba2035e1548e67cb113be7e1cd1d8f27867074fbc4500f5ea4fe31f51fca0529",
+      "bytes": 6883,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/final/advance.cuh",
+      "sha256": "d7704771aec8604a839bf02f8972feb15713347791fc21440982dfcecb6583bd",
+      "bytes": 17584,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/final/alleles.cuh",
+      "sha256": "e7fcbfd1077dafde50a363be4dd82b417e1dfbd21d82ef1108ecfe2a5cf746fe",
+      "bytes": 7659,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/final/bench.py",
+      "sha256": "64f6504253625b2219f1d550d8f3bbe77fdd09cd1e80ade5dbd4090f74dde93d",
+      "bytes": 28562,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/final/birth_test.cpp",
+      "sha256": "91858ee6d69e44bb874891f23eae342183f464b5e01382a4a5fa8e4c612df29a",
+      "bytes": 6315,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/final/births.cuh",
+      "sha256": "f68b7005a0177b2cc0522e3e8fba010952a463b81ba36b37b18934999a0c570e",
+      "bytes": 13052,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/final/board.cuh",
+      "sha256": "7decfe7303bbd59f96cafc66cb0f14ba4fbf5141adaecefb4463ff50ef34f45c",
+      "bytes": 4516,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/final/board_test.cpp",
+      "sha256": "597240c36e4b3b1c6bd39c9e479dc80b098e5c36da92178d25f2f3bae813cc2c",
+      "bytes": 9512,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/final/cache.cuh",
+      "sha256": "de6ef84b6d9a0dd634a7de2ac904535aa28227193490e4fbc5fc2c86c39413ef",
+      "bytes": 3796,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/final/check_host.py",
+      "sha256": "4c064566e75dbda379bfe706860c30759fcaeaef048ee5e553b646533aba2e54",
+      "bytes": 2828,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/final/check_pool.py",
+      "sha256": "6d823a3938bd31faab2de03ae5c8cc716df0d5ed96605d4144884e0f0d293277",
+      "bytes": 4511,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/final/effects.cuh",
+      "sha256": "2577cf29b94aef2da0c56e87434f5d940158e9fed9f9e000c55124c6f1d6ed16",
+      "bytes": 3118,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/final/frame.cuh",
+      "sha256": "40d6253eb57a7940f93f71d2860e68b453392a925d403895b180b90bcf461fd9",
+      "bytes": 3998,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/final/hot.cuh",
+      "sha256": "c14fdf480f7bdd9c153396695d7257ea8c2884113bbf99b6991df5655a2f4ba1",
+      "bytes": 6467,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/final/hot_test.cpp",
+      "sha256": "fb5145a42d1257f218f5a67c4bfd2f444896211d5b5d8e595e667851e4e3674d",
+      "bytes": 4130,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/final/policy.cuh",
+      "sha256": "2204b9d3b7263bd69aed64461a179a6449008846c4ff16bc528f33aeec69bbc7",
+      "bytes": 5397,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/final/policy_test.cpp",
+      "sha256": "d6a246e2f085368bfcb45d945e0d3d0d6213b47af48a92e709b8ff3abc2dd06e",
+      "bytes": 2267,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/final/pool_host.hpp",
+      "sha256": "e32e2312d6e21b723f1a179c073eed1edf866c75d5427734b8fb522f0107ee31",
+      "bytes": 1446,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/final/rank_test.cpp",
+      "sha256": "a84d1ca12bc93b8ea83ca548ac7670331bc6462e958f8dc19aac700a7ee848d5",
+      "bytes": 1556,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/final/ranks.cuh",
+      "sha256": "fc6fde09b6571c0f979b82ed790ded85ceb611e7f2c99d77e22114f10a3f5b5b",
+      "bytes": 1930,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/final/replay.cpp",
+      "sha256": "477b7b88e4f9450f9f432f7a2d7488c9d2000b51861ecccb964687a6cd69609e",
+      "bytes": 2204,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/final/review/scorecard.py",
+      "sha256": "1cf7a5d7f90d53f25895ea82fca61ab03cfa75e6f5b24f6f8da0e7dcc1afd4c0",
+      "bytes": 7781,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/final/review/test_scorecard.py",
+      "sha256": "0c607f1c9a95455f79b44bf9465a0b46ca6d5279ec55acef94e59e6fa005b7b1",
+      "bytes": 2671,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/final/runner.cu",
+      "sha256": "c123a72ae74a6e5b086b19a14bc36a957111bf8e0d96398f888b96aace5595f4",
+      "bytes": 20642,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/final/spoil.cuh",
+      "sha256": "63d3f8779e0db1acd143eafb082e8a201afb4aa20775bdf12ee4c586884cbef4",
+      "bytes": 1249,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/final/stress/check_windows.py",
+      "sha256": "4a0591d4a8a27e6495e6e5f1eab956b33bbef32026e57f89f7403cfbed40128b",
+      "bytes": 1976,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/final/stress/windows.cpp",
+      "sha256": "5bdadc7d2f607e3cb5530525f4bb049489db11b3118774d3653bd3ddd78cb6cf",
+      "bytes": 2848,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/final/test_bench.py",
+      "sha256": "5fbdd04f17dd447590cc314cdf505d4fdfe47b6bc89bb4d187a54be34370122a",
+      "bytes": 13507,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/final/totals.cuh",
+      "sha256": "44c5165b217dbc22deb60b66029c2bf23405986fd4f71e48bd98928e93ba86f5",
+      "bytes": 1396,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/final/variants.py",
+      "sha256": "94af4321b840f716e9d148c7534a6586a03e4466f7d183fcb580e5cbe20d2024",
+      "bytes": 1713,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -11553,6 +12117,12 @@
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
+      "path": "examples/research/duet/experience/cuda/production.py",
+      "sha256": "3cb57a1c4f522961766edfc46bb93b32f7bea16f7f3fa980628a9b206b9132f6",
+      "bytes": 15245,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
       "path": "examples/research/duet/experience/cuda/protocol.hpp",
       "sha256": "c071262084fee3770431cbe470d751fd885672949368e81dd31bb8c85b2076f0",
       "bytes": 438,
@@ -11571,6 +12141,120 @@
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
+      "path": "examples/research/duet/experience/cuda/sprint/README.md",
+      "sha256": "a36d6b1c01a32e962da2966c06c1ef34c92f545b5b8a4c7673b9248d0b9b2fc6",
+      "bytes": 9583,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/sprint/advance.cuh",
+      "sha256": "d58b96c2e7b670b9a858a3268f1a83e47870156b158106b79c9b7c13867aa68c",
+      "bytes": 11842,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/sprint/bench.py",
+      "sha256": "138d8e46afbfd91977b8efa2b687f9871d3b4ba164fae0f4099518522cd20b50",
+      "bytes": 8608,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/sprint/births.cuh",
+      "sha256": "edafb2db3b68af954a409ce769208b2760ae758b9fb5b5d43ba63050bf6f1147",
+      "bytes": 9825,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/sprint/policy.cuh",
+      "sha256": "af6e2930544d134a9e703e3ef0ec6b23d08a06097871d9e7ae2f1de1f73190fd",
+      "bytes": 5677,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/sprint/prefix.cuh",
+      "sha256": "7dcb0efa2360ab81d66cd24630bd6baf49b9283df0ade963aa60095a7eba300c",
+      "bytes": 2410,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/sprint/replay.cpp",
+      "sha256": "c5154b55bf6e449f670f41b17978ee1768bdb256ade265b149da5bb6f6d5fc75",
+      "bytes": 2953,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/sprint/runner.cu",
+      "sha256": "b10fc98e685b46f44e2f30d3c63e4e2c5c1d83cfc231b01434814dba1aaeb2fd",
+      "bytes": 6865,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/stream/README.md",
+      "sha256": "5df6dbaf08f9c10c1a8a1baabaae15316297e0b005f708be2063f6c9703a82d7",
+      "bytes": 12274,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/stream/advance.cuh",
+      "sha256": "883621f060706ea5274f8ae167b05c8e86a48a5631fd24ffa01ee7ec83a8ef03",
+      "bytes": 13424,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/stream/alleles.cuh",
+      "sha256": "c06acf1133bd14cc144fe132ac3191e0b57c26b41091d68dd403be08f1654559",
+      "bytes": 7223,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/stream/bench.py",
+      "sha256": "850f734945f629f13fba77234e59e640004352e06c964d1668d395ac8b78bc03",
+      "bytes": 15789,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/stream/cache.cuh",
+      "sha256": "31fe953080ef207784fb41dbaa756a7964b48630f148188a936c88dfe6f26405",
+      "bytes": 4614,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/stream/policy.cuh",
+      "sha256": "d34dcd4d4216a9259f383df663a19d02c80a34bc1298b48e60c613c08595ccbc",
+      "bytes": 5828,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/stream/pool.cuh",
+      "sha256": "fabc549c8b0076241b4eef828459adb580863fef2b6b111fc7cfde1db30484ce",
+      "bytes": 3408,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/stream/replay.cpp",
+      "sha256": "2f438ed0fe3d51ca1f77be0cc8d969fa50a0594b0f106e4c9439d9cc8f5321d7",
+      "bytes": 2168,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/stream/runner.cu",
+      "sha256": "130191221506e99e12a57218303bd93fb8b3421fa9ac09668a410a0c91a07d43",
+      "bytes": 19554,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/stream/weather.cuh",
+      "sha256": "57ab4b570565a9017b04dbb552cf1a406088b1bd25979253b5a7ed1ced368af8",
+      "bytes": 3660,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/stream/work.py",
+      "sha256": "7e34dab00c7f9e97a4f28300cdbaafda39c9a4d7a057703ae7e01eaafcff81dd",
+      "bytes": 4533,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
       "path": "examples/research/duet/experience/cuda/test_backend.py",
       "sha256": "d252111240e0e1121bb5a4edd714a02259df54fdab291fc4a927eca0557ce8c8",
       "bytes": 9739,
@@ -11580,6 +12264,12 @@
       "path": "examples/research/duet/experience/cuda/test_campaign.py",
       "sha256": "88e83f98a1bf0be8e7c635febc43b6cb7fd2540bd7c3cbd671686df0da986f09",
       "bytes": 7723,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/test_production.py",
+      "sha256": "8a88f15f106ea61885ec1ee61a764dbb91898b7627fb4963576fe1d8c6fc824b",
+      "bytes": 9013,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -24358,8 +25048,8 @@
     },
     {
       "path": "tests/release/test_privacy_guard.py",
-      "sha256": "b8a9fdbf803d4599a482c6a71f20d3f158a025a030f963c79b37155d580c3c22",
-      "bytes": 3988,
+      "sha256": "a4801aacde61365763891be1b66263fbf01817282d51f7846b7c244d4b5c5eff",
+      "bytes": 5995,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -30777,6 +31467,12 @@
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
+      "path": "tools/release/historical-privacy-exceptions.json",
+      "sha256": "b31bd5eeb9f749a5783234ee711c32982cbc2dbf6d58a857719ba3da5d197da9",
+      "bytes": 17809,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
       "path": "tools/release/privacy-exceptions.json",
       "sha256": "4bd07d109a02c229c85e32d78a71c4a68808f7c6d44e871403ca390a24b974ac",
       "bytes": 53336,
@@ -30784,8 +31480,8 @@
     },
     {
       "path": "tools/release/privacy_guard.py",
-      "sha256": "2e736d276400d621d4af929392f15ac2287c0dec8f113c7d1fc255660ec67d2e",
-      "bytes": 5679,
+      "sha256": "2bcc7c7315f3ba3849101695abc2b41f1dff85a060ec1b48e9e4ed2bdfd0c4ea",
+      "bytes": 8473,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {

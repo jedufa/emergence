@@ -1,0 +1,17 @@
+# From discovery to a locked recovery forecast
+
+In A all seven selected survivors recovered after 256 ticks without access to the third balance and died after 512, though all seven were still alive at restoration. We saw these results. The following extension is designed to find where a simple explanation fails. Survey B is still running. Its timing outcomes have not been generated. No B recovery observation may enter the fitting procedure.
+
+## Cohorts, measurements and predictions
+
+Select up to sixteen origins per cohort using exactly the temporal study hash order, with intact survival and death on sustained substitution in the survey. Keep non-entrants outside this conditional question and preserve every selected history. A uses the original food field and opening losses of 256, 320, 384, 448, 512 ticks. Duplicated A measurements at 256 and 512 check the implementation.
+
+Generate a full-loss history once per context, logging features at each possible restoration time. Actual values of the last three balances are preserved, only access to the third one in scoring is replaced by the second. Use only these measurements to forecast the survival of a separate branch where true access returns immediately after a given census. Verify that every dispatched trial agrees with the full-loss observations up to and including that census. This checks temporal leakage. A post-restoration outcome is any agent alive at elapsed 14,400.
+
+Candidates are duration (shorter is better), number alive, total energy, agents holding 60 or more, number of adjacent opposite-type pairs, pairs where both have at least 60, and the number of agents of the less common mating type. Measure pre-action state, so adjacency and energy do not establish that agents will actually mate or even rest. Compare simple one-variable cutoffs using leave-one-origin-out training on A and normal classification error. Fit cutoffs on observed values plus one boundary beyond the largest. With tied losses choose the midpoint of the widest interval with equal classification, settling further ties deterministically. Compare all features and favor simpler earlier entries on ties. Freeze each final fit before B. Scores in A are tuning evidence.
+
+## New tests
+
+On B repeat the five durations using original fields and two common alternative fields (2870000039 and 2870104800). Keep the original and alternative groups separate. Each origin/field gets intact and sustained-substitution comparisons first. Test all five pulses in each original matched context. In extra fields test pulses only after intact survival and sustained-substitution extinction. Record skipped contexts. Evaluate locked A rules on B original fields, including any exception to the 256/512 observation. Separately describe new fields within matched histories. Score each independent origin equally and report the full denominator, including failed controls. No p-values from treating timings or branches as independent origins.
+
+The test includes an adaptive sampling exercise. Simulate a policy that can purchase only three of five durations per matched context. After seeing two outcomes, prioritize the unobserved timing closest to the learned cutoff where a surprise could reverse the forecast. Compare a prechosen three-duration schedule (256, 384, 512) against that policy across full grids. This exercise cannot validate prevalence outside the selected cohort or yield extra independent origins.
