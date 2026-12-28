@@ -17,3 +17,17 @@ while the host is checked. These are independently admitted jobs on
 the fixed subset. All scientific comparisons still require complete
 native audits. Neither a smaller cohort nor additional retries can
 increase the total number of distinct origins.
+
+The five-arm 792 copy panel passed ERG's native audit. The seven-arm
+fresh panel subsequently entered the same hold at 5,504 of 5,544 rows,
+with 40 unconfirmed in flight. Its native audit had not started. The
+next status check again returned a free GPU. The research interface
+permits pause and cancellation for native panels. Only the fixture
+template advertises resume. A successful client exit can report a hold.
+Read both state and audit status and require the complete approved export.
+
+The expansion changed the analysis digest with the gateway revision.
+The copy and fresh frozen plans agree on the new digest. The copy
+export matches its frozen plan. The native engine digest is unchanged.
+[Verification](verify.py) now checks the exact source and analysis pair
+on every completed export. Unknown pairs fail verification.

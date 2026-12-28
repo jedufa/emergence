@@ -44,7 +44,8 @@ class Checks(unittest.TestCase):
         p, s = self.plan, self.summary
         p.update(control_arm="base", arms=p["arms"][1::-1])
         s.update(assigned_rows=76, committed_rows=76, early_extinctions=62,
-                 source_revision="2" * 40, arms=s["arms"][1::-1], contrasts=s["contrasts"][:1])
+                 source_revision=v.EXPANDED, analysis_sha256=v.ANALYSES[v.EXPANDED],
+                 arms=s["arms"][1::-1], contrasts=s["contrasts"][:1])
         for i, label in enumerate(("base", "outcome")):
             p["arms"][i]["arm_id"] = label
             s["arms"][i].update(arm_id=label, informative_controls=0 if i else 7)
@@ -62,6 +63,12 @@ class Checks(unittest.TestCase):
     def test_repeated_arm_relabelled(self):
         self.plan["arms"][2].update(self.plan["arms"][0], arm_id="another")
         self.reject("duplicate arm")
+
+    def test_analysis_is_specific_to_the_frozen_source(self):
+        self.summary["source_revision"] = self.record["source_revision"] = v.EXPANDED
+        self.reject("analysis_sha256")
+        self.summary["source_revision"] = self.record["source_revision"] = "0" * 40
+        self.reject("unrecognized analysis revision")
 
     def test_receipt_must_match(self):
         self.record["native_receipt_sha256"] = "0" * 64

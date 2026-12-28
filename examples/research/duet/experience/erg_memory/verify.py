@@ -15,7 +15,13 @@ import re
 HERE = Path(__file__).resolve().parent
 PREFIX = 57_600
 CHALLENGE = 14_400
-ANALYSIS = "19ff1b691e48bf3ce25d8f317476eb724dfc1798ce8d20052faf10dea6da46c9"
+# Bind each deployed analysis to the source recorded on its frozen plan.
+ORIGINAL = "9059fb287ae1cf979b378b662818895a20f403e2"
+EXPANDED = "827b8358421880ae7b45740425e3a79122f5c83e"
+ANALYSES = {
+    ORIGINAL: "19ff1b691e48bf3ce25d8f317476eb724dfc1798ce8d20052faf10dea6da46c9",
+    EXPANDED: "5c05d746293bec914389158324a3fed822d0fe48b6a570a0faab7d2cf743cca0",
+}
 
 
 def require(condition, where):
@@ -125,11 +131,12 @@ def check_work(plan, record, complete):
 def check_summary(plan, record, conditions):
     """Return disjoint counts per condition and per ordered outcome pair."""
     s = record["summary"]
+    require(record["source_revision"] in ANALYSES, "unrecognized analysis revision")
     n, control = plan["founders"], plan["control_arm"]
     total = n * len(conditions)
     exact(s, assigned_rows=total, committed_rows=total, independent_founders=n,
           observed_founders=n, missing_rows=0, contradictions=[], truncated=False,
-          analysis_sha256=ANALYSIS, **{k: record[k] for k in (
+          analysis_sha256=ANALYSES[record["source_revision"]], **{k: record[k] for k in (
               "source_revision", "audit_state", "plan_sha256", "native_receipt_sha256")})
     require(re.fullmatch("[0-9a-f]{64}", s["snapshot_sha256"]), "snapshot digest")
     for key in ("controls", "limitations"):

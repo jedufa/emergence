@@ -21,12 +21,12 @@ def panel(name):
     arms = d.DESIGNS[name]
     rows = len(arms) * N
     control = arms[0]
-    shared = dict(source_revision="1" * 40, audit_state="verified_complete",
+    shared = dict(source_revision=d.verify.ORIGINAL, audit_state="verified_complete",
                   plan_sha256="2" * 64, native_receipt_sha256="3" * 64)
     timestamp = "2026-12-28T16:23:00Z"
     summary = dict(**shared, assigned_rows=rows, committed_rows=rows,
                    independent_founders=N, observed_founders=N, early_extinctions=rows-len(arms)*E,
-                   analysis_sha256=d.verify.ANALYSIS, missing_rows=0, contradictions=[],
+                   analysis_sha256=d.verify.ANALYSES[d.verify.ORIGINAL], missing_rows=0, contradictions=[],
                    truncated=False, controls=["synthetic"], limitations=["synthetic"],
                    observed_at=timestamp, snapshot_sha256="4"*64, arms=[], contrasts=[])
     for i, a in enumerate(arms):
