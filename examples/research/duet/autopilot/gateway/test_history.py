@@ -21,13 +21,22 @@ def test_native_history_survives_exit_restart_and_later_report(tmp_path):
     observation = dict(id=identifier, state="running", observed_at=panel.utc(now),
                        progress=dict(total=8, completed=4, batches=1, in_flight=4,
                                      logical_world_ticks=20, physical_world_ticks=8,
-                                     batch_seconds=1, remaining_seconds=1))
+                                     batch_seconds=1, remaining_seconds=1.6))
     monitoring = dict(campaigns=[observation], available=True, devices=[], processes=[],
                       process_query_complete=True, processes_truncated=False)
     with Coordinator(root, Policy(cfg), clock=lambda: now, revision=REVISION) as service:
         service.reconcile_monitor(policy, monitoring, {}, [])
         service.tick()  # The fixture scheduler must ignore owner-native jobs.
-        assert service.row("jobs", "researcher", identifier)["state"] == "running"
+        row = service.row("jobs", "researcher", identifier)
+        assert row["state"] == "running"
+        with http(service) as (client, _):
+            status, state = client.call("get_job", resource_id=identifier)
+            assert status == 200 and state["progress"]["eta_seconds"] == 2
+            state["progress"]["eta_seconds"] = 1.6  # Prior release's persisted form.
+            service.db.execute("UPDATE jobs SET payload=? WHERE id=?", (wire.encode(state), identifier))
+            service.db.commit()
+            assert client.call("get_job", resource_id=identifier)[1]["progress"]["eta_seconds"] == 2
+            assert client.call("list_jobs")[1]["items"][0]["progress"]["eta_seconds"] == 2
         second = deepcopy(monitoring)
         second["campaigns"][0]["process_id"] = "replacement-process"
         service.reconcile_monitor(policy, second, {}, [])

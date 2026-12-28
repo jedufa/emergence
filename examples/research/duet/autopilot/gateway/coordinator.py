@@ -7,6 +7,7 @@ import base64
 from contextlib import contextmanager
 import fcntl
 import json
+import math
 import os
 import re
 from pathlib import Path
@@ -84,6 +85,15 @@ def owned(row):
     if row is None:
         wire.fail(404, "not_found", "Resource unavailable.")
     return row
+
+
+def job_document(row):
+    job = json.loads(row["payload"])
+    eta = job["progress"]["eta_seconds"]
+    if isinstance(eta, float):
+        # Earlier observers stored the native producer's fractional estimate.
+        job["progress"]["eta_seconds"] = math.ceil(eta)
+    return job
 
 
 class Coordinator:
@@ -602,7 +612,7 @@ class Coordinator:
         if operation in ("get_job", "get_summary", "list_artifacts"):
             row = self.visible_job(owner, policy, identifier)
             if operation == "get_job":
-                return json.loads(row["payload"])
+                return job_document(row)
             self.check_report_approval(row, policy)
             snapshot = self.snapshot(row, query.get("snapshot_id"))
             if operation == "get_summary":
@@ -716,7 +726,8 @@ class Coordinator:
                                 (token, owner, route, filters, position, upper, now + PAGE_TTL))
         # The numeric sequence is private. The watermark is a stable scoped label.
         mark = wire.sha(wire.encode([owner, route, filters.hex(), upper]))
-        return dict(items=[json.loads(row["payload"]) for row in selected],
+        read_item = job_document if table == "jobs" else lambda row: json.loads(row["payload"])
+        return dict(items=[read_item(row) for row in selected],
                     page=dict(next_cursor=token, has_more=more, watermark=mark))
 
     def resume(self, owner, policy, now):
@@ -850,7 +861,7 @@ class Coordinator:
                     job = json.loads(row["payload"])
                     job.update(state="unknown", audit_state="unavailable",
                                terminal_reason="native_process_no_longer_observed")
-                    job["progress"].update(in_flight_rows=None, eta_seconds=None)
+                    job["progress"].update(in_flight_rows=None, eta_seconds=None, eta_method=None)
                     self.save_job(row, job, now, "interruption")
 
     def reconcile_progress(self, owner, observation, manifest, now, *, after_exit=False):
@@ -871,11 +882,14 @@ class Coordinator:
             if isinstance(value, str) and re.fullmatch(pattern, value):
                 job[key] = value
         progress = observation["progress"]
+        estimate = progress["remaining_seconds"] if state == "running" else None
         job["progress"].update(assigned_rows=progress["total"], committed_rows=progress["completed"],
                                in_flight_rows=progress["in_flight"], committed_batches=progress["batches"],
                                logical_world_ticks=progress["logical_world_ticks"],
                                physical_world_ticks=progress["physical_world_ticks"],
-                               active_batch_seconds=progress["batch_seconds"], eta_seconds=progress["remaining_seconds"])
+                               active_batch_seconds=progress["batch_seconds"],
+                               eta_seconds=math.ceil(estimate) if estimate is not None else None,
+                               eta_method="native_status" if estimate is not None else None)
         job["native_observation"] = dict(provenance="native_status", report_sha256=None, remote_control=False)
         status_digest = manifest.get("_status_digest")
         if not after_exit:
@@ -902,7 +916,7 @@ class Coordinator:
                    source_revision=report.source_revision, plan_sha256=report.plan_sha256,
                    terminal_reason=None, native_observation=dict(provenance="sealed_retained_report",
                    report_sha256=report.digest, remote_control=False))
-        job["progress"].update(report.progress)
+        job["progress"].update(report.progress, eta_method=None)
         self.db.execute("UPDATE observed_campaigns SET report_sha256=?,last_seen=? WHERE job_id=?",
                         (report.digest, now, report.job_id))
         if not approved:
