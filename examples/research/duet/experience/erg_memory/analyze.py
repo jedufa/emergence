@@ -160,6 +160,27 @@ def summarize(cohort, start=0):
     return out
 
 
+def nested_copy_bounds(cohorts):
+    """Post hoc worst-case losses using measured intervals of the ordered panel."""
+    keys = v.keys(8192)
+    a, b = map(set, zip(*keys))
+    overlap = a & b
+    comparisons = {"withdraw": (1, 0, 1), "row3": (1, 0, 2), "exchange": (1, 2, 0)}
+    bounds = dict.fromkeys(comparisons, 0)
+    intervals = []
+    for lo, hi in ((38, 792), (792, 2048), (2048, 8192)):
+        suffix = cohorts[hi].net(cohorts[lo])
+        # Each retained structural success contributes one to the gap
+        # only when substitution has eliminated all successes.
+        v.require(suffix.alive[(1, 0, 4)] == 0, "substitution survivor in suffix")
+        touched = sum(x in overlap or y in overlap for x, y in keys[lo:hi])
+        retained = {k: suffix.pair(COPY, c)["retained"] for k, c in comparisons.items()}
+        for k, count in retained.items():
+            bounds[k] += max(0, count - touched)
+        intervals.append(dict(start=lo, stop=hi, touched=touched, retained=retained))
+    return dict(intervals=intervals, minimum_loss_gaps=bounds)
+
+
 def analyze(panels):
     cohorts, engines = {}, set()
     for plan, record in panels.values():
@@ -176,6 +197,11 @@ def analyze(panels):
         if n == 2048:
             v.require(792 in cohorts, "missing 792 prefix")
             result["2048-792"] = summarize(cohort.net(cohorts[792]), 792)
+    required = {COPY, (1, 0, 4), (1, 0, 1), (1, 0, 2), (1, 2, 0)}
+    if all(n in cohorts and required <= cohorts[n].alive.keys()
+           and all(cohorts[n].intersection(COPY, c) is not None for c in required)
+           for n in (38, 792, 2048, 8192)) and cohorts[8192].alive[(1, 0, 4)] == 0:
+        result["8192-38"]["nested_copy_bounds"] = nested_copy_bounds(cohorts)
     return result
 
 

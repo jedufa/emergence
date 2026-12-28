@@ -61,6 +61,15 @@ class Analyses(unittest.TestCase):
         pair = extra["paired"]["copy_vs_copy_lag3"]
         self.assertEqual((pair["losses"], pair["gains"]), (29, 1))
 
+    def test_nested_exclusion_reuses_no_pilot_success(self):
+        full = a.analyze(a.v.verify())["8192-38"]
+        bounds = full["nested_copy_bounds"]
+        self.assertEqual([x["touched"] for x in bounds["intervals"]], [12, 21, 98])
+        self.assertEqual(bounds["minimum_loss_gaps"], {"withdraw": 4, "row3": 19, "exchange": 17})
+        for name in bounds["minimum_loss_gaps"]:
+            self.assertEqual(sum(r["retained"][name] for r in bounds["intervals"]),
+                             full["paired"]["copy_vs_copy_" + name]["retained"])
+
     def test_pilot(self):
         x = a.analyze(a.v.verify())["38"]
         self.assertEqual(x["growth"]["any"], [3,3])

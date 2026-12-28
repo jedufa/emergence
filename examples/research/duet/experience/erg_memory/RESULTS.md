@@ -1,6 +1,59 @@
-# Which populations survive depends on how memory grows
+# Survival depends on the third past balance across 8,192 simulated founders
 
 28 December 2026 · [Research goal](../../../../../ROADMAP.md#start-here) · [Plan](PLAN.md) · [Admission record](ADMISSION.md)
+
+## What the recovered GPU panel established
+
+With copy growth, 1,841 of 8,192 populations reached the challenge.
+**164 survived with their original readings. Zero survived when scoring
+used the second most recent balance in place of the third.** The expected
+loss was visible in the pilot, the next 754, the next 1,256 and the final
+6,144 origins. These intervals had respectively 3, 20, 25 and 116 intact
+survivors. They partition one fixed assignment schedule.
+
+| Change at challenge | Survivors | Intact successes lost | Failures rescued | Intact successes retained |
+| --- | ---: | ---: | ---: | ---: |
+| Replace third reading with second | 0 | 164 | 0 | 0 |
+| Withdraw all marked inputs | 139 | 30 | 5 | 134 |
+| Withdraw row-three marks | 159 | 11 | 6 | 153 |
+| Independent exchange | 164 | 13 | 13 | 151 |
+
+Exchange preserved the total while changing which 26 origins succeeded.
+Removing marked wiring once at entry left many successes intact. Replacing
+a reading throughout challenge scoring eliminated all of them. These
+interventions differ in timing and scope, so their magnitude alone cannot
+locate where the memory is stored.
+
+Excluding the known 38 leaves 161 intact successes. Substitution lost
+131 more than full withdrawal, 150 more than row-three withdrawal and
+148 more than exchange. Between 107 and 131 intact successes in this
+extension would survive all three structural changes separately and
+fail on substitution. The recovered intact pair and withdrawal pair
+agree with the original five-arm outcomes. Each founder counts once.
+
+### Sensitivity to shared random inputs
+
+The [planned exclusion](EXPANSION.md) of all 131 indices touched by a
+cross-role key cannot by itself guarantee a positive 131-loss gap against
+full withdrawal. Removing the 66 affected field positions instead leaves
+a gap of at least 65. Neither calculation proves independence.
+
+A **post hoc** refinement uses the audited 792 and 2,048 prefixes.
+The three successive intervals after the pilot contain 12, 21 and 98
+indices touched by collisions anywhere on the full schedule. Full withdrawal
+retains 14, 17 and 100 intact survivors there. Even if every touched
+index were an intact survivor retained after withdrawal wherever possible,
+at least 2 + 0 + 2 = 4 would remain. The corresponding lower bounds are 19
+for row-three withdrawal and 17 for exchange. [The calculation](analyze.py)
+excludes the pilot from every bound.
+
+The 2,048 comparison alone contains 25 additional intact successes beyond
+the first 792. Substitution lost all 25. Removing all marked inputs lost
+eight and rescued one, row-three removal lost one and rescued two, and
+exchange lost four and rescued two. This tests the [copy prediction](EXTENSION.md).
+The 8,192 growth comparison currently covers copy growth only.
+
+## Which populations survive depends on how memory grows
 
 On 754 simulated founders beyond the pilot, 32 populations survived
 the challenge under at least one of three growth rules. **All 32 lost
