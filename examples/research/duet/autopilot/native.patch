@@ -1,0 +1,505 @@
+--- a/engine/perf/cuda_full_evolution_v2/native/full_evolution_v2.cu
++++ b/engine/perf/cuda_full_evolution_v2/native/full_evolution_v2.cu
+@@ -1,4 +1,5 @@
+-#if !defined(EIEL_W32_SERIAL_HOST) && !defined(EIEL_W32_WEEK) && !defined(EIEL_W32_DUET)
++// Modified for the Emergence local pilot using study hooks and command dispatch. See extract.py.
++#if !defined(EIEL_W32_SERIAL_HOST) && !defined(EIEL_W32_WEEK)
+ #include <ATen/cuda/CUDAContext.h>
+ #include <c10/cuda/CUDAGuard.h>
+ #include <c10/cuda/CUDAException.h>
+@@ -521,7 +522,7 @@
+ __device__ int controller_action(
+     const std::uint8_t* row, const int slot, const std::uint64_t mask,
+     const uint2 tick_key, const int gather_offset = 0
+-#if defined(EIEL_W32_SERIAL_HOST) || defined(EIEL_W32_DUET)
++#ifdef EIEL_W32_SERIAL_HOST
+     , const int* action_adjustments = nullptr
+ #endif
+ ) {
+@@ -579,7 +580,7 @@
+             );
+         }
+         if (action == 5) score += gather_offset;
+-#if defined(EIEL_W32_SERIAL_HOST) || defined(EIEL_W32_DUET)
++#ifdef EIEL_W32_SERIAL_HOST
+         // Add finite inputs before the ordinary score comparison and ties.
+         if (action_adjustments) score += action_adjustments[action];
+ #endif
+@@ -638,10 +639,6 @@
+     const int dy = min(raw_dy, kWorldWidth - raw_dy);
+     return dx + dy == 1;
+ }
+-
+-#ifdef EIEL_W32_DUET
+-#include "../../../../examples/research/duet/experience/cuda/overlay.hpp"
+-#endif
+ 
+ // Standalone research build only. Production builds omit every study hook.
+ #ifdef EIEL_W32_WEEK
+@@ -895,10 +892,15 @@
+         }
+     }
+     age[slot] = static_cast<std::uint16_t>(min(65535, static_cast<int>(age[slot]) + 1));
++    gate::meter(slot, next_energy, action,
++        action>=1 && action<=4 ? movement_debit(row, slot, science_world_control) : 0,
++        realized_intake[slot]);
+     energy[slot] = clamp_i16(next_energy);
+     health[slot] = clamp_i16(next_health);
+     const int lifespan = 384 + (abs(static_cast<int>(traits[expressed_trait_index(6, slot)])) & 127);
+     if (next_energy <= 0 || next_health <= 0 || static_cast<int>(age[slot]) > lifespan) {
++        gate::death(ids[slot], next_energy<=0, next_health<=0,
++                    static_cast<int>(age[slot]) > lifespan);
+         clear_alive(alive, slot);
+         occupancy[site] = kEmpty;
+         if (defer_counters) {
+@@ -1037,15 +1039,7 @@
+     const auto* alive = field<std::uint32_t>(row, kAliveWordsOffset);
+     const auto* ids = field<std::uint64_t>(row, kAgentIdOffset);
+     const auto* expressed_traits = field<std::int16_t>(row, kExpressedTraitOffset);
+-#ifdef EIEL_W32_DUET
+-    auto eligible = [=] __device__ (int j) {
+-        const int a = action_get(j);
+-        return a == 0 || (a == 5 && field<std::uint64_t>(row, kHeaderOffset)[kNextAbsoluteTick] < 2400);
+-    };
+-    if (!is_alive(alive, slot) || !eligible(slot) ||
+-#else
+     if (!is_alive(alive, slot) || action_get(slot) != 0 ||
+-#endif
+         energy[slot] < reproduction_energy_threshold) {
+         return kEmpty;
+     }
+@@ -1058,11 +1052,7 @@
+         ];
+         if (candidate == kEmpty || candidate == static_cast<std::uint16_t>(slot) ||
+             !is_alive(alive, static_cast<int>(candidate)) ||
+-#ifdef EIEL_W32_DUET
+-            !eligible(static_cast<int>(candidate)) ||
+-#else
+             action_get(static_cast<int>(candidate)) != 0 ||
+-#endif
+             energy[candidate] < reproduction_energy_threshold ||
+             (expressed_traits[expressed_trait_index(0, candidate)] < 0) == sex) {
+             continue;
+@@ -1171,9 +1161,7 @@
+     const int world,
+     const int event_tick_base,
+     const int minimum_energy
+-#ifdef EIEL_W32_DUET
+-    , duet::Overlay* study
+-#elif defined(EIEL_W32_WEEK)
++#ifdef EIEL_W32_WEEK
+     , Overlay* study
+ #endif
+ ) {
+@@ -1193,9 +1181,13 @@
+     auto* parent_b_ids = field<std::uint64_t>(row, kParentBIdOffset);
+     for (int slot = 0; slot < kCapacity; ++slot) {
+         site_winner_slots[slot] = static_cast<int>(
+-            choose_min_uid_mate(row, slot, action_get, minimum_energy)
++            choose_min_uid_mate(row, slot, [&](int j) {
++                const int act = action_get(j);
++                return act == 5 && tick < gate::duration ? 0 : act;
++            }, minimum_energy)
+         );
+     }
++    gate::observe(row, tick, action_get, site_winner_slots, minimum_energy);
+     for (int slot = 0; slot < kCapacity; ++slot) {
+         const int mate = site_winner_slots[slot];
+         slot_plans[slot] = -1;
+@@ -1274,10 +1266,7 @@
+         occupancy[site] = static_cast<std::uint16_t>(child);
+         set_alive(alive, child);
+         action_set(child, 0);
+-#ifdef EIEL_W32_DUET
+-        duet::born(*study, row, leader, parent_b, child, tick_rng_key,
+-                   (capability_mask & kMutation) != 0u);
+-#elif defined(EIEL_W32_WEEK)
++#ifdef EIEL_W32_WEEK
+         week_birth(study, row, leader, parent_b, child, tick_rng_key, tick);
+ #endif
+         write_event(
+@@ -1899,18 +1888,11 @@
+     , const int* adjustments = nullptr, int* realized_intake = nullptr
+ #endif
+ #endif
+-#ifdef EIEL_W32_DUET
+-    , duet::Overlay* studies = nullptr
+-#elif defined(EIEL_W32_WEEK)
++#ifdef EIEL_W32_WEEK
+     , Overlay* studies = nullptr
+ #endif
+ ) {
+-#ifdef EIEL_W32_DUET
+-    auto* study = studies + blockIdx.x;
+-#ifndef EIEL_W32_SERIAL_HOST
+-    constexpr int minimum_energy = 60;
+-#endif
+-#elif defined(EIEL_W32_WEEK)
++#ifdef EIEL_W32_WEEK
+     if (!studies) {
+         if (threadIdx.x == 0) {
+             field<std::uint64_t>(state + blockIdx.x * row_stride, kHeaderOffset)[kStatus] = 9u;
+@@ -2063,7 +2045,7 @@
+             action_get, action_set, plan_winner, slot_plan,
+             world_events, event_counts, static_cast<int>(blockIdx.x), event_tick_base,
+             (capability_mask & kBalancedTransfer) ? max(30, minimum_energy) : minimum_energy
+-#if defined(EIEL_W32_WEEK) || defined(EIEL_W32_DUET)
++#ifdef EIEL_W32_WEEK
+             , study
+ #endif
+         );
+@@ -2108,18 +2090,11 @@
+     const std::int64_t science_event_birth_provenance_stride,
+     const int temporal_k,
+     const std::uint64_t uniform_capability_mask
+-#ifdef EIEL_W32_DUET
+-    , duet::Overlay* studies
+-#elif defined(EIEL_W32_WEEK)
++#ifdef EIEL_W32_WEEK
+     , Overlay* studies
+ #endif
+ ) {
+-#ifdef EIEL_W32_DUET
+-    auto* study = studies + blockIdx.x;
+-    const bool developing = (uniform_capability_mask & kMutation) != 0u;
+-    __shared__ std::uint16_t diffused[kSites];
+-    __shared__ int bills[kWarpsPerBlock];
+-#elif defined(EIEL_W32_WEEK)
++#ifdef EIEL_W32_WEEK
+     Overlay* study = studies + blockIdx.x;
+ #endif
+     __shared__ unsigned long long winner_uids[kSites];
+@@ -2191,9 +2166,7 @@
+         );
+     const int mutation_step = science_world_control == nullptr
+         ? 1 : static_cast<int>(science_world_control[kScienceMutationStep]);
+-#ifdef EIEL_W32_DUET
+-    constexpr int requested_threshold = 60;
+-#elif defined(EIEL_W32_WEEK)
++#ifdef EIEL_W32_WEEK
+     constexpr int requested_threshold = 30;
+ #else
+     const int requested_threshold = science_world_control == nullptr
+@@ -2323,14 +2296,6 @@
+             }
+         }
+         __syncthreads();
+-#ifdef EIEL_W32_DUET
+-        if (!header[kActiveCount]) return;
+-        auto* waste = field<std::uint16_t>(row, kWasteOffset);
+-        for (int site = threadIdx.x; site < kSites; site += kThreads)
+-            diffused[site] = duet::transport(waste, site);
+-        __syncthreads();
+-        int owed = 0;
+-#endif
+ #ifdef EIEL_W32_WEEK
+         // Every lane observes the same immutable schedule. Finish the
+         // single-writer snapshot before any site advances this tick.
+@@ -2341,9 +2306,6 @@
+ #endif
+         std::uint64_t packed_tick_deltas = 0u;
+         for (int site = static_cast<int>(threadIdx.x); site < kSites; site += kThreads) {
+-#ifdef EIEL_W32_DUET
+-            waste[site] = diffused[site];
+-#endif
+             packed_tick_deltas += update_site(
+                 row, site, tick, site_tick_rng_key, capability_mask,
+                 science_world_control, true
+@@ -2357,19 +2319,7 @@
+             int action = 0;
+             std::uint16_t target = position[slot];
+             if (is_alive(alive, slot)) {
+-#ifdef EIEL_W32_DUET
+-                int scores[kActions];
+-                duet::scores(*study, slot, developing, scores);
+-                action = controller_action(row, slot, capability_mask, site_tick_rng_key, 0, scores);
+-                duet::observe(*study, row, slot, action, tick, developing);
+-                if (duet::owes(*study, row, slot, site_tick_rng_key)) {
+-                    if (developing) ++owed;
+-                    else {
+-                        --energy[slot];  // already scored at the pre-payment balance
+-                        ++study->tally[slot].paid;
+-                    }
+-                }
+-#elif defined(EIEL_W32_WEEK)
++#ifdef EIEL_W32_WEEK
+                 const int offset = week_offset(study, row, slot, site_tick_rng_key, tick);
+                 action = controller_action(row, slot, capability_mask, site_tick_rng_key, offset);
+                 week_action(study, row, slot, action, tick);
+@@ -2410,35 +2360,7 @@
+                     is_alive(alive, slot) ? static_cast<std::uint8_t>(action) : 0u;
+             }
+         }
+-#ifdef EIEL_W32_DUET
+-        if (developing) {
+-            for (int d = kWarpSize / 2; d; d >>= 1)
+-                owed += __shfl_down_sync(0xffffffffu, owed, d);
+-            if (threadIdx.x % kWarpSize == 0) bills[threadIdx.x / kWarpSize] = owed;
+-        }
+-#endif
+         __syncthreads();
+-#ifdef EIEL_W32_DUET
+-        if (developing && threadIdx.x < kWarpSize) {
+-            int bill = 0;
+-            for (int w = 0; w < kWarpsPerBlock; ++w) bill += bills[w];
+-            if (bill) {
+-                // Compact alive bits in ascending slot order in a single warp.
+-                // Reuse scratch before mating. Only the draws are serial.
+-                const int bit = threadIdx.x;
+-                const auto lower = (1u << bit) - 1u;
+-                int count = 0;
+-                for (int word = 0; word < kCapacity / kWarpSize; ++word) {
+-                    const auto bits = alive[word];
+-                    if (bits & (1u << bit))
+-                        mate_choices[count + __popc(bits & lower)] = word * kWarpSize + bit;
+-                    count += __popc(bits);
+-                }
+-                __syncwarp(0xffffffffu);
+-                if (bit == 0) duet::pool(*study, row, site_tick_rng_key, bill, mate_choices, count);
+-            }
+-        }
+-#endif
+         for (int site = static_cast<int>(threadIdx.x); site < kSites; site += kThreads) {
+             winner_uids[site] = std::numeric_limits<unsigned long long>::max();
+         }
+@@ -2503,22 +2425,15 @@
+             }
+             commit_attack_for_slot(row, attacker, static_cast<int>(actions[attacker]));
+         }
+-        // Capture every owned bit before any effects can clear a neighboring
+-        // bit of the same packed word. Attacks change health but never liveness.
+-        unsigned effect_slots = 0u;
+-        static_assert(kMaxAgentsPerLane <= 32);
+-        for (int slot = static_cast<int>(threadIdx.x); slot < kCapacity; slot += kThreads) {
+-            if (is_alive(alive, slot)) effect_slots |= 1u << (slot / kThreads);
+-        }
+         __syncthreads();
+         for (int slot = static_cast<int>(threadIdx.x); slot < kCapacity; slot += kThreads) {
+-            if ((effect_slots >> (slot / kThreads)) & 1u) {
++            if (is_alive(alive, slot)) {
+                 const std::uint64_t agent_deltas = apply_agent_effects(
+                     row, slot, static_cast<int>(actions[slot]), capability_mask,
+                     science_world_control, true,
+                     world_events, event_counts, static_cast<int>(blockIdx.x),
+                     event_tick_base + slot, tick
+-#if defined(EIEL_W32_WEEK) || defined(EIEL_W32_DUET)
++#ifdef EIEL_W32_WEEK
+                     , study->spoiled
+ #endif
+                 );
+@@ -2763,12 +2678,7 @@
+                     science_birth_sites,
+                     science_birth_base
+                 );
+-#ifdef EIEL_W32_DUET
+-                if (lane == 0) {
+-                    duet::born(*study, row, leader, mate,
+-                        static_cast<int>(child_slots_by_rank[rank]), site_tick_rng_key, developing);
+-                }
+-#elif defined(EIEL_W32_WEEK)
++#ifdef EIEL_W32_WEEK
+                 if (lane == 0) {
+                     week_birth(study, row, leader, mate,
+                         static_cast<int>(child_slots_by_rank[rank]), site_tick_rng_key, tick);
+@@ -2825,10 +2735,6 @@
+         if (header[kStatus] != 0u) {
+             return;
+         }
+-#ifdef EIEL_W32_DUET
+-        for (int slot = threadIdx.x; slot < kCapacity; slot += kThreads)
+-            duet::remember(*study, row, slot);
+-#endif
+         finalize_tick_parallel(row, warp_summary_counts);
+         __syncthreads();
+     }
+@@ -2838,7 +2744,7 @@
+     }
+ }
+ 
+-#if defined(EIEL_W32_WEEK) || defined(EIEL_W32_DUET)
++#ifdef EIEL_W32_WEEK
+ }  // namespace
+ #else
+ __global__ void force_test_conditions_kernel(
+@@ -5032,5 +4938,5 @@
+         &force_full_capacity_benchmark_fixture_v2
+     );
+ }
+-#endif  // standalone research builds
++#endif  // EIEL_W32_WEEK
+ #endif  // EIEL_W32_SERIAL_HOST
+--- a/examples/research/duet/experience/filters/vote.cpp
++++ b/examples/research/duet/experience/filters/vote.cpp
+@@ -1,3 +1,4 @@
++// Modified for the Emergence local pilot using study hooks and command dispatch. See extract.py.
+ // Build using the observer hook from origin_link/motors.py in a disposable tree.
+ #include "../opening/long.cpp"
+ 
+@@ -6,9 +7,10 @@
+ enum Label { gap=1, rise=2, fall=4 };
+ 
+ struct Vote : LongWatch {
++    bool expire=false;
+     int mode;
+     unsigned char labels[kCapacity][6]{};
+-    bool joint[kCapacity]{};
++    bool joint[kCapacity]{},carrier[kCapacity]{};
+     mutable long exposed{}, targets{}, residual{};
+ 
+     Vote(const LongWatch& w,int m): LongWatch(w),mode(m) {}
+@@ -34,6 +36,7 @@
+             labels[j][i]=match(-1,0,1) ? gap : match(1,-1,0) ? rise : match(-1,1,0) ? fall : 0;
+             flags|=labels[j][i];
+         }
++        carrier[j]=bool(flags&gap);
+         joint[j]=(flags&gap) && (flags&(rise|fall));
+         return flags;
+     }
+@@ -45,17 +48,30 @@
+ 
+     void combine(const Arena& z,int j,int* dest,ReadingCounts& stats) const {
+         const auto& h=z.record[j];
+-        if (!joint[j] || h.age<3) return;
++        if (mode==8) return; // LongWatch performs the original global restriction
++        if (expire && field<std::uint64_t>(z.w.row,kHeaderOffset)[kNextAbsoluteTick]>=61200u) {
++            int ordinary[kActions];
++            z.net[j].scores(z.net[j].h.data(),z.env.gain,ordinary);
++            assert(std::equal(ordinary,ordinary+kActions,dest) && stats.altered==0);
++            return;
++        }
++        const bool interval=mode>=3;
++        const int companion=mode%3;
++        if (!(interval ? carrier[j] : joint[j]) || h.age<3) return;
+         ++exposed;
+         const auto& net=z.net[j];
+         int values[6]{},delta[kActions]{},scores[kActions];
+-        if (mode==neutral_vote) h.replay(net,limit,values,128,1,h.back(2));
++        if (interval || companion==neutral_vote) h.replay(net,limit,values,128,1,h.back(2));
+         for (int i=0;i<net.size();++i) {
+             const int factual=net.h[i];
+-            if (labels[j][i]&(rise|fall)) {
++            const bool replace_gap=interval && labels[j][i]==gap;
++            const bool recent=(labels[j][i]&(rise|fall)) && (!interval || companion!=intact_vote);
++            if (replace_gap || recent) {
+                 ++targets;
+-                if (mode==neutral_vote) residual+=values[i]!=0;
+-                else values[i]=mode==reverse_vote ? -factual : factual;
++                if (recent) {
++                    if (companion==neutral_vote) residual+=values[i]!=0;
++                    else values[i]=companion==reverse_vote ? -factual : factual;
++                }
+                 for (int k=0;k<kActions;++k)
+                     delta[k]+=(sgn(values[i])-sgn(factual))*z.env.gain*net.units[i].out[k];
+             } else values[i]=factual;
+@@ -89,12 +105,18 @@
+     if (!out) return 3;
+     boundary(*z,out,out);
+     if (std::fclose(out)) return 4;
+-    for (int i=-1;i<8;++i) {
+-        const unsigned f=i<0 ? seed : 4060000011u+10193u*unsigned(i);
++    std::cout << "READY" << std::endl;
++    unsigned f;
++    int request;
++    while (std::cin>>f>>request) {
++        if (request<0 || request>8) return 7;
++        restrict_third=(request==8);
+         const Habitat field(f,interleaved,2,limit,60);
+-        for (auto mode:{intact_vote,neutral_vote,reverse_vote}) {
++        {
++            const int mode=request==6 || request==7 ? request-2 : request;
+             auto copy=std::make_unique<Arena>(*z);
+             Vote w(source,mode);
++            w.expire=(request==6 || request==7);
+             int carriers=0,with_rise=0,with_fall=0,together=0;
+             for (int j=0;j<kCapacity;++j) if (copy->w.alive(j)) {
+                 const int flags=w.classify(*copy,j);
+@@ -107,7 +129,7 @@
+             }
+             for (int part=1;part<=4;++part) {
+                 w.exposed=w.targets=w.residual=0;
+-                std::cout<<f<<','<<mode<<','<<carriers<<','<<with_rise<<','<<with_fall<<','<<together<<',';
++                std::cout<<f<<','<<request<<','<<carriers<<','<<with_rise<<','<<with_fall<<','<<together<<',';
+                 window(seed,"pool128",*copy,w,field,mode==intact_vote ? "hard":"third",part,nullptr);
+             }
+         }
+--- a/examples/research/duet/experience/growth/field.hpp
++++ b/examples/research/duet/experience/growth/field.hpp
+@@ -1,3 +1,4 @@
++// Modified for the Emergence local pilot using study hooks and command dispatch. See extract.py.
+ #pragma once
+ #include "genome.hpp"
+ namespace {
+@@ -239,6 +240,8 @@
+                 assert(!test.inspect && test.constant==32);
+                 constant=observer.constant(j);
+             }
++            if constexpr (requires { observer.combine(z,j,dest,q); })
++                observer.combine(z,j,dest,q);
+             adjust_constant(w.row,j,constant,dest);
+         }
+         if (audit) {
+--- a/examples/research/duet/experience/level/study.hpp
++++ b/examples/research/duet/experience/level/study.hpp
+@@ -1,3 +1,4 @@
++// Modified for the Emergence local pilot using study hooks and command dispatch. See extract.py.
+ // Development comparison. No changes to the protocol's original observation loop.
+ #pragma once
+ #include "../report.hpp"
+@@ -84,7 +85,7 @@
+         assert(w.alive(j) && w.ids()[j]==birth.agent_id && e[j]==60);
+         for (auto uid:{birth.parent_a_id,birth.parent_b_id}) {
+             const int p=z.by_id.at(uid);
+-            assert(w.alive(p) && w.ids()[p]==uid && actions[p]==0);
++            assert(w.alive(p) && w.ids()[p]==uid && gate::allowed(actions[p], w.header()[kNextAbsoluteTick]-1));
+             assert(e[p]>=1 && e[p]<=32767-15);
+             e[p]=std::int16_t(e[p]+15);
+         }
+--- a/examples/research/duet/experience/opening/long.cpp
++++ b/examples/research/duet/experience/opening/long.cpp
+@@ -1,3 +1,5 @@
++// Modified for the Emergence local pilot using study hooks and command dispatch. See extract.py.
++static bool restrict_third=false;
+ // Four paired histories and their optional restrictions. No replay state as input.
+ #define main opening_screen_main
+ #include "world.cpp"
+@@ -64,7 +66,7 @@
+     }
+ };
+ 
+-void window(unsigned seed,const std::string& arm,Arena& z,LongWatch& w,const Habitat& env,
++void window(unsigned seed,const std::string& arm,Arena& z,auto& w,const Habitat& env,
+             const std::string& phase,int part,std::FILE* ledger) {
+     auto& m=gate::stats;
+     m.resting=m.mixed=m.gathering=m.forage_plus=m.forage_minus=m.forage_zero=0;
+@@ -75,9 +77,10 @@
+     Test test;
+     if (phase=="short") {
+         test.keep=2;
++        if constexpr (requires { w.keep; }) test.keep=w.keep;
+         test.pad=true;
+     } else if (phase=="third") {
+-        test.replace=3;
++        test.replace=restrict_third ? 3 : 0;
+         test.from=2;
+     } else test.inspect=true;
+     const auto c=play(z,env,mild ? 2400 : 3600,mild ? 144 : 384,true,test,w);
+@@ -92,6 +95,10 @@
+     assert(m.gather_parents==m.mixed+2*m.gathering);
+     assert(m.forage_plus+m.forage_minus+m.forage_zero==m.gather_parents);
+     assert(!m.gather_parents || (gate::duration && mild && part==1));
++
++    if constexpr (requires { w.exposed; })
++        std::cout<<w.exposed<<','<<w.targets<<','<<w.residual<<',';
++    else std::cout<<"0,0,0,";
+     m.emit();
+     w.roots(z);
+     std::cout<<gate::duration<<','<<w.first<<','<<w.grand<<','<<w.two<<','
+@@ -102,7 +109,7 @@
+ }
+ }
+ 
+-int main(int argc,char** argv) {
++int earlier_main(int argc,char** argv) {
+     unsigned seed;
+     std::string arm;
+     if ((argc!=2 && argc!=5) || !(std::cin>>seed>>arm>>gate::duration) ||
