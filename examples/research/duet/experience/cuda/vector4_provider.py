@@ -2,6 +2,8 @@
 
 from hashlib import file_digest
 import json
+import os
+import signal
 from pathlib import Path
 import subprocess
 import sys
@@ -122,9 +124,13 @@ class DuetProvider:
     provider_id = "duet_vector4"
     profile_id = PROFILE
 
-    def __init__(self, deadline, drain):
+    def __init__(self, deadline, drain, *, boundary_guard=None, max_width=WIDTH):
         self.deadline = deadline
         self.drain = drain
+        self.boundary_guard = boundary_guard
+        if type(max_width) is not int or not 1 <= max_width <= WIDTH:
+            raise ValueError("invalid native batch width")
+        self.max_width = max_width
 
     def execution_route_contract(self, plan, request=None):
         return ExecutionRouteContractV1(
@@ -139,7 +145,7 @@ class DuetProvider:
                     "arch": "sm_75",
                     "adapter": file_hash(Path(__file__)),
                     "k": production.K,
-                    "width": WIDTH,
+                    "width": self.max_width,
                 },
             ),
             # One panel per physical campaign batch. The Duet controller checks
@@ -202,23 +208,33 @@ class DuetProvider:
         destination = context.run_root / "durable" / "vector4"
         run = destination / "run"
         prefix = [sys.executable, "-uBS", HERE / "production.py"]
-        cmd = [*prefix, "--root", run, "--plan", rows, "--max-width", str(WIDTH)]
+        cmd = [*prefix, "--root", run, "--plan", rows, "--max-width", str(self.max_width)]
         if stage == "rehearsal":
             cmd = [*prefix, "rehearse", "--root", destination]
+        if self.boundary_guard is not None:
+            self.boundary_guard(run, None)
         print(f"{stage} starting vector4, {parameters['assignments']} assignments", flush=True)
         start = time.monotonic()
-        with subprocess.Popen(cmd) as child:
+        with subprocess.Popen(cmd, start_new_session=self.boundary_guard is not None) as child:
             try:
                 stopping = False
                 while child.poll() is None:
+                    if self.boundary_guard is not None:
+                        self.boundary_guard(run, child.pid)
                     remaining = self.deadline - time.monotonic()
                     if remaining <= 0:
+                        if self.boundary_guard is not None:
+                            # Only this invocation's process group owns this GPU attempt.
+                            try:
+                                os.killpg(child.pid, signal.SIGKILL)
+                            except ProcessLookupError:
+                                pass
                         raise TimeoutError("Duet stage budget expired")
                     if remaining <= self.drain and not stopping:
                         child.terminate()  # The controller drains its current batch.
                         stopping = True
                     try:
-                        child.wait(timeout=min(20, remaining))
+                        child.wait(timeout=min(1 if self.boundary_guard else 20, remaining))
                     except subprocess.TimeoutExpired:
                         context.storage_guard.enforce(
                             stage="duet_" + stage,

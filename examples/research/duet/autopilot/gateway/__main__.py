@@ -26,7 +26,7 @@ def key_bytes(path):
 
 
 def schedule(coordinator, halt):
-    from . import history, monitor
+    from . import history, monitor, native
 
     next_sample = 0
     seen = set()
@@ -51,6 +51,7 @@ def schedule(coordinator, halt):
                 coordinator.reconcile_monitor(policy, snapshot, identities, reports, stopped)
                 next_sample = time.monotonic() + 10
             coordinator.tick()
+            native.tick(coordinator)
         except Error as error:
             if error.code != "policy_unavailable":
                 raise

@@ -1856,6 +1856,8 @@ include examples/research/duet/autopilot/gateway/client.py
 include examples/research/duet/autopilot/gateway/coordinator.py
 include examples/research/duet/autopilot/gateway/history.py
 include examples/research/duet/autopilot/gateway/monitor.py
+include examples/research/duet/autopilot/gateway/native.py
+include examples/research/duet/autopilot/gateway/native_commission.py
 include examples/research/duet/autopilot/gateway/observe.py
 include examples/research/duet/autopilot/gateway/panel.py
 include examples/research/duet/autopilot/gateway/policy.py

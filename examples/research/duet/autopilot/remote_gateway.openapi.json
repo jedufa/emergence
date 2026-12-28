@@ -4170,6 +4170,88 @@
                 "remaining"
               ]
             }
+          },
+          "native_grants": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "expires_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "attempts_remaining": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "remaining_gpu_seconds": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "remaining_wall_seconds": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "remaining_storage_bytes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "limits": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "max_attempts_per_job": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "max_attempts": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "max_queued_jobs": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "max_concurrent_gpu_campaigns": {
+                      "const": 1
+                    },
+                    "owner_priority": {
+                      "const": "always"
+                    },
+                    "autonomous_followup": {
+                      "type": "boolean"
+                    },
+                    "summary_export": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "max_attempts_per_job",
+                    "max_attempts",
+                    "max_queued_jobs",
+                    "max_concurrent_gpu_campaigns",
+                    "owner_priority",
+                    "autonomous_followup",
+                    "summary_export"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "expires_at",
+                "attempts_remaining",
+                "remaining_gpu_seconds",
+                "remaining_wall_seconds",
+                "remaining_storage_bytes",
+                "limits"
+              ]
+            }
           }
         },
         "required": [

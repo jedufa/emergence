@@ -16,7 +16,7 @@ import sqlite3
 import threading
 import time
 
-from . import panel, wire
+from . import panel, wire, native
 from .policy import BUDGETS, deadline, grant_for
 
 SCHEMA = """
@@ -47,6 +47,10 @@ CREATE TABLE IF NOT EXISTS artifacts (
   seq INTEGER PRIMARY KEY, id TEXT UNIQUE NOT NULL, job_id TEXT NOT NULL REFERENCES jobs(id),
   snapshot_id TEXT NOT NULL REFERENCES snapshots(id), expires REAL NOT NULL,
   payload BLOB NOT NULL, data BLOB NOT NULL);
+CREATE TABLE IF NOT EXISTS native_attempts (
+  id TEXT PRIMARY KEY, grant_id TEXT NOT NULL, job_id TEXT NOT NULL, started REAL NOT NULL,
+  reserved_gpu REAL NOT NULL, reserved_wall REAL NOT NULL, charged_gpu REAL, elapsed REAL,
+  status TEXT NOT NULL, reserved_storage INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS observed_campaigns (
   job_id TEXT PRIMARY KEY REFERENCES jobs(id), last_seen REAL NOT NULL, report_sha256 TEXT);
 CREATE TABLE IF NOT EXISTS observed_roots (
@@ -106,6 +110,7 @@ class Coordinator:
         self.lock = None
         self.db = None
         self.monitoring = None
+        self.native_worker = None
 
     def __enter__(self):
         self.root.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -204,9 +209,11 @@ class Coordinator:
         plan_id = None
         state = "applied"
         if operation == "preflight_experiment":
-            self.check_admission(policy)
-            if body["proposal"]["template"] != panel.FIXTURE:
-                wire.fail(422, "capability_unavailable", "Native GPU admission is disabled.")
+            if body["proposal"]["template"] == panel.REAL:
+                if not native.enabled(policy, now):
+                    wire.fail(422, "capability_unavailable", "Native GPU admission is disabled.")
+            else:
+                self.check_admission(policy)
             waiting = self.db.execute("SELECT count(*) FROM commands WHERE state='accepted'").fetchone()[0]
             if waiting >= COMMAND_LIMIT:
                 wire.fail(429, "queue_full", "The preflight queue is full.", retry=15)
@@ -233,9 +240,22 @@ class Coordinator:
                 budget = dict(body["budget"], max_gpu_seconds=0, max_logical_world_ticks=0)
                 details = body
                 plan = None
-            self.check_admission(policy)
-            self.reserve(owner, policy, body["grant_id"], budget, now)
-            job = self.add_job(owner, body["grant_id"], plan, details, budget, now)
+            if plan is not None and plan["proposal"]["template"] == panel.REAL:
+                native.reserve(self, owner, policy, body["grant_id"], budget, now)
+                job = self.add_job(owner, body["grant_id"], plan, details, budget, now)
+                # Native admission has its own owner-approved cumulative limits.
+                grant = None
+            else:
+                self.check_admission(policy)
+                grant = grant_for(policy, owner, body["grant_id"], now)
+            if operation == "submit_experiment" and grant is not None:
+                if plan["proposal"]["template"] not in grant.get("templates", [panel.FIXTURE]):
+                    wire.fail(403, "grant_template", "The owner grant excludes this template.")
+            elif grant is not None and panel.FIXTURE not in grant.get("templates", [panel.FIXTURE]):
+                wire.fail(403, "grant_template", "This grant requires a native execution route.")
+            if grant is not None:
+                self.reserve(owner, policy, body["grant_id"], budget, now)
+                job = self.add_job(owner, body["grant_id"], plan, details, budget, now)
         elif operation == "renew_summary_artifact":
             self.renew_summary(owner, policy, target, body["artifact_sha256"], now)
         elif operation == "control_job":
@@ -281,11 +301,11 @@ class Coordinator:
                         elapsed_seconds=0, active_batch_seconds=0, failed_attempts=0,
                         charged_gpu_seconds=0, disk_bytes=None, eta_seconds=None, eta_method=None)
         job = dict(id=job_id or identity("job"), kind="simulation" if plan else "analysis",
-                   template_or_analysis=panel.FIXTURE if plan else analysis["analysis_id"], state="queued",
+                   template_or_analysis=plan["proposal"]["template"] if plan else analysis["analysis_id"], state="queued",
                    revision=0, generation=0, created_at=stamp, updated_at=stamp, heartbeat_at=None,
                    native_status_at=None, plan_id=plan["id"] if plan else None,
                    plan_sha256=plan["plan_sha256"] if plan else None, source_revision=self.revision,
-                   engine_sha256=panel.ENGINE if plan else None,
+                   engine_sha256=plan["engine_sha256"] if plan else None,
                    deadline_at=panel.utc(expires), audit_state="not_started",
                    verified_receipt_sha256=None, progress=progress, holds=[], latest_snapshot_id=None,
                    terminal_reason=None)
@@ -310,10 +330,14 @@ class Coordinator:
         job = json.loads(row["payload"])
         if row["grant_id"] is None:
             wire.fail(409, "read_only_job", "Imported observations are read-only.")
-        grant_for(policy, owner, row["grant_id"], now)
+        is_native = job["template_or_analysis"] == panel.REAL
+        (native.approved(policy, owner, row["grant_id"], now) if is_native
+         else grant_for(policy, owner, row["grant_id"], now))
         state, action = job["state"], body["action"]
         if body["expected_revision"] != job["revision"]:
             wire.fail(409, "stale_revision", "Read the current job before sending control.", revision=job["revision"])
+        if is_native and action == "resume":
+            wire.fail(409, "native_recovery_required", "This native prefix requires verified local reconciliation.")
         if action == "pause" and state in ACTIVE:
             job.update(state="paused", holds=[])
         elif action == "resume" and state in {"paused", "held", "interrupted"}:
@@ -326,7 +350,7 @@ class Coordinator:
             job.update(state="cancelled", holds=[], terminal_reason="cancelled_by_researcher")
         else:
             wire.fail(409, "invalid_transition", "The action is unavailable in the current state.")
-        if job["state"] in {"paused", "cancelled"} and job["progress"]["committed_rows"]:
+        if not is_native and job["state"] in {"paused", "cancelled"} and job["progress"]["committed_rows"]:
             self.partial_snapshot(row, job, now)
         else:
             self.save_job(row, job, now)
@@ -353,10 +377,12 @@ class Coordinator:
             if waiting:
                 self.freeze(waiting, policy, now)
             row = self.db.execute("""SELECT * FROM jobs WHERE grant_id IS NOT NULL AND state IN ('held','paused') AND deadline<=?
+                                     AND json_extract(payload,'$.template_or_analysis') != 'duet.vector4.panel.v1'
                                      ORDER BY deadline LIMIT 1""", (now,)).fetchone()
             if row:
                 self.expire(row, json.loads(row["payload"]), now)
             row = self.db.execute("""SELECT * FROM jobs WHERE grant_id IS NOT NULL AND state IN ('queued','running')
+                                     AND json_extract(payload,'$.template_or_analysis') != 'duet.vector4.panel.v1'
                                      ORDER BY state='running' DESC, seq LIMIT 1""").fetchone()
             if row:
                 self.advance(row, policy, now)
@@ -369,7 +395,10 @@ class Coordinator:
         allocated = self.db.execute("SELECT value FROM metadata WHERE key='fixture_counter'").fetchone()
         first = int(allocated["value"]) if allocated else 0
         try:
-            self.check_admission(policy)
+            if proposal["template"] == panel.FIXTURE:
+                self.check_admission(policy)
+            elif not native.enabled(policy, now):
+                wire.fail(503, "native_disabled", "Native GPU admission is disabled.")
             if (proposal["parent_job_id"] is None) != (proposal["parent_snapshot_id"] is None):
                 wire.fail(422, "incomplete_parent", "A parent binds both job and snapshot IDs.")
             if proposal["design_role"] == "replication" and proposal["parent_job_id"] is None:
@@ -379,13 +408,17 @@ class Coordinator:
                 snapshot = self.snapshot(prior, proposal["parent_snapshot_id"])
                 if snapshot["audit_state"] != "verified_complete":
                     wire.fail(409, "parent_unverified", "The parent must be verified complete.")
-            plan, native, next_seed = panel.compile_fixture(proposal, first, plan_id, now, self.revision)
+            if proposal["template"] == panel.REAL:
+                plan, native_bytes = native.compile_plan(proposal, plan_id, now, self.revision)
+                next_seed = first
+            else:
+                plan, native_bytes, next_seed = panel.compile_fixture(proposal, first, plan_id, now, self.revision)
         except wire.Error as error:
             self.db.execute("UPDATE commands SET state='rejected',error=?,updated=? WHERE id=?",
                             (wire.encode(error.body(body["request_id"])), now, command["id"]))
         else:
             self.db.execute("INSERT INTO plans VALUES(?,?,?,?,?)",
-                            (plan_id, owner, now + 600, wire.encode(plan), native))
+                            (plan_id, owner, now + 600, wire.encode(plan), native_bytes))
             self.db.execute("""INSERT INTO metadata VALUES('fixture_counter',?)
                                ON CONFLICT(key) DO UPDATE SET value=excluded.value""", (str(next_seed),))
             self.db.execute("UPDATE commands SET state='applied',plan_id=?,updated=? WHERE id=?",
@@ -572,6 +605,10 @@ class Coordinator:
         payload = json.loads(job["payload"])
         observation = payload.get("native_observation", {})
         digest = observation.get("report_sha256")
+        if (job["grant_id"] and payload["template_or_analysis"] == panel.REAL
+                and not policy.get("native_grants", {}).get(job["grant_id"], {})
+                .get("native_limits", {}).get("summary_export")):
+            wire.fail(404, "not_found", "Resource unavailable.")
         if digest and digest not in policy.get("approved_report_sha256", ()):
             wire.fail(404, "not_found", "Resource unavailable.")
 
@@ -634,14 +671,23 @@ class Coordinator:
         row = self.db.execute("SELECT value FROM metadata WHERE key='heartbeat'").fetchone()
         last = float(row["value"]) if row else None
         enabled = policy["fixtures_enabled"] and policy["admission_enabled"] and not policy["emergency_stop"]
-        resources = dict(gpu_available=False, gpu_lease_state="disabled", gpu_utilization_pct=None,
-                         gpu_temperature_c=None, vram_free_bytes=None, disk_available_bytes=None,
-                         disk_reserve_bytes=None, gpu_seconds_remaining=None, admission_enabled=enabled,
-                         fixture_admission_enabled=enabled, native_admission_enabled=False,
-                         holds=[hold("native_disabled", "Native GPU admission is disabled.")])
+        native_enabled = native.enabled(policy, now)
+        resources = dict(gpu_available=False, gpu_lease_state="unknown" if native_enabled else "disabled",
+                         gpu_utilization_pct=None, gpu_temperature_c=None, vram_free_bytes=None,
+                         disk_available_bytes=None, disk_reserve_bytes=None, gpu_seconds_remaining=None,
+                         admission_enabled=enabled, fixture_admission_enabled=enabled,
+                         native_admission_enabled=native_enabled,
+                         holds=[] if native_enabled else [hold("native_disabled", "Native GPU admission is disabled.")])
+        if self.native_worker is not None and self.native_worker.is_alive():
+            resources["gpu_lease_state"] = "owned"
         if self.monitoring:
-            if self.monitoring["processes"]:
-                resources["holds"].append(hold("local_gpu_in_use", "Local GPU work is visible to the Resource Manager."))
+            if resources["gpu_lease_state"] != "owned":
+                if self.monitoring["processes"]:
+                    resources["holds"].append(hold("local_gpu_in_use", "Local GPU work is visible to the Resource Manager."))
+                    if native_enabled:
+                        resources["gpu_lease_state"] = "busy"
+                elif native_enabled and self.monitoring["process_query_complete"]:
+                    resources["gpu_lease_state"] = "free"
             devices = self.monitoring["devices"]
             resources["gpu_available"] = self.monitoring["available"]
             if devices:
@@ -659,7 +705,7 @@ class Coordinator:
     def capabilities(self, policy, now):
         available = policy["fixtures_enabled"]
         base = dict(engine_sha256=None, source_revision=self.revision, enabled=False,
-                    reason="No canonical native adapter is registered.", execution_kind="gpu",
+                    reason="Native admission is closed by the local commissioning policy.", execution_kind="gpu",
                     parameter_schema_id="PanelParameters", analysis_ids=[panel.SURVIVAL, panel.TICKS],
                     rehearsal_required=True, rehearsal_state="required", control_actions=[],
                     resume_unit="batch", checkpoint_branching=False)
@@ -670,7 +716,12 @@ class Coordinator:
         return dict(schema_version="1", registry_revision=panel.REGISTRY, observed_at=panel.utc(now),
                     max_request_bytes=wire.REQUEST_BYTES, max_response_bytes=wire.RESPONSE_BYTES,
                     max_page_size=100, max_chunk_bytes=wire.CHUNK_BYTES,
-                    templates=[dict(base, template=panel.REAL), fixture], analysis_ids=[panel.SURVIVAL, panel.TICKS])
+                    templates=[dict(base, template=panel.REAL, enabled=native.enabled(policy, now),
+                        engine_sha256=native.engine(),
+                        reason="Exploratory public rehearsal cohort, at most 38 founders, S2400 and 128-wide batches."
+                               if native.enabled(policy, now) else base["reason"],
+                        control_actions=["pause","cancel"] if native.enabled(policy, now) else [],
+                        rehearsal_state="passed" if native.enabled(policy, now) else "required"), fixture], analysis_ids=[panel.SURVIVAL, panel.TICKS])
 
     def page(self, owner, route, identifier, query, now, *, visible_owner=None, delegated=()):
         filters = wire.encode([identifier, sorted(delegated), {k: v for k, v in query.items()
@@ -758,11 +809,28 @@ class Coordinator:
             quotas.append(dict(id=grant_id, expires_at=grant["expires_at"],
                                jobs_remaining=max(0, grant["max_jobs"]-len(reserved)),
                                remaining={k: max(0, grant["budgets"][k]-sum(b[k] for b in reserved)) for k in BUDGETS}))
+        native_quotas = []
+        for grant_id, rule in policy.get("native_grants", {}).items():
+            if rule["principal"] != owner or now >= deadline(rule["expires_at"]):
+                continue
+            used = self.db.execute("""SELECT count(*),
+                coalesce(sum(coalesce(charged_gpu,reserved_gpu)),0),
+                coalesce(sum(coalesce(elapsed,reserved_wall)),0),coalesce(sum(reserved_storage),0)
+                FROM native_attempts WHERE grant_id=?""", (grant_id,)).fetchone()
+            waiting = [json.loads(row[0]) for row in self.db.execute(
+                "SELECT budget FROM jobs WHERE grant_id=? AND state='queued'", (grant_id,))]
+            budget = rule["budgets"]
+            native_quotas.append(dict(
+                id=grant_id, expires_at=rule["expires_at"], attempts_remaining=max(0,rule["native_limits"]["max_attempts"]-used[0]-len(waiting)),
+                remaining_gpu_seconds=max(0,math.floor(budget["max_gpu_seconds"]-used[1]-sum(v["max_gpu_seconds"] for v in waiting))),
+                remaining_wall_seconds=max(0,math.floor(budget["max_elapsed_seconds"]-used[2]-sum(v["max_elapsed_seconds"] for v in waiting))),
+                remaining_storage_bytes=max(0,budget["max_artifact_bytes"]-int(used[3])-sum(v["max_artifact_bytes"] for v in waiting)),
+                limits=rule["native_limits"]))
         status = self.status(owner, policy, now)
         return dict(observed_at=panel.utc(now), host_state=status["host_state"],
                     fixture_admission_enabled=status["resources"]["fixture_admission_enabled"],
-                    native_admission_enabled=False, holds=status["resources"]["holds"],
-                    recent_jobs=recent, grants=quotas[:16])
+                    native_admission_enabled=native.enabled(policy, now), holds=status["resources"]["holds"],
+                    recent_jobs=recent, grants=quotas[:16], native_grants=native_quotas[:16])
 
     def artifact_authority(self, owner, policy, identifier, now):
         row = owned(self.db.execute("SELECT * FROM artifacts WHERE id=?", (identifier,)).fetchone())

@@ -235,12 +235,16 @@ def test_duet_launchpad_resolves_the_frozen_profile_without_device_work(tmp_path
     assert plan["execution"]["total_ticks"] == 72000
     assert lifecycle_explicit
     registered, = _profile_registry_for_plan_v1(plan).profiles()
-    assert registered.qualification_invariants["source"] == SOURCE == p.source_id()
+    native_source = subprocess.check_output(
+        [sys.executable, "-BS", "-c", "import production; print(production.source_id())"],
+        cwd=HERE, text=True,
+    ).strip()
+    assert registered.qualification_invariants["source"] == SOURCE == native_source
     assert (
         _execution_authority_scope_v1(purpose="engineering", plan=plan)
         == "engineering_unqualified_real_use"
     )
-    assert _execution_authority_scope_v1(purpose="simulation", plan=plan) == "qualified_execution"
+    assert _execution_authority_scope_v1(purpose="simulation", plan=plan) == "engineering_unqualified_real_use"
     preflight = dict(schema_version="eiel_campaign_preflight_v1",
                      plan_sha256=plan["plan_sha256"], ready_for_execution=True,
                      artifacts=[

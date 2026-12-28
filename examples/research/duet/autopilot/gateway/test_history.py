@@ -154,3 +154,121 @@ def test_terminal_status_after_process_exit_is_bounded_to_known_manifest(tmp_pat
         stopped = list(monitor.stopped_statuses(policy, known, set()))
         service.reconcile_monitor(policy, empty, {}, [], stopped)
         assert service.row("jobs", "researcher", identifier)["state"] == "failed"
+
+
+def test_native_grant_limits_are_explicit_and_never_implicitly_fixture(tmp_path):
+    import pytest
+    from .policy import BUDGETS
+
+    cfg = tmp_path / "policy.json"
+    policy = owner_policy(cfg)
+    policy["grants"]["native-grant"] = dict(
+        principal="researcher", expires_at=panel.utc(NOW + 1000), max_jobs=12,
+        budgets=dict.fromkeys(BUDGETS, 7200), templates=[panel.REAL],
+        native_limits=dict(max_attempts_per_job=3, max_attempts=12, max_queued_jobs=4,
+                           max_concurrent_gpu_campaigns=1, owner_priority="always",
+                           autonomous_followup=True, summary_export=True))
+    cfg.write_bytes(wire.encode(policy))
+    assert Policy(cfg).load()["grants"]["native-grant"]["templates"] == [panel.REAL]
+    for key, invalid in (("max_attempts", 2), ("max_attempts_per_job", 0),
+                         ("max_queued_jobs", True), ("max_concurrent_gpu_campaigns", 2),
+                         ("owner_priority", "never")):
+        bad = deepcopy(policy)
+        bad["grants"]["native-grant"]["native_limits"][key] = invalid
+        cfg.write_bytes(wire.encode(bad))
+        with pytest.raises(wire.Error, match="Owner policy is unavailable or invalid"):
+            Policy(cfg).load()
+
+
+def test_native_commission_requires_current_grant_and_known_gpu_inventory(tmp_path, monkeypatch):
+    from . import native_commission
+    from pytest import raises
+
+    cfg = tmp_path / "policy.json"
+    policy = owner_policy(cfg)
+    policy["native_grants"] = {
+        native_commission.GRANT: dict(
+            principal="researcher", expires_at=panel.utc(NOW + 100), templates=[panel.REAL],
+            budgets=dict(max_gpu_seconds=7200,max_elapsed_seconds=28800,max_artifact_bytes=20*1024**3),
+            native_limits=dict(max_concurrent_gpu_campaigns=1, owner_priority="always",
+                               max_attempts_per_job=3,max_attempts=12,max_queued_jobs=4,
+                               summary_export=True,autonomous_followup=True))
+    }
+    cfg.write_bytes(wire.encode(policy))
+    monkeypatch.setattr(native_commission.time, "time", lambda: NOW)
+    assert native_commission.grant(Policy(cfg))["templates"] == [panel.REAL]
+    monkeypatch.setattr(native_commission.time, "time", lambda: NOW + 100)
+    with raises(ValueError, match="current owner-local"):
+        native_commission.grant(Policy(cfg))
+    monkeypatch.setattr(native_commission.resource_monitor, "collect_gpu",
+                        lambda: dict(available=True, process_query_complete=False))
+    with raises(ValueError, match="inventory is unavailable"):
+        native_commission.occupancy()
+    monkeypatch.setattr(native_commission.resource_monitor, "collect_gpu",
+                        lambda: dict(available=True, process_query_complete=True,
+                                     processes=[dict(pid=99999999)]))
+    assert native_commission.occupancy() == [dict(pid=99999999)]
+
+
+def test_native_preflight_submission_is_scoped_durable_and_idempotent(tmp_path):
+    from . import native
+    from .test_gateway import proposal
+
+    cfg=tmp_path/"policy.json"
+    policy=owner_policy(cfg)
+    policy["native_enabled"]=True
+    policy["native_rehearsal"]=dict(status="SUCCESS",engine_sha256=native.engine())
+    policy["native_grants"]={"native":dict(
+        principal="researcher",expires_at=panel.utc(NOW+1000),templates=[panel.REAL],max_jobs=12,
+        budgets=dict(max_gpu_seconds=7200,max_elapsed_seconds=28800,max_artifact_bytes=20*1024**3),
+        native_limits=dict(max_attempts_per_job=3,max_attempts=12,max_queued_jobs=4,
+                           max_concurrent_gpu_campaigns=1,owner_priority="always",
+                           autonomous_followup=True,summary_export=True))}
+    cfg.write_bytes(wire.encode(policy))
+    with Coordinator(tmp_path/"state",Policy(cfg),clock=lambda:NOW,revision=REVISION) as service, http(service) as (client, other):
+        p=proposal()
+        p.update(template=panel.REAL,engine_sha256=native.engine())
+        p["parameters"].update(prefix_ticks=57600,challenge_ticks=14400,max_batch_width=128)
+        p["budget"].update(max_gpu_seconds=600,max_elapsed_seconds=600,
+                           max_logical_world_ticks=576000,max_artifact_bytes=4*1024**3)
+        body=dict(request_id="native-preflight-0001",proposal=p)
+        status, receipt=client.call("preflight_experiment",body=body)
+        assert status==202
+        service.tick()
+        command=client.call("get_command",resource_id=receipt["command_id"])[1]
+        plan=client.call("get_plan",resource_id=command["plan_id"])[1]
+        submit=dict(request_id="native-submit-00001",plan_id=plan["id"],
+                    plan_sha256=plan["plan_sha256"],grant_id="native")
+        status, accepted=client.call("submit_experiment",body=submit)
+        assert status==202 and accepted["job_id"]
+        assert client.call("submit_experiment",body=submit)==(202,accepted)
+        service.tick()  # Fixture scheduler must never run the native job.
+        job=client.call("get_job",resource_id=accepted["job_id"])[1]
+        assert job["state"]=="queued" and job["template_or_analysis"]==panel.REAL
+        assert other.call("get_job",resource_id=job["id"])[0]==404
+        assert client.call("submit_experiment",body=dict(submit,request_id="duplicate-plan-new-id"))[0]==409
+        policy["native_grants"].clear()
+        cfg.write_bytes(wire.encode(policy))
+        assert client.call("submit_experiment",body=submit)[0]==403
+
+
+def test_native_closeout_retries_live_reference_guard_without_rerunning(tmp_path, monkeypatch):
+    from engine.campaigns import report_only_closeout
+    from engine.campaigns.root_retirement import RootRetirementError
+    from . import native
+
+    calls = []
+
+    def closeout(**kwargs):
+        calls.append(kwargs)
+        if len(calls) == 1:
+            raise RootRetirementError("live process references block retirement")
+        return {"status": "COMPLETED"}
+
+    monkeypatch.setattr(report_only_closeout, "closeout_report_only_run_v1", closeout)
+    monkeypatch.setattr(native.time, "sleep", lambda seconds: None)
+    root = tmp_path / "run"
+    report = tmp_path / "run.md"
+    assert native.retire_completed(root, report, "exact body", REVISION, "job-id")["status"] == "COMPLETED"
+    assert calls[0] == calls[1]
+    assert calls[1]["roots"] == [root]

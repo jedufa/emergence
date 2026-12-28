@@ -2,10 +2,9 @@
 
 The gateway serves the [typed wire contract](../remote_gateway.openapi.json)
 from a source checkout. It runs synthetic matched panels and allowlisted
-analysis, and exposes approved stopped vector4 evidence through a read-only
-projection. The native GPU execution capability is disabled. Read
-the [implementation plan](../REMOTE_RESEARCH_GATEWAY_IMPLEMENTATION.md)
-for the remaining commissioning gates.
+analysis and exposes approved stopped vector4 evidence. A workstation with
+a current owner grant and a verified rehearsal can also execute a bounded
+native Duet panel.
 
 ## Run locally
 
@@ -81,8 +80,9 @@ using `research_resume` for current holds, remaining local grants and the
 most recent job and summary IDs. Use `get_job`, `get_summary` and
 `poll_events` for details. The latter
 returns a cursor at the page boundary for later deltas. Fixture results are
-labelled synthetic. Setting `admission_enabled` false closes new admission.
-Setting `emergency_stop` true holds queued and running work at the worker
+labelled synthetic. Setting `admission_enabled` false closes fixture admission.
+Setting `native_enabled` false closes native admission. Setting `emergency_stop`
+true holds queued and running work at the worker
 boundary. Resume requires the current revision and owner authority.
 Removing the execution grant holds further work and denies grant-bound
 exports. Expiring a client credential removes access independently.
@@ -185,3 +185,38 @@ denominators and supported contrasts. Unavailable measurements stay null.
 The native artifact verifier remains the route for independent re-audit
 where the original stopped root is still available. Raw local reports and
 checkpoint payloads require a separately approved projection.
+
+## Native commissioning grant
+
+A local `native_grants` entry owns its cumulative GPU seconds, elapsed seconds,
+storage bytes, physical worker attempts, queue bound and expiry. The gateway
+admits one native GPU worker at a time through the same coordinator.
+`native_enabled` and a locally verified `native_rehearsal` receipt enable the
+commissioned template. Read the current grant and remaining reservations from
+`research_resume`. Scope and limits are owner-local policy.
+
+The initial scientific route accepts exploratory panels on up to 38 founders
+from the public rehearsal cohort, one matched field per founder, the existing
+13 conditions, 57,600 development ticks and 14,400 challenge ticks.
+Batch width is at most 128. A request reserves at least four GiB of canonical
+storage and 120 seconds for startup and execution. Every panel must include
+a matched control and its scientific question, hypothesis and falsifier.
+This cohort has been used previously. Fresh-founder replication is held pending
+reconciliation of the private allocation inventory.
+
+Owner or uncoordinated GPU activity holds a new worker. Activity observed
+during native work requests a stop at its next committed batch. The same
+device lock covers commissioning and managed native workers. Uncoordinated
+launchers can begin before their activity is observed. Coordinated owner
+launches remain necessary for strict mutual exclusion.
+
+Pause and cancel act at the native batch boundary. After a worker restart or
+an interrupted native panel, the gateway holds the saved job for explicit
+local evidence reconciliation. Native remote resume is currently unavailable.
+Rehearsal restart uses the original native controller and a frozen plan.
+
+Successful native results pass the original verifier and retain their paired
+denominators and controls. The report-only closeout publishes a self-contained
+Markdown report and retires the exact native root before exposing the terminal
+summary. Physical worker time includes compilation and startup in the
+conservative GPU charge. Native results remain explicitly unqualified.

@@ -82,6 +82,23 @@ class Policy:
                 not isinstance(digest, str) or len(digest) != 64 or len(bytes.fromhex(digest)) != 32
                 for digest in reports)):
             raise ValueError("invalid report export approvals")
+        if type(data.get("native_enabled", False)) is not bool:
+            raise ValueError("invalid native admission switch")
+        for identifier, rule in data.get("native_grants", {}).items():
+            if (not ID.fullmatch(identifier) or rule["principal"] not in data["principals"]
+                    or rule["templates"] != ["duet.vector4.panel.v1"]
+                    or set(rule["budgets"]) != {"max_gpu_seconds", "max_elapsed_seconds", "max_artifact_bytes"}
+                    or any(type(v) is not int or v <= 0 for v in rule["budgets"].values())):
+                raise ValueError("invalid native grant")
+            deadline(rule["expires_at"])
+            limits = rule["native_limits"]
+            if (limits["owner_priority"] != "always" or limits["max_concurrent_gpu_campaigns"] != 1
+                    or any(type(limits[k]) is not int or limits[k] <= 0 for k in (
+                        "max_attempts_per_job", "max_attempts", "max_queued_jobs"))
+                    or limits["max_attempts_per_job"] > limits["max_attempts"]
+                    or type(limits["summary_export"]) is not bool
+                    or type(limits["autonomous_followup"]) is not bool):
+                raise ValueError("invalid native limits")
         for principal, job_ids in data.get("read_access", {}).items():
             if (principal not in data["principals"] or not isinstance(job_ids, list)
                     or len(job_ids) > 100 or any(not ID.fullmatch(job) for job in job_ids)):
@@ -93,6 +110,26 @@ class Policy:
                     or any(type(n) is not int or n <= 0 for n in rule["budgets"].values())):
                 raise ValueError("invalid grant")
             deadline(rule["expires_at"])
+            templates = rule.get("templates", ["duet.vector4.fixture.v1"])
+            if (not isinstance(templates, list) or not templates or len(templates) != len(set(templates))
+                    or set(templates) - {"duet.vector4.fixture.v1", "duet.vector4.panel.v1"}):
+                raise ValueError("invalid grant templates")
+            if "duet.vector4.panel.v1" in templates:
+                limits = rule["native_limits"]
+                expected = {"max_attempts_per_job", "max_attempts", "max_queued_jobs",
+                            "max_concurrent_gpu_campaigns", "owner_priority", "autonomous_followup",
+                            "summary_export"}
+                if set(limits) != expected or any(
+                        type(limits[k]) is not int or limits[k] <= 0 for k in (
+                            "max_attempts_per_job", "max_attempts", "max_queued_jobs",
+                            "max_concurrent_gpu_campaigns")):
+                    raise ValueError("invalid native grant limits")
+                if (limits["max_attempts_per_job"] > limits["max_attempts"]
+                        or limits["max_concurrent_gpu_campaigns"] != 1
+                        or limits["owner_priority"] != "always"
+                        or type(limits["autonomous_followup"]) is not bool
+                        or type(limits["summary_export"]) is not bool):
+                    raise ValueError("unsupported native grant policy")
         return data
 
 
@@ -121,7 +158,7 @@ def authorized_principal(policy, name, now):
 
 
 def grant_for(policy, owner, grant_id, now):
-    grant = policy["grants"].get(grant_id)
+    grant = policy["grants"].get(grant_id) or policy.get("native_grants", {}).get(grant_id)
     if not grant or grant["principal"] != owner or now >= deadline(grant["expires_at"]):
         fail(403, "invalid_grant", "A current owner grant is required.")
     return grant

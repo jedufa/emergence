@@ -1003,7 +1003,7 @@ def _execution_authority_scope_v1(
 
     if purpose == "qualprep":
         return "qualprep_development_only"
-    if purpose == "engineering" and plan.get("resolved_profile") == DUET_VECTOR4_PROFILE_ID:
+    if purpose in {"engineering", "simulation"} and plan.get("resolved_profile") == DUET_VECTOR4_PROFILE_ID:
         return "engineering_unqualified_real_use"
     if purpose in {"engineering", "simulation", "validation", "benchmark"} and (
         _is_cuda_full_evolution_v2_plan_v1(plan)
