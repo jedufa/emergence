@@ -1,0 +1,86 @@
+{
+  "check_ticks": 66169,
+  "copy": {
+    "births": 674757,
+    "decisions": 104542427,
+    "early_extinction_range": [
+      408,
+      2174
+    ],
+    "early_losses_by_step": {
+      "384": 0,
+      "512": 45,
+      "768": 123,
+      "1024": 160,
+      "1536": 178,
+      "2048": 180,
+      "2400": 181
+    },
+    "early_lost_median_tail": 371,
+    "early_worlds_with_growth": 113,
+    "early_worlds_with_points": 6,
+    "eligible_growth_before_early_loss": 8,
+    "gap_before_last_death_gt_200": 166,
+    "gate_all_surviving_gathered": 0,
+    "gate_no_living_parent": 0,
+    "gate_one_sex": 0,
+    "late_extinction_median": 3108,
+    "lost_closed": 15,
+    "lost_open": 181,
+    "stage_at_early_loss": {
+      "continued_after_512": 33,
+      "founder_parents_only": 18,
+      "no_birth": 2,
+      "one_nonfounder_but_never_two": 50,
+      "two_nonfounders_but_stopped_by_512": 78
+    },
+    "ticks": 465842,
+    "worlds_eligible_before_early_loss": 5
+  },
+  "early54": {
+    "births": 958782,
+    "decisions": 148792295,
+    "early_extinction_range": [
+      408,
+      2045
+    ],
+    "early_losses_by_step": {
+      "384": 0,
+      "512": 33,
+      "768": 101,
+      "1024": 130,
+      "1536": 151,
+      "2048": 154,
+      "2400": 154
+    },
+    "early_lost_median_tail": 382.0,
+    "early_worlds_with_growth": 106,
+    "early_worlds_with_points": 19,
+    "eligible_growth_before_early_loss": 9,
+    "gap_before_last_death_gt_200": 150,
+    "gate_all_surviving_gathered": 2,
+    "gate_no_living_parent": 1,
+    "gate_one_sex": 0,
+    "late_extinction_median": 2979,
+    "lost_closed": 13,
+    "lost_open": 154,
+    "stage_at_early_loss": {
+      "continued_after_512": 38,
+      "founder_parents_only": 17,
+      "no_birth": 1,
+      "one_nonfounder_but_never_two": 31,
+      "two_nonfounders_but_stopped_by_512": 67
+    },
+    "ticks": 581758,
+    "worlds_eligible_before_early_loss": 7
+  },
+  "paired": {
+    "additional_4800_survival_after_early_loss": 50,
+    "early_prefix_changed": 254,
+    "fewer_births_at_512": 84,
+    "more_births_at_512": 161,
+    "old_4800_survival_lost_by_2400": 25,
+    "simultaneous_54_birth_at_first_near": 220
+  },
+  "two_arm_ticks": 1047600
+}
