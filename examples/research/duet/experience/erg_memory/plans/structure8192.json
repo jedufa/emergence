@@ -1,0 +1,40 @@
+{
+  "founders": 8192,
+  "arms": [
+    {
+      "arm_id": "copy",
+      "mode": 1,
+      "law": 0,
+      "intervention": 0
+    },
+    {
+      "arm_id": "row3",
+      "mode": 1,
+      "law": 0,
+      "intervention": 2
+    },
+    {
+      "arm_id": "exchange",
+      "mode": 1,
+      "law": 2,
+      "intervention": 0
+    }
+  ],
+  "control_arm": "copy",
+  "question": "Which intact copy successes are lost under row-three marked withdrawal or independent exchange?",
+  "hypothesis": "Either structural change loses fewer intact survivors than scoring substitution.",
+  "alternative": "Either structural change matches or exceeds the scoring-substitution loss count.",
+  "prediction": "Both structural losses are smaller on the 8,154 additional origins, with survival gains reported separately.",
+  "falsifier": "Any tie or reversal against the audited substitution pair fails the comparison. Never use an incomplete observation.",
+  "template": "duet.vector4.panel.v1",
+  "design_role": "exploratory",
+  "prefix_ticks": 57600,
+  "challenge_ticks": 14400,
+  "max_batch_width": 128,
+  "engine_sha256": "134232be2ef8b2263668a2ec01992acc9f1bfad4fc58f1644ffa36100cc4ef51",
+  "budget": {
+    "max_gpu_seconds": 3000,
+    "max_elapsed_seconds": 3600,
+    "max_artifact_bytes": 8589934592
+  }
+}

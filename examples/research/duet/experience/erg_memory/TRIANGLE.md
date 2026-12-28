@@ -30,3 +30,16 @@ Order the two-condition jobs ahead of further broad panels while the host
 is under observation. Prioritize C + L, W + C and W + L. They also allow
 the first registered copy loss comparison on the expanded cohort. Leave
 unobserved contrasts open. Respect operator priority and all native holds.
+
+## Matched structural comparisons
+
+If time permits after the three pairs, use the [three-arm structural
+panel](plans/structure8192.json) for the remaining original comparison
+against intact copy. It measures the two paired tables for row-three
+removal and exchange. Together with the preceding comparisons this
+identifies all four planned loss counts without the held panel.
+Use [the original decision rule](EXPANSION.md). Do not combine missing
+cells or count any of these shared controls twice. The sum of C, R
+and X also provides an extra consistency check on duration. If time
+is limited, prioritize this test of the primary survival question over
+further broad experiments. Continue to require separate full audits.
