@@ -236,8 +236,24 @@ def check(plan, record):
     return check_summary(plan, record, conditions)
 
 
+def check_failed(plan, record):
+    """Validate a terminal incident without turning its progress into evidence."""
+    exact(record, state="failed", audit_state="not_started", native_receipt_sha256=None,
+          terminal_reason="native_execution_failed", retryable=False)
+    require(not {"summary", "export_sha256", "prior_hold"}.intersection(record),
+            "failed attempt cannot be evidence")
+    check_plan(plan)
+    exact(record, engine_sha256=plan["engine_sha256"], native_plan_sha256=native_digest(plan))
+    require(record["source_revision"] in ANALYSES and
+            re.fullmatch("[0-9a-f]{64}", record["plan_sha256"]), "failed plan identity")
+    timestamp(record["updated_at"])
+    check_work(plan, record, False)
+
+
 def verify(root=HERE):
     """Read and validate the public projections. See module docstring."""
+    for path in sorted((Path(root) / "attempts").glob("*.json")):
+        check_failed(read(Path(root) / "plans" / path.name), read(path))
     panels, shared = {}, {}
     for path in sorted((Path(root) / "data").glob("*.json")):
         try:

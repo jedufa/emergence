@@ -171,6 +171,15 @@ class Checks(unittest.TestCase):
         self.summary["analysis_sha256"] = v.ANALYSES[v.REPAIRED]
         self.assertTrue(v.check(self.plan, self.record))
 
+    def test_failed_attempt_cannot_vote(self):
+        plan = v.read(v.HERE / "plans/wiring2048.json")
+        incident = v.read(v.HERE / "attempts/wiring2048.json")
+        v.check_failed(plan, incident)
+        with self.assertRaisesRegex(ValueError, "failed attempt"):
+            v.check_failed(plan, dict(incident, summary=self.summary))
+        with self.assertRaisesRegex(ValueError, "state"):
+            v.check(plan, incident)
+
     def test_held_is_never_an_outcome(self):
         p, r = next((p, r["prior_hold"]) for p, r in self.panels.values() if "prior_hold" in r)
         self.assertEqual(v.check(p, r), {})

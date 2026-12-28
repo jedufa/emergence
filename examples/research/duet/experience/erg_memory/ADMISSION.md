@@ -76,3 +76,15 @@ Duration contrasts use cumulative logical world ticks only. A complete
 recovery permits the remaining registered withdrawal versus substitution
 pair. The intact versus substitution and withdrawal versus intact pairs
 are already available. No further structural rerun is necessary.
+
+## Separate terminal incident
+
+At 17:59:09 UTC the fresh-sign withdrawal job on 2,048 founders
+[failed](attempts/wiring2048.json) with native_execution_failed.
+The last update showed 3,968 committed of 6,144 assigned, 128 in flight,
+no summary, no native audit and no retry permission. These rows are excluded.
+The public adapter maps several worker errors to the same reason. A host-local
+worker diagnostic is required to identify the cause. The next live check
+at 17:59:51 showed no active or queued work, zero holds, a free lease
+and enabled admission. The independent copy duration comparisons have
+different plans and do not use any part of the failed observation.
