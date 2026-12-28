@@ -6,6 +6,10 @@ whether gatherers could mate. Here both groups permit this through
 decision 2,400. We asked what happened **after the first birth** and
 tested one brief adjustment to the parental balance requirement.
 
+The [192-pair replication](replication/README.md) also gave more
+surviving populations with temporary relaxation, but the paired test
+missed its specified threshold. Keep the two estimates separate.
+
 ## The losses came before effective copying
 
 **181 of the 256 copy worlds died by decision 2,400.** The same
