@@ -193,6 +193,28 @@ def check_pairs(entrants, survivors, flips):
             verify.require(low <= high, "inconsistent three-arm survival table")
 
 
+def structural_bounds(five_sum, totals, entrants, survivors, development_low):
+    """Bound R-L and X-L using complete panels only, even without their pairs.
+
+    Every entrant executes at least one challenge tick. Each survivor
+    contributes another H-1. The minimum common development work bounds
+    the maximum possible challenge work in L. The five-arm equation then
+    bounds the opposite arm. Endpoints are outer bounds, not observations.
+    """
+    combined = five_sum - totals[C] - totals[W] - 3 * totals[L]
+    lower = {a: development_low + entrants + (H-1)*survivors[a] - totals[L]
+             for a in (R, X)}
+    result = {"combined_extra_ticks": combined}
+    for arm, other in ((R, X), (X, R)):
+        upper = min(combined - lower[other], (H-1)*(entrants-survivors[L]))
+        lo = max(lower[arm], combined - (H-1)*(entrants-survivors[L]))
+        verify.require(lo <= upper, "impossible structural duration bounds")
+        if arm in totals:
+            verify.require(lo <= totals[arm] - totals[L] <= upper, "structural difference")
+        result[arm + "_minus_lag3"] = [lo, upper]
+    return result
+
+
 def summary(sample):
     n, work, entrants = sample["founders"], sample["work"], sample["entrants"]
     survivors, flips = sample["survivors"], sample["flips"]
@@ -220,6 +242,9 @@ def summary(sample):
         bounds = [max(low, bounds[0]), min(high, bounds[1])]
         verify.require(bounds[0] <= bounds[1], "infeasible suffix development")
     result.update(founders=n, entrants=entrants, arm_logical_ticks=totals, development_bounds=bounds)
+    if "copy8192" in sums and {C, W, L} <= totals.keys() and {R, X} <= survivors.keys():
+        result["structural_bounds"] = structural_bounds(
+            sums["copy8192"], totals, entrants, survivors, bounds[0])
     for (a, b), delta in differences.items():
         result["differences"][a + "_minus_" + b] = contrast(
             delta, entrants, survivors[a], survivors[b], flips.get((a, b)), n)

@@ -230,3 +230,30 @@ Across the entire 2,048, 90–92 distinct origins survived under at least
 one growth rule. Between 73 and 79 survived under exactly one. These
 are bounds derived from paired evidence. The 2,048 founders are nested
 within the 8,192 copy experiment and must not be added to its denominator.
+
+## What remains measurable after the worker failures
+
+The [incident record](ADMISSION.md) explains why the paired row-three
+duration run and the fresh wiring run supply no evidence. The exchange
+duration pair was not launched. The earlier five-arm copy panel and
+three complete pairs do identify the **direction** of the remaining
+duration differences. This is a post hoc bound.
+
+For each matched two-arm panel, the difference between logical and
+physical work was 111,845,181 ticks. In the [native receipt accounting](../cuda/production.py),
+the two logical rows can save at most one copy of their common
+development history. Splitting them across invocations can reduce that
+saving. Therefore development took at least 111,845,181 ticks. The
+substitution arm used 113,506,984 logical ticks including development,
+leaving at most 1,661,803 challenge ticks.
+
+Each of the 1,841 entrants executes at least one challenge tick. Each
+survivor accounts for another 14,399. With 159 survivors under row-three
+withdrawal and 164 under exchange, the lower bounds on extra challenge
+work relative to substitution are **629,479** and **701,474** ticks.
+The five-arm total minus intact, full withdrawal and three times
+substitution fixes the sum of those two advantages at 4,498,116 ticks.
+The respective possible ranges are 629,479–3,796,642 and
+701,474–3,868,637. Their exact individual values remain unresolved.
+These bounds concern all entrants, including survivors. They cannot
+establish a duration advantage among joint failures.

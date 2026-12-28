@@ -109,6 +109,20 @@ class DurationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "inconsistent logical sums"):
             d.identify(work)
 
+    def test_outer_bounds_without_structural_pairs(self):
+        keep = ("copy8192", "intact_lag", "mark_lag", "mark_intact")
+        r = d.analyze({k: self.panels[k] for k in keep})
+        b = r["structural_bounds"]
+        self.assertEqual(b["combined_extra_ticks"], TIMES[d.R]+TIMES[d.X]-2*TIMES[d.L])
+        for a in (d.R, d.X):
+            key = a + "_minus_lag3"
+            self.assertNotIn(key, r["differences"])
+            self.assertLessEqual(b[key][0], TIMES[a]-TIMES[d.L])
+            self.assertGreaterEqual(b[key][1], TIMES[a]-TIMES[d.L])
+        with self.assertRaisesRegex(ValueError, "impossible structural"):
+            d.structural_bounds(0, r["arm_logical_ticks"], E,
+                                {k: len(v) for k, v in LIVE.items()}, DEVELOPMENT)
+
     def test_exact_contrasts_and_joint_failures(self):
         out = d.analyze(self.panels)
         self.assertEqual(out["arm_logical_ticks"], {a: DEVELOPMENT+t for a, t in TIMES.items()})
