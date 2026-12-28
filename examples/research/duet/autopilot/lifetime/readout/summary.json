@@ -1,0 +1,271 @@
+{
+  "assigned": 256,
+  "bounded64_cases": [
+    {
+      "agent": "160214",
+      "magnitude_a": [
+        -100,
+        -90,
+        0,
+        102,
+        -102,
+        280,
+        -2
+      ],
+      "magnitude_b": [
+        -103,
+        -84,
+        0,
+        108,
+        -108,
+        269,
+        -3
+      ],
+      "seed": 1728834538,
+      "state_a": [
+        -30,
+        -1023,
+        -963,
+        -1023,
+        -1023
+      ],
+      "state_b": [
+        -35,
+        -1023,
+        -903,
+        -1010,
+        -1023
+      ],
+      "winner_a": 5,
+      "winner_b": 5
+    },
+    {
+      "agent": "162423",
+      "magnitude_a": [
+        0,
+        -5,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "magnitude_b": [
+        0,
+        -5,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "seed": 1729823416,
+      "state_a": [
+        -54,
+        -143
+      ],
+      "state_b": [
+        -57,
+        -143
+      ],
+      "winner_a": 0,
+      "winner_b": 0
+    }
+  ],
+  "counts": [
+    {
+      "gap": 0,
+      "magnitude_action": 0,
+      "magnitude_score": 2,
+      "sequence": "constant",
+      "sign_action": 0,
+      "sign_score": 0
+    },
+    {
+      "gap": 1,
+      "magnitude_action": 0,
+      "magnitude_score": 1,
+      "sequence": "constant",
+      "sign_action": 0,
+      "sign_score": 0
+    },
+    {
+      "gap": 6,
+      "magnitude_action": 0,
+      "magnitude_score": 2,
+      "sequence": "constant",
+      "sign_action": 0,
+      "sign_score": 0
+    },
+    {
+      "gap": 18,
+      "magnitude_action": 0,
+      "magnitude_score": 2,
+      "sequence": "constant",
+      "sign_action": 0,
+      "sign_score": 0
+    },
+    {
+      "gap": 19,
+      "magnitude_action": 0,
+      "magnitude_score": 1,
+      "sequence": "constant",
+      "sign_action": 0,
+      "sign_score": 0
+    },
+    {
+      "gap": 20,
+      "magnitude_action": 0,
+      "magnitude_score": 2,
+      "sequence": "constant",
+      "sign_action": 0,
+      "sign_score": 0
+    },
+    {
+      "gap": 32,
+      "magnitude_action": 0,
+      "magnitude_score": 2,
+      "sequence": "constant",
+      "sign_action": 0,
+      "sign_score": 0
+    },
+    {
+      "gap": 64,
+      "magnitude_action": 0,
+      "magnitude_score": 2,
+      "sequence": "constant",
+      "sign_action": 0,
+      "sign_score": 0
+    },
+    {
+      "gap": 0,
+      "magnitude_action": 0,
+      "magnitude_score": 2,
+      "sequence": "alternating",
+      "sign_action": 0,
+      "sign_score": 0
+    },
+    {
+      "gap": 1,
+      "magnitude_action": 0,
+      "magnitude_score": 1,
+      "sequence": "alternating",
+      "sign_action": 0,
+      "sign_score": 0
+    },
+    {
+      "gap": 6,
+      "magnitude_action": 0,
+      "magnitude_score": 2,
+      "sequence": "alternating",
+      "sign_action": 0,
+      "sign_score": 0
+    },
+    {
+      "gap": 18,
+      "magnitude_action": 0,
+      "magnitude_score": 2,
+      "sequence": "alternating",
+      "sign_action": 0,
+      "sign_score": 0
+    },
+    {
+      "gap": 19,
+      "magnitude_action": 0,
+      "magnitude_score": 1,
+      "sequence": "alternating",
+      "sign_action": 0,
+      "sign_score": 0
+    },
+    {
+      "gap": 20,
+      "magnitude_action": 0,
+      "magnitude_score": 2,
+      "sequence": "alternating",
+      "sign_action": 0,
+      "sign_score": 0
+    },
+    {
+      "gap": 32,
+      "magnitude_action": 0,
+      "magnitude_score": 2,
+      "sequence": "alternating",
+      "sign_action": 0,
+      "sign_score": 0
+    },
+    {
+      "gap": 64,
+      "magnitude_action": 0,
+      "magnitude_score": 2,
+      "sequence": "alternating",
+      "sign_action": 0,
+      "sign_score": 0
+    },
+    {
+      "gap": 0,
+      "magnitude_action": 0,
+      "magnitude_score": 2,
+      "sequence": "bounded",
+      "sign_action": 0,
+      "sign_score": 0
+    },
+    {
+      "gap": 1,
+      "magnitude_action": 0,
+      "magnitude_score": 2,
+      "sequence": "bounded",
+      "sign_action": 0,
+      "sign_score": 0
+    },
+    {
+      "gap": 6,
+      "magnitude_action": 0,
+      "magnitude_score": 1,
+      "sequence": "bounded",
+      "sign_action": 0,
+      "sign_score": 0
+    },
+    {
+      "gap": 18,
+      "magnitude_action": 0,
+      "magnitude_score": 1,
+      "sequence": "bounded",
+      "sign_action": 0,
+      "sign_score": 0
+    },
+    {
+      "gap": 19,
+      "magnitude_action": 0,
+      "magnitude_score": 2,
+      "sequence": "bounded",
+      "sign_action": 0,
+      "sign_score": 0
+    },
+    {
+      "gap": 20,
+      "magnitude_action": 0,
+      "magnitude_score": 1,
+      "sequence": "bounded",
+      "sign_action": 0,
+      "sign_score": 0
+    },
+    {
+      "gap": 32,
+      "magnitude_action": 0,
+      "magnitude_score": 1,
+      "sequence": "bounded",
+      "sign_action": 0,
+      "sign_score": 0
+    },
+    {
+      "gap": 64,
+      "magnitude_action": 0,
+      "magnitude_score": 1,
+      "sequence": "bounded",
+      "sign_action": 0,
+      "sign_score": 0
+    }
+  ],
+  "scope": "private fixed normalized magnitude counterfactual only",
+  "source_sha256": "ecd38ca55b00234c865dc9ebacf3ebfd6ebf178d09fedb1493cb6c1013ebc7ff"
+}

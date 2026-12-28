@@ -31,8 +31,29 @@ future updates, but only four changed actions under bounded varying
 input; the even/odd discrepancy is important. Both CPU builds and a
 Python oracle agreed on 4,536 records. This is not a real learning result.
 Read the [route inventory](examples/research/duet/autopilot/lifetime/ARCHITECTURE.md)
-before designing the native isolated-individual hook. Continue D8/D2
-and D5; preserve GPU independence.
+before designing the native isolated-individual hook.
+
+**Fixed unselected samples.** [Early 256-founder census](examples/research/duet/autopilot/lifetime/unselected/README.md):
+73 reached the fixed sample, 27 nonempty circuits, three with active
+self-links but zero sensory weights; no sampled older-reading effects.
+[Late longitudinal census](examples/research/duet/autopilot/lifetime/longitudinal/README.md):
+same 256 origins, 55 sampled, 47 nonempty, 26 with active self-links,
+17 with self-link and sensory weight. Two distinct hidden states persist
+through 64 common varying inputs but have identical signs and therefore
+identical motor vectors; no sampled action difference. Early losses
+remain assigned. Late development: 3,356,426 world ticks, 1,579,251,471
+agent decisions; six predeclared alternate receipts matched, independent
+rank and both native scoring builds passed. Not independent replication
+or learning. D5 [in-process split continuity](examples/research/duet/autopilot/lifetime/continuity/README.md)
+matched nine split checks in two builds, including births before and
+after each split. Durable cross-process restoration remains open.
+
+**Next CPU work.** Implement the proposed [native individual assay](examples/research/duet/autopilot/lifetime/NATIVE_NEXT.md)
+as a detached scoring adapter first, then a matched ecological cue and
+feedback experiment. Keep cue and desired action distinct, retain every
+motor option, include missed opportunities, and measure readout before
+changing the inherited mechanism. D5 cross-process restoration remains
+a parallel engineering task. Preserve GPU independence.
 
 **Default for every agent.** Start with `python3 -BS -m tools.eiel assist resume`.
 Use the [research commands](tools/assist/README.md) whenever possible to
