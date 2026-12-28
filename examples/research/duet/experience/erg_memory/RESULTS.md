@@ -172,3 +172,28 @@ terms cancel. [The other contrasts](DURATION_PLAN.md) use the five-arm
 sum and the two further pairs. The four paired GPU executions each saved
 9,879,361 physical ticks relative to logical work. That saving does not
 enter the duration estimates.
+
+## Duration on the expanded copy cohort
+
+The first pair run on the repaired adapter completed all 16,384 rows
+and agreed with the two recovered pairs. Together they identify the
+[registered comparisons](TRIANGLE.md). On 8,192 origins the withdrawal
+plus intact panel recorded 231,253,161 logical ticks. Withdrawal plus
+substitution recorded 228,974,882. Their difference of 2,278,279 is
+entirely in the challenge, since development was identical. It amounts
+to 1,237.5 extra ticks per entrant out of a possible 14,400.
+
+| Comparison against substitution | Entrants | Extra ticks | Per entrant | Possible net advantage among joint failures |
+| --- | ---: | ---: | ---: | ---: |
+| Intact, all 8,192 | 1,841 | 2,278,279 | 1,237.5 | −83,157 to 2,278,279 |
+| Withdrawal, all 8,192 | 1,841 | 1,960,914 | 1,065.1 | −40,547 to 1,960,914 |
+| Intact, additional 7,400 | 1,680 | 1,963,909 | 1,169.0 | −66,350 to 1,963,909 |
+| Withdrawal, additional 7,400 | 1,680 | 1,732,685 | 1,031.4 | −23,993 to 1,732,685 |
+
+With the first 792 removed, 141 intact successes and 122 withdrawal
+successes disappeared under substitution. The positive duration
+difference persists. Each interval still includes zero, so we cannot
+establish an advantage among populations that died in both versions.
+The expanded cohort and its nested prefix do not constitute independent
+replications. Rate and elapsed-time comparisons exclude the inherited
+progress counters described in [the recovery notes](ADMISSION.md).
