@@ -95,6 +95,20 @@ class DurationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unexpected duration design"):
             d.analyze(mixed, 792)
 
+    def test_structural_panel_cross_checks_the_three_pairs(self):
+        names = ("intact_lag", "mark_lag", "mark_intact", "structure8192")
+        group = {k: self.panels[k] for k in names}
+        # Only the sum of row removal and exchange is known until
+        # at least one of the separate structural arms is measured.
+        self.assertEqual(set(d.analyze(group)["arm_logical_ticks"]), {d.C, d.W, d.L})
+        group["row_lag"] = self.panels["row_lag"]
+        self.assertEqual(d.analyze(group)["arm_logical_ticks"],
+                         {a: DEVELOPMENT + t for a, t in TIMES.items()})
+        work = {k: p[1]["performance"]["logical_world_ticks"] for k, p in self.panels.items()}
+        work["structure8192"] += 1
+        with self.assertRaisesRegex(ValueError, "inconsistent logical sums"):
+            d.identify(work)
+
     def test_exact_contrasts_and_joint_failures(self):
         out = d.analyze(self.panels)
         self.assertEqual(out["arm_logical_ticks"], {a: DEVELOPMENT+t for a, t in TIMES.items()})

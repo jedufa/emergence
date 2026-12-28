@@ -18,13 +18,13 @@ C, L, W, R, X = "copy", "lag3", "withdraw", "row3", "exchange"
 CODES = {C: (1, 0, 0), L: (1, 0, 4), W: (1, 0, 1), R: (1, 0, 2), X: (1, 2, 0)}
 DESIGNS = {"copy8192": (C, L, W, R, X), "mark_lag": (W, L),
            "mark_intact": (W, C), "row_lag": (R, L), "switch_lag": (X, L),
-           "intact_lag": (C, L)}
+           "intact_lag": (C, L), "structure8192": (C, R, X)}
 
 # Keep algebraic keys independent of the two sets of registered filenames.
 NAMES = {
     N: {name: name for name in DESIGNS},
     792: {name: "copy792" if name == "copy8192" else name + "792"
-          for name in DESIGNS if name != "intact_lag"},
+          for name in DESIGNS if name not in ("intact_lag", "structure8192")},
 }
 REGISTERED = {stem: (n, DESIGNS[key]) for n, names in NAMES.items() for key, stem in names.items()}
 
