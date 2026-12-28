@@ -1854,6 +1854,7 @@ include examples/research/duet/autopilot/gateway/__init__.py
 include examples/research/duet/autopilot/gateway/__main__.py
 include examples/research/duet/autopilot/gateway/client.py
 include examples/research/duet/autopilot/gateway/coordinator.py
+include examples/research/duet/autopilot/gateway/grants.py
 include examples/research/duet/autopilot/gateway/history.py
 include examples/research/duet/autopilot/gateway/monitor.py
 include examples/research/duet/autopilot/gateway/native.py
@@ -1862,6 +1863,7 @@ include examples/research/duet/autopilot/gateway/observe.py
 include examples/research/duet/autopilot/gateway/panel.py
 include examples/research/duet/autopilot/gateway/policy.py
 include examples/research/duet/autopilot/gateway/test_gateway.py
+include examples/research/duet/autopilot/gateway/test_grants.py
 include examples/research/duet/autopilot/gateway/test_history.py
 include examples/research/duet/autopilot/gateway/test_monitor.py
 include examples/research/duet/autopilot/gateway/test_observe.py
@@ -5748,6 +5750,7 @@ include tools/bin/debug_review
 include tools/bin/eed0_rp1_reference_fixture.py
 include tools/bin/eiel
 include tools/bin/emergence-python
+include tools/bin/erg-grant
 include tools/bin/forensic_first_divergence.py
 include tools/bin/founder_spatial_lineage_persistence_probe.py
 include tools/bin/generate_phase_name_migration_map.py

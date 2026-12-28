@@ -1240,6 +1240,109 @@
           }
         }
       }
+    },
+    "/grant-requests": {
+      "post": {
+        "operationId": "request_grant",
+        "summary": "Request an owner-approved native GPU grant",
+        "x-required-scope": "submit",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NativeGrantProposal"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Recorded. The response indicates pending or approved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NativeGrantRequest"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/grant-requests/{id}": {
+      "get": {
+        "operationId": "get_grant_request",
+        "summary": "Read the current decision on your grant request",
+        "x-required-scope": "read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$"
+            },
+            "description": ""
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current owner decision",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NativeGrantRequest"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4240,6 +4343,12 @@
                     "autonomous_followup",
                     "summary_export"
                   ]
+                },
+                "pool_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -4262,6 +4371,141 @@
           "holds",
           "recent_jobs",
           "grants"
+        ]
+      },
+      "NativeGrantProposal": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{15,95}$"
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "budgets": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "max_gpu_seconds": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 604800
+              },
+              "max_elapsed_seconds": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 604800
+              },
+              "max_artifact_bytes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000000000
+              }
+            },
+            "required": [
+              "max_gpu_seconds",
+              "max_elapsed_seconds",
+              "max_artifact_bytes"
+            ]
+          },
+          "limits": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "max_attempts_per_job": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000
+              },
+              "max_attempts": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000
+              },
+              "max_queued_jobs": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000
+              },
+              "autonomous_followup": {
+                "type": "boolean"
+              },
+              "summary_export": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "max_attempts_per_job",
+              "max_attempts",
+              "max_queued_jobs",
+              "autonomous_followup",
+              "summary_export"
+            ]
+          }
+        },
+        "required": [
+          "request_id",
+          "purpose",
+          "expires_at",
+          "budgets",
+          "limits"
+        ]
+      },
+      "NativeGrantRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^grant-[a-f0-9]{32}$"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "approved",
+              "denied",
+              "revoked",
+              "expired"
+            ]
+          },
+          "grant_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "approval": {
+            "enum": [
+              "manual",
+              "automatic",
+              null
+            ]
+          },
+          "pool_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "request": {
+            "$ref": "#/components/schemas/NativeGrantProposal"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "grant_id",
+          "approval",
+          "pool_id",
+          "request"
         ]
       }
     },

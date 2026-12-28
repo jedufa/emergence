@@ -125,6 +125,15 @@ def main(argv=None):
         else:
             cmd.add_argument("artifact_id")
             cmd.add_argument("output", type=Path)
+    grant_cmd = commands.add_parser("grant", help="Owner-local grant administration")
+    grant_cmd.add_argument("--policy", type=Path, default=Path.home()/".config/emergence-gateway/policy.json")
+    grant_cmd.add_argument("--state", type=Path, default=Path.home()/".local/state/emergence-gateway")
+    choices = grant_cmd.add_subparsers(dest="action", required=True)
+    choices.add_parser("list")
+    for action in ("approve", "deny", "revoke", "auto-on", "auto-off"):
+        item = choices.add_parser(action)
+        item.add_argument("identifier", metavar={"auto-on": "POOL_GRANT_ID",
+                          "auto-off": "PRINCIPAL"}.get(action, "REQUEST_ID"))
     observe = commands.add_parser("observe-stopped")
     observe.add_argument("--policy", type=Path, required=True)
     observe.add_argument("--state", type=Path, required=True)
@@ -133,6 +142,11 @@ def main(argv=None):
     try:
         if args.command in {"serve", "relay"}:
             serve(args)
+            return 0
+        if args.command == "grant":
+            from .grants import manage
+            result = manage(args.state, args.policy, args.action, getattr(args, "identifier", None), time.time())
+            print(json.dumps(result, indent=2))
             return 0
         if args.command == "observe-stopped":
             from .coordinator import Coordinator

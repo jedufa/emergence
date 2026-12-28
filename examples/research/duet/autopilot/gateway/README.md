@@ -186,6 +186,37 @@ The native artifact verifier remains the route for independent re-audit
 where the original stopped root is still available. Raw local reports and
 checkpoint payloads require a separately approved projection.
 
+## Request and approve a native grant
+
+Call `request_grant` through the authenticated API to submit a purpose, expiry,
+GPU seconds, elapsed seconds, storage, and attempt and queue limits. The
+request returns an ID. Poll `get_grant_request` with that ID and use the returned
+`grant_id` for `submit_experiment` once the request is approved. A repeated
+submission with the same request ID and body returns the current decision.
+
+Run the owner commands on the gateway workstation.
+
+```bash
+erg-grant list
+erg-grant approve REQUEST_ID
+erg-grant deny REQUEST_ID
+erg-grant revoke REQUEST_ID
+```
+
+Manual approval issues the limits shown in the request. The script updates
+the running gateway's ledger, and the decision takes effect immediately.
+
+Auto-approval is opt-in. Point it at an existing owner-approved native grant.
+Eligible requests must come from that grant's principal and fit its scope,
+expiry and limits. Approved requests draw from the parent grant's shared
+budget and queue. Turning auto-approval off sends future requests to manual
+review. Use `revoke` to withdraw a grant already issued.
+
+```bash
+erg-grant auto-on erg-duet-native-commissioning-v1
+erg-grant auto-off erg-operator
+```
+
 ## Native commissioning grant
 
 A local `native_grants` entry owns its cumulative GPU seconds, elapsed seconds,

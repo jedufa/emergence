@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repository_root=$(cd -- "$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/../.." && pwd -P)
+cd "$repository_root"
+exec "$repository_root/tools/bin/emergence-python" -B -m examples.research.duet.autopilot.gateway grant "$@"

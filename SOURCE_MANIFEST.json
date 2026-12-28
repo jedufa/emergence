@@ -82,8 +82,8 @@
     },
     {
       "path": "MANIFEST.in",
-      "sha256": "e3d9433c794681691008b9194889dc8ba99ef4aaf599365fd5d5873a90f2630e",
-      "bytes": 407019,
+      "sha256": "7051971ff4398a2376dfbe66c8e7de20f9f4abaeba78bfb642f312d53e75292f",
+      "bytes": 407170,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -10600,8 +10600,8 @@
     },
     {
       "path": "examples/research/duet/autopilot/RELEASE.sha256",
-      "sha256": "d388b2753e094ceb89b6aa672e329081c0335cb4cfb64cba4550ca324fe4188e",
-      "bytes": 21766,
+      "sha256": "f2668da7ea29a16ca79f1e6b64bfc2f87c7d6eb58d7dd77bd3353042f4d482a6",
+      "bytes": 21939,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -11098,8 +11098,8 @@
     },
     {
       "path": "examples/research/duet/autopilot/gateway/README.md",
-      "sha256": "fafdfaf1ceca693d8413a713fc286dec21656fd1c9304fff6fdc8d997f79d029",
-      "bytes": 11756,
+      "sha256": "c89ec6e4c34f1fdd14384adc11206389b96d908f6cf3515c97852effaff9854c",
+      "bytes": 12950,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -11110,8 +11110,8 @@
     },
     {
       "path": "examples/research/duet/autopilot/gateway/__main__.py",
-      "sha256": "896aad9dbf68adbd44227e4a28702a39082a743026689601bf1513bc45c27b3b",
-      "bytes": 7789,
+      "sha256": "47fb1ceef0a52184d2c22bb084810c9aa67c309075543ad7b2d73ae08412efd1",
+      "bytes": 8716,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -11122,8 +11122,14 @@
     },
     {
       "path": "examples/research/duet/autopilot/gateway/coordinator.py",
-      "sha256": "1fe335b116ba8a0aa5513960d2abfc5542bd5bc4dea26f46d48915520d86dd9c",
-      "bytes": 61403,
+      "sha256": "6b76fedbf2a29cfc007d18a6ba579ab4a1ff13d4721ff131ff905df0ee559682",
+      "bytes": 61417,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/gateway/grants.py",
+      "sha256": "f6af22cbf80cb5bae4df8da19e574ab2becd2c686e0ce44286f3e1690375692e",
+      "bytes": 9497,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -11140,8 +11146,8 @@
     },
     {
       "path": "examples/research/duet/autopilot/gateway/native.py",
-      "sha256": "679bda498fe894941078ad6d549a4991de877007f87ea052bb19de7a937535fd",
-      "bytes": 19279,
+      "sha256": "158319be48538bb10ab49628c68e240466c80c23c58f15ce0c1bbe46f39dd39f",
+      "bytes": 20448,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -11172,6 +11178,12 @@
       "path": "examples/research/duet/autopilot/gateway/test_gateway.py",
       "sha256": "d83b66597ac9e9b42396656be3ce32b923506ea384bac27c6985effa7f38c278",
       "bytes": 18940,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/gateway/test_grants.py",
+      "sha256": "55246add3255315af3f10e1058183c106fd4ec01403310a48e37cd06402ed6af",
+      "bytes": 5300,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -11740,8 +11752,8 @@
     },
     {
       "path": "examples/research/duet/autopilot/remote_gateway.openapi.json",
-      "sha256": "f09d155d2e5c42932dc24a4f2065c70c0cd828637dbb43e72b6ee482c8f361e1",
-      "bytes": 117583,
+      "sha256": "d10c07c0ca62172f32bcff8a27bc2f76af8e7ac88fa063b570e77af92202d89b",
+      "bytes": 124064,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -34488,6 +34500,12 @@
       "path": "tools/bin/emergence-python",
       "sha256": "1c476089fec6c42324414144e37ce12cfe6e2ddb970f85de942c3be68a6f1eeb",
       "bytes": 834,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "tools/bin/erg-grant",
+      "sha256": "730adb004322c156795469ce7b3ffe089411091cae311608297b64d2b6ee6ee0",
+      "bytes": 264,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {

@@ -16,7 +16,7 @@ import sqlite3
 import threading
 import time
 
-from . import panel, wire, native
+from . import grants, native, panel, wire
 from .policy import BUDGETS, deadline, grant_for
 
 SCHEMA = """
@@ -71,6 +71,7 @@ CREATE INDEX IF NOT EXISTS artifacts_expiry ON artifacts(expires);
 CREATE INDEX IF NOT EXISTS artifacts_scope ON artifacts(job_id,snapshot_id,seq);
 CREATE INDEX IF NOT EXISTS cursors_expiry ON cursors(expires);
 """
+SCHEMA += grants.SCHEMA
 TERMINAL = frozenset({"completed", "cancelled", "failed", "quarantined"})
 ACTIVE = frozenset({"running", "queued", "held"})
 COMMAND_LIMIT = 20
@@ -176,8 +177,12 @@ class Coordinator:
             body = wire.decode(raw)
             wire.validate(spec["requestBody"]["content"]["application/json"]["schema"], body)
         with self.transaction():
+            base_policy = policy
+            policy = grants.active_policy(self.db, policy, now)
             if body is not None:
                 try:
+                    if operation == "request_grant":
+                        return 202, grants.request_grant(self.db, base_policy, principal.id, body, now)
                     return 202, self.mutate(principal.id, policy, operation, path_id, body, now)
                 except wire.Error as error:
                     error.request_id = body["request_id"]
@@ -369,7 +374,7 @@ class Coordinator:
         """One bounded local scheduling pass. HTTP handlers only enqueue work."""
         with self.transaction():
             now = self.clock()
-            policy = self.policy.load()
+            policy = grants.active_policy(self.db, self.policy.load(), now)
             self.db.execute("UPDATE artifacts SET data=x'' WHERE expires<=? AND length(data)>0", (now,))
             self.db.execute("""INSERT INTO metadata VALUES('heartbeat',?)
                                ON CONFLICT(key) DO UPDATE SET value=excluded.value""", (str(now),))
@@ -630,6 +635,12 @@ class Coordinator:
             return self.capabilities(policy, now)
         if operation == "research_resume":
             return self.resume(owner, policy, now)
+        if operation == "get_grant_request":
+            row = grants.find(self.db, identifier, owner)
+            result = grants.public_request(row, now)
+            if result["status"] == "approved" and result["id"] not in policy["native_grants"]:
+                result.update(status="revoked", grant_id=None)
+            return result
         if operation == "get_command":
             row = self.row("commands", owner, identifier)
             body = json.loads(row["body"])
@@ -813,19 +824,13 @@ class Coordinator:
         for grant_id, rule in policy.get("native_grants", {}).items():
             if rule["principal"] != owner or now >= deadline(rule["expires_at"]):
                 continue
-            used = self.db.execute("""SELECT count(*),
-                coalesce(sum(coalesce(charged_gpu,reserved_gpu)),0),
-                coalesce(sum(coalesce(elapsed,reserved_wall)),0),coalesce(sum(reserved_storage),0)
-                FROM native_attempts WHERE grant_id=?""", (grant_id,)).fetchone()
-            waiting = [json.loads(row[0]) for row in self.db.execute(
-                "SELECT budget FROM jobs WHERE grant_id=? AND state='queued'", (grant_id,))]
-            budget = rule["budgets"]
-            native_quotas.append(dict(
-                id=grant_id, expires_at=rule["expires_at"], attempts_remaining=max(0,rule["native_limits"]["max_attempts"]-used[0]-len(waiting)),
-                remaining_gpu_seconds=max(0,math.floor(budget["max_gpu_seconds"]-used[1]-sum(v["max_gpu_seconds"] for v in waiting))),
-                remaining_wall_seconds=max(0,math.floor(budget["max_elapsed_seconds"]-used[2]-sum(v["max_elapsed_seconds"] for v in waiting))),
-                remaining_storage_bytes=max(0,budget["max_artifact_bytes"]-int(used[3])-sum(v["max_artifact_bytes"] for v in waiting)),
-                limits=rule["native_limits"]))
+            remaining = native.grant_remaining(self.db, policy, grant_id)
+            native_quotas.append(dict(id=grant_id, expires_at=rule["expires_at"],
+                attempts_remaining=remaining["attempts"],
+                remaining_gpu_seconds=remaining["max_gpu_seconds"],
+                remaining_wall_seconds=remaining["max_elapsed_seconds"],
+                remaining_storage_bytes=remaining["max_artifact_bytes"],
+                limits=rule["native_limits"], pool_id=rule.get("pool_id")))
         status = self.status(owner, policy, now)
         return dict(observed_at=panel.utc(now), host_state=status["host_state"],
                     fixture_admission_enabled=status["resources"]["fixture_admission_enabled"],

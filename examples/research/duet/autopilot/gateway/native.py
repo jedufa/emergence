@@ -9,7 +9,7 @@ import threading
 import time
 import uuid
 
-from . import native_commission, observe, panel, wire
+from . import grants, native_commission, observe, panel, wire
 from .policy import deadline
 
 GIB = 1024**3
@@ -67,29 +67,52 @@ def compile_plan(proposal, plan_id, now, revision):
     return dict(core, plan_sha256=wire.sha(wire.encode(core))), native
 
 
+def remaining(db, grant_id, rule, *, include_pool=False, exclude_job=None):
+    account = """
+        WITH account(id) AS (
+            SELECT ? UNION SELECT id FROM native_grant_requests WHERE pool_id=?
+        )
+    """
+    group = (grant_id, grant_id if include_pool else None)
+    spent = db.execute(account + """SELECT count(*),
+        coalesce(sum(coalesce(charged_gpu,reserved_gpu)),0),
+        coalesce(sum(coalesce(elapsed,reserved_wall)),0), coalesce(sum(reserved_storage),0)
+        FROM native_attempts WHERE grant_id IN (SELECT id FROM account)""", group).fetchone()
+    reserved = [json.loads(row[0]) for row in db.execute(account + """
+        SELECT budget FROM jobs AS job WHERE grant_id IN (SELECT id FROM account)
+        AND (? IS NULL OR job.id != ?) AND state IN ('queued','running','held','paused')
+        AND NOT EXISTS (SELECT 1 FROM native_attempts WHERE job_id=job.id)
+        """, (*group, exclude_job, exclude_job))]
+    queued = db.execute(account + """
+        SELECT count(*) FROM jobs WHERE grant_id IN (SELECT id FROM account)
+        AND state='queued'""", group).fetchone()[0]
+    limits = rule["native_limits"]
+    return dict(attempts=max(0, limits["max_attempts"] - spent[0] - len(reserved)),
+                queue=max(0, limits["max_queued_jobs"] - queued), **{
+        key: max(0, math.floor(rule["budgets"][key] - amount - sum(b[key] for b in reserved)))
+        for key, amount in zip(grants.BUDGET_KEYS, spent[1:])
+    })
+
+
+def grant_remaining(db, policy, grant_id, *, exclude_job=None):
+    rules = policy["native_grants"]
+    rule = rules[grant_id]
+    pool_id = rule.get("pool_id")
+    own = remaining(db, grant_id, rule, include_pool=pool_id is None, exclude_job=exclude_job)
+    if pool_id is not None:
+        pooled = remaining(db, pool_id, rules[pool_id], include_pool=True, exclude_job=exclude_job)
+        return {key: min(own[key], pooled[key]) for key in own}
+    return own
+
+
 def reserve(service, owner, policy, grant_id, budget, now, *, exclude_job=None):
-    rule = approved(policy, owner, grant_id, now)
+    approved(policy, owner, grant_id, now)
     if not enabled(policy, now):
         wire.fail(503, "native_disabled", "Native commissioning is unavailable.")
-    active = service.db.execute("""
-        SELECT budget FROM jobs AS job
-        WHERE grant_id=? AND (? IS NULL OR job.id != ?)
-        AND state IN ('queued','running','held','paused')
-        AND NOT EXISTS (SELECT 1 FROM native_attempts WHERE job_id=job.id)
-    """, (grant_id, exclude_job, exclude_job)).fetchall()
-    queued = service.db.execute(
-        "SELECT count(*) FROM jobs WHERE grant_id=? AND state='queued'", (grant_id,)
-    ).fetchone()[0]
-    if exclude_job is None and queued >= rule["native_limits"]["max_queued_jobs"]:
+    available = grant_remaining(service.db, policy, grant_id, exclude_job=exclude_job)
+    if exclude_job is None and available["queue"] < 1:
         wire.fail(429, "queue_full", "The native grant queue is full.")
-    spent = service.db.execute("""SELECT count(*),
-            coalesce(sum(coalesce(charged_gpu,reserved_gpu)),0),
-            coalesce(sum(coalesce(elapsed,reserved_wall)),0), coalesce(sum(reserved_storage),0)
-            FROM native_attempts WHERE grant_id=?""", (grant_id,)).fetchone()
-    reservations = [json.loads(row[0]) for row in active] + [budget]
-    if (spent[0] + len(reservations) > rule["native_limits"]["max_attempts"]
-            or any(spent[i] + sum(b[key] for b in reservations) > rule["budgets"][key]
-                   for i,key in ((1,"max_gpu_seconds"),(2,"max_elapsed_seconds"),(3,"max_artifact_bytes")))):
+    if available["attempts"] < 1 or any(budget[key] > available[key] for key in grants.BUDGET_KEYS):
         wire.fail(429, "grant_budget", "The native cumulative grant budget is exhausted.")
 
 
@@ -97,7 +120,7 @@ def tick(service):
     if getattr(service, "native_worker", None) is not None and service.native_worker.is_alive():
         return
     with service.transaction():
-        policy = service.policy.load()
+        policy = grants.active_policy(service.db, service.policy.load(), service.clock())
         row = service.db.execute("""SELECT * FROM jobs WHERE grant_id IS NOT NULL
             AND json_extract(payload,'$.template_or_analysis')=? AND state IN ('queued','running')
             ORDER BY seq LIMIT 1""", (panel.REAL,)).fetchone()
@@ -164,7 +187,7 @@ def work(service, identifier):
             with service.transaction():
                 row = service.db.execute("SELECT * FROM jobs WHERE id=?", (identifier,)).fetchone()
                 job = json.loads(row["payload"])
-                policy = service.policy.load()
+                policy = grants.active_policy(service.db, service.policy.load(), service.clock())
                 rule = approved(policy, row["owner"], row["grant_id"], service.clock())
                 now = service.clock()
                 if job["state"] != "running":
@@ -220,9 +243,9 @@ def work(service, identifier):
             def guard(run, pid):
                 nonlocal stop_reason
                 try:
-                    current=service.policy.load()
-                    approved(current,row["owner"],row["grant_id"],service.clock())
                     with service.mutex:
+                        current = grants.active_policy(service.db, service.policy.load(), service.clock())
+                        approved(current, row["owner"], row["grant_id"], service.clock())
                         state=service.db.execute("SELECT state FROM jobs WHERE id=?",(identifier,)).fetchone()[0]
                     if state!="running":
                         stop_reason="researcher_control"
