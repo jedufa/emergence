@@ -66,6 +66,8 @@ class Cohort:
             v.require(0 <= out.alive[c] <= out.entry[c[0]], "non-nested survival")
         for pair, n in self.shared.items():
             a, b = pair
+            if a not in pilot.alive or b not in pilot.alive:
+                continue
             joint = pilot.intersection(a, b)
             if joint is not None:
                 out.shared[pair] = n - joint
@@ -111,7 +113,7 @@ def key_check(start, stop):
     origins, fields = map(set, zip(*keys))
     overlap = origins & fields
     involved = [i for i, (a, b) in enumerate(keys) if a in overlap or b in overlap]
-    if start == 792:
+    if start in (792, 2048):
         # Keep key coincidences with the known prefix in the sensitivity
         # analysis even though its outcome cells have been subtracted.
         n_prefix = sum(i < start for i in involved)
@@ -185,6 +187,76 @@ def nested_copy_bounds(cohorts):
     return dict(intervals=intervals, minimum_loss_gaps=bounds)
 
 
+def enumerate_growth(cohort):
+    """Enumerate the eight disjoint cells as an independent check on the bounds.
+
+    Iterate over the three-way intersection. The other seven cells then
+    follow from pair totals, margins and the number assigned. Unidentified
+    pairs cannot be treated as zero.
+    """
+    rules = (BLANK, COPY, FRESH)
+    ab, ac, bc = (cohort.intersection(a,b) for a,b in combinations(rules, 2))
+    v.require(None not in (ab, ac, bc), "missing growth pair")
+    a, b, c = (cohort.alive[rule] for rule in rules)
+    rows = []
+    for t in range(min(ab, ac, bc) + 1):
+        double = ab-t, ac-t, bc-t
+        single = a-t-double[0]-double[1], b-t-double[0]-double[2], c-t-double[1]-double[2]
+        any_alive = sum(single) + sum(double) + t
+        none = cohort.size-any_alive
+        if min(*single, *double, none) < 0:
+            continue
+        row = dict(zip(("blank_only", "copy_only", "fresh_only",
+                        "blank_copy_only", "blank_fresh_only", "copy_fresh_only"),
+                       single + double))
+        row.update(none=none, all_three=t, any=any_alive, exactly_one=sum(single))
+        rows.append(row)
+    v.require(rows, "no feasible table")
+    bounds = joint_bounds(cohort.size, a, b, c, ab, ac, bc)
+    for k in rows[0]:
+        v.require([min(row[k] for row in rows), max(row[k] for row in rows)] == bounds[k],
+                  "growth bounds mismatch")
+    return rows
+
+
+def removal_sensitivity(out):
+    """Worst-case signs after allowing the loss of up to m touched indices.
+
+    Each origin contributes -1, 0 or +1. A worst-case deletion first
+    removes positives for a lower bound and negatives for an upper bound.
+    A joint outcome among three growth rules is unknown, so retain every
+    admissible cell count when evaluating the majority.
+    """
+    m = out["keys"]["touched"]
+    result = {"deletion_budget": m, "loss_gap": {}, "net_growth": {}}
+    pairs = out["paired"]
+    for rule in RULES:
+        prefix = rule + "_vs_" + rule + "_"
+        lag = pairs.get(prefix + "lag3")
+        if lag is None:
+            continue
+        for arm in ("exchange", "withdraw", "row3"):
+            structural = pairs.get(prefix + arm)
+            if structural is None:
+                continue
+            delta = lag["losses"] - structural["losses"]
+            result["loss_gap"][rule + "_" + arm] = dict(
+                observed=delta, lower=delta - min(m, lag["losses"], structural["retained"]),
+                upper=delta + min(m, structural["losses"], lag["retained"]))
+    for label in ("blank_vs_copy", "fresh_vs_copy", "fresh_vs_blank"):
+        pair = pairs.get(label)
+        if pair:
+            result["net_growth"][label] = [pair["net"] - min(m, pair["gains"]),
+                                            pair["net"] + min(m, pair["losses"])]
+    if "growth" in out:
+        # The count of singles minus multi-rule successes increases with
+        # the triple intersection, so the first endpoints occur together.
+        single = out["growth"]["exactly_one"][0]
+        any_alive = out["growth"]["any"][0]
+        result["minimum_single_minus_multiple"] = 2*single - any_alive - min(single, m)
+    return result
+
+
 def analyze(panels):
     cohorts, engines = {}, set()
     for plan, record in panels.values():
@@ -201,6 +273,12 @@ def analyze(panels):
         if n == 2048:
             v.require(792 in cohorts, "missing 792 prefix")
             result["2048-792"] = summarize(cohort.net(cohorts[792]), 792)
+    if 8192 in cohorts and 2048 in cohorts:
+        tail = cohorts[8192].net(cohorts[2048])
+        out = result["8192-2048"] = summarize(tail, 2048)
+        out["removal"] = removal_sensitivity(out)
+        if "growth" in out:
+            out["feasible_growth"] = enumerate_growth(tail)
     required = {COPY, (1, 0, 4), (1, 0, 1), (1, 0, 2), (1, 2, 0)}
     if all(n in cohorts and required <= cohorts[n].alive.keys()
            and all(cohorts[n].intersection(COPY, c) is not None for c in required)

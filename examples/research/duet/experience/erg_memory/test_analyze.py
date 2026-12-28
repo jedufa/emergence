@@ -23,6 +23,17 @@ class Analyses(unittest.TestCase):
             groups[key].append((singles, any_alive, hits(7), singles/any_alive if any_alive else None))
         for key, outcomes in groups.items():
             r = a.joint_bounds(6, *key)
+            rules = [a.BLANK, a.COPY, a.FRESH]
+            shared = dict(zip([frozenset((rules[i], rules[j]))
+                               for i, j in ((0,1),(0,2),(1,2))], key[3:]))
+            cohort = a.Cohort(6, dict.fromkeys(range(3), 6), dict(zip(rules,key)), shared)
+            tables = a.enumerate_growth(cohort)
+            self.assertEqual(sorted((x["exactly_one"], x["any"], x["all_three"]) for x in tables),
+                             sorted(o[:3] for o in outcomes))
+            for m in (0, 1, 3, 6):
+                result = a.removal_sensitivity(dict(growth=r, paired={}, keys=dict(touched=m)))
+                self.assertEqual(result["minimum_single_minus_multiple"],
+                                 min(s - (n-s) - min(s, m) for s, n, *_ in outcomes))
             for name, vals in zip(("exactly_one", "any", "all_three", "fraction_single"), zip(*outcomes)):
                 self.assertEqual(r[name], None if None in vals else [min(vals),max(vals)])
         self.assertRaises(ValueError, a.joint_bounds, 4, 1, 1, 1, 1, 1, 0)
@@ -76,6 +87,29 @@ class Analyses(unittest.TestCase):
         r = a.summarize(group)["sensitivity"]["fresh"]
         self.assertEqual(r["missing_structural"], ["row3", "withdraw"])
         self.assertIsNone(r["lost_on_substitution_retained_in_all_structural"])
+
+    def test_final_interval_keys_and_counts(self):
+        r = a.analyze(a.v.verify())["8192-2048"]
+        self.assertEqual(r["assigned"], 6144)
+        self.assertEqual(r["keys"], dict(cross_role=66, touched=98, touched_in_prefix=33))
+        self.assertEqual(r["survivors"]["copy"], 116)
+        self.assertEqual(r["removal"]["loss_gap"]["copy_withdraw"],
+                         dict(lower=2, observed=100, upper=100))
+
+    def test_sensitivity_when_substitution_also_survives(self):
+        # Each item is one intact success. Its bits store survival with
+        # substitution and exchange. Remove one origin or neither.
+        for masks in combinations_with_replacement(range(4), 5):
+            deltas = [int(bool(x & 2)) - int(bool(x & 1)) for x in masks]
+            def pair(bit):
+                saved = sum(bool(x & bit) for x in masks)
+                return dict(retained=saved, losses=5-saved)
+            pairs = dict(blank_vs_blank_lag3=pair(1), blank_vs_blank_exchange=pair(2))
+            r = a.removal_sensitivity(dict(paired=pairs, keys=dict(touched=1)))
+            lo, hi = min(sum(deltas)-x for x in [0,*deltas]), max(sum(deltas)-x for x in [0,*deltas])
+            gap = r["loss_gap"]["blank_exchange"]
+            self.assertLessEqual(gap["lower"],lo)
+            self.assertGreaterEqual(gap["upper"],hi)
 
     def test_pilot(self):
         x = a.analyze(a.v.verify())["38"]
