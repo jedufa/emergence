@@ -23,6 +23,12 @@ one selected founder history, not independent-founder tests.
   made better individual choices with this calculation. Its last
   remaining strand combination disappeared at challenge tick 856.
 
+[Changing the food schedule](phase/README.md) separates information
+that is available but unused from information that is no longer
+encoded. Under a three-phase schedule an external reader of existing
+memory rescued all five fields. Under four phases it rescued none.
+Evolution did not discover this reader during these diagnostic tests.
+
 ## Two writers of 365 inherited entries
 
 The third physical row's 365 marked physical entries descend from
