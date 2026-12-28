@@ -10,6 +10,8 @@
 | Performance | Six-lane CPU summary replay under an arrival schedule and an offline vector4 import checker | No GPU launch or unattended cloud operation. Pulse and birth interventions require the CPU worker in this version. |
 | Verification | Fresh campaign audit and an independent checker for repeated measurements, costs and coverage | Identity is derived from recorded inputs and outputs. No scientific qualification claim. |
 
+The [series supervisor](../series/README.md) reserves one paired mission at a time from a finite local plan, records interruptions and checks receipts on resume. The [founder inspector](../origins/README.md) exposes individual observations even when no review case was raised. A [published summary comparison](../README.md#verify-the-unattended-experiment) checks the ordered cases, stage fingerprints and measured outcomes after an independent rerun.
+
 ## Full cycle
 
 Start from an explicit question and two new origin ranges. The included memory mission fixes a question about how older information helps a population survive the shock. Every founder gets the same opportunities. A death before the change is not allowed to become a negative challenge. An entrant gets an intact and an older-reading substitution replay. Both measurements use independent copies of the world. The controller allocates fields, isolates scoring responses, varies the exposure window, tries a recovery predictor, follows up duration reversals and searches the birth record. The field controller puts its adaptive results on disk before buying a withheld grid. The original memory access test is separate from tests of neighboring lags.

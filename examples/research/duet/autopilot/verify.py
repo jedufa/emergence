@@ -1,5 +1,5 @@
 """CPU-independent engineering checks and optional audit of the complete private archive."""
-import argparse,subprocess,sys
+import argparse,shutil,subprocess,sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 def check(*args):
@@ -11,7 +11,7 @@ if __name__=='__main__':
     a=cli.parse_args()
     check('-m','unittest','discover','-s','reliability')
     check('-m','unittest','coordinator.test_mission','hunt.test_hunt','crosscheck.test_crosscheck',
-        'finder.test_finder','ingest.test_ingest','stream.test_stream','desk.test_render','desk.test_contract')
+        'series.test_series','origins.test_origins','finder.test_finder','ingest.test_ingest','stream.test_stream','desk.test_render','desk.test_contract')
     if a.archive:
         check('-m','unittest','discover','-s','validation')
         check('-m','unittest','routing.test_routing','sampling.test_sampling','anti.test_anti')
@@ -25,5 +25,7 @@ if __name__=='__main__':
         check('anti/run.py','A','B','--audit')
         for k in ('A','B'):
             check('-m','routing.replay','panels/'+k,'--audit','routing/'+k+'.json')
-        check('campaign.py','audit','blind')
+        check('proof.py','blind')
+        if shutil.which('node'):
+            check('-m','desk.check_page','blind/review')
     print('All requested checks passed.')

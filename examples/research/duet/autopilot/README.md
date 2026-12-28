@@ -22,6 +22,15 @@ For a small engineering check, select `--size 4 --extra-cap 0` and an unused sta
 
 Open `review/Investigator.html` after completion. The folder also contains Review.md, an inbox brief, the machine-readable book, an independent accounting report and a receipt. A structured decision can be exported from the page. It grants no launch authority. For a single objective choose `python3 -B lab.py run --help` and one of survey, coverage, events, timing or memory. Existing paired missions with the same model lock can be collected without a simulator using `python3 -B campaign.py collect "$WORK"`.
 
+## Keep investigating
+
+Use [the series supervisor](series/README.md) to queue disjoint pairs, reserve a measured tick budget and resume from a timed pause. For any completed mission, [inspect individual founders](origins/README.md), including the histories the attention rules missed.
+
+```sh
+python3 -B -m origins "$WORK/D" --list queue-misses
+python3 -B -m origins "$WORK/E" --list reference-misses
+```
+
 ## Read the evidence
 
 - [Entry and forecast rules](prospect/PROTOCOL.md), [field allocation](prospect/PANEL.md) and [discovery by counterexample](mechanism/PLAN.md).

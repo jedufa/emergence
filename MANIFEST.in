@@ -1822,6 +1822,10 @@ include examples/research/duet/autopilot/mechanism/study.py
 include examples/research/duet/autopilot/mechanism/worker.py
 include examples/research/duet/autopilot/native.json
 include examples/research/duet/autopilot/native.patch
+include examples/research/duet/autopilot/origins/README.md
+include examples/research/duet/autopilot/origins/__init__.py
+include examples/research/duet/autopilot/origins/__main__.py
+include examples/research/duet/autopilot/origins/test_origins.py
 include examples/research/duet/autopilot/prepare.py
 include examples/research/duet/autopilot/proof.py
 include examples/research/duet/autopilot/prospect/HOLDOUT.md
@@ -1863,6 +1867,10 @@ include examples/research/duet/autopilot/sampling/__init__.py
 include examples/research/duet/autopilot/sampling/data.py
 include examples/research/duet/autopilot/sampling/policy.py
 include examples/research/duet/autopilot/sampling/run.py
+include examples/research/duet/autopilot/series/README.md
+include examples/research/duet/autopilot/series/__init__.py
+include examples/research/duet/autopilot/series/__main__.py
+include examples/research/duet/autopilot/series/test_series.py
 include examples/research/duet/autopilot/stream/README.md
 include examples/research/duet/autopilot/stream/__init__.py
 include examples/research/duet/autopilot/stream/bench.py
