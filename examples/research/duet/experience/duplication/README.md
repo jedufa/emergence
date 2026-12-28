@@ -92,3 +92,17 @@ enabled in these evolution trials.
 
 [Summary](data/summary.csv) · [Digests](data/records.json) ·
 [Replay](REPLAY.md) · [Execution and failures](LOG.md)
+
+## Selected-copy lineage and causal write prevention (28 December 2026)
+
+The [CPU-only lineage study](lineage/README.md) traced all 365
+third-row marks in the exceptional copy population to two birth
+events. The 308 incoming-link copies came from a single writing
+ancestor, while the 57 sensor copies came from another. Removing
+only the incoming links eliminated survival on all five tested
+fields; removing only the sensor copies preserved survival on all
+five. Preventing the original link write, with subsequent mutation
+still enabled, also eliminated survival on the original field.
+The exact first changed decision, matched native state, phased
+genomes, full retained allele ancestry, and local mutation-access
+audit are in the new study. The claims concern one selected history.
