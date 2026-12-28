@@ -45,3 +45,7 @@ Add `--audit` to a completed study command to check its stored observations and 
 * [Journal](reliability/README.md) records bounded decisions. Retries may require more actual compute. A completed branch is evidence about one counterfactual, never a new founding population.
 
 Public code and calibration only. This exploratory tool adds observation, replay and counterfactual research paths. It makes no inherited claim of GPU compatibility, qualification or production performance.
+
+## Proposed remote research access
+
+[Remote Research Gateway](REMOTE_RESEARCH_GATEWAY.md) and its [OpenAPI draft](remote_gateway.openapi.json) specify an optional, authenticated remote interface to the separate GPU controller and the [consultation supervisor](consult/README.md). They do not enable GPU dispatch, external access or any runtime dependency in this offline CPU tool.

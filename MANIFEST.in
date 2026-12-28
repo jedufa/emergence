@@ -1762,6 +1762,7 @@ include examples/research/duet/anomaly/test_audit.py
 include examples/research/duet/autopilot/.gitignore
 include examples/research/duet/autopilot/AGENT_CONSULTATION.md
 include examples/research/duet/autopilot/README.md
+include examples/research/duet/autopilot/REMOTE_RESEARCH_GATEWAY.md
 include examples/research/duet/autopilot/baseline/columns.json
 include examples/research/duet/autopilot/baseline/engine.py
 include examples/research/duet/autopilot/checks/PLAN.md
@@ -1819,6 +1820,7 @@ include examples/research/duet/autopilot/reliability/README.md
 include examples/research/duet/autopilot/reliability/__init__.py
 include examples/research/duet/autopilot/reliability/journal.py
 include examples/research/duet/autopilot/reliability/test_journal.py
+include examples/research/duet/autopilot/remote_gateway.openapi.json
 include examples/research/duet/autopilot/routing/PROTOCOL.md
 include examples/research/duet/autopilot/routing/README.md
 include examples/research/duet/autopilot/routing/__init__.py
