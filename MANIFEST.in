@@ -2167,8 +2167,13 @@ include examples/research/duet/autopilot/lifetime/threshold/PLAN.md
 include examples/research/duet/autopilot/lifetime/threshold/RANGE_PLAN.md
 include examples/research/duet/autopilot/lifetime/threshold/__init__.py
 include examples/research/duet/autopilot/lifetime/threshold/contexts.csv
+include examples/research/duet/autopilot/lifetime/threshold/development.json
+include examples/research/duet/autopilot/lifetime/threshold/development_results.json
 include examples/research/duet/autopilot/lifetime/threshold/entries.json
 include examples/research/duet/autopilot/lifetime/threshold/entry.py
+include examples/research/duet/autopilot/lifetime/threshold/fixture.cpp
+include examples/research/duet/autopilot/lifetime/threshold/fixture.py
+include examples/research/duet/autopilot/lifetime/threshold/live.py
 include examples/research/duet/autopilot/lifetime/transmission/PLAN.md
 include examples/research/duet/autopilot/lifetime/transmission/README.md
 include examples/research/duet/autopilot/lifetime/transmission/__init__.py

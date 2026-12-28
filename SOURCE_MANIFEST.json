@@ -82,8 +82,8 @@
     },
     {
       "path": "MANIFEST.in",
-      "sha256": "f35e03cb71fd291c7bcefd51bf5461163bce1e0481d8529d5eea52c246c14a10",
-      "bytes": 435340,
+      "sha256": "ef107d4354ca5d2c765cf2757427a946f1f2206d7f1a933fd628499e535de614",
+      "bytes": 435713,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -13005,6 +13005,18 @@
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
+      "path": "examples/research/duet/autopilot/lifetime/threshold/development.json",
+      "sha256": "89f1645ecab319a71953e4fc4c77afe862e7558153e9339f216c248d8077c555",
+      "bytes": 1618,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/threshold/development_results.json",
+      "sha256": "dbbfdbe13add6138d832662cf9fb30c148466aeb87d6f3cbbe616a11ba3a0ea3",
+      "bytes": 7435,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
       "path": "examples/research/duet/autopilot/lifetime/threshold/entries.json",
       "sha256": "66acb95a6b1785e5dd060c575057309a25ccb2cd3da54da7c9ff2a7fef7933f4",
       "bytes": 1696,
@@ -13014,6 +13026,24 @@
       "path": "examples/research/duet/autopilot/lifetime/threshold/entry.py",
       "sha256": "f5179e83e1cc6e039aefd776cb4e52e94b169f0bc0088d6f57ab4dde4c49770d",
       "bytes": 8554,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/threshold/fixture.cpp",
+      "sha256": "49a9ae6774a81ad0af55402b54ed233a7b2209bd0eb406f4399d50a1e5532065",
+      "bytes": 3386,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/threshold/fixture.py",
+      "sha256": "9643e5ff76323b200fc693d47a81aca89a3a2ce2c670c75caf6309d0acfdaf4a",
+      "bytes": 5859,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/threshold/live.py",
+      "sha256": "4dbc52adcce94c3b73e06f1fc197d20796428df2bb4c0bacbe0bff42f0e8bfae",
+      "bytes": 10723,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
