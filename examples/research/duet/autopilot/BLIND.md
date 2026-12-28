@@ -17,3 +17,9 @@ Append `--until survey` to pause after surveying the population. Inspect progres
 The precise rule set is the source. It includes a comparison against the pre-challenge forecasts, paired field changes, signal isolation, duration and recovery comparisons, selected reversals and birth interventions. The new [birth study](hunt/PLAN.md) chooses transmitted, zero-copy and blind-coverage examples, tests identifier and sham controls and may switch the later food field. It receives no user-selected birth. A zero-copy event can have ordinary pedigree descendants.
 
 The selector is deterministic. Its latitude is limited by the registered templates. It does not generate arbitrary theories or prove general scientific claims. Every live intervention in this version targets the CPU replay model.
+
+## Forecast lock
+
+The [one-feature detector search](finder/README.md) runs alongside the fixed missions. [LOCK.sha256](blind/LOCK.sha256) identifies the model fitted on D before E closed. The feature choice is not used to select experimental worlds. The numerical comparison is an independent read-only analysis of the complete surveys.
+
+The [stream benchmark](stream/README.md) times summary processing on the design cohorts. It measures the CPU observation path. The [vector4 adapter](ingest/README.md) checks an existing result directory offline. Neither module launches a GPU.
