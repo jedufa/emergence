@@ -29,8 +29,8 @@ def table(folder,name,rows):
             w.writerows(rows)
 
 
-def exact(left,right,label,tests):
-    check(len(left)==len(right)==N,'missing pair')
+def exact(left,right,label,tests,assigned=N):
+    check(len(left)==len(right)==assigned,'missing pair')
     wins=sum(x>y for x,y in zip(left,right))
     losses=sum(x<y for x,y in zip(left,right))
     k=wins+losses
@@ -43,7 +43,7 @@ def exact(left,right,label,tests):
         total+=term
     check(p==min(1,Fraction(2*total,1<<k)),'tail recurrence')
     adjusted=min(1,p*tests)
-    return dict(comparison=label,wins=wins,losses=losses,ties=N-k,
+    return dict(comparison=label,wins=wins,losses=losses,ties=assigned-k,
                 raw=format(float(p),'.12g'),adjusted=format(float(adjusted),'.12g'),
                 favorable=int(wins>losses and adjusted<Fraction(1,20)))
 
