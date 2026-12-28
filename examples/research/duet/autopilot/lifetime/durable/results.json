@@ -1,0 +1,681 @@
+{
+  "panel_sha256": "cc5144cbdcdc08aedac07976896edcacf76a6f877c7fc0159f55f298f819ead9",
+  "rows": [
+    {
+      "births": 40,
+      "decisions": 22547,
+      "end_sha256": "c14fa2eb633e4a299cff18ae5a4482ec9f236cef4e03e0365afd026b9a79cfdf",
+      "joins": [],
+      "normal_active": 0,
+      "normal_births": 0,
+      "normal_decisions": 0,
+      "normal_paid": 0,
+      "normal_ticks": 0,
+      "paid": 0,
+      "parents_sha256": "27f2a2cdf0ad4b93ca9c6b7314e07501a153a9c47042744b3336fc9e119e3e72",
+      "replay_checks": 1238,
+      "seed": 2936001787,
+      "ticks": 655
+    },
+    {
+      "births": 163548,
+      "decisions": 28953415,
+      "end_sha256": "f19f5c469811645f21417cd4e98f50fb4f35906e8d90a9ff5e800c6dc0935e15",
+      "joins": [
+        {
+          "active_memory": 2,
+          "live": 512,
+          "newborns": 3,
+          "next_sha256": "21921b29c17b8165fef1671ecf46f827b735d4aa0b00dfb099c98aca7ba65d72",
+          "state_sha256": "801de04221cce7ad4a082192145bcc3420d48f37a6f6159a35a7abbb3f527aa0",
+          "tick": 4800
+        },
+        {
+          "active_memory": 78,
+          "live": 512,
+          "newborns": 5,
+          "next_sha256": "3f3180b2e7ad8c58c06ecd9ece0a11692fc85af278eeed3b462041e48366d8e8",
+          "state_sha256": "624d1207c1a27ffbe568beeea786a1a684a57b3132ca3ed33c18385b098f0575",
+          "tick": 55200
+        },
+        {
+          "active_memory": 99,
+          "live": 512,
+          "newborns": 3,
+          "next_sha256": "1bd802b8fa8a81a6ae7bb00a3fd8f83410ed69176ab842e13213105c96ff5da7",
+          "state_sha256": "cba5fec2c694c7a3273e01b3920a22f21ab7f63fa1d9beeb8d9a942eb636e187",
+          "tick": 57600
+        }
+      ],
+      "normal_active": 0,
+      "normal_births": 364,
+      "normal_decisions": 125232,
+      "normal_paid": 1939,
+      "normal_ticks": 688,
+      "paid": 339511,
+      "parents_sha256": "f13931e00424778de1cc5e89e4f15ec586a71a896fb45d27f1eb47d3d5a54b94",
+      "replay_checks": 1524077,
+      "seed": 2936007318,
+      "ticks": 57600
+    },
+    {
+      "births": 162017,
+      "decisions": 27416801,
+      "end_sha256": "06b30ece7e89ce13142d16eb5188b4c2093a4597a54640182cdd265259f184c6",
+      "joins": [
+        {
+          "active_memory": 13,
+          "live": 468,
+          "newborns": 2,
+          "next_sha256": "fa936248cc48c1d1619ae9f08b79a43979b1be9e9fc933b7cec5f35813c22007",
+          "state_sha256": "a4bc16f6cfef7c7500a164d723faec89ef8e4f4294b4d2fd0430c3d40710f3c9",
+          "tick": 4800
+        },
+        {
+          "active_memory": 264,
+          "live": 512,
+          "newborns": 2,
+          "next_sha256": "0f906df852553cc3a0e9942a38613b82030f9ce264e26b091ad01c1a0140710c",
+          "state_sha256": "cf6e0a526770560d3d7645bb07eaf0e4051834421725d8f081a4baa774dd6cd1",
+          "tick": 55200
+        },
+        {
+          "active_memory": 169,
+          "live": 512,
+          "newborns": 4,
+          "next_sha256": "4b2453c6f528c040721f5ee183297424e27e5ce031eb8d8860ed6198c82e6a83",
+          "state_sha256": "1bdaf836f80376996919992d784e7b179504e90a014568aa8004094c554e06ac",
+          "tick": 57600
+        }
+      ],
+      "normal_active": 0,
+      "normal_births": 383,
+      "normal_decisions": 110984,
+      "normal_paid": 1697,
+      "normal_ticks": 905,
+      "paid": 550813,
+      "parents_sha256": "3351e4eea982059d3eb9ed45f8e1d509cffca72da26e4aeb48b973c993757512",
+      "replay_checks": 1443245,
+      "seed": 2936023911,
+      "ticks": 57600
+    },
+    {
+      "births": 159296,
+      "decisions": 27927143,
+      "end_sha256": "13487a2a9e1a940952d79a98d253faf6d7ce6963e7ac2f7df7f24a7ca89a49bd",
+      "joins": [
+        {
+          "active_memory": 0,
+          "live": 408,
+          "newborns": 3,
+          "next_sha256": "5aad047fa327dad97b6f3dae3fcc71dbb94753dc8e49aa6cede4f00a29eaba35",
+          "state_sha256": "1116fe4a5664954a8654f44bad5a0f307aefddf2694fd9babf7d2c8817c77f2b",
+          "tick": 4800
+        },
+        {
+          "active_memory": 77,
+          "live": 512,
+          "newborns": 1,
+          "next_sha256": "2e785599e237c1f4c08c3ca93c370850e4e435263512d8c7f2562097e6e9a98a",
+          "state_sha256": "093294b1c5a42c2484af65b784d68b0e47a512d137462f0010d77eca7161abc9",
+          "tick": 55200
+        },
+        {
+          "active_memory": 107,
+          "live": 512,
+          "newborns": 3,
+          "next_sha256": "da4ffcd09c809e7f29eb4ef3470b045168b7d77ecaf5cb50ef29a3ed85f4ea8f",
+          "state_sha256": "da2a3bb2b5a64bd744b2db6822a0e8560ea675390afe3e4032c38da0e9ba3f68",
+          "tick": 57600
+        }
+      ],
+      "normal_active": 0,
+      "normal_births": 399,
+      "normal_decisions": 124750,
+      "normal_paid": 1542,
+      "normal_ticks": 1066,
+      "paid": 315944,
+      "parents_sha256": "3bef40488a5ad5b515780b284fea2bda28e32db962b017c87a3040ffd8ca6a6e",
+      "replay_checks": 1470045,
+      "seed": 2936040504,
+      "ticks": 57600
+    },
+    {
+      "births": 165624,
+      "decisions": 28749431,
+      "end_sha256": "8379a2d2b37d8e8e9f9effaccb215f19d3160dab22d1fa844759ac2471060475",
+      "joins": [
+        {
+          "active_memory": 3,
+          "live": 512,
+          "newborns": 5,
+          "next_sha256": "ad76cbd0fc153f08858561539d7cd2fad3c82f07b5d8dc631787a808bc5a8ae6",
+          "state_sha256": "e1a00ed3bab6bb6fcd5edea2a0590fe923d9d78b504f0e3b52d66e5a4f3a74ee",
+          "tick": 4800
+        },
+        {
+          "active_memory": 38,
+          "live": 512,
+          "newborns": 4,
+          "next_sha256": "7988a0bac0d8d35df4769eb0dc502edbe9fb323a8853b7aa997d64ffac0c1d0e",
+          "state_sha256": "ca7cc57052c4f7fd20afbb858f1dac29ca42cceba0a9e7a833061cdfbe0780b1",
+          "tick": 55200
+        },
+        {
+          "active_memory": 22,
+          "live": 512,
+          "newborns": 6,
+          "next_sha256": "e43f7096e64ae46492acdd0265a5bde18e298adf52ba178957626a2178b5baf1",
+          "state_sha256": "d9fe52aa675199f56ff383eae7d1a8cff2ede03211a3b478a8c9902fcf8411bd",
+          "tick": 57600
+        }
+      ],
+      "normal_active": 0,
+      "normal_births": 497,
+      "normal_decisions": 134122,
+      "normal_paid": 984,
+      "normal_ticks": 1216,
+      "paid": 319101,
+      "parents_sha256": "2a47a2a8f8cf2aa41ab0c3089ca953ce2b13f72d0cd0b062bdf5fe70ffd12d1c",
+      "replay_checks": 1513346,
+      "seed": 2936068159,
+      "ticks": 57600
+    },
+    {
+      "births": 168878,
+      "decisions": 28539274,
+      "end_sha256": "1110aded92491ab4bd8fcc3484e2f367ca9374e88d12682df4752b1ef8382f6e",
+      "joins": [
+        {
+          "active_memory": 5,
+          "live": 471,
+          "newborns": 2,
+          "next_sha256": "2333d7071a44cff82f8d2913fe83fe0e9fcabbbc776e4fcda59d573e368554fc",
+          "state_sha256": "9a879b1d096865916d462c4820aeedcbde752ebe6a4370119575ed3f5f7c81e9",
+          "tick": 4800
+        },
+        {
+          "active_memory": 80,
+          "live": 512,
+          "newborns": 3,
+          "next_sha256": "d5e3749e29e08fa52df034957e7aec37912a2265a37cb3561ee1dfd7cae9044a",
+          "state_sha256": "5b23af414734433a23fa580ad13921139b34072d0ac0e4d2e7491158888f4296",
+          "tick": 55200
+        },
+        {
+          "active_memory": 67,
+          "live": 512,
+          "newborns": 2,
+          "next_sha256": "b7c278e84be776c784daa3a9137ed47134a59f6d36f0d4cf6ea7a42691e6504e",
+          "state_sha256": "8f20b212575c8416ddb3df3878d0b1d8c63edd7442004b904cb28f63c2e7fd95",
+          "tick": 57600
+        }
+      ],
+      "normal_active": 0,
+      "normal_births": 278,
+      "normal_decisions": 96939,
+      "normal_paid": 1004,
+      "normal_ticks": 898,
+      "paid": 284739,
+      "parents_sha256": "16d779190d0e9225cfc3fe1e34c9e059609c01534e40da27ab79c9df53d0bf98",
+      "replay_checks": 1502312,
+      "seed": 2936090283,
+      "ticks": 57600
+    },
+    {
+      "births": 171431,
+      "decisions": 28837685,
+      "end_sha256": "8af24972c1d93e53e12cbc6e389f2f357e6082645be67387e929fad537c4ac35",
+      "joins": [
+        {
+          "active_memory": 0,
+          "live": 512,
+          "newborns": 3,
+          "next_sha256": "03f1ffcc15489adbba84ed614d9facc372056173efbb5273e42ba7cfaa3d4fd1",
+          "state_sha256": "212a3f91f61aff3eae6a461398eb35378a051a145b27e280f528b39cb091ac36",
+          "tick": 4800
+        },
+        {
+          "active_memory": 9,
+          "live": 512,
+          "newborns": 4,
+          "next_sha256": "3f22ea85b5624d3192c4ab8cebf930244a7e5c0f89fe23de9a0dd79593ed210d",
+          "state_sha256": "1662c70b6f049685c3bf69cdf74ef461f6bb49be43597d879cc55e181cbd81e2",
+          "tick": 55200
+        },
+        {
+          "active_memory": 5,
+          "live": 512,
+          "newborns": 4,
+          "next_sha256": "33d3c5246e7f9598442aa1fad5ac8569dfbbcbc6ffd76f28e88f6d7bff3bf899",
+          "state_sha256": "961f5906cf72a73aa29af3f515dcfa5d2216c866fe06ae2861297e8c20bb608f",
+          "tick": 57600
+        }
+      ],
+      "normal_active": 0,
+      "normal_births": 306,
+      "normal_decisions": 97591,
+      "normal_paid": 951,
+      "normal_ticks": 680,
+      "paid": 304793,
+      "parents_sha256": "9de227761c1c241b6287500a09f2ff2ad21886471ab97e89aaf14759df2d512c",
+      "replay_checks": 1518014,
+      "seed": 2936101345,
+      "ticks": 57600
+    },
+    {
+      "births": 168411,
+      "decisions": 28629029,
+      "end_sha256": "d22975c72a2418f969f504c4776a4def8e67fa1846d058c598dd681d5347e5cc",
+      "joins": [
+        {
+          "active_memory": 10,
+          "live": 500,
+          "newborns": 3,
+          "next_sha256": "3ee3b2ee8e00fc80e4fe8111032b308b55fa477038b54c087481678d2e086ef8",
+          "state_sha256": "063a523dac3a76e4d5a40a12b9bf8b28b026fc9165d989927ed92fe5c2fb1910",
+          "tick": 4800
+        },
+        {
+          "active_memory": 78,
+          "live": 512,
+          "newborns": 0,
+          "next_sha256": "1af82dea6dcf6a1c2949d94dd92f7555aa073a2cb89b85cde6f3856e194ce571",
+          "state_sha256": "5d5588752c9de1d6575d2c83b804b53e340379d0026e28509cc5548cbee19942",
+          "tick": 55200
+        },
+        {
+          "active_memory": 67,
+          "live": 512,
+          "newborns": 2,
+          "next_sha256": "0cdc9dc8c33ce4406c04d58dcd071fe585cda87af330963936fb34d439f9cd33",
+          "state_sha256": "a45e4c13e98812d069188fb6e06c91a0723b73948f89bd04ca32cf84b0fcebb2",
+          "tick": 57600
+        }
+      ],
+      "normal_active": 0,
+      "normal_births": 332,
+      "normal_decisions": 110308,
+      "normal_paid": 1864,
+      "normal_ticks": 942,
+      "paid": 305848,
+      "parents_sha256": "59066df9feb587c05cb9356b08c4ede53e733de78705a39addc7fb052be667a5",
+      "replay_checks": 1507007,
+      "seed": 2936162186,
+      "ticks": 57600
+    },
+    {
+      "births": 167548,
+      "decisions": 28238278,
+      "end_sha256": "c63f3aec3d11e974229ad6505d90f9231b06283f189156172b9f76349825a527",
+      "joins": [
+        {
+          "active_memory": 1,
+          "live": 471,
+          "newborns": 3,
+          "next_sha256": "aa4a7d0a9c857c46403c7d6e012900eac6b773f00e3c610096574ca91155d79a",
+          "state_sha256": "a9d78934bf9b71e315b5cfc103ffc6af99a87e18edc89de8e14ec5ad080738e0",
+          "tick": 4800
+        },
+        {
+          "active_memory": 162,
+          "live": 512,
+          "newborns": 3,
+          "next_sha256": "3140e961e0cc0bbe23ed6978aa5601f0c308101038f32a99ab637199ecb4263e",
+          "state_sha256": "8fdcfb7220d93cba3eef94a7b1370b7a1a8a1bfdd8d0360cf105e25fe2c24882",
+          "tick": 55200
+        },
+        {
+          "active_memory": 212,
+          "live": 512,
+          "newborns": 3,
+          "next_sha256": "63069d4e7fa673026d9d7a1fbb48bec7faaa3faad0df0c5463bb62a11d55b382",
+          "state_sha256": "14affa78225075596f070cf30a36ff5979fc1709d29890d133494408f1a0c40e",
+          "tick": 57600
+        }
+      ],
+      "normal_active": 0,
+      "normal_births": 329,
+      "normal_decisions": 111314,
+      "normal_paid": 1414,
+      "normal_ticks": 747,
+      "paid": 480106,
+      "parents_sha256": "860ed7002996d8bc0e53bde6fe07f70cadc8403a2ee582a0d186686ce8d9e455",
+      "replay_checks": 1486353,
+      "seed": 2936189841,
+      "ticks": 57600
+    },
+    {
+      "births": 165937,
+      "decisions": 28766905,
+      "end_sha256": "b8ce602e65e0e7a9002c310f3abafd462111408a06d4910072248f15eb355799",
+      "joins": [
+        {
+          "active_memory": 1,
+          "live": 512,
+          "newborns": 1,
+          "next_sha256": "6290a0f21ee6f0631e9031a4c78078671bd0f6a5bdb813dad176627654e2ad53",
+          "state_sha256": "a2a7820c5e56cba68e8120c0c6393f9d7952fb6c47654200e6bde243213a5af7",
+          "tick": 4800
+        },
+        {
+          "active_memory": 38,
+          "live": 512,
+          "newborns": 6,
+          "next_sha256": "5f14ed3584e80bb7ea44ada5cab5bec15f39cbff0b67b70b242843c25a992399",
+          "state_sha256": "eabd696edc754dcaa6631fb4d7714d9a95ec92d026e14fa0e0378b62c8cb558d",
+          "tick": 55200
+        },
+        {
+          "active_memory": 37,
+          "live": 512,
+          "newborns": 0,
+          "next_sha256": "4b25823ddfc900751355ed1157d53c45ad5b0993563547e62e05d9ea9e531252",
+          "state_sha256": "92971a175b361ce9b1cfe138f623fa434401ef46d9eaf2ea34fb6e105e413203",
+          "tick": 57600
+        }
+      ],
+      "normal_active": 0,
+      "normal_births": 306,
+      "normal_decisions": 105533,
+      "normal_paid": 1307,
+      "normal_ticks": 932,
+      "paid": 272737,
+      "parents_sha256": "be80a2d77333b25c6b4fc78b3eb93ff5b4700ff10b28b8fcbc68fb5b54d9a9b9",
+      "replay_checks": 1514241,
+      "seed": 2936206434,
+      "ticks": 57600
+    },
+    {
+      "births": 163630,
+      "decisions": 28725139,
+      "end_sha256": "2876ce33e3e3b8bd55ef6a41e52e0b6c5420751f32013f0e9c5acdb35236b496",
+      "joins": [
+        {
+          "active_memory": 46,
+          "live": 509,
+          "newborns": 3,
+          "next_sha256": "09309246d6e1a0ebe6cbc4b824f04cffd8eb2b33fb95863c0e5ded1ddda465d7",
+          "state_sha256": "242f40875d240396ef41a9008b384dff4d7021f213c3fa42bec83ae0692db097",
+          "tick": 4800
+        },
+        {
+          "active_memory": 67,
+          "live": 512,
+          "newborns": 4,
+          "next_sha256": "88f7ca588227d290b87c54f1d15e85c9e7a680826c372582f213f7982709f13e",
+          "state_sha256": "2d95d326787d1f82c5d6110c95f10c3dffbdebca425d42198e1dbb2ae852b158",
+          "tick": 55200
+        },
+        {
+          "active_memory": 77,
+          "live": 512,
+          "newborns": 1,
+          "next_sha256": "070715643c9724f1b4104ff276724be97ec11aecc6d666c4593ac7a7535986ea",
+          "state_sha256": "e185cd5c8b61f6fa68f326161dea6034ad493eb2f6e9053003a3f7bd1c36c2eb",
+          "tick": 57600
+        }
+      ],
+      "normal_active": 0,
+      "normal_births": 354,
+      "normal_decisions": 111700,
+      "normal_paid": 2132,
+      "normal_ticks": 1056,
+      "paid": 378562,
+      "parents_sha256": "482e6109479aeb0450696e23d48ed9efefc29a69ad6298cfb5b31b6e10ceba84",
+      "replay_checks": 1512034,
+      "seed": 2936211965,
+      "ticks": 57600
+    },
+    {
+      "births": 166827,
+      "decisions": 27963514,
+      "end_sha256": "0e0c311de240db443edf4c0c961641574504df6ed2868883e00c901d6214f4cd",
+      "joins": [
+        {
+          "active_memory": 3,
+          "live": 505,
+          "newborns": 6,
+          "next_sha256": "95dcc83b2d7b1c298541ccc9cc6dd8653c15885c4e1732314f4b65e7d92e1ef3",
+          "state_sha256": "6404f058907b5ee0abfb4f9758be21aa0943ea16ce4855f0522a0259090c0272",
+          "tick": 4800
+        },
+        {
+          "active_memory": 174,
+          "live": 512,
+          "newborns": 2,
+          "next_sha256": "d7a1b26fa505a0922ae92597a399e8eb421083360e2a7fc71c5f8febbd978dd7",
+          "state_sha256": "83121820291dd45730241c9a8c4786b726e3447c86d7f790f117265aaad2068d",
+          "tick": 55200
+        },
+        {
+          "active_memory": 124,
+          "live": 512,
+          "newborns": 3,
+          "next_sha256": "9b04f80fdc676e9f8d62eb7e28d7f6cd14b8f2e386030726d3581cd7b27a8ae7",
+          "state_sha256": "49d323c2020489027ea93e5dc3ec85b662422ddb15f895d059902e0e92792dbc",
+          "tick": 57600
+        }
+      ],
+      "normal_active": 0,
+      "normal_births": 216,
+      "normal_decisions": 86527,
+      "normal_paid": 1048,
+      "normal_ticks": 935,
+      "paid": 442330,
+      "parents_sha256": "74f7a65fdd13cf7496153d176d7d6fa56007f74b364ebcfed4b539cf6b180c6c",
+      "replay_checks": 1471983,
+      "seed": 2936245151,
+      "ticks": 57600
+    },
+    {
+      "births": 162912,
+      "decisions": 28149528,
+      "end_sha256": "269d14c748fefdcbd890ab0d05ad3eccbd8f6e80a501d0a4a19eaed8ed55b5ba",
+      "joins": [
+        {
+          "active_memory": 38,
+          "live": 448,
+          "newborns": 5,
+          "next_sha256": "1836cb3435640eb2d6e3d19042b541b53df47f7eb7eb45661bf37ae299d30371",
+          "state_sha256": "2dec8dd6fc628e897325891a68343e874355b36a3b5dc491d5b1155b37605490",
+          "tick": 4800
+        },
+        {
+          "active_memory": 87,
+          "live": 512,
+          "newborns": 0,
+          "next_sha256": "727fa393055bf0dea11a11c6579083343a4707fdd3793eb554c8279120993fc3",
+          "state_sha256": "1faff883bff26e419dcd45ff21cbba23ff4e1524dffd1241e918b770e1f44878",
+          "tick": 55200
+        },
+        {
+          "active_memory": 102,
+          "live": 512,
+          "newborns": 2,
+          "next_sha256": "7f56d2d6d418d73515cda2619deaaf5032577f3efb0c10a99d4651c7ca27c8d0",
+          "state_sha256": "c3707c1f5b005c67086555b68fc653d46594e8369a033a73af8e2c7ba48eea27",
+          "tick": 57600
+        }
+      ],
+      "normal_active": 0,
+      "normal_births": 321,
+      "normal_decisions": 101721,
+      "normal_paid": 1310,
+      "normal_ticks": 797,
+      "paid": 330330,
+      "parents_sha256": "f42d06d506528890551580d306a25be45232bcdae4ba4086bbbcfc8a454d4bdc",
+      "replay_checks": 1481730,
+      "seed": 2936294930,
+      "ticks": 57600
+    },
+    {
+      "births": 169392,
+      "decisions": 28943907,
+      "end_sha256": "b82d09124e7a5031ccc2db0b7d429021f17db4c66677047ff773550e362d1f5a",
+      "joins": [
+        {
+          "active_memory": 1,
+          "live": 512,
+          "newborns": 2,
+          "next_sha256": "cef8b3a4bb7805659f20b7d8a355cb40c63725c4cda4818cababa90ef490f793",
+          "state_sha256": "d780cc9faeec20117e053628e9632dcf26e87cd486bc9a9960fd32d32f9fe3e0",
+          "tick": 4800
+        },
+        {
+          "active_memory": 87,
+          "live": 512,
+          "newborns": 1,
+          "next_sha256": "eab1f15cb0aa7e85f55417f1a7c6be76b0a8db89887a85bdcaed5b99978a3fcd",
+          "state_sha256": "649a50e8aed19a11fd497ccc42c54f0b60aeead9a6981c930516e8cb7d969710",
+          "tick": 55200
+        },
+        {
+          "active_memory": 134,
+          "live": 512,
+          "newborns": 4,
+          "next_sha256": "5fe5e43c879720425c0703cc19781a50099a0a1b2511e691c0a22d7ec077be28",
+          "state_sha256": "71c7b7be9d6e161a3ea7ab498419c982454c5c5366411534786eb5f9c33ee16a",
+          "tick": 57600
+        }
+      ],
+      "normal_active": 0,
+      "normal_births": 437,
+      "normal_decisions": 129095,
+      "normal_paid": 1982,
+      "normal_ticks": 940,
+      "paid": 320065,
+      "parents_sha256": "a4bf21f2e70c49063d18ad35b2ac0f6fd71d34e274938b3c744fd766765c86f8",
+      "replay_checks": 1523534,
+      "seed": 2936305992,
+      "ticks": 57600
+    },
+    {
+      "births": 166370,
+      "decisions": 28447521,
+      "end_sha256": "4e05ddbb4cd4c2fc8af76e5037e9f506e7b503d540ffc357e65dc728d0b35ae5",
+      "joins": [
+        {
+          "active_memory": 0,
+          "live": 512,
+          "newborns": 4,
+          "next_sha256": "9a268baf8012341422e589cf471d80b5d067bf7d9af15ec901215857d99ee225",
+          "state_sha256": "d9ddc4fad5fe605b1c78df11b8e0739063c063199d485b292bdf06b4d1b3d0d3",
+          "tick": 7200
+        },
+        {
+          "active_memory": 251,
+          "live": 512,
+          "newborns": 4,
+          "next_sha256": "76059b4c1a2081ae7d159f968aed44397b3f5d08d90c25d43470ec2980afb4bf",
+          "state_sha256": "62921109d7925d9059f0b0c21070351ce46fdb91adca2644af3facae5a621ef8",
+          "tick": 55200
+        },
+        {
+          "active_memory": 280,
+          "live": 512,
+          "newborns": 3,
+          "next_sha256": "06aaf0a8d4f59c01373b712ef0cddb14e88b7583d3b02ea3e894096b041effcb",
+          "state_sha256": "a5949ab9ee5a052e23ef09582c5f3d3d3a4466c6f6f59e663493f7bcbcf9325c",
+          "tick": 57600
+        }
+      ],
+      "normal_active": 0,
+      "normal_births": 350,
+      "normal_decisions": 112509,
+      "normal_paid": 1753,
+      "normal_ticks": 790,
+      "paid": 322076,
+      "parents_sha256": "8b709a6d5159202bec3e42666566af044b41a77bb8c8c7a2b4d26f3c8a7c8eee",
+      "replay_checks": 1497408,
+      "seed": 2936317054,
+      "ticks": 57600
+    },
+    {
+      "births": 167340,
+      "decisions": 28330073,
+      "end_sha256": "aaef7fc5c775039960610789af63be5d231c8906ff70f6cf3701c3c182fadc29",
+      "joins": [
+        {
+          "active_memory": 0,
+          "live": 512,
+          "newborns": 3,
+          "next_sha256": "d534d2780c3987139003a8623f73374ccaf1d34ffa7a42b320b87ec70fab062e",
+          "state_sha256": "118fb1a7f047041f2f721844bb75c391bafa9b623ccb6bba79b6f7bdc1b0c6ac",
+          "tick": 4800
+        },
+        {
+          "active_memory": 52,
+          "live": 512,
+          "newborns": 2,
+          "next_sha256": "8b452f069fc4241de55eab732d1d0b6ccc683f7d0e41f9b311a7678ef51b04df",
+          "state_sha256": "d066352651fbbc1ea4ec7ba16a9b45b284a17550c53b4f39eb17876f2734810d",
+          "tick": 55200
+        },
+        {
+          "active_memory": 68,
+          "live": 512,
+          "newborns": 3,
+          "next_sha256": "8e99c1906b910b29be0b63ae45452593ccc66dc7eca094f2970b2b4b2988cd3b",
+          "state_sha256": "61d2e84650abb2d4d6cc5a958dbe6fff2c83292e9b24b9ed7ecccb3554554240",
+          "tick": 57600
+        }
+      ],
+      "normal_active": 0,
+      "normal_births": 220,
+      "normal_decisions": 90498,
+      "normal_paid": 1369,
+      "normal_ticks": 752,
+      "paid": 333948,
+      "parents_sha256": "2acc089335a729305c34efeac6b116a4eb38abc7f3dec221673f30d3a08758ee",
+      "replay_checks": 1491190,
+      "seed": 2936333647,
+      "ticks": 57600
+    },
+    {
+      "births": 173112,
+      "decisions": 28306168,
+      "end_sha256": "18f2da18bb5684f6c58ca74e7a20e37673270b4cf83a9b1a7ae92c6154033a9f",
+      "joins": [
+        {
+          "active_memory": 0,
+          "live": 479,
+          "newborns": 2,
+          "next_sha256": "8d9e74fede0a61e8576b41c49fceda1a32689c007a3f6046cb32b0b01a712e33",
+          "state_sha256": "76908e86b18c80bffb0d6241f08fd7489f10ef44ea5da816a22301b61328da95",
+          "tick": 4800
+        },
+        {
+          "active_memory": 300,
+          "live": 512,
+          "newborns": 2,
+          "next_sha256": "db90d3899929354e8b54a3026dd2d4acb9581d37011e41cadf2a40ac28323ab3",
+          "state_sha256": "b8f9ec8fc5a093f8195bed66a0f976b629a640c7ab2ea37e01439a2f188837fb",
+          "tick": 55200
+        },
+        {
+          "active_memory": 287,
+          "live": 512,
+          "newborns": 4,
+          "next_sha256": "27484c217ecda269b82e6f043e6fb1c1c811db4c175de13ddd6f28ce76a13a26",
+          "state_sha256": "bc2c1a4ab9930bdc4f6512c7970e4fcf18aefa981ba16b99a0badbc712d2970d",
+          "tick": 57600
+        }
+      ],
+      "normal_active": 487,
+      "normal_births": 43746,
+      "normal_decisions": 7151344,
+      "normal_paid": 233671,
+      "normal_ticks": 14400,
+      "paid": 664508,
+      "parents_sha256": "2e829ba02b770c91441dc702d2fc59c4aeca5e2fcf3e9ea3d8ecf93d73476c3b",
+      "replay_checks": 1490060,
+      "seed": 2937091394,
+      "ticks": 57600
+    }
+  ],
+  "sources": {
+    "alt": "ceb4af53e5fdb78a8faab20d0518b6e543354ebfcc861cc9f31551d67ed735bf",
+    "main": "5164d3f3086e8e7e56b802c22f290ea99caa2f4d2e33b6ed8d258c6c5ed26731"
+  }
+}

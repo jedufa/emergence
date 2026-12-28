@@ -1903,6 +1903,11 @@ include examples/research/duet/autopilot/lifetime/continuity/check.cpp
 include examples/research/duet/autopilot/lifetime/continuity/results.json
 include examples/research/duet/autopilot/lifetime/continuity/run.py
 include examples/research/duet/autopilot/lifetime/durable/PLAN.md
+include examples/research/duet/autopilot/lifetime/durable/README.md
+include examples/research/duet/autopilot/lifetime/durable/check.cpp
+include examples/research/duet/autopilot/lifetime/durable/results.json
+include examples/research/duet/autopilot/lifetime/durable/run.py
+include examples/research/duet/autopilot/lifetime/durable/test_durable.py
 include examples/research/duet/autopilot/lifetime/ecology/PLAN.md
 include examples/research/duet/autopilot/lifetime/ecology/README.md
 include examples/research/duet/autopilot/lifetime/ecology/SUPPLY_PLAN.md
@@ -1961,6 +1966,13 @@ include examples/research/duet/autopilot/lifetime/reversal/test_paired.py
 include examples/research/duet/autopilot/lifetime/reversal/test_repeat.py
 include examples/research/duet/autopilot/lifetime/reversal/test_reversal.py
 include examples/research/duet/autopilot/lifetime/reversal_review/PLAN.md
+include examples/research/duet/autopilot/lifetime/reversal_review/README.md
+include examples/research/duet/autopilot/lifetime/reversal_review/__init__.py
+include examples/research/duet/autopilot/lifetime/reversal_review/development.py
+include examples/research/duet/autopilot/lifetime/reversal_review/observer.py
+include examples/research/duet/autopilot/lifetime/reversal_review/replay.cpp
+include examples/research/duet/autopilot/lifetime/reversal_review/run.py
+include examples/research/duet/autopilot/lifetime/reversal_review/test_review.py
 include examples/research/duet/autopilot/lifetime/test_assay.py
 include examples/research/duet/autopilot/lifetime/unselected/PLAN.md
 include examples/research/duet/autopilot/lifetime/unselected/README.md
