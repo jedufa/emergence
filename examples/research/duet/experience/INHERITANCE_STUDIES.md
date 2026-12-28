@@ -1,5 +1,11 @@
 # What a pause reveals about memory
 
+**New CPU investigation, 28 December 2026.** [From two inherited
+copies to an evolved three-tick delay](duplication/DISCOVERY.md) follows the 365
+marked entries, compares observation and memory changes on 448 distinct
+starting keys and tests which calculations changed actual decisions.
+The earlier experiment follows below.
+
 The latest balance might be exactly the same as the one before it.
 That can happen when an agent stays put and rests. Looking one step
 further back can tell the agent whether the meal before the pause

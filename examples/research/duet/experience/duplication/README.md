@@ -1,5 +1,11 @@
 # A silent duplicate did not show a survival advantage
 
+**New CPU investigation, 28 December 2026.** [From two inherited
+copies to an evolved three-tick delay](DISCOVERY.md) follows the 365
+marked entries, compares observation and memory changes on 448 distinct
+starting keys and tests which calculations changed actual decisions.
+The earlier experiment follows below.
+
 **All three growth rules brought 128 of 512 populations to the
 increase in risk.** Ordinary blank growth produced 14 survivors at
 72,000. Copying an existing computation produced nine. Wiring the

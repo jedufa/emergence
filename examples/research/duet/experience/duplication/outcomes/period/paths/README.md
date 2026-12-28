@@ -69,6 +69,11 @@ survival in its original challenge. The earlier sample and the
 later challenge differ in risk, prices, reproduction and ancestry.
 A rare action effect can still change a population's future.
 
+[Eight replayable decisions](witness/README.md) include a complete
+three-step delay and an example that combined four different harvests.
+The [vote intervention](../votes/README.md) tests which readouts
+the three-phase survivors needed in the original challenge.
+
 ## How to verify
 
 [Protocol](PROTOCOL.md) · [Per population](data/roster.csv) ·

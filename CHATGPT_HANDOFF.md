@@ -13,6 +13,27 @@ production adapter on the target GPU before starting another campaign.
 The [scientific autopilot](examples/research/duet/autopilot/README.md)
 is a separate exploratory CPU instrument, not a GPU execution route.
 
+## Latest CPU science · 28 December 2026
+
+Start with the [memory discovery report](examples/research/duet/experience/duplication/DISCOVERY.md).
+The [single-decision reconstruction](examples/research/duet/experience/duplication/outcomes/period/paths/witness/README.md)
+connects two inherited strands to an evolved third-harvest delay.
+The [paired comparisons](examples/research/duet/experience/duplication/paired.csv)
+and [new field tests](examples/research/duet/experience/duplication/outcomes/period/fields/data/summary.csv)
+distinguish all assigned histories from selected replays. Use the memory
+audit from the repository root.
+
+```bash
+python3 -BS examples/research/duet/experience/verify_inheritance_studies.py --section memory
+```
+
+All new runs used isolated CPU research builds. Keep the two original
+key sets, the selected ancestor and the three additional food fields
+separate. No changes were promoted to production. The next suggested
+test compares generic inherited connections to past observations
+against matched controls with explicit costs and fresh assignments.
+See the report for the rationale and falsifiable prediction.
+
 The sections below are historical records, not current launch instructions.
 
 ## Historical instruction · GPU-only rehearsal
