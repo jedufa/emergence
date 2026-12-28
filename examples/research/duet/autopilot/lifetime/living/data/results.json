@@ -1,0 +1,52 @@
+{
+  "alternate": 128,
+  "branches": 7680,
+  "calibration_decisions": 6300,
+  "census": {
+    "level": "0521eccb77e9ad858a69abf1d31753b4ecbea421e001f7e21e416602445c0021",
+    "order": "618ff3a955b7f182f7e1b958392f61da1fb99f41ef1a324b790261ab8778f8b0"
+  },
+  "exploratory_scent_weight_counts": {
+    "-6": 1,
+    "-5": 2,
+    "-4": 5,
+    "-3": 12,
+    "-2": 16,
+    "-1": 28,
+    "0": 31,
+    "1": 16,
+    "2": 10,
+    "3": 4,
+    "4": 1
+  },
+  "main": 128,
+  "native_decisions": 374161,
+  "origins": {
+    "entry_loss": 2,
+    "exposed": 126,
+    "lost": 384
+  },
+  "plan_sha256": "aa7a6b1aa50169937b7c4d9b70d3ec930cf209d64a3331ae8d01f8d40f3ed99e",
+  "readers": {
+    "measure.py": "486d23d367a79c174e625b7e509d4ba56b92f89398012e486913458eb8ef93eb",
+    "native.py": "c2910042e013f53e8c09315aa72115a48f6a2e7e9ef1a7c9b3903ffbba19e509",
+    "run.py": "50451789e05b752a04d3dc602d3da25ba60fa8927871a874f922d28c03ef5607",
+    "scent.py": "8ad1374d4fab293280c7765951bf42c1f7bcaf3145c192519825b5f949516785",
+    "summary.py": "105b253f41d83a6aac1a5bbc1197e7212faed71429e14f8691286bd9f5e99678"
+  },
+  "scalar_dependencies": {
+    "readout.py": "cdca91af14537aebf291c677049fb1440f0f9cb4f2aeb3ce422a376836e75d30",
+    "run.py": "136b3c2cbceacc34b1100116d69ae98cdd79367374a5ae80512f745dd8066847",
+    "supply.py": "cd4eaea73928269ea65b71312dd375667ffb19947e5479dc328f9a4eed2b5ea5"
+  },
+  "sha256": {
+    "alt.sources": "1924a31dc1928caf1098b59c3bd46e2b8a4ddecd69d31851f0e2fd40f863c60e",
+    "branches.csv": "cfe27debf1ed89087d18466f44890d7a5e24c2ba4efdf5fa9f02984e6f21a216",
+    "main.sources": "66f2aeecc565c09a3e4fd9b906e2a13929232fd070a884701df556d0f90174a8",
+    "origins.csv": "216c686f8f0caecc936ead90c4b53a9511233c9bb0de66ee2309eba283458f26",
+    "paired.csv": "cdfe319210ceee5dc56d401ed1707c71fb961846e9cad5bd833484653ea9b972",
+    "scent.csv": "5654d93346a065bb3007b024ecd313ad5b099c68b448d9ede82be8f78689fffe",
+    "summary.csv": "00f25bc354ef50f1c77177d718770b49192ddddc546100339416a8299f28adce",
+    "weights.csv": "938be9ace41f38722a9dba514c3bfcfdafc01f55d3dbcfc2f3b01259261a3814"
+  }
+}

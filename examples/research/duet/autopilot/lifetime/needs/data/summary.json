@@ -1,0 +1,36 @@
+{
+  "hashes": {
+    "entries.jsonl": "d9e419449e257001c236e4d953307414756244e757eeb3be2de40529ed0e1b0f",
+    "individuals.csv": "6d1700d913bc390821a42578652322e03d381a933eb081ca4bcfafc3a7c14c10",
+    "totals.csv": "d075322cbcbdb2523242b41b3fa6a63ad9af9415c6416125451c5946274b669a"
+  },
+  "origins": 512,
+  "points_per_uid": 80,
+  "population": {
+    "entry_loss": 2,
+    "exposed": 126,
+    "lost": 384
+  },
+  "profiles": {
+    "native": {
+      "none": 6,
+      "stock": 17,
+      "stock+energy+health": 6,
+      "stock+energy+health+scent": 76,
+      "stock+energy+scent": 6,
+      "stock+health": 5,
+      "stock+health+scent": 10
+    },
+    "silent": {
+      "none": 7,
+      "stock": 21,
+      "stock+energy+health": 4,
+      "stock+energy+health+scent": 74,
+      "stock+energy+scent": 5,
+      "stock+health": 4,
+      "stock+health+scent": 11
+    }
+  },
+  "protocol": "duet.needs.readout.v1",
+  "scope": "offline substitutions only"
+}
