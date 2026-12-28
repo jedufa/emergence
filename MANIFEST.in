@@ -1878,6 +1878,9 @@ include examples/research/duet/autopilot/lifetime/__init__.py
 include examples/research/duet/autopilot/lifetime/assay.py
 include examples/research/duet/autopilot/lifetime/calibrate.py
 include examples/research/duet/autopilot/lifetime/held-out.json
+include examples/research/duet/autopilot/lifetime/longitudinal/PLAN.md
+include examples/research/duet/autopilot/lifetime/longitudinal/late.cpp
+include examples/research/duet/autopilot/lifetime/longitudinal/run.py
 include examples/research/duet/autopilot/lifetime/persistence.cpp
 include examples/research/duet/autopilot/lifetime/persistence.json
 include examples/research/duet/autopilot/lifetime/persistence.py
