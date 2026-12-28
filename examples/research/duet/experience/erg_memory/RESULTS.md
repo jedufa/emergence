@@ -197,3 +197,36 @@ establish an advantage among populations that died in both versions.
 The expanded cohort and its nested prefix do not constitute independent
 replications. Rate and elapsed-time comparisons exclude the inherited
 progress counters described in [the recovery notes](ADMISSION.md).
+
+## The 2,048-founder growth comparison
+
+The [extension](EXTENSION.md) added 1,256 origins to the first 792.
+Each rule produced 287 entrants on these additional origins. Matching
+counts alone cannot establish that the same founders entered.
+
+| Rule | Intact survivors, all 2,048 | Intact survivors, additional 1,256 | Survived substitution, additional 1,256 | Exchange losses / gains, additional 1,256 |
+| --- | ---: | ---: | ---: | ---: |
+| Blank | 28 | 19 | 0 | 2 / 1 |
+| Copied signs | 48 | 25 | 0 | 4 / 2 |
+| Fresh signs | 31 | 23 | 0 | 3 / 2 |
+
+The substitution left zero survivors across all 2,048 under every rule.
+On the additional 1,256, the loss gap over exchange was 17, 21 and 20
+respectively. It stays positive after removing any eight origins touched
+by shared keys. Under copy, the gap over all-mark withdrawal was 17.
+Removing the eight leaves at least nine. The separate fresh wiring test
+failed before audit, leaving both marked withdrawal comparisons open on
+the extension.
+
+**The zero-overlap prediction failed.** Two of the additional founders
+survived under both blank and fresh signs. Five survived under blank
+and copy and five under fresh and copy. These counts include any
+three-way successes. Between zero and two founders succeeded under all
+three. The 67 successes therefore belong to 55–57 distinct origins.
+Of those, 43–49 succeeded under exactly one rule, or 78.2–86.0% using
+the same feasible overlap for numerator and denominator.
+
+Across the entire 2,048, 90–92 distinct origins survived under at least
+one growth rule. Between 73 and 79 survived under exactly one. These
+are bounds derived from paired evidence. The 2,048 founders are nested
+within the 8,192 copy experiment and must not be added to its denominator.

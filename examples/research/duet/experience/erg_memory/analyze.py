@@ -143,11 +143,15 @@ def summarize(cohort, start=0):
             lag = pairs["lag3"]["losses"]
             losses = [p["losses"] for k, p in pairs.items() if k != "lag3"]
             gap = lag - max(losses)
+            expected = {"exchange"} if control == BLANK else {"exchange", "row3", "withdraw"}
+            missing = sorted(expected - pairs.keys())
             out["sensitivity"][label(control)] = dict(
+                missing_structural=missing,
+                compared_structural=sorted(expected & pairs.keys()),
                 min_loss_gap=gap,
                 positive_gap_guaranteed_removing_all_touched=max(0, gap-out["keys"]["touched"]),
                 positive_gap_guaranteed_removing_overlapping_fields=max(0, gap-out["keys"]["cross_role"]),
-                lost_on_substitution_retained_in_all_structural=[max(0, lag-sum(losses)), min(lag, s-max(losses))],
+                lost_on_substitution_retained_in_all_structural=None if missing else [max(0, lag-sum(losses)), min(lag, s-max(losses))],
                 exchange_both_directions=min(pairs["exchange"]["losses"],pairs["exchange"]["gains"])>0)
     for a, b in [(BLANK,COPY),(FRESH,COPY),(FRESH,BLANK),(BLANK,(2,2,0))]:
         if a in cohort.alive and b in cohort.alive:

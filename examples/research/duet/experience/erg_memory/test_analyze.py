@@ -70,6 +70,13 @@ class Analyses(unittest.TestCase):
             self.assertEqual(sum(r["retained"][name] for r in bounds["intervals"]),
                              full["paired"]["copy_vs_copy_" + name]["retained"])
 
+    def test_incomplete_structural_coverage_does_not_identify_joint_bounds(self):
+        group = a.Cohort(12, {2: 10}, {a.FRESH: 2, (2, 0, 4): 0, (2, 2, 0): 3},
+                         {frozenset((a.FRESH, (2, 2, 0))): 1})
+        r = a.summarize(group)["sensitivity"]["fresh"]
+        self.assertEqual(r["missing_structural"], ["row3", "withdraw"])
+        self.assertIsNone(r["lost_on_substitution_retained_in_all_structural"])
+
     def test_pilot(self):
         x = a.analyze(a.v.verify())["38"]
         self.assertEqual(x["growth"]["any"], [3,3])
