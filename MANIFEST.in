@@ -2029,6 +2029,12 @@ include examples/research/duet/autopilot/lifetime/pairing/README.md
 include examples/research/duet/autopilot/lifetime/pairing/__init__.py
 include examples/research/duet/autopilot/lifetime/pairing/members.csv
 include examples/research/duet/autopilot/lifetime/pairing/persistence/PLAN.md
+include examples/research/duet/autopilot/lifetime/pairing/persistence/README.md
+include examples/research/duet/autopilot/lifetime/pairing/persistence/__init__.py
+include examples/research/duet/autopilot/lifetime/pairing/persistence/paths.csv
+include examples/research/duet/autopilot/lifetime/pairing/persistence/results.json
+include examples/research/duet/autopilot/lifetime/pairing/persistence/run.py
+include examples/research/duet/autopilot/lifetime/pairing/persistence/test_persistence.py
 include examples/research/duet/autopilot/lifetime/pairing/results.json
 include examples/research/duet/autopilot/lifetime/pairing/run.py
 include examples/research/duet/autopilot/lifetime/pairing/test_pairing.py
