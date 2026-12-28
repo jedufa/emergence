@@ -1894,6 +1894,7 @@ include examples/research/duet/autopilot/lifetime/PERSISTENCE.md
 include examples/research/duet/autopilot/lifetime/README.md
 include examples/research/duet/autopilot/lifetime/RESULTS.md
 include examples/research/duet/autopilot/lifetime/__init__.py
+include examples/research/duet/autopilot/lifetime/access/PLAN.md
 include examples/research/duet/autopilot/lifetime/assay.py
 include examples/research/duet/autopilot/lifetime/calibrate.py
 include examples/research/duet/autopilot/lifetime/continuity/PLAN.md
@@ -1932,7 +1933,9 @@ include examples/research/duet/autopilot/lifetime/readout/probe.py
 include examples/research/duet/autopilot/lifetime/readout/summary.json
 include examples/research/duet/autopilot/lifetime/reversal/CALIBRATION.md
 include examples/research/duet/autopilot/lifetime/reversal/PAIRED_PLAN.md
+include examples/research/duet/autopilot/lifetime/reversal/PAIRED_RESULTS.md
 include examples/research/duet/autopilot/lifetime/reversal/PLAN.md
+include examples/research/duet/autopilot/lifetime/reversal/REPEAT_PLAN.md
 include examples/research/duet/autopilot/lifetime/reversal/V1_RESULTS.md
 include examples/research/duet/autopilot/lifetime/reversal/__init__.py
 include examples/research/duet/autopilot/lifetime/reversal/actor.cpp
@@ -1941,6 +1944,8 @@ include examples/research/duet/autopilot/lifetime/reversal/controls.py
 include examples/research/duet/autopilot/lifetime/reversal/data/development.json
 include examples/research/duet/autopilot/lifetime/reversal/data/held-out.json
 include examples/research/duet/autopilot/lifetime/reversal/data/paired-development.json
+include examples/research/duet/autopilot/lifetime/reversal/data/paired-held-out.json
+include examples/research/duet/autopilot/lifetime/reversal/data/repeat-development.json
 include examples/research/duet/autopilot/lifetime/reversal/level/assignments.csv
 include examples/research/duet/autopilot/lifetime/reversal/level/manifest.json
 include examples/research/duet/autopilot/lifetime/reversal/level/spec.json
@@ -1950,8 +1955,10 @@ include examples/research/duet/autopilot/lifetime/reversal/order/manifest.json
 include examples/research/duet/autopilot/lifetime/reversal/order/spec.json
 include examples/research/duet/autopilot/lifetime/reversal/paired.py
 include examples/research/duet/autopilot/lifetime/reversal/protocol.py
+include examples/research/duet/autopilot/lifetime/reversal/repeat.py
 include examples/research/duet/autopilot/lifetime/reversal/study.py
 include examples/research/duet/autopilot/lifetime/reversal/test_paired.py
+include examples/research/duet/autopilot/lifetime/reversal/test_repeat.py
 include examples/research/duet/autopilot/lifetime/reversal/test_reversal.py
 include examples/research/duet/autopilot/lifetime/reversal_review/PLAN.md
 include examples/research/duet/autopilot/lifetime/test_assay.py

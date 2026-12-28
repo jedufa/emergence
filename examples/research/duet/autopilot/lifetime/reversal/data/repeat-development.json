@@ -1,0 +1,427 @@
+{
+  "families": {
+    "level": {
+      "counts": {
+        "anticipated": {
+          "coverage": 1,
+          "first": 0,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.79345069
+          ],
+          "missed_margins": {
+            "noise": 1,
+            "scrambled": 1,
+            "shortcut": 1
+          },
+          "missed_screen": 1,
+          "positive": false,
+          "target_met": true
+        },
+        "cue-only": {
+          "coverage": 1,
+          "first": 0,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.79345069
+          ],
+          "missed_margins": {
+            "noise": 1,
+            "scrambled": 1,
+            "shortcut": 1
+          },
+          "missed_screen": 1,
+          "positive": false,
+          "target_met": true
+        },
+        "finite": {
+          "coverage": 1,
+          "first": 0,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.79345069
+          ],
+          "missed_margins": {
+            "noise": 0,
+            "scrambled": 1,
+            "shortcut": 0
+          },
+          "missed_screen": 1,
+          "positive": false,
+          "target_met": true
+        },
+        "fixed": {
+          "coverage": 1,
+          "first": 0,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.79345069
+          ],
+          "missed_margins": {
+            "noise": 1,
+            "scrambled": 1,
+            "shortcut": 1
+          },
+          "missed_screen": 1,
+          "positive": false,
+          "target_met": true
+        },
+        "inference": {
+          "coverage": 1,
+          "first": 1,
+          "flags": 1,
+          "interval95": [
+            0.20654931,
+            1.0
+          ],
+          "missed_margins": {
+            "noise": 0,
+            "scrambled": 0,
+            "shortcut": 0
+          },
+          "missed_screen": 0,
+          "positive": true,
+          "target_met": true
+        },
+        "miss": {
+          "coverage": 1,
+          "first": 0,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.79345069
+          ],
+          "missed_margins": {
+            "noise": 1,
+            "scrambled": 1,
+            "shortcut": 1
+          },
+          "missed_screen": 1,
+          "positive": false,
+          "target_met": true
+        },
+        "one-shot": {
+          "coverage": 1,
+          "first": 1,
+          "flags": 1,
+          "interval95": [
+            0.20654931,
+            1.0
+          ],
+          "missed_margins": {
+            "noise": 0,
+            "scrambled": 0,
+            "shortcut": 0
+          },
+          "missed_screen": 0,
+          "positive": true,
+          "target_met": true
+        },
+        "periodic": {
+          "coverage": 1,
+          "first": 0,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.79345069
+          ],
+          "missed_margins": {
+            "noise": 1,
+            "scrambled": 1,
+            "shortcut": 1
+          },
+          "missed_screen": 1,
+          "positive": false,
+          "target_met": true
+        },
+        "random": {
+          "coverage": 1,
+          "first": 0,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.79345069
+          ],
+          "missed_margins": {
+            "noise": 1,
+            "scrambled": 1,
+            "shortcut": 1
+          },
+          "missed_screen": 1,
+          "positive": false,
+          "target_met": true
+        },
+        "scalar-clock": {
+          "coverage": 1,
+          "first": 0,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.79345069
+          ],
+          "missed_margins": {
+            "noise": 1,
+            "scrambled": 1,
+            "shortcut": 1
+          },
+          "missed_screen": 1,
+          "positive": false,
+          "target_met": true
+        },
+        "threshold": {
+          "coverage": 1,
+          "first": 0,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.79345069
+          ],
+          "missed_margins": {
+            "noise": 1,
+            "scrambled": 1,
+            "shortcut": 1
+          },
+          "missed_screen": 1,
+          "positive": false,
+          "target_met": true
+        },
+        "win-stay": {
+          "coverage": 1,
+          "first": 0,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.79345069
+          ],
+          "missed_margins": {
+            "noise": 1,
+            "scrambled": 1,
+            "shortcut": 1
+          },
+          "missed_screen": 1,
+          "positive": false,
+          "target_met": true
+        }
+      },
+      "panels_sha256": "edc6a879c934be23af26a3b199eaf8566f4436879d55b437e29fbc263037df3e"
+    },
+    "order": {
+      "counts": {
+        "anticipated": {
+          "coverage": 1,
+          "first": 0,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.79345069
+          ],
+          "missed_margins": {
+            "noise": 1,
+            "scrambled": 1,
+            "shortcut": 1
+          },
+          "missed_screen": 1,
+          "positive": false,
+          "target_met": true
+        },
+        "cue-only": {
+          "coverage": 1,
+          "first": 0,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.79345069
+          ],
+          "missed_margins": {
+            "noise": 1,
+            "scrambled": 1,
+            "shortcut": 1
+          },
+          "missed_screen": 1,
+          "positive": false,
+          "target_met": true
+        },
+        "finite": {
+          "coverage": 1,
+          "first": 0,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.79345069
+          ],
+          "missed_margins": {
+            "noise": 0,
+            "scrambled": 0,
+            "shortcut": 0
+          },
+          "missed_screen": 1,
+          "positive": false,
+          "target_met": true
+        },
+        "fixed": {
+          "coverage": 1,
+          "first": 0,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.79345069
+          ],
+          "missed_margins": {
+            "noise": 1,
+            "scrambled": 1,
+            "shortcut": 1
+          },
+          "missed_screen": 1,
+          "positive": false,
+          "target_met": true
+        },
+        "inference": {
+          "coverage": 1,
+          "first": 0,
+          "flags": 1,
+          "interval95": [
+            0.20654931,
+            1.0
+          ],
+          "missed_margins": {
+            "noise": 0,
+            "scrambled": 0,
+            "shortcut": 0
+          },
+          "missed_screen": 0,
+          "positive": true,
+          "target_met": true
+        },
+        "miss": {
+          "coverage": 1,
+          "first": 0,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.79345069
+          ],
+          "missed_margins": {
+            "noise": 1,
+            "scrambled": 1,
+            "shortcut": 1
+          },
+          "missed_screen": 1,
+          "positive": false,
+          "target_met": true
+        },
+        "one-shot": {
+          "coverage": 1,
+          "first": 0,
+          "flags": 1,
+          "interval95": [
+            0.20654931,
+            1.0
+          ],
+          "missed_margins": {
+            "noise": 0,
+            "scrambled": 0,
+            "shortcut": 0
+          },
+          "missed_screen": 0,
+          "positive": true,
+          "target_met": true
+        },
+        "periodic": {
+          "coverage": 1,
+          "first": 0,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.79345069
+          ],
+          "missed_margins": {
+            "noise": 1,
+            "scrambled": 1,
+            "shortcut": 1
+          },
+          "missed_screen": 1,
+          "positive": false,
+          "target_met": true
+        },
+        "random": {
+          "coverage": 1,
+          "first": 0,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.79345069
+          ],
+          "missed_margins": {
+            "noise": 1,
+            "scrambled": 1,
+            "shortcut": 1
+          },
+          "missed_screen": 1,
+          "positive": false,
+          "target_met": true
+        },
+        "scalar-clock": {
+          "coverage": 1,
+          "first": 0,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.79345069
+          ],
+          "missed_margins": {
+            "noise": 1,
+            "scrambled": 1,
+            "shortcut": 1
+          },
+          "missed_screen": 1,
+          "positive": false,
+          "target_met": true
+        },
+        "threshold": {
+          "coverage": 1,
+          "first": 0,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.79345069
+          ],
+          "missed_margins": {
+            "noise": 1,
+            "scrambled": 1,
+            "shortcut": 1
+          },
+          "missed_screen": 1,
+          "positive": false,
+          "target_met": true
+        },
+        "win-stay": {
+          "coverage": 1,
+          "first": 0,
+          "flags": 0,
+          "interval95": [
+            0.0,
+            0.79345069
+          ],
+          "missed_margins": {
+            "noise": 1,
+            "scrambled": 1,
+            "shortcut": 1
+          },
+          "missed_screen": 1,
+          "positive": false,
+          "target_met": true
+        }
+      },
+      "panels_sha256": "b49ead18ef5351dbf211c74d45f6f2d00b5150ec3475d5bcdfb822bb0dad7aae"
+    }
+  },
+  "panels_per_family": 1,
+  "schedules_per_panel": 8,
+  "scope": "synthetic control repeatability only",
+  "split": "development",
+  "version": "1.2"
+}
