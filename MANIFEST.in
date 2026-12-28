@@ -2172,6 +2172,17 @@ include examples/research/duet/autopilot/lifetime/retention/parentage/assembly/s
 include examples/research/duet/autopilot/lifetime/retention/parentage/assembly/test_assembly.py
 include examples/research/duet/autopilot/lifetime/retention/parentage/contrast/AMOUNT.md
 include examples/research/duet/autopilot/lifetime/retention/parentage/contrast/PLAN.md
+include examples/research/duet/autopilot/lifetime/retention/parentage/contrast/README.md
+include examples/research/duet/autopilot/lifetime/retention/parentage/contrast/__init__.py
+include examples/research/duet/autopilot/lifetime/retention/parentage/contrast/amount.py
+include examples/research/duet/autopilot/lifetime/retention/parentage/contrast/edits.py
+include examples/research/duet/autopilot/lifetime/retention/parentage/contrast/history.py
+include examples/research/duet/autopilot/lifetime/retention/parentage/contrast/native.py
+include examples/research/duet/autopilot/lifetime/retention/parentage/contrast/passages.hpp
+include examples/research/duet/autopilot/lifetime/retention/parentage/contrast/results.json
+include examples/research/duet/autopilot/lifetime/retention/parentage/contrast/run.py
+include examples/research/duet/autopilot/lifetime/retention/parentage/contrast/test_contrast.py
+include examples/research/duet/autopilot/lifetime/retention/parentage/contrast/transfer.py
 include examples/research/duet/autopilot/lifetime/retention/parentage/debit.json
 include examples/research/duet/autopilot/lifetime/retention/parentage/debit.py
 include examples/research/duet/autopilot/lifetime/retention/parentage/descent.json
