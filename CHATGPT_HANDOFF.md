@@ -4,6 +4,12 @@
 
 Use the main branch for new science. Start with [the research goal and milestones](ROADMAP.md#start-here). CPU and GPU are [peer scientific tracks](docs/release/CPU_GPU_RESEARCH_TRACKS.md). The [branch integration record](docs/release/SCIENCE_CONTINUITY_20261228.md#second-consolidation) records the source identities and tests. The [birth investigator](examples/research/duet/autopilot/README.md), [optional scientific consultation](examples/research/duet/autopilot/consult/README.md), compact research commands and [overnight admission](examples/research/duet/experience/cuda/overnight/README.md) now coexist.
 
+For a configured [Remote Research Gateway](examples/research/duet/autopilot/gateway/README.md),
+start with `research_resume`. Use the returned immutable summary handles and
+`poll_events` cursor for follow-up. Local vector4 history distinguishes retained reports
+from native raw audit. Native remote admission remains disabled and CPU research
+continues through its separate Assist route.
+
 Review both tracks at every restart using `assist tracks --cpu CPU_ROOT --gpu GPU_ROOT` where roots are available. The CPU mechanism investigation and GPU overnight design have independent next steps.
 
 Preserve each previous run's exact source revision for continuation and keep the original scientific evidence. Do not start the overnight design until the known identifier collisions are resolved and admission passes on the GPU machine. No new science ran as part of this source integration.

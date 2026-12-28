@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Emergence Remote Research Gateway",
-    "version": "1.0.0-draft",
-    "description": "Proposed contract only. No live host, capability or grant implied. The architecture document governs semantic validation beyond JSON Schema, idempotency, scientific evidence, resource admission and failure recovery. All IDs, hashes and budgets in examples are synthetic."
+    "version": "1.1.0-observation",
+    "description": "Local fixture and observation contract. Native GPU admission requires a commissioned carrier. The architecture document governs semantic validation beyond JSON Schema, idempotency, scientific evidence, resource admission and failure recovery. All IDs, hashes and budgets in examples are synthetic."
   },
   "servers": [
     {
@@ -133,8 +133,8 @@
               "example": {
                 "request_id": "example-request-00001",
                 "proposal": {
-                  "template": "duet.vector4.panel.v1",
-                  "engine_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "template": "duet.vector4.fixture.v1",
+                  "engine_sha256": "0c9b659f8d19eb1c34131fd079d555662b4747f0dcbb754bc63eccfa67ff4532",
                   "question": "Does copying affect survival?",
                   "hypothesis": "Copy improves survival.",
                   "alternative": "Fresh signs explain the difference.",
@@ -185,12 +185,12 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "Validate and freeze plan without GPU execution",
+          "202": {
+            "description": "Durably queued preflight. Poll command status for the resolved plan ID.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PreflightResponse"
+                  "$ref": "#/components/schemas/CommandReceipt"
                 }
               }
             }
@@ -337,7 +337,8 @@
                 "cancel_requested",
                 "cancelled",
                 "failed",
-                "quarantined"
+                "quarantined",
+                "unknown"
               ]
             },
             "description": ""
@@ -1101,6 +1102,144 @@
           }
         }
       }
+    },
+    "/research/resume": {
+      "get": {
+        "operationId": "research_resume",
+        "summary": "Resume an authorized research session",
+        "x-required-scope": "read",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Host freshness, admission and aggregate resources",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResearchResume"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "410": {
+            "$ref": "#/components/responses/Error410"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/artifacts/{id}/renew": {
+      "post": {
+        "operationId": "renew_summary_artifact",
+        "summary": "Renew a scoped retained summary artifact",
+        "x-required-scope": "export",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$"
+            },
+            "description": ""
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "minLength": 16,
+                    "maxLength": 96,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]+$"
+                  },
+                  "artifact_sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "required": [
+                  "request_id",
+                  "artifact_sha256"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Durable acceptance; not execution success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandReceipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "410": {
+            "$ref": "#/components/responses/Error410"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1274,7 +1413,7 @@
           "fields_per_founder": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 16
+            "maximum": 1
           },
           "arms": {
             "type": "array",
@@ -1319,7 +1458,11 @@
         "additionalProperties": false,
         "properties": {
           "template": {
-            "const": "duet.vector4.panel.v1"
+            "type": "string",
+            "enum": [
+              "duet.vector4.panel.v1",
+              "duet.vector4.fixture.v1"
+            ]
           },
           "engine_sha256": {
             "type": "string",
@@ -1578,30 +1721,6 @@
           "holds"
         ]
       },
-      "PreflightResponse": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "request_id": {
-            "type": "string",
-            "minLength": 16,
-            "maxLength": 96,
-            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]+$"
-          },
-          "command_id": {
-            "type": "string",
-            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$"
-          },
-          "plan": {
-            "$ref": "#/components/schemas/FrozenPlan"
-          }
-        },
-        "required": [
-          "request_id",
-          "command_id",
-          "plan"
-        ]
-      },
       "SubmitRequest": {
         "type": "object",
         "additionalProperties": false,
@@ -1845,13 +1964,25 @@
                 "type": "null"
               }
             ]
+          },
+          "plan_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "receipt",
           "current_state",
           "updated_at",
-          "error"
+          "error",
+          "plan_id"
         ]
       },
       "Resources": {
@@ -1947,7 +2078,9 @@
             ]
           },
           "admission_enabled": {
-            "type": "boolean"
+            "type": "boolean",
+            "deprecated": true,
+            "description": "Legacy fixture admission indicator. Use the separate fixture and native fields."
           },
           "holds": {
             "type": "array",
@@ -1955,6 +2088,12 @@
               "$ref": "#/components/schemas/Hold"
             },
             "maxItems": 16
+          },
+          "fixture_admission_enabled": {
+            "type": "boolean"
+          },
+          "native_admission_enabled": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -2047,6 +2186,16 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 3600
+          },
+          "monitoring": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HostMonitoring"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -2452,7 +2601,8 @@
               "cancel_requested",
               "cancelled",
               "failed",
-              "quarantined"
+              "quarantined",
+              "unknown"
             ]
           },
           "revision": {
@@ -2556,7 +2706,8 @@
               "verified_partial",
               "verified_complete",
               "failed",
-              "unavailable"
+              "unavailable",
+              "reported_complete"
             ]
           },
           "verified_receipt_sha256": {
@@ -2601,6 +2752,33 @@
               {
                 "type": "null"
               }
+            ]
+          },
+          "native_observation": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "provenance": {
+                "enum": [
+                  "native_status",
+                  "sealed_retained_report"
+                ]
+              },
+              "report_sha256": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "remote_control": {
+                "const": false
+              }
+            },
+            "required": [
+              "provenance",
+              "report_sha256",
+              "remote_control"
             ]
           }
         },
@@ -2909,7 +3087,8 @@
               "verified_partial",
               "verified_complete",
               "failed",
-              "unavailable"
+              "unavailable",
+              "reported_complete"
             ]
           },
           "assigned_rows": {
@@ -3030,6 +3209,108 @@
           "truncated": {
             "type": "boolean",
             "description": "True if the bounded display omits extra details; request allowed artifacts before making a claim."
+          },
+          "retained_contrast": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "contrast_label": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "units": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "unit": {
+                "enum": [
+                  "matched_field_of_one_founder",
+                  "independent_founder"
+                ]
+              },
+              "independent_founders": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "fields_per_unit": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "arm_parameters": {
+                "type": "array",
+                "maxItems": 16,
+                "items": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              "survivors_by_arm": {
+                "type": "array",
+                "maxItems": 16,
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "assigned_per_arm": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "weights": {
+                "type": "array",
+                "maxItems": 16,
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "mean_paired_effect": {
+                "type": "number"
+              },
+              "uncertainty": {
+                "type": "null"
+              },
+              "early_extinctions": {
+                "type": "null"
+              },
+              "exclusions": {
+                "type": "null"
+              },
+              "positive": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "negative": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "ties": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "contrast_label",
+              "units",
+              "unit",
+              "independent_founders",
+              "fields_per_unit",
+              "arm_parameters",
+              "survivors_by_arm",
+              "assigned_per_arm",
+              "weights",
+              "mean_paired_effect",
+              "uncertainty",
+              "early_extinctions",
+              "exclusions",
+              "positive",
+              "negative",
+              "ties"
+            ]
           }
         },
         "required": [
@@ -3290,7 +3571,8 @@
                   "cancel_requested",
                   "cancelled",
                   "failed",
-                  "quarantined"
+                  "quarantined",
+                  "unknown"
                 ]
               },
               {
@@ -3365,6 +3647,540 @@
           "items",
           "page"
         ]
+      },
+      "HostMonitoring": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "observed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "devices": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "model": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "utilization_percent": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "temperature_c": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "power_watts": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "power_limit_watts": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "vram_used_bytes": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "vram_free_bytes": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "vram_total_bytes": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "id",
+                "model",
+                "utilization_percent",
+                "temperature_c",
+                "power_watts",
+                "power_limit_watts",
+                "vram_used_bytes",
+                "vram_free_bytes",
+                "vram_total_bytes"
+              ]
+            }
+          },
+          "processes": {
+            "type": "array",
+            "maxItems": 128,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "gpu_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "name": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "vram_used_bytes": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "elapsed_seconds": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "id",
+                "gpu_id",
+                "name",
+                "vram_used_bytes",
+                "elapsed_seconds"
+              ]
+            }
+          },
+          "process_scope": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "process_query_complete": {
+            "type": "boolean"
+          },
+          "processes_truncated": {
+            "type": "boolean"
+          },
+          "campaigns": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "process_id": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "state": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "observed_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "progress": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "completed": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "total": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "batches": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "in_flight": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "logical_world_ticks": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "physical_world_ticks": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "logical_world_ticks_per_second": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "physical_world_ticks_per_second": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "world_ticks_per_second": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "batch_seconds": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "remaining_seconds": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "completed",
+                    "total",
+                    "batches",
+                    "in_flight",
+                    "logical_world_ticks",
+                    "physical_world_ticks",
+                    "logical_world_ticks_per_second",
+                    "physical_world_ticks_per_second",
+                    "world_ticks_per_second",
+                    "batch_seconds",
+                    "remaining_seconds"
+                  ]
+                },
+                "recent_checkpoint": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "maxLength": 256
+                    },
+                    "completed_rows": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "committed_batches": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "resumable_unit": {
+                      "type": "string",
+                      "maxLength": 256
+                    },
+                    "verified": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "completed_rows",
+                    "committed_batches",
+                    "resumable_unit",
+                    "verified"
+                  ]
+                },
+                "semantics": {
+                  "type": "string",
+                  "maxLength": 256
+                }
+              },
+              "required": [
+                "id",
+                "process_id",
+                "state",
+                "observed_at",
+                "progress",
+                "recent_checkpoint",
+                "semantics"
+              ]
+            }
+          },
+          "findings": {
+            "type": "array",
+            "maxItems": 0
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "maxItems": 8
+          }
+        },
+        "required": [
+          "observed_at",
+          "available",
+          "devices",
+          "processes",
+          "process_scope",
+          "process_query_complete",
+          "processes_truncated",
+          "campaigns",
+          "findings",
+          "limitations"
+        ]
+      },
+      "ResearchResume": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "observed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "host_state": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "fixture_admission_enabled": {
+            "type": "boolean"
+          },
+          "native_admission_enabled": {
+            "type": "boolean"
+          },
+          "holds": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "$ref": "#/components/schemas/Hold"
+            }
+          },
+          "recent_jobs": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "state": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "audit_state": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "template": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "current_summary": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "snapshot_id": {
+                          "type": "string",
+                          "maxLength": 256
+                        },
+                        "snapshot_sha256": {
+                          "type": "string",
+                          "maxLength": 256
+                        },
+                        "assigned_rows": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0
+                        },
+                        "committed_rows": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0
+                        },
+                        "audit_state": {
+                          "type": "string",
+                          "maxLength": 256
+                        }
+                      },
+                      "required": [
+                        "snapshot_id",
+                        "snapshot_sha256",
+                        "assigned_rows",
+                        "committed_rows",
+                        "audit_state"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "holds": {
+                  "type": "array",
+                  "maxItems": 16,
+                  "items": {
+                    "$ref": "#/components/schemas/Hold"
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "state",
+                "audit_state",
+                "template",
+                "revision",
+                "current_summary",
+                "holds"
+              ]
+            }
+          },
+          "grants": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "expires_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "jobs_remaining": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "remaining": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "max_logical_world_ticks": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "max_gpu_seconds": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "max_elapsed_seconds": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "max_artifact_bytes": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "max_cpu_seconds": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "max_logical_world_ticks",
+                    "max_gpu_seconds",
+                    "max_elapsed_seconds",
+                    "max_artifact_bytes",
+                    "max_cpu_seconds"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "expires_at",
+                "jobs_remaining",
+                "remaining"
+              ]
+            }
+          }
+        },
+        "required": [
+          "observed_at",
+          "host_state",
+          "fixture_admission_enabled",
+          "native_admission_enabled",
+          "holds",
+          "recent_jobs",
+          "grants"
+        ]
       }
     },
     "responses": {
@@ -3385,6 +4201,14 @@
             "schema": {
               "$ref": "#/components/schemas/Error"
             }
+          }
+        },
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "description": "Research bearer authentication challenge"
           }
         }
       },
