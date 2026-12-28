@@ -48,7 +48,7 @@ class PortableViews(unittest.TestCase):
         (self.root/"SOURCE_MANIFEST.json").write_text(json.dumps(dict(files=self.rows)))
 
     def call(self, *args):
-        opt = self.parser.parse_args(args)
+        opt = self.parser.parse_args(list(map(str, args)))
         return opt.handler(opt)
 
     def test_scoped_evidence(self):
@@ -138,6 +138,23 @@ class PortableViews(unittest.TestCase):
         (self.root/nav.ROADMAP).unlink()
         self.assertNotIn("direction", self.call("resume"))
 
+    def test_roadmap_change_is_visible_in_incremental_handoff(self):
+        path = self.root.parent/"start.json"
+        self.put("ROADMAP.md", "# Plan\n\n## Start here\n\nStudy adaptation.\n")
+        self.manifest()
+        self.call("resume", "--save",path)
+        still = self.call("resume","--restore",path,"--delta")
+        self.assertIn("ROADMAP.md#start-here",still["scope"])
+        self.assertNotIn("direction",still)
+        self.put("ROADMAP.md", "# Plan\n\n## Start here\n\nStudy memory.\n")
+        revised = self.call("resume","--restore",path,"--delta")
+        self.assertFalse(revised["handoff_changed"])
+        self.assertEqual(revised["direction"]["goal"],"Study memory.")
+        (self.root/nav.ROADMAP).unlink()
+        missing = self.call("resume","--restore",path,"--delta")
+        self.assertIsNone(missing["direction"])
+        self.assertTrue(missing["changed"])
+
     def test_prior_handoff_cannot_override_new_priority(self):
         (self.root/nav.HANDOFF).write_text(
             "# Task\n## Current CPU result\n" + "Evidence. "*100 +
@@ -148,21 +165,186 @@ class PortableViews(unittest.TestCase):
         self.assertEqual(self.call("evidence", "stale plan")["matches"], 0)
 
     def test_resume_after_commit(self):
-        def git(*args):
-            subprocess.run(["git", "-C", str(self.root), "-c", "user.name=Test",
-                            "-c", "user.email=test@example.invalid", *args],
-                           capture_output=True, check=True)
-        git("init")
-        git("add", ".")
-        git("commit", "-m", "base")
+        self.git("init")
+        self.git("add", ".")
+        self.git("commit", "-m", "base")
         path = self.root.parent/"session.json"
         report = self.call("resume", "--save", str(path), "--topic", "signed harvest")
         self.assertEqual(len(report["head"]), 40)
         (self.root/nav.HANDOFF).write_text("# Changed\n\nCheck field.\n")
-        git("commit", "-am", "revision")
+        self.git("commit", "-am", "revision")
         updated = self.call("resume", "--restore", str(path))
         self.assertTrue(updated["handoff_changed"])
         self.assertEqual(updated["related"]["matches"], 2)
         self.assertEqual(updated["delta"]["changed"], [nav.HANDOFF])
         with self.assertRaises(ValueError):
             self.call("resume", "--since", "does-not-exist")
+
+    def git(self, *args):
+        return subprocess.check_output(
+            ["git", "-C", str(self.root), "-c", "user.name=Test",
+             "-c", "user.email=test@example.invalid", *args], stderr=subprocess.PIPE)
+
+    def test_repeated_delta_and_local_edits(self):
+        path = self.root.parent/"revision.json"
+        handoff = self.root/nav.HANDOFF
+        handoff.write_text("# Guide\n**Next CPU priority.** Fresh keys.\n"
+                           "**Next GPU priority.** Resolve collisions.\n")
+        self.git("init")
+        self.git("add", ".")
+        self.git("commit", "-m", "from source")
+        self.call("resume", "--save", path, "--note", "Check admission")
+        self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        result = self.call("resume", "--restore", path, "--delta")
+        self.assertFalse(result["changed"])
+        self.assertEqual(result["cpu"], nav.HANDOFF+":2")
+        self.assertEqual(result["gpu"], nav.HANDOFF+":3")
+        self.assertEqual(result["note"], "Check admission")
+        self.assertEqual(result["worktree"], "clean")
+        self.assertNotIn("sections", result)
+        self.assertNotIn("head", result)
+        full = self.call("--full","resume","--restore",path,"--delta")
+        self.assertEqual(full["head"], json.loads(path.read_bytes())["checkpoint"]["head"])
+        self.assertLess(len(json.dumps(result)), 230)
+
+        # Add an untracked private file. The report can indicate the dirty
+        # checkout without leaking the contents or name.
+        (self.root/"private-output").write_text("never copy")
+        self.git("mv", "gpu/kernel.cu", "gpu/renamed.cu")
+        handoff.write_text("# Guide\n**Next CPU priority.** Failed to replicate.\n")
+        (self.root/"proof/population.csv").unlink()
+        changed = self.call("resume", "--restore", path, "--delta")
+        self.assertTrue(changed["changed"])
+        self.assertEqual(changed["worktree"], "dirty")
+        self.assertEqual(changed["added"], ["gpu/renamed.cu"])
+        self.assertEqual(changed["removed"], ["gpu/kernel.cu", "proof/population.csv"])
+        self.assertEqual(changed["modified"], [nav.HANDOFF])
+        self.assertEqual(changed["sections"][0]["excerpt"], "Failed to replicate.")
+        self.assertEqual(changed["removed_sections"], ["Next GPU priority."])
+        self.assertIsNone(changed["gpu"])
+        self.assertNotIn("private-output", str(changed))
+        self.assertNotIn("never copy", str(changed))
+
+        # Another same-size change in a file which is already dirty.
+        second = self.root.parent/"next.json"
+        self.call("resume", "--save", second)
+        handoff.write_text(handoff.read_text().replace("Failed", "Unable"))
+        self.assertEqual(self.call("resume", "--restore", second, "--delta")["modified"],
+                         [nav.HANDOFF])
+
+    def test_checkpoint_bound_to_archive_or_git_history(self):
+        path = self.root.parent/"archive.json"
+        self.call("resume", "--save", path)
+        self.assertFalse(self.call("resume", "--restore", path, "--delta")["changed"])
+        alias = self.root.parent/"alias"
+        alias.symlink_to(path)
+        with self.assertRaises(ValueError):
+            self.call("resume", "--restore", alias, "--delta")
+        elsewhere = self.root.rename(self.root.parent/"other")
+        with patch.object(nav, "ROOT", elsewhere), self.assertRaises(ValueError):
+            self.call("resume", "--restore", path, "--delta")
+        elsewhere.rename(self.root)
+        self.git("init")
+        self.git("add", ".")
+        self.git("commit", "-m", "original")
+        with self.assertRaises(ValueError):
+            self.call("resume", "--restore", path)
+        saved = self.root.parent/"first.json"
+        self.call("resume", "--save", saved)
+        self.git("checkout", "--orphan", "other")
+        self.git("commit", "-m", "other root with identical files")
+        with self.assertRaisesRegex(ValueError, "unrelated"):
+            self.call("resume", "--restore", saved, "--delta")
+        with self.assertRaises(ValueError):
+            self.call("resume", "--delta")
+
+    def test_wrong_inventory_or_git_target(self):
+        path = self.root.parent/"saved.json"
+        self.call("resume", "--save", path)
+        saved = json.loads(path.read_bytes())
+        saved["checkpoint"]["files"] = []
+        saved["digest"] = nav.digest(json.dumps(saved["checkpoint"], sort_keys=True).encode())
+        path.write_text(json.dumps(saved))
+        with self.assertRaisesRegex(ValueError, "snapshot inventory"):
+            self.call("resume", "--restore", path, "--delta")
+        self.git("init")
+        with patch.dict(nav.os.environ, {"GIT_INDEX_FILE": str(path)}), self.assertRaisesRegex(
+                ValueError, "Git target overrides"):
+            self.call("resume")
+
+    def test_rolling_checkpoint_keeps_track_priorities_visible(self):
+        old = self.root.parent/"before.json"
+        new = self.root.parent/"after.json"
+        self.call("resume", "--save", old)
+        original = old.read_bytes()
+        (self.root/nav.HANDOFF).write_text(
+            "".join(f"## Section {n}\nNew result.\n" for n in range(13))
+            + "**Next CPU priority.** Fresh.\n**Next GPU priority.** Hold.\n")
+        r = self.call("resume", "--restore", old, "--delta", "--save", new)
+        self.assertEqual(len(r["sections"]), 10)
+        self.assertEqual(r["section_count"], 15)
+        self.assertEqual([x["excerpt"] for x in r["sections"][-2:]], ["Fresh.", "Hold."])
+        self.assertEqual(self.call("resume")["sections"][-2:], r["sections"][-2:])
+        self.assertEqual(old.read_bytes(), original)
+        self.assertFalse(self.call("resume", "--restore", new, "--delta")["changed"])
+        with self.assertRaises(FileExistsError):
+            self.call("resume", "--restore", new, "--delta", "--save", old)
+
+    def test_checkpoint_detects_committed_deletions_and_limits(self):
+        self.git("init")
+        self.git("add", ".")
+        self.git("commit", "-m", "first")
+        path = self.root.parent/"base.json"
+        self.call("resume", "--save", path)
+        self.git("rm", "gpu/terrain.cuh")
+        for i in range(13):
+            self.put(f"new/{i}.md", "new")
+        self.git("add", "new")
+        self.git("commit", "-m", "second")
+        r = self.call("resume", "--restore", path, "--delta")
+        self.assertEqual(r["worktree"], "clean")
+        self.assertEqual((r["added_count"], len(r["added"])), (13, 10))
+        self.assertEqual(r["removed"], ["gpu/terrain.cuh"])
+        self.assertNotEqual(r["since"], r["head"])
+        expanded = self.call("--full", "resume", "--restore", path, "--delta")
+        self.assertEqual(len(expanded["added"]), 13)
+
+    def test_static_python_alias_dotted_and_decoy_imports(self):
+        self.put("engine/__init__.py", "")
+        self.put("engine/sub/worker.py", "from .. import (\n # fallback\n move as mover,\n)\n")
+        self.put("engine/probe.py", "# from engine import move\n"
+                 "doc = '''\nfrom engine import move\n'''\n")
+        self.put("tests/test_worker.py", "import os; import engine.sub.worker as w\n")
+        self.manifest()
+        path = "engine/physics.py"
+        brief = self.call("code", "impact", path, "--brief", "--limit", 1)
+        self.assertEqual((brief["direct"], brief["indirect"]), (1, 1))
+        self.assertEqual((len(brief["tests"]), brief["test_count"]), (1, 2))
+        chain = self.call("code", "impact", path, "--why", "tests/test_worker.py")
+        self.assertEqual(chain["chain"], [path, "engine/move.py", "engine/sub/worker.py",
+                                          "tests/test_worker.py"])
+        self.assertIn(chain["chain"], self.call("--full", "code", "impact", path)["test_paths"])
+        self.assertFalse(self.call("code", "impact", path, "--why", "engine/probe.py")["chain"])
+        self.assertIn("tests/test_worker.py",
+                      self.call("code", "impact", "engine/__init__.py", "--brief")["tests"])
+
+    def test_native_transitive_cycles_continuation_and_comments(self):
+        self.put("gpu/child.cuh", '#include \\\n "kernel.cu"\n#include "cycle.hpp"\n')
+        self.put("gpu/cycle.hpp", '#include "child.cuh"\n')
+        self.put("tests/smoke.cxx", '#include <gpu/cycle.hpp>\n')
+        self.put("tests/decoy.cxx", '/*\n#include <gpu/cycle.hpp>\n*/\n'
+                 'auto fragment=R"src(\n#include <gpu/child.cuh>\n)src";\n')
+        self.manifest()
+        path = "gpu/terrain.cuh"
+        brief = self.call("code", "impact", path, "--brief")
+        self.assertEqual((brief["direct"], brief["indirect"]), (1, 2))
+        self.assertEqual(brief["tests"], ["gpu/runner_test.cpp", "tests/smoke.cxx"])
+        self.assertEqual(self.call("code", "impact", path, "--why", "tests/smoke.cxx")["chain"],
+                         [path, "gpu/kernel.cu", "gpu/child.cuh", "gpu/cycle.hpp", "tests/smoke.cxx"])
+        with self.assertRaises(ValueError):
+            self.call("code", "impact", "typo.cu", "--brief")
+        with self.assertRaises(ValueError):
+            self.call("code", "impact", path, "--why", "typo.cu")
+        (self.root/path).unlink()
+        with self.assertRaises(ValueError):
+            self.call("code", "impact", path, "--brief")

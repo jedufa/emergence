@@ -41,6 +41,36 @@ class Engineering(unittest.TestCase):
         self.git("commit", "-qm", text)
         return self.git("rev-parse", "HEAD")
 
+    def test_manifest_conflict_never_duplicates_index_stages(self):
+        manifest = self.root/"SOURCE_MANIFEST.json"
+        self.git("switch","-qc","other")
+        manifest.write_text("other\n")
+        self.git("commit","-qam","other manifest")
+        self.git("switch","-q","main")
+        manifest.write_text("main\n")
+        self.git("commit","-qam","main manifest")
+        merge = subprocess.run(["git","merge","other"],cwd=self.root,capture_output=True)
+        self.assertNotEqual(merge.returncode,0)
+        self.assertIn("SOURCE_MANIFEST.json",self.git("ls-files","-u"))
+        def read():
+            return [(self.root/p).read_bytes() for p in eng.MANIFESTS]
+        def generate():
+            return subprocess.run([*eng.PYTHON,"tools/release/update_manifest.py"],
+                                  cwd=self.root,capture_output=True)
+        original = read()
+        blocked = generate()
+        self.assertNotEqual(blocked.returncode,0)
+        self.assertIn(b"merge conflicts",blocked.stderr)
+        self.assertEqual(read(),original)
+        self.git("checkout","--ours","--","SOURCE_MANIFEST.json")
+        self.git("add","SOURCE_MANIFEST.json")
+        self.assertEqual(generate().returncode,0)
+        self.assertEqual((self.root/"MANIFEST.in").read_text().splitlines().count(
+            "include SOURCE_MANIFEST.json"),1)
+        once = read()
+        self.assertEqual(generate().returncode,0)
+        self.assertEqual(read(),once)
+
     def test_prepare_scoped_to_reviewed_files(self):
         (self.root/"reviewed").write_text("ready")
         self.git("add", "reviewed")

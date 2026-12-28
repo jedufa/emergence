@@ -1,0 +1,146 @@
+{
+  "assigned": 128,
+  "comparisons": {
+    "always_loss": {
+      "accuracy": 0.9393939393939394,
+      "errors": 2,
+      "false_alarms": [],
+      "fn": 2,
+      "fp": 0,
+      "misses": [
+        {
+          "active": 512,
+          "both": 108,
+          "same": 50,
+          "seed": 1707229982
+        },
+        {
+          "active": 512,
+          "both": 90,
+          "same": 70,
+          "seed": 1708563495
+        }
+      ],
+      "predicted_also_intact": 0,
+      "sensitivity": 0.0,
+      "specificity": 1.0,
+      "tn": 31,
+      "tp": 0
+    },
+    "both_rule": {
+      "accuracy": 0.6363636363636364,
+      "errors": 12,
+      "false_alarms": [
+        {
+          "active": 512,
+          "both": 26,
+          "same": 0,
+          "seed": 1707170977
+        },
+        {
+          "active": 512,
+          "both": 37,
+          "same": 0,
+          "seed": 1707194579
+        },
+        {
+          "active": 512,
+          "both": 72,
+          "same": 2,
+          "seed": 1707690221
+        },
+        {
+          "active": 512,
+          "both": 41,
+          "same": 1,
+          "seed": 1707725624
+        },
+        {
+          "active": 512,
+          "both": 77,
+          "same": 65,
+          "seed": 1707772828
+        },
+        {
+          "active": 512,
+          "both": 70,
+          "same": 0,
+          "seed": 1707949843
+        },
+        {
+          "active": 512,
+          "both": 41,
+          "same": 2,
+          "seed": 1707997047
+        },
+        {
+          "active": 512,
+          "both": 38,
+          "same": 0,
+          "seed": 1708079654
+        },
+        {
+          "active": 512,
+          "both": 26,
+          "same": 0,
+          "seed": 1708150460
+        },
+        {
+          "active": 512,
+          "both": 30,
+          "same": 0,
+          "seed": 1708233067
+        },
+        {
+          "active": 512,
+          "both": 83,
+          "same": 5,
+          "seed": 1708410082
+        },
+        {
+          "active": 512,
+          "both": 31,
+          "same": 1,
+          "seed": 1708516291
+        }
+      ],
+      "fn": 0,
+      "fp": 12,
+      "misses": [],
+      "predicted_also_intact": 14,
+      "sensitivity": 1.0,
+      "specificity": 0.6129032258064516,
+      "tn": 19,
+      "tp": 2
+    },
+    "equal_rule": {
+      "accuracy": 0.9696969696969697,
+      "errors": 1,
+      "false_alarms": [
+        {
+          "active": 512,
+          "both": 77,
+          "same": 65,
+          "seed": 1707772828
+        }
+      ],
+      "fn": 0,
+      "fp": 1,
+      "misses": [],
+      "predicted_also_intact": 3,
+      "sensitivity": 1.0,
+      "specificity": 0.967741935483871,
+      "tn": 30,
+      "tp": 2
+    }
+  },
+  "early_losses": 95,
+  "negative": 31,
+  "observed": 33,
+  "positive": 2,
+  "registration": "a24276452fdac11a5261d959451776acf31d6855",
+  "schema": "duet.delay.forecast.v1",
+  "scope": "Exploratory forecast fixed during the separate signal run, before opening its outcomes. Each intake founder counts once. Early losses are retained outside classification. The target is survival on both flattened fields. No significance test or filtering authority.",
+  "table_sha256": "230ef0e210f1e8b846c7e08db9ff334f40ba0a1da56238dd3106416b26a3d630",
+  "verdict": "insufficient"
+}

@@ -16,6 +16,8 @@ DUET = ROOT / "examples/research/duet"
 DUP = DUET / "experience/duplication"
 UINT = 2**32 - 1
 NAME = re.compile(r"[A-Za-z][A-Za-z0-9_-]{0,62}")
+MISSION_BANDS = (2538, 2638, 2738)  # million-key mission and rehearsal namespaces
+SURVEY = range(2251000001, 2251000001+15013*100000, 15013)
 
 
 def require(ok, message):
@@ -118,26 +120,64 @@ def verify(folder, spec):
     return digest(files["manifest.json"])
 
 
+def _fixed_gpu_keys(previous):
+    """Reconstruct the signed-copy calibration and full tiers, including unused reserves.
+
+    Follow cuda/five_hour_plan.py before the live CSV collision check. That
+    launcher also requires a released source manifest. Verify the sorted
+    inventory against delay/matched/PROTOCOL.md, independent of tier chosen.
+    """
+    allocated = set()
+    counter = 0
+    while len(allocated) < (512+32768+16384)*5:
+        draw = f"duet-five-hour-v1/duet-copied-signs-20261228/{counter}".encode()
+        counter += 1
+        key = int.from_bytes(hashlib.sha256(draw).digest()[:4], "big")
+        if key not in previous and key not in SURVEY and key//1000000 not in MISSION_BANDS:
+            allocated.add(key)
+    receipt = hashlib.sha256()
+    for key in sorted(allocated):
+        receipt.update(f"{key}\n".encode())
+    require(receipt.hexdigest() == "1aa399d7f6fa4c2ab67a8e4d2108615ec63000a4a8aa134d39da03a445e50ce1",
+            "fixed GPU reservation drift")
+    return allocated
+
+
 def check_public(keys):
-    """Cover existing fixture inventories plus schedules absent from CSV files."""
+    """Check indexed tables and fixed schedules. Supply private or dynamic keys separately."""
     from examples.research.duet.experience import verify_inheritance_studies as inventory
     from examples.research.duet.experience.cuda import mission
+    fixed = [design(load(DUP / name)) for name in
+             ("delay/matched/spec.json", "delay/matched/signal/spec.json")]
     ranges = [
-        # Overnight A/B/C founders and alternate fields, then original GPU and rehearsal bands.
+        # Overnight A/B/C founders and alternate fields.
         *(range(first, first + 4096*256) for first in range(1900000000, 1960000000, 10000000)),
-        *(range(first, first+1000000) for first in (2538000000, 2638000000, 2738000000)),
         # Autopilot prospect survey, prospect panel and mechanism fields.
-        range(2251000001, 2251000001+15013*100000, 15013),
+        SURVEY,
         range(2480000309, 2480000309+104729*8000, 104729),
         range(2710000027, 2710000027+99041*2000, 99041),
-        # CPU delay/PROTOCOL.md includes confirmation keys before any results.
+        # Reversals allocates eight fields per complete uint32 block.
+        # Birth hunt and inquiry each allow 1,000 four-field blocks.
+        range(3260000047, UINT+1, 79031),
+        *(range(first, first+65537*4000, 65537) for first in (3400000247, 3700000001)),
+        # CPU delay/PROTOCOL.md, ENERGY.md and matched/spec.json, even before results.
         *(range(first, first+11801*108, 11801) for first in (1647100013, 1657100033)),
+        *(range(first, first+11801*96, 11801) for first in (1667100077, 1677100099)),
+        *(keys for founders, fields, _ in fixed for keys in (founders,fields)),
     ]
     for key in sorted(keys):
-        require(not any(key in band for band in ranges), f"scheduled identifier {key}")
+        require(key//1000000 not in MISSION_BANDS and not any(key in band for band in ranges),
+                f"scheduled identifier {key}")
     with contextlib.redirect_stdout(io.StringIO()):
-        used = inventory.assignments() | {2870000039, 2870104800}
+        used = inventory.assignments()
         used.update(int(row.split()[i]) for row in mission.historical() for i in (0, 4))
+        # Only these two seed lists preceded the frozen five-hour allocation.
+        for name in ("relative", "outcomes"):
+            used.update(map(int, (DUP/name/"seeds.txt").read_text().split()))
+        conflicts = _fixed_gpu_keys(used).intersection(keys)
+        if conflicts:
+            raise ValueError(f"scheduled identifier {min(conflicts)} in fixed GPU allocation")
+        used.update((2870000039, 2870104800))
         for path in DUET.rglob("seeds.txt"):
             used.update(int(x) for x in path.read_text().split() if x.isdecimal())
         inventory.check_proposal(sorted(keys), used, folder=DUET)
@@ -185,7 +225,7 @@ def experiment(args):
                 stage.rename(target)
     return dict(name=spec["name"], backend=spec["backend"], founders=len(seeds), assignments=len(seeds)*len(arms),
                 plan=str(target), manifest_sha256=sha, status="verified" if args.verify else "reserved",
-                public_inventory="at reservation only" if args.verify else "checked known Duet schedules and tables",
+                public_inventory="at reservation only" if args.verify else "checked fixed Duet schedules and indexed tables",
                 private_inventory="supplied list only" if args.reserved else "unknown",
                 maximum_logical_ticks=len(seeds)*len(arms)*(spec.get("prefix",57600)+spec.get("ticks",14400)))
 
@@ -378,7 +418,8 @@ def register(subparsers):
     plan = subparsers.add_parser("experiment", help="reserve or verify a matched Duet CPU/CUDA design without executing it")
     plan.add_argument("spec", type=Path)
     plan.add_argument("--registry", type=Path, required=True, help="dedicated shared local directory")
-    plan.add_argument("--reserved", type=Path, help="additional excluded keys, whitespace separated")
+    plan.add_argument("--reserved", type=Path,
+                      help="whitespace-separated keys for private plans, dynamic campaigns and unindexed history")
     plan.add_argument("--verify", action="store_true", help="recompute an existing plan and verify all files")
     plan.set_defaults(handler=experiment)
     analysis = subparsers.add_parser("analyze", help="audit a Duet publication or analyze a frozen all-founder experiment")

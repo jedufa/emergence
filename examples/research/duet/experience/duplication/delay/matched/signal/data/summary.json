@@ -1,0 +1,122 @@
+{
+  "alternate_rows": 256,
+  "arms": {
+    "intake": {
+      "assigned": 128,
+      "both_fields": 20,
+      "both_flat_losses": 16,
+      "challenge": {
+        "late_changed": 394261,
+        "late_samples": 1934164,
+        "late_timing": 433541,
+        "normal_extra": 407148166,
+        "normal_paid": 7316145
+      },
+      "cut": 0,
+      "decisions": 1276759990,
+      "development": {
+        "births": 5458364,
+        "both": 400281,
+        "changed": 575926,
+        "decisions": 943295843,
+        "edits": 95211,
+        "eligible": 157340,
+        "exposure": 2068690276,
+        "expressed": 75890,
+        "extra": 1038405579,
+        "inherited": 6864687,
+        "opportunities": 10916728,
+        "paid": 24280398,
+        "proposals": 340929,
+        "samples": 6402915,
+        "ticks": 1983023,
+        "timing": 707453
+      },
+      "early_losses": 95,
+      "entered": 33,
+      "exceptions": [
+        1707229982,
+        1707772828,
+        1708410082,
+        1708563495
+      ],
+      "flat": 3,
+      "novel": 20,
+      "novelflat": 3,
+      "opening_survivors": 39,
+      "survived": 20,
+      "world_ticks": 2765497
+    },
+    "silent": {
+      "assigned": 128,
+      "both_fields": 0,
+      "both_flat_losses": 0,
+      "challenge": {
+        "late_changed": 0,
+        "late_samples": 0,
+        "late_timing": 0,
+        "normal_extra": 1836527,
+        "normal_paid": 61797
+      },
+      "cut": 0,
+      "decisions": 930858790,
+      "development": {
+        "births": 5318814,
+        "both": 0,
+        "changed": 0,
+        "decisions": 913597689,
+        "edits": 61156,
+        "eligible": 105308,
+        "exposure": 1417725228,
+        "expressed": 54405,
+        "extra": 270191462,
+        "inherited": 1641927,
+        "opportunities": 10637628,
+        "paid": 13184945,
+        "proposals": 332214,
+        "samples": 6207690,
+        "ticks": 1928816,
+        "timing": 5058
+      },
+      "early_losses": 96,
+      "entered": 32,
+      "exceptions": [],
+      "flat": 0,
+      "novel": 0,
+      "novelflat": 0,
+      "opening_survivors": 39,
+      "survived": 0,
+      "world_ticks": 2068333
+    }
+  },
+  "assigned": 256,
+  "primary": {
+    "assigned": 128,
+    "both": 0,
+    "conservative_95_pp": [
+      5.77507049,
+      24.19573915
+    ],
+    "difference_pp": 15.625,
+    "intake_only": 20,
+    "neither": 108,
+    "p": 1.9073486328125e-06,
+    "passed": true,
+    "silent_only": 0
+  },
+  "registration": "7296d19e32235f14b528a4edb5d14ff4ac21644a",
+  "schema": "duet.delay.signal.v1",
+  "scope": "All assigned founders, intact original field at 72000. One exact two-sided sign test with positive prediction. All other fields, branches and counters are descriptive.",
+  "sha256": {
+    "controls-intake-alt.csv": "e589ad5e2fb9272f276449083fc8d4a36f8230d5e818d82e99312e7f675e604f",
+    "controls-intake-main.csv": "e589ad5e2fb9272f276449083fc8d4a36f8230d5e818d82e99312e7f675e604f",
+    "controls-silent-alt.csv": "06449a509d3f955f1db05d2c6b083964c9525e96e74e9f36343a511ce8298325",
+    "controls-silent-main.csv": "06449a509d3f955f1db05d2c6b083964c9525e96e74e9f36343a511ce8298325",
+    "identity.json": "1d48ca7e74d7674d8fb24ebf6681f11163918b884dd0a446c3511ff3f7a76573",
+    "intake-alt.csv": "0163bf67715e8dd8bac29ff54c936fbe1483a400e9034b3f65d38ac9eeb33092",
+    "intake-main.csv": "0163bf67715e8dd8bac29ff54c936fbe1483a400e9034b3f65d38ac9eeb33092",
+    "pairs.csv": "d7d8a80b5eb4811f55513be333eec42783f9d54c34386a21383a9b9d246ac5e8",
+    "silent-alt.csv": "d169b21dbfb725a528fa78f98a73e0cda54bb1b3e98e8d672fd298760ce358e6",
+    "silent-main.csv": "d169b21dbfb725a528fa78f98a73e0cda54bb1b3e98e8d672fd298760ce358e6"
+  }
+}

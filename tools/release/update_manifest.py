@@ -5,6 +5,10 @@ import json
 import subprocess
 
 root = Path(__file__).resolve().parents[2]
+# Unmerged paths have multiple index stages. Refuse before writing either
+# manifest, including when the only conflict is the generated JSON itself.
+if subprocess.check_output(["git", "-C", str(root), "ls-files", "--unmerged", "-z"]):
+    raise SystemExit("Resolve and stage all merge conflicts before regenerating the source manifests.")
 paths = subprocess.check_output(["git", "-C", str(root), "ls-files", "-z"]).decode().split("\0")
 paths = sorted(filter(None, paths))
 # The source archive uses the same explicit membership as the Git snapshot.

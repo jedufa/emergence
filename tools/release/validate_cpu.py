@@ -1,4 +1,5 @@
 """Run the representative source-release CPU gate, with exclusions made explicit."""
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -27,7 +28,15 @@ def main() -> int:
     print("Representative CPU gate; historical sentinel exclusions:", flush=True)
     for node in HISTORICAL_SENTINELS:
         print("  " + node, flush=True)
-    return subprocess.call(command, cwd=ROOT)
+    env = dict(os.environ)
+    env.pop("PYTEST_ADDOPTS", None)
+    status = subprocess.call(command, cwd=ROOT, env=env)
+    if status:
+        return status
+    # Exercise both planning gates through the same command used by researchers.
+    # Their dependencies include CPU PyTorch. Neither launches a GPU worker.
+    return subprocess.call([sys.executable, "-BS", "-m", "tools.eiel", "assist",
+                            "regress", "--suite", "admission", "--suite", "budget"], cwd=ROOT)
 
 
 if __name__ == "__main__":

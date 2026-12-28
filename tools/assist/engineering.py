@@ -11,24 +11,28 @@ import sys
 import tempfile
 import time
 
-from . import ROOT
+from . import ROOT, encode
 
 DUET = "examples/research/duet/"
 CUDA = DUET + "experience/cuda/"
 PYTHON = (sys.executable, "-BS")
+# These two suites import the installed campaign dependencies (including CPU PyTorch).
+CAMPAIGN_PYTHON = (sys.executable, "-B")
 MANIFESTS = ("MANIFEST.in", "SOURCE_MANIFEST.json")
 # Explicit commands only. No shell or commands from logs, plans or filenames.
 SUITES = {
     "assist": (".", (*PYTHON, "-m", "unittest", "discover", "-v", "-s", "tests/assist")),
     "overnight": (CUDA+"overnight", (*PYTHON, "-m", "unittest", "-v", "test_run")),
+    "archive": (CUDA, (*PYTHON, "verify.py", "--jobs", "3", "--integration")),
     "production": (CUDA, (*PYTHON, "test_production.py", "-v")),
     "controller": (CUDA, (*PYTHON, "test_campaign.py", "-v")),
     "backend": (CUDA, (*PYTHON, "test_backend.py", "-v")),
     "autopilot": (DUET+"autopilot", (*PYTHON, "verify.py")),
-    "admission": (CUDA+"overnight", (*PYTHON, "-m", "unittest", "-v", "test_launch")),
-    "budget": (CUDA, (*PYTHON, "-m", "unittest", "-v", "test_budget_campaign")),
+    "admission": (CUDA+"overnight", (*CAMPAIGN_PYTHON, "-m", "unittest", "-v", "test_launch")),
+    "budget": (CUDA, (*CAMPAIGN_PYTHON, "-m", "pytest", "-q", "-o", "addopts=", "--color=no", "test_budget_campaign.py")),
     "consult": (DUET+"autopilot", (*PYTHON, "-m", "unittest", "discover", "-v", "-s", "consult")),
     "panels": (".", (*PYTHON, DUET+"experience/duplication/panel_audit.py")),
+    "delay": (".", (*PYTHON, DUET+"experience/duplication/delay/matched/test_matched.py")),
     "inheritance": (".", (*PYTHON, DUET+"experience/verify_inheritance_studies.py", "--section", "memory")),
     "genes": (CUDA, ("g++", "-std=c++20", "-O3", "-fno-strict-aliasing", "-DDUET_UNITS=2", "genes_test.cpp")),
     "cpu": (".", (sys.executable, "-B", "tools/release/validate_cpu.py")),
@@ -60,16 +64,24 @@ def select(paths):
     for path in paths:
         if path.endswith(("/spare.hpp", "/genes.hpp", "/genes_test.cpp", "/linkage/rows.hpp")):
             suites.add("genes")
-        if path.startswith(("tools/assist/", "tests/assist/")) or path in ("tools/eiel.py", "CHATGPT_HANDOFF.md"):
+        if path in ("AGENTS.md", "ROADMAP.md"):
+            suites.update(("assist","cpu"))
+        elif path.startswith(("tools/assist/", "tests/assist/")) or path in ("tools/eiel.py", "CHATGPT_HANDOFF.md"):
             suites.add("assist")
         elif path.startswith(CUDA):
             suites.update(("overnight", "backend", "production", "controller"))
+            if path.endswith((".cu", ".cuh", ".cpp", ".hpp", ".h")) or path in {
+                    CUDA+file for file in ("archive.json", "archive_test.py", "verify.py", "integration_test.py",
+                                          "backend.py", "build.py")}:
+                suites.add("archive")
             if path.startswith(CUDA+"overnight/") or path.endswith(("vector4_provider.py", "five_hour.py", "budget_campaign.py", "budget_manifest.py", "test_budget_campaign.py", "five_hour_plan.py", "five_hour_analysis.py")):
                 suites.update(("admission", "budget"))
         elif path.startswith(DUET+"autopilot/"):
             suites.update(("autopilot", "consult", "assist"))
         elif path.startswith(DUET+"experience/"):
             suites.update(("panels", "inheritance", "assist"))
+            if path.startswith(DUET+"experience/duplication/delay/"):
+                suites.add("delay")
         elif path in MANIFESTS:
             suites.add("assist")
         elif path.startswith(("tools/release/", "tests/release/")):
@@ -85,6 +97,9 @@ def run_suite(name, logdir=None, full=False):
         with tempfile.TemporaryDirectory() as work:
             args = (*command, "-o", str(Path(work)/"genes")) if name == "genes" else command
             env = dict(os.environ)
+            # Do not count test fixtures as real operator commands.
+            env.pop("EIEL_ASSIST_METRICS", None)
+            env.pop("PYTEST_ADDOPTS", None)
             if name in ("admission", "budget"):
                 env["PYTHONPATH"] = str(ROOT) + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
             job = subprocess.run(args, cwd=ROOT/folder, env=env, stdout=subprocess.PIPE,
@@ -99,15 +114,43 @@ def run_suite(name, logdir=None, full=False):
     except subprocess.TimeoutExpired as exc:
         data, code = (exc.stdout or b"")+b"\nsuite timeout", 124
     lines = data.decode(errors="replace").splitlines()
-    ran = re.findall(rb"^Ran (\d+) tests? in ", data, re.MULTILINE)
-    tests = sum(map(int, ran)) if ran else None
-    # In particular, unittest discovery exits zero for an empty test folder.
+    # Native wrappers may run multiple unittest groups. An empty or entirely
+    # skipped group is insufficient even when another group passed.
+    groups = re.split(rb"^Ran (\d+) tests? in ", data, flags=re.MULTILINE)
+    counts, skipped = [], []
+    for count, output in zip(groups[1::2], groups[2::2]):
+        counts.append(int(count))
+        skip = re.search(rb"^OK \([^)]*skipped=(\d+)", output, re.MULTILINE)
+        skipped.append(int(skip[1]) if skip else 0)
+    if name == "budget":
+        # These are pytest functions, not unittest.TestCase methods.
+        summary = lines[-1] if lines else ""
+        passed = re.search(r"\b(\d+) passed\b", summary)
+        omitted = re.search(r"\b(\d+) skipped\b", summary)
+        skipped = [int(omitted[1]) if omitted else 0]
+        counts = [(int(passed[1]) if passed else 0) + skipped[0]]
     expects_tests = name not in ("cpu", "panels", "inheritance", "genes")
-    ok = code == 0 and (not expects_tests or bool(tests))
+    ok = (code == 0 and (not expects_tests or bool(counts))
+          and all(n > k for n, k in zip(counts, skipped)))
+    if name in ("admission","budget"):
+        ok = ok and sum(counts) >= 2 and not sum(skipped) and "deselected" not in lines[-1]
+    if name == "genes":
+        ok = ok and bool(lines and re.match(r"[1-9]\d* differential births passed\b", lines[-1]))
     result = dict(suite=name, ok=ok, exit=code, bytes=len(data),
                   sha256=hashlib.sha256(data).hexdigest())
-    if tests is not None:
-        result["tests"] = tests
+    if counts:
+        result["tests"] = sum(counts) - sum(skipped)
+    if sum(skipped):
+        result["skipped"] = sum(skipped)
+    if not ok and code == 0:
+        result["incomplete"] = "Missing, empty, deselected or insufficient checks."
+    if name == "archive":
+        for marker in (b"18/18 CPU archive comparisons passed", b"9 cooperative host comparisons passed",
+                       b"Simulated rehearsal passed, 512 rows, two launches", b"Host checks passed for"):
+            if marker not in data:
+                result["ok"] = ok = False
+                result["incomplete"] = "Missing host or archive verification"
+                break
     if name == "genes" and ok:
         result["result"] = lines[-1]
     if logdir:
@@ -121,7 +164,16 @@ def run_suite(name, logdir=None, full=False):
     return result
 
 
+def _receipt(path, result):
+    if path.resolve().is_relative_to(ROOT):
+        raise ValueError("use a new receipt outside the checkout")
+    with os.fdopen(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "w") as out:
+        out.write(encode(result)+"\n")
+
+
 def regress(args):
+    if args.brief and (not args.logs or args.full or args.plan):
+        raise ValueError("brief regressions require --logs and exclude --full and --plan")
     suites = list(dict.fromkeys(args.suite or []))
     paths = (changed(args.changed) if args.changed else []) + (args.path or [])
     unmapped = []
@@ -143,7 +195,12 @@ def regress(args):
             raise ValueError("use a new log directory outside the repository")
         logs.mkdir(parents=True, mode=0o700)
     checks = [run_suite(s, args.logs, args.full) for s in suites]
-    return dict(result, checks=checks, ok=all(r["ok"] for r in checks))
+    result.update(checks=checks, ok=all(r["ok"] for r in checks))
+    if args.logs:
+        _receipt(args.logs/"checks.json", result)
+    if args.brief and result["ok"] and not unmapped and not any(r.get("skipped") for r in checks):
+        return dict(ok=True, suites={r["suite"]: r.get("tests", "checked") for r in checks})
+    return result
 
 
 def prepare():
@@ -218,9 +275,12 @@ def github_repo(root):
     return match[1]
 
 
-def push_verified(root, ref, expected, commit):
+def push_verified(root, ref, expected, commit, original=None):
     """CAS publication with explicit ancestry check before a leased push."""
-    destination(root)
+    if original is None:
+        original = destination(root)
+    if destination(root) != original:
+        raise ValueError("origin changed after validation")
     if remote_head(ref, root) != expected:
         raise ValueError("remote moved or unexpected base")
     if expected != "new":
@@ -231,8 +291,12 @@ def push_verified(root, ref, expected, commit):
         raise ValueError("HEAD moved after validation")
     # The lease closes the race between reading the branch and updating it.
     lease = "--force-with-lease="+ref+":"+("" if expected == "new" else expected)
+    if destination(root) != original:
+        raise ValueError("origin changed before publication")
     git("push", "--no-follow-tags", lease, "origin", commit+":"+ref, root=root, timeout=300)
     observed = remote_head(ref, root)
+    if destination(root) != original or git("rev-parse","HEAD",root=root) != commit:
+        raise ValueError("origin or HEAD moved during publication, verify delivery before retrying")
     return dict(ok=observed == commit, expected=commit, observed=observed, ref=ref)
 
 
@@ -262,12 +326,24 @@ def checks_for(commit, wait, branch):
 def verify_branch(root, ref, full=False):
     commit = git("rev-parse", "HEAD", root=root)
     remote = remote_head(ref, root)
+    if git("rev-parse", "HEAD", root=root) != commit:
+        raise ValueError("HEAD moved while checking remote")
     if not full and remote == commit:
         return dict(ok=True, sha=commit, ref=ref)
     return dict(ok=remote == commit, expected=commit, observed=remote, ref=ref)
 
 
+def verification_receipt(result, path, brief):
+    if path:
+        _receipt(path, result)
+    if brief and result["ok"]:
+        return {"ok": True}
+    return result
+
+
 def release(args):
+    if Path(git("rev-parse", "--show-toplevel")).resolve() != ROOT:
+        raise ValueError("use a source checkout rooted at the target repository")
     if args.operation == "prepare":
         return prepare()
     if args.operation == "validate":
@@ -275,15 +351,20 @@ def release(args):
     ref = branch_ref(args.branch)
     commit = git("rev-parse", "HEAD")
     if args.operation == "verify":
-        result = verify_branch(ROOT, ref, args.full or args.ci)
+        if args.brief and (args.full or not args.receipt):
+            raise ValueError("brief verification requires --receipt and excludes --full")
+        original = destination(ROOT)
+        result = verify_branch(ROOT, ref, args.full or args.ci or bool(args.receipt))
         if result.get("sha", result.get("expected")) != commit:
             raise ValueError("HEAD moved while checking remote")
         if result["ok"] and args.ci:
             result["ci"] = checks_for(commit, args.wait, args.branch)
             result["observed"] = remote_head(ref)
             result["ok"] = result["ci"]["ok"] and result["observed"] == commit
-        return result
-    destination(ROOT)
+        if git("rev-parse", "HEAD") != commit or destination(ROOT) != original:
+            raise ValueError("HEAD or origin moved while verifying the revision")
+        return verification_receipt(result, args.receipt, args.brief)
+    original = destination(ROOT)
     if git("status", "--porcelain") or git("rev-parse", "--is-shallow-repository") != "false":
         raise ValueError("publication requires a clean checkout with history")
     if remote_head(ref) != args.expect:
@@ -293,7 +374,7 @@ def release(args):
         return checks
     if git("status", "--porcelain") or checks["tree"] != git("rev-parse", commit+"^{tree}"):
         raise ValueError("validated tree changed")
-    result = push_verified(ROOT, ref, args.expect, commit)
+    result = push_verified(ROOT, ref, args.expect, commit, original)
     result["validation"] = checks
     return result
 
@@ -304,6 +385,7 @@ def register(subparsers):
     p.add_argument("--changed", metavar="REV")
     p.add_argument("--path", action="append", help="repository-relative changed path")
     p.add_argument("--plan", action="store_true")
+    p.add_argument("--brief", action="store_true", help="counts on success, requires --logs")
     p.add_argument("--logs", type=Path, help="new directory outside checkout for raw logs")
     p.set_defaults(handler=regress)
     p = subparsers.add_parser("release", help="prepare reviewed changes and verify delivery")
@@ -319,6 +401,8 @@ def register(subparsers):
         if name == "publish":
             op.add_argument("--expect", required=True, help="expected remote SHA, or new")
         if name == "verify":
+            op.add_argument("--receipt", type=Path, help="new file outside checkout for exact branch and revisions")
+            op.add_argument("--brief", action="store_true", help="return only success when the receipt matches")
             op.add_argument("--ci", action="store_true", help="also check GitHub Actions with gh")
             op.add_argument("--wait", type=int, default=0, help="maximum additional polling seconds")
     p.set_defaults(handler=release)

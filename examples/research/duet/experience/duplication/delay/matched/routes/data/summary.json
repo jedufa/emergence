@@ -1,0 +1,73 @@
+{
+  "groups": {
+    "balance": {
+      "active": 1536,
+      "both": 182,
+      "flat": 184,
+      "flat_responsive": 733,
+      "histories": 3,
+      "old_enough": 1495,
+      "responsive": 1225,
+      "same": 171,
+      "unequal": 815,
+      "usual": 406,
+      "with_both": 2
+    },
+    "earlier": {
+      "active": 512,
+      "both": 30,
+      "flat": 30,
+      "flat_responsive": 259,
+      "histories": 1,
+      "old_enough": 505,
+      "responsive": 293,
+      "same": 30,
+      "unequal": 136,
+      "usual": 36,
+      "with_both": 1
+    },
+    "focal": {
+      "active": 2560,
+      "both": 364,
+      "flat": 407,
+      "flat_responsive": 1836,
+      "histories": 5,
+      "old_enough": 2523,
+      "responsive": 2059,
+      "same": 262,
+      "unequal": 855,
+      "usual": 563,
+      "with_both": 5
+    },
+    "lost": {
+      "active": 8192,
+      "both": 577,
+      "flat": 614,
+      "flat_responsive": 4674,
+      "histories": 16,
+      "old_enough": 8052,
+      "responsive": 7735,
+      "same": 18,
+      "unequal": 2620,
+      "usual": 2163,
+      "with_both": 16
+    },
+    "other": {
+      "active": 3071,
+      "both": 35,
+      "flat": 36,
+      "flat_responsive": 179,
+      "histories": 6,
+      "old_enough": 3029,
+      "responsive": 341,
+      "same": 23,
+      "unequal": 842,
+      "usual": 58,
+      "with_both": 2
+    }
+  },
+  "histories": 31,
+  "schema": "duet.delay.entry-contrasts.v1",
+  "scope": "Exploratory. Same agents and stored histories at challenge entry. Counts refer to relative action scores, not winning actions or survival. Selected histories only. The groups use known outcomes.",
+  "table_sha256": "c03b97f122d70db201de5bee521c48c9333418218e08ad17e0ce1d7b50768a0f"
+}

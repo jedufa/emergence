@@ -1,0 +1,207 @@
+{
+  "alternate_rows": 8,
+  "assigned": 576,
+  "decisions": 5261291668,
+  "founders": 96,
+  "groups": {
+    "energy_delay": {
+      "assigned": 96,
+      "both_fields": 0,
+      "both_flat_losses": 0,
+      "cut": 0,
+      "early_losses": 70,
+      "entered": 26,
+      "exceptions": [],
+      "flat": 0,
+      "novel": 0,
+      "novelflat": 0,
+      "survived": 0
+    },
+    "energy_ordinary": {
+      "assigned": 96,
+      "both_fields": 0,
+      "both_flat_losses": 0,
+      "cut": 0,
+      "early_losses": 71,
+      "entered": 25,
+      "exceptions": [],
+      "flat": 0,
+      "novel": 0,
+      "novelflat": 0,
+      "survived": 0
+    },
+    "energy_sham": {
+      "assigned": 96,
+      "both_fields": 0,
+      "both_flat_losses": 0,
+      "cut": 0,
+      "early_losses": 70,
+      "entered": 26,
+      "exceptions": [],
+      "flat": 0,
+      "novel": 0,
+      "novelflat": 0,
+      "survived": 0
+    },
+    "intake_delay": {
+      "assigned": 96,
+      "both_fields": 21,
+      "both_flat_losses": 16,
+      "cut": 0,
+      "early_losses": 69,
+      "entered": 27,
+      "exceptions": [
+        1687442348,
+        1687619363,
+        1687701970,
+        1687843582,
+        1687867184
+      ],
+      "flat": 6,
+      "novel": 21,
+      "novelflat": 5,
+      "survived": 22
+    },
+    "intake_ordinary": {
+      "assigned": 96,
+      "both_fields": 7,
+      "both_flat_losses": 0,
+      "cut": 0,
+      "early_losses": 71,
+      "entered": 25,
+      "exceptions": [],
+      "flat": 7,
+      "novel": 7,
+      "novelflat": 7,
+      "survived": 7
+    },
+    "intake_sham": {
+      "assigned": 96,
+      "both_fields": 8,
+      "both_flat_losses": 0,
+      "cut": 0,
+      "early_losses": 70,
+      "entered": 26,
+      "exceptions": [],
+      "flat": 8,
+      "novel": 8,
+      "novelflat": 8,
+      "survived": 8
+    }
+  },
+  "no_edit_triads": 134,
+  "registration": "9fc73029457d1da38eb3653e429ab6e9b634425b",
+  "schema": "duet.delay.matched.v1",
+  "scope": "All assigned CPU founders, survival at tick 72000. Repeated fields are dependent. Six exact sign tests, Bonferroni adjusted. Interaction tests signs, effects retain magnitudes.",
+  "sha256": {
+    "alt.csv": "aa1d8de888e3a9ca448a923e231d4f8dbfe8b23aee09d8fff8b661e265e8efcd",
+    "identity.json": "f707930eaa80b723d3272fc678d45baedce71fe60ec1f70bc1f824a2899a0b6c",
+    "main.csv": "2f9d8c3cff700ed856fb8eaac32ec1531a9934170c2d28798fd27c26560e42f0",
+    "pairs.csv": "41f79a1f3db5dbea3ecacc0b9df09cfb3cce21d55b7f30ede575faee16d8ee19"
+  },
+  "tests": {
+    "energy_vs_ordinary": {
+      "adjusted": 1.0,
+      "assigned": 96,
+      "difference_pp": 0.0,
+      "histogram": {
+        "-1": 0,
+        "-2": 0,
+        "0": 96,
+        "1": 0,
+        "2": 0
+      },
+      "negative": 0,
+      "p": 1.0,
+      "passed": false,
+      "positive": 0,
+      "tied": 96
+    },
+    "energy_vs_sham": {
+      "adjusted": 1.0,
+      "assigned": 96,
+      "difference_pp": 0.0,
+      "histogram": {
+        "-1": 0,
+        "-2": 0,
+        "0": 96,
+        "1": 0,
+        "2": 0
+      },
+      "negative": 0,
+      "p": 1.0,
+      "passed": false,
+      "positive": 0,
+      "tied": 96
+    },
+    "intake_vs_ordinary": {
+      "adjusted": 0.008937835693359375,
+      "assigned": 96,
+      "difference_pp": 15.625,
+      "histogram": {
+        "-1": 3,
+        "-2": 0,
+        "0": 75,
+        "1": 18,
+        "2": 0
+      },
+      "negative": 3,
+      "p": 0.0014896392822265625,
+      "passed": true,
+      "positive": 18,
+      "tied": 75
+    },
+    "intake_vs_sham": {
+      "adjusted": 0.00787353515625,
+      "assigned": 96,
+      "difference_pp": 14.583333,
+      "histogram": {
+        "-1": 2,
+        "-2": 0,
+        "0": 78,
+        "1": 16,
+        "2": 0
+      },
+      "negative": 2,
+      "p": 0.001312255859375,
+      "passed": true,
+      "positive": 16,
+      "tied": 78
+    },
+    "interaction_vs_ordinary": {
+      "adjusted": 0.008937835693359375,
+      "assigned": 96,
+      "difference_pp": 15.625,
+      "histogram": {
+        "-1": 3,
+        "-2": 0,
+        "0": 75,
+        "1": 18,
+        "2": 0
+      },
+      "negative": 3,
+      "p": 0.0014896392822265625,
+      "passed": true,
+      "positive": 18,
+      "tied": 75
+    },
+    "interaction_vs_sham": {
+      "adjusted": 0.00787353515625,
+      "assigned": 96,
+      "difference_pp": 14.583333,
+      "histogram": {
+        "-1": 2,
+        "-2": 0,
+        "0": 78,
+        "1": 16,
+        "2": 0
+      },
+      "negative": 2,
+      "p": 0.001312255859375,
+      "passed": true,
+      "positive": 16,
+      "tied": 78
+    }
+  },
+  "world_ticks": 11626364
+}

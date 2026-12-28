@@ -1,0 +1,436 @@
+{
+  "earlier": {
+    "cases": 1,
+    "outcomes": {
+      "flat_0": {
+        "alternate": {
+          "lost": 0,
+          "rescued": 0,
+          "survived": 1
+        },
+        "both": {
+          "lost": 0,
+          "rescued": 0,
+          "survived": 1
+        },
+        "original": {
+          "lost": 0,
+          "rescued": 0,
+          "survived": 1
+        }
+      },
+      "flat_2": {
+        "alternate": {
+          "lost": 1,
+          "rescued": 0,
+          "survived": 0
+        },
+        "both": {
+          "lost": 1,
+          "rescued": 0,
+          "survived": 0
+        },
+        "original": {
+          "lost": 1,
+          "rescued": 0,
+          "survived": 0
+        }
+      },
+      "flat_3": {
+        "alternate": {
+          "lost": 1,
+          "rescued": 0,
+          "survived": 0
+        },
+        "both": {
+          "lost": 1,
+          "rescued": 0,
+          "survived": 0
+        },
+        "original": {
+          "lost": 1,
+          "rescued": 0,
+          "survived": 0
+        }
+      },
+      "flat_4": {
+        "alternate": {
+          "lost": 0,
+          "rescued": 0,
+          "survived": 1
+        },
+        "both": {
+          "lost": 0,
+          "rescued": 0,
+          "survived": 1
+        },
+        "original": {
+          "lost": 0,
+          "rescued": 0,
+          "survived": 1
+        }
+      },
+      "usual_0": {
+        "alternate": {
+          "lost": 0,
+          "rescued": 0,
+          "survived": 1
+        },
+        "both": {
+          "lost": 0,
+          "rescued": 0,
+          "survived": 1
+        },
+        "original": {
+          "lost": 0,
+          "rescued": 0,
+          "survived": 1
+        }
+      },
+      "usual_2": {
+        "alternate": {
+          "lost": 1,
+          "rescued": 0,
+          "survived": 0
+        },
+        "both": {
+          "lost": 1,
+          "rescued": 0,
+          "survived": 0
+        },
+        "original": {
+          "lost": 1,
+          "rescued": 0,
+          "survived": 0
+        }
+      },
+      "usual_3": {
+        "alternate": {
+          "lost": 1,
+          "rescued": 0,
+          "survived": 0
+        },
+        "both": {
+          "lost": 1,
+          "rescued": 0,
+          "survived": 0
+        },
+        "original": {
+          "lost": 1,
+          "rescued": 0,
+          "survived": 0
+        }
+      },
+      "usual_4": {
+        "alternate": {
+          "lost": 0,
+          "rescued": 0,
+          "survived": 1
+        },
+        "both": {
+          "lost": 0,
+          "rescued": 0,
+          "survived": 1
+        },
+        "original": {
+          "lost": 0,
+          "rescued": 0,
+          "survived": 1
+        }
+      }
+    }
+  },
+  "focal": {
+    "cases": 5,
+    "outcomes": {
+      "flat_0": {
+        "alternate": {
+          "lost": 0,
+          "rescued": 0,
+          "survived": 5
+        },
+        "both": {
+          "lost": 0,
+          "rescued": 0,
+          "survived": 5
+        },
+        "original": {
+          "lost": 0,
+          "rescued": 0,
+          "survived": 5
+        }
+      },
+      "flat_2": {
+        "alternate": {
+          "lost": 0,
+          "rescued": 0,
+          "survived": 5
+        },
+        "both": {
+          "lost": 0,
+          "rescued": 0,
+          "survived": 5
+        },
+        "original": {
+          "lost": 0,
+          "rescued": 0,
+          "survived": 5
+        }
+      },
+      "flat_3": {
+        "alternate": {
+          "lost": 5,
+          "rescued": 0,
+          "survived": 0
+        },
+        "both": {
+          "lost": 5,
+          "rescued": 0,
+          "survived": 0
+        },
+        "original": {
+          "lost": 5,
+          "rescued": 0,
+          "survived": 0
+        }
+      },
+      "flat_4": {
+        "alternate": {
+          "lost": 0,
+          "rescued": 0,
+          "survived": 5
+        },
+        "both": {
+          "lost": 0,
+          "rescued": 0,
+          "survived": 5
+        },
+        "original": {
+          "lost": 0,
+          "rescued": 0,
+          "survived": 5
+        }
+      },
+      "usual_0": {
+        "alternate": {
+          "lost": 0,
+          "rescued": 0,
+          "survived": 5
+        },
+        "both": {
+          "lost": 0,
+          "rescued": 0,
+          "survived": 5
+        },
+        "original": {
+          "lost": 0,
+          "rescued": 0,
+          "survived": 5
+        }
+      },
+      "usual_2": {
+        "alternate": {
+          "lost": 0,
+          "rescued": 0,
+          "survived": 5
+        },
+        "both": {
+          "lost": 0,
+          "rescued": 0,
+          "survived": 5
+        },
+        "original": {
+          "lost": 0,
+          "rescued": 0,
+          "survived": 5
+        }
+      },
+      "usual_3": {
+        "alternate": {
+          "lost": 5,
+          "rescued": 0,
+          "survived": 0
+        },
+        "both": {
+          "lost": 5,
+          "rescued": 0,
+          "survived": 0
+        },
+        "original": {
+          "lost": 5,
+          "rescued": 0,
+          "survived": 0
+        }
+      },
+      "usual_4": {
+        "alternate": {
+          "lost": 0,
+          "rescued": 0,
+          "survived": 5
+        },
+        "both": {
+          "lost": 0,
+          "rescued": 0,
+          "survived": 5
+        },
+        "original": {
+          "lost": 0,
+          "rescued": 0,
+          "survived": 5
+        }
+      }
+    }
+  },
+  "matched": {
+    "cases": 27,
+    "outcomes": {
+      "flat_0": {
+        "alternate": {
+          "lost": 0,
+          "rescued": 0,
+          "survived": 5
+        },
+        "both": {
+          "lost": 0,
+          "rescued": 0,
+          "survived": 5
+        },
+        "original": {
+          "lost": 0,
+          "rescued": 0,
+          "survived": 6
+        }
+      },
+      "flat_2": {
+        "alternate": {
+          "lost": 0,
+          "rescued": 1,
+          "survived": 6
+        },
+        "both": {
+          "lost": 0,
+          "rescued": 0,
+          "survived": 5
+        },
+        "original": {
+          "lost": 1,
+          "rescued": 0,
+          "survived": 5
+        }
+      },
+      "flat_3": {
+        "alternate": {
+          "lost": 5,
+          "rescued": 0,
+          "survived": 0
+        },
+        "both": {
+          "lost": 5,
+          "rescued": 0,
+          "survived": 0
+        },
+        "original": {
+          "lost": 6,
+          "rescued": 0,
+          "survived": 0
+        }
+      },
+      "flat_4": {
+        "alternate": {
+          "lost": 0,
+          "rescued": 1,
+          "survived": 6
+        },
+        "both": {
+          "lost": 0,
+          "rescued": 1,
+          "survived": 6
+        },
+        "original": {
+          "lost": 0,
+          "rescued": 0,
+          "survived": 6
+        }
+      },
+      "usual_0": {
+        "alternate": {
+          "lost": 0,
+          "rescued": 0,
+          "survived": 21
+        },
+        "both": {
+          "lost": 0,
+          "rescued": 0,
+          "survived": 21
+        },
+        "original": {
+          "lost": 0,
+          "rescued": 0,
+          "survived": 22
+        }
+      },
+      "usual_2": {
+        "alternate": {
+          "lost": 1,
+          "rescued": 0,
+          "survived": 20
+        },
+        "both": {
+          "lost": 1,
+          "rescued": 0,
+          "survived": 20
+        },
+        "original": {
+          "lost": 1,
+          "rescued": 0,
+          "survived": 21
+        }
+      },
+      "usual_3": {
+        "alternate": {
+          "lost": 21,
+          "rescued": 0,
+          "survived": 0
+        },
+        "both": {
+          "lost": 21,
+          "rescued": 0,
+          "survived": 0
+        },
+        "original": {
+          "lost": 22,
+          "rescued": 0,
+          "survived": 0
+        }
+      },
+      "usual_4": {
+        "alternate": {
+          "lost": 0,
+          "rescued": 1,
+          "survived": 22
+        },
+        "both": {
+          "lost": 0,
+          "rescued": 1,
+          "survived": 22
+        },
+        "original": {
+          "lost": 0,
+          "rescued": 0,
+          "survived": 22
+        }
+      }
+    }
+  },
+  "registration": "353fcb119021ca59e6747abc0f63d11f096e6d9a",
+  "schema": "duet.delay.readings.v1",
+  "scope": "Exploratory, within existing histories. Focal cases are a matched subset. Compare each substitution to no substitution at the same timing and field. Both denotes survival on both fields. The earlier case stays separate.",
+  "sha256": {
+    "alt.csv": "14448c7df4854fbe3a0df9c42599889a995c8b75e4eeb5ef5b67c8f46292d5a9",
+    "identity.json": "b9fc40b7ec983ca12033e4e4d3bf9a21678c6ba5191a32295fcbf00527f0f28c",
+    "main.csv": "14448c7df4854fbe3a0df9c42599889a995c8b75e4eeb5ef5b67c8f46292d5a9",
+    "pairs.csv": "566a2e4c5ba8d16fc72bb223bc671749d2036fe98cdc3c4627e7a6ebed6df63a",
+    "source-alt.csv": "14d9ef9817ffca29e268a15c5b34298ec811a4caabfb54c68dcdd4de0a676060",
+    "source-main.csv": "14d9ef9817ffca29e268a15c5b34298ec811a4caabfb54c68dcdd4de0a676060"
+  }
+}

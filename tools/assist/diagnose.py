@@ -1,14 +1,19 @@
 """Read-only Duet outcome comparisons and campaign status changes."""
 from collections import Counter
+from contextlib import closing, contextmanager
 import csv
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import re
 import sqlite3
+import stat
 import subprocess
 import time
+
+from . import encode
 
 
 def _index(db, path, side, expected=None):
@@ -138,7 +143,8 @@ def compare(expected, actual=None, full=False):
         result = dict(kind="endpoint" if endpoint else "trace", expected_rows=counts[0],
                       ok=not mismatches and not (endpoint and tally["shifted"]),
                       actual_rows=counts[1], same_observations=not mismatches, counts=dict(tally),
-                      first=first, differing_fields=dict(fields.most_common(None if full else 8)))
+                      first=first, differing_fields=dict(fields.most_common(None if full else 8)),
+                      scope="Supplied observations only. Coverage, model invariants and provenance unaudited.")
         if shifted is not None:
             result["first_shifted"] = shifted
         if first and endpoint:
@@ -164,10 +170,29 @@ def compare(expected, actual=None, full=False):
         db.close()
 
 
+@contextmanager
+def _regular(path):
+    """A damaged or replaced monitor file must not block other campaigns."""
+    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
+    with os.fdopen(fd, "rb") as stream:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise ValueError(f"expected regular file at {path.name}")
+        yield stream
+
+
 def _read(path):
-    rec = json.loads(path.read_bytes())
+    def unique_fields(items):
+        obj = dict(items)
+        if len(obj) != len(items):
+            raise ValueError(f"duplicate JSON field in {path.name}")
+        return obj
+
+    with _regular(path) as stream:
+        rec = json.load(stream, object_pairs_hook=unique_fields)
     if not isinstance(rec, dict):
         raise ValueError(f"expected JSON object in {path.name}")
+    # Python's JSON parser also accepts NaN, infinity and lone surrogates.
+    encode(rec).encode("utf-8")
     return rec
 
 
@@ -175,7 +200,7 @@ def _busy(folder):
     """Probe the existing Linux writer lock without creating a lock file."""
     import fcntl
     try:
-        with (folder/".lock").open("rb") as stream:
+        with _regular(folder/".lock") as stream:
             try:
                 fcntl.flock(stream, fcntl.LOCK_SH | fcntl.LOCK_NB)
                 return False
@@ -197,6 +222,23 @@ def _status(folder, now, stale_seconds):
                                  "batches", "committed_rows", "complete_waves", "deadline",
                                  "world_ticks", "physical_world_ticks") if k in data}
     view.update(state=state, writer_lock=busy, stop_requested=(folder/"STOP").exists())
+    if not isinstance(state, str) or not state.strip():
+        raise ValueError("invalid state")
+    for key in ("stage", "error"):
+        if data.get(key) is not None and not isinstance(data[key], str):
+            raise ValueError(f"invalid {key}")
+    for key in ("completed", "total", "in_flight", "batches", "committed_rows",
+                "complete_waves", "world_ticks", "physical_world_ticks", "wave"):
+        if key in data and (type(data[key]) is not int or data[key] < 0):
+            raise ValueError(f"invalid {key}")
+    done, total, pending = data.get("completed"), data.get("total"), data.get("in_flight", 0)
+    if total is not None and (done or 0) + pending > total:
+        raise ValueError("reported work exceeds total")
+    if state == "complete" and (pending or (done is not None and total is not None and done != total)):
+        raise ValueError("inconsistent completed count")
+    for key in ("updated", "deadline"):
+        if data.get(key) is not None and (type(data[key]) not in (int,float) or not 0 <= data[key] < 2**63):
+            raise ValueError(f"invalid {key} timestamp")
     if data.get("error"):
         view["error"] = str(data["error"])[:240]
     if data:
@@ -214,6 +256,8 @@ def _status(folder, now, stale_seconds):
 def watch(root, *, since=None, stale_seconds=300, full=False):
     """One read-only sample suitable for periodic polling and change filtering."""
     root = Path(root).resolve()
+    if (root/"identity.json").exists() and not (root/"status.json").exists():
+        raise ValueError("use tracks --cpu for a matched CPU study")
     if not root.is_dir() or not ((root/".lock").is_file() or (root/"status.json").is_file()):
         raise ValueError("no Duet campaign at this location")
     if stale_seconds <= 0:
@@ -247,7 +291,7 @@ def watch(root, *, since=None, stale_seconds=300, full=False):
         ):
             outer.pop("stale", None)
     worker = child or outer
-    if any(v["state"] == "failed" for v in (outer, worker)):
+    if any(v["state"] == "failed" or v.get("error") for v in (outer, worker)):
         advice = "Inspect saved failure and logs. Preserve this run and audit after the writer exits."
     elif outer.get("interrupted") or worker.get("interrupted"):
         advice = "Writer lock released during active state. Inspect logs and audit before resuming the same root."
@@ -271,23 +315,25 @@ def watch(root, *, since=None, stale_seconds=300, full=False):
         if previous.get("campaign") != sample["campaign"] or "fingerprint" not in previous:
             raise ValueError("snapshot belongs to another or changed campaign")
         sample["changed"] = previous["fingerprint"] != sample["fingerprint"]
-        if not sample["changed"] and not full:
+        if not sample["changed"] and not full and not alerts(sample):
             return {k: sample[k] for k in ("campaign", "fingerprint", "changed")}
     return sample
 
 
 def follow(root, *, interval=10, duration=None, since=None, stale_seconds=300):
-    """Emit on changes only. A timeout ends observation, never the campaign."""
+    """Emit existing alerts once, then changes. Timeouts only end observation."""
     if not math.isfinite(interval) or interval <= 0:
         raise ValueError("interval must be positive and finite")
     if duration is not None and (not math.isfinite(duration) or duration <= 0):
         raise ValueError("duration must be positive and finite")
     until = None if duration is None else time.monotonic() + duration
     previous = since
+    initial = True
     while True:
         sample = watch(root, since=previous, stale_seconds=stale_seconds, full=True)
-        if sample.get("changed", True):
+        if sample.get("changed", True) or (initial and alerts(sample)):
             yield sample
+        initial = False
         outer = sample["outer"]
         if outer.get("interrupted") or outer["state"] in (
             "complete", "paused", "stopped", "failed", "budget-ended", "exited"
@@ -304,7 +350,6 @@ def follow(root, *, interval=10, duration=None, since=None, stale_seconds=300):
 
 def consultation(root, after, full):
     """Reuse the supervisor's read-only projection, including contrary findings."""
-    from contextlib import closing
     from examples.research.duet.autopilot.consult.report import status
 
     path = root.resolve()/"manager.sqlite"
@@ -314,19 +359,43 @@ def consultation(root, after, full):
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA query_only=ON")
         db.execute("BEGIN")
-        report = status(db, after=after)
+        try:
+            report = status(db, after=after)
+        except (AttributeError, IndexError, KeyError, TypeError) as exc:
+            raise ValueError("invalid supervisor record") from exc
+        # A first page can stay byte-identical while later events are appended.
+        # Read the newest sequence in this transaction, never as the page cursor.
+        latest = db.execute("SELECT coalesce(max(seq), 0) FROM events").fetchone()[0]
+    if after > latest:
+        raise ValueError("cursor past the latest supervisor event. Check the root and retry with --after 0")
+    pagination = dict(latest_cursor=latest)
+    if report["more"]:
+        pagination["next_page"] = f"watch ROOT --after {report['cursor']}"
     if full:
-        return dict(kind="consult", **report)
+        return dict(kind="consult", **pagination, **report)
     events = Counter(event["kind"] for event in report["events"])
     result = {k: report[k] for k in ("runs", "requests", "next", "failures", "last_audit",
                                      "cursor", "more", "comparison", "consultations")}
-    result.update(kind="consult", event_counts=dict(events), days=report["weekly"]["days"],
+    result.update(kind="consult", **pagination, event_counts=dict(events), days=report["weekly"]["days"],
                   verdicts=report["weekly"]["verdicts"], latest_claims=report["latest_claims"][:2],
                   scope="Reported supervisor status. Check --full for event details and audit before inference.")
     return result
 
 
+def attention(view):
+    """Do not reduce repeated errors, stale workers or unavailable state to a quiet poll."""
+    return bool(view and (view["state"] not in ("running", "checking", "rehearsing", "complete")
+                          or any(view.get(k) for k in ("stale", "interrupted", "stop_requested", "error"))
+                          or view["writer_lock"] is None))
+
+
+def alerts(sample):
+    return attention(sample.get("outer")) or attention(sample.get("worker"))
+
+
 def _watch_command(args):
+    if args.brief and (args.follow or args.full or not args.since):
+        raise ValueError("brief monitoring requires --since and excludes --full and --follow")
     if (args.root/"manager.sqlite").exists() or args.after is not None:
         if (args.since or args.follow or args.interval != 10 or args.duration is not None
                 or args.stale_seconds != 300):
@@ -338,7 +407,13 @@ def _watch_command(args):
         return follow(args.root, interval=args.interval, duration=args.duration, **opts)
     if args.duration is not None or args.interval != 10:
         raise ValueError("use --follow with --duration or --interval")
-    return watch(args.root, full=args.full, **opts)
+    sample = watch(args.root, full=args.full or args.brief, **opts)
+    if args.brief and not sample["changed"]:
+        # Suppress only benign repeats. The caller retains the earlier full snapshot.
+        if alerts(sample):
+            return sample
+        return {"changed": False}
+    return sample
 
 
 def _diagnose(args):
@@ -388,9 +463,10 @@ def register(subparsers):
     p = subparsers.add_parser("watch", help="sample Duet status, optionally comparing an earlier snapshot")
     p.add_argument("root", type=Path)
     p.add_argument("--after", type=int, help="read supervisor events after this cursor")
+    p.add_argument("--brief", action="store_true", help="suppress benign unchanged details with --since")
     p.add_argument("--since", type=Path, help="previous watch JSON")
     p.add_argument("--stale-seconds", type=int, default=300)
-    p.add_argument("--follow", action="store_true", help="emit changed snapshots until terminal state or interrupt")
+    p.add_argument("--follow", action="store_true", help="emit initial alerts and changes until exit or interrupt")
     p.add_argument("--interval", type=float, default=10, help="seconds between samples with --follow")
     p.add_argument("--duration", type=float, help="optional observation deadline in seconds with --follow")
     p.set_defaults(handler=_watch_command)
