@@ -102,6 +102,9 @@ with a saved receipt yields the short success answer.
 
 ```sh
 emergence_assist power --assigned 96 128 --non-tie-rate .15 --positive-share .90 --family 1 --predicted-positive
+emergence_assist investigate reversal
+emergence_assist investigate reversal --case 1782673448
+emergence_assist investigate reversal --replay
 emergence_assist investigate delay
 emergence_assist investigate delay --opportunities
 emergence_assist investigate readings
@@ -113,6 +116,17 @@ emergence_assist investigate switch
 emergence_assist investigate birth "$BIRTH_ROOT"
 emergence_assist investigate birth "$BIRTH_ROOT" --case 2297014846 174285
 ```
+
+The [reversal investigator](../../examples/research/duet/autopilot/lifetime/reversal/README.md)
+checks 41 pinned inputs against both release inventories. It recounts all
+512 assigned histories, recomputes the feasibility exclusions, and
+separates the native results from the synthetic controls. Use the short
+default first. Use `--case SEED` to see the action and gap evidence for a
+specific assignment (including losses), or `--full` for all summaries.
+`--replay` also rebuilds both native scoring adapters from the archived
+census. The separate [mechanism](../../examples/research/duet/autopilot/lifetime/reversal/BOUNDS.md)
+and [development replay](../../examples/research/duet/autopilot/lifetime/reversal/README.md#replay)
+are more extensive.
 
 The [matched panel](../../examples/research/duet/experience/duplication/delay/matched/README.md)
 audits 576 assignments, including early losses, before reporting six

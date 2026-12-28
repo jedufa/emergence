@@ -1950,6 +1950,7 @@ include examples/research/duet/autopilot/lifetime/ecology/supply.py
 include examples/research/duet/autopilot/lifetime/ecology/test_ecology.py
 include examples/research/duet/autopilot/lifetime/ecology/test_supply.py
 include examples/research/duet/autopilot/lifetime/held-out.json
+include examples/research/duet/autopilot/lifetime/living/PLAN.md
 include examples/research/duet/autopilot/lifetime/longitudinal/PLAN.md
 include examples/research/duet/autopilot/lifetime/longitudinal/README.md
 include examples/research/duet/autopilot/lifetime/longitudinal/compare.py
@@ -4382,6 +4383,7 @@ include tests/assist/test_power.py
 include tests/assist/test_private_session.py
 include tests/assist/test_research.py
 include tests/assist/test_reservations.py
+include tests/assist/test_reversal.py
 include tests/assist/test_snapshot_stability.py
 include tests/assist/test_tracks.py
 include tests/conftest.py
@@ -5857,6 +5859,7 @@ include tools/assist/navigate.py
 include tools/assist/output_tokens.mjs
 include tools/assist/power.py
 include tools/assist/research.py
+include tools/assist/reversal.py
 include tools/assist/tracks.py
 include tools/benchmark_scientific_chronicle.py
 include tools/bin/__init__.py
