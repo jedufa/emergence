@@ -206,3 +206,47 @@ class ProductionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_duet_launchpad_resolves_the_frozen_profile_without_device_work(tmp_path):
+    from engine.campaigns.baseline_v1 import BaselineDeclarationV1, BASELINE_PROFILE_ID
+    from engine.campaigns.execution_front_door_v1 import (
+        ExecutionRequestV2,
+        _execution_authority_scope_v1,
+        _profile_registry_for_plan_v1,
+        _resolve_compiled_plan,
+        verify_mechanical_execution_v1,
+    )
+    from vector4_provider import PROFILE, SOURCE, compile_panel, panel_spec
+
+    assignments = tmp_path / "panel.txt"
+    assignments.write_text("1 0 0 0 3 57600 14400\n1 1 0 0 3 57600 14400\n")
+    output = tmp_path / "panel" / "run"
+    spec = tmp_path / "campaign.json"
+    spec.write_text(json.dumps(panel_spec(output, "followup", assignments, 10)))
+    request = ExecutionRequestV2(
+        purpose="engineering",
+        campaign_spec=str(spec),
+        baseline=BaselineDeclarationV1(BASELINE_PROFILE_ID, "development", ()),
+    )
+    plan, _, _, lifecycle_explicit = _resolve_compiled_plan(request, repo_root=HERE.parents[4])
+    assert plan == compile_panel(output, "followup", assignments, 10)
+    assert plan["resolved_profile"] == PROFILE
+    assert plan["execution"]["total_ticks"] == 72000
+    assert lifecycle_explicit
+    registered, = _profile_registry_for_plan_v1(plan).profiles()
+    assert registered.qualification_invariants["source"] == SOURCE == p.source_id()
+    assert (
+        _execution_authority_scope_v1(purpose="engineering", plan=plan)
+        == "engineering_unqualified_real_use"
+    )
+    assert _execution_authority_scope_v1(purpose="simulation", plan=plan) == "qualified_execution"
+    preflight = dict(schema_version="eiel_campaign_preflight_v1",
+                     plan_sha256=plan["plan_sha256"], ready_for_execution=True,
+                     artifacts=[
+                         dict(name=name, path=binding["path"], expected_sha256=binding["sha256"])
+                         for name, binding in plan["artifacts"].items()
+                     ])
+    assert verify_mechanical_execution_v1(
+        run_root=output, plan=plan, preflight=preflight
+    )["status"] == "PASS"

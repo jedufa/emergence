@@ -180,3 +180,28 @@ rehearsal. It must bind the canonical resource and lifecycle authorities
 before a new GPU run, and its admission must enforce a reconciled allocator
 and a real GPU UUID lease. Those execution and commissioning stages remain
 open. No gateway qualification is claimed.
+
+## Canonical vector4 engineering preflight
+
+Launchpad can compile the existing W32/S2400 panel spec with the same vector4
+profile as the local provider. A workstation validation using the explicitly
+registered provider, pinned native source, the engineering scope and declared
+Baseline deviations reached `PREFLIGHT_PASS` on a disposable two-row plan.
+No scientific result or device rehearsal was produced.
+
+Gateway submissions remain held pending an owner-local native grant and
+commissioning of the worker with shared GPU admission, cooperative owner
+priority, and verified native recovery. Remote scientific execution also needs
+its typed publication binding. The fixture API remains independent.
+
+| Qualification field | Result |
+| --- | --- |
+| Existing qualification preserved | This compile and preflight registration leaves existing routes and their source-bound records intact. |
+| Existing qualification invalidated | None identified. |
+| New capability requiring qualification | The managed vector4 runtime, if claimed as qualified after real use. |
+| Delta qualification performed | None. |
+| Qualification inherited | None for vector4. |
+| Representative sentinels used | Exact plan equivalence, source pin, Baseline preflight and execution front-door regression. |
+| Remaining targeted qualification | Managed vector4 runtime identity, admission, device rehearsal, restart, and lifecycle closeout. |
+| Broad requalification required | No. |
+| Reason | Development preflight on unchanged native engine source and a separate unqualified profile. |

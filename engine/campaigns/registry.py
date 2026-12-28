@@ -1082,6 +1082,61 @@ def _register_builtin_profiles(registry: ProfileRegistryV1) -> None:
     )
 
 
+DUET_VECTOR4_PROFILE_ID = "duet_vector4_panel_sm75_v1"
+DUET_VECTOR4_SOURCE_SHA256 = "134232be2ef8b2263668a2ec01992acc9f1bfad4fc58f1644ffa36100cc4ef51"
+DUET_VECTOR4_STAGES = ("rehearsal", "calibration", "primary", "replication", "followup")
+DUET_VECTOR4_WORLD_BASE = "duet_w32_s2400"
+
+
+def duet_vector4_profile_v1() -> RuntimeProfileV1:
+    return RuntimeProfileV1(
+        profile_id=DUET_VECTOR4_PROFILE_ID,
+        profile_version=1,
+        backend="cuda_resident",
+        world_base=DUET_VECTOR4_WORLD_BASE,
+        world_overlays=frozenset(),
+        policy_family="duet_ordered_memory_six",
+        selection_modes=frozenset({"standard"}),
+        observation_contract="duet_43_columns_v1",
+        state_components=("duet_panel",),
+        checkpoint_components=("committed_chunks",),
+        parameter_contracts={
+            "stage": ParameterContractV1(
+                "stage", str, DUET_VECTOR4_STAGES.__contains__, "Panel purpose"
+            ),
+            "assignments": ParameterContractV1(
+                "assignments",
+                int,
+                lambda n: 1 <= n <= 917504,
+                "Number of seven-field assignment rows",
+            ),
+        },
+        uniform_batch_parameters=(),
+        metric_families=(),
+        execution_owner="duet_vector4",
+        arbitrary_positive_generations=False,
+        continuation_supported=False,
+        cancellation_supported=True,
+        batch_min=1,
+        batch_max=1,
+        qualified_batch_min=1,
+        qualified_batch_max=1,
+        generation_counter_bits=64,
+        qualification_invariants={
+            "architecture": "sm_75",
+            "source": DUET_VECTOR4_SOURCE_SHA256,
+        },
+        qualification_status="unqualified",
+        limitations=("A cell is a panel. Only committed chunk boundaries are recoverable.",),
+    )
+
+
+def duet_vector4_profile_registry_v1() -> ProfileRegistryV1:
+    registry = ProfileRegistryV1()
+    registry.register(duet_vector4_profile_v1())
+    return registry
+
+
 def default_profile_registry(
     extra_profiles: Iterable[RuntimeProfileV1] = (),
 ) -> ProfileRegistryV1:
@@ -1093,9 +1148,15 @@ def default_profile_registry(
 
 
 __all__ = [
+    "DUET_VECTOR4_PROFILE_ID",
+    "DUET_VECTOR4_SOURCE_SHA256",
+    "DUET_VECTOR4_STAGES",
+    "DUET_VECTOR4_WORLD_BASE",
     "EIEL_PRODUCTION_PROFILE_ID",
     "EIEL_PRODUCTION_CPU_PROFILE_ID",
     "INHERITANCE_CROSS_PATH_PROFILE_ID",
     "ProfileRegistryV1",
     "default_profile_registry",
+    "duet_vector4_profile_registry_v1",
+    "duet_vector4_profile_v1",
 ]

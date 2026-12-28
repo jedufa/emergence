@@ -11,70 +11,32 @@ from engine.campaigns.artifact_lifecycle import lifecycle_profile_contract_v1
 from engine.campaigns.compiler import compile_campaign
 from engine.campaigns.contracts import (
     ExecutionRouteContractV1,
-    ParameterContractV1,
-    RuntimeProfileV1,
 )
 from engine.campaigns.orchestration import atomic_write_json, execute_campaign
 from engine.campaigns.preflight import preflight_campaign
 from engine.campaigns.providers import ExecutionProviderRegistryV1, ResidentBatchRequestV1
 from engine.campaigns.qualification import EXECUTION_ROUTE_CONTRACT_SCHEMA_VERSION
-from engine.campaigns.registry import ProfileRegistryV1
+from engine.campaigns.registry import (
+    DUET_VECTOR4_PROFILE_ID as PROFILE,
+    DUET_VECTOR4_SOURCE_SHA256 as SOURCE,
+    duet_vector4_profile_registry_v1,
+    duet_vector4_profile_v1 as profile,
+)
 from engine.campaigns.storage_reclamation import reclaim_before_storage_wait_v1
 
 import mission
 import production
 
 HERE = Path(__file__).resolve().parent
-PROFILE = "duet_vector4_panel_sm75_v1"
-SOURCE = "134232be2ef8b2263668a2ec01992acc9f1bfad4fc58f1644ffa36100cc4ef51"
 GIB = 1024**3
 WIDTH = 28 * 256
 HORIZON = 72000
 SCOPE = "engineering_unqualified_real_use"
-STAGES = ("rehearsal", "calibration", "primary", "replication", "followup")
 
 
 def file_hash(path):
     with path.open("rb") as stream:
         return file_digest(stream, "sha256").hexdigest()
-
-
-def profile():
-    return RuntimeProfileV1(
-        profile_id=PROFILE,
-        profile_version=1,
-        backend="cuda_resident",
-        world_base="duet_w32_s2400",
-        world_overlays=frozenset(),
-        policy_family="duet_ordered_memory_six",
-        selection_modes=frozenset({"standard"}),
-        observation_contract="duet_43_columns_v1",
-        state_components=("duet_panel",),
-        checkpoint_components=("committed_chunks",),
-        parameter_contracts={
-            "stage": ParameterContractV1("stage", str, STAGES.__contains__, "Panel purpose"),
-            "assignments": ParameterContractV1(
-                "assignments",
-                int,
-                lambda n: 1 <= n <= 917504,
-                "Number of seven-field assignment rows",
-            ),
-        },
-        uniform_batch_parameters=(),
-        metric_families=(),
-        execution_owner="duet_vector4",
-        arbitrary_positive_generations=False,
-        continuation_supported=False,
-        cancellation_supported=True,
-        batch_min=1,
-        batch_max=1,
-        qualified_batch_min=1,
-        qualified_batch_max=1,
-        generation_counter_bits=64,
-        qualification_invariants={"architecture": "sm_75", "source": SOURCE},
-        qualification_status="unqualified",
-        limitations=("A cell is a panel. Only committed chunk boundaries are recoverable.",),
-    )
 
 
 def rehearsal_rows():
@@ -83,7 +45,7 @@ def rehearsal_rows():
     )
 
 
-def compile_panel(root, stage, path, seconds):
+def panel_spec(root, stage, path, seconds):
     rows = production.read_plan(path)
     if stage == "rehearsal" and rows != rehearsal_rows():
         raise ValueError("unexpected rehearsal inputs")
@@ -92,8 +54,6 @@ def compile_panel(root, stage, path, seconds):
     # The first pair identifies the panel. Its entire ordered assignment vector
     # (including all other ecology and task keys) is a hash-bound input artifact.
     first = rows[0].split()
-    registry = ProfileRegistryV1()
-    registry.register(profile())
     files = {
         "assignments": path,
         "adapter": Path(__file__).resolve(),
@@ -103,8 +63,11 @@ def compile_panel(root, stage, path, seconds):
         "study": HERE / "five_hour.py",
     }
     if stage == "followup":
-        files.update(manifest=HERE / "budget_manifest.py", scheduler=HERE / "budget_campaign.py")
-    spec = {
+        files.update(
+            budget_manifest=HERE / "budget_manifest.py",
+            scheduler=HERE / "budget_campaign.py",
+        )
+    return {
         "schema_version": "eiel_campaign_v1",
         "campaign_id": root.parent.name + "-" + stage,
         "description": "Duet W32 ordered memory, paired survival",
@@ -146,7 +109,13 @@ def compile_panel(root, stage, path, seconds):
         },
         "output": {"runtime_root": str(root), "chronicle_archive_enabled": False},
     }
-    return compile_campaign(spec, registry=registry).payload()
+
+
+def compile_panel(root, stage, path, seconds):
+    return compile_campaign(
+        panel_spec(root, stage, path, seconds),
+        registry=duet_vector4_profile_registry_v1(),
+    ).payload()
 
 
 class DuetProvider:
