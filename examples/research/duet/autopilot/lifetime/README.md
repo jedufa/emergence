@@ -1,4 +1,15 @@
-# Lifetime assessment (D8/D2, calibration v0)
+# Lifetime research and cumulative evolution
+
+Start with the [current roadmap](../../../../../ROADMAP.md#what-changed-on-28-december).
+The [detached reversal](reversal/README.md), [all eligible members](rosters/README.md),
+[constructed cycle and transfer](reversal_witness/TRANSFER.md),
+[living stock comparison](living/README.md), [readout constraint](reference/README.md)
+and [internal readings](needs/README.md) address different questions.
+For D5 see [recovery](durable/README.md), [pedigrees](ancestry/README.md),
+[copy tracking](transmission/README.md) and [actual choices](inheritance/README.md).
+The original calibration fixture follows.
+
+## Calibration v0
 
 A standalone deterministic observer, with an isolated synthetic fixture
 runner. This is **not** a new evolved controller, native experiment,

@@ -27,7 +27,9 @@ the relevant records. See [commands and measurements](tools/assist/README.md).
   `investigate delay` for the six registered comparisons and
   `investigate signal` for the separate paired test. Use `investigate readings`
   or `investigate balance` for selected histories, `investigate switch`
-  for phase changes, `investigate routes` or
+  for phase changes, `investigate reversal` for D2 gap controls,
+  `investigate inheritance` for D5 choice and payoff comparisons,
+  `investigate routes` or
   `investigate forecast` for the entry analysis, `investigate birth ROOT`
   for birth cases and `investigate archive` for the GPU reference rows.
   Use `tracks --since SNAPSHOT` for repeated checks.

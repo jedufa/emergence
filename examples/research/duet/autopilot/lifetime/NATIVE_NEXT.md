@@ -1,11 +1,12 @@
 # Next D2 instrument: native isolated lifetime assay
 
-Status: proposed engineering and experiment sequence, not yet
-implemented or qualified. The synthetic D8 fixture passed point
-targets; native evidence has so far established persistence but
-not adaptation. Early and late unselected samples show why a
-behavioral assessor must not count hidden-state differences as
-learning.
+**Historical proposal.** Stage A now has a [detached implementation](reversal/README.md)
+and [complete roster audit](rosters/README.md). Stage B has a [living
+stock assay](living/README.md) with a [structural limit and positive
+control](reference/README.md). The broader learning claim remains open.
+[Disk recovery](durable/README.md) passed for a specific CPU route.
+Use the [current roadmap](../../../../../ROADMAP.md#what-changed-on-28-december)
+for next work. The original proposed sequence follows.
 
 ## Stage A — native scoring adapter, no ecological claim
 

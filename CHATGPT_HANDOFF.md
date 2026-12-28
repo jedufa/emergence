@@ -1,20 +1,104 @@
 # Resume the Emergence investigation
 
-## Consolidated development baseline · 28 December 2026
+## Live research checkpoint · 28 December 2026
 
-Use the main branch for new science. Start with [the research goal and milestones](ROADMAP.md#start-here). CPU and GPU are [peer scientific tracks](docs/release/CPU_GPU_RESEARCH_TRACKS.md). The [branch integration record](docs/release/SCIENCE_CONTINUITY_20261228.md#second-consolidation) records the source identities and tests. The [birth investigator](examples/research/duet/autopilot/README.md), [optional scientific consultation](examples/research/duet/autopilot/consult/README.md), compact research commands and [overnight admission](examples/research/duet/experience/cuda/overnight/README.md) now coexist.
+**Memory changes decisions in this simulation. We have not demonstrated that an evolved individual learns the reversal rule.** A separate surprise is that new action histories appeared while mutation was frozen. The immediate cost comparison was neutral in total. See the [roadmap update](ROADMAP.md#what-changed-on-28-december).
 
-For a configured [Remote Research Gateway](examples/research/duet/autopilot/gateway/README.md),
-start with `research_resume`. Use the returned immutable summary handles and
-`poll_events` cursor for follow-up. Local vector4 history distinguishes retained reports
-from native raw audit. Native remote admission remains disabled and CPU research
-continues through its separate Assist route.
+Start on `main` with the [compact Assist commands](tools/assist/README.md).
+Keep private checkpoints outside the repository. Use the same source revision
+for continuation, both [research tracks](docs/release/CPU_GPU_RESEARCH_TRACKS.md)
+at restart and the [integration record](docs/release/SCIENCE_CONTINUITY_20261228.md#second-consolidation)
+for the older branch history. Keep evidence, assignment and source hashes separate.
 
-Review both tracks at every restart using `assist tracks --cpu CPU_ROOT --gpu GPU_ROOT` where roots are available. The CPU mechanism investigation and GPU overnight design have independent next steps.
+```sh
+python3 -BS -m tools.eiel assist resume
+python3 -BS -m tools.eiel assist memory
+python3 -BS -m tools.eiel assist tracks
+python3 -BS -m tools.eiel assist investigate reversal --case 1782673448
+python3 -BS -m tools.eiel assist investigate inheritance --case 215917
+```
 
-Preserve each previous run's exact source revision for continuation and keep the original scientific evidence. Do not start the overnight design until the known identifier collisions are resolved and admission passes on the GPU machine. No new science ran as part of this source integration.
+Use approved local roots with `tracks` when available. Start with
+`research_resume` on a configured [Remote Research Gateway](examples/research/duet/autopilot/gateway/README.md)
+and follow the returned immutable summaries and event cursor. A retained
+report and a native raw audit support different claims. Check current
+admission and owner limits on the actual device. The studies here used CPU.
 
-**Next GPU priority.** D3-G is blocked on the overnight assignments. Resolve the overnight identifier collisions, pass actual device admission and the production rehearsal, then pursue the supported fixed-assignment overnight experiment when authorized. Preserve existing GPU evidence. This route does not depend on the CPU delay study.
+**Next CPU priority.** Calibrate a reachable D2 task before scaling. Test
+whether a change of experience can move a gathering threshold across a
+middle scent while the low and high anchors keep their order. Keep the
+original full reversal as a structural control. Require a demonstrated
+positive within the tested mechanism. Preserve two stock conditions,
+32 for action diversity and abundant for feedback exposure. Require actual
+surviving feedback, not just survival. See the [design decisions](ROADMAP.md#design-decisions-for-the-next-comparisons).
+In parallel, preregister the D5 comparison of ordinary pairing against
+intact-pair transmission at the same established checkpoint. Check
+[forecast misses](examples/research/duet/autopilot/checks/README.md)
+before triage. The reference origins must remain unfiltered.
+
+**Next GPU priority.** The original overnight list remains blocked.
+[Amendment f2696e5](examples/research/duet/experience/cuda/overnight/AMENDMENT.md)
+replaced 5,528 conflicting positions in an offline 6,291,456-identifier
+preview using the inventory available here. Rebuild and verify against
+all private device reservations. Use the [canonical entry point](examples/research/duet/experience/cuda/overnight/README.md).
+No device admission, hardware rehearsal or new GPU run occurred here.
+Pass the [512-row rehearsal](examples/research/duet/experience/cuda/PROMOTION.md)
+and confirm launch authority on the GPU host. Preserve all earlier
+assignments and keep amended work distinct from a resume.
+
+## CPU evidence and limits
+
+- **D8 and D2.** [The 512 assignments](examples/research/duet/autopilot/lifetime/reversal/README.md)
+  included 384 early extinctions and 128 sampled individuals. The two
+  native builds reproduced 3,676,436,637 developmental decisions per
+  build. The [gap bound](examples/research/duet/autopilot/lifetime/reversal/BOUNDS.md)
+  excludes the required performance for all 128 snapshots on that task.
+  The [full roster](examples/research/duet/autopilot/lifetime/rosters/README.md)
+  covered 34,215 young individuals. History changed a winner for 543.
+  None reached three paired cues at either gap. All 22 apparent
+  single-history successes made the same choices with no reversal.
+  Twenty-one still met the accuracy thresholds with random feedback.
+- **Calibration and accessibility.** [Eight paired schedules](examples/research/duet/autopilot/lifetime/reversal/REPEAT_RESULTS.md)
+  detected both reference learners in 100/100 panels per task and none
+  of ten negative controls. A [constructed six-row cycle](examples/research/duet/autopilot/lifetime/reversal_witness/README.md)
+  was reproducible on a development fixture. [Transfer](examples/research/duet/autopilot/lifetime/reversal_witness/TRANSFER.md)
+  gave 2/800 level and 0/800 order successes, no repeat panels. No
+  [single edit](examples/research/duet/autopilot/lifetime/access/README.md)
+  passed across 8,764 attempts in each of five encodings. These are
+  separate diagnostics, not living-world performance.
+- **D1 and D2.** Two sampled UIDs died before entry. The [physical study](examples/research/duet/autopilot/lifetime/living/README.md)
+  covered 7,680 assigned copies and 374,161 actual decisions per build.
+  Of 146 stock-8 completers, 92 never gathered. Reset changed at least
+  one action in 157 paired copies from 25 individuals. The [private input check](examples/research/duet/autopilot/lifetime/needs/README.md)
+  changed a choice for six UIDs with ten later readings held fixed, using
+  a wide perturbation only. The [immediate binary scent reversal](examples/research/duet/autopilot/lifetime/reference/README.md)
+  is blocked by the fixed linear coefficient. A designed adaptive rule
+  earned energy but lost two copies to damage.
+- **D5.** [All 96 process recoveries](examples/research/duet/autopilot/lifetime/durable/README.md)
+  matched after completed disk saves on compatible CPU builds. The
+  [pedigrees](examples/research/duet/autopilot/lifetime/ancestry/README.md)
+  and [48,838 frozen births](examples/research/duet/autopilot/lifetime/transmission/README.md)
+  distinguish genealogical descent from controller transmission.
+  In the sole full survivor, only six entry copies contributed to 487
+  final agents. [Eleven action histories](examples/research/duet/autopilot/lifetime/inheritance/README.md)
+  could not be matched by any single entry controller. All would have
+  been missed at 16 choices. The [immediate physical test](examples/research/duet/autopilot/lifetime/inheritance/PAYOFF.md)
+  found five gains and six losses summing to zero. This one selected
+  history cannot establish a fitness advantage or cumulative adaptation.
+- **D3.** Keep the [matched experiment](examples/research/duet/experience/duplication/delay/matched/README.md),
+  [fixed-access signal study](examples/research/duet/experience/duplication/delay/matched/signal/README.md)
+  and [withdrawal pilot](examples/research/duet/experience/duplication/delay/matched/switch/README.md)
+  as population-level evidence. Never pool the [cancelled overlap](examples/research/duet/experience/duplication/delay/interaction/CANCELLED.md).
+
+Run `assist regress --suite lifetime` for offline study checks. The
+individual study pages give full replay commands. Keep code, failed
+controls and frozen receipts together. No new origin or GPU budget
+is implied by this checkpoint.
+
+## Previous CPU handoff · earlier on 28 December 2026
+
+The original notes below preserve the pre-assay plans and historical
+results. Use the live checkpoint above for current priorities.
 
 ## Current CPU result and restart point · 28 December 2026
 
