@@ -86,7 +86,7 @@ fields for 1667406903. Pooling alone rescued one. Paid sham 1668221172
 still needed its fourth balance under heavy spoilage. The [opportunity
 audit](examples/research/duet/experience/duplication/delay/matched/OPPORTUNITIES.md)
 found an eligible timing site on 47.5% of signed-harvest proposals versus
-20.6% with energy alone. These counts helped motivate a distinct test of
+20.6% with energy alone in the usable-delay arms. These counts helped motivate a distinct test of
 signal delivery while preserving the mutable receptor.
 
 The [registered comparison](examples/research/duet/experience/duplication/delay/matched/signal/README.md)
@@ -98,9 +98,10 @@ the main counts. It adds no new founders. The [entry reader](examples/research/d
 also found one population surviving both timing removals with only
 one of 512 live agents preserving exactly the same nonzero score change.
 
-D8-C entry forecast, exploratory. The locked rule caught both dual-field
-survivors among 33 entrants with one false alarm, founder 1707772828.
-Only two positives were observed where four were required. Keep the
+D8-C entry forecast, exploratory. Of 33 entrants, 20 survived both intact
+fields. Only two survived both fields when extra timing was disabled
+at scoring. The locked rule flagged both of those two and one false
+alarm, founder 1707772828. The plan required at least four positives. Keep the
 verdict **insufficient**. Neither this rule nor any Autopilot signal
 may discard unflagged assignments. Use `assist investigate forecast`.
 The [forecast plan](examples/research/duet/experience/duplication/delay/matched/routes/PLAN.md)

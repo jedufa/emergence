@@ -13,7 +13,10 @@ The checks ran from a fresh checkout with the pinned CPU replay prepared.
 The same nine task definitions and [raw source baseline](https://github.com/jedufa/emergence/commit/5c9f2b0cd04609d8a1383fa90b51905b2b77f98b)
 were used for each run. Numbers include the complete serialized responses
 and their final newline. The previous tool measurement came from that
-earlier revision and was captured once.
+earlier revision and was captured once. A [further check](https://github.com/jedufa/emergence/commit/5178a80d37f07e53d9e921c70092fd520cc13a86)
+after integrating the Autopilot guidance returned 12,455 raw, 1,810 default
+and 851 repeat tokens. All 19 checks passed. These measurements preceded
+a wording clarification in the handoff and one scientific memory record.
 
 | Run | Raw inputs | Previous tools | Current default | Repeat or brief |
 |---|---:|---:|---:|---:|
@@ -25,8 +28,10 @@ All nine routine checks passed in each run. The same saved briefing,
 status and successful-check assumptions apply as below. The median full
 default cost rose 8.0% relative to the previous tools. The startup
 answer alone rose from 596 to 714 tokens with the research goal, findings
-and next steps. An unchanged restart returned 51, down **91.4%** from
-596. Repeat mode saved **53.1%** versus the median current default total.
+and next steps. For an unchanged snapshot, `resume --restore FILE --delta`
+alone returned 51, down **91.4%** from 596. The recommended restart also
+includes `memory --restore FILE` and `tracks`. Their costs are outside
+that comparison. Repeat mode saved **53.1%** versus the median current default total.
 File names, timestamps, hashes and test durations can shift these counts.
 
 All ten separate scientific checks passed on all three runs. These are
@@ -141,7 +146,7 @@ questions and are not a general test of information equivalence.
 | Target | Interpretation |
 |---|---|
 | 80% less routine input | 93.2% for the final raw-to-brief comparison, 49.3% against the previous tools |
-| 90% less repeated context | 91.4% for the integrated unchanged restart against the previous command |
+| 90% less repeated context | 91.4% for the unchanged `resume` response alone against the earlier measured command |
 | 60% less overall research usage | Requires complete matched sessions |
 | 50% less overall engineering usage | Requires complete matched sessions |
 | 2–3× accepted science per allowance | Requires measured allowance and reviewed acceptance |
