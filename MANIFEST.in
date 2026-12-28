@@ -3230,7 +3230,13 @@ include examples/research/duet/experience/erg_memory/failures/test_recount.py
 include examples/research/duet/experience/erg_memory/history.py
 include examples/research/duet/experience/erg_memory/horizon/FOLLOWUP.md
 include examples/research/duet/experience/erg_memory/horizon/PLAN.md
+include examples/research/duet/experience/erg_memory/horizon/README.md
+include examples/research/duet/experience/erg_memory/horizon/oracle.py
 include examples/research/duet/experience/erg_memory/horizon/probe.cpp
+include examples/research/duet/experience/erg_memory/horizon/receipt.json
+include examples/research/duet/experience/erg_memory/horizon/records.txt
+include examples/research/duet/experience/erg_memory/horizon/test_horizon.py
+include examples/research/duet/experience/erg_memory/horizon/verify_horizon.py
 include examples/research/duet/experience/erg_memory/plans/blank.json
 include examples/research/duet/experience/erg_memory/plans/blank2048.json
 include examples/research/duet/experience/erg_memory/plans/blank792.json
