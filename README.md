@@ -125,6 +125,10 @@ policy = MLPPolicy(obs_size=4, hidden_size=12, n_actions=3)
 
 This constructs configuration and a policy, **not** a complete running evolutionary experiment.
 
+For ongoing Duet investigations, [the research commands](tools/assist/README.md)
+can restore a handoff, find source evidence, check a matched design and
+audit results. Try `python3 -BS -m tools.eiel assist resume` in the checkout.
+
 ### 3. Run a real paired CPU experiment
 
 Follow the [**CPU quickstart**](QUICKSTART.md) to build the native CPU owner, execute two controlled treatments, verify midpoint checkpoint continuation, and inspect the evidence and storage-lifecycle receipts. You will need a C++ compiler and Ninja, but no GPU, API key, or historical evidence archive.

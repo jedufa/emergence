@@ -83,6 +83,44 @@ class Tests(unittest.TestCase):
                     run.ensure_plan(p, 0, "A14")
 
 
+    def test_orphan_audit_rejected(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            folder = root/"wave-000/B"
+            folder.mkdir(parents=True)
+            run.save(folder/"report.json", dict(wave=0, stage="B",
+                     analysis=dict(founders=run.N, arms={}, paired={}),
+                     verification=dict(completed=run.N*36, physical_world_ticks=20,
+                                       logical_world_ticks=40)))
+            for audit in (True, False):
+                with self.assertRaisesRegex(ValueError, "orphan"):
+                    run.summarize(root, audit=audit)
+            self.assertFalse((root/"summary.json").exists())
+
+    def test_missing_stage_and_tail(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root/"wave-000/B/run/inputs").mkdir(parents=True)
+            with self.assertRaisesRegex(ValueError, "missing prior"):
+                run.stage_inventory(root)
+            missing = root/"other"
+            missing.mkdir()
+            run.save(missing/"summary.json", dict(committed_rows=1, complete_stages=[]))
+            with self.assertRaisesRegex(ValueError, "previously reported"):
+                run.summarize(missing, audit=True)
+
+    def test_audit_legacy_only_for_known_design(self):
+        with tempfile.TemporaryDirectory() as td:
+            manifest = Path(td)/"manifest.json"
+            old = run.freeze()
+            old["design"] = "83c38a53e62f22671184c6a64873c8c73cb9057bb933eb4a8a19896de67a32e9"
+            run.save(manifest, dict(design=old))
+            run.audit_design(manifest)
+            old["source"] = "changed"
+            run.save(manifest, dict(design=old), replace=True)
+            with self.assertRaisesRegex(ValueError, "changed"):
+                run.audit_design(manifest)
+
     def test_scheduler_and_audit(self):
         # Exercise the actual outer CLI and durable reports without invoking
         # any simulator, compiler, GPU, or production worker.
@@ -121,6 +159,14 @@ class Tests(unittest.TestCase):
                 with patch.object(run.sys, "argv", argv+["--audit"]), patch("builtins.print"):
                     run.main()
                 self.assertEqual(first, run.read(root/"summary.json"))
+                # The audit never trusts a cached comparison or stage tally.
+                cache = root/"wave-000/maturation.json"
+                cache.write_bytes(b"corrupt")
+                report = root/"wave-000/B/report.json"
+                report.write_bytes(b"stale")
+                self.assertEqual(first, run.summarize(root, audit=True))
+                self.assertEqual(cache.read_bytes(), b"corrupt")
+                self.assertEqual(report.read_bytes(), b"stale")
 
 
 if __name__ == "__main__":

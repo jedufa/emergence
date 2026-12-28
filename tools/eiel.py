@@ -62,6 +62,7 @@ MANAGERS: Final[dict[str, tuple[str, str]]] = {
 # Core utilities share the deterministic actor state but do not own lifecycle
 # authority and are therefore deliberately not called managers.
 CORE_TOOLS: Final[dict[str, tuple[str, str]]] = {
+    "assist": ("Inspect code and evidence, plan comparisons, diagnose, test or release.", "tools.assist"),
     "plan": (
         "Project, inspect, diff, or explain non-authoritative CRCA execution identity.",
         "eiel_composition.plan_identity_cli",
@@ -166,6 +167,7 @@ def render_help() -> str:
         ("Optional transport", ("bridgeManager",)),
     )
     core_groups = (
+        ("Research and engineering assistance", ("assist",)),
         ("Execution identity", ("plan",)),
         ("Science instrument", ("science",)),
         ("Adaptive Expedition", ("expedition",)),

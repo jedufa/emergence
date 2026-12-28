@@ -2,6 +2,11 @@
 
 ## Current CPU result and restart point · 28 December 2026
 
+**Default for every agent.** Start with `python3 -BS -m tools.eiel assist resume`.
+Use the [research commands](tools/assist/README.md) whenever possible to
+reduce token use. Keep full records on disk and check primary evidence
+before drawing conclusions. Follow the repository's `AGENTS.md` guidance.
+
 Read [the delay study](examples/research/duet/experience/duplication/delay/README.md)
 and [replay guide](examples/research/duet/experience/duplication/delay/REPLAY.md)
 first. This completes the delayed-link experiment proposed in the previous
@@ -33,7 +38,9 @@ production, GPU or reproduction changes were made.
   the only survivor on 64 starts. Restoring access after 64 ticks
   allowed recovery, after 128 it did not, despite 226 still alive then.
   Private observations and journals are in Emergence_Autopilot_CPU64_Evidence.zip.
-  The agent consultation design is still a proposal in this source snapshot.
+  The [consultation pilot](examples/research/duet/autopilot/consult/PILOT.md)
+  now documents an interrupted CPU follow-up and a contradiction on one
+  origin. Read its limits before treating any new claim as replicated.
 
 Run the offline audit from the root, including the new studies.
 

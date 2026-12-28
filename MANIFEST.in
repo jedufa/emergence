@@ -2,6 +2,7 @@
 include .github/FUNDING.yml
 include .github/workflows/validation.yml
 include .gitignore
+include AGENTS.md
 include CHATGPT_HANDOFF.md
 include CONTRIBUTING.md
 include GPU_AGENT.md
@@ -3971,6 +3972,11 @@ include scripts/utils/run_evo.py
 include scripts/utils/run_module_with_capture.py
 include tests/README.md
 include tests/__init__.py
+include tests/assist/test_benchmark.py
+include tests/assist/test_diagnose.py
+include tests/assist/test_engineering.py
+include tests/assist/test_navigate.py
+include tests/assist/test_research.py
 include tests/conftest.py
 include tests/control_plane/__init__.py
 include tests/control_plane/test_control_plane_inbox.py
@@ -5425,6 +5431,14 @@ include tools/architecture/__init__.py
 include tools/architecture/baselines/eiel_modular_legacy_imports_v1.json
 include tools/architecture/eiel_modular_compatibility_aliases_v1.json
 include tools/architecture/eiel_modular_import_guard_v1.py
+include tools/assist/README.md
+include tools/assist/__init__.py
+include tools/assist/__main__.py
+include tools/assist/benchmark.py
+include tools/assist/diagnose.py
+include tools/assist/engineering.py
+include tools/assist/navigate.py
+include tools/assist/research.py
 include tools/benchmark_scientific_chronicle.py
 include tools/bin/__init__.py
 include tools/bin/apply_patch

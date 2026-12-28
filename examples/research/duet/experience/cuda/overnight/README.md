@@ -121,8 +121,13 @@ Inspect the active child's status and worker log for progress. A restart
 requires the same source, configuration, selected GPU UUID and saved
 deadline; it verifies each saved child before continuing. On a failure
 preserve logs and partial evidence, report the error rather than patching
-or skipping the control. Audit recomputes child verification and
-reports; do not run while the campaign is active.
+or skipping the control. Run the audit only after the workers stop.
+It takes a shared lock, verifies registered child evidence in order and
+prints the rebuilt summary to stdout without changing the saved reports.
+Redirect stdout outside the campaign directory if you need a copy.
+A report without its child evidence fails verification. The original
+816541d design is also accepted for read-only audit. Always resume on
+the exact version that created the run.
 
 ## Return to ChatGPT
 

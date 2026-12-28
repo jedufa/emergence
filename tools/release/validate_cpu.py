@@ -12,6 +12,7 @@ HISTORICAL_SENTINELS = (
     "tests/modular_contracts/test_modular_import_guard_v1.py::test_live_e922_baseline_is_self_consistent_and_green",
 )
 TARGETS = (
+    "tests/assist",
     "tests/modular_contracts", "tests/packaging", "tests/release", "tests/security",
     "tests/test_eiel_runtime_roots.py", "tests/test_eiel_evidence_root_portability.py",
     "tests/test_eiel_evidence_manager_v1.py", "tests/test_eiel_evidence_manager_determinism_v11.py",

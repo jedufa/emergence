@@ -227,61 +227,141 @@ def maturation(wave_dir, wave):
     return pairs
 
 
-def summarize(root):
-    """Summarize verified stage reports, separating partial stages and waves."""
+def stage_inventory(root):
+    """Only registered paths, in scheduling order. Reject gaps and orphan evidence."""
+    folders = {}
+    for parent in root.glob("wave-*"):
+        suffix = parent.name[5:]
+        if (parent.is_symlink() or not parent.is_dir() or not suffix.isascii() or not suffix.isdecimal()
+                or len(suffix) != 3 or int(suffix) >= ROUNDS):
+            raise ValueError(f"unregistered wave: {parent.name}")
+        wave = int(suffix)
+        for folder in parent.iterdir():
+            if folder.name.startswith(".pending-"):
+                continue
+            if folder.is_symlink():
+                raise ValueError("unexpected link inside wave")
+            if folder.name == "maturation.json" and folder.is_file():
+                continue
+            if folder.name not in STAGES or not folder.is_dir():
+                raise ValueError(f"unregistered stage: {folder.name}")
+            child = folder/"run"
+            inputs = child/"inputs"
+            if child.is_symlink() or inputs.is_symlink():
+                raise ValueError("unexpected link in worker path")
+            if not inputs.is_dir():
+                if (folder/"report.json").exists() or (child/"chunks").exists():
+                    raise ValueError(f"orphan stage evidence: {folder}")
+                continue  # interrupted before the first child inputs were committed
+            folders[wave, folder.name] = folder
+    pending = set(folders)
+    sequence = []
+    for wave in range(ROUNDS):
+        for stage in order(wave):
+            if not pending:
+                return sequence
+            if (wave, stage) not in pending:
+                raise ValueError(f"missing prior stage: wave {wave} {stage}")
+            pending.remove((wave, stage))
+            sequence.append((wave, stage, folders[wave, stage]))
+    return sequence
+
+
+def summarize(root, *, audit=False):
+    """An offline audit rebuilds both reductions from workers without writing files."""
     complete, partial = [], []
     totals = {s: defaultdict(Counter) for s in STAGES}
     pairs = {s: defaultdict(Counter) for s in STAGES}
     physical = logical = results = 0
-    for path in sorted(root.glob("wave-*/*/report.json")):
-        r = read(path)
-        v, s = r["verification"], r["stage"]
+    done = defaultdict(set)
+    inventory = stage_inventory(root)
+    for wave, s, folder in inventory:
+        path = folder/"report.json"
+        if audit:
+            expected = plan_bytes(wave, s)
+            if ((folder/"plan.txt").read_bytes() != expected or
+                    (folder/"run/inputs/plan.txt").read_bytes() != expected):
+                raise ValueError("child input differs from registered plan")
+            r = stage_result(folder, wave, s)
+        elif path.exists():
+            r = read(path)
+        else:
+            continue
+        if (r["wave"], r["stage"]) != (wave, s):
+            raise ValueError("stage report attached to incorrect assignment")
+        v = r["verification"]
         results += v["completed"]
         physical += v["physical_world_ticks"]
         logical += v["logical_world_ticks"]
-        if r["analysis"]["founders"] == N:
+        if v["completed"] == N*WIDTH[s] and r["analysis"]["founders"] == N:
+            done[wave].add(s)
             complete.append(str(path.relative_to(root)))
             for key, c in r["analysis"]["arms"].items():
                 totals[s][key].update(c)
             for key, c in r["analysis"]["paired"].items():
                 pairs[s][key].update(c)
         else:
+            if folder != inventory[-1][2]:
+                raise ValueError("incomplete stage followed by additional work")
             partial.append(str(path.relative_to(root)))
-    count_waves = sum(len(list(p.glob("*/report.json"))) == len(STAGES) and
-                      all(read(f)["analysis"]["founders"] == N for f in p.glob("*/report.json"))
-                      for p in root.glob("wave-*"))
     maturation_pairs = defaultdict(Counter)
-    for p in sorted(root.glob("wave-*")):
-        reports = [p/s/"report.json" for s in STAGES[:3]]
-        if all(f.exists() and read(f)["analysis"]["founders"] == N for f in reports):
-            cached = p/"maturation.json"
+    for wave, stages in sorted(done.items()):
+        if not set(STAGES[:3]).issubset(stages):
+            continue
+        p = root/f"wave-{wave:03d}"
+        cached = p/"maturation.json"
+        if audit:
+            comparison = maturation(p, wave)
+        else:
+            anchors = [campaign.digest((p/s/"report.json").read_bytes()) for s in STAGES[:3]]
             if cached.exists():
                 detail = read(cached)
-                anchors = [campaign.digest(f.read_bytes()) for f in reports]
                 if detail["reports"] != anchors:
                     raise ValueError("maturation reports changed")
+                comparison = detail["paired"]
             else:
-                detail = dict(reports=[campaign.digest(f.read_bytes()) for f in reports],
-                              paired=maturation(p, int(p.name.split("-")[-1])))
-                save(cached, detail)
-            for key, counts in detail["paired"].items():
-                maturation_pairs[key].update(counts)
-    result = dict(complete_stages=complete, partial_stages=partial, complete_waves=count_waves,
+                comparison = maturation(p, wave)
+                save(cached, dict(reports=anchors, paired=comparison))
+        for key, counts in comparison.items():
+            maturation_pairs[key].update(counts)
+    result = dict(complete_stages=complete, partial_stages=partial,
+                  complete_waves=sum(len(v)==len(STAGES) for v in done.values()),
                   committed_rows=results, physical_ticks=physical, logical_ticks=logical,
                   arms=totals, paired=pairs, maturation=maturation_pairs)
-    save(root/"summary.json", result, replace=True)
+    if (root/"summary.json").exists():
+        previous = read(root/"summary.json")
+        if (previous["committed_rows"] > results or
+                not set(previous["complete_stages"]).issubset(complete)):
+            raise ValueError("previously reported evidence missing from verified inventory")
+    if campaign.read_status(root).get("committed_rows", 0) > results:
+        raise ValueError("fewer verified rows than recorded by scheduler")
+    if not audit:
+        save(root/"summary.json", result, replace=True)
     return result
 
 
-def report_stage(folder, wave, stage):
+def stage_result(folder, wave, stage):
     child = folder/"run"
     v = verify(child)
     a = analyze(child, wave, stage)
     if a["founders"] != v["completed"]//WIDTH[stage] or v["total"] != N*WIDTH[stage]:
         raise ValueError("incorrect matched coverage")
-    result = dict(wave=wave, stage=stage, verification=v, analysis=a)
+    return dict(wave=wave, stage=stage, verification=v, analysis=a)
+
+
+def report_stage(folder, wave, stage):
+    result = stage_result(folder, wave, stage)
     save(folder/"report.json", result, replace=True)
-    return v["completed"] == v["total"]
+    return result["verification"]["completed"] == result["verification"]["total"]
+
+
+def audit_design(manifest):
+    expected = json.loads(campaign.encode(freeze()))
+    original = dict(expected, design="83c38a53e62f22671184c6a64873c8c73cb9057bb933eb4a8a19896de67a32e9")
+    # Read-only compatibility with the registered 816541d design. Rebuild
+    # every plan and projection. Never authorize a different runner to resume.
+    if not manifest.exists() or read(manifest)["design"] not in (expected, original):
+        raise ValueError("missing or changed source/design")
 
 
 def run_child(root, args, deadline, logfile, lock):
@@ -320,6 +400,12 @@ def main():
             parser.error("no existing campaign")
         (root/"STOP").touch()
         return
+    if args.audit:
+        with (root/".lock").open("rb") as lock:
+            fcntl.flock(lock, fcntl.LOCK_SH | fcntl.LOCK_NB)
+            audit_design(root/"manifest.json")
+            print(json.dumps(summarize(root, audit=True), indent=2))
+        return
     root.mkdir(mode=0o700, parents=True, exist_ok=True)
     with (root/".lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -333,18 +419,6 @@ def main():
             save(root/"design.json", freeze())
             return
         manifest = root/"manifest.json"
-        if args.audit:
-            if not manifest.exists() or read(manifest)["design"] != json.loads(campaign.encode(freeze())):
-                raise ValueError("missing or changed source/design")
-            for folder in sorted(root.glob("wave-*/*")):
-                if (folder/"run/inputs").exists():
-                    wave, stage = int(folder.parent.name.split("-")[-1]), folder.name
-                    ensure_plan(folder/"plan.txt", wave, stage)
-                    if (folder/"run/inputs/plan.txt").read_bytes() != (folder/"plan.txt").read_bytes():
-                        raise ValueError("child input differs from registered plan")
-                    report_stage(folder, wave, stage)
-            print(json.dumps(summarize(root), indent=2))
-            return
         if args.resume and not manifest.exists():
             raise ValueError("no run to resume")
         if manifest.exists() and not args.resume:
@@ -373,10 +447,14 @@ def main():
         rehearsal = root/"rehearsal"
         if old["started"] is None:
             save(root/"status.json", dict(state="rehearsing"), replace=True)
-            with (root/"rehearsal.log").open("ab") as log:
-                subprocess.run([sys.executable, "-BS", str(HERE.parent/"production.py"),
-                                "rehearse", "--root", str(rehearsal), "--device", str(args.device)],
-                               stdout=log, stderr=subprocess.STDOUT, check=True, pass_fds=(lock.fileno(),))
+            try:
+                with (root/"rehearsal.log").open("ab") as log:
+                    subprocess.run([sys.executable, "-BS", str(HERE.parent/"production.py"),
+                                    "rehearse", "--root", str(rehearsal), "--device", str(args.device)],
+                                   stdout=log, stderr=subprocess.STDOUT, check=True, pass_fds=(lock.fileno(),))
+            except Exception as exc:
+                save(root/"status.json", dict(state="failed", stage="rehearsal", error=str(exc)), replace=True)
+                raise
             old.update(started=time.time(), deadline=time.time()+3600*args.hours)
             save(manifest, old, replace=True)
         deadline = old["deadline"]
@@ -410,12 +488,16 @@ def main():
                             raise RuntimeError("unexpected partial child")
                         return
                     summarize(root)
-        except Exception as exc:
-            save(root/"status.json", dict(state="failed", deadline=deadline, error=str(exc)), replace=True)
-            raise
         finally:
-            result = summarize(root)
-            if read(root/"status.json").get("state") != "failed":
+            error = sys.exc_info()[1]
+            if error is not None:
+                save(root/"status.json", dict(state="failed", deadline=deadline, error=str(error)), replace=True)
+            else:
+                try:
+                    result = summarize(root)
+                except Exception as exc:
+                    save(root/"status.json", dict(state="failed", deadline=deadline, error=str(exc)), replace=True)
+                    raise
                 save(root/"status.json", dict(state="stopped" if (root/"STOP").exists() else
                      "budget-ended" if time.time() >= deadline else "exited",
                      deadline=deadline, complete_waves=result["complete_waves"],

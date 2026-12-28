@@ -1,0 +1,208 @@
+# Research and engineering commands
+
+Use these commands by default whenever they cover a task. They keep the
+working conversation small while the underlying data stays available for
+checking the answer. Run from a Linux source checkout with Git and Python
+3.11+. The native checks and CPU replay need a C++20 compiler. The CLI
+uses the standard library and existing repository code.
+
+```sh
+python3 -BS -m tools.eiel assist resume
+python3 -BS -m tools.eiel assist --help
+```
+
+The examples below abbreviate the command using this shell function.
+
+```sh
+emergence_assist() { python3 -BS -m tools.eiel assist "$@"; }
+```
+
+Read one JSON response or, for live monitoring, one JSON object per change.
+Use `--full` before the command to expand details. An explicit failed check
+returns 1. Invalid inputs and execution errors return 2. A successful status
+read can still describe a failed campaign. Check the state and verdicts.
+
+## Before and after
+
+Measured on Linux using the public source tree of
+[8fce353156dd](https://github.com/jedufa/emergence/commit/8fce353156dd4bef4f96ae9761fed4a0468c675a)
+for the four source-based questions. The last five tasks use controlled local
+examples. Every row has an executable check in [benchmark.py](benchmark.py).
+
+| Task | Material inspected before | Before bytes | After bytes | Reduction |
+|---|---|---:|---:|---:|
+| Restore context | Current handoff section only | 3,168 | 1,786 | 43.62% |
+| Find evidence | Literal Duet Markdown matches for signed harvest | 6,165 | 800 | 87.02% |
+| Find affected code | Native source matches for spare.hpp | 530 | 504 | 4.91% |
+| Analyze a result | Existing population and paired summary tables | 3,658 | 441 | 87.94% |
+| Construct a plan | Spec, 256 assignments and manifest vs both receipts | 10,424 | 662 | 93.65% |
+| Diagnose divergence | Two controlled 108-agent traces | 4,604 | 620 | 86.53% |
+| Check progress | One subsequent unchanged status poll | 219 | 177 | 19.18% |
+| Run regressions | Verbose output of ten overnight tests | 809 | 330 | 59.21% |
+| Check delivery | Local and remote Git revisions on a disposable remote | 98 | 85 | 13.27% |
+| **One of each** | **All nine answer checks passed** | **29,675** | **5,405** | **81.79%** |
+
+These are UTF-8 bytes returned for specific questions. The experiment row
+compares reading the resulting files to reading their verification receipts.
+No earlier experiment manager is assumed. The total weights larger outputs
+more heavily. The comparison omits prompts, subsequent reading, model
+reasoning, caching, retries and elapsed time. It cannot establish quota or
+session token savings. A targeted manual query can also be small.
+
+To reproduce, use the revision containing this table and fetch its parent
+history. Capture into a new private directory outside the checkout.
+
+```sh
+work=$(mktemp -d)
+emergence_assist --full benchmark --capture "$work/pairs" \
+  --baseline-ref 8fce353156dd4bef4f96ae9761fed4a0468c675a
+```
+
+The command saves report.json and nine pairs of raw and compact outputs
+with SHA-256 digests in the report. Omitting `--baseline-ref` uses current
+sources for both views. Temporary path lengths, Git identities, timing
+strings and changing sources may affect lengths or hashes. The checks
+look for particular scientific answers and the current CPU priority.
+Review the questions after a handoff changes. Keep failed checks visible.
+
+For actual session usage, follow the [paired study protocol](../actors/CONTEXT_EFFICIENCY_AB_PROTOCOL.md)
+with at least six comparable completed tasks. Match source, instructions,
+acceptance criteria and model, alternate order and track missed evidence,
+review, rework and retries. Record any follow-up reads. Use distinct local
+JSONL sessions and repeat `--pair` for each pair.
+
+```sh
+emergence_assist sessions --pair "$BEFORE" "$AFTER"
+```
+
+Only reported cumulative usage is compared. Missing counters stay unknown.
+Cached and uncached input, output, tool calls, compactions and searches
+before editing are separate. The reader rejects duplicate files and reused
+session identifiers when present. Keep transcripts private.
+
+## Find the next question and inspect evidence
+
+```sh
+emergence_assist resume --topic 'signed harvest' --save "$work/checkpoint.json" --note 'Check the paid sham'
+emergence_assist resume --restore "$work/checkpoint.json"
+emergence_assist resume --since HEAD~1
+emergence_assist evidence 'signed harvest' --limit 1
+emergence_assist evidence --read examples/research/duet/experience/duplication/DISCOVERY.md:59 --limit 2
+emergence_assist code explain 'duet mutation' --limit 4
+emergence_assist code impact examples/research/duet/experience/duplication/spare.hpp --limit 3
+```
+
+The checkpoint saves the note, topic, revision and handoff identity outside
+the checkout. It cannot restore uncommitted edits. Deltas compare commits.
+Evidence search ranks indexed Markdown and CSV passages with possible
+caveats and manifest status. Check the source, particularly when matches
+are missing, clipped or contradictory. Code navigation follows static
+imports and includes. Generated and dynamic dependencies may be missed.
+
+## Register a matched experiment and analyze every founder
+
+Save this example as `$work/pilot.json`. Use a shared private registry for
+real plans and pass any additional reserved identifiers as whitespace-separated
+integers with `--reserved FILE`.
+
+```json
+{"name":"pilot","backend":"cpu","first":1200000001,"stride":1009,"founders":12,"arms":["copy","sham"],"contrasts":[["copy","sham"]]}
+```
+
+```sh
+emergence_assist experiment "$work/pilot.json" --registry "$work/plans"
+emergence_assist experiment "$work/pilot.json" --registry "$work/plans" --verify
+emergence_assist analyze --plan "$work/plans/pilot" --results "$RESULTS"
+emergence_assist analyze --published outcomes/polarity_vs_energy
+emergence_assist analyze --survey "$SURVEY" --write-pairs "$work/pairs.csv"
+```
+
+Creation checks known public schedules and tables, the local registry and
+any supplied reservations. It cannot discover other private plans.
+Verification rebuilds the artifacts byte for byte. Neither command starts
+a simulation. Optional `field_first` supplies disjoint fields. Defaults are
+57,600 development and 14,400 challenge ticks via `prefix` and `ticks`.
+CPU results require seed, arm and active columns. Include entry_active to
+report early losses and field, prefix and ticks to check those values.
+For CUDA use backend `cuda` and arms such as `[["copy",1,0,0],["blank",0,0,0]]`
+with corresponding named contrasts. The emitted plan.txt expects the
+ordered 43-column output checked by the existing backend.
+
+The endpoint is active greater than zero. Pair by founder, keep ties,
+and adjust two-sided exact sign tests by the declared family size using
+Bonferroni. This does not test interactions or prove simulator provenance.
+Published analysis reruns the five-panel audit before selecting a row in
+[paired.csv](../../examples/research/duet/experience/duplication/paired.csv).
+Survey analysis requires [prepared autopilot sources](../../examples/research/duet/autopilot/README.md)
+and an intact prospect survey. It runs the native audit, restores early
+deaths and reports descriptive outcomes only.
+
+## Investigate a failure or monitor an existing study
+
+```sh
+emergence_assist diagnose expected.csv actual.csv
+emergence_assist diagnose mismatch.csv --replay-cpu "$work/replay"
+emergence_assist watch "$CAMPAIGN" > "$work/snapshot.json"
+emergence_assist watch "$CAMPAIGN" --since "$work/snapshot.json"
+emergence_assist watch "$CAMPAIGN" --follow --interval 10 --duration 3600
+emergence_assist watch "$SUPERVISOR" --after 0
+```
+
+Endpoint comparisons report the first differing assignment in reference
+order. A CPU replay preserves inputs, output and boundary states, and a
+disagreement still exits 1. Agent traces need seed, tick, agent and a
+measurement. The earliest observed difference may follow the actual fault.
+Energy excess equal to terrain cost is a clue requiring independent testing.
+
+Monitoring never launches a job, contacts an adviser or requests a stop.
+For [consultation](../../examples/research/duet/autopilot/consult/README.md)
+roots, pass the returned cursor to `--after` for the next event page. Use
+`--full` to see the supervisor's own report. For production and overnight
+runs, status shows reported counts, worker locks and stale or failed stages.
+Use [offline audit](../../examples/research/duet/experience/cuda/overnight/README.md)
+after workers exit. The audit now rejects orphan reports and recomputes
+totals from child evidence without overwriting the saved record.
+
+## Test and deliver
+
+```sh
+emergence_assist regress --changed HEAD~1 --plan
+emergence_assist regress --suite assist --suite overnight --suite genes \
+  --suite production --suite controller --suite backend --suite autopilot \
+  --suite consult --suite panels --suite inheritance --logs "$work/checks"
+emergence_assist release validate
+```
+
+Use a temporary filesystem with sufficient free space for the production
+test doubles. Unknown paths select the representative CPU gate, which
+needs the repository's CI dependencies. The quick default runs assist,
+overnight, panels and autopilot. Additional native or custom tests may
+be needed. Failed suites retain the exit code and a short log tail.
+
+After staging reviewed public files, `release prepare` regenerates and
+stages only the two manifests. Review the diff and commit separately.
+Use `release validate --history --cpu` in a full clone for the history
+and CPU gates. Only when publication is authorized, use
+`release publish --branch BRANCH --expect FULL_REMOTE_SHA --cpu`
+(or `--expect new` for a new branch). This requires a clean checkout,
+one origin, successful validation, ancestry, a guarded update and remote
+readback. `release verify --branch main --ci --wait 600` also uses the
+authenticated GitHub CLI to check the push workflow for the exact revision.
+
+## Verification notes
+
+- The ten selected suites passed locally with 117 tests, 69,629 differential
+  births and the offline inheritance and panel audits. The panel verifier
+  checked 3,648 histories on 448 keys and all 32 paired contrasts.
+- The eight-founder CPU survey beginning at index 7820 retained six early
+  extinctions. Both entrants failed on both arms. The audited pairs matched
+  the original rows. This checks accounting on an existing example.
+- Injecting a one-unit final hash error for archived seed 3950000034
+  reproduced the original extinction at tick 830 on the CPU. All 43 fields
+  and the entry and end state digests matched the archive.
+- The recorded consultation pilot interrupted and resumed an actual CPU
+  follow-up. Both expected report hashes matched. The compact view retained
+  the contradiction, its single-origin scope and missing token counts.
+  The local file exchange used one recorded proposal and no external model.
+- Local Git fixtures exercised new branch creation, a fast-forward, stale
+  expectations and attempted rollback. The checks used no GPU.
