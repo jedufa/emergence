@@ -135,6 +135,13 @@ class Checks(unittest.TestCase):
                     physical_ticks_per_reported_elapsed_second=round(1 / perf["elapsed_seconds"], 1))
         self.reject("physical tick floor")
 
+    def test_held_snapshot_may_include_unconfirmed_work(self):
+        p, r = deepcopy(self.panels["copy8192"])
+        self.assertEqual(v.check(p, r), {})
+        r["rows"]["in_flight_rows"] = 129
+        with self.assertRaisesRegex(ValueError, "in_flight_rows"):
+            v.check(p, r)
+
     def test_held_is_never_an_outcome(self):
         p, r = next((p, r) for p, r in self.panels.values() if r["state"] == "held")
         self.assertEqual(v.check(p, r), {})

@@ -98,8 +98,10 @@ def check_work(plan, record, complete):
         exact(rows, committed_rows=total, in_flight_rows=0)
         exact(perf, eta_method=None, eta_seconds=None)
     else:
+        # A hold can retain the last *observed* in-flight count. It does
+        # not certify completion, ongoing activity, or any of those rows.
         if rows["in_flight_rows"] is not None:
-            exact(rows, in_flight_rows=0)
+            count(rows, "in_flight_rows", min(total - done, plan["max_batch_width"]))
     logical = count(perf, "logical_world_ticks", done * (PREFIX + CHALLENGE))
     physical = count(perf, "physical_world_ticks", logical)
     require((not done and not logical) or (done and physical), "missing tick work")
