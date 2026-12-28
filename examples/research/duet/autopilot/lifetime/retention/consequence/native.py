@@ -45,14 +45,14 @@ def patch(cu, header, directory, alternate):
 """))
 
 
-def run(work, mode, rows):
+def run(work, mode, rows, customize=patch):
     dest = work/mode
     dest.mkdir(exist_ok=True)
     ref = json.loads(n.d5.RESULT.read_bytes())
     check(ref['panel_sha256'] == sha256(n.d5.PANEL.read_bytes()).hexdigest(), 'panel hash')
     reference = {r['seed']:r for r in ref['rows']}
     with tempfile.TemporaryDirectory(dir=work) as build:
-        exe = n.opening.build(Path(build), mode, n.a.HERE/'depth.cpp', customize=patch)
+        exe = n.opening.build(Path(build), mode, n.a.HERE/'depth.cpp', customize=customize)
         (dest/'sources').write_text(n.a.source(exe)+'\n')
         for row in rows:
             seed = int(row['seed'])
