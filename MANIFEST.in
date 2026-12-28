@@ -3348,6 +3348,7 @@ include examples/research/duet/experience/erg_memory/horizon/receipt.json
 include examples/research/duet/experience/erg_memory/horizon/records.txt
 include examples/research/duet/experience/erg_memory/horizon/test_horizon.py
 include examples/research/duet/experience/erg_memory/horizon/verify_horizon.py
+include examples/research/duet/experience/erg_memory/lineage/PLAN.md
 include examples/research/duet/experience/erg_memory/lineage/START.md
 include examples/research/duet/experience/erg_memory/plans/blank.json
 include examples/research/duet/experience/erg_memory/plans/blank2048.json
@@ -3375,7 +3376,9 @@ include examples/research/duet/experience/erg_memory/plans/mark_lag.json
 include examples/research/duet/experience/erg_memory/plans/mark_lag792.json
 include examples/research/duet/experience/erg_memory/plans/overlap.json
 include examples/research/duet/experience/erg_memory/plans/position.json
+include examples/research/duet/experience/erg_memory/plans/rc_links.json
 include examples/research/duet/experience/erg_memory/plans/reading.json
+include examples/research/duet/experience/erg_memory/plans/rf_links.json
 include examples/research/duet/experience/erg_memory/plans/row_lag.json
 include examples/research/duet/experience/erg_memory/plans/row_lag792.json
 include examples/research/duet/experience/erg_memory/plans/signs792.json
@@ -3384,6 +3387,8 @@ include examples/research/duet/experience/erg_memory/plans/structure8192.json
 include examples/research/duet/experience/erg_memory/plans/switch_lag.json
 include examples/research/duet/experience/erg_memory/plans/switch_lag792.json
 include examples/research/duet/experience/erg_memory/plans/transmission.json
+include examples/research/duet/experience/erg_memory/plans/wc_links.json
+include examples/research/duet/experience/erg_memory/plans/wf_links.json
 include examples/research/duet/experience/erg_memory/plans/wiring2048.json
 include examples/research/duet/experience/erg_memory/test_analyze.py
 include examples/research/duet/experience/erg_memory/test_duration.py
