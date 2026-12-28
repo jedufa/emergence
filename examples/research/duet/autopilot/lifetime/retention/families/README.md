@@ -1,11 +1,12 @@
-# A delayed response absent at entry returned in another family
+# A delayed response absent at entry reappeared outside both donor chains
 
 The [83-update contrast](../README.md) for individual 216457 in one
 historical CPU population was absent from both intact parents. None of
 512 entry controllers showed the same delayed response on its recorded
 inputs. **105 earlier births could reproduce it.** Of those, 104 had
 exactly its unordered pair of sequences. Those earlier matches lay
-outside both uninterrupted chains of strand donation.
+outside both uninterrupted chains of strand donation. This does
+not rule out shared genealogy through other paths.
 
 The [plan](PLAN.md) separated reproduction of the ordinary path from
 expression of the delayed response. In the latter test we substitute

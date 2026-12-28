@@ -1,4 +1,4 @@
-# Did carriers leave more offspring?
+# Were carriers more likely to become parents within 1,024 births?
 
 Yes in [the planned comparison](DESCENT.md), but **the direction
 depended on how we defined comparable births**. There is no reliable
