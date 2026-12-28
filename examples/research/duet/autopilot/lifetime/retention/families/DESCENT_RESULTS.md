@@ -62,3 +62,33 @@ count from the repository root.
 ```sh
 python3 -BS -m unittest examples.research.duet.autopilot.lifetime.retention.families.test_descent
 ```
+
+## Same parents and same width
+
+A [post hoc comparison](SIBLINGS.md) requiring both the same two
+actual parents and the same child width retained just **22 of 91**
+eligible carriers, with 28 noncarrier siblings in 16 groups. Ten of 22
+carriers and 11 of 28 siblings reproduced within the next 1,024 births.
+The weighted control rate was 37.88% and the carrier rate 45.45%,
+a difference of +7.58 points. The analogous differences after 256
+and 512 births were +2.27 and +13.64 points. Omitting each group in
+turn gave +3.17 to +18.33 at the last horizon.
+
+How much changed because different carriers entered the comparison?
+Hold the original comparison groups intact and restrict only the
+carriers to those 22. Then replace the controls with siblings of
+equal width. All entries are differences in percentage points.
+
+| Starting comparison | Original difference | Same 22 carriers with original controls | Same 22 with equal-width sibling controls |
+| --- | ---: | ---: | ---: |
+| Parental controllers and child width | +12.15 | +1.10 | +7.58 |
+| Actual parents | −2.49 | 0.00 | +7.58 |
+
+Most of the original gap between the two comparisons disappears when
+using the same carriers. The remaining positive figure depends on
+which siblings enter the control pool. The sample is small, selected
+and related. No tick or actual choice sequence is established by
+this comparison.
+
+[Exact decomposition](siblings.json) is reproducible with
+`python3 -BS -m examples.research.duet.autopilot.lifetime.retention.families.siblings`.

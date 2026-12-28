@@ -128,3 +128,7 @@ m=examples.research.duet.autopilot.lifetime.retention.families
 python3 -BS -m unittest "$m.test_rebuild"
 python3 -BS -m "$m.components"
 ```
+
+See [the reproduction comparison](DESCENT_RESULTS.md) for what happened
+to observed births carrying this response, including the narrower
+check with actual siblings of the same controller width.
