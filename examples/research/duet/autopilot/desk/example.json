@@ -1,0 +1,742 @@
+{
+  "revision": "105300a0024f897b8226923927272b403a13b6d86ebae181a799a24ba377a0b9",
+  "book": {
+    "version": "emergence.casebook/1",
+    "title": "Emergence Investigator",
+    "horizon": 14400,
+    "entry": 57600,
+    "cohorts": [
+      {
+        "cohort": "A",
+        "agent_decisions": 3194428940,
+        "entrants": 109,
+        "extinct_before_challenge": 403,
+        "false_alarms": 0,
+        "flagged": 7,
+        "misses": 0,
+        "restricted_survivors": 0,
+        "starts": 512,
+        "survived": 7,
+        "world_ticks": 6937600,
+        "attention": {
+          "budgets": {
+            "combined": [
+              5,
+              6
+            ],
+            "structural": [
+              6,
+              6
+            ],
+            "behavioral": [
+              5,
+              6
+            ],
+            "hash": [
+              0,
+              6
+            ]
+          },
+          "indicators": {
+            "structural": [
+              7,
+              7
+            ],
+            "behavioral": [
+              6,
+              7
+            ],
+            "either": [
+              7,
+              8
+            ],
+            "both": [
+              6,
+              6
+            ]
+          }
+        }
+      },
+      {
+        "cohort": "B",
+        "agent_decisions": 5994156924,
+        "entrants": 206,
+        "extinct_before_challenge": 818,
+        "false_alarms": 2,
+        "flagged": 7,
+        "misses": 2,
+        "restricted_survivors": 0,
+        "starts": 1024,
+        "survived": 7,
+        "world_ticks": 13094971,
+        "attention": {
+          "budgets": {
+            "combined": [
+              6,
+              11
+            ],
+            "structural": [
+              6,
+              11
+            ],
+            "behavioral": [
+              7,
+              11
+            ],
+            "hash": [
+              0,
+              11
+            ]
+          },
+          "indicators": {
+            "structural": [
+              5,
+              7
+            ],
+            "behavioral": [
+              5,
+              6
+            ],
+            "either": [
+              6,
+              8
+            ],
+            "both": [
+              4,
+              5
+            ]
+          }
+        }
+      },
+      {
+        "cohort": "C",
+        "agent_decisions": 6879822895,
+        "entrants": 235,
+        "extinct_before_challenge": 789,
+        "false_alarms": 1,
+        "flagged": 15,
+        "misses": 3,
+        "restricted_survivors": 0,
+        "starts": 1024,
+        "survived": 17,
+        "world_ticks": 14873944,
+        "attention": {
+          "budgets": {
+            "combined": [
+              11,
+              12
+            ],
+            "structural": [
+              12,
+              12
+            ],
+            "behavioral": [
+              12,
+              12
+            ],
+            "hash": [
+              1,
+              12
+            ]
+          },
+          "indicators": {
+            "structural": [
+              14,
+              15
+            ],
+            "behavioral": [
+              15,
+              15
+            ],
+            "either": [
+              15,
+              16
+            ],
+            "both": [
+              14,
+              14
+            ]
+          }
+        }
+      }
+    ],
+    "cases": [
+      {
+        "id": "birth-650",
+        "category": "Correction",
+        "title": "Did this birth save the population?",
+        "lead": "The answer depends on how the simulator assigns the next agent number.",
+        "context": "Historical origin 4082144908 · food 3720628385 · one shared history",
+        "selection": "Guided investigation. The software ranked a transmitted copy. The investigator chose the specific births and the identifier check.",
+        "observed": "At elapsed tick 650, child 172051 left no memory copies at the endpoint. Keeping the birth yielded 440 living agents. Canceling it and the parental transfers left zero.",
+        "counter": "Cancellation also freed the child’s ID. Reserving it left 269 agents. A separate change to the numbering alone also mattered with the full strand.",
+        "verdict": "Withdraw the necessity claim. The ordinary cancellation effect is real in this particular history. The effect of losing the child alone remains unresolved.",
+        "rivals": [
+          "Child or parent energy matters even when the immediate next ID is matched.",
+          "The result moves with numerical allocation, including its effect on future keyed draws."
+        ],
+        "proposal": {
+          "operation": "birth_bundle",
+          "question": "Does the survival contrast persist when the immediately following ID is matched?",
+          "arms": [
+            "Keep birth",
+            "Cancel birth and transfers",
+            "Cancel and reserve ID",
+            "Keep and skip an extra ID"
+          ],
+          "change": "A consistent effect in the reserved-ID arm, while the ID-only control stays stable, would strengthen the birth explanation.",
+          "stop": "Stop on any receipt or pre-event mismatch. Label an ID-only survival change as unresolved.",
+          "groups": 4,
+          "scope": "new food suffixes",
+          "upper_ticks_per_arm": 14400
+        },
+        "sources": [
+          {
+            "path": "trace/RESULTS.json",
+            "sha256": "d2fefc3e0e452f193a79b3c2081894e3c64281635caaf189c9a03550c72def95"
+          },
+          {
+            "path": "trace/serials/observations.json.gz",
+            "sha256": "a5db58c06b730e3b4201335c1a3fb518a44d678207488a876dc28117af1eb82d"
+          },
+          {
+            "path": "trace/cancel/observations.json.gz",
+            "sha256": "88f7f4d350e5dfd423605e1479a921525367c1f5fc28a073d4c75086a1dc5c28"
+          }
+        ],
+        "chart": {
+          "type": "arms",
+          "measure": "Agents alive at the endpoint",
+          "columns": [
+            "Keep birth",
+            "Cancel",
+            "Cancel + reserve ID",
+            "Keep + skip ID"
+          ],
+          "groups": [
+            {
+              "label": "Short strand · 650",
+              "values": [
+                440,
+                0,
+                269,
+                388
+              ],
+              "note": "Canceling the birth while reserving its ID restores survival."
+            },
+            {
+              "label": "Full strand · 650",
+              "values": [
+                439,
+                0,
+                0,
+                0
+              ],
+              "note": "An ID change on its own also eliminates survival in this background."
+            },
+            {
+              "label": "Short strand · 546",
+              "values": [
+                440,
+                265,
+                0,
+                0
+              ],
+              "note": "A birth in the observed ancestry could be canceled with survival under ordinary numbering."
+            }
+          ],
+          "hint": "A reserved ID fixes the next allocation. Later interactions and IDs can still diverge."
+        },
+        "related": "delayed-link"
+      },
+      {
+        "id": "blind-spot",
+        "category": "Detector miss",
+        "title": "What did the detector overlook?",
+        "lead": "Only 21 of 512 agents carried a recognized pattern. The population still survived.",
+        "context": "Origin 2258686657 · cohort B · three fields",
+        "selection": "Rule-selected. Survival contradicted the one-third threshold. The controller split known and other responses, then ranked the affected signals.",
+        "observed": "Hiding the older reading at known outputs left 231 agents. Hiding it at other outputs left zero. The selected response had oriented coefficients [1, −2, 1, −1, 1, 0].",
+        "counter": "Keeping access only at that response failed in the original field and succeeded in both alternatives. These repeats share one origin.",
+        "verdict": "Keep the threshold as a hint. Preserve a route for unexpected responses and measure misses on unseen founders before revising the detector.",
+        "rivals": [
+          "An unrecognized computation supports survival in multiple independent origins.",
+          "The response needs a field-specific combination with other outputs."
+        ],
+        "proposal": {
+          "operation": "signature_bundle",
+          "question": "Does the same response carry the effect outside this family?",
+          "arms": [
+            "Intact",
+            "Hide at every output",
+            "Hide at selected outputs",
+            "Keep only selected outputs"
+          ],
+          "change": "The same removal and isolated-access outcome across new founders would support generalization.",
+          "stop": "Keep intact failures separate. Do not select only the successful fields.",
+          "groups": 6,
+          "scope": "new matched founder histories",
+          "upper_ticks_per_arm": 14400
+        },
+        "sources": [
+          {
+            "path": "samples/B/origins.csv",
+            "sha256": "43c2b21e006305ed49392075cd59aca0de6c98996148299a4c3608a78341397a"
+          },
+          {
+            "path": "masks/B/report.json",
+            "sha256": "ee20b3f80d3039ad0847abfc20d0878db7f482a8c20e437586444c6afc33033a"
+          },
+          {
+            "path": "masks/B/probes.csv",
+            "sha256": "6e795b533b1d8a7ba8c7a9ea8898d10c913d9e97617338ff827e2f06f30989d1"
+          }
+        ],
+        "chart": {
+          "type": "arms",
+          "measure": "Agents alive at the endpoint",
+          "columns": [
+            "Intact",
+            "Hide all",
+            "Remove response",
+            "Keep only response"
+          ],
+          "groups": [
+            {
+              "label": "Original field",
+              "values": [
+                309,
+                0,
+                0,
+                0
+              ],
+              "note": "Removing the selected response was fatal. Keeping access only there also failed."
+            },
+            {
+              "label": "Field 2710198109",
+              "values": [
+                322,
+                0,
+                0,
+                458
+              ],
+              "note": "Isolated access sufficed in this field. This is the same founding population."
+            },
+            {
+              "label": "Field 2710297150",
+              "values": [
+                382,
+                0,
+                0,
+                431
+              ],
+              "note": "Isolated access sufficed in this field. This is the same founding population."
+            }
+          ],
+          "hint": "Only access to the third reading changes in scoring. The memory itself stays intact."
+        },
+        "related": "delayed-link"
+      },
+      {
+        "id": "longer-loss",
+        "category": "Conditional",
+        "title": "Can a longer disruption end better?",
+        "lead": "Four reversals triggered follow-ups. Only one of 31 matched field comparisons repeated the reversal.",
+        "context": "Origin 2258911852 in focus · four selected origins across A and B",
+        "selection": "The first recovery search exposed this possibility. A later rule selected a pair per origin and repeated the controls on eight new fields.",
+        "observed": "In the original field, restoring the third reading at 256 ticks left 143 agents alive at restoration and none at the endpoint. At 320 ticks, 87 were alive at restoration and 435 at the endpoint.",
+        "counter": "Of 32 follow-ups, one intact control failed. Of the 31 matched comparisons, six favored shorter exposure, 24 tied on survival and one favored longer exposure.",
+        "verdict": "Keep the exception and narrow its scope. It merits a search for the first differing event. It does not show that longer disruption is generally protective.",
+        "rivals": [
+          "An encounter during the extra 64 ticks redirects the trajectory.",
+          "A fragile outcome depends on food layout and the particular founder history."
+        ],
+        "proposal": {
+          "operation": "timing_bundle",
+          "question": "Which event first separates the two trajectories?",
+          "arms": [
+            "Intact",
+            "Sustained substitution",
+            "Restore at 256",
+            "Restore at 320"
+          ],
+          "change": "A similar first divergence in independently chosen histories would support a shared mechanism.",
+          "stop": "Keep failed intact or surviving sustained controls separate. Stop if pre-intervention traces disagree.",
+          "groups": 4,
+          "scope": "matched contexts",
+          "upper_ticks_per_arm": 14400
+        },
+        "sources": [
+          {
+            "path": "release/B/responses.csv",
+            "sha256": "bc358eb75bf6f032b261a542b63f503b1e7d799e5973124fae8e523385f168a8"
+          },
+          {
+            "path": "retry/A/fields.csv",
+            "sha256": "0c408285d41ce31524eb3497faf5892f808bd572a35293e6d12cd1e43dd1bfb8"
+          },
+          {
+            "path": "retry/B/fields.csv",
+            "sha256": "ec53c4c6a30d70ebdeed91b3377b9500448c5a2f36829f771867e4eec96ee4ad"
+          }
+        ],
+        "chart": {
+          "type": "duration",
+          "grid": [
+            {
+              "duration": 256,
+              "living": 143,
+              "end": 0
+            },
+            {
+              "duration": 320,
+              "living": 87,
+              "end": 435
+            },
+            {
+              "duration": 384,
+              "living": 61,
+              "end": 0
+            },
+            {
+              "duration": 448,
+              "living": 43,
+              "end": 0
+            },
+            {
+              "duration": 512,
+              "living": 31,
+              "end": 0
+            }
+          ],
+          "rows": [
+            {
+              "origin": 2258911852,
+              "field": 3260632295,
+              "short": 256,
+              "long": 320,
+              "intact": 503,
+              "sustained": 0,
+              "short_end": 0,
+              "long_end": 0,
+              "control": "matched",
+              "order": "both_die",
+              "short_at_release": 157,
+              "long_at_release": 95,
+              "ticks": 17332,
+              "decisions": 6355372
+            },
+            {
+              "origin": 2258911852,
+              "field": 3260711326,
+              "short": 256,
+              "long": 320,
+              "intact": 0,
+              "sustained": 0,
+              "short_end": 0,
+              "long_end": 0,
+              "control": "intact_failure",
+              "order": "both_die",
+              "short_at_release": 152,
+              "long_at_release": 101,
+              "ticks": 5022,
+              "decisions": 490154
+            },
+            {
+              "origin": 2258911852,
+              "field": 3260790357,
+              "short": 256,
+              "long": 320,
+              "intact": 466,
+              "sustained": 0,
+              "short_end": 0,
+              "long_end": 0,
+              "control": "matched",
+              "order": "both_die",
+              "short_at_release": 133,
+              "long_at_release": 84,
+              "ticks": 16750,
+              "decisions": 6447560
+            },
+            {
+              "origin": 2258911852,
+              "field": 3260869388,
+              "short": 256,
+              "long": 320,
+              "intact": 400,
+              "sustained": 0,
+              "short_end": 478,
+              "long_end": 467,
+              "control": "matched",
+              "order": "both_survive",
+              "short_at_release": 155,
+              "long_at_release": 118,
+              "ticks": 44158,
+              "decisions": 17877677
+            },
+            {
+              "origin": 2258911852,
+              "field": 3260948419,
+              "short": 256,
+              "long": 320,
+              "intact": 446,
+              "sustained": 0,
+              "short_end": 397,
+              "long_end": 0,
+              "control": "matched",
+              "order": "short_only",
+              "short_at_release": 150,
+              "long_at_release": 104,
+              "ticks": 30782,
+              "decisions": 10906718
+            },
+            {
+              "origin": 2258911852,
+              "field": 3261027450,
+              "short": 256,
+              "long": 320,
+              "intact": 469,
+              "sustained": 0,
+              "short_end": 415,
+              "long_end": 0,
+              "control": "matched",
+              "order": "short_only",
+              "short_at_release": 169,
+              "long_at_release": 107,
+              "ticks": 31658,
+              "decisions": 11080507
+            },
+            {
+              "origin": 2258911852,
+              "field": 3261106481,
+              "short": 256,
+              "long": 320,
+              "intact": 468,
+              "sustained": 0,
+              "short_end": 0,
+              "long_end": 427,
+              "control": "matched",
+              "order": "reversal",
+              "short_at_release": 164,
+              "long_at_release": 118,
+              "ticks": 33981,
+              "decisions": 10568977
+            },
+            {
+              "origin": 2258911852,
+              "field": 3261185512,
+              "short": 256,
+              "long": 320,
+              "intact": 453,
+              "sustained": 0,
+              "short_end": 0,
+              "long_end": 0,
+              "control": "matched",
+              "order": "both_die",
+              "short_at_release": 148,
+              "long_at_release": 99,
+              "ticks": 17231,
+              "decisions": 6395579
+            }
+          ],
+          "measure": "Agents at restoration and at the endpoint",
+          "hint": "Each duration starts from a separate copy. These are final populations, not a population reviving after extinction."
+        },
+        "related": "blind-spot"
+      },
+      {
+        "id": "delayed-link",
+        "category": "Mechanism",
+        "title": "How long can an inherited change stay silent?",
+        "lead": "A changed link first affected a decision 2,513 ticks after birth.",
+        "context": "Origin 2258686657 · one family · two surviving branches",
+        "selection": "A program chose the altered copy by transmission. Follow-up tracing was guided. The comparison covered 365,578 decisions.",
+        "observed": "The link changed at birth. The first different expressed connection appeared later in a descendant. Five ticks after that, its first different choice appeared.",
+        "counter": "Restoring the parental copy left 455 agents versus 309 in the observed branch. Both survived. A changed trajectory is not proof of survival dependence.",
+        "verdict": "Separate the time of inheritance, expression, action and population consequence. A short observation window can hide the delay.",
+        "rivals": [
+          "Some inherited changes have delayed expression in descendants.",
+          "The observed delay depends on this particular chain of descent."
+        ],
+        "proposal": {
+          "operation": "inheritance_pair",
+          "question": "Where does the first behavioral divergence occur in other families?",
+          "arms": [
+            "Observed copy",
+            "Sham re-expression",
+            "Restore parental copy"
+          ],
+          "change": "Repeated long delays would justify retaining longer lineage traces.",
+          "stop": "Report no divergence by the horizon as censored. Do not treat it as proof of no effect.",
+          "groups": 4,
+          "scope": "matched families",
+          "upper_ticks_per_arm": 14400
+        },
+        "sources": [
+          {
+            "path": "trace/RESULTS.json",
+            "sha256": "d2fefc3e0e452f193a79b3c2081894e3c64281635caaf189c9a03550c72def95"
+          },
+          {
+            "path": "trace/latency_B/run.json",
+            "sha256": "4bef31eecf4b34aa417319c346661fac8063e2c2d7008a7fc6fb10bd4fe05580"
+          }
+        ],
+        "chart": {
+          "type": "time",
+          "measure": "Elapsed ticks after the shock",
+          "points": [
+            [
+              1022,
+              "Inheritance",
+              "A link on one copy changes from −1 to −2. Both versions initially express a negative link."
+            ],
+            [
+              3530,
+              "Expression",
+              "A descendant expresses a different connection."
+            ],
+            [
+              3535,
+              "Action",
+              "One branch gathers and ends at energy 20. The restored branch rests and ends at 28."
+            ],
+            [
+              14400,
+              "Endpoint",
+              "309 versus 455 agents. Both branches survive."
+            ]
+          ],
+          "hint": "The five-tick gap is real. Timeline labels are spaced for readability."
+        },
+        "related": "birth-650"
+      },
+      {
+        "id": "field-search",
+        "category": "Coverage",
+        "title": "What did the search pass over?",
+        "lead": "The 32-pair search caught four of six field-sensitive cases in the second panel.",
+        "context": "Two selected panels · 16 origins and eight alternative fields per panel",
+        "selection": "The controller committed its initial results before requesting the other 96 pairs. Only this finite panel defines the comparison.",
+        "observed": "On B, two fixed visits per origin found three of the six cases. The adaptive search found four. Both found six of eight repeated losses.",
+        "counter": "Adaptive search used 291,713 challenge ticks and fixed visits used 244,553. Under the same capped tick allowance they found the same counts, at lower cost for fixed visits.",
+        "verdict": "Keep a simple comparator. Explore new policies on reserved panels and measure actual work alongside the number of questions asked.",
+        "rivals": [
+          "An adaptive visit provides more distinguishing evidence per unit of cost.",
+          "Its advantage disappears when both methods face the same tick ceiling."
+        ],
+        "proposal": {
+          "operation": "field_pair",
+          "question": "How many field changes can equal-cost searches recover?",
+          "arms": [
+            "Intact",
+            "Sustained substitution"
+          ],
+          "change": "A gain on unseen origins at equal cost and with the same controls would justify more adaptive visits.",
+          "stop": "Lock each policy before unsealing full reference outcomes.",
+          "groups": 16,
+          "scope": "origin and field pairs",
+          "upper_ticks_per_arm": 14400
+        },
+        "sources": [
+          {
+            "path": "panels/A/comparison.json",
+            "sha256": "b4035d27d4dd2a4e71e7b51bbdf88602da44fdc71e3c36bc3342577d89966425"
+          },
+          {
+            "path": "panels/B/comparison.json",
+            "sha256": "8e75d22e2a6c3d0a748045ee1f5b6a3de30bb0309df7b48261177097ec7c648a"
+          },
+          {
+            "path": "routing/B.json",
+            "sha256": "2e6b42bcda36d81fdabd9ed39fed638b52784138bafbe52ccb5143e51c69745c"
+          }
+        ],
+        "chart": {
+          "type": "budget",
+          "measure": "Coverage and actual work",
+          "panels": [
+            {
+              "adaptive": {
+                "benefit": 0,
+                "decisions": 130497119,
+                "field_sensitive": 1,
+                "pairs": 32,
+                "repeated_loss": 7,
+                "replicated_error": 0,
+                "ticks": 319210
+              },
+              "fixed": {
+                "benefit": 0,
+                "decisions": 96716539,
+                "field_sensitive": 0,
+                "pairs": 32,
+                "repeated_loss": 7,
+                "replicated_error": 0,
+                "ticks": 249020
+              },
+              "full": {
+                "benefit": 0,
+                "decisions": 362592582,
+                "field_sensitive": 1,
+                "pairs": 128,
+                "repeated_loss": 7,
+                "replicated_error": 0,
+                "ticks": 953787
+              },
+              "high_share": {
+                "benefit": 0,
+                "decisions": 177897947,
+                "field_sensitive": 1,
+                "pairs": 32,
+                "repeated_loss": 7,
+                "replicated_error": 0,
+                "ticks": 417238
+              }
+            },
+            {
+              "adaptive": {
+                "benefit": 0,
+                "decisions": 93165911,
+                "field_sensitive": 4,
+                "pairs": 32,
+                "repeated_loss": 6,
+                "replicated_error": 3,
+                "ticks": 291713
+              },
+              "fixed": {
+                "benefit": 0,
+                "decisions": 77193670,
+                "field_sensitive": 3,
+                "pairs": 32,
+                "repeated_loss": 6,
+                "replicated_error": 3,
+                "ticks": 244553
+              },
+              "full": {
+                "benefit": 0,
+                "decisions": 315736743,
+                "field_sensitive": 6,
+                "pairs": 128,
+                "repeated_loss": 8,
+                "replicated_error": 4,
+                "ticks": 969394
+              },
+              "high_share": {
+                "benefit": 0,
+                "decisions": 110263638,
+                "field_sensitive": 3,
+                "pairs": 32,
+                "repeated_loss": 5,
+                "replicated_error": 1,
+                "ticks": 317213
+              }
+            }
+          ],
+          "hint": "Rows count origins. The same origin may contribute to more than one finding."
+        },
+        "related": "blind-spot"
+      }
+    ]
+  }
+}

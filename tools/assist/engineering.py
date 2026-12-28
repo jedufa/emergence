@@ -24,7 +24,9 @@ SUITES = {
     "production": (CUDA, (*PYTHON, "test_production.py", "-v")),
     "controller": (CUDA, (*PYTHON, "test_campaign.py", "-v")),
     "backend": (CUDA, (*PYTHON, "test_backend.py", "-v")),
-    "autopilot": (DUET+"autopilot", (*PYTHON, "-m", "unittest", "discover", "-v", "-s", "reliability")),
+    "autopilot": (DUET+"autopilot", (*PYTHON, "verify.py")),
+    "admission": (CUDA+"overnight", (*PYTHON, "-m", "unittest", "-v", "test_launch")),
+    "budget": (CUDA, (*PYTHON, "-m", "unittest", "-v", "test_budget_campaign")),
     "consult": (DUET+"autopilot", (*PYTHON, "-m", "unittest", "discover", "-v", "-s", "consult")),
     "panels": (".", (*PYTHON, DUET+"experience/duplication/panel_audit.py")),
     "inheritance": (".", (*PYTHON, DUET+"experience/verify_inheritance_studies.py", "--section", "memory")),
@@ -62,6 +64,8 @@ def select(paths):
             suites.add("assist")
         elif path.startswith(CUDA):
             suites.update(("overnight", "backend", "production", "controller"))
+            if path.startswith(CUDA+"overnight/") or path.endswith(("vector4_provider.py", "five_hour.py", "budget_campaign.py", "budget_manifest.py", "test_budget_campaign.py", "five_hour_plan.py", "five_hour_analysis.py")):
+                suites.update(("admission", "budget"))
         elif path.startswith(DUET+"autopilot/"):
             suites.update(("autopilot", "consult", "assist"))
         elif path.startswith(DUET+"experience/"):
@@ -80,7 +84,10 @@ def run_suite(name, logdir=None, full=False):
     try:
         with tempfile.TemporaryDirectory() as work:
             args = (*command, "-o", str(Path(work)/"genes")) if name == "genes" else command
-            job = subprocess.run(args, cwd=ROOT/folder, stdout=subprocess.PIPE,
+            env = dict(os.environ)
+            if name in ("admission", "budget"):
+                env["PYTHONPATH"] = str(ROOT) + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+            job = subprocess.run(args, cwd=ROOT/folder, env=env, stdout=subprocess.PIPE,
                                  stderr=subprocess.STDOUT, timeout=1800)
             data, code = job.stdout, job.returncode
             if name == "genes" and not code:
@@ -92,8 +99,8 @@ def run_suite(name, logdir=None, full=False):
     except subprocess.TimeoutExpired as exc:
         data, code = (exc.stdout or b"")+b"\nsuite timeout", 124
     lines = data.decode(errors="replace").splitlines()
-    ran = re.search(rb"^Ran (\d+) tests? in ", data, re.MULTILINE)
-    tests = int(ran[1]) if ran else None
+    ran = re.findall(rb"^Ran (\d+) tests? in ", data, re.MULTILINE)
+    tests = sum(map(int, ran)) if ran else None
     # In particular, unittest discovery exits zero for an empty test folder.
     expects_tests = name not in ("cpu", "panels", "inheritance", "genes")
     ok = code == 0 and (not expects_tests or bool(tests))

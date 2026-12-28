@@ -6,6 +6,7 @@ import fcntl
 import hashlib
 import itertools
 import json
+import os
 from pathlib import Path
 import shutil
 import signal
@@ -67,6 +68,10 @@ def reserve_check():
     def check(value):
         if any(b <= value < b+N*ROUNDS for b in bands):
             raise ValueError(f"prior identifier overlaps registered band: {value}")
+    private = os.environ.get("DUET_PRIVATE_RESERVATIONS")
+    if private:
+        for value in json.loads(Path(private).read_bytes())["identifiers"]:
+            check(value)
     for value in inventory.assignments():
         check(value)
     for row in production.mission.historical():
@@ -357,10 +362,14 @@ def report_stage(folder, wave, stage):
 
 def audit_design(manifest):
     expected = json.loads(campaign.encode(freeze()))
-    original = dict(expected, design="83c38a53e62f22671184c6a64873c8c73cb9057bb933eb4a8a19896de67a32e9")
-    # Read-only compatibility with the registered 816541d design. Rebuild
-    # every plan and projection. Never authorize a different runner to resume.
-    if not manifest.exists() or read(manifest)["design"] not in (expected, original):
+    # Prior schedules have the same registered assignment and production
+    # fingerprint. Audit only; execution still requires the exact source pin.
+    originals = [dict(expected, design=h) for h in (
+        "83c38a53e62f22671184c6a64873c8c73cb9057bb933eb4a8a19896de67a32e9",
+        "7881dea84872fae410fc30e7282ef66d326d3bb0b3d0283be7406829c728d8b1",
+        "8e91cc7ec464e39d025ed9d277940d713feadd910d07d2aece977d2b1d0f4dc6",
+    )]
+    if not manifest.exists() or read(manifest)["design"] not in [expected, *originals]:
         raise ValueError("missing or changed source/design")
 
 

@@ -1,5 +1,11 @@
 # Resume the Emergence investigation
 
+## Consolidated development baseline · 28 December 2026
+
+Use the main branch for new science. The [branch integration record](docs/release/SCIENCE_CONTINUITY_20261228.md#second-consolidation) records the source identities and tests. The [birth investigator](examples/research/duet/autopilot/README.md), [optional scientific consultation](examples/research/duet/autopilot/consult/README.md), compact research commands and [overnight admission](examples/research/duet/experience/cuda/overnight/README.md) now coexist.
+
+Preserve each previous run's exact source revision for continuation and keep the original scientific evidence. Do not start the overnight design until the known identifier collisions are resolved and admission passes on the GPU machine. No new science ran as part of this source integration.
+
 ## Current CPU result and restart point · 28 December 2026
 
 **Default for every agent.** Start with `python3 -BS -m tools.eiel assist resume`.

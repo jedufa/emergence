@@ -116,6 +116,11 @@ class Tests(unittest.TestCase):
             old["design"] = "83c38a53e62f22671184c6a64873c8c73cb9057bb933eb4a8a19896de67a32e9"
             run.save(manifest, dict(design=old))
             run.audit_design(manifest)
+            for known in ("7881dea84872fae410fc30e7282ef66d326d3bb0b3d0283be7406829c728d8b1",
+                          "8e91cc7ec464e39d025ed9d277940d713feadd910d07d2aece977d2b1d0f4dc6"):
+                old["design"] = known
+                run.save(manifest, dict(design=old), replace=True)
+                run.audit_design(manifest)
             old["source"] = "changed"
             run.save(manifest, dict(design=old), replace=True)
             with self.assertRaisesRegex(ValueError, "changed"):

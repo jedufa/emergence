@@ -1,0 +1,687 @@
+{
+  "cases": [
+    {
+      "category": "Birth effect",
+      "context": "Cohort D \u00b7 Origin 2297014846",
+      "counter": "No additional suffix tests were selected for this birth. Its role could differ in other environments.",
+      "id": "d-birth-coverage-2297014846",
+      "lead": "Birth 174285 at tick 1,974 left no final memory copies. Both cancellation variants changed survival in this context.",
+      "observed": "Keep 423, cancel 0, cancel with ID reserved 0, keep with an extra ID skipped 443. Counts are final living agents.",
+      "priority": 0,
+      "title": "Can a zero-copy birth matter?",
+      "verdict": "The survival change withstood both cancellation variants here. Parent energy and later interactions remain coupled."
+    },
+    {
+      "category": "Repeated reversal",
+      "context": "Cohort E \u00b7 Origin 2312793509",
+      "counter": "A reversed order also occurred on Field 3262529039 (0 \u2192 467), Field 3262845163 (0 \u2192 489). These share one origin.",
+      "id": "e-reversal-2312793509",
+      "lead": "Restoring after 256 ticks led to extinction. Restoring after 320 left 488 agents at the endpoint.",
+      "observed": "2 of 8 matched new fields repeated the reversal, 5 favored the shorter loss and 1 tied on survival. 0 failed control matching.",
+      "priority": 0,
+      "title": "Why did 320 ticks of disruption outlast 256?",
+      "verdict": "Look for a difference between the trajectories before generalizing the effect of duration."
+    },
+    {
+      "category": "ID sensitive",
+      "context": "Cohort D \u00b7 Origin 2297014846",
+      "counter": "2 of 4 new suffixes had surviving shams. 1 of these reproduced the complete binary pattern.",
+      "id": "d-birth-transmitted-2297014846",
+      "lead": "Birth 174243 at tick 1,824 left 846 final memory copies. Cancellation depends on the immediate identifier policy.",
+      "observed": "Keep 423, cancel 0, cancel with ID reserved 481, keep with an extra ID skipped 0. Counts are final living agents.",
+      "priority": 1,
+      "title": "Did a transmitted birth change survival?",
+      "verdict": "The interpretation is confounded by numbering. Do not isolate a child effect."
+    },
+    {
+      "category": "Unexpected response",
+      "context": "Cohort D \u00b7 Origin 2290379100",
+      "counter": "No extra field passed the rule for dispatch.",
+      "id": "d-signal-other-2290379100",
+      "lead": "Removing access at the selected response left 512 agents. Keeping access only there left 0.",
+      "observed": "The selected impulse is [0, 1, 0, -1, 0, 0, 0]. The first value records orientation. Hiding the older reading in recognized outputs left 0 agents and in the remaining outputs left 0.",
+      "priority": 1,
+      "title": "Which response was outside the detector?",
+      "verdict": "The response is a localized candidate. The test changes scoring access and cannot establish the unique cause of an action."
+    },
+    {
+      "category": "Unexpected response",
+      "context": "Cohort E \u00b7 Origin 2315210602",
+      "counter": "0 of 0 matched checks supported both a loss on removal and survival with isolated access. 1 additional fields were unmatched.",
+      "id": "e-signal-other-2315210602",
+      "lead": "Removing access at the selected response left 0 agents. Keeping access only there left 0.",
+      "observed": "The selected impulse is [0, 0, -1, 1, 0, 0, 0]. The first value records orientation. Hiding the older reading in recognized outputs left 0 agents and in the remaining outputs left 0.",
+      "priority": 1,
+      "title": "Which response was outside the detector?",
+      "verdict": "The response is a localized candidate. The test changes scoring access and cannot establish the unique cause of an action."
+    },
+    {
+      "category": "Duration reversal",
+      "context": "Cohort E \u00b7 Origin 2306818335",
+      "counter": "The initial reversal has no matched positive replication here.",
+      "id": "e-reversal-2306818335",
+      "lead": "Restoring after 384 ticks led to extinction. Restoring after 448 left 508 agents at the endpoint.",
+      "observed": "0 of 8 matched new fields repeated the reversal, 3 favored the shorter loss and 5 tied on survival. 0 failed control matching.",
+      "priority": 2,
+      "title": "Why did 448 ticks of disruption outlast 384?",
+      "verdict": "Look for a difference between the trajectories before generalizing the effect of duration."
+    },
+    {
+      "category": "Duration reversal",
+      "context": "Cohort E \u00b7 Origin 2315676005",
+      "counter": "The initial reversal has no matched positive replication here.",
+      "id": "e-reversal-2315676005",
+      "lead": "Restoring after 384 ticks led to extinction. Restoring after 448 left 452 agents at the endpoint.",
+      "observed": "0 of 8 matched new fields repeated the reversal, 0 favored the shorter loss and 8 tied on survival. 0 failed control matching.",
+      "priority": 2,
+      "title": "Why did 448 ticks of disruption outlast 384?",
+      "verdict": "Look for a difference between the trajectories before generalizing the effect of duration."
+    },
+    {
+      "category": "Holdout",
+      "context": "Exploratory search \u00b7 disjoint founder populations",
+      "counter": "The original structural flag caught 19 with 1 false alarms. The behavioral flag caught 19 with 1 false alarms.",
+      "id": "learned-detector",
+      "lead": "Selected in D, the locked rule caught 20 of 21 survivors in E, with 2 false alarms.",
+      "observed": "Locked rule \u00b7 per_decision/credit/1 \u2265 41934301/12077875200. Decision matches on the test set \u00b7 none of the comparison rules.",
+      "priority": 2,
+      "title": "What did the software learn to predict?",
+      "verdict": "A single small positive class can favor an unstable predictor. Keep testing without promoting it or calling it a cause."
+    },
+    {
+      "category": "Forecast miss",
+      "context": "Cohort D \u00b7 Origin 2290379100",
+      "counter": "This is one of 219 challenge entrants. Many founder populations never reached this point.",
+      "id": "d-forecast-2290379100",
+      "lead": "119 of 512 agents carried a recognized response at entry. The intact branch ended with 512.",
+      "observed": "The matched substitution branch ended with 0 agents. The intervention altered scores 6,726 times.",
+      "priority": 3,
+      "title": "Which survivor escaped the structural flag?",
+      "verdict": "Keep the contrast local and check the response under additional environments."
+    },
+    {
+      "category": "Forecast miss",
+      "context": "Cohort D \u00b7 Origin 2291595153",
+      "counter": "This is one of 219 challenge entrants. Many founder populations never reached this point.",
+      "id": "d-forecast-2291595153",
+      "lead": "155 of 512 agents carried a recognized response at entry. The intact branch ended with 464.",
+      "observed": "The matched substitution branch ended with 0 agents. The intervention altered scores 8,899 times.",
+      "priority": 3,
+      "title": "Which survivor escaped the structural flag?",
+      "verdict": "Keep the contrast local and check the response under additional environments."
+    },
+    {
+      "category": "Specificity",
+      "context": "Cohort D \u00b7 Origin 2290379100",
+      "counter": "1 of 1 matched checks supported both a loss on removal and survival with isolated access. 1 additional fields were unmatched.",
+      "id": "d-signal-known-2290379100",
+      "lead": "Removing access at the selected response left 0 agents. Keeping access only there left 0.",
+      "observed": "The selected impulse is [1, 0, -1, 1, 0, 0, 0]. The first value records orientation. Hiding the older reading in recognized outputs left 0 agents and in the remaining outputs left 0.",
+      "priority": 3,
+      "title": "How specific was the selected response?",
+      "verdict": "The response is a localized candidate. The test changes scoring access and cannot establish the unique cause of an action."
+    },
+    {
+      "category": "Specificity",
+      "context": "Cohort D \u00b7 Origin 2297014846",
+      "counter": "1 of 1 matched checks supported both a loss on removal and survival with isolated access. 1 additional fields were unmatched.",
+      "id": "d-signal-known-2297014846",
+      "lead": "Removing access at the selected response left 0 agents. Keeping access only there left 0.",
+      "observed": "The selected impulse is [1, -1, 0, 1, 0, 0, 0]. The first value records orientation. Hiding the older reading in recognized outputs left 0 agents and in the remaining outputs left 509.",
+      "priority": 3,
+      "title": "How specific was the selected response?",
+      "verdict": "The response is a localized candidate. The test changes scoring access and cannot establish the unique cause of an action."
+    },
+    {
+      "category": "Specificity",
+      "context": "Cohort D \u00b7 Origin 2303305293",
+      "counter": "2 of 2 matched checks supported both a loss on removal and survival with isolated access. 0 additional fields were unmatched.",
+      "id": "d-signal-known-2303305293",
+      "lead": "Removing access at the selected response left 0 agents. Keeping access only there left 0.",
+      "observed": "The selected impulse is [1, 0, -1, 1, 0, 0, 0]. The first value records orientation. Hiding the older reading in recognized outputs left 0 agents and in the remaining outputs left 458.",
+      "priority": 3,
+      "title": "How specific was the selected response?",
+      "verdict": "The response is a localized candidate. The test changes scoring access and cannot establish the unique cause of an action."
+    },
+    {
+      "category": "Forecast miss",
+      "context": "Cohort E \u00b7 Origin 2305617295",
+      "counter": "This is one of 220 challenge entrants. Many founder populations never reached this point.",
+      "id": "e-forecast-2305617295",
+      "lead": "141 of 512 agents carried a recognized response at entry. The intact branch ended with 477.",
+      "observed": "The matched substitution branch ended with 0 agents. The intervention altered scores 8,234 times.",
+      "priority": 3,
+      "title": "Which survivor escaped the structural flag?",
+      "verdict": "Keep the contrast local and check the response under additional environments."
+    },
+    {
+      "category": "Forecast miss",
+      "context": "Cohort E \u00b7 Origin 2315210602",
+      "counter": "This is one of 220 challenge entrants. Many founder populations never reached this point.",
+      "id": "e-forecast-2315210602",
+      "lead": "116 of 512 agents carried a recognized response at entry. The intact branch ended with 412.",
+      "observed": "The matched substitution branch ended with 0 agents. The intervention altered scores 10,243 times.",
+      "priority": 3,
+      "title": "Which survivor escaped the structural flag?",
+      "verdict": "Keep the contrast local and check the response under additional environments."
+    },
+    {
+      "category": "Specificity",
+      "context": "Cohort E \u00b7 Origin 2305617295",
+      "counter": "0 of 2 matched checks supported both a loss on removal and survival with isolated access. 0 additional fields were unmatched.",
+      "id": "e-signal-known-2305617295",
+      "lead": "Removing access at the selected response left 0 agents. Keeping access only there left 512.",
+      "observed": "The selected impulse is [1, 0, -1, 1, 0, 0, 0]. The first value records orientation. Hiding the older reading in recognized outputs left 0 agents and in the remaining outputs left 441.",
+      "priority": 3,
+      "title": "How specific was the selected response?",
+      "verdict": "The response is a localized candidate. The test changes scoring access and cannot establish the unique cause of an action."
+    },
+    {
+      "category": "Specificity",
+      "context": "Cohort E \u00b7 Origin 2311577456",
+      "counter": "1 of 2 matched checks supported both a loss on removal and survival with isolated access. 0 additional fields were unmatched.",
+      "id": "e-signal-known-2311577456",
+      "lead": "Removing access at the selected response left 0 agents. Keeping access only there left 450.",
+      "observed": "The selected impulse is [1, 0, -1, 1, 0, 0, 0]. The first value records orientation. Hiding the older reading in recognized outputs left 0 agents and in the remaining outputs left 507.",
+      "priority": 3,
+      "title": "How specific was the selected response?",
+      "verdict": "The response is a localized candidate. The test changes scoring access and cannot establish the unique cause of an action."
+    },
+    {
+      "category": "Specificity",
+      "context": "Cohort E \u00b7 Origin 2315210602",
+      "counter": "0 of 0 matched checks supported both a loss on removal and survival with isolated access. 1 additional fields were unmatched.",
+      "id": "e-signal-known-2315210602",
+      "lead": "Removing access at the selected response left 0 agents. Keeping access only there left 0.",
+      "observed": "The selected impulse is [1, -1, 0, 1, 0, 0, 0]. The first value records orientation. Hiding the older reading in recognized outputs left 0 agents and in the remaining outputs left 0.",
+      "priority": 3,
+      "title": "How specific was the selected response?",
+      "verdict": "The response is a localized candidate. The test changes scoring access and cannot establish the unique cause of an action."
+    },
+    {
+      "category": "Coverage",
+      "context": "Cohort D \u00b7 1,024 founder populations",
+      "counter": "Of 14 histories with repeated losses, the adaptive policy found 11. Of 4 persistent errors, it found 2.",
+      "id": "d-allocation",
+      "lead": "The adaptive screen found 4 of 6 field-sensitive histories in this finite grid.",
+      "observed": "32 adaptive pairs cost 370,983 challenge ticks. Fixed visits to every origin cost 358,599 and found 5 field changes.",
+      "priority": 4,
+      "title": "What did the search miss?",
+      "verdict": "Compare costs per query and per tick separately. The selected panel cannot estimate prevalence across all founders."
+    },
+    {
+      "category": "Null comparison",
+      "context": "Cohort D \u00b7 Origin 2291595153",
+      "counter": "No additional suffix tests were selected for this birth. Its role could differ in other environments.",
+      "id": "d-birth-coverage-2291595153",
+      "lead": "Birth 172744 at tick 547 left no final memory copies. No change in binary survival in these comparisons.",
+      "observed": "Keep 464, cancel 465, cancel with ID reserved 448, keep with an extra ID skipped 465. Counts are final living agents.",
+      "priority": 4,
+      "title": "Can a zero-copy birth matter?",
+      "verdict": "No binary survival contrast in this bundle. Population size or ancestry could still differ."
+    },
+    {
+      "category": "Null comparison",
+      "context": "Cohort D \u00b7 Origin 2291595153",
+      "counter": "No additional suffix tests were selected for this birth. Its role could differ in other environments.",
+      "id": "d-birth-transmitted-2291595153",
+      "lead": "Birth 172730 at tick 522 left 413 final memory copies. No change in binary survival in these comparisons.",
+      "observed": "Keep 464, cancel 511, cancel with ID reserved 466, keep with an extra ID skipped 512. Counts are final living agents.",
+      "priority": 4,
+      "title": "Did a transmitted birth change survival?",
+      "verdict": "No binary survival contrast in this bundle. Population size or ancestry could still differ."
+    },
+    {
+      "category": "Null comparison",
+      "context": "Cohort D \u00b7 Origin 2291595153",
+      "counter": "No additional suffix tests were selected for this birth. Its role could differ in other environments.",
+      "id": "d-birth-untransmitted-2291595153",
+      "lead": "Birth 172761 at tick 575 left no final memory copies. No change in binary survival in these comparisons.",
+      "observed": "Keep 464, cancel 512, cancel with ID reserved 492, keep with an extra ID skipped 512. Counts are final living agents.",
+      "priority": 4,
+      "title": "Can a zero-copy birth matter?",
+      "verdict": "No binary survival contrast in this bundle. Population size or ancestry could still differ."
+    },
+    {
+      "category": "Null comparison",
+      "context": "Cohort D \u00b7 Origin 2297014846",
+      "counter": "No additional suffix tests were selected for this birth. Its role could differ in other environments.",
+      "id": "d-birth-untransmitted-2297014846",
+      "lead": "Birth 174286 at tick 1,984 left no final memory copies. No change in binary survival in these comparisons.",
+      "observed": "Keep 423, cancel 398, cancel with ID reserved 422, keep with an extra ID skipped 434. Counts are final living agents.",
+      "priority": 4,
+      "title": "Can a zero-copy birth matter?",
+      "verdict": "No binary survival contrast in this bundle. Population size or ancestry could still differ."
+    },
+    {
+      "category": "Coverage",
+      "context": "Cohort E \u00b7 1,024 founder populations",
+      "counter": "Of 14 histories with repeated losses, the adaptive policy found 9. Of 3 persistent errors, it found 2.",
+      "id": "e-allocation",
+      "lead": "The adaptive screen found 3 of 6 field-sensitive histories in this finite grid.",
+      "observed": "32 adaptive pairs cost 389,886 challenge ticks. Fixed visits to every origin cost 403,006 and found 3 field changes.",
+      "priority": 4,
+      "title": "What did the search miss?",
+      "verdict": "Compare costs per query and per tick separately. The selected panel cannot estimate prevalence across all founders."
+    },
+    {
+      "category": "Null comparison",
+      "context": "Cohort E \u00b7 Origin 2305617295",
+      "counter": "No additional suffix tests were selected for this birth. Its role could differ in other environments.",
+      "id": "e-birth-coverage-2305617295",
+      "lead": "Birth 174866 at tick 2,474 left no final memory copies. No change in binary survival in these comparisons.",
+      "observed": "Keep 477, cancel 466, cancel with ID reserved 497, keep with an extra ID skipped 507. Counts are final living agents.",
+      "priority": 4,
+      "title": "Can a zero-copy birth matter?",
+      "verdict": "No binary survival contrast in this bundle. Population size or ancestry could still differ."
+    },
+    {
+      "category": "Null comparison",
+      "context": "Cohort E \u00b7 Origin 2319174034",
+      "counter": "No additional suffix tests were selected for this birth. Its role could differ in other environments.",
+      "id": "e-birth-coverage-2319174034",
+      "lead": "Birth 171131 at tick 1,362 left no final memory copies. No change in binary survival in these comparisons.",
+      "observed": "Keep 510, cancel 478, cancel with ID reserved 512, keep with an extra ID skipped 512. Counts are final living agents.",
+      "priority": 4,
+      "title": "Can a zero-copy birth matter?",
+      "verdict": "No binary survival contrast in this bundle. Population size or ancestry could still differ."
+    },
+    {
+      "category": "Null comparison",
+      "context": "Cohort E \u00b7 Origin 2305617295",
+      "counter": "No additional suffix tests were selected for this birth. Its role could differ in other environments.",
+      "id": "e-birth-transmitted-2305617295",
+      "lead": "Birth 171795 at tick 277 left 954 final memory copies. No change in binary survival in these comparisons.",
+      "observed": "Keep 477, cancel 457, cancel with ID reserved 512, keep with an extra ID skipped 410. Counts are final living agents.",
+      "priority": 4,
+      "title": "Did a transmitted birth change survival?",
+      "verdict": "No binary survival contrast in this bundle. Population size or ancestry could still differ."
+    },
+    {
+      "category": "Null comparison",
+      "context": "Cohort E \u00b7 Origin 2319174034",
+      "counter": "No additional suffix tests were selected for this birth. Its role could differ in other environments.",
+      "id": "e-birth-transmitted-2319174034",
+      "lead": "Birth 168011 at tick 313 left 897 final memory copies. No change in binary survival in these comparisons.",
+      "observed": "Keep 510, cancel 459, cancel with ID reserved 509, keep with an extra ID skipped 511. Counts are final living agents.",
+      "priority": 4,
+      "title": "Did a transmitted birth change survival?",
+      "verdict": "No binary survival contrast in this bundle. Population size or ancestry could still differ."
+    },
+    {
+      "category": "Null comparison",
+      "context": "Cohort E \u00b7 Origin 2305617295",
+      "counter": "No additional suffix tests were selected for this birth. Its role could differ in other environments.",
+      "id": "e-birth-untransmitted-2305617295",
+      "lead": "Birth 171923 at tick 509 left no final memory copies. No change in binary survival in these comparisons.",
+      "observed": "Keep 477, cancel 512, cancel with ID reserved 456, keep with an extra ID skipped 464. Counts are final living agents.",
+      "priority": 4,
+      "title": "Can a zero-copy birth matter?",
+      "verdict": "No binary survival contrast in this bundle. Population size or ancestry could still differ."
+    },
+    {
+      "category": "Null comparison",
+      "context": "Cohort E \u00b7 Origin 2319174034",
+      "counter": "No additional suffix tests were selected for this birth. Its role could differ in other environments.",
+      "id": "e-birth-untransmitted-2319174034",
+      "lead": "Birth 167954 at tick 292 left no final memory copies. No change in binary survival in these comparisons.",
+      "observed": "Keep 510, cancel 496, cancel with ID reserved 512, keep with an extra ID skipped 512. Counts are final living agents.",
+      "priority": 4,
+      "title": "Can a zero-copy birth matter?",
+      "verdict": "No binary survival contrast in this bundle. Population size or ancestry could still differ."
+    },
+    {
+      "category": "Census",
+      "context": "Cohort D \u00b7 1,024 founder populations",
+      "counter": "805 starts died before the challenge. They are outside the conditional forecast denominator.",
+      "id": "d-cohort",
+      "lead": "219 of 1024 starts entered the challenge. 13 survived intact.",
+      "observed": "0 survived substitution. The structural forecast missed 2 and raised 2 false alarms.",
+      "priority": 5,
+      "title": "What happened to the whole cohort?",
+      "verdict": "Generalization is limited to this CPU design and origin block."
+    },
+    {
+      "category": "Census",
+      "context": "Cohort E \u00b7 1,024 founder populations",
+      "counter": "804 starts died before the challenge. They are outside the conditional forecast denominator.",
+      "id": "e-cohort",
+      "lead": "220 of 1024 starts entered the challenge. 21 survived intact.",
+      "observed": "0 survived substitution. The structural forecast missed 2 and raised 1 false alarms.",
+      "priority": 5,
+      "title": "What happened to the whole cohort?",
+      "verdict": "Generalization is limited to this CPU design and origin block."
+    }
+  ],
+  "detector": {
+    "identical": [],
+    "metrics": {
+      "all": {
+        "f1": "42/241",
+        "fn": 0,
+        "fp": 199,
+        "n": 220,
+        "positive": 21,
+        "precision": "21/220",
+        "recall": "1",
+        "tn": 0,
+        "tp": 21
+      },
+      "behavioral": {
+        "f1": "38/41",
+        "fn": 2,
+        "fp": 1,
+        "n": 220,
+        "positive": 21,
+        "precision": "19/20",
+        "recall": "19/21",
+        "tn": 198,
+        "tp": 19
+      },
+      "either": {
+        "f1": "38/41",
+        "fn": 2,
+        "fp": 1,
+        "n": 220,
+        "positive": 21,
+        "precision": "19/20",
+        "recall": "19/21",
+        "tn": 198,
+        "tp": 19
+      },
+      "locked": {
+        "f1": "40/43",
+        "fn": 1,
+        "fp": 2,
+        "n": 220,
+        "positive": 21,
+        "precision": "10/11",
+        "recall": "20/21",
+        "tn": 197,
+        "tp": 20
+      },
+      "none": {
+        "f1": "0",
+        "fn": 21,
+        "fp": 0,
+        "n": 220,
+        "positive": 21,
+        "precision": null,
+        "recall": "0",
+        "tn": 199,
+        "tp": 0
+      },
+      "structural": {
+        "f1": "38/41",
+        "fn": 2,
+        "fp": 1,
+        "n": 220,
+        "positive": 21,
+        "precision": "19/20",
+        "recall": "19/21",
+        "tn": 198,
+        "tp": 19
+      }
+    },
+    "rule": {
+      "cutoff": "41934301/12077875200",
+      "direction": "ge",
+      "feature": "per_decision/credit/1"
+    },
+    "sha256": "67d72da4ca0675f2c71cf81b8d52f1ee666c9fc57b92aed04f4d4c478fa7d4e3"
+  },
+  "measurements": {
+    "D": {
+      "births": {
+        "files": 42,
+        "sha256": "9ac35401bde7f96844531bf046f1ae80019902e4d4a6183dd40c19a46cef89b5"
+      },
+      "masks": {
+        "files": 120,
+        "sha256": "64d3f97f10bf9e41a3d086cc017ab66846b347744ae6ecb5df611efd7041e105"
+      },
+      "panels": {
+        "files": 256,
+        "sha256": "62163468c02d48507ef4b1ddee4311547a6aa7d83f64014821d1d4adcaa6a750"
+      },
+      "release": {
+        "files": 273,
+        "sha256": "2e0afebe581d083227546531e46281fcf45390aacc790a1aff2bbea82b151ef3"
+      },
+      "samples": {
+        "files": 1024,
+        "sha256": "74bd8ed8c349abe37109a2913b0db761a60e93ee816599234e6afe73775117b8"
+      },
+      "timing": {
+        "files": 67,
+        "sha256": "6c7d7fb06e4ef399b01f6a8b55bcfe0f74e4d4d296861c88f42284ce8a6c1378"
+      }
+    },
+    "E": {
+      "births": {
+        "files": 26,
+        "sha256": "b8207d52fbecbf73f19463b4beb5126eb3aade06e172d0228765c0642c5682c8"
+      },
+      "masks": {
+        "files": 102,
+        "sha256": "2c7f802a3a02d2854b433fdfee33e2b8d0d8e373c20eb778ec89e24f334e7562"
+      },
+      "panels": {
+        "files": 256,
+        "sha256": "0e931c157e9b5b86eac61141741556e0e01c61b6234dd1e855defc7dd21e69e7"
+      },
+      "release": {
+        "files": 321,
+        "sha256": "a2bfd149e412c248bd66b27805a8494934c42f060487943c6b23d7683fb138c4"
+      },
+      "retry": {
+        "files": 96,
+        "sha256": "6a8dceac152b12a7f0b62f61fc3dfa86ac8c23448e96e294fdabc5ebdf237e7a"
+      },
+      "samples": {
+        "files": 1024,
+        "sha256": "c06351e298018e97eb1f6d43decfe0deadf38b353b2bae368f5c904b04a18c78"
+      },
+      "timing": {
+        "files": 68,
+        "sha256": "f8987dca3f7e7286bcf0cebcdcc48e117ed988775c3732a37bf104f799c4dc06"
+      }
+    }
+  },
+  "plans": {
+    "missions": {
+      "D": {
+        "controller": "7c9f3b413f0c231291fe3fc5bb81c1de414958d91162dfb4837e24e2bf1ad4d0",
+        "engine": "d0b773633a546a7f319c346b84e4e5dedf6f6c0f2487dd5664c4e41405061e0a",
+        "extra_cap": 994,
+        "first": 2560,
+        "index": 3,
+        "model": "5a2e0b3735e7239a5559a9f07e945e5b15af4a6d0f494edbd052816670b41585",
+        "objective": "memory",
+        "reference": true,
+        "schema": 1,
+        "starts": 1024
+      },
+      "E": {
+        "controller": "7c9f3b413f0c231291fe3fc5bb81c1de414958d91162dfb4837e24e2bf1ad4d0",
+        "engine": "d0b773633a546a7f319c346b84e4e5dedf6f6c0f2487dd5664c4e41405061e0a",
+        "extra_cap": 994,
+        "first": 3584,
+        "index": 4,
+        "model": "5a2e0b3735e7239a5559a9f07e945e5b15af4a6d0f494edbd052816670b41585",
+        "objective": "memory",
+        "reference": true,
+        "schema": 1,
+        "starts": 1024
+      }
+    },
+    "schema": "duet.pair/1"
+  },
+  "receipt": "d448f50055f6a543059564e23f99c324393c1a7d64341e065ae016297d7e5595",
+  "revision": "aefaf369fbdbeb3f034b66a0dbdb692e516488adc65a830abe611f38bac69e51",
+  "schema": "duet.public-result/1",
+  "surveys": {
+    "D": {
+      "agent_decisions": 6408075796,
+      "entrants": 219,
+      "extinct_before_challenge": 805,
+      "false_alarms": 2,
+      "flagged": 13,
+      "misses": 2,
+      "restricted_survivors": 0,
+      "starts": 1024,
+      "survived": 13,
+      "world_ticks": 13938183
+    },
+    "E": {
+      "agent_decisions": 6488728932,
+      "entrants": 220,
+      "extinct_before_challenge": 804,
+      "false_alarms": 1,
+      "flagged": 20,
+      "misses": 2,
+      "restricted_survivors": 0,
+      "starts": 1024,
+      "survived": 21,
+      "world_ticks": 14091268
+    }
+  },
+  "totals": {
+    "challenge_arms": 2505,
+    "challenge_decisions": 4420198965,
+    "challenge_keys": 2304,
+    "challenge_ticks": 12160775,
+    "distinct_challenged_origins": 439,
+    "distinct_followup_origins": 39,
+    "distinct_founders": 2048,
+    "distinct_intact_only_survivors": 34,
+    "events": {
+      "allocation_sensitive": 1,
+      "binary_changes": 2,
+      "eligible_births": 19491,
+      "id_only_changes": 1,
+      "logged_births": 20788,
+      "origin_events_extended": 1,
+      "origins": 4,
+      "selected_births": 12,
+      "suffix_contexts": 4,
+      "suffix_pattern_matches": 1,
+      "suffix_surviving_sham": 2,
+      "zero_copy_births": 8
+    },
+    "extra_branches": 1627,
+    "measured_decisions": 17011324124,
+    "measured_ticks": 38916678,
+    "missions": 2,
+    "origins_with_repeated_controls": 29,
+    "origins_with_repeated_pulses": 16,
+    "pulses_by_duration": {
+      "256": 15,
+      "512": 16
+    },
+    "recovery": {
+      "additional_contexts": 58,
+      "additional_errors": 102,
+      "additional_pulses": 275,
+      "eligible_additional_contexts": 55,
+      "original_errors": 54,
+      "original_origins": 29,
+      "original_pulses": 145,
+      "original_reversals": 3,
+      "origins_with_eligible_additional_contexts": 28,
+      "selected_rule": "rich"
+    },
+    "repeat": {
+      "contexts": 24,
+      "discovery_origins": 16,
+      "excluded": 0,
+      "excluded_intact_failure": 0,
+      "excluded_sustained_only": 0,
+      "excluded_sustained_survival": 0,
+      "matched": 24,
+      "matched_both_die": 7,
+      "matched_both_survive": 7,
+      "matched_longer_only": 2,
+      "matched_shorter_only": 8,
+      "matched_ties": 14,
+      "original_reversals": 3,
+      "origins_with_any_matched_reversal": 1,
+      "origins_with_matched_controls": 3,
+      "selected_origins": 3
+    },
+    "repeated_intact_controls": 77,
+    "repeated_sustained_controls": 93,
+    "repeated_timing_pulses": 31,
+    "stages": {
+      "births": {
+        "challenge_agent_decisions": 306971680,
+        "challenge_world_ticks": 815850,
+        "distinct_origins": 4,
+        "executions": 68,
+        "repeated_intact": 16
+      },
+      "fields": {
+        "challenge_agent_decisions": 285795407,
+        "challenge_world_ticks": 760869,
+        "distinct_origins": 32,
+        "executions": 128
+      },
+      "masks": {
+        "challenge_agent_decisions": 570920775,
+        "challenge_world_ticks": 1531558,
+        "distinct_origins": 16,
+        "executions": 222,
+        "repeated_intact": 16,
+        "repeated_sustained": 32
+      },
+      "recovery": {
+        "challenge_agent_decisions": 1413968750,
+        "challenge_world_ticks": 3775470,
+        "distinct_origins": 29,
+        "executions": 594,
+        "repeated_intact": 29,
+        "repeated_pulse": 31,
+        "repeated_sustained": 29
+      },
+      "reference": {
+        "challenge_agent_decisions": 871465982,
+        "challenge_world_ticks": 2284757,
+        "distinct_origins": 32,
+        "executions": 384
+      },
+      "repeat": {
+        "challenge_agent_decisions": 309141988,
+        "challenge_world_ticks": 745904,
+        "distinct_origins": 3,
+        "executions": 96
+      },
+      "survey": {
+        "challenge_agent_decisions": 305679569,
+        "challenge_world_ticks": 1273548,
+        "distinct_origins": 439,
+        "executions": 878
+      },
+      "timing": {
+        "challenge_agent_decisions": 356254814,
+        "challenge_world_ticks": 972819,
+        "distinct_origins": 16,
+        "executions": 135,
+        "repeated_intact": 16,
+        "repeated_sustained": 32
+      }
+    },
+    "survey": {
+      "agent_decisions": 12896804728,
+      "entrants": 439,
+      "extinct_before_challenge": 1609,
+      "false_alarms": 3,
+      "flagged": 33,
+      "misses": 4,
+      "restricted_survivors": 0,
+      "starts": 2048,
+      "survived": 34,
+      "world_ticks": 28029451
+    },
+    "unspent": 361
+  }
+}

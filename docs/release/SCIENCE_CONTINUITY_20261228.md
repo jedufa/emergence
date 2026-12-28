@@ -58,3 +58,31 @@ identities on every other commit and checks all historical source blobs.
 The older already-reviewed inert schema identifier remains an exact
 historical-only content exception. The source manifest is regenerated after
 consolidation.
+
+## Second consolidation
+
+| Branch integrated | Pinned head |
+| --- | --- |
+| main (research assist and remote gateway) | `225825fa3934dab151196f06d9edb23856ddf8df` |
+| codex/duet-five-hour-admission | `13e25fdd8465aa48e362b5f7b58433a18337a2f1` |
+| codex/duet-budgeted-campaign | `6074e9719ff8e1378ef48936b3710deef18353cc` |
+| codex/duet-overnight-preparation | `af789d161b180dc6b23bed7a724e3a24b0aec300` |
+| codex/emergence-investigator-blind-20261228 | `4c84b74795e6f8d890025b942a608caa64534e04` |
+
+The overnight preparation head contains both older GPU admission histories.
+Preserve the newer main runner's read-only audit, strict stage inventory,
+and failure handling. Integrate the private reservation check and the
+admission wrapper. The registered overnight assignments have known
+collisions and still require an explicit amendment before launch.
+Earlier runner identities are accepted only in the read-only audit with
+all other scientific and production pins matching.
+
+The investigator component retains its birth, blind, causal and review
+workflows alongside the optional consultation manager. Current component
+and repository manifests are rebuilt against the merged tree. Use the
+original pinned investigator commit for exact 1.0.0 source verification.
+The compact research regression selector covers the expanded investigator
+and the added GPU admission modules. No production kernel, scientific
+plan or existing run was changed by integration. GPU execution was not
+attempted. The admission and budget tests require PyTorch on the
+target host and could not be run in this environment.
