@@ -486,19 +486,19 @@
       "track": "cpu",
       "kind": "next",
       "confidence": "planned",
-      "text": "D8 synthetic held-out calibration passed scoped targets; native D2 remains unproven. Measure unselected evolved circuits and integrate identity-preserving native individual probes. D5 continuity remains a priority.",
+      "text": "D8 synthetic calibration passed; unselected early/late censuses found persistence without actionable readout at fixed samples. Implement native individual scoring adapter then ecological cue/feedback assay; durable D5 restart remains open after successful in-process copy checks.",
       "evidence": [
         {
-          "at": "ROADMAP.md:24",
-          "sha256": "4d57eb564b47fa0a421ee284e61547d15061e099c0c055daa75835e5fd8b80dd"
+          "at": "examples/research/duet/autopilot/lifetime/NATIVE_NEXT.md:3",
+          "sha256": "ad1d368c589d515dc69eb1463e4bc4724ab9d48ce0fa606575820f67ebdb6861"
         },
         {
-          "at": "examples/research/duet/autopilot/lifetime/RESULTS.md:5",
-          "sha256": "dad2b1a4e1955049a271fc3c0d42089582a126795dd9dcb8dc0cda1c8f55111d"
+          "at": "examples/research/duet/autopilot/lifetime/NATIVE_NEXT.md:10",
+          "sha256": "ad1d368c589d515dc69eb1463e4bc4724ab9d48ce0fa606575820f67ebdb6861"
         },
         {
-          "at": "examples/research/duet/autopilot/lifetime/README.md:70",
-          "sha256": "8b6e41a09801cbe70c2e60fafbc9d2bba54794f9f20ab5bed9d77a1527493aac"
+          "at": "examples/research/duet/autopilot/lifetime/continuity/README.md:3",
+          "sha256": "ea073068aa8db0f84be93b4634aa34d363ceec8f6c33b86a12405b16e8c62fef"
         }
       ]
     },
@@ -584,6 +584,44 @@
         {
           "at": "examples/research/duet/autopilot/lifetime/RESULTS.md:44",
           "sha256": "dad2b1a4e1955049a271fc3c0d42089582a126795dd9dcb8dc0cda1c8f55111d"
+        }
+      ]
+    },
+    {
+      "id": "unselected-memory",
+      "track": "cpu",
+      "kind": "limitation",
+      "confidence": "observed",
+      "text": "Same 256 origins early and late. 73 early eligible, 55 late; late 26 active self-links and 17 also sensory weights. Two late private hidden differences persist through 64 bounded varying readings, but all motor vectors and winners unchanged because signs are unchanged. Fixed samples, not causal elapsed-time effect or learning.",
+      "evidence": [
+        {
+          "at": "examples/research/duet/autopilot/lifetime/longitudinal/README.md:3",
+          "sha256": "f92edc8348a945897e784ea4bbe246733edf3cb2a5174f3374cb02a0b66e43a9"
+        },
+        {
+          "at": "examples/research/duet/autopilot/lifetime/longitudinal/README.md:17",
+          "sha256": "f92edc8348a945897e784ea4bbe246733edf3cb2a5174f3374cb02a0b66e43a9"
+        },
+        {
+          "at": "examples/research/duet/autopilot/lifetime/longitudinal/README.md:36",
+          "sha256": "f92edc8348a945897e784ea4bbe246733edf3cb2a5174f3374cb02a0b66e43a9"
+        }
+      ]
+    },
+    {
+      "id": "recurrence-continuity",
+      "track": "cpu",
+      "kind": "finding",
+      "confidence": "observed",
+      "text": "Three archived fixtures \u00d7 three split offsets reproduced exact in-process copies in both native builds, including births before and after the splits. No on-disk cross-process restoration or GPU conclusion.",
+      "evidence": [
+        {
+          "at": "examples/research/duet/autopilot/lifetime/continuity/README.md:3",
+          "sha256": "ea073068aa8db0f84be93b4634aa34d363ceec8f6c33b86a12405b16e8c62fef"
+        },
+        {
+          "at": "examples/research/duet/autopilot/lifetime/continuity/README.md:13",
+          "sha256": "ea073068aa8db0f84be93b4634aa34d363ceec8f6c33b86a12405b16e8c62fef"
         }
       ]
     }
