@@ -143,14 +143,36 @@ class Checks(unittest.TestCase):
         self.reject("physical tick floor")
 
     def test_held_snapshot_may_include_unconfirmed_work(self):
-        p, r = deepcopy(self.panels["copy8192"])
+        p, finished = deepcopy(self.panels["copy8192"])
+        r = finished["prior_hold"]
         self.assertEqual(v.check(p, r), {})
         r["rows"]["in_flight_rows"] = 129
         with self.assertRaisesRegex(ValueError, "in_flight_rows"):
             v.check(p, r)
 
+    def test_recovery_must_match_prior_plan_and_stale_counters(self):
+        p, r = deepcopy(self.panels["copy8192"])
+        r["prior_hold"]["plan_sha256"] = "0"*64
+        with self.assertRaisesRegex(ValueError, "plan_sha256"):
+            v.check(p, r)
+        p, r = deepcopy(self.panels["intact_lag"])
+        self.assertEqual(r["performance"]["active_batch_seconds"], 0)
+        self.assertTrue(v.check(p, r))
+        r["performance"]["eta_seconds"] = 42
+        with self.assertRaisesRegex(ValueError, "eta_seconds"):
+            v.check(p, r)
+        del r["prior_hold"]
+        with self.assertRaisesRegex(ValueError, "eta_method"):
+            v.check(p, r)
+
+    def test_repaired_version_requires_registered_analysis(self):
+        self.record["source_revision"] = self.summary["source_revision"] = v.REPAIRED
+        self.reject("analysis_sha256")
+        self.summary["analysis_sha256"] = v.ANALYSES[v.REPAIRED]
+        self.assertTrue(v.check(self.plan, self.record))
+
     def test_held_is_never_an_outcome(self):
-        p, r = next((p, r) for p, r in self.panels.values() if r["state"] == "held")
+        p, r = next((p, r["prior_hold"]) for p, r in self.panels.values() if "prior_hold" in r)
         self.assertEqual(v.check(p, r), {})
         with self.assertRaisesRegex(ValueError, "held attempt"):
             v.check(p, dict(r, summary=self.summary))

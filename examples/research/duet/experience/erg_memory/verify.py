@@ -18,7 +18,9 @@ CHALLENGE = 14_400
 # Bind each deployed analysis to the source recorded on its frozen plan.
 ORIGINAL = "9059fb287ae1cf979b378b662818895a20f403e2"
 EXPANDED = "827b8358421880ae7b45740425e3a79122f5c83e"
+REPAIRED = "45a77d68cec75347e6039747cb3abd9b854f186a"
 ANALYSES = {
+    REPAIRED: "5c05d746293bec914389158324a3fed822d0fe48b6a570a0faab7d2cf743cca0",
     ORIGINAL: "19ff1b691e48bf3ce25d8f317476eb724dfc1798ce8d20052faf10dea6da46c9",
     EXPANDED: "5c05d746293bec914389158324a3fed822d0fe48b6a570a0faab7d2cf743cca0",
 }
@@ -100,9 +102,27 @@ def check_work(plan, record, complete):
     done = count(rows, "committed_rows", total)
     batches = count(rows, "committed_batches", done)
     require(done <= batches * plan["max_batch_width"], "batch coverage")
+    prior = record.get("prior_hold")
+    if prior is not None:
+        require(complete and "prior_hold" not in prior, "invalid recovery")
+        exact(prior, state="held", terminal_reason="gpu_telemetry_unknown",
+              **{k: record[k] for k in ("engine_sha256", "source_revision",
+                                        "native_plan_sha256", "plan_sha256")})
+        check(plan, prior)
+        require(timestamp(prior["updated_at"]) <= timestamp(record["updated_at"]), "hold time")
+        for key in ("committed_rows", "committed_batches"):
+            require(prior["rows"][key] <= rows[key], "recovery progress")
+        for key in ("logical_world_ticks", "physical_world_ticks"):
+            require(prior["performance"][key] <= perf[key], "recovery ticks")
     if complete:
         exact(rows, committed_rows=total, in_flight_rows=0)
-        exact(perf, eta_method=None, eta_seconds=None)
+        if prior is None:
+            exact(perf, eta_method=None, eta_seconds=None)
+        else:
+            # Host recovery kept these fields from the stopped attempt.
+            # They cannot measure throughput across a restart.
+            exact(perf, **{k: prior["performance"][k] for k in
+                           ("eta_method", "eta_seconds", "active_batch_seconds")})
     else:
         # A hold can retain the last *observed* in-flight count. It does
         # not certify completion, ongoing activity, or any of those rows.
@@ -116,7 +136,7 @@ def check_work(plan, record, complete):
         value = perf[key]
         require(type(value) in (float, int) and math.isfinite(value) and value >= 0, key)
     active, elapsed = perf["active_batch_seconds"], perf["elapsed_seconds"]
-    require(active <= elapsed + 1 and (not done or active > 0), "elapsed time")
+    require(active <= elapsed + 1 and (not done or active > 0 or prior is not None), "elapsed time")
     if complete:
         require(elapsed > 0 and perf["charged_gpu_seconds"] <= plan["budget"]["max_gpu_seconds"]
                 and elapsed <= plan["budget"]["max_elapsed_seconds"], "elapsed or charged budget")

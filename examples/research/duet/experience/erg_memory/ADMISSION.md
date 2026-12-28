@@ -54,3 +54,25 @@ can be sampled on opposite sides of a process exit.
 Stop the remaining 8,192 submissions pending reconciliation. The original
 three large attempts are preserved. The new primary check uses a smaller
 cohort and separate assignments. No held prefix supplies any outcome.
+
+## Recovery on 28 December 2026
+
+Authenticated status at 17:38:23 UTC showed a free GPU, zero active and
+queued jobs, no holds and enabled native admission. Capability metadata
+identified revision 45a77d68c. The new frozen plan retains the previous
+engine and analysis hashes. The six held originals were retrieved by
+their existing identities. All six now have complete native audits and
+verified summary bytes. They retain their original source revisions.
+Each final record contains its previous observation in prior_hold.
+Counting only the final state adds 79,766 rows, with no second vote for
+the observed partial work. Recovered overlaps agree with completed
+comparisons at the same sample size. No held request was resubmitted.
+
+The host kept the original hold's active batch seconds and ETA in all six
+recovered results. Three still show zero active seconds. The verifier
+checks those values against the earlier observation and keeps ordinary
+completion checks strict. Exclude the inherited rates from speed analysis.
+Duration contrasts use cumulative logical world ticks only. A complete
+recovery permits the remaining registered withdrawal versus substitution
+pair. The intact versus substitution and withdrawal versus intact pairs
+are already available. No further structural rerun is necessary.
