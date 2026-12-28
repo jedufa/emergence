@@ -13,6 +13,9 @@ when the remote agent, tunnel or consultation provider is unavailable.
 Companion: [OpenAPI draft](remote_gateway.openapi.json). Its paths, payloads and
 limits are proposals, not existing URLs. All example identifiers, hostnames,
 profiles and figures in this design are illustrative.
+See the [implementation plan](REMOTE_RESEARCH_GATEWAY_IMPLEMENTATION.md)
+for the source review and commissioning gates. The [local gateway guide](gateway/README.md)
+covers the implemented fixture and stopped-run observation paths.
 
 The [shared CPU/GPU scientific lifecycle](../../../../docs/release/CPU_GPU_RESEARCH_TRACKS.md) governs both adapters as peers, with independent availability and no implicit backend fallback. The local `assist tracks` command now provides a common read-only projection of existing scheduler status; remote submission and GPU consultation remain proposed.
 
@@ -390,7 +393,7 @@ implemented server side, not dependent on client validation.
 | --- | --- |
 | GET /status | workstation heartbeat, capabilities revision, policy/lease state, aggregate resources, queue, freshness |
 | GET /capabilities | enabled vs unsupported templates, engine digests, controls/params, analysis IDs and limits; no secrets |
-| POST /plans/preflight | validate proposal, resolve/freeze plan, estimate and tentative allocation; returns plan_id, digest, expires_at, cost, holds |
+| POST /plans/preflight | enqueue bounded proposal validation and plan freeze; return a durable command receipt, with plan_id in command lookup after settlement |
 | GET /plans/{id} | retrieve scoped frozen-plan descriptor, exact digest and decision/expiry |
 | POST /jobs | admit plan by ID+digest+grant; 202 durable job reference; no code execution on request thread |
 | GET /jobs | reconnect using owner-scoped cursor, state filter, bounded limit |
@@ -405,7 +408,7 @@ implemented server side, not dependent on client validation.
 | GET /commands/{id} | original command and current settlement/status; lookup lost-reply outcome |
 
 Authentication required everywhere (optional separate non-sensitive health
-route not part of v1). Expected status: 200 read/preflight, 202 committed
+route not part of v1). Expected status: 200 read, 202 committed
 command receipt, 400 malformed, 401 missing/expired authentication, 403
 scope/grant violation, 404 unknown/not visible, 409 conflicting replay,
 revision/plan mismatch or invalid state; 410 expired cursor/plan/export,

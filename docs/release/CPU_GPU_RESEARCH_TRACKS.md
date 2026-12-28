@@ -57,7 +57,7 @@ same report on each host and retain its source identity alongside evidence.
 | Execution | Birth investigator, paired campaigns, series, consultation supervisor, other documented CPU studies | Admitted vector4 production and overnight schedules |
 | Native status and audit | Existing CPU status/receipts and offline auditors | Existing GPU status/locks and offline auditors |
 | Agent consultation | Implemented, opt-in, bounded, validated proposals and deterministic fallback | Same policy; automatic proposal compilation/dispatch not yet implemented |
-| Remote gateway | Proposed adapter | Proposed adapter |
+| Remote gateway | Local Assist workflow | Read-only native history and fixture submission. Native admission disabled. |
 
 When consultation is enabled, it advises and never owns admission,
 scheduling or evidence. On timeout, unavailable provider, bad response or

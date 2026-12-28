@@ -1,7 +1,7 @@
 {
   "schema_version": "emergence_historical_privacy_exceptions_v1",
   "historical_commit_identities": {
-    "reason": "Owner-approved preservation of exact already-public scientific commit identities. These immutable commit IDs are the entire exception; new commits must use a privacy-protected identity.",
+    "reason": "Owner-approved preservation of exact already-public scientific commit identities. The exact GitHub-signed web merge of PR 3 is included for its service committer. These immutable commit IDs are the entire exception. New commits must use a privacy-protected identity.",
     "commits": [
       "0059112012da13e9d2625b3257536a3745886955",
       "008cf08a21cbd0ffd1dc3347c3617a40c3ff3cb4",
@@ -102,6 +102,7 @@
       "3b7d0f6ac986dc11feb28a74ac67a64ab6d1a388",
       "3bbcded34c82e20cce6c319476fcc80d47e75a6c",
       "3cb6a11d5b0ffb6acb56fac0f9d7a69db8376f12",
+      "3dafa8fee0ad0f577fe8f421bec10dd3ed325a8a",
       "3e6a32493738a73406991224c1967543ac9841ef",
       "3e8dcae5413039b14e5b4afd4139d614a6c43f44",
       "3ff920fe4bb587382c5fd78f67e76b953b76a530",
