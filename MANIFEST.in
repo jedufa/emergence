@@ -4824,6 +4824,7 @@ include tests/regression_nightly.sh
 include tests/regression_quick.sh
 include tests/regression_strong.sh
 include tests/release/test_installed_source_identity.py
+include tests/release/test_merge_identity.py
 include tests/release/test_paired_cpu_usage.py
 include tests/release/test_privacy_guard.py
 include tests/release/test_public_runtime_policy.py
