@@ -140,6 +140,13 @@ def verify(sections,node):
         'choices':[(C+'tighter.py',),(C+'actual.py',),(C+'residual.py',),(C+'past.py',),
                    (D+'activation/audit.py',),(D+'activation/subsets.py',)],
         'conditional':[(N+'verify.py',)],
+        'memory':[(D+script,) for script in (
+            'lineage/verify.py','lineage/assembly/verify.py','lineage/function/verify.py',
+            'lineage/routes/analyze.py','lineage/natural/verify.py','lineage/phase/verify.py',
+            'establishment/audit.py','establishment/replication/replicate.py',
+            'establishment/replication/compare.py','feedback/timing/study.py',
+            'panel_audit.py','readings/routes/analyze.py','outcomes/period/analyze.py',
+            'outcomes/period/fields/analyze.py','outcomes/period/paths/analyze.py')],
         'matched':[(N+'matched/verify.py',),(N+'matched/controls.py',),(N+'matched/check_foraging.py',)],
         'growth':[(D+'analyze.py',),(D+'crosscheck.py',),(D+'withdrawal/audit.py',),(D+'withdrawal/rows.py',),(D+'withdrawal/follow.py',),(D+'controls.py',),
                   (D+'activation/audit.py','--panel',HERE/D/'data/panel.csv')],
@@ -171,7 +178,7 @@ def verify(sections,node):
 
 if __name__=='__main__':
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument('--section',action='append',help='choices, conditional, matched, growth, linkage, price or switch')
+    cli.add_argument('--section',action='append',help='choices, conditional, matched, memory, growth, linkage, price or switch')
     cli.add_argument('--history',action='store_true',help='also verify first protocol commits in full public clone')
     cli.add_argument('--node',action='store_true',help='also run the JavaScript enumeration checks')
     cli.add_argument('--archive',type=Path,help='extracted historical evidence data directory')

@@ -11,8 +11,8 @@ multiple readings.
 The earlier [timing test](../../feedback/timing/README.md) supplied
 a useful delay after development. Here each population started with
 random native policies and empty additional memory. Every agent could
-receive its own signed harvest and energy. It got no clock, supplied
-delay or preferred action. Development, inheritance and the later
+receive its own signed harvest and energy. No field phase, desired delay or preferred action was provided.
+Ordinary features such as age were retained. Development, inheritance and the later
 challenge all occurred in the same period, starting from the first
 tick. The replacements were separate private scoring tests after
 evolution. They were never applied in the intact populations.
@@ -88,6 +88,10 @@ The extra case shows how a substitution that helped once can hurt
 elsewhere. It would be premature to describe the fourth observation
 as harmful. The [per-origin counts](fields/data/summary.csv) and
 [96 records](fields/data/main.csv) include failures.
+
+The [connection census](paths/README.md) examines every entrant,
+including those that went extinct in the challenge. It separately
+measures how often actual decisions used an observation of that age.
 
 ## Reproduction and corrections
 
