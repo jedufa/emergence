@@ -2094,9 +2094,12 @@ include examples/research/duet/autopilot/lifetime/retention/families/README.md
 include examples/research/duet/autopilot/lifetime/retention/families/RETURN.md
 include examples/research/duet/autopilot/lifetime/retention/families/__init__.py
 include examples/research/duet/autopilot/lifetime/retention/families/paths.csv
+include examples/research/duet/autopilot/lifetime/retention/families/rebuild.json
+include examples/research/duet/autopilot/lifetime/retention/families/rebuild.py
 include examples/research/duet/autopilot/lifetime/retention/families/results.json
 include examples/research/duet/autopilot/lifetime/retention/families/run.py
 include examples/research/duet/autopilot/lifetime/retention/families/test_families.py
+include examples/research/duet/autopilot/lifetime/retention/families/test_rebuild.py
 include examples/research/duet/autopilot/lifetime/retention/first.cpp
 include examples/research/duet/autopilot/lifetime/retention/first.json
 include examples/research/duet/autopilot/lifetime/retention/first.py
