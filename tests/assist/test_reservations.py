@@ -75,3 +75,9 @@ class Reservations(unittest.TestCase):
             (target/"assignments.csv").write_bytes(b"changed")
             with self.assertRaisesRegex(ValueError, "missing or changed"):
                 research.experiment(args)
+
+    def test_signal_fields_are_reserved_before_any_results(self):
+        for first in (1707100171,1717100197):
+            for key in (first,first+11801*127):
+                with self.subTest(key=key),self.assertRaisesRegex(ValueError,f"scheduled identifier {key}"):
+                    research.check_public({key})

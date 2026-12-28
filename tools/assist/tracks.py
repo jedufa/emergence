@@ -64,38 +64,75 @@ def _branches(root, identity):
                 next="Audit both builds before inspecting outcomes. Fields are dependent.")
 
 
+def _receipts(path, keys, controls, source=None):
+    """Count sealed CPU receipts without projecting survival or treatment effects."""
+    from examples.research.duet.experience.duplication.delay.matched import study
+    names = {"-".join(map(str, key)): key for key in [*keys, *controls]}
+    finished, errors = set(), 0
+    if path.is_symlink():
+        raise ValueError("invalid study directory")
+    if not path.exists():
+        return 0, 0
+    if source is not None:
+        with diagnose._regular(path/"source.sha256") as stream:
+            if stream.read(66)!=(source+"\n").encode():
+                raise ValueError("invalid source receipt")
+    for folder in path.iterdir():
+        if source is not None and folder.name in ("source.sha256","source.sha256.tmp"):
+            continue
+        if folder.name not in names or folder.is_symlink() or not folder.is_dir():
+            raise ValueError("invalid case directory")
+        key = names[folder.name]
+        errors += (folder/"attempts.log").exists() or any(folder.glob("fail*.txt"))
+        files = list(folder.glob("*.csv"))
+        if files:
+            if (len(files) != 1 or files[0].is_symlink() or not files[0].is_file()
+                    or files[0].stem != study.digest(files[0])):
+                raise ValueError("ambiguous or changed case receipt")
+            study.checked_table(files[0], [key])
+            if key not in controls:
+                finished.add(key)
+    return len(finished), errors
+
+
+def _signal(root, identity):
+    from examples.research.duet.experience.duplication.delay.matched.signal import run
+    if identity!=run.identity():
+        raise ValueError("unrecognized signal study")
+    controls = run.controls()
+    keys = list(run.assignments())
+    errors = 0
+    counts = {}
+    for mode in run.study.MODES:
+        for arm in run.ARMS:
+            name = arm+"-"+mode
+            historical = [run.study.key(r) for r in controls[arm]]
+            counts[name],issues = _receipts(root/("work-"+name),keys,historical,identity["sources"][name])
+            errors += issues
+    busy = diagnose._busy(root)
+    tables = all((root/(name+".csv")).is_file() for name in counts)
+    sealed = tables and all(n == len(keys) for n in counts.values())
+    return dict(adapter="signal",
+                progress=dict(unit="CPU assignments per build", total=len(keys)*len(run.ARMS),
+                              **{mode:sum(counts[arm+"-"+mode] for arm in run.ARMS) for mode in run.study.MODES}),
+                native=dict(writer_lock=busy, interrupted=not busy and not sealed,
+                            prior_errors=errors, tables=tables),
+                next="Audit both builds before inspecting outcomes. Count each founder once.")
+
+
 def _delay(root):
-    """Report sealed per-case counts, never intermediate survival or treatment results."""
     from examples.research.duet.experience.duplication.delay.matched import study
     identity = diagnose._read(root/"identity.json")
+    if "gpu_exclusions" in identity:
+        return _signal(root,identity)
     if "registration" in identity:
         return _branches(root, identity)
     if identity != study.identity():
         raise ValueError("unrecognized matched study")
     keys = list(study.assignments())
-    names = {"-".join(map(str, key)): key for key in [*keys, *study.native.CONTROLS]}
-    finished = set()
-    errors = 0
-    for mode in study.MODES:
-        path = root/("work-"+mode)
-        if path.is_symlink():
-            raise ValueError("invalid study directory")
-        if not path.exists():
-            continue
-        for folder in path.iterdir():
-            if folder.name not in names or folder.is_symlink() or not folder.is_dir():
-                raise ValueError("invalid case directory")
-            key = names[folder.name]
-            errors += (folder/"attempts.log").exists() or any(folder.glob("fail*.txt"))
-            files = list(folder.glob("*.csv"))
-            if files:
-                if (len(files) != 1 or files[0].is_symlink() or not files[0].is_file()
-                        or files[0].stem != study.digest(files[0])):
-                    raise ValueError("ambiguous or changed case receipt")
-                study.checked_table(files[0], [key])
-                if mode == "main" and key not in study.native.CONTROLS:
-                    finished.add(key)
-    completed, total = len(finished), len(keys)
+    counts = {mode:_receipts(root/("work-"+mode),keys,study.native.CONTROLS) for mode in study.MODES}
+    completed, total = counts["main"][0], len(keys)
+    errors = sum(n for _,n in counts.values())
     busy = diagnose._busy(root)
     sealed = all((root/(mode+".csv")).is_file() for mode in study.MODES) and completed == total
     detail = dict(writer_lock=busy, prior_errors=errors, interrupted=not busy and not sealed,

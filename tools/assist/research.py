@@ -147,7 +147,8 @@ def check_public(keys):
     """Check indexed tables and fixed schedules. Supply private or dynamic keys separately."""
     from examples.research.duet.experience import verify_inheritance_studies as inventory
     from examples.research.duet.experience.cuda import mission
-    founders, fields, _ = design(load(DUP / "delay/matched/spec.json"))
+    fixed = [design(load(DUP / name)) for name in
+             ("delay/matched/spec.json", "delay/matched/signal/spec.json")]
     ranges = [
         # Overnight A/B/C founders and alternate fields.
         *(range(first, first + 4096*256) for first in range(1900000000, 1960000000, 10000000)),
@@ -162,7 +163,7 @@ def check_public(keys):
         # CPU delay/PROTOCOL.md, ENERGY.md and matched/spec.json, even before results.
         *(range(first, first+11801*108, 11801) for first in (1647100013, 1657100033)),
         *(range(first, first+11801*96, 11801) for first in (1667100077, 1677100099)),
-        founders, fields,
+        *(keys for founders, fields, _ in fixed for keys in (founders,fields)),
     ]
     for key in sorted(keys):
         require(key//1000000 not in MISSION_BANDS and not any(key in band for band in ranges),

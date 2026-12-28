@@ -193,3 +193,24 @@ class Brief(unittest.TestCase):
             folder.mkdir(parents=True)
             second = self.invoke("tracks","--cpu",path)["tracks"]["cpu"][0]
             self.assertEqual(second["availability"],"unavailable")
+
+    def test_signal_monitor_counts_no_controls_and_hides_outcomes(self):
+        from examples.research.duet.experience.duplication.delay.matched.signal import run
+        identity = run.identity()
+        (self.root/"identity.json").write_text(json.dumps(identity))
+        folder = self.root/"work-intake-main"
+        folder.mkdir()
+        (folder/"source.sha256").write_text(identity["sources"]["intake-main"]+"\n")
+        row = run.controls()["intake"][-1]
+        case = folder/"-".join(map(str,run.study.key(row)))
+        case.mkdir()
+        data = run.table([row],run.a.HEADER)
+        (case/(hashlib.sha256(data).hexdigest()+".csv")).write_bytes(data)
+        cmd = ["tracks","--cpu",self.root]
+        report = self.invoke(*cmd)["tracks"]["cpu"][0]
+        self.assertEqual(report["adapter"],"signal")
+        self.assertEqual(report["progress"]["total"],256)
+        self.assertEqual(report["progress"]["main"],0)
+        self.assertNotIn(str(row["seed"]),str(report))
+        (folder/"source.sha256").write_text("mismatch")
+        self.assertEqual(self.invoke(*cmd)["tracks"]["cpu"][0]["availability"],"unavailable")
