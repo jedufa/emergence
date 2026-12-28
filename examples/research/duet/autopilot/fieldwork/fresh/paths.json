@@ -1,0 +1,1007 @@
+{
+  "cases": [
+    {
+      "classification": "Numbering sensitive",
+      "exclusions": [
+        {
+          "adjacent_tick": 1496,
+          "base": "reserve",
+          "base_first": {
+            "child": 170512,
+            "mate": 170139,
+            "tick": 1497
+          },
+          "edited_first": {
+            "child": 170516,
+            "mate": 170139,
+            "tick": 1499
+          },
+          "end_adjacent": 0,
+          "end_base": 0,
+          "end_edited": 512,
+          "excluded_tick": 1497,
+          "first_mating_at_target": true,
+          "parent": "a",
+          "repeats": [
+            {
+              "base_first": {
+                "child": 170511,
+                "mate": 170402,
+                "tick": 1495
+              },
+              "edited_first": {
+                "child": 170511,
+                "mate": 170402,
+                "tick": 1495
+              },
+              "end_base": 484,
+              "end_edited": 484,
+              "end_intact": 494,
+              "excluded_tick": 1497,
+              "field": 3703145777,
+              "first_mating_at_target": false,
+              "parent": "a",
+              "same_id_delay": null,
+              "same_prior_partner": false
+            },
+            {
+              "base_first": {
+                "child": 170511,
+                "mate": 170139,
+                "tick": 1497
+              },
+              "edited_first": {
+                "child": 170512,
+                "mate": 170139,
+                "tick": 1499
+              },
+              "end_base": 0,
+              "end_edited": 470,
+              "end_intact": 479,
+              "excluded_tick": 1497,
+              "field": 3703211314,
+              "first_mating_at_target": true,
+              "parent": "a",
+              "same_id_delay": 2,
+              "same_prior_partner": true
+            },
+            {
+              "base_first": {
+                "child": 170512,
+                "mate": 170139,
+                "tick": 1497
+              },
+              "edited_first": {
+                "child": 170514,
+                "mate": 170139,
+                "tick": 1499
+              },
+              "end_base": 496,
+              "end_edited": 502,
+              "end_intact": 495,
+              "excluded_tick": 1497,
+              "field": 3703276851,
+              "first_mating_at_target": true,
+              "parent": "a",
+              "same_id_delay": 2,
+              "same_prior_partner": true
+            },
+            {
+              "base_first": {
+                "child": 170511,
+                "mate": 170402,
+                "tick": 1495
+              },
+              "edited_first": {
+                "child": 170511,
+                "mate": 170402,
+                "tick": 1495
+              },
+              "end_base": 428,
+              "end_edited": 428,
+              "end_intact": 489,
+              "excluded_tick": 1497,
+              "field": 3703342388,
+              "first_mating_at_target": false,
+              "parent": "a",
+              "same_id_delay": null,
+              "same_prior_partner": false
+            }
+          ],
+          "same_id_delay": 2,
+          "same_prior_partner": true
+        },
+        {
+          "adjacent_tick": 1496,
+          "base": "pay_b",
+          "base_first": {
+            "child": 170512,
+            "mate": 170139,
+            "tick": 1497
+          },
+          "edited_first": {
+            "child": 170516,
+            "mate": 170139,
+            "tick": 1499
+          },
+          "end_adjacent": 0,
+          "end_base": 0,
+          "end_edited": 512,
+          "excluded_tick": 1497,
+          "first_mating_at_target": true,
+          "parent": "a",
+          "repeats": [],
+          "same_id_delay": 2,
+          "same_prior_partner": true
+        }
+      ],
+      "readings": [
+        {
+          "both_flipped": false,
+          "comparisons": [
+            {
+              "arm": "escrow",
+              "balance": 54,
+              "changed_end": 472,
+              "changed_reading": 69,
+              "end": 461,
+              "reading": 54
+            },
+            {
+              "arm": "pay_b",
+              "balance": 69,
+              "changed_end": 494,
+              "changed_reading": 54,
+              "end": 0,
+              "reading": 69
+            }
+          ],
+          "parent": "a"
+        }
+      ],
+      "seed": 2418815315,
+      "uid": 170508
+    },
+    {
+      "classification": "Numbering sensitive",
+      "exclusions": [],
+      "readings": [],
+      "seed": 2408396293,
+      "uid": 163882
+    },
+    {
+      "classification": "Numbering sensitive",
+      "exclusions": [
+        {
+          "adjacent_tick": 824,
+          "base": "pay_b",
+          "base_first": {
+            "child": 164222,
+            "mate": 164192,
+            "tick": 825
+          },
+          "edited_first": {
+            "child": 164223,
+            "mate": 164192,
+            "tick": 826
+          },
+          "end_adjacent": 0,
+          "end_base": 0,
+          "end_edited": 512,
+          "excluded_tick": 825,
+          "first_mating_at_target": true,
+          "parent": "a",
+          "repeats": [
+            {
+              "base_first": {
+                "child": 164222,
+                "mate": 164192,
+                "tick": 825
+              },
+              "edited_first": {
+                "child": 164223,
+                "mate": 164192,
+                "tick": 826
+              },
+              "end_base": 512,
+              "end_edited": 500,
+              "end_intact": 0,
+              "excluded_tick": 825,
+              "field": 3703145777,
+              "first_mating_at_target": true,
+              "parent": "a",
+              "same_id_delay": 1,
+              "same_prior_partner": true
+            },
+            {
+              "base_first": {
+                "child": 164221,
+                "mate": 164192,
+                "tick": 825
+              },
+              "edited_first": {
+                "child": 164222,
+                "mate": 164192,
+                "tick": 826
+              },
+              "end_base": 512,
+              "end_edited": 0,
+              "end_intact": 512,
+              "excluded_tick": 825,
+              "field": 3703211314,
+              "first_mating_at_target": true,
+              "parent": "a",
+              "same_id_delay": 1,
+              "same_prior_partner": true
+            },
+            {
+              "base_first": {
+                "child": 164221,
+                "mate": 164192,
+                "tick": 825
+              },
+              "edited_first": {
+                "child": 164221,
+                "mate": 164192,
+                "tick": 826
+              },
+              "end_base": 511,
+              "end_edited": 467,
+              "end_intact": 512,
+              "excluded_tick": 825,
+              "field": 3703276851,
+              "first_mating_at_target": true,
+              "parent": "a",
+              "same_id_delay": 1,
+              "same_prior_partner": true
+            },
+            {
+              "base_first": {
+                "child": 164240,
+                "mate": 164192,
+                "tick": 875
+              },
+              "edited_first": {
+                "child": 164240,
+                "mate": 164192,
+                "tick": 875
+              },
+              "end_base": 512,
+              "end_edited": 512,
+              "end_intact": 512,
+              "excluded_tick": 825,
+              "field": 3703342388,
+              "first_mating_at_target": false,
+              "parent": "a",
+              "same_id_delay": null,
+              "same_prior_partner": false
+            }
+          ],
+          "same_id_delay": 1,
+          "same_prior_partner": true
+        }
+      ],
+      "readings": [
+        {
+          "both_flipped": false,
+          "comparisons": [
+            {
+              "arm": "escrow",
+              "balance": 54,
+              "changed_end": 512,
+              "changed_reading": 69,
+              "end": 512,
+              "reading": 54
+            },
+            {
+              "arm": "pay_b",
+              "balance": 69,
+              "changed_end": 512,
+              "changed_reading": 54,
+              "end": 0,
+              "reading": 69
+            }
+          ],
+          "parent": "a"
+        },
+        {
+          "both_flipped": false,
+          "comparisons": [
+            {
+              "arm": "pay_b",
+              "balance": 50,
+              "changed_end": 0,
+              "changed_reading": 65,
+              "end": 0,
+              "reading": 50
+            },
+            {
+              "arm": "reserve",
+              "balance": 65,
+              "changed_end": 512,
+              "changed_reading": 50,
+              "end": 512,
+              "reading": 65
+            }
+          ],
+          "parent": "b"
+        }
+      ],
+      "seed": 2408396293,
+      "uid": 164219
+    },
+    {
+      "classification": "Numbering sensitive",
+      "exclusions": [
+        {
+          "adjacent_tick": 286,
+          "base": "reserve",
+          "base_first": {
+            "child": 168958,
+            "mate": 168887,
+            "tick": 287
+          },
+          "edited_first": {
+            "child": 168960,
+            "mate": 168887,
+            "tick": 288
+          },
+          "end_adjacent": 0,
+          "end_base": 0,
+          "end_edited": 0,
+          "excluded_tick": 287,
+          "first_mating_at_target": true,
+          "parent": "a",
+          "repeats": [],
+          "same_id_delay": 1,
+          "same_prior_partner": true
+        },
+        {
+          "adjacent_tick": 286,
+          "base": "refund",
+          "base_first": {
+            "child": 168958,
+            "mate": 168887,
+            "tick": 287
+          },
+          "edited_first": {
+            "child": 168960,
+            "mate": 168887,
+            "tick": 288
+          },
+          "end_adjacent": 0,
+          "end_base": 0,
+          "end_edited": 332,
+          "excluded_tick": 287,
+          "first_mating_at_target": true,
+          "parent": "a",
+          "repeats": [
+            {
+              "base_first": {
+                "child": 168958,
+                "mate": 168887,
+                "tick": 287
+              },
+              "edited_first": {
+                "child": 168958,
+                "mate": 168887,
+                "tick": 289
+              },
+              "end_base": 458,
+              "end_edited": 480,
+              "end_intact": 0,
+              "excluded_tick": 287,
+              "field": 3703145777,
+              "first_mating_at_target": true,
+              "parent": "a",
+              "same_id_delay": 2,
+              "same_prior_partner": true
+            },
+            {
+              "base_first": {
+                "child": 168958,
+                "mate": 168887,
+                "tick": 287
+              },
+              "edited_first": {
+                "child": 168959,
+                "mate": 168887,
+                "tick": 288
+              },
+              "end_base": 460,
+              "end_edited": 0,
+              "end_intact": 0,
+              "excluded_tick": 287,
+              "field": 3703211314,
+              "first_mating_at_target": true,
+              "parent": "a",
+              "same_id_delay": 1,
+              "same_prior_partner": true
+            },
+            {
+              "base_first": {
+                "child": 168957,
+                "mate": 168887,
+                "tick": 287
+              },
+              "edited_first": {
+                "child": 168959,
+                "mate": 168887,
+                "tick": 288
+              },
+              "end_base": 492,
+              "end_edited": 0,
+              "end_intact": 488,
+              "excluded_tick": 287,
+              "field": 3703276851,
+              "first_mating_at_target": true,
+              "parent": "a",
+              "same_id_delay": 1,
+              "same_prior_partner": true
+            },
+            {
+              "base_first": {
+                "child": 168957,
+                "mate": 168887,
+                "tick": 287
+              },
+              "edited_first": {
+                "child": 168958,
+                "mate": 168887,
+                "tick": 289
+              },
+              "end_base": 0,
+              "end_edited": 282,
+              "end_intact": 0,
+              "excluded_tick": 287,
+              "field": 3703342388,
+              "first_mating_at_target": true,
+              "parent": "a",
+              "same_id_delay": 2,
+              "same_prior_partner": true
+            }
+          ],
+          "same_id_delay": 1,
+          "same_prior_partner": true
+        }
+      ],
+      "readings": [
+        {
+          "both_flipped": false,
+          "comparisons": [
+            {
+              "arm": "pay_a",
+              "balance": 65,
+              "changed_end": 449,
+              "changed_reading": 80,
+              "end": 449,
+              "reading": 65
+            },
+            {
+              "arm": "reserve",
+              "balance": 80,
+              "changed_end": 369,
+              "changed_reading": 65,
+              "end": 0,
+              "reading": 80
+            }
+          ],
+          "parent": "a"
+        },
+        {
+          "both_flipped": true,
+          "comparisons": [
+            {
+              "arm": "escrow",
+              "balance": 47,
+              "changed_end": 512,
+              "changed_reading": 62,
+              "end": 0,
+              "reading": 47
+            },
+            {
+              "arm": "pay_a",
+              "balance": 62,
+              "changed_end": 0,
+              "changed_reading": 47,
+              "end": 449,
+              "reading": 62
+            }
+          ],
+          "parent": "b"
+        }
+      ],
+      "seed": 2418815315,
+      "uid": 168953
+    },
+    {
+      "classification": "Numbering sensitive",
+      "exclusions": [
+        {
+          "adjacent_tick": 1086,
+          "base": "refund_b",
+          "base_first": {
+            "child": 170905,
+            "mate": 170830,
+            "tick": 1087
+          },
+          "edited_first": {
+            "child": 170906,
+            "mate": 170830,
+            "tick": 1089
+          },
+          "end_adjacent": 0,
+          "end_base": 0,
+          "end_edited": 0,
+          "excluded_tick": 1087,
+          "first_mating_at_target": true,
+          "parent": "b",
+          "repeats": [],
+          "same_id_delay": 2,
+          "same_prior_partner": true
+        },
+        {
+          "adjacent_tick": 1108,
+          "base": "pay_b",
+          "base_first": {
+            "child": 170911,
+            "mate": 170830,
+            "tick": 1109
+          },
+          "edited_first": null,
+          "end_adjacent": 0,
+          "end_base": 0,
+          "end_edited": 512,
+          "excluded_tick": 1109,
+          "first_mating_at_target": true,
+          "parent": "b",
+          "repeats": [
+            {
+              "base_first": {
+                "child": 170918,
+                "mate": 170830,
+                "tick": 1125
+              },
+              "edited_first": {
+                "child": 170918,
+                "mate": 170830,
+                "tick": 1125
+              },
+              "end_base": 0,
+              "end_edited": 0,
+              "end_intact": 466,
+              "excluded_tick": 1109,
+              "field": 3703145777,
+              "first_mating_at_target": false,
+              "parent": "b",
+              "same_id_delay": null,
+              "same_prior_partner": false
+            },
+            {
+              "base_first": null,
+              "edited_first": null,
+              "end_base": 0,
+              "end_edited": 0,
+              "end_intact": 511,
+              "excluded_tick": 1109,
+              "field": 3703211314,
+              "first_mating_at_target": false,
+              "parent": "b",
+              "same_id_delay": null,
+              "same_prior_partner": false
+            },
+            {
+              "base_first": {
+                "child": 170915,
+                "mate": 170830,
+                "tick": 1125
+              },
+              "edited_first": {
+                "child": 170915,
+                "mate": 170830,
+                "tick": 1125
+              },
+              "end_base": 512,
+              "end_edited": 512,
+              "end_intact": 512,
+              "excluded_tick": 1109,
+              "field": 3703276851,
+              "first_mating_at_target": false,
+              "parent": "b",
+              "same_id_delay": null,
+              "same_prior_partner": false
+            },
+            {
+              "base_first": null,
+              "edited_first": null,
+              "end_base": 512,
+              "end_edited": 512,
+              "end_intact": 420,
+              "excluded_tick": 1109,
+              "field": 3703342388,
+              "first_mating_at_target": false,
+              "parent": "b",
+              "same_id_delay": null,
+              "same_prior_partner": false
+            }
+          ],
+          "same_id_delay": null,
+          "same_prior_partner": false
+        }
+      ],
+      "readings": [
+        {
+          "both_flipped": true,
+          "comparisons": [
+            {
+              "arm": "sham",
+              "balance": 49,
+              "changed_end": 0,
+              "changed_reading": 64,
+              "end": 492,
+              "reading": 49
+            },
+            {
+              "arm": "refund_b",
+              "balance": 64,
+              "changed_end": 509,
+              "changed_reading": 49,
+              "end": 0,
+              "reading": 64
+            }
+          ],
+          "parent": "b"
+        }
+      ],
+      "seed": 2406759876,
+      "uid": 170898
+    },
+    {
+      "classification": "Numbering sensitive",
+      "exclusions": [
+        {
+          "adjacent_tick": 222,
+          "base": "reserve",
+          "base_first": {
+            "child": 163964,
+            "mate": 163749,
+            "tick": 221
+          },
+          "edited_first": {
+            "child": 163983,
+            "mate": 163749,
+            "tick": 236
+          },
+          "end_adjacent": 0,
+          "end_base": 0,
+          "end_edited": 512,
+          "excluded_tick": 221,
+          "first_mating_at_target": true,
+          "parent": "a",
+          "repeats": [
+            {
+              "base_first": {
+                "child": 163964,
+                "mate": 163749,
+                "tick": 221
+              },
+              "edited_first": {
+                "child": 163970,
+                "mate": 163749,
+                "tick": 223
+              },
+              "end_base": 0,
+              "end_edited": 0,
+              "end_intact": 512,
+              "excluded_tick": 221,
+              "field": 3703145777,
+              "first_mating_at_target": true,
+              "parent": "a",
+              "same_id_delay": 2,
+              "same_prior_partner": true
+            },
+            {
+              "base_first": {
+                "child": 163964,
+                "mate": 163749,
+                "tick": 221
+              },
+              "edited_first": {
+                "child": 163967,
+                "mate": 163749,
+                "tick": 223
+              },
+              "end_base": 0,
+              "end_edited": 0,
+              "end_intact": 0,
+              "excluded_tick": 221,
+              "field": 3703211314,
+              "first_mating_at_target": true,
+              "parent": "a",
+              "same_id_delay": 2,
+              "same_prior_partner": true
+            },
+            {
+              "base_first": {
+                "child": 163964,
+                "mate": 163749,
+                "tick": 221
+              },
+              "edited_first": {
+                "child": 163967,
+                "mate": 163749,
+                "tick": 223
+              },
+              "end_base": 0,
+              "end_edited": 0,
+              "end_intact": 0,
+              "excluded_tick": 221,
+              "field": 3703276851,
+              "first_mating_at_target": true,
+              "parent": "a",
+              "same_id_delay": 2,
+              "same_prior_partner": true
+            },
+            {
+              "base_first": {
+                "child": 163964,
+                "mate": 163749,
+                "tick": 221
+              },
+              "edited_first": {
+                "child": 163987,
+                "mate": 163749,
+                "tick": 238
+              },
+              "end_base": 512,
+              "end_edited": 512,
+              "end_intact": 0,
+              "excluded_tick": 221,
+              "field": 3703342388,
+              "first_mating_at_target": true,
+              "parent": "a",
+              "same_id_delay": 17,
+              "same_prior_partner": true
+            }
+          ],
+          "same_id_delay": 15,
+          "same_prior_partner": true
+        },
+        {
+          "adjacent_tick": 237,
+          "base": "refund_a",
+          "base_first": {
+            "child": 163985,
+            "mate": 163749,
+            "tick": 238
+          },
+          "edited_first": {
+            "child": 163988,
+            "mate": 163749,
+            "tick": 240
+          },
+          "end_adjacent": 0,
+          "end_base": 0,
+          "end_edited": 0,
+          "excluded_tick": 238,
+          "first_mating_at_target": true,
+          "parent": "a",
+          "repeats": [],
+          "same_id_delay": 2,
+          "same_prior_partner": true
+        }
+      ],
+      "readings": [
+        {
+          "both_flipped": false,
+          "comparisons": [
+            {
+              "arm": "sham",
+              "balance": 64,
+              "changed_end": 0,
+              "changed_reading": 79,
+              "end": 512,
+              "reading": 64
+            },
+            {
+              "arm": "refund_a",
+              "balance": 79,
+              "changed_end": 0,
+              "changed_reading": 64,
+              "end": 0,
+              "reading": 79
+            }
+          ],
+          "parent": "a"
+        },
+        {
+          "both_flipped": false,
+          "comparisons": [
+            {
+              "arm": "refund_a",
+              "balance": 46,
+              "changed_end": 512,
+              "changed_reading": 61,
+              "end": 0,
+              "reading": 46
+            },
+            {
+              "arm": "refund",
+              "balance": 61,
+              "changed_end": 512,
+              "changed_reading": 46,
+              "end": 512,
+              "reading": 61
+            }
+          ],
+          "parent": "b"
+        }
+      ],
+      "seed": 2408396293,
+      "uid": 163963
+    },
+    {
+      "classification": "Numbering sensitive",
+      "exclusions": [
+        {
+          "adjacent_tick": 2134,
+          "base": "reserve",
+          "base_first": {
+            "child": 171118,
+            "mate": 171070,
+            "tick": 2135
+          },
+          "edited_first": {
+            "child": 171118,
+            "mate": 171070,
+            "tick": 2137
+          },
+          "end_adjacent": 0,
+          "end_base": 0,
+          "end_edited": 430,
+          "excluded_tick": 2135,
+          "first_mating_at_target": true,
+          "parent": "a",
+          "repeats": [
+            {
+              "base_first": {
+                "child": 171118,
+                "mate": 171070,
+                "tick": 2135
+              },
+              "edited_first": {
+                "child": 171118,
+                "mate": 171070,
+                "tick": 2137
+              },
+              "end_base": 0,
+              "end_edited": 0,
+              "end_intact": 488,
+              "excluded_tick": 2135,
+              "field": 3703145777,
+              "first_mating_at_target": true,
+              "parent": "a",
+              "same_id_delay": 2,
+              "same_prior_partner": true
+            },
+            {
+              "base_first": {
+                "child": 171117,
+                "mate": 171070,
+                "tick": 2135
+              },
+              "edited_first": {
+                "child": 171117,
+                "mate": 171070,
+                "tick": 2137
+              },
+              "end_base": 493,
+              "end_edited": 378,
+              "end_intact": 378,
+              "excluded_tick": 2135,
+              "field": 3703211314,
+              "first_mating_at_target": true,
+              "parent": "a",
+              "same_id_delay": 2,
+              "same_prior_partner": true
+            },
+            {
+              "base_first": {
+                "child": 171117,
+                "mate": 171070,
+                "tick": 2135
+              },
+              "edited_first": {
+                "child": 171117,
+                "mate": 171070,
+                "tick": 2137
+              },
+              "end_base": 504,
+              "end_edited": 340,
+              "end_intact": 386,
+              "excluded_tick": 2135,
+              "field": 3703276851,
+              "first_mating_at_target": true,
+              "parent": "a",
+              "same_id_delay": 2,
+              "same_prior_partner": true
+            },
+            {
+              "base_first": {
+                "child": 171118,
+                "mate": 171070,
+                "tick": 2135
+              },
+              "edited_first": {
+                "child": 171118,
+                "mate": 171070,
+                "tick": 2137
+              },
+              "end_base": 502,
+              "end_edited": 453,
+              "end_intact": 499,
+              "excluded_tick": 2135,
+              "field": 3703342388,
+              "first_mating_at_target": true,
+              "parent": "a",
+              "same_id_delay": 2,
+              "same_prior_partner": true
+            }
+          ],
+          "same_id_delay": 2,
+          "same_prior_partner": true
+        },
+        {
+          "adjacent_tick": 2134,
+          "base": "refund_b",
+          "base_first": {
+            "child": 171118,
+            "mate": 171070,
+            "tick": 2135
+          },
+          "edited_first": {
+            "child": 171118,
+            "mate": 171070,
+            "tick": 2137
+          },
+          "end_adjacent": 0,
+          "end_base": 0,
+          "end_edited": 381,
+          "excluded_tick": 2135,
+          "first_mating_at_target": true,
+          "parent": "a",
+          "repeats": [],
+          "same_id_delay": 2,
+          "same_prior_partner": true
+        }
+      ],
+      "readings": [
+        {
+          "both_flipped": false,
+          "comparisons": [
+            {
+              "arm": "sham",
+              "balance": 48,
+              "changed_end": 481,
+              "changed_reading": 63,
+              "end": 481,
+              "reading": 48
+            },
+            {
+              "arm": "refund_b",
+              "balance": 63,
+              "changed_end": 233,
+              "changed_reading": 48,
+              "end": 0,
+              "reading": 63
+            }
+          ],
+          "parent": "b"
+        }
+      ],
+      "seed": 2418815315,
+      "uid": 171116
+    }
+  ],
+  "report_sha256": "19b04f35521fd59ffa819f36f4bf5239bc0a367247e2af4109c1c0fa0fe5790c"
+}

@@ -1,0 +1,2353 @@
+{
+  "audit_sha256": "07796baf9c8395ae17547bf6cce7ccfbc21f4abf1ce2a7c3daf6e6ebb32e2e8a",
+  "checks": {
+    "adjacent_controls": 11,
+    "cancellation_id_changes": 3,
+    "escrow_changes": 3,
+    "factorials": 7,
+    "id_only_changes": 4,
+    "inert_action_controls": 0,
+    "mating_exclusions": 33,
+    "null_screens": 73,
+    "one_tick": 9,
+    "one_tick_losses": 7,
+    "pedigree_control_hits": 2,
+    "pedigree_controls": 20,
+    "refund_changes": 3,
+    "relay_extensions": 6,
+    "sensor_swaps": 18,
+    "stable": 0,
+    "suffix_cancellation_id_changes": 6,
+    "suffix_failed_sham": 11,
+    "suffix_id_only_changes": 6,
+    "suffix_matches": 1,
+    "suffixes": 28,
+    "zero_copy": 60,
+    "zero_pedigree": 51
+  },
+  "measurements": {
+    "origins": {
+      "files": 707,
+      "sha256": "ef176738fd05189bbdacf63712c0f2e40ae6034f4acdcd9686e3997a4ad60e7b"
+    },
+    "survey": {
+      "files": 1536,
+      "sha256": "92975345306810a74dc65f608fc884af8fc78b2073f7b08417bee0c31bc32ea5"
+    }
+  },
+  "plan": {
+    "first": 10000,
+    "historical": false,
+    "index": 12,
+    "limit": 24,
+    "starts": 1536,
+    "version": 1
+  },
+  "ranked": [
+    {
+      "a": 170218,
+      "b": 170402,
+      "classification": "Numbering sensitive",
+      "copies": 0,
+      "ends": {
+        "cancel": 411,
+        "escrow": 461,
+        "escrow_sense_a": 472,
+        "extra": 497,
+        "no_mating": 481,
+        "no_mating_a": 0,
+        "no_mating_a_at_1537": 0,
+        "no_mating_b": 512,
+        "pay_a": 461,
+        "pay_b": 0,
+        "pay_b_bar_a_at_1496": 0,
+        "pay_b_bar_a_at_1497": 512,
+        "pay_b_sense_a": 494,
+        "refund": 512,
+        "refund_a": 512,
+        "refund_b": 481,
+        "reserve": 0,
+        "reserve_bar_a_at_1496": 0,
+        "reserve_bar_a_at_1497": 512,
+        "rest": 451,
+        "sham": 481
+      },
+      "group": "pedigree",
+      "hit": true,
+      "pedigree": 0,
+      "probes": [
+        "no_mating_a_at_1537",
+        "no_mating_a"
+      ],
+      "relays": {
+        "matings": [
+          {
+            "base": "reserve",
+            "child": 170512,
+            "control": 1496,
+            "mate": 170139,
+            "parent": "a",
+            "tick": 1497
+          },
+          {
+            "base": "pay_b",
+            "child": 170512,
+            "control": 1496,
+            "mate": 170139,
+            "parent": "a",
+            "tick": 1497
+          }
+        ],
+        "repeat": [
+          "reserve_bar_a_at_1497"
+        ],
+        "sensors": [
+          {
+            "free": "pay_b",
+            "paid": "escrow",
+            "parent": "a"
+          }
+        ]
+      },
+      "repeats": [
+        {
+          "ends": {
+            "cancel": 435,
+            "escrow": 488,
+            "extra": 375,
+            "no_mating_a": 437,
+            "no_mating_a_at_1537": 494,
+            "refund": 411,
+            "reserve": 484,
+            "reserve_bar_a_at_1497": 484,
+            "sham": 494
+          },
+          "field": 3703145777,
+          "match": false
+        },
+        {
+          "ends": {
+            "cancel": 469,
+            "escrow": 454,
+            "extra": 492,
+            "no_mating_a": 376,
+            "no_mating_a_at_1537": 479,
+            "refund": 461,
+            "reserve": 0,
+            "reserve_bar_a_at_1497": 470,
+            "sham": 479
+          },
+          "field": 3703211314,
+          "match": true
+        },
+        {
+          "ends": {
+            "cancel": 487,
+            "escrow": 88,
+            "extra": 482,
+            "no_mating_a": 454,
+            "no_mating_a_at_1537": 495,
+            "refund": 456,
+            "reserve": 496,
+            "reserve_bar_a_at_1497": 502,
+            "sham": 495
+          },
+          "field": 3703276851,
+          "match": false
+        },
+        {
+          "ends": {
+            "cancel": 470,
+            "escrow": 417,
+            "extra": 512,
+            "no_mating_a": 484,
+            "no_mating_a_at_1537": 489,
+            "refund": 430,
+            "reserve": 428,
+            "reserve_bar_a_at_1497": 428,
+            "sham": 489
+          },
+          "field": 3703342388,
+          "match": false
+        }
+      ],
+      "seed": 2418815315,
+      "stable": false,
+      "tick": 1493,
+      "uid": 170508
+    },
+    {
+      "a": 163008,
+      "b": 163784,
+      "classification": "Numbering sensitive",
+      "copies": 0,
+      "ends": {
+        "cancel": 512,
+        "escrow": 512,
+        "extra": 0,
+        "no_mating": 512,
+        "no_mating_a": 512,
+        "no_mating_b": 512,
+        "pay_a": 512,
+        "pay_b": 512,
+        "refund": 512,
+        "refund_a": 512,
+        "refund_b": 512,
+        "reserve": 512,
+        "rest": 0,
+        "rest_at_131": 0,
+        "sham": 512
+      },
+      "group": "pedigree",
+      "hit": true,
+      "pedigree": 0,
+      "probes": [
+        "rest_at_131",
+        "rest"
+      ],
+      "relays": {
+        "matings": [],
+        "repeat": [],
+        "sensors": []
+      },
+      "repeats": [
+        {
+          "ends": {
+            "cancel": 0,
+            "escrow": 0,
+            "extra": 512,
+            "refund": 0,
+            "reserve": 0,
+            "rest": 512,
+            "rest_at_131": 0,
+            "sham": 0
+          },
+          "field": 3703145777,
+          "match": false
+        },
+        {
+          "ends": {
+            "cancel": 0,
+            "escrow": 428,
+            "extra": 0,
+            "refund": 0,
+            "reserve": 0,
+            "rest": 0,
+            "rest_at_131": 0,
+            "sham": 0
+          },
+          "field": 3703211314,
+          "match": false
+        },
+        {
+          "ends": {
+            "cancel": 512,
+            "escrow": 512,
+            "extra": 0,
+            "refund": 512,
+            "reserve": 510,
+            "rest": 512,
+            "rest_at_131": 0,
+            "sham": 0
+          },
+          "field": 3703276851,
+          "match": false
+        },
+        {
+          "ends": {
+            "cancel": 500,
+            "escrow": 0,
+            "extra": 0,
+            "refund": 0,
+            "reserve": 0,
+            "rest": 0,
+            "rest_at_131": 512,
+            "sham": 0
+          },
+          "field": 3703342388,
+          "match": false
+        }
+      ],
+      "seed": 2408396293,
+      "stable": false,
+      "tick": 130,
+      "uid": 163882
+    },
+    {
+      "a": 164180,
+      "b": 164192,
+      "classification": "Numbering sensitive",
+      "copies": 0,
+      "ends": {
+        "cancel": 0,
+        "escrow": 512,
+        "escrow_sense_a": 512,
+        "extra": 512,
+        "no_mating": 512,
+        "no_mating_a": 512,
+        "no_mating_b": 512,
+        "pay_a": 512,
+        "pay_b": 0,
+        "pay_b_bar_a_at_824": 0,
+        "pay_b_bar_a_at_825": 512,
+        "pay_b_sense_a": 512,
+        "pay_b_sense_b": 0,
+        "refund": 512,
+        "refund_a": 504,
+        "refund_b": 512,
+        "reserve": 512,
+        "reserve_sense_b": 512,
+        "rest": 510,
+        "sham": 512
+      },
+      "group": "untransmitted",
+      "hit": true,
+      "pedigree": 0,
+      "probes": [
+        "pay_b"
+      ],
+      "relays": {
+        "matings": [
+          {
+            "base": "pay_b",
+            "child": 164222,
+            "control": 824,
+            "mate": 164192,
+            "parent": "a",
+            "tick": 825
+          }
+        ],
+        "repeat": [
+          "pay_b_bar_a_at_825"
+        ],
+        "sensors": [
+          {
+            "free": "pay_b",
+            "paid": "escrow",
+            "parent": "a"
+          },
+          {
+            "free": "reserve",
+            "paid": "pay_b",
+            "parent": "b"
+          }
+        ]
+      },
+      "repeats": [
+        {
+          "ends": {
+            "cancel": 432,
+            "escrow": 501,
+            "extra": 500,
+            "pay_b": 512,
+            "pay_b_bar_a_at_825": 500,
+            "refund": 499,
+            "reserve": 500,
+            "sham": 0
+          },
+          "field": 3703145777,
+          "match": false
+        },
+        {
+          "ends": {
+            "cancel": 512,
+            "escrow": 472,
+            "extra": 512,
+            "pay_b": 512,
+            "pay_b_bar_a_at_825": 0,
+            "refund": 512,
+            "reserve": 501,
+            "sham": 512
+          },
+          "field": 3703211314,
+          "match": false
+        },
+        {
+          "ends": {
+            "cancel": 512,
+            "escrow": 512,
+            "extra": 512,
+            "pay_b": 511,
+            "pay_b_bar_a_at_825": 467,
+            "refund": 512,
+            "reserve": 512,
+            "sham": 512
+          },
+          "field": 3703276851,
+          "match": false
+        },
+        {
+          "ends": {
+            "cancel": 512,
+            "escrow": 512,
+            "extra": 505,
+            "pay_b": 512,
+            "pay_b_bar_a_at_825": 512,
+            "refund": 512,
+            "reserve": 512,
+            "sham": 512
+          },
+          "field": 3703342388,
+          "match": false
+        }
+      ],
+      "seed": 2408396293,
+      "stable": false,
+      "tick": 821,
+      "uid": 164219
+    },
+    {
+      "a": 168721,
+      "b": 168887,
+      "classification": "Numbering sensitive",
+      "copies": 0,
+      "ends": {
+        "cancel": 0,
+        "escrow": 0,
+        "escrow_sense_b": 512,
+        "extra": 0,
+        "no_mating": 481,
+        "no_mating_a": 0,
+        "no_mating_a_at_306": 0,
+        "no_mating_b": 0,
+        "no_mating_b_at_306": 0,
+        "pay_a": 449,
+        "pay_a_sense_a": 449,
+        "pay_a_sense_b": 0,
+        "pay_b": 0,
+        "refund": 0,
+        "refund_a": 481,
+        "refund_b": 435,
+        "refund_bar_a_at_286": 0,
+        "refund_bar_a_at_287": 332,
+        "reserve": 0,
+        "reserve_bar_a_at_286": 0,
+        "reserve_bar_a_at_287": 0,
+        "reserve_sense_a": 369,
+        "rest": 0,
+        "rest_at_288": 0,
+        "sham": 481
+      },
+      "group": "coverage",
+      "hit": true,
+      "pedigree": 0,
+      "probes": [
+        "rest_at_288",
+        "no_mating_a_at_306"
+      ],
+      "relays": {
+        "matings": [
+          {
+            "base": "reserve",
+            "child": 168958,
+            "control": 286,
+            "mate": 168887,
+            "parent": "a",
+            "tick": 287
+          },
+          {
+            "base": "refund",
+            "child": 168958,
+            "control": 286,
+            "mate": 168887,
+            "parent": "a",
+            "tick": 287
+          }
+        ],
+        "repeat": [
+          "refund_bar_a_at_287"
+        ],
+        "sensors": [
+          {
+            "free": "reserve",
+            "paid": "pay_a",
+            "parent": "a"
+          },
+          {
+            "free": "pay_a",
+            "paid": "escrow",
+            "parent": "b"
+          }
+        ]
+      },
+      "repeats": [
+        {
+          "ends": {
+            "cancel": 477,
+            "escrow": 0,
+            "extra": 0,
+            "no_mating_a_at_306": 0,
+            "refund": 458,
+            "refund_bar_a_at_287": 480,
+            "reserve": 0,
+            "rest_at_288": 476,
+            "sham": 0
+          },
+          "field": 3703145777,
+          "match": false
+        },
+        {
+          "ends": {
+            "cancel": 0,
+            "escrow": 468,
+            "extra": 474,
+            "no_mating_a_at_306": 0,
+            "refund": 460,
+            "refund_bar_a_at_287": 0,
+            "reserve": 0,
+            "rest_at_288": 269,
+            "sham": 0
+          },
+          "field": 3703211314,
+          "match": false
+        },
+        {
+          "ends": {
+            "cancel": 0,
+            "escrow": 0,
+            "extra": 430,
+            "no_mating_a_at_306": 488,
+            "refund": 492,
+            "refund_bar_a_at_287": 0,
+            "reserve": 498,
+            "rest_at_288": 481,
+            "sham": 488
+          },
+          "field": 3703276851,
+          "match": false
+        },
+        {
+          "ends": {
+            "cancel": 450,
+            "escrow": 0,
+            "extra": 0,
+            "no_mating_a_at_306": 0,
+            "refund": 0,
+            "refund_bar_a_at_287": 282,
+            "reserve": 414,
+            "rest_at_288": 499,
+            "sham": 0
+          },
+          "field": 3703342388,
+          "match": false
+        }
+      ],
+      "seed": 2418815315,
+      "stable": false,
+      "tick": 285,
+      "uid": 168953
+    },
+    {
+      "a": 170694,
+      "b": 170861,
+      "classification": "Numbering sensitive",
+      "copies": 984,
+      "ends": {
+        "cancel": 512,
+        "escrow": 0,
+        "extra": 0,
+        "no_mating": 0,
+        "no_mating_a": 492,
+        "no_mating_at_1323": 65,
+        "no_mating_b": 0,
+        "no_mating_b_at_1107": 509,
+        "pay_a": 501,
+        "pay_b": 0,
+        "pay_b_bar_b_at_1108": 0,
+        "pay_b_bar_b_at_1109": 512,
+        "refund": 0,
+        "refund_a": 492,
+        "refund_b": 0,
+        "refund_b_bar_b_at_1086": 0,
+        "refund_b_bar_b_at_1087": 0,
+        "refund_b_sense_b": 509,
+        "reserve": 501,
+        "rest": 274,
+        "sham": 492,
+        "sham_sense_b": 0
+      },
+      "group": "transmitted",
+      "hit": true,
+      "pedigree": 492,
+      "probes": [
+        "no_mating",
+        "no_mating_b"
+      ],
+      "relays": {
+        "matings": [
+          {
+            "base": "refund_b",
+            "child": 170905,
+            "control": 1086,
+            "mate": 170830,
+            "parent": "b",
+            "tick": 1087
+          },
+          {
+            "base": "pay_b",
+            "child": 170911,
+            "control": 1108,
+            "mate": 170830,
+            "parent": "b",
+            "tick": 1109
+          }
+        ],
+        "repeat": [
+          "pay_b",
+          "pay_b_bar_b_at_1109"
+        ],
+        "sensors": [
+          {
+            "free": "refund_b",
+            "paid": "sham",
+            "parent": "b"
+          }
+        ]
+      },
+      "repeats": [
+        {
+          "ends": {
+            "cancel": 0,
+            "escrow": 0,
+            "extra": 0,
+            "no_mating": 509,
+            "no_mating_b": 466,
+            "pay_b": 0,
+            "pay_b_bar_b_at_1109": 0,
+            "refund": 0,
+            "reserve": 0,
+            "sham": 466
+          },
+          "field": 3703145777,
+          "match": false
+        },
+        {
+          "ends": {
+            "cancel": 497,
+            "escrow": 0,
+            "extra": 512,
+            "no_mating": 0,
+            "no_mating_b": 511,
+            "pay_b": 0,
+            "pay_b_bar_b_at_1109": 0,
+            "refund": 512,
+            "reserve": 479,
+            "sham": 511
+          },
+          "field": 3703211314,
+          "match": false
+        },
+        {
+          "ends": {
+            "cancel": 486,
+            "escrow": 512,
+            "extra": 512,
+            "no_mating": 512,
+            "no_mating_b": 0,
+            "pay_b": 512,
+            "pay_b_bar_b_at_1109": 512,
+            "refund": 0,
+            "reserve": 508,
+            "sham": 512
+          },
+          "field": 3703276851,
+          "match": false
+        },
+        {
+          "ends": {
+            "cancel": 512,
+            "escrow": 512,
+            "extra": 512,
+            "no_mating": 497,
+            "no_mating_b": 420,
+            "pay_b": 512,
+            "pay_b_bar_b_at_1109": 512,
+            "refund": 512,
+            "reserve": 497,
+            "sham": 420
+          },
+          "field": 3703342388,
+          "match": false
+        }
+      ],
+      "seed": 2406759876,
+      "stable": false,
+      "tick": 1074,
+      "uid": 170898
+    },
+    {
+      "a": 163186,
+      "b": 163749,
+      "classification": "Numbering sensitive",
+      "copies": 1024,
+      "ends": {
+        "cancel": 0,
+        "escrow": 0,
+        "extra": 0,
+        "no_mating": 0,
+        "no_mating_a": 512,
+        "no_mating_at_278": 0,
+        "no_mating_b": 512,
+        "pay_a": 0,
+        "pay_b": 0,
+        "refund": 512,
+        "refund_a": 0,
+        "refund_a_bar_a_at_237": 0,
+        "refund_a_bar_a_at_238": 0,
+        "refund_a_sense_a": 0,
+        "refund_a_sense_b": 512,
+        "refund_b": 511,
+        "refund_sense_b": 512,
+        "reserve": 0,
+        "reserve_bar_a_at_221": 512,
+        "reserve_bar_a_at_222": 0,
+        "rest": 0,
+        "rest_at_221": 0,
+        "sham": 512,
+        "sham_sense_a": 0
+      },
+      "group": "transmitted",
+      "hit": true,
+      "pedigree": 512,
+      "probes": [
+        "no_mating_at_278",
+        "rest_at_221"
+      ],
+      "relays": {
+        "matings": [
+          {
+            "base": "reserve",
+            "child": 163964,
+            "control": 222,
+            "mate": 163749,
+            "parent": "a",
+            "tick": 221
+          },
+          {
+            "base": "refund_a",
+            "child": 163985,
+            "control": 237,
+            "mate": 163749,
+            "parent": "a",
+            "tick": 238
+          }
+        ],
+        "repeat": [
+          "reserve_bar_a_at_221"
+        ],
+        "sensors": [
+          {
+            "free": "refund_a",
+            "paid": "sham",
+            "parent": "a"
+          },
+          {
+            "free": "refund",
+            "paid": "refund_a",
+            "parent": "b"
+          }
+        ]
+      },
+      "repeats": [
+        {
+          "ends": {
+            "cancel": 512,
+            "escrow": 512,
+            "extra": 0,
+            "no_mating_at_278": 512,
+            "refund": 0,
+            "reserve": 0,
+            "reserve_bar_a_at_221": 0,
+            "rest_at_221": 0,
+            "sham": 512
+          },
+          "field": 3703145777,
+          "match": false
+        },
+        {
+          "ends": {
+            "cancel": 0,
+            "escrow": 512,
+            "extra": 0,
+            "no_mating_at_278": 0,
+            "refund": 0,
+            "reserve": 0,
+            "reserve_bar_a_at_221": 0,
+            "rest_at_221": 0,
+            "sham": 0
+          },
+          "field": 3703211314,
+          "match": false
+        },
+        {
+          "ends": {
+            "cancel": 0,
+            "escrow": 0,
+            "extra": 512,
+            "no_mating_at_278": 0,
+            "refund": 0,
+            "reserve": 0,
+            "reserve_bar_a_at_221": 0,
+            "rest_at_221": 0,
+            "sham": 0
+          },
+          "field": 3703276851,
+          "match": false
+        },
+        {
+          "ends": {
+            "cancel": 512,
+            "escrow": 0,
+            "extra": 0,
+            "no_mating_at_278": 0,
+            "refund": 0,
+            "reserve": 512,
+            "reserve_bar_a_at_221": 512,
+            "rest_at_221": 512,
+            "sham": 0
+          },
+          "field": 3703342388,
+          "match": false
+        }
+      ],
+      "seed": 2408396293,
+      "stable": false,
+      "tick": 220,
+      "uid": 163963
+    },
+    {
+      "a": 171017,
+      "b": 171070,
+      "classification": "Numbering sensitive",
+      "copies": 962,
+      "ends": {
+        "cancel": 439,
+        "escrow": 488,
+        "extra": 478,
+        "no_mating": 419,
+        "no_mating_a": 481,
+        "no_mating_b": 481,
+        "pay_a": 0,
+        "pay_b": 488,
+        "refund": 0,
+        "refund_a": 481,
+        "refund_b": 0,
+        "refund_b_bar_a_at_2134": 0,
+        "refund_b_bar_a_at_2135": 381,
+        "refund_b_sense_b": 233,
+        "reserve": 0,
+        "reserve_bar_a_at_2134": 0,
+        "reserve_bar_a_at_2135": 430,
+        "rest": 437,
+        "sham": 481,
+        "sham_sense_b": 481
+      },
+      "group": "transmitted",
+      "hit": true,
+      "pedigree": 481,
+      "probes": [
+        "refund_b",
+        "pay_a"
+      ],
+      "relays": {
+        "matings": [
+          {
+            "base": "reserve",
+            "child": 171118,
+            "control": 2134,
+            "mate": 171070,
+            "parent": "a",
+            "tick": 2135
+          },
+          {
+            "base": "refund_b",
+            "child": 171118,
+            "control": 2134,
+            "mate": 171070,
+            "parent": "a",
+            "tick": 2135
+          }
+        ],
+        "repeat": [
+          "reserve_bar_a_at_2135"
+        ],
+        "sensors": [
+          {
+            "free": "refund_b",
+            "paid": "sham",
+            "parent": "b"
+          }
+        ]
+      },
+      "repeats": [
+        {
+          "ends": {
+            "cancel": 434,
+            "escrow": 506,
+            "extra": 468,
+            "pay_a": 0,
+            "refund": 419,
+            "refund_b": 419,
+            "reserve": 0,
+            "reserve_bar_a_at_2135": 0,
+            "sham": 488
+          },
+          "field": 3703145777,
+          "match": false
+        },
+        {
+          "ends": {
+            "cancel": 458,
+            "escrow": 510,
+            "extra": 512,
+            "pay_a": 493,
+            "refund": 449,
+            "refund_b": 449,
+            "reserve": 493,
+            "reserve_bar_a_at_2135": 378,
+            "sham": 378
+          },
+          "field": 3703211314,
+          "match": false
+        },
+        {
+          "ends": {
+            "cancel": 459,
+            "escrow": 422,
+            "extra": 441,
+            "pay_a": 504,
+            "refund": 425,
+            "refund_b": 425,
+            "reserve": 504,
+            "reserve_bar_a_at_2135": 340,
+            "sham": 386
+          },
+          "field": 3703276851,
+          "match": false
+        },
+        {
+          "ends": {
+            "cancel": 499,
+            "escrow": 485,
+            "extra": 456,
+            "pay_a": 502,
+            "refund": 0,
+            "refund_b": 0,
+            "reserve": 502,
+            "reserve_bar_a_at_2135": 453,
+            "sham": 499
+          },
+          "field": 3703342388,
+          "match": false
+        }
+      ],
+      "seed": 2418815315,
+      "stable": false,
+      "tick": 2133,
+      "uid": 171116
+    },
+    {
+      "a": 174085,
+      "b": 174853,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 500,
+        "extra": 512,
+        "reserve": 503,
+        "sham": 495
+      },
+      "group": "pedigree",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2402045794,
+      "stable": false,
+      "tick": 1291,
+      "uid": 174954
+    },
+    {
+      "a": 174453,
+      "b": 175278,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 512,
+        "extra": 512,
+        "reserve": 512,
+        "sham": 512
+      },
+      "group": "pedigree",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2402286002,
+      "stable": false,
+      "tick": 758,
+      "uid": 175335
+    },
+    {
+      "a": 170867,
+      "b": 171133,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 499,
+        "extra": 468,
+        "reserve": 469,
+        "sham": 374
+      },
+      "group": "coverage",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2402586262,
+      "stable": false,
+      "tick": 1017,
+      "uid": 171487
+    },
+    {
+      "a": 171142,
+      "b": 171187,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 420,
+        "extra": 451,
+        "reserve": 509,
+        "sham": 374
+      },
+      "group": "pedigree",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2402586262,
+      "stable": false,
+      "tick": 1233,
+      "uid": 172021
+    },
+    {
+      "a": 170010,
+      "b": 170262,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 512,
+        "extra": 512,
+        "reserve": 512,
+        "sham": 492
+      },
+      "group": "coverage",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2406759876,
+      "stable": false,
+      "tick": 225,
+      "uid": 170281
+    },
+    {
+      "a": 170869,
+      "b": 170940,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 509,
+        "extra": 494,
+        "reserve": 483,
+        "sham": 492
+      },
+      "group": "pedigree",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2406759876,
+      "stable": false,
+      "tick": 1224,
+      "uid": 170947
+    },
+    {
+      "a": 171290,
+      "b": 171369,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 496,
+        "extra": 512,
+        "reserve": 495,
+        "sham": 492
+      },
+      "group": "untransmitted",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2406759876,
+      "stable": false,
+      "tick": 2109,
+      "uid": 171397
+    },
+    {
+      "a": 176655,
+      "b": 176784,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 477,
+        "extra": 45,
+        "reserve": 439,
+        "sham": 485
+      },
+      "group": "untransmitted",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2409732450,
+      "stable": false,
+      "tick": 1265,
+      "uid": 176816
+    },
+    {
+      "a": 177145,
+      "b": 177183,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 512,
+        "extra": 17,
+        "reserve": 492,
+        "sham": 485
+      },
+      "group": "pedigree",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2409732450,
+      "stable": false,
+      "tick": 1851,
+      "uid": 177559
+    },
+    {
+      "a": 178272,
+      "b": 178401,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 512,
+        "extra": 512,
+        "reserve": 484,
+        "sham": 485
+      },
+      "group": "coverage",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2409732450,
+      "stable": false,
+      "tick": 2375,
+      "uid": 178469
+    },
+    {
+      "a": 168213,
+      "b": 168215,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 512,
+        "extra": 512,
+        "reserve": 512,
+        "sham": 510
+      },
+      "group": "pedigree",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2410768347,
+      "stable": false,
+      "tick": 91,
+      "uid": 168399
+    },
+    {
+      "a": 167465,
+      "b": 168224,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 512,
+        "extra": 512,
+        "reserve": 492,
+        "sham": 510
+      },
+      "group": "coverage",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2410768347,
+      "stable": false,
+      "tick": 115,
+      "uid": 168451
+    },
+    {
+      "a": 173716,
+      "b": 173776,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 470,
+        "extra": 458,
+        "reserve": 474,
+        "sham": 432
+      },
+      "group": "untransmitted",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2411428919,
+      "stable": false,
+      "tick": 485,
+      "uid": 174193
+    },
+    {
+      "a": 174180,
+      "b": 174567,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 476,
+        "extra": 510,
+        "reserve": 509,
+        "sham": 432
+      },
+      "group": "pedigree",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2411428919,
+      "stable": false,
+      "tick": 822,
+      "uid": 175189
+    },
+    {
+      "a": 180144,
+      "b": 180720,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 425,
+        "extra": 506,
+        "reserve": 510,
+        "sham": 432
+      },
+      "group": "coverage",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2411428919,
+      "stable": false,
+      "tick": 2685,
+      "uid": 180855
+    },
+    {
+      "a": 162345,
+      "b": 162942,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 510,
+        "extra": 484,
+        "reserve": 458,
+        "sham": 509
+      },
+      "group": "untransmitted",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2412614946,
+      "stable": false,
+      "tick": 312,
+      "uid": 163176
+    },
+    {
+      "a": 164386,
+      "b": 164457,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 512,
+        "extra": 497,
+        "reserve": 422,
+        "sham": 509
+      },
+      "group": "pedigree",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2412614946,
+      "stable": false,
+      "tick": 981,
+      "uid": 164883
+    },
+    {
+      "a": 166011,
+      "b": 166467,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 449,
+        "extra": 508,
+        "reserve": 453,
+        "sham": 509
+      },
+      "group": "coverage",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2412614946,
+      "stable": false,
+      "tick": 1703,
+      "uid": 166681
+    },
+    {
+      "a": 168381,
+      "b": 169168,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 510,
+        "extra": 502,
+        "reserve": 485,
+        "sham": 512
+      },
+      "group": "coverage",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2413590791,
+      "stable": false,
+      "tick": 279,
+      "uid": 169210
+    },
+    {
+      "a": 169900,
+      "b": 170226,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 438,
+        "extra": 512,
+        "reserve": 263,
+        "sham": 512
+      },
+      "group": "untransmitted",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2413590791,
+      "stable": false,
+      "tick": 988,
+      "uid": 170273
+    },
+    {
+      "a": 171950,
+      "b": 171988,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 408,
+        "extra": 450,
+        "reserve": 411,
+        "sham": 512
+      },
+      "group": "pedigree",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2413590791,
+      "stable": false,
+      "tick": 2141,
+      "uid": 172016
+    },
+    {
+      "a": 172243,
+      "b": 172276,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 462,
+        "extra": 461,
+        "reserve": 482,
+        "sham": 475
+      },
+      "group": "coverage",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2416007884,
+      "stable": false,
+      "tick": 451,
+      "uid": 172309
+    },
+    {
+      "a": 172490,
+      "b": 172597,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 422,
+        "extra": 414,
+        "reserve": 477,
+        "sham": 475
+      },
+      "group": "pedigree",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2416007884,
+      "stable": false,
+      "tick": 657,
+      "uid": 172617
+    },
+    {
+      "a": 173602,
+      "b": 173807,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 450,
+        "extra": 461,
+        "reserve": 475,
+        "sham": 475
+      },
+      "group": "untransmitted",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2416007884,
+      "stable": false,
+      "tick": 1921,
+      "uid": 173853
+    },
+    {
+      "a": 171935,
+      "b": 171976,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 479,
+        "extra": 435,
+        "reserve": 512,
+        "sham": 510
+      },
+      "group": "pedigree",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2416623417,
+      "stable": false,
+      "tick": 2026,
+      "uid": 172118
+    },
+    {
+      "a": 172509,
+      "b": 172587,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 512,
+        "extra": 464,
+        "reserve": 512,
+        "sham": 510
+      },
+      "group": "coverage",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2416623417,
+      "stable": false,
+      "tick": 2325,
+      "uid": 172624
+    },
+    {
+      "a": 173084,
+      "b": 173101,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 457,
+        "extra": 458,
+        "reserve": 512,
+        "sham": 510
+      },
+      "group": "untransmitted",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2416623417,
+      "stable": false,
+      "tick": 2716,
+      "uid": 173161
+    },
+    {
+      "a": 161752,
+      "b": 161773,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 512,
+        "extra": 487,
+        "reserve": 512,
+        "sham": 512
+      },
+      "group": "untransmitted",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2418109704,
+      "stable": false,
+      "tick": 237,
+      "uid": 162367
+    },
+    {
+      "a": 161646,
+      "b": 162454,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 510,
+        "extra": 506,
+        "reserve": 512,
+        "sham": 512
+      },
+      "group": "pedigree",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2418109704,
+      "stable": false,
+      "tick": 367,
+      "uid": 162711
+    },
+    {
+      "a": 164498,
+      "b": 165198,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 505,
+        "extra": 512,
+        "reserve": 497,
+        "sham": 512
+      },
+      "group": "coverage",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2418109704,
+      "stable": false,
+      "tick": 1214,
+      "uid": 165238
+    },
+    {
+      "a": 158988,
+      "b": 159165,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 512,
+        "extra": 509,
+        "reserve": 509,
+        "sham": 512
+      },
+      "group": "pedigree",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2419520926,
+      "stable": false,
+      "tick": 336,
+      "uid": 159227
+    },
+    {
+      "a": 159204,
+      "b": 159345,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 512,
+        "extra": 512,
+        "reserve": 484,
+        "sham": 512
+      },
+      "group": "untransmitted",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2419520926,
+      "stable": false,
+      "tick": 585,
+      "uid": 159843
+    },
+    {
+      "a": 166244,
+      "b": 166348,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 512,
+        "extra": 512,
+        "reserve": 512,
+        "sham": 512
+      },
+      "group": "coverage",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2419520926,
+      "stable": false,
+      "tick": 2749,
+      "uid": 166451
+    },
+    {
+      "a": 167396,
+      "b": 168164,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 476,
+        "extra": 482,
+        "reserve": 512,
+        "sham": 497
+      },
+      "group": "untransmitted",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2420061394,
+      "stable": false,
+      "tick": 346,
+      "uid": 168303
+    },
+    {
+      "a": 171690,
+      "b": 172692,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 512,
+        "extra": 512,
+        "reserve": 512,
+        "sham": 497
+      },
+      "group": "coverage",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2420061394,
+      "stable": false,
+      "tick": 1742,
+      "uid": 172730
+    },
+    {
+      "a": 175107,
+      "b": 175199,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 440,
+        "extra": 434,
+        "reserve": 495,
+        "sham": 497
+      },
+      "group": "pedigree",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2420061394,
+      "stable": false,
+      "tick": 2814,
+      "uid": 176063
+    },
+    {
+      "a": 165231,
+      "b": 165703,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 512,
+        "extra": 512,
+        "reserve": 511,
+        "sham": 512
+      },
+      "group": "untransmitted",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2421172356,
+      "stable": false,
+      "tick": 283,
+      "uid": 166198
+    },
+    {
+      "a": 169506,
+      "b": 169645,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 512,
+        "extra": 508,
+        "reserve": 512,
+        "sham": 512
+      },
+      "group": "pedigree",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2421172356,
+      "stable": false,
+      "tick": 1644,
+      "uid": 170198
+    },
+    {
+      "a": 163921,
+      "b": 164983,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 512,
+        "extra": 512,
+        "reserve": 512,
+        "sham": 508
+      },
+      "group": "pedigree",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2421592720,
+      "stable": false,
+      "tick": 226,
+      "uid": 165040
+    },
+    {
+      "a": 167003,
+      "b": 167600,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 510,
+        "extra": 512,
+        "reserve": 512,
+        "sham": 508
+      },
+      "group": "untransmitted",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2421592720,
+      "stable": false,
+      "tick": 1175,
+      "uid": 167640
+    },
+    {
+      "a": 168023,
+      "b": 168302,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 512,
+        "extra": 512,
+        "reserve": 512,
+        "sham": 508
+      },
+      "group": "coverage",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2421592720,
+      "stable": false,
+      "tick": 1445,
+      "uid": 168416
+    },
+    {
+      "a": 175041,
+      "b": 175388,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 512,
+        "extra": 512,
+        "reserve": 512,
+        "sham": 512
+      },
+      "group": "untransmitted",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2421877967,
+      "stable": false,
+      "tick": 433,
+      "uid": 175997
+    },
+    {
+      "a": 176117,
+      "b": 176549,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 512,
+        "extra": 504,
+        "reserve": 502,
+        "sham": 512
+      },
+      "group": "coverage",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2421877967,
+      "stable": false,
+      "tick": 682,
+      "uid": 176798
+    },
+    {
+      "a": 182853,
+      "b": 183068,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 512,
+        "extra": 512,
+        "reserve": 512,
+        "sham": 512
+      },
+      "group": "pedigree",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2421877967,
+      "stable": false,
+      "tick": 2856,
+      "uid": 183324
+    },
+    {
+      "a": 167362,
+      "b": 167448,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 512,
+        "extra": 502,
+        "reserve": 512,
+        "sham": 512
+      },
+      "group": "pedigree",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2422193240,
+      "stable": false,
+      "tick": 545,
+      "uid": 167510
+    },
+    {
+      "a": 167349,
+      "b": 167475,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 512,
+        "extra": 512,
+        "reserve": 507,
+        "sham": 512
+      },
+      "group": "untransmitted",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2422193240,
+      "stable": false,
+      "tick": 584,
+      "uid": 167552
+    },
+    {
+      "a": 167443,
+      "b": 167446,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 512,
+        "extra": 511,
+        "reserve": 488,
+        "sham": 512
+      },
+      "group": "coverage",
+      "hit": false,
+      "pedigree": 0,
+      "seed": 2422193240,
+      "stable": false,
+      "tick": 601,
+      "uid": 167578
+    },
+    {
+      "a": 171606,
+      "b": 171638,
+      "classification": "No endpoint flip",
+      "copies": 658,
+      "ends": {
+        "cancel": 512,
+        "extra": 512,
+        "reserve": 512,
+        "sham": 495
+      },
+      "group": "transmitted",
+      "hit": false,
+      "pedigree": 495,
+      "seed": 2402045794,
+      "stable": false,
+      "tick": 197,
+      "uid": 171671
+    },
+    {
+      "a": 171586,
+      "b": 171672,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 416,
+        "extra": 459,
+        "reserve": 497,
+        "sham": 495
+      },
+      "group": "untransmitted",
+      "hit": false,
+      "pedigree": 495,
+      "seed": 2402045794,
+      "stable": false,
+      "tick": 211,
+      "uid": 171702
+    },
+    {
+      "a": 175812,
+      "b": 175941,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 510,
+        "extra": 503,
+        "reserve": 470,
+        "sham": 495
+      },
+      "group": "coverage",
+      "hit": false,
+      "pedigree": 495,
+      "seed": 2402045794,
+      "stable": false,
+      "tick": 1679,
+      "uid": 176179
+    },
+    {
+      "a": 173747,
+      "b": 174093,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 512,
+        "extra": 512,
+        "reserve": 503,
+        "sham": 512
+      },
+      "group": "untransmitted",
+      "hit": false,
+      "pedigree": 512,
+      "seed": 2402286002,
+      "stable": false,
+      "tick": 277,
+      "uid": 174147
+    },
+    {
+      "a": 174026,
+      "b": 174071,
+      "classification": "No endpoint flip",
+      "copies": 931,
+      "ends": {
+        "cancel": 478,
+        "extra": 512,
+        "reserve": 512,
+        "sham": 512
+      },
+      "group": "transmitted",
+      "hit": false,
+      "pedigree": 512,
+      "seed": 2402286002,
+      "stable": false,
+      "tick": 287,
+      "uid": 174176
+    },
+    {
+      "a": 180006,
+      "b": 180073,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 512,
+        "extra": 496,
+        "reserve": 479,
+        "sham": 512
+      },
+      "group": "coverage",
+      "hit": false,
+      "pedigree": 512,
+      "seed": 2402286002,
+      "stable": false,
+      "tick": 2413,
+      "uid": 180152
+    },
+    {
+      "a": 169014,
+      "b": 169380,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 444,
+        "extra": 450,
+        "reserve": 484,
+        "sham": 374
+      },
+      "group": "untransmitted",
+      "hit": false,
+      "pedigree": 374,
+      "seed": 2402586262,
+      "stable": false,
+      "tick": 364,
+      "uid": 169857
+    },
+    {
+      "a": 170107,
+      "b": 170547,
+      "classification": "No endpoint flip",
+      "copies": 339,
+      "ends": {
+        "cancel": 494,
+        "extra": 409,
+        "reserve": 512,
+        "sham": 374
+      },
+      "group": "transmitted",
+      "hit": false,
+      "pedigree": 374,
+      "seed": 2402586262,
+      "stable": false,
+      "tick": 797,
+      "uid": 170921
+    },
+    {
+      "a": 165312,
+      "b": 165568,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 512,
+        "extra": 512,
+        "reserve": 512,
+        "sham": 512
+      },
+      "group": "coverage",
+      "hit": false,
+      "pedigree": 512,
+      "seed": 2408396293,
+      "stable": false,
+      "tick": 2867,
+      "uid": 165845
+    },
+    {
+      "a": 177338,
+      "b": 177498,
+      "classification": "No endpoint flip",
+      "copies": 436,
+      "ends": {
+        "cancel": 405,
+        "extra": 494,
+        "reserve": 486,
+        "sham": 485
+      },
+      "group": "transmitted",
+      "hit": false,
+      "pedigree": 485,
+      "seed": 2409732450,
+      "stable": false,
+      "tick": 1836,
+      "uid": 177531
+    },
+    {
+      "a": 168518,
+      "b": 168878,
+      "classification": "No endpoint flip",
+      "copies": 571,
+      "ends": {
+        "cancel": 512,
+        "extra": 512,
+        "reserve": 512,
+        "sham": 510
+      },
+      "group": "transmitted",
+      "hit": false,
+      "pedigree": 510,
+      "seed": 2410768347,
+      "stable": false,
+      "tick": 448,
+      "uid": 169019
+    },
+    {
+      "a": 168429,
+      "b": 168954,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 512,
+        "extra": 512,
+        "reserve": 498,
+        "sham": 510
+      },
+      "group": "untransmitted",
+      "hit": false,
+      "pedigree": 510,
+      "seed": 2410768347,
+      "stable": false,
+      "tick": 492,
+      "uid": 169086
+    },
+    {
+      "a": 173403,
+      "b": 174192,
+      "classification": "No endpoint flip",
+      "copies": 541,
+      "ends": {
+        "cancel": 502,
+        "extra": 452,
+        "reserve": 512,
+        "sham": 432
+      },
+      "group": "transmitted",
+      "hit": false,
+      "pedigree": 432,
+      "seed": 2411428919,
+      "stable": false,
+      "tick": 508,
+      "uid": 174254
+    },
+    {
+      "a": 164757,
+      "b": 165653,
+      "classification": "No endpoint flip",
+      "copies": 497,
+      "ends": {
+        "cancel": 368,
+        "extra": 446,
+        "reserve": 477,
+        "sham": 509
+      },
+      "group": "transmitted",
+      "hit": false,
+      "pedigree": 509,
+      "seed": 2412614946,
+      "stable": false,
+      "tick": 1319,
+      "uid": 165684
+    },
+    {
+      "a": 170599,
+      "b": 170617,
+      "classification": "No endpoint flip",
+      "copies": 733,
+      "ends": {
+        "cancel": 475,
+        "extra": 512,
+        "reserve": 444,
+        "sham": 512
+      },
+      "group": "transmitted",
+      "hit": false,
+      "pedigree": 512,
+      "seed": 2413590791,
+      "stable": false,
+      "tick": 1247,
+      "uid": 170667
+    },
+    {
+      "a": 172863,
+      "b": 172906,
+      "classification": "No endpoint flip",
+      "copies": 880,
+      "ends": {
+        "cancel": 455,
+        "extra": 507,
+        "reserve": 489,
+        "sham": 475
+      },
+      "group": "transmitted",
+      "hit": false,
+      "pedigree": 475,
+      "seed": 2416007884,
+      "stable": false,
+      "tick": 897,
+      "uid": 172934
+    },
+    {
+      "a": 172921,
+      "b": 173271,
+      "classification": "No endpoint flip",
+      "copies": 999,
+      "ends": {
+        "cancel": 512,
+        "extra": 503,
+        "reserve": 504,
+        "sham": 510
+      },
+      "group": "transmitted",
+      "hit": false,
+      "pedigree": 510,
+      "seed": 2416623417,
+      "stable": false,
+      "tick": 2811,
+      "uid": 173296
+    },
+    {
+      "a": 163183,
+      "b": 163204,
+      "classification": "No endpoint flip",
+      "copies": 300,
+      "ends": {
+        "cancel": 495,
+        "extra": 451,
+        "reserve": 510,
+        "sham": 512
+      },
+      "group": "transmitted",
+      "hit": false,
+      "pedigree": 512,
+      "seed": 2418109704,
+      "stable": false,
+      "tick": 667,
+      "uid": 163531
+    },
+    {
+      "a": 171126,
+      "b": 171144,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 497,
+        "extra": 466,
+        "reserve": 452,
+        "sham": 481
+      },
+      "group": "untransmitted",
+      "hit": false,
+      "pedigree": 481,
+      "seed": 2418815315,
+      "stable": false,
+      "tick": 2243,
+      "uid": 171170
+    },
+    {
+      "a": 158356,
+      "b": 159045,
+      "classification": "No endpoint flip",
+      "copies": 598,
+      "ends": {
+        "cancel": 512,
+        "extra": 512,
+        "reserve": 512,
+        "sham": 512
+      },
+      "group": "transmitted",
+      "hit": false,
+      "pedigree": 512,
+      "seed": 2419520926,
+      "stable": false,
+      "tick": 324,
+      "uid": 159191
+    },
+    {
+      "a": 168143,
+      "b": 168658,
+      "classification": "No endpoint flip",
+      "copies": 508,
+      "ends": {
+        "cancel": 512,
+        "extra": 512,
+        "reserve": 505,
+        "sham": 497
+      },
+      "group": "transmitted",
+      "hit": false,
+      "pedigree": 497,
+      "seed": 2420061394,
+      "stable": false,
+      "tick": 528,
+      "uid": 168884
+    },
+    {
+      "a": 166742,
+      "b": 166757,
+      "classification": "No endpoint flip",
+      "copies": 541,
+      "ends": {
+        "cancel": 512,
+        "extra": 512,
+        "reserve": 512,
+        "sham": 512
+      },
+      "group": "transmitted",
+      "hit": false,
+      "pedigree": 512,
+      "seed": 2421172356,
+      "stable": false,
+      "tick": 570,
+      "uid": 166997
+    },
+    {
+      "a": 170192,
+      "b": 171264,
+      "classification": "No endpoint flip",
+      "copies": 0,
+      "ends": {
+        "cancel": 512,
+        "extra": 512,
+        "reserve": 512,
+        "sham": 512
+      },
+      "group": "coverage",
+      "hit": false,
+      "pedigree": 512,
+      "seed": 2421172356,
+      "stable": false,
+      "tick": 2020,
+      "uid": 171304
+    },
+    {
+      "a": 170580,
+      "b": 170758,
+      "classification": "No endpoint flip",
+      "copies": 443,
+      "ends": {
+        "cancel": 512,
+        "extra": 512,
+        "reserve": 512,
+        "sham": 508
+      },
+      "group": "transmitted",
+      "hit": false,
+      "pedigree": 508,
+      "seed": 2421592720,
+      "stable": false,
+      "tick": 2236,
+      "uid": 170821
+    },
+    {
+      "a": 174723,
+      "b": 174873,
+      "classification": "No endpoint flip",
+      "copies": 313,
+      "ends": {
+        "cancel": 475,
+        "extra": 512,
+        "reserve": 464,
+        "sham": 512
+      },
+      "group": "transmitted",
+      "hit": false,
+      "pedigree": 512,
+      "seed": 2421877967,
+      "stable": false,
+      "tick": 341,
+      "uid": 175763
+    },
+    {
+      "a": 167910,
+      "b": 168288,
+      "classification": "No endpoint flip",
+      "copies": 731,
+      "ends": {
+        "cancel": 512,
+        "extra": 512,
+        "reserve": 512,
+        "sham": 512
+      },
+      "group": "transmitted",
+      "hit": false,
+      "pedigree": 512,
+      "seed": 2422193240,
+      "stable": false,
+      "tick": 1242,
+      "uid": 168361
+    }
+  ],
+  "report_sha256": "19b04f35521fd59ffa819f36f4bf5239bc0a367247e2af4109c1c0fa0fe5790c",
+  "schema": "duet.birth-inquiry/1",
+  "summary": {
+    "decisions": 13846443108,
+    "eligible": 114941,
+    "entrants": 360,
+    "followups": 707,
+    "hits": 7,
+    "logged": 136095,
+    "origins": 20,
+    "screened": 80,
+    "starts": 1536,
+    "survivors": 20,
+    "ticks": 31234485
+  },
+  "survey_sha256": "ac2260a3935e81da88c46c563fad8c98ca50a692995b3af8ec77450d77f4b6ea"
+}

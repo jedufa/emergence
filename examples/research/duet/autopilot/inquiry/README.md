@@ -56,6 +56,8 @@ python3 -B -m inquiry.release "$WORK" --compare "$WORK/my-results.json"
 
 The independent checker derives the expected branches and costs from raw evidence, checks the primary classification and redoes all twelve comparisons. It does not interpret prose. The full audit also regenerates the report and HTML and checks the journal. Compact results include fingerprints of the decompressed measurements and the complete ordered endpoint list, including nulls. Use an unused file for `--write`.
 
+To see who mated next after a targeted exclusion, or compare the physical and stored balances side by side, run `python3 -B -m inquiry.paths "$WORK" --jobs 6`. This read-only analysis was added after the release trial. It audits first, reads every triggered case in the original order and writes JSON to standard output. It cannot change a choice or order new experiments. A partner is treated as the same known individual only if it was a parent or in the cohort alive before the birth. The delay compares first subsequent matings. In a changed food field a parent may already have mated before the tested tick.
+
 ## Reproduce the release
 
 ```sh
