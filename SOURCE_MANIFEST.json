@@ -76,8 +76,8 @@
     },
     {
       "path": "MANIFEST.in",
-      "sha256": "01beb80467cde9644d3718f687090d8dee24490c11bf65582b3e68a5cd8147bb",
-      "bytes": 381866,
+      "sha256": "13417ca386b6e18248e7eab94c5b7b17b73137732466c11ebff9fea53feb631e",
+      "bytes": 382330,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -11835,6 +11835,18 @@
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
+      "path": "examples/research/duet/experience/cuda/budget_campaign.py",
+      "sha256": "3d4a04b5f63e0af4b16fb25c37211b046ad9a8a619d3a6ba685e970750c1d1b1",
+      "bytes": 13211,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/budget_manifest.py",
+      "sha256": "f141de655989bc37b23bdf4a2e79fb953c3d43732ca966eac47e1970846b2883",
+      "bytes": 2303,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
       "path": "examples/research/duet/experience/cuda/build.py",
       "sha256": "c120dd0c0c462e1140c5eb7273e3f7531cfef8948d54acb63166cfea0af01c0b",
       "bytes": 3722,
@@ -12081,6 +12093,24 @@
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
+      "path": "examples/research/duet/experience/cuda/five_hour.py",
+      "sha256": "f58589f6cb93c1cee9be21e595beedd5eb30a72deba92e6d08866da903ca3d51",
+      "bytes": 12329,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/five_hour_analysis.py",
+      "sha256": "7f08f3eedb947542a149596805ae25254c98c6ee5c0f30b25c8ebc31cf54c0fa",
+      "bytes": 5470,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/five_hour_plan.py",
+      "sha256": "1623ade61ca0a6c29859e15d9a729f1103f44394a7ed0b0e4aed43460104c913",
+      "bytes": 2322,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
       "path": "examples/research/duet/experience/cuda/genes.hpp",
       "sha256": "f9cbec13c78bdb51c58d876cb0c410f93e4707adab27f9106c5b5e695ff65fd1",
       "bytes": 10116,
@@ -12279,6 +12309,12 @@
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
+      "path": "examples/research/duet/experience/cuda/test_budget_campaign.py",
+      "sha256": "9afdabb46a41228006c6d43c27156e3b7793d54e65fa4ed8414493c13894c363",
+      "bytes": 1648,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
       "path": "examples/research/duet/experience/cuda/test_campaign.py",
       "sha256": "88e83f98a1bf0be8e7c635febc43b6cb7fd2540bd7c3cbd671686df0da986f09",
       "bytes": 7723,
@@ -12288,6 +12324,12 @@
       "path": "examples/research/duet/experience/cuda/test_production.py",
       "sha256": "8a88f15f106ea61885ec1ee61a764dbb91898b7627fb4963576fe1d8c6fc824b",
       "bytes": 9013,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/vector4_provider.py",
+      "sha256": "42e11e7721a0cafd2784e6dd43ffb7dd3a95e96f03003ded01b2284eac2e69fc",
+      "bytes": 17678,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {

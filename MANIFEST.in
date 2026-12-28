@@ -1972,6 +1972,8 @@ include examples/research/duet/experience/cuda/README.md
 include examples/research/duet/experience/cuda/archive.json
 include examples/research/duet/experience/cuda/archive_test.py
 include examples/research/duet/experience/cuda/backend.py
+include examples/research/duet/experience/cuda/budget_campaign.py
+include examples/research/duet/experience/cuda/budget_manifest.py
 include examples/research/duet/experience/cuda/build.py
 include examples/research/duet/experience/cuda/campaign.py
 include examples/research/duet/experience/cuda/checks.json
@@ -2013,6 +2015,9 @@ include examples/research/duet/experience/cuda/final/stress/windows.cpp
 include examples/research/duet/experience/cuda/final/test_bench.py
 include examples/research/duet/experience/cuda/final/totals.cuh
 include examples/research/duet/experience/cuda/final/variants.py
+include examples/research/duet/experience/cuda/five_hour.py
+include examples/research/duet/experience/cuda/five_hour_analysis.py
+include examples/research/duet/experience/cuda/five_hour_plan.py
 include examples/research/duet/experience/cuda/genes.hpp
 include examples/research/duet/experience/cuda/genes_test.cpp
 include examples/research/duet/experience/cuda/host_lanes.cpp
@@ -2046,8 +2051,10 @@ include examples/research/duet/experience/cuda/stream/runner.cu
 include examples/research/duet/experience/cuda/stream/weather.cuh
 include examples/research/duet/experience/cuda/stream/work.py
 include examples/research/duet/experience/cuda/test_backend.py
+include examples/research/duet/experience/cuda/test_budget_campaign.py
 include examples/research/duet/experience/cuda/test_campaign.py
 include examples/research/duet/experience/cuda/test_production.py
+include examples/research/duet/experience/cuda/vector4_provider.py
 include examples/research/duet/experience/cuda/verify.py
 include examples/research/duet/experience/cycles/PLAN.md
 include examples/research/duet/experience/cycles/RESULTS.md
