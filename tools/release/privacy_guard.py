@@ -121,8 +121,14 @@ def inspect(root: Path, *, check_history: bool = True) -> dict:
         # Inspect it once, while still checking mode and blob kind in every tree.
         with historical_blobs(root) as read_blob:
             for commit in commits:
-                emails = git("show", "-s", "--format=%ae%n%ce", commit).decode().splitlines()
-                if len(emails) != 2 or not all(ALLOWED_IDENTITY.fullmatch(e) for e in emails):
+                identity = git("show", "-s", "--format=%ae%x00%ce%x00%cn%x00%P", commit)
+                author, committer, name, parents = identity.rstrip(b"\n").split(b"\0")
+                # GitHub records its service as committer on two-parent PR merges.
+                # This checks address privacy only. It does not authenticate a signature.
+                service_merge = (name == b"GitHub" and committer == b"noreply@github.com"
+                                 and len(parents.split()) == 2)
+                if not ALLOWED_IDENTITY.fullmatch(author.decode()) or not (
+                        service_merge or ALLOWED_IDENTITY.fullmatch(committer.decode())):
                     if commit in identity_allowed:
                         identity_seen.add(commit)
                     else:

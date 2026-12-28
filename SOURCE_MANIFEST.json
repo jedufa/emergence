@@ -82,8 +82,8 @@
     },
     {
       "path": "MANIFEST.in",
-      "sha256": "907ec678cea485f603b08eeb0147c0a9285c93c2e0bdb8be7b21232059e77c24",
-      "bytes": 403075,
+      "sha256": "4e59fa1e631cd1d8af4e74b1f72141f45f03ede0833243424e512c3d98bee1c5",
+      "bytes": 403120,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -28731,6 +28731,12 @@
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
+      "path": "tests/release/test_merge_identity.py",
+      "sha256": "74af467e871ff75746b5cd6d9b0a1a51c8502dc8d53d7f8f57ab3ec8703216aa",
+      "bytes": 2781,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
       "path": "tests/release/test_paired_cpu_usage.py",
       "sha256": "506c0e8b55465de4e6382d9a19758bf58bf39364ec4f19c92cba10cea15b41e6",
       "bytes": 8265,
@@ -35284,8 +35290,8 @@
     },
     {
       "path": "tools/release/privacy_guard.py",
-      "sha256": "2bcc7c7315f3ba3849101695abc2b41f1dff85a060ec1b48e9e4ed2bdfd0c4ea",
-      "bytes": 8473,
+      "sha256": "260f0ca4592a1eefc525f0bb402894926ae226cdd83b2877c024483ca77723d0",
+      "bytes": 8953,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
