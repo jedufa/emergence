@@ -1,0 +1,95 @@
+{
+  "audit_sha256": "490d7aa40b8cd56f9eadb428c0cc4f0133abdda4cb741ba54692aa75d4aa056e",
+  "families": {
+    "level": {
+      "assay_sha256": "e24acb1e3284f155a51eaae5463fe5d0c749aefefddb0447a590b0ca33fd8e31",
+      "census_sha256": "0521eccb77e9ad858a69abf1d31753b4ecbea421e001f7e21e416602445c0021",
+      "disagreements": [],
+      "missed": {
+        "estimated_total": 0.0,
+        "observed": 0,
+        "per_assigned": 0.0,
+        "per_captured": 0.0,
+        "upper_count_95": 23
+      },
+      "strata": {
+        "flagged": {
+          "fraction": null,
+          "population": 0,
+          "reviewed": 0,
+          "weight": null
+        },
+        "ineligible": {
+          "fraction": null,
+          "population": 0,
+          "reviewed": 0,
+          "weight": null
+        },
+        "lost": {
+          "fraction": 0.10215054,
+          "population": 186,
+          "reviewed": 19,
+          "weight": 9.78947368
+        },
+        "unflagged": {
+          "fraction": 0.1,
+          "population": 70,
+          "reviewed": 7,
+          "weight": 10.0
+        }
+      },
+      "unflagged_informative_accuracy": {
+        "estimated_total": 0.0,
+        "observed": 0,
+        "per_assigned": 0.0,
+        "per_captured": 0.0
+      }
+    },
+    "order": {
+      "assay_sha256": "1d754b508f93cc6f29b6c6648de849f1eefd2733925f3539cfad7b583475b977",
+      "census_sha256": "618ff3a955b7f182f7e1b958392f61da1fb99f41ef1a324b790261ab8778f8b0",
+      "disagreements": [],
+      "missed": {
+        "estimated_total": 0.0,
+        "observed": 0,
+        "per_assigned": 0.0,
+        "per_captured": 0.0,
+        "upper_count_95": 21
+      },
+      "strata": {
+        "flagged": {
+          "fraction": null,
+          "population": 0,
+          "reviewed": 0,
+          "weight": null
+        },
+        "ineligible": {
+          "fraction": null,
+          "population": 0,
+          "reviewed": 0,
+          "weight": null
+        },
+        "lost": {
+          "fraction": 0.1010101,
+          "population": 198,
+          "reviewed": 20,
+          "weight": 9.9
+        },
+        "unflagged": {
+          "fraction": 0.10344828,
+          "population": 58,
+          "reviewed": 6,
+          "weight": 9.66666667
+        }
+      },
+      "unflagged_informative_accuracy": {
+        "estimated_total": 0.0,
+        "observed": 0,
+        "per_assigned": 0.0,
+        "per_captured": 0.0
+      }
+    }
+  },
+  "plan_sha256": "9b570268f8442ae383945d3401b875bd861cf227e6fdafdec59d67cdbe8bf3a6",
+  "sources_sha256": "7cc07eff8ad45427b36930c356dab1fcd15e1f1fc52afcc4dc79cdbfe9472003"
+}

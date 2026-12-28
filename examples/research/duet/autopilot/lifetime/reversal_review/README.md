@@ -7,6 +7,51 @@ post-reversal accuracy targets under its informative history alone?
 The second question can expose behavior worth inspecting. It cannot
 establish feedback use.
 
+## Audit results
+
+Fresh CPU development matched all **52 reviewed origins**, including
+the early losses. The independent reader agreed on all 6,656 decisions
+across eight branches for the 13 reviewed captures, three of which
+had empty circuits. No unflagged pass or weaker accuracy case was found.
+Both families had zero flags and zero origins reaching the sampling
+decision without an eligible occupant.
+
+| Family | Stratum | Reviewed / available | Rate | Weight |
+| --- | --- | ---: | ---: | ---: |
+| Level | Unflagged captures | 7 / 70 | 10.00% | 10.00 |
+| Level | Lost before sampling | 19 / 186 | 10.22% | 9.79 |
+| Order | Unflagged captures | 6 / 58 | 10.34% | 9.67 |
+| Order | Lost before sampling | 20 / 198 | 10.10% | 9.90 |
+
+Weighted estimates for both questions are zero per capture and per
+assignment in each family. The random sample alone still allows substantial
+uncertainty. The one-sided 95% upper counts for missed screen passes are
+**23 of 70** on level and **21 of 58** on order. These bounds concern
+the audit's ability to detect discrepancies. They do not measure how many
+organisms can learn.
+
+In the sample, 11 individuals always rested and two always gathered.
+Opposite histories changed both hidden values and scores on 12 of 56
+level probe pairs and 8 of 48 order pairs. The winning action never
+changed. The [review ledger](data/audit.jsonl) lists the selected seeds
+and full pre-assay histories. The [summary](data/summary.json) binds it to
+both census and assay files and the [native sources](data/native.sources).
+
+### Why an apparently available action can be unreachable
+
+A post hoc check of the reviewed cases illustrates the limitation of
+the relaxed sign bound. It admitted both task actions for only one
+reviewed capture, [order](../reversal/data/order-assay.jsonl) origin
+1793857221, UID 171472. Its [snapshot](../reversal/data/order.jsonl)
+starts row zero at +1023. This row adds each positive input to its
+previous value and clips at +1023. Its sign therefore stays positive.
+It is also positive after the first cue when zeroed or disconnected
+from itself. Consequently rest scores 243 and gather scores 335 − 96
+= 239. Even allowing every sign on the remaining rows, the other five
+scores cannot exceed 173. All eight paired probes changed scores while
+leaving rest in front. The random draw thus contained little opportunity
+to check the reader on a change of winner.
+
 ## A historical example of misleading accuracy
 
 The [historical census](../longitudinal/README.md) contains origin

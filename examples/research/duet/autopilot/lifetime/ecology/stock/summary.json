@@ -1,0 +1,250 @@
+{
+  "branches": 192,
+  "builds": {
+    "16": {
+      "alt": "7b97557349771232df99086c9227633fc33bb549d82ed869c484f8e22368ad20",
+      "main": "567519a5327f540be0fcd55ff28c2fadfcad9329dc76398545944fdc4ab4aa52"
+    },
+    "32": {
+      "alt": "c363e687d8cda58fa46879b2bf30c5d0792ca46c8d0a57814d602e63138c0657",
+      "main": "8ca6971568ffcb5379882c15a9fb6073e806d83b57676d934bed31818cb89d96"
+    },
+    "64": {
+      "alt": "a1c13862e7e69bad03326c0b98cd7178147da6657a50c3ba0c8ef79df331c95c",
+      "main": "26915fba65aa9330c2230b486aa3d9852751cf13ae707362eae98533545fa186"
+    },
+    "8": {
+      "alt": "d71bb58c9845bfd3679a7d889b95d8c3eb987d30201386a484353d85d85ebc94",
+      "main": "64dcf0165c014b7e51b16c7923a6b0bec35d2d451284530af9e3a170a3fddd89"
+    }
+  },
+  "driver_sha256": "cd4eaea73928269ea65b71312dd375667ffb19947e5479dc328f9a4eed2b5ea5",
+  "plan_sha256": "be8aa0da807795a8c6349db2adc6c0b4b2b431195c9a174891dc00b32beed0af",
+  "protocol": "duet.ecology.stock.v1",
+  "reference_sha256": "86bb8006160b5c0cc647305e76cbd8389e446fa3d358bb92aff6debe2ff63bce",
+  "sha256": {
+    "branches.csv": "a783c81aa4226a1093a9c33d3dfb7b23a98b00ddcf14fe8ba1ba27c5980ced04",
+    "stock16.jsonl": "b7bf3f5d85df419bff0bdd30138758befb3fb71e071603833f6a2085849bc832",
+    "stock32.jsonl": "d7a09aca739144471e9e17e3bbab45610de7998d4fe65efac93bdd83f93bf2f1",
+    "stock64.jsonl": "790a7a83f88ab74c6ee53b84d8a7cbe2315fb6a393dc4e81e6f40aa78e86eb0d",
+    "stock8.jsonl": "c8553c973018cf2e664e474fb1657803c7cb99d8854e2a1e2fe8151ee668bfa5"
+  },
+  "stocks": {
+    "16": {
+      "all_splits": 48,
+      "all_steps": 2573,
+      "switch": {
+        "action0": 331,
+        "action1": 10,
+        "action2": 29,
+        "action3": 0,
+        "action4": 0,
+        "action5": 47,
+        "action6": 0,
+        "activity": 86,
+        "complete": 5,
+        "cue_flips": 57,
+        "deaths": 3,
+        "earned": 132,
+        "energy_deaths": 3,
+        "entry_loss": 0,
+        "health_deaths": 0,
+        "lost": 150,
+        "movement": 115,
+        "net": -226,
+        "nonzero_at_switch": 2,
+        "phases": [
+          {
+            "correct": 51,
+            "exposed": 128,
+            "first8": 21,
+            "last8": 30,
+            "never_six_of_eight": 6,
+            "scheduled": 128
+          },
+          {
+            "correct": 36,
+            "exposed": 80,
+            "first8": 19,
+            "last8": 17,
+            "never_six_of_eight": 6,
+            "scheduled": 128
+          },
+          {
+            "correct": 40,
+            "exposed": 80,
+            "first8": 20,
+            "last8": 20,
+            "never_six_of_eight": 7,
+            "scheduled": 128
+          }
+        ],
+        "ticks": 417,
+        "upkeep": 7
+      },
+      "switch_splits": 8
+    },
+    "32": {
+      "all_splits": 48,
+      "all_steps": 2159,
+      "switch": {
+        "action0": 138,
+        "action1": 50,
+        "action2": 31,
+        "action3": 0,
+        "action4": 0,
+        "action5": 125,
+        "action6": 0,
+        "activity": 206,
+        "complete": 1,
+        "cue_flips": 73,
+        "deaths": 7,
+        "earned": 372,
+        "energy_deaths": 7,
+        "entry_loss": 0,
+        "health_deaths": 0,
+        "lost": 378,
+        "movement": 254,
+        "net": -471,
+        "nonzero_at_switch": 0,
+        "phases": [
+          {
+            "correct": 51,
+            "exposed": 126,
+            "first8": 23,
+            "last8": 28,
+            "never_six_of_eight": 7,
+            "scheduled": 128
+          },
+          {
+            "correct": 28,
+            "exposed": 70,
+            "first8": 18,
+            "last8": 10,
+            "never_six_of_eight": 7,
+            "scheduled": 128
+          },
+          {
+            "correct": 8,
+            "exposed": 30,
+            "first8": 5,
+            "last8": 3,
+            "never_six_of_eight": 7,
+            "scheduled": 128
+          }
+        ],
+        "ticks": 344,
+        "upkeep": 5
+      },
+      "switch_splits": 8
+    },
+    "64": {
+      "all_splits": 48,
+      "all_steps": 2012,
+      "switch": {
+        "action0": 18,
+        "action1": 32,
+        "action2": 17,
+        "action3": 0,
+        "action4": 0,
+        "action5": 260,
+        "action6": 0,
+        "activity": 309,
+        "complete": 0,
+        "cue_flips": 51,
+        "deaths": 8,
+        "earned": 762,
+        "energy_deaths": 8,
+        "entry_loss": 0,
+        "health_deaths": 0,
+        "lost": 798,
+        "movement": 158,
+        "net": -507,
+        "nonzero_at_switch": 1,
+        "phases": [
+          {
+            "correct": 59,
+            "exposed": 128,
+            "first8": 31,
+            "last8": 28,
+            "never_six_of_eight": 6,
+            "scheduled": 128
+          },
+          {
+            "correct": 33,
+            "exposed": 78,
+            "first8": 18,
+            "last8": 15,
+            "never_six_of_eight": 7,
+            "scheduled": 128
+          },
+          {
+            "correct": 3,
+            "exposed": 16,
+            "first8": 3,
+            "last8": 0,
+            "never_six_of_eight": 8,
+            "scheduled": 128
+          }
+        ],
+        "ticks": 327,
+        "upkeep": 4
+      },
+      "switch_splits": 8
+    },
+    "8": {
+      "all_splits": 48,
+      "all_steps": 2662,
+      "switch": {
+        "action0": 398,
+        "action1": 10,
+        "action2": 26,
+        "action3": 0,
+        "action4": 0,
+        "action5": 10,
+        "action6": 0,
+        "activity": 46,
+        "complete": 6,
+        "cue_flips": 36,
+        "deaths": 2,
+        "earned": 30,
+        "energy_deaths": 2,
+        "entry_loss": 0,
+        "health_deaths": 0,
+        "lost": 30,
+        "movement": 118,
+        "net": -172,
+        "nonzero_at_switch": 4,
+        "phases": [
+          {
+            "correct": 48,
+            "exposed": 124,
+            "first8": 21,
+            "last8": 27,
+            "never_six_of_eight": 7,
+            "scheduled": 128
+          },
+          {
+            "correct": 46,
+            "exposed": 96,
+            "first8": 24,
+            "last8": 22,
+            "never_six_of_eight": 5,
+            "scheduled": 128
+          },
+          {
+            "correct": 48,
+            "exposed": 96,
+            "first8": 24,
+            "last8": 24,
+            "never_six_of_eight": 7,
+            "scheduled": 128
+          }
+        ],
+        "ticks": 444,
+        "upkeep": 8
+      },
+      "switch_splits": 8
+    }
+  }
+}

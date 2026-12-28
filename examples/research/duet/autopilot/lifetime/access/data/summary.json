@@ -1,0 +1,594 @@
+{
+  "families": {
+    "level": {
+      "arms": {
+        "all": {
+          "hidden": {
+            "gaining": 22,
+            "intact": 9,
+            "losing": 7,
+            "mean_after": 0.13616732681647378,
+            "proposals": 1110,
+            "tested_delta": 0.007595898245045199,
+            "yield_delta": 0.0020770034263795463
+          },
+          "joint": {
+            "gaining": 7,
+            "intact": 4,
+            "losing": 4,
+            "mean_after": 0.055868600358862076,
+            "proposals": 459,
+            "tested_delta": -0.0012742567839950675,
+            "yield_delta": -0.0003484295893736513
+          },
+          "joint_pairs": {
+            "intact": 13,
+            "proposals": 1500
+          },
+          "scores": {
+            "gaining": 18,
+            "intact": 9,
+            "losing": 7,
+            "mean_after": 0.1317640233718773,
+            "proposals": 1083,
+            "tested_delta": 0.003192594800448721,
+            "yield_delta": 0.0008729751407476971
+          },
+          "screen": {
+            "gaining": 0,
+            "intact": 0,
+            "losing": 0,
+            "mean_after": 0.0,
+            "proposals": 0,
+            "tested_delta": 0.0,
+            "yield_delta": 0.0
+          },
+          "switch": {
+            "gaining": 9,
+            "intact": 4,
+            "losing": 4,
+            "mean_after": 0.05871385854894785,
+            "proposals": 473,
+            "tested_delta": 0.0015710014060907086,
+            "yield_delta": 0.00042957069697792817
+          }
+        },
+        "both": {
+          "hidden": {
+            "gaining": 21,
+            "intact": 8,
+            "losing": 6,
+            "mean_after": 0.12031900957792889,
+            "proposals": 1033,
+            "tested_delta": 0.0060332952922146,
+            "yield_delta": 0.0016497291814649296
+          },
+          "joint": {
+            "gaining": 2,
+            "intact": 2,
+            "losing": 2,
+            "mean_after": 0.02658228867906287,
+            "proposals": 301,
+            "tested_delta": -0.0019891398923656987,
+            "yield_delta": -0.0005439054393187458
+          },
+          "joint_pairs": {
+            "intact": 5,
+            "proposals": 894
+          },
+          "scores": {
+            "gaining": 14,
+            "intact": 7,
+            "losing": 6,
+            "mean_after": 0.09905933317755633,
+            "proposals": 903,
+            "tested_delta": -0.0009406668224436759,
+            "yield_delta": -0.00025721358426194265
+          },
+          "screen": {
+            "gaining": 0,
+            "intact": 0,
+            "losing": 0,
+            "mean_after": 0.0,
+            "proposals": 0,
+            "tested_delta": 0.0,
+            "yield_delta": 0.0
+          },
+          "switch": {
+            "gaining": 3,
+            "intact": 2,
+            "losing": 2,
+            "mean_after": 0.026828594097782085,
+            "proposals": 303,
+            "tested_delta": -0.001742834473646487,
+            "yield_delta": -0.0004765563013877113
+          }
+        },
+        "cue": {
+          "hidden": {
+            "gaining": 20,
+            "intact": 7,
+            "losing": 5,
+            "mean_after": 0.1040520115225706,
+            "proposals": 929,
+            "tested_delta": 0.004052011522570598,
+            "yield_delta": 0.0011079719007028978
+          },
+          "joint": {
+            "gaining": 5,
+            "intact": 2,
+            "losing": 2,
+            "mean_after": 0.027731159969063196,
+            "proposals": 303,
+            "tested_delta": -0.0008402686023653766,
+            "yield_delta": -0.00022976094595928266
+          },
+          "joint_pairs": {
+            "intact": 6,
+            "proposals": 984
+          },
+          "scores": {
+            "gaining": 15,
+            "intact": 7,
+            "losing": 5,
+            "mean_after": 0.10004336930272148,
+            "proposals": 911,
+            "tested_delta": 4.336930272148147e-05,
+            "yield_delta": 1.185879371290509e-05
+          },
+          "screen": {
+            "gaining": 0,
+            "intact": 0,
+            "losing": 0,
+            "mean_after": 0.0,
+            "proposals": 0,
+            "tested_delta": 0.0,
+            "yield_delta": 0.0
+          },
+          "switch": {
+            "gaining": 6,
+            "intact": 2,
+            "losing": 2,
+            "mean_after": 0.028526915937232958,
+            "proposals": 313,
+            "tested_delta": -4.4512634195615284e-05,
+            "yield_delta": -1.2171423412863555e-05
+          }
+        },
+        "feedback": {
+          "hidden": {
+            "gaining": 19,
+            "intact": 7,
+            "losing": 4,
+            "mean_after": 0.10310233619789527,
+            "proposals": 929,
+            "tested_delta": 0.0031023361978952733,
+            "yield_delta": 0.0008482950541119888
+          },
+          "joint": {
+            "gaining": 2,
+            "intact": 1,
+            "losing": 1,
+            "mean_after": 0.015218652315426509,
+            "proposals": 206,
+            "tested_delta": 0.0009329380297122233,
+            "yield_delta": 0.000255100242499436
+          },
+          "joint_pairs": {
+            "intact": 4,
+            "proposals": 792
+          },
+          "scores": {
+            "gaining": 14,
+            "intact": 7,
+            "losing": 4,
+            "mean_after": 0.09941836930272148,
+            "proposals": 912,
+            "tested_delta": -0.0005816306972785185,
+            "yield_delta": -0.0001590396437870949
+          },
+          "screen": {
+            "gaining": 0,
+            "intact": 0,
+            "losing": 0,
+            "mean_after": 0.0,
+            "proposals": 0,
+            "tested_delta": 0.0,
+            "yield_delta": 0.0
+          },
+          "switch": {
+            "gaining": 3,
+            "intact": 1,
+            "losing": 1,
+            "mean_after": 0.015464957734145721,
+            "proposals": 208,
+            "tested_delta": 0.0011792434484314352,
+            "yield_delta": 0.00032244938043047053
+          }
+        },
+        "raw": {
+          "hidden": {
+            "gaining": 20,
+            "intact": 7,
+            "losing": 4,
+            "mean_after": 0.10381662191218098,
+            "proposals": 930,
+            "tested_delta": 0.0038166219121809875,
+            "yield_delta": 0.0010436075541119887
+          },
+          "joint": {
+            "gaining": 4,
+            "intact": 1,
+            "losing": 1,
+            "mean_after": 0.016597273694047888,
+            "proposals": 212,
+            "tested_delta": 0.002311559408333602,
+            "yield_delta": 0.0006320670257162192
+          },
+          "joint_pairs": {
+            "intact": 4,
+            "proposals": 814
+          },
+          "scores": {
+            "gaining": 15,
+            "intact": 7,
+            "losing": 4,
+            "mean_after": 0.09980797969233188,
+            "proposals": 912,
+            "tested_delta": -0.00019202030766812892,
+            "yield_delta": -5.2505552878004e-05
+          },
+          "screen": {
+            "gaining": 0,
+            "intact": 0,
+            "losing": 0,
+            "mean_after": 0.0,
+            "proposals": 0,
+            "tested_delta": 0.0,
+            "yield_delta": 0.0
+          },
+          "switch": {
+            "gaining": 5,
+            "intact": 1,
+            "losing": 1,
+            "mean_after": 0.0168435791127671,
+            "proposals": 214,
+            "tested_delta": 0.002557864827052814,
+            "yield_delta": 0.0006994161636472537
+          }
+        }
+      },
+      "assigned": 256,
+      "attempts": 4176,
+      "audit_checks": 625,
+      "census_sha256": "0521eccb77e9ad858a69abf1d31753b4ecbea421e001f7e21e416602445c0021",
+      "changed": 4160,
+      "details_sha256": "8d6b16e8d48c308e0ac3dee82e6d64c614c2763b0e0b5810b135f41bf1e3b499",
+      "empty": 15,
+      "expressed": 3254,
+      "ineligible": 0,
+      "input_sha256": "ad835ff738f1f7624a0b05873996549b4710f7d2f1c5a65148df76e8e6ad4613",
+      "interaction": {
+        "hidden": {
+          "tested": 0.0022166733800336124,
+          "yield_per_assignment": 0.0006061216273529409
+        },
+        "joint": {
+          "tested": -0.0043006993006993,
+          "yield_per_assignment": -0.0011759724650349651
+        },
+        "scores": {
+          "tested": -0.000748646514775547,
+          "yield_per_assignment": -0.00020470803138393864
+        },
+        "screen": {
+          "tested": 0.0,
+          "yield_per_assignment": 0.0
+        },
+        "switch": {
+          "tested": -0.0043006993006993,
+          "yield_per_assignment": -0.0011759724650349651
+        }
+      },
+      "lost": 186,
+      "native_sha256": "c1414984a4c0f14b020bc42f96a52c0af370df98370dc1a77d5fb98514aeeefc",
+      "tested": 70
+    },
+    "order": {
+      "arms": {
+        "all": {
+          "hidden": {
+            "gaining": 26,
+            "intact": 7,
+            "losing": 3,
+            "mean_after": 0.14683101458553793,
+            "proposals": 1264,
+            "tested_delta": 0.02614135941312415,
+            "yield_delta": 0.005922651742035941
+          },
+          "joint": {
+            "gaining": 19,
+            "intact": 1,
+            "losing": 1,
+            "mean_after": 0.027375719063189807,
+            "proposals": 160,
+            "tested_delta": 0.010134339752844982,
+            "yield_delta": 0.002296061350253941
+          },
+          "joint_pairs": {
+            "intact": 2,
+            "proposals": 334
+          },
+          "scores": {
+            "gaining": 25,
+            "intact": 5,
+            "losing": 3,
+            "mean_after": 0.11431624010335065,
+            "proposals": 1053,
+            "tested_delta": 0.028109343551626514,
+            "yield_delta": 0.006368523148415382
+          },
+          "screen": {
+            "gaining": 0,
+            "intact": 0,
+            "losing": 0,
+            "mean_after": 0.0,
+            "proposals": 0,
+            "tested_delta": 0.0,
+            "yield_delta": 0.0
+          },
+          "switch": {
+            "gaining": 19,
+            "intact": 2,
+            "losing": 2,
+            "mean_after": 0.04544294473690854,
+            "proposals": 393,
+            "tested_delta": 0.010960186116218885,
+            "yield_delta": 0.002483167166955841
+          }
+        },
+        "both": {
+          "hidden": {
+            "gaining": 23,
+            "intact": 7,
+            "losing": 4,
+            "mean_after": 0.13781510787812137,
+            "proposals": 1200,
+            "tested_delta": 0.017125452705707592,
+            "yield_delta": 0.003879985378636877
+          },
+          "joint": {
+            "gaining": 6,
+            "intact": 0,
+            "losing": 0,
+            "mean_after": 0.002224938361708686,
+            "proposals": 14,
+            "tested_delta": 0.002224938361708686,
+            "yield_delta": 0.0005040875975746242
+          },
+          "joint_pairs": {
+            "intact": 0,
+            "proposals": 32
+          },
+          "scores": {
+            "gaining": 16,
+            "intact": 4,
+            "losing": 3,
+            "mean_after": 0.08360634272964497,
+            "proposals": 729,
+            "tested_delta": 0.014640825488265664,
+            "yield_delta": 0.003317062024685189
+          },
+          "screen": {
+            "gaining": 0,
+            "intact": 0,
+            "losing": 0,
+            "mean_after": 0.0,
+            "proposals": 0,
+            "tested_delta": 0.0,
+            "yield_delta": 0.0
+          },
+          "switch": {
+            "gaining": 6,
+            "intact": 0,
+            "losing": 0,
+            "mean_after": 0.0035404768290341632,
+            "proposals": 22,
+            "tested_delta": 0.0035404768290341632,
+            "yield_delta": 0.0008021392815780526
+          }
+        },
+        "cue": {
+          "hidden": {
+            "gaining": 19,
+            "intact": 7,
+            "losing": 4,
+            "mean_after": 0.13160682529721898,
+            "proposals": 1161,
+            "tested_delta": 0.010917170124805201,
+            "yield_delta": 0.0024734213564011785
+          },
+          "joint": {
+            "gaining": 7,
+            "intact": 0,
+            "losing": 0,
+            "mean_after": 0.0023444132562960244,
+            "proposals": 17,
+            "tested_delta": 0.0023444132562960244,
+            "yield_delta": 0.0005311561283795681
+          },
+          "joint_pairs": {
+            "intact": 0,
+            "proposals": 38
+          },
+          "scores": {
+            "gaining": 16,
+            "intact": 5,
+            "losing": 4,
+            "mean_after": 0.09708410741469618,
+            "proposals": 928,
+            "tested_delta": 0.010877210862972048,
+            "yield_delta": 0.0024643680861421045
+          },
+          "screen": {
+            "gaining": 0,
+            "intact": 0,
+            "losing": 0,
+            "mean_after": 0.0,
+            "proposals": 0,
+            "tested_delta": 0.0,
+            "yield_delta": 0.0
+          },
+          "switch": {
+            "gaining": 9,
+            "intact": 0,
+            "losing": 0,
+            "mean_after": 0.004055536861160259,
+            "proposals": 29,
+            "tested_delta": 0.004055536861160259,
+            "yield_delta": 0.0009188325701066212
+          }
+        },
+        "feedback": {
+          "hidden": {
+            "gaining": 19,
+            "intact": 7,
+            "losing": 4,
+            "mean_after": 0.13147558813388313,
+            "proposals": 1158,
+            "tested_delta": 0.010785932961469335,
+            "yield_delta": 0.002443687936582896
+          },
+          "joint": {
+            "gaining": 6,
+            "intact": 0,
+            "losing": 0,
+            "mean_after": 0.0019900335595707105,
+            "proposals": 14,
+            "tested_delta": 0.0019900335595707105,
+            "yield_delta": 0.00045086697834023913
+          },
+          "joint_pairs": {
+            "intact": 0,
+            "proposals": 30
+          },
+          "scores": {
+            "gaining": 15,
+            "intact": 4,
+            "losing": 3,
+            "mean_after": 0.08313197432597443,
+            "proposals": 727,
+            "tested_delta": 0.01416645708459512,
+            "yield_delta": 0.003209587933228582
+          },
+          "screen": {
+            "gaining": 0,
+            "intact": 0,
+            "losing": 0,
+            "mean_after": 0.0,
+            "proposals": 0,
+            "tested_delta": 0.0,
+            "yield_delta": 0.0
+          },
+          "switch": {
+            "gaining": 6,
+            "intact": 0,
+            "losing": 0,
+            "mean_after": 0.0028787021285120464,
+            "proposals": 19,
+            "tested_delta": 0.0028787021285120464,
+            "yield_delta": 0.0006522059509910105
+          }
+        },
+        "raw": {
+          "hidden": {
+            "gaining": 19,
+            "intact": 7,
+            "losing": 4,
+            "mean_after": 0.1316715128987734,
+            "proposals": 1160,
+            "tested_delta": 0.010981857726359616,
+            "yield_delta": 0.0024880771411283503
+          },
+          "joint": {
+            "gaining": 6,
+            "intact": 0,
+            "losing": 0,
+            "mean_after": 0.002324828194756134,
+            "proposals": 16,
+            "tested_delta": 0.002324828194756134,
+            "yield_delta": 0.0005267188878744366
+          },
+          "joint_pairs": {
+            "intact": 0,
+            "proposals": 42
+          },
+          "scores": {
+            "gaining": 15,
+            "intact": 5,
+            "losing": 4,
+            "mean_after": 0.0968911613428453,
+            "proposals": 924,
+            "tested_delta": 0.010684264791121166,
+            "yield_delta": 0.002420653741738389
+          },
+          "screen": {
+            "gaining": 0,
+            "intact": 0,
+            "losing": 0,
+            "mean_after": 0.0,
+            "proposals": 0,
+            "tested_delta": 0.0,
+            "yield_delta": 0.0
+          },
+          "switch": {
+            "gaining": 8,
+            "intact": 0,
+            "losing": 0,
+            "mean_after": 0.0036477050627737382,
+            "proposals": 25,
+            "tested_delta": 0.0036477050627737382,
+            "yield_delta": 0.000826433178284675
+          }
+        }
+      },
+      "assigned": 256,
+      "attempts": 4588,
+      "audit_checks": 545,
+      "census_sha256": "618ff3a955b7f182f7e1b958392f61da1fb99f41ef1a324b790261ab8778f8b0",
+      "changed": 4582,
+      "details_sha256": "96c6fc8be7682ca0d0354b5422846caab0900d0c90f40a7c2f2ec9851577b084",
+      "empty": 7,
+      "expressed": 3514,
+      "ineligible": 0,
+      "input_sha256": "6c70ebf5672ff400f23ab83a6be27ac99847fba3069b7f9cc0027eee56cbc7d5",
+      "interaction": {
+        "hidden": {
+          "tested": 0.006143594979347978,
+          "yield_per_assignment": 0.0013919082375085264
+        },
+        "joint": {
+          "tested": -9.988983304744779e-05,
+          "yield_per_assignment": -2.263129029981239e-05
+        },
+        "scores": {
+          "tested": 0.003956560697144497,
+          "yield_per_assignment": 0.0008964082829468001
+        },
+        "screen": {
+          "tested": 0.0,
+          "yield_per_assignment": 0.0
+        },
+        "switch": {
+          "tested": -0.00010722823373957484,
+          "yield_per_assignment": -2.4293896706622427e-05
+        }
+      },
+      "lost": 198,
+      "native_sha256": "7c4151e8b83c1a1aeefc193679cce4e2c6cbbb464cbe11db5d62a90fd180303d",
+      "tested": 58
+    }
+  },
+  "scope": "cold controller copies under fixed scores, no live fitness or births",
+  "version": 1
+}
