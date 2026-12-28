@@ -88,3 +88,13 @@ worker diagnostic is required to identify the cause. The next live check
 at 17:59:51 showed no active or queued work, zero holds, a free lease
 and enabled admission. The independent copy duration comparisons have
 different plans and do not use any part of the failed observation.
+
+At 18:06:09 UTC the [8,192 row-three pair](attempts/row_lag.json)
+also returned native_execution_failed. Its last progress showed 15,104
+of 16,384 rows committed and 128 in flight. No audit or retry was
+available. Further launches stopped, including the planned exchange
+pair. At 18:07:14 the gateway reported zero active or queued jobs,
+a free GPU and no holds. That status alone cannot resolve either
+failure. Neither job was resubmitted. All six earlier telemetry holds
+remain fully recovered. The public adapter maps several failures to a
+common code, so these incidents cannot be attributed to the old race.
