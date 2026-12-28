@@ -88,8 +88,8 @@ The complete scalar sequences matched the calculated values.
 Replacing the self-link contribution by its factual value immediately
 after the impulse left both late differences intact. Doing so after
 four common updates eliminated both, without introducing any earlier
-choice changes. Restoring that one contribution exactly recovered both
-altered paths. This isolates a mechanism under fixed observations.
+choice changes. Recomputing the altered contribution in that same update recovered both
+paths. This is a consistency check on the intervention. This isolates a mechanism under fixed observations.
 The [GPU controller](../../../experience/erg_memory/horizon/README.md)
 lacks that diagonal, so the two results address different architectures.
 
@@ -110,6 +110,15 @@ actions sooner and those with no effect by the target. These controls
 were chosen after observing the examples. The replacement uses the next
 recorded value, so it is an investigator's probe, never a proposed
 input for a live individual.
+
+## Where the delayed response came from
+
+[Family replays](families/README.md) traced both effects through
+the recorded donations. The 83-update switch arose from parts that
+were already present in separate controllers at entry. The case
+appeared with no matching parent at 54 of 106 matching births through
+the focal child. The [descendant comparison](families/DESCENT_RESULTS.md)
+shows how the sign of a reproductive difference depends on matching.
 
 ## Reproduce
 

@@ -23,6 +23,12 @@ intact parent reproduced the history. The first of the eleven, UID
 215917, had defeated every entry alternative by choice 381. Its actual
 parent 215174 could reproduce all 392 choices.
 
+A [comparison with other families](specificity/README.md) separates
+the many matches guaranteed by sequence identity from the less common
+ones where both parents carried a different sequence pair. The
+[physical strand traces](persistence/README.md) distinguish a
+response maintained along a line from one that reappears later.
+
 ## A contrast visible by choice three
 
 For UID 215920, the lowest endpoint UID with neither parent matching,

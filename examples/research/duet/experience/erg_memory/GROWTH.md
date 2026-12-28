@@ -7,8 +7,10 @@ survived under blank growth and 121 under fresh signs**. Only 15
 survived both. Copying was best by total, with 164, but exchange of
 which populations survived dwarfed the difference in totals.
 
-With blank growth, a newly added row starts blank. With copy growth it
-copies a previous row. Fresh growth changes the signs. The scoring
+With [blank growth](../duplication/spare.hpp) the new row starts
+empty. Copy growth places the eligible input and incoming signs
+from a previous row. Fresh growth assigns independent signs at the
+same locations. None adds a new motor connection at creation. The scoring
 intervention replaces the third most recent energy reading by the second
 during the challenge. Exchange changes strand donation by row at births
 during the challenge. The comparisons use separate branches. No

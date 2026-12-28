@@ -197,6 +197,13 @@ departure. There is no separate one-switch control for the second
 departure. Clearing the rows also retained much of the accuracy.
 Short-term energy feedback suffices to explain this behavior.
 
+## What changes with other cues?
+
+The [wider search](feasibility/README.md) found one donor with
+two robust thresholds when the available scents were changed.
+A fixed alternating sum explained both the responses aligned with
+the most recent meal and the opposite responses.
+
 ## Reproduction
 
 From the repository root, recompute the scalar checks and compare the
