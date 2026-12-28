@@ -1,0 +1,686 @@
+{
+  "capacities": [
+    111,
+    93,
+    142,
+    101,
+    126,
+    108,
+    129,
+    132,
+    109
+  ],
+  "common": {
+    "counts": {
+      "centers": [
+        4041,
+        1058,
+        6403
+      ],
+      "feeders": 400,
+      "triples": 366002
+    },
+    "design": {
+      "feeder": [
+        75,
+        40
+      ],
+      "points": [
+        [
+          38,
+          62
+        ],
+        [
+          38,
+          0
+        ],
+        [
+          38,
+          -15
+        ]
+      ],
+      "separate_stock": true,
+      "total_deviation": 47,
+      "worst_deviation": 46
+    },
+    "seed": 1782119077,
+    "states": {
+      "01010110": [
+        [
+          [
+            8,
+            10
+          ],
+          [
+            14,
+            -24
+          ],
+          [
+            6,
+            18
+          ],
+          [
+            12,
+            -30
+          ],
+          [
+            4,
+            26
+          ],
+          [
+            10,
+            -36
+          ],
+          [
+            16,
+            20
+          ],
+          [
+            8,
+            -28
+          ]
+        ],
+        [
+          [
+            22,
+            -4
+          ],
+          [
+            14,
+            -10
+          ],
+          [
+            20,
+            -10
+          ],
+          [
+            12,
+            -2
+          ],
+          [
+            18,
+            -16
+          ],
+          [
+            10,
+            6
+          ],
+          [
+            2,
+            -8
+          ],
+          [
+            8,
+            0
+          ]
+        ]
+      ],
+      "01101010": [
+        [
+          [
+            8,
+            10
+          ],
+          [
+            14,
+            -24
+          ],
+          [
+            20,
+            4
+          ],
+          [
+            12,
+            -16
+          ],
+          [
+            18,
+            -2
+          ],
+          [
+            10,
+            -8
+          ],
+          [
+            16,
+            -8
+          ],
+          [
+            8,
+            0
+          ]
+        ],
+        [
+          [
+            22,
+            -4
+          ],
+          [
+            14,
+            -10
+          ],
+          [
+            6,
+            4
+          ],
+          [
+            12,
+            -16
+          ],
+          [
+            4,
+            12
+          ],
+          [
+            10,
+            -22
+          ],
+          [
+            2,
+            20
+          ],
+          [
+            8,
+            -28
+          ]
+        ]
+      ],
+      "101010": [
+        [
+          [
+            22,
+            -4
+          ],
+          [
+            14,
+            -10
+          ],
+          [
+            20,
+            -10
+          ],
+          [
+            12,
+            -2
+          ],
+          [
+            18,
+            -16
+          ],
+          [
+            10,
+            6
+          ]
+        ],
+        [
+          [
+            8,
+            10
+          ],
+          [
+            14,
+            -24
+          ],
+          [
+            6,
+            18
+          ],
+          [
+            12,
+            -30
+          ],
+          [
+            4,
+            26
+          ],
+          [
+            10,
+            -36
+          ]
+        ]
+      ]
+    },
+    "uid": 169945
+  },
+  "native": {
+    "common": {
+      "decisions": 2340,
+      "query_margin": 5,
+      "routes": 27,
+      "train_margin": 4
+    },
+    "repeated": {
+      "decisions": 1772,
+      "query_margin": 4,
+      "routes": 15,
+      "train_margin": 1
+    },
+    "scan": {
+      "decisions": 1852,
+      "query_margin": 4,
+      "routes": 17,
+      "train_margin": 1
+    }
+  },
+  "protocol": "duet.threshold.feasibility.v1",
+  "repeated": {
+    "assigned": 512,
+    "by_length": {
+      "2": {
+        "pairs": {
+          "acquired": 121,
+          "death": 1,
+          "no_common_gather": 4,
+          "orders": 126,
+          "prior_robust": 3,
+          "private_difference": 6,
+          "robust/aligned/single": 1,
+          "robust/inverse/menu": 2,
+          "robust/inverse/single": 2,
+          "robust/inverse/stock": 2,
+          "shared_feeder": 3
+        },
+        "uids": {
+          "acquired": 121,
+          "death": 1,
+          "no_common_gather": 4,
+          "orders": 126,
+          "prior_robust": 3,
+          "private_difference": 6,
+          "robust/aligned/single": 1,
+          "robust/either/menu": 2,
+          "robust/either/scent": 0,
+          "robust/either/single": 3,
+          "robust/either/stock": 2,
+          "robust/inverse/menu": 2,
+          "robust/inverse/single": 2,
+          "robust/inverse/stock": 2,
+          "shared_feeder": 3
+        }
+      },
+      "4": {
+        "pairs": {
+          "acquired": 356,
+          "death": 7,
+          "no_common_gather": 15,
+          "orders": 378,
+          "prior_robust": 7,
+          "private_difference": 9,
+          "robust/aligned/menu": 1,
+          "robust/aligned/single": 1,
+          "robust/aligned/stock": 1,
+          "robust/inverse/menu": 6,
+          "robust/inverse/single": 6,
+          "robust/inverse/stock": 6,
+          "shared_feeder": 7
+        },
+        "uids": {
+          "acquired": 120,
+          "death": 5,
+          "no_common_gather": 5,
+          "orders": 126,
+          "prior_robust": 3,
+          "private_difference": 5,
+          "robust/aligned/menu": 1,
+          "robust/aligned/single": 1,
+          "robust/aligned/stock": 1,
+          "robust/either/menu": 3,
+          "robust/either/scent": 0,
+          "robust/either/single": 3,
+          "robust/either/stock": 3,
+          "robust/inverse/menu": 2,
+          "robust/inverse/single": 2,
+          "robust/inverse/stock": 2,
+          "shared_feeder": 3
+        }
+      },
+      "6": {
+        "pairs": {
+          "acquired": 1174,
+          "death": 36,
+          "no_common_gather": 50,
+          "orders": 1260,
+          "prior_robust": 31,
+          "private_difference": 52,
+          "robust/aligned/menu": 8,
+          "robust/aligned/scent": 1,
+          "robust/aligned/single": 8,
+          "robust/aligned/stock": 8,
+          "robust/inverse/menu": 23,
+          "robust/inverse/single": 23,
+          "robust/inverse/stock": 23,
+          "shared_feeder": 31
+        },
+        "uids": {
+          "acquired": 120,
+          "death": 7,
+          "no_common_gather": 5,
+          "orders": 126,
+          "prior_robust": 4,
+          "private_difference": 7,
+          "robust/aligned/menu": 2,
+          "robust/aligned/scent": 1,
+          "robust/aligned/single": 2,
+          "robust/aligned/stock": 2,
+          "robust/either/menu": 4,
+          "robust/either/scent": 1,
+          "robust/either/single": 4,
+          "robust/either/stock": 4,
+          "robust/inverse/menu": 3,
+          "robust/inverse/single": 3,
+          "robust/inverse/stock": 3,
+          "shared_feeder": 4
+        }
+      },
+      "8": {
+        "pairs": {
+          "acquired": 4046,
+          "death": 189,
+          "no_common_gather": 175,
+          "orders": 4410,
+          "prior_robust": 92,
+          "private_difference": 127,
+          "robust/aligned/menu": 4,
+          "robust/aligned/scent": 4,
+          "robust/aligned/single": 4,
+          "robust/aligned/stock": 4,
+          "robust/inverse/menu": 71,
+          "robust/inverse/scent": 1,
+          "robust/inverse/single": 71,
+          "robust/inverse/stock": 71,
+          "shared_feeder": 75
+        },
+        "uids": {
+          "acquired": 118,
+          "death": 13,
+          "no_common_gather": 5,
+          "orders": 126,
+          "prior_robust": 4,
+          "private_difference": 7,
+          "robust/aligned/menu": 1,
+          "robust/aligned/scent": 1,
+          "robust/aligned/single": 1,
+          "robust/aligned/stock": 1,
+          "robust/either/menu": 3,
+          "robust/either/scent": 1,
+          "robust/either/single": 3,
+          "robust/either/stock": 3,
+          "robust/inverse/menu": 3,
+          "robust/inverse/scent": 1,
+          "robust/inverse/single": 3,
+          "robust/inverse/stock": 3,
+          "shared_feeder": 3
+        }
+      }
+    },
+    "entry_loss": 2,
+    "exposed": 126,
+    "prior_lost": 384,
+    "uids": {
+      "acquired": 121,
+      "death": 13,
+      "no_common_gather": 5,
+      "orders": 126,
+      "prior_robust": 4,
+      "private_difference": 8,
+      "robust/aligned/menu": 2,
+      "robust/aligned/scent": 1,
+      "robust/aligned/single": 2,
+      "robust/aligned/stock": 2,
+      "robust/either/menu": 4,
+      "robust/either/scent": 1,
+      "robust/either/single": 4,
+      "robust/either/stock": 4,
+      "robust/inverse/menu": 4,
+      "robust/inverse/scent": 1,
+      "robust/inverse/single": 4,
+      "robust/inverse/stock": 4,
+      "shared_feeder": 4
+    }
+  },
+  "scan": {
+    "assigned": 512,
+    "by_length": {
+      "2": {
+        "pairs": {
+          "acquired": 121,
+          "death": 1,
+          "no_common_gather": 4,
+          "orders": 126,
+          "private_difference": 6,
+          "robust/aligned/single": 1,
+          "robust/inverse/menu": 2,
+          "robust/inverse/single": 2,
+          "robust/inverse/stock": 2,
+          "strict/aligned/menu": 1,
+          "strict/aligned/single": 1,
+          "strict/aligned/stock": 1,
+          "strict/inverse/menu": 2,
+          "strict/inverse/single": 2,
+          "strict/inverse/stock": 2
+        },
+        "uids": {
+          "acquired": 121,
+          "death": 1,
+          "no_common_gather": 4,
+          "orders": 126,
+          "private_difference": 6,
+          "robust/aligned/single": 1,
+          "robust/either/menu": 2,
+          "robust/either/scent": 0,
+          "robust/either/single": 3,
+          "robust/either/stock": 2,
+          "robust/inverse/menu": 2,
+          "robust/inverse/single": 2,
+          "robust/inverse/stock": 2,
+          "strict/aligned/menu": 1,
+          "strict/aligned/single": 1,
+          "strict/aligned/stock": 1,
+          "strict/either/menu": 3,
+          "strict/either/scent": 0,
+          "strict/either/single": 3,
+          "strict/either/stock": 3,
+          "strict/inverse/menu": 2,
+          "strict/inverse/single": 2,
+          "strict/inverse/stock": 2
+        }
+      },
+      "4": {
+        "pairs": {
+          "acquired": 356,
+          "death": 7,
+          "no_common_gather": 15,
+          "orders": 378,
+          "private_difference": 9,
+          "robust/aligned/menu": 1,
+          "robust/aligned/single": 1,
+          "robust/aligned/stock": 1,
+          "robust/inverse/menu": 6,
+          "robust/inverse/single": 6,
+          "robust/inverse/stock": 6,
+          "strict/aligned/menu": 1,
+          "strict/aligned/single": 1,
+          "strict/aligned/stock": 1,
+          "strict/inverse/menu": 6,
+          "strict/inverse/single": 6,
+          "strict/inverse/stock": 6
+        },
+        "uids": {
+          "acquired": 120,
+          "death": 5,
+          "no_common_gather": 5,
+          "orders": 126,
+          "private_difference": 5,
+          "robust/aligned/menu": 1,
+          "robust/aligned/single": 1,
+          "robust/aligned/stock": 1,
+          "robust/either/menu": 3,
+          "robust/either/scent": 0,
+          "robust/either/single": 3,
+          "robust/either/stock": 3,
+          "robust/inverse/menu": 2,
+          "robust/inverse/single": 2,
+          "robust/inverse/stock": 2,
+          "strict/aligned/menu": 1,
+          "strict/aligned/single": 1,
+          "strict/aligned/stock": 1,
+          "strict/either/menu": 3,
+          "strict/either/scent": 0,
+          "strict/either/single": 3,
+          "strict/either/stock": 3,
+          "strict/inverse/menu": 2,
+          "strict/inverse/single": 2,
+          "strict/inverse/stock": 2
+        }
+      },
+      "6": {
+        "pairs": {
+          "acquired": 1174,
+          "death": 36,
+          "no_common_gather": 50,
+          "orders": 1260,
+          "private_difference": 52,
+          "robust/aligned/menu": 8,
+          "robust/aligned/scent": 1,
+          "robust/aligned/single": 8,
+          "robust/aligned/stock": 8,
+          "robust/inverse/menu": 23,
+          "robust/inverse/single": 23,
+          "robust/inverse/stock": 23,
+          "strict/aligned/menu": 8,
+          "strict/aligned/scent": 1,
+          "strict/aligned/single": 8,
+          "strict/aligned/stock": 8,
+          "strict/inverse/menu": 23,
+          "strict/inverse/single": 23,
+          "strict/inverse/stock": 23
+        },
+        "uids": {
+          "acquired": 120,
+          "death": 7,
+          "no_common_gather": 5,
+          "orders": 126,
+          "private_difference": 7,
+          "robust/aligned/menu": 2,
+          "robust/aligned/scent": 1,
+          "robust/aligned/single": 2,
+          "robust/aligned/stock": 2,
+          "robust/either/menu": 4,
+          "robust/either/scent": 1,
+          "robust/either/single": 4,
+          "robust/either/stock": 4,
+          "robust/inverse/menu": 3,
+          "robust/inverse/single": 3,
+          "robust/inverse/stock": 3,
+          "strict/aligned/menu": 2,
+          "strict/aligned/scent": 1,
+          "strict/aligned/single": 2,
+          "strict/aligned/stock": 2,
+          "strict/either/menu": 4,
+          "strict/either/scent": 1,
+          "strict/either/single": 4,
+          "strict/either/stock": 4,
+          "strict/inverse/menu": 3,
+          "strict/inverse/single": 3,
+          "strict/inverse/stock": 3
+        }
+      },
+      "8": {
+        "pairs": {
+          "acquired": 4046,
+          "death": 189,
+          "no_common_gather": 175,
+          "orders": 4410,
+          "private_difference": 127,
+          "robust/aligned/menu": 4,
+          "robust/aligned/scent": 4,
+          "robust/aligned/single": 17,
+          "robust/aligned/stock": 4,
+          "robust/inverse/menu": 71,
+          "robust/inverse/scent": 1,
+          "robust/inverse/single": 75,
+          "robust/inverse/stock": 71,
+          "strict/aligned/menu": 17,
+          "strict/aligned/scent": 4,
+          "strict/aligned/single": 17,
+          "strict/aligned/stock": 17,
+          "strict/inverse/menu": 75,
+          "strict/inverse/scent": 1,
+          "strict/inverse/single": 75,
+          "strict/inverse/stock": 75
+        },
+        "uids": {
+          "acquired": 118,
+          "death": 13,
+          "no_common_gather": 5,
+          "orders": 126,
+          "private_difference": 7,
+          "robust/aligned/menu": 1,
+          "robust/aligned/scent": 1,
+          "robust/aligned/single": 2,
+          "robust/aligned/stock": 1,
+          "robust/either/menu": 3,
+          "robust/either/scent": 1,
+          "robust/either/single": 4,
+          "robust/either/stock": 3,
+          "robust/inverse/menu": 3,
+          "robust/inverse/scent": 1,
+          "robust/inverse/single": 4,
+          "robust/inverse/stock": 3,
+          "strict/aligned/menu": 2,
+          "strict/aligned/scent": 1,
+          "strict/aligned/single": 2,
+          "strict/aligned/stock": 2,
+          "strict/either/menu": 4,
+          "strict/either/scent": 1,
+          "strict/either/single": 4,
+          "strict/either/stock": 4,
+          "strict/inverse/menu": 4,
+          "strict/inverse/scent": 1,
+          "strict/inverse/single": 4,
+          "strict/inverse/stock": 4
+        }
+      }
+    },
+    "entry_loss": 2,
+    "exposed": 126,
+    "prior_lost": 384,
+    "uids": {
+      "acquired": 121,
+      "death": 13,
+      "no_common_gather": 5,
+      "orders": 126,
+      "private_difference": 8,
+      "robust/aligned/menu": 2,
+      "robust/aligned/scent": 1,
+      "robust/aligned/single": 2,
+      "robust/aligned/stock": 2,
+      "robust/either/menu": 4,
+      "robust/either/scent": 1,
+      "robust/either/single": 4,
+      "robust/either/stock": 4,
+      "robust/inverse/menu": 4,
+      "robust/inverse/scent": 1,
+      "robust/inverse/single": 4,
+      "robust/inverse/stock": 4,
+      "strict/aligned/menu": 2,
+      "strict/aligned/scent": 1,
+      "strict/aligned/single": 2,
+      "strict/aligned/stock": 2,
+      "strict/either/menu": 4,
+      "strict/either/scent": 1,
+      "strict/either/single": 4,
+      "strict/either/stock": 4,
+      "strict/inverse/menu": 4,
+      "strict/inverse/scent": 1,
+      "strict/inverse/single": 4,
+      "strict/inverse/stock": 4
+    }
+  },
+  "sha256": {
+    "calibration.json": "dbd43a5fe6380bbaa07659047c2da905256d61bcf999ab6ee7f2292e951593f4",
+    "cases.jsonl": "73e55672a3de822bd5a5f6aa0e9f5742f9346c3e3b678b0f08c96c77bcfcbdd2",
+    "origins.csv": "c668d2b682460dda3156ee11a77e1c020f14420a6258f12a2a8b17805466426e",
+    "receipts.jsonl": "387774a8d7e316b6de17ce66e0651b05b638026f9c4e08dbc8b81b64cf32c0bd"
+  }
+}
