@@ -145,12 +145,20 @@ def evaluate(data,n,record=False):
         parts.append(limits)
         tables.append(b.observed(c))
         results[code]=dict(duration=timing(c,z),origins=c.size,
+            overlap={k:[r['both'],r['second']] for k,r in cmp['within'].items()},
+            signed={k:r['signed'] for k,r in cmp['across'].items()},
             robust=cmp['counts'],more_copy=cmp['more_copy'],majority_copy=cmp['majority_copy'],
             copy_only=cmp['copy_only'],all_sharp=cmp['all_sharp'])
     check(all(sum(column)==val for column,val in zip(zip(*tables,strict=True),full,strict=True)),
           'reassembled margins')
     combined=combine(parts,prior)
-    return dict(blocks=results,combined=k.compare(cohorts[8192][0],combined)['counts'],
+    aggregate=k.compare(cohorts[8192][0],combined)
+    for key,row in aggregate['within'].items():
+        check([sum(r['overlap'][key][i] for r in results.values()) for i in [0,1]]==
+              [row['both'],row['second']],'overlap subtraction')
+    for key,row in aggregate['across'].items():
+        check(sum(r['signed'][key] for r in results.values())==row['signed'],'sign subtraction')
+    return dict(blocks=results,combined=aggregate['counts'],
                 tightened=sorted(key for key,r in combined.items() if r['bounds']!=prior[key]['bounds']),
                 all_sharp=all(x['sharp'] for x in combined.values()))
 
