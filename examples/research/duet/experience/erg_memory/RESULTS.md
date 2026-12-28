@@ -2,6 +2,9 @@
 
 28 December 2026 · [Research goal](../../../../../ROADMAP.md#start-here) · [Plan](PLAN.md) · [Admission record](ADMISSION.md)
 
+**Update.** [The completed three-rule experiment](GROWTH.md) found one
+blank-growth exception to complete elimination by the scoring change.
+
 ## What the recovered GPU panel established
 
 With copy growth, 1,841 of 8,192 populations reached the challenge.
@@ -51,7 +54,7 @@ The 2,048 comparison alone contains 25 additional intact successes beyond
 the first 792. Substitution lost all 25. Removing all marked inputs lost
 eight and rescued one, row-three removal lost one and rescued two, and
 exchange lost four and rescued two. This tests the [copy prediction](EXTENSION.md).
-The 8,192 growth comparison currently covers copy growth only.
+The first 8,192 panel covered copy growth. [All three rules](GROWTH.md) are now available.
 
 ## Which populations survive depends on how memory grows
 
