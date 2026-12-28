@@ -18,6 +18,9 @@ at every step when we supplied the same input sequence. The mutations
 helped determine which actions were taken on the way to the delayed
 response. They did not create its stored information.
 
+The [five-site follow-up](ROLES.md) traces the earlier changes that
+separated storage, recall and the action sequence.
+
 ## Two tests of the same controller
 
 The first test requires the complete action prefix and both strict

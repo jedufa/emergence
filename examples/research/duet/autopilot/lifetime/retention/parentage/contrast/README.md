@@ -31,14 +31,14 @@ against every applicable private update up to the first changed
 choice. We also swapped every subset of private rows in both
 directions at every common decision in the seven long cases.
 
-- In the three payment cases, the sustained difference had twice
-  the original amplitude. After the first three common updates,
+- In the three payment cases, the sixth row had twice the unit input
+  amplitude from the fourth common update onward. From update three,
   row 4 alone could transfer the final decision until the last
   update. At the endpoint row 6 was sufficient. The two rows played
   different roles in storage and action.
-- In the four gain cases, the sustained difference had three times
-  the original amplitude. Row 5 alone could transfer the decision
-  throughout the long delay and at the endpoint. The sign of its
+- In the four gain cases, the fifth row had three times the unit input
+  amplitude from the fourth common update onward. Row 5 alone could
+  transfer the decision from the third common update to the endpoint. The sign of its
   response depended on whether the delay was even or odd.
 - In all seven cases, exchanging only the gather score switched
   the strict winner in both directions. No other single score did
@@ -82,6 +82,8 @@ independently reconstruct the physical sensors.
 | First change at the selected decision | 9 | 19 |
 | Total | 220 | 736 |
 
+These comparisons reuse readings for the two nearby targets.
+The seven delayed effects concern three decisions in two actors.
 No first changed winner was tied. Seven of the nine stale effects
 had at least six common updates. At each event we resolved the
 factual and alternative choice on separate one-tick copies, checking

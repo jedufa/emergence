@@ -25,6 +25,13 @@ in the plan were supported. These comparisons concern the route
 through the specified child. The parent could transmit the same
 sequence through other children.
 
+Four parent-child edges appear in both tests, giving 19 distinct
+edges in total. None of the four shared children had descendants
+at the endpoint. Neither parental strand survived through any of
+these births to the final census, even for the children who became
+ancestors of all 487 survivors. Their genealogical links continued
+through descendants who later passed on other strands.
+
 ## Same-tick comparison
 
 Twelve of the fourteen children shared their birth tick with other
