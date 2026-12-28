@@ -3357,6 +3357,10 @@ include examples/research/duet/experience/erg_memory/horizon/test_horizon.py
 include examples/research/duet/experience/erg_memory/horizon/verify_horizon.py
 include examples/research/duet/experience/erg_memory/lineage/PLAN.md
 include examples/research/duet/experience/erg_memory/lineage/START.md
+include examples/research/duet/experience/erg_memory/lineage/certificates/README.md
+include examples/research/duet/experience/erg_memory/lineage/certificates/bounds.py
+include examples/research/duet/experience/erg_memory/lineage/certificates/search.py
+include examples/research/duet/experience/erg_memory/lineage/certificates/test_bounds.py
 include examples/research/duet/experience/erg_memory/lineage/interrupt.json
 include examples/research/duet/experience/erg_memory/plans/blank.json
 include examples/research/duet/experience/erg_memory/plans/blank2048.json
