@@ -5,7 +5,10 @@ from pathlib import Path
 from coordinator.mission import spec,run,status,read,ORDER
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__)
+    if sys.argv[1:2]==['investigate']:
+        from pilot import main as investigate
+        return investigate(sys.argv[2:])
+    parser=argparse.ArgumentParser(description=__doc__,epilog="For causal birth investigations use lab.py investigate --help.")
     cmd=parser.add_subparsers(dest='command',required=True)
     for name in ('run','resume','status','audit'):
         c=cmd.add_parser(name)

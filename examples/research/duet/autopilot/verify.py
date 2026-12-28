@@ -12,6 +12,8 @@ if __name__=='__main__':
     check('-m','unittest','discover','-s','reliability')
     check('-m','unittest','coordinator.test_mission','hunt.test_hunt','crosscheck.test_crosscheck',
         'series.test_series','origins.test_origins','finder.test_finder','ingest.test_ingest','stream.test_stream','desk.test_render','desk.test_contract')
+    check('-m','unittest','inquiry.test_inquiry','inquiry.test_relay','why_check.test_check',
+          'causal_native.test_worker.Offline','why_desk.test_render')
     if a.archive:
         check('-m','unittest','discover','-s','validation')
         check('-m','unittest','routing.test_routing','sampling.test_sampling','anti.test_anti')
@@ -26,6 +28,8 @@ if __name__=='__main__':
         for k in ('A','B'):
             check('-m','routing.replay','panels/'+k,'--audit','routing/'+k+'.json')
         check('proof.py','blind')
+        for label in ('history','fresh'):
+            check('pilot.py','audit','fieldwork/'+label,'--jobs','6')
         if shutil.which('node'):
             check('-m','desk.check_page','blind/review')
     print('All requested checks passed.')
