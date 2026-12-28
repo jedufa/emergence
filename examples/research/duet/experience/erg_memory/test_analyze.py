@@ -1,0 +1,67 @@
+"""Small exact checks for estimates, bounds, and the known exploratory cohort."""
+from itertools import combinations_with_replacement
+from collections import defaultdict
+import unittest
+
+if __package__:
+    from . import analyze as a, history
+else:
+    import analyze as a
+    import history
+
+
+class Analyses(unittest.TestCase):
+    def test_bounds_cover_and_attain_every_small_table(self):
+        # Exhaustive anonymous microdata for six origins and three binary outcomes.
+        groups = defaultdict(list)
+        for mask in combinations_with_replacement(range(8), 6):
+            def hits(bits):
+                return sum((item & bits) == bits for item in mask)
+            key = tuple(hits(bits) for bits in (1, 2, 4, 3, 5, 6))
+            singles = sum(x in (1, 2, 4) for x in mask)
+            any_alive = sum(bool(x) for x in mask)
+            groups[key].append((singles, any_alive, hits(7), singles/any_alive if any_alive else None))
+        for key, outcomes in groups.items():
+            r = a.joint_bounds(6, *key)
+            for name, vals in zip(("exactly_one", "any", "all_three", "fraction_single"), zip(*outcomes)):
+                self.assertEqual(r[name], None if None in vals else [min(vals),max(vals)])
+        self.assertRaises(ValueError, a.joint_bounds, 4, 1, 1, 1, 1, 1, 0)
+
+    def test_growth_overlap_when_margins_do_not_identify(self):
+        g = a.joint_bounds(8,4,4,4,2,2,2)
+        self.assertEqual(g["all_three"], [0,2])
+        self.assertEqual(g["exactly_one"], [0,6])
+        self.assertFalse(g["majority_identified"])
+
+    def test_unidentified_overlap_is_not_invented(self):
+        pilot = a.Cohort(38, {0:7,1:7}, {a.BLANK:1,a.COPY:3})
+        larger = a.Cohort(50, {0:9,1:9}, {a.BLANK:2,a.COPY:4}, {frozenset((a.BLANK,a.COPY)):1})
+        self.assertIsNone(larger.net(pilot).pair(a.BLANK,a.COPY))
+        pilot.shared[frozenset((a.BLANK,a.COPY))]=1
+        self.assertEqual(larger.net(pilot).pair(a.BLANK,a.COPY),
+                         dict(gains=1,losses=1,retained=0,neither=10,net=0,effect_pp=0.0))
+
+    def test_negative_prefix_must_fail(self):
+        self.assertRaises(ValueError, a.Cohort(9,{0:2}).net, a.Cohort(6,{0:3}))
+
+    def test_collision_scope(self):
+        self.assertEqual(a.key_check(38,8192),dict(cross_role=66, touched=131))
+        self.assertEqual(a.key_check(38,792),dict(cross_role=0, touched=0))
+        self.assertEqual(a.key_check(38,793),dict(cross_role=1, touched=2))
+
+    def test_pilot(self):
+        x = a.analyze(a.v.verify())["38"]
+        self.assertEqual(x["growth"]["any"], [3,3])
+        self.assertEqual(x["growth"]["exactly_one"], [2,2])
+        self.assertEqual(x["paired"]["fresh_vs_fresh_exchange"]["gains"],1)
+        self.assertEqual(x["sensitivity"]["copy"]["lost_on_substitution_retained_in_all_structural"], [3,3])
+
+    def test_archived_evidence(self):
+        x = history.analyze()
+        self.assertEqual(x["growth"]["survivor_patterns"]["none"],486)
+        self.assertEqual(x["growth"]["by_mode"]["copy"]["lost_lag3_retained_withdrawal"],8)
+        self.assertEqual(x["original_field"]["lost_lag3_retained_lag4_and_exchange"],11)
+
+
+if __name__ == "__main__":
+    unittest.main()
