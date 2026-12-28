@@ -16,33 +16,35 @@ FAIL_TICKS = {d.C: 11000, d.L: 1, d.W: 1000, d.R: 1024, d.X: 650}
 TIMES = {k: H * len(v) + (E - len(v)) * FAIL_TICKS[k] for k, v in LIVE.items()}
 
 
-def panel(name):
-    plan = d.verify.read(d.verify.HERE / "plans" / (name + ".json"))
+def panel(name, founders=N):
+    stem = d.NAMES[founders][name]
+    plan = d.verify.read(d.verify.HERE / "plans" / (stem + ".json"))
+    development = P * E + 100 * (founders - E)
     arms = d.DESIGNS[name]
-    rows = len(arms) * N
+    rows = len(arms) * founders
     control = arms[0]
     shared = dict(source_revision=d.verify.ORIGINAL, audit_state="verified_complete",
                   plan_sha256="2" * 64, native_receipt_sha256="3" * 64)
     timestamp = "2026-12-28T16:23:00Z"
     summary = dict(**shared, assigned_rows=rows, committed_rows=rows,
-                   independent_founders=N, observed_founders=N, early_extinctions=rows-len(arms)*E,
+                   independent_founders=founders, observed_founders=founders, early_extinctions=rows-len(arms)*E,
                    analysis_sha256=d.verify.ANALYSES[d.verify.ORIGINAL], missing_rows=0, contradictions=[],
                    truncated=False, controls=["synthetic"], limitations=["synthetic"],
                    observed_at=timestamp, snapshot_sha256="4"*64, arms=[], contrasts=[])
     for i, a in enumerate(arms):
-        summary["arms"].append(dict(arm_id=a, challenge_entrants=E, assigned_rows=N,
-                                    observed_rows=N, early_extinctions=N-E, missing_rows=0,
+        summary["arms"].append(dict(arm_id=a, challenge_entrants=E, assigned_rows=founders,
+                                    observed_rows=founders, early_extinctions=founders-E, missing_rows=0,
                                     informative_controls=0 if i else E, survived_challenge=len(LIVE[a])))
         if i:
             gain, loss = len(LIVE[a]-LIVE[control]), len(LIVE[control]-LIVE[a])
             summary["contrasts"].append(dict(
                 comparison_id=f"contrast-{i}", control_arm=control, treatment_arm=a, unit="founder",
-                planned_pairs=N, complete_pairs=N, excluded_pairs=0, negative_pairs=loss,
-                positive_pairs=gain, informative_pairs=gain+loss, tied_pairs=N-gain-loss,
-                effect=(gain-loss)/N, uncertainty=None))
-    logical = len(arms) * DEVELOPMENT + sum(TIMES[a] for a in arms)
+                planned_pairs=founders, complete_pairs=founders, excluded_pairs=0, negative_pairs=loss,
+                positive_pairs=gain, informative_pairs=gain+loss, tied_pairs=founders-gain-loss,
+                effect=(gain-loss)/founders, uncertainty=None))
+    logical = len(arms) * development + sum(TIMES[a] for a in arms)
     # A child split can add a second physical prefix for a founder.
-    physical = logical - (len(arms)-1) * DEVELOPMENT + 100
+    physical = logical - (len(arms)-1) * development + 100
     perf = dict(active_batch_seconds=1, elapsed_seconds=1, charged_gpu_seconds=1,
                 attempted_gpu_seconds=1, failed_attempts=0, eta_method=None, eta_seconds=None,
                 logical_world_ticks=logical, physical_world_ticks=physical,
@@ -51,7 +53,7 @@ def panel(name):
                 physical_ticks_per_reported_elapsed_second=float(physical))
     record = dict(**shared, engine_sha256=plan["engine_sha256"], state="completed",
                   rows=dict(assigned_rows=rows, committed_rows=rows,
-                            in_flight_rows=0, committed_batches=rows//128),
+                            in_flight_rows=0, committed_batches=(rows+127)//128),
                   performance=perf, terminal_reason=None, updated_at=timestamp,
                   native_plan_sha256=d.verify.native_digest(plan), export_sha256="5"*64, summary=summary)
     return plan, record
@@ -64,6 +66,25 @@ class DurationTests(unittest.TestCase):
 
     def setUp(self):
         self.panels = deepcopy(self.all_panels)
+
+    def test_nested_cohorts_stay_separate(self):
+        small = {stem: panel(name, 792) for name, stem in d.NAMES[792].items()}
+        mixed = {**self.panels, **small}
+        self.assertEqual(d.analyze(mixed), d.analyze(self.panels))
+        prefix = d.analyze(mixed, 792)
+        self.assertEqual(prefix, d.analyze(small, 792))
+        self.assertEqual(prefix["founders"], 792)
+        self.assertEqual(set(prefix["logical_work"]), set(small))
+        self.assertEqual(prefix["differences"]["copy_minus_lag3"]["per_assigned"],
+                         (TIMES[d.C] - TIMES[d.L]) / 792)
+        del mixed["mark_lag792"]
+        incomplete = d.analyze(mixed, 792)
+        self.assertEqual(incomplete["missing"], ["mark_lag792"])
+        self.assertFalse(incomplete["differences"])
+        self.assertFalse(d.analyze(mixed)["missing"])
+        mixed["mark_lag792"] = self.panels["mark_lag"]
+        with self.assertRaisesRegex(ValueError, "unexpected duration design"):
+            d.analyze(mixed, 792)
 
     def test_exact_contrasts_and_joint_failures(self):
         out = d.analyze(self.panels)
