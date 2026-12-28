@@ -1,38 +1,205 @@
 # Resume the Emergence investigation
 
-## Current handoff · 28 December 2026
+## Live handoff — 28 December 2026
 
-Resume science from the consolidated main branch. See the
-[science continuity record](docs/release/SCIENCE_CONTINUITY_20261228.md)
-for immutable source references and retained evidence. The full Duet
-campaign completed; vector4 replay matched its scientific results.
-The new [GPU operator handoff](GPU_AGENT.md) and
+**For the next ChatGPT thread:** continue the science as the same
+investigation, not a new project or a GPU engineering assignment. The
+owner wants discovery, direct code inspection and real CPU experiments
+in the ChatGPT execution environment. Use the available run time
+productively (up to 120 minutes when requested), retain intermediate
+evidence, and commit and verify results on GitHub as you go. Do not
+pretend that an experiment ran, a commit was pushed or a deadline was
+met. Do not merely write a prompt for the local Codex to do CPU science.
+The user wants the agent to do the investigation itself. The local GPU
+is available for an independent preplanned science compendium, not
+interactive engine development.
+
+### Bootstrap and evidence
+
+1. Fetch latest main from https://github.com/jedufa/emergence and inspect
+   all intervening changes, including autopilot work. Check clean
+   checkout, instructions, source manifest and the public/private
+   evidence boundary. The last CPU discovery snapshot on GitHub before
+   this handoff is 6647f15ecbb47d04dab0c5fba40de51075216cf6.
+2. Read [Discovery](examples/research/duet/experience/duplication/DISCOVERY.md)
+   in full. Follow its source, data and audit links as needed, rather
+   than loading the entire repository or long chat transcript.
+3. Read the [science continuity record](docs/release/SCIENCE_CONTINUITY_20261228.md)
+   for older immutable references and retained evidence. Earlier
+   campaigns and branch history have been consolidated; never rewrite
+   history or delete science evidence just to save space.
+4. Audit the published CPU evidence (offline, no rerun required):
+
+       python3 -BS examples/research/duet/experience/verify_inheritance_studies.py --section memory
+
+   Relevant entrypoints are the [paired results](examples/research/duet/experience/duplication/paired.csv),
+   [individual witness](examples/research/duet/experience/duplication/outcomes/period/paths/witness/README.md),
+   [field replication](examples/research/duet/experience/duplication/outcomes/period/fields/data/summary.csv)
+   and the report's per-study recipes. The authoritative results are
+   the committed records, not rounded figures in this handoff.
+
+### What we actually learned
+
+- In the five main panels and added periods, 3,840 histories on 448 unique
+  keys consumed 64,684,424 CPU ticks, excluding selected diagnostic
+  replays and establishment work. Keep the two original key sets and
+  selected fields separate. No new CPU research mechanism has been promoted.
+- A personal signed harvest reading improved survival sharply: 57/256
+  vs 2/256 energy alone; 36/192 vs 1/192 on fresh keys. The sign alone
+  gave 37/192; net change 28/192; sign of net change 27/192; raw pair
+  12/192 vs duplicate end reading 3/192 (not significant). This separates
+  access to useful observations from mere additional observations; it
+  does not establish that magnitude is harmful.
+- Longer habitat periodicity exposes a wiring bottleneck: 20/96,
+  6/96, 1/96 survived the two-, three-, four-phase study. The six
+  selected three-phase survivors survived all 18 new field assignments,
+  while replacing the third harvest caused 0/18 survivors; replacing
+  the second or fourth preserved 18/18. These are selected descendants,
+  not 18 new independent origins.
+- One actual evolved decision: founder 2816363597, agent 142840 at
+  decision 50,415. Its first row registered personal harvest, second
+  negated it one step later and third copied the second. Its true third
+  harvest was +1, last two zero. It lowered the rest vote by 576; gather
+  won by 397. Replacing +1 with zero made rest win by 179. Two CPU
+  builds and independent score reconstruction agreed. Separate vote
+  disruptions left 6/6 and 4/6 survivors, both together 0/6: alternate
+  paths can compensate, so one beautiful decision is not the whole
+  population's explanation.
+- The 365 earlier inherited entries came from **two** writing births:
+  308 copies of a link at tick 39,025 and 57 of a sensor at 41,941.
+  Removing the 308 links killed survival on all five fields; removing
+  only the sensor preserved all five. A naturally recurring second-minus-
+  third balance calculation affected individual choices but disappeared
+  by challenge tick 856. Benefit and persistence are different.
+- A recurrent row could access the seventh reading but yielded only
+  1/256 survivors; a template-splitting route 10/256 vs 2/256 was not
+  conclusive (adjusted p=.231). Six rows are not shown to be the dominant
+  limit. Supplied extra receptors were unpriced in these diagnostic
+  experiments, so do not equate them with a costed evolutionary upgrade.
+- The opening regime is a second, separate possible bottleneck. 181/256
+  worlds died before a nonzero copy by tick 2,400. Funded mates often
+  remained separated. Lowering the balance threshold 60 to 54 early
+  improved survival through tick 4,800 in the first cohort but the
+  fresh replication missed significance (p=.079). Do not change
+  reproduction while testing memory.
+
+### Next CPU phase: make delayed computation evolvable
+
+The working hypothesis is not that agents need a designer-provided
+solution, more neurons, or a hard-coded period. It is that the
+mutation topology makes useful older observations hard to reach and
+keep. Read the actual ordered-row implementation and mutation,
+inheritance, expression, history and cost paths before editing. A
+general heritable delay mutation should alter an existing sensory or
+internal connection by one local step, independent of food, action
+and habitat period. Maintain causal chronology and newborn empty
+experience; never implicitly supply an older sample that was not
+experienced. Cost every extra stored value explicitly, and equalize
+mutation opportunities and applicable cost across matched arms.
+
+Suggested sequence (adapt only before new data is inspected; record
+changes as amendments):
+1. Specify delayed link semantics, clock convention and exact charges.
+   Use isolated CPU research builds, keeping the six-row ceiling,
+   baseline ecology and reproduction. Test deterministic synthetic
+   impulse responses, mutation legality, independent inheritance,
+   initialization and score arithmetic. Compare disabled option to
+   unchanged controls including RNG draws; do not silently change them.
+2. Matched arms on fresh founders: existing ordinary inheritance,
+   neutral/sham mutation with matched opportunity and storage cost,
+   and mutable delays. Cross with energy-only and signed harvest and
+   the ordinary, three- and four-phase habitat where affordable.
+   Predeclare all assignments and stopping rules. Start small to reveal
+   semantics; confirm on new keys, not a selected successful panel.
+3. Analyze all founders, early extinctions, effective paths, survival
+   and cost jointly. Count actual changes to winning actions, not just
+   structural motifs. Perturb an older reading, isolate votes and check
+   ordinary and novel food fields on matched ancestors. Test whether
+   useful computation is retained after challenge inheritance.
+4. If paths grow but survival does not: investigate vote cancellation,
+   costs and inheritance. If designs cannot reach a delay: measure
+   proposal-to-expression attrition, then consider generic duplication
+   or timing operations. If establishment dominates, run a separate
+   preregistered opening experiment with matched controls. Do not
+   promote a mechanism solely on selected examples.
+5. Keep a running Markdown discovery record, frozen assignments,
+   exact source and commands, compact replay evidence and failures.
+   Separate exploratory hypotheses and independent confirmations.
+   CPU parallelism is welcome within actual resources; GPU coding is
+   out of scope. Use-before-qualification: only promote after real
+   end-to-end use, evidence and owner review.
+
+These are priorities, not claims that mutable delays have already been
+implemented or demonstrated.
+
+### Use the scientific autopilot instead of manually reading everything
+
+The owner requests that the new agent **actively try** the prototype
+[scientific autopilot](examples/research/duet/autopilot/README.md) to reduce
+token use. It is under parallel development; fetch and inspect its
+latest actual state, not just the snapshot referenced above. It is a
+bounded CPU instrument with no embedded LLM or GPU mode. Its prepare
+step copies and checks 28 pinned native sources into an ignored staging
+area; if a pin fails, compare source versions rather than blessing an
+unexpected change. Run the reliability suite and a small new survey
+after checking the latest reservation inventory. For example, from
+the autopilot directory, run prepare.py and
+python3 -BS -m unittest discover -s reliability, then use prospect.survey
+with a genuinely unused first index and a small n. The README example
+indices are workflow examples, not promised fresh keys.
+
+Read the survey forecasts and audited journal, follow candidate
+selection and recovery decisions, and inspect only important
+counterexamples. prospect.panel explores alternate fields;
+temporal.study and mechanism.study perform focused interventions;
+recovery.run evaluates locked rules; view/build.py generates a review.
+Use the README commands and protocols, compare automated conclusions
+to an independent native trace, and retain the underlying evidence.
+Fitted predictions are hypotheses; surviving a selected replay is not
+a fresh founding history. Do not assume autopilot's pinned older
+sensor and kernel already support the new delayed-link or signed
+harvest experiments. Extend the instrument in an isolated research
+branch only if justified; do not rewrite its evidence or depend on
+unverified output. Use its diagnostics to direct agent attention,
+not to replace scientific judgment. Keep the agent informed of raw
+sample sizes, uncertainty, missing controls and replay provenance.
+
+### Independent overnight GPU science
+
+The owner clarified that the local GPU need not remain idle. The
+[overnight operator guide](examples/research/duet/experience/cuda/overnight/README.md)
+contains a complete fixed-assignment, approximately twelve-hour GPU
+compendium: developmental maturation, independent field generalization
+and causal withdrawal, and transmission by memory interactions.
+Each round has 12,288 independent founders and 385,024 result rows.
+Its scheduler rehearses vector4, freezes provenance, preserves
+complete verified batches, and reports paired results and bounded
+candidates for CPU study. It uses only supported existing six-row
+science, no GPU algorithm changes. The owner will give the guide to
+local Codex. No GPU execution is assumed by this handoff. Do not wait
+for results before continuing CPU discovery.
+
+Previous vector4 replay: 425,984 worlds, 43 columns, 87 batches,
+all byte-for-byte identical; active time 7h51m51s to 17m57s (26.28x),
+1.3716 million physical ticks/s and 5.4642 million logical ticks/s.
+The speedup includes avoiding duplicated development histories.
+The [GPU operator handoff](GPU_AGENT.md) and
 [production promotion](examples/research/duet/experience/cuda/PROMOTION.md)
-supersede the old rehearsal instructions below. Rehearse the new
-production adapter on the target GPU before starting another campaign.
-The [scientific autopilot](examples/research/duet/autopilot/README.md)
-is a separate exploratory CPU instrument, not a GPU execution route.
+record the supported route; no need to reopen performance optimization.
 
-## Latest CPU science · 28 December 2026
+### Publication discipline
 
-Start with the [memory discovery report](examples/research/duet/experience/duplication/DISCOVERY.md).
-The [single-decision reconstruction](examples/research/duet/experience/duplication/outcomes/period/paths/witness/README.md)
-connects two inherited strands to an evolved third-harvest delay.
-The [paired comparisons](examples/research/duet/experience/duplication/paired.csv)
-and [new field tests](examples/research/duet/experience/duplication/outcomes/period/fields/data/summary.csv)
-distinguish all assigned histories from selected replays. Use the memory
-audit from the repository root.
-
-```bash
-python3 -BS examples/research/duet/experience/verify_inheritance_studies.py --section memory
-```
-
-All new runs used isolated CPU research builds. Keep the two original
-key sets, the selected ancestor and the three additional food fields
-separate. No changes were promoted to production. The next suggested
-test compares generic inherited connections to past observations
-against matched controls with explicit costs and fresh assignments.
-See the report for the rationale and falsifiable prediction.
+Commit scientific records as work progresses. Refresh MANIFEST.in
+and SOURCE_MANIFEST.json through tools/release/update_manifest.py
+after staging public files; run privacy and appropriate offline
+audits, use the privacy-protected commit identity and preserve
+existing commit IDs. No private raw campaigns, credentials or
+personal paths in public commits. Check the actual remote commit
+and links before claiming a push. If the owner or another agent
+updated main, integrate without overwriting their work. If your
+environment cannot run or push, report the exact blocker rather
+than claiming success. Do not lose evidence, change source identity
+mid-campaign or force-push. Preserve explicit failures.
 
 The sections below are historical records, not current launch instructions.
 
