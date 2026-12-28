@@ -100,7 +100,19 @@ Pair evaluate(const mem::Genes& genes, const History& x, int j, int k, bool pois
     for (auto& values : hot.values) values[j] = poison ? -29000 : 0;
     hot.load(packed, j, tick-k);
     Working cache{};
-    cache.load(a.net, j);
+    if (poison && !a.age) {
+        // The previous occupant left active rows, hidden values and motors.
+        // An age-zero update has to discard them before the first choice.
+        mem::Net stale{};
+        stale.width = mem::capacity;
+        for (auto& h : stale.h) h = 367;
+        for (auto& v : stale.out) v[5] = 3;
+        hot.born(stale, j);
+        cache.load(stale, j);
+        cache.remember(packed, row, frame, j, true, tick-k-1, hot);
+    } else {
+        cache.load(a.net, j);
+    }
     for (int i = age-k; i < age; ++i) {
         frame.update(j, i+1, 80);
         frame.energy[j] = x[i];
@@ -143,6 +155,8 @@ Pair evaluate(const mem::Genes& genes, const History& x, int j, int k, bool pois
         if (!alt && results[1].winner != -1) check(observed == results[0], "restoration");
         results[alt] = observed;
     }
+    clear_alive(field<std::uint32_t>(row, kAliveWordsOffset), j);
+    occ[site] = kEmpty;
     return results;
 }
 
@@ -261,6 +275,76 @@ void sweep() {
         }
     }
 }
+
+// Follow-up. The third row is the difference C-B. Delaying it by three
+// further updates in a width-six example makes the sixth row F-E.
+mem::Genes differences(int width, bool silence=false) {
+    mem::Genes genes{};
+    genes.reset(width);
+    auto* c = genes.copy[0].bases;
+    c[mem::input(0)] = 1;
+    for (int i = 1; i < width; ++i) c[mem::link(i,i-1)] = 1;
+    c[mem::link(2,0)] = -1;
+    c[mem::motor(2,5)] = width == 3 ? -1 : 2;
+    c[mem::motor(2,0)] = -c[mem::motor(2,5)];
+    if (width == 6 && !silence) {
+        c[mem::motor(5,5)] = 1;
+        c[mem::motor(5,0)] = -1;
+    }
+    return genes;
+}
+
+Pair observe(const mem::Genes& g, const History& x, int input, const char* label) {
+    constexpr int j = 33;
+    policy(j, nullptr);
+    Pair pair = evaluate(g, x, j, 2);
+    for (int alt = 0; alt <= 1; ++alt) {
+        const auto& d = pair[alt];
+        const int sixth = g.size() == 6 ? d.hidden[5] : 0;
+        std::cout << "response " << label << ' ' << input << ' ' << alt << ' '
+                  << d.hidden[2] << ' ' << sixth << ' ' << d.winner << ' '
+                  << 32+d.adjustment[0] << ' ' << d.adjustment[5] << '\n';
+    }
+    return pair;
+}
+
+void follow_up() {
+    for (int initial : {27, 39}) {
+        const History x{34, initial, 32, 32, 32, 25, 30};
+        observe(differences(6), x, initial, "masked");
+        observe(differences(6, true), x, initial, "silent");
+    }
+
+    // Only two synthetic histories. No action feeds the next probe.
+    const std::array<Pair, 2> response{
+        observe(differences(3), {34, 39, 39}, 5, "reflex"),
+        observe(differences(3), {34, 27, 27}, -7, "reflex")
+    };
+    constexpr unsigned key = 2738500000u;
+    for (int lag : {2, 1}) {
+        int n = 0, same = 0, good = 0, gather = 0, favorable = 0;
+        int intact = 0, altered = 0, always = 0;
+        for (int site = 0; site < kSites; ++site) {
+            for (unsigned tick = 57616; tick < 57632; ++tick) {
+                bool bad = duet::spoiled(key, site, tick, 384);
+                bool prior = duet::spoiled(key, site, tick-lag, 384);
+                int payoff = bad ? -7 : 5;
+                const auto& pair = response[prior];
+                ++n;
+                same += prior == bad;
+                good += !bad;
+                gather += pair[0].winner == 5;
+                favorable += pair[0].winner == 5 && !bad;
+                intact += (pair[0].winner == 5)*payoff;
+                altered += (pair[1].winner == 5)*payoff;
+                always += payoff;
+            }
+        }
+        std::cout << "food " << lag << ' ' << n << ' ' << same << ' ' << good << ' '
+                  << gather << ' ' << favorable << ' ' << intact << ' ' << altered
+                  << ' ' << always << '\n';
+    }
+}
 } // namespace
 
 int main() {
@@ -274,4 +358,5 @@ int main() {
     witness(3, 2, "third");
     startup();
     sweep();
+    follow_up();
 }
