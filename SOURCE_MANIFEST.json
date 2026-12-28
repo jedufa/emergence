@@ -82,8 +82,8 @@
     },
     {
       "path": "MANIFEST.in",
-      "sha256": "6bce53ccdb71489e469b89b562a597c2e8cb53a926bf907200116e9084adfd73",
-      "bytes": 408126,
+      "sha256": "7bcf0bc0e0b5501a679a1344f7547754d9947d71b5d3cdcab2e1338f80319290",
+      "bytes": 408795,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -10600,8 +10600,8 @@
     },
     {
       "path": "examples/research/duet/autopilot/RELEASE.sha256",
-      "sha256": "707adfa11eff86722cb2b104b7605d39acf7274e27e6d971e666021db800ce4c",
-      "bytes": 23248,
+      "sha256": "37e82db4201566bb65797323ae7c0598e47913232b3845ba9dbcaded33761b4f",
+      "bytes": 24142,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -11409,6 +11409,18 @@
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
+      "path": "examples/research/duet/autopilot/lifetime/durable/PLAN.md",
+      "sha256": "16b047cb9e319214037be33b31a1ffc17615812d2cd2fd25ef7c95ffe22019af",
+      "bytes": 2027,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/ecology/PLAN.md",
+      "sha256": "d6befa5172cfd01a0db5159f76d4aea277f151ee41d7e30ff541a5bbbd3776f4",
+      "bytes": 5189,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
       "path": "examples/research/duet/autopilot/lifetime/held-out.json",
       "sha256": "69006be2cba8232371941f93e1f5a00dba08e75d43dc51105f3f90e23c38229e",
       "bytes": 661,
@@ -11520,6 +11532,48 @@
       "path": "examples/research/duet/autopilot/lifetime/readout/summary.json",
       "sha256": "8d3ab20cef469fbe44db5a42af0cf3bcd2d2e4a7c99e025823bbd2d0af855281",
       "bytes": 5118,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/reversal/PLAN.md",
+      "sha256": "eaa28a6f0cdf4d9b9ade71a788cfff6fd1222cc6a06807cc17157184130180fa",
+      "bytes": 6189,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/reversal/level/assignments.csv",
+      "sha256": "d845b1a359d0ef718f65278bc7ac043f89052e8cbbc0147c166981e55f2281bf",
+      "bytes": 81692,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/reversal/level/manifest.json",
+      "sha256": "e5d88ddd9510544b15810061c355c8b48cf9c27a9d6f2b59bb24d08f946d69fa",
+      "bytes": 277,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/reversal/level/spec.json",
+      "sha256": "c42bb2e66e9ecab8017dc560bda8c046c562096a0360310d3211a23069acbdda",
+      "bytes": 397,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/reversal/order/assignments.csv",
+      "sha256": "1b1e86adb401b55a2eeb9ae33f3d0295dc7bbe9d152dbb9e89a1601ec22d39eb",
+      "bytes": 81692,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/reversal/order/manifest.json",
+      "sha256": "c29cf51fae54c3e573c72aee5ab40ab692b6eef9666b0b6bbffdd7e968f16196",
+      "bytes": 277,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/reversal/order/spec.json",
+      "sha256": "b81b60e419c2b5e0bbf117498ceb77738bc4bf6564a57083d45bb6722cfcc465",
+      "bytes": 397,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {

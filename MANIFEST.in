@@ -1901,6 +1901,8 @@ include examples/research/duet/autopilot/lifetime/continuity/README.md
 include examples/research/duet/autopilot/lifetime/continuity/check.cpp
 include examples/research/duet/autopilot/lifetime/continuity/results.json
 include examples/research/duet/autopilot/lifetime/continuity/run.py
+include examples/research/duet/autopilot/lifetime/durable/PLAN.md
+include examples/research/duet/autopilot/lifetime/ecology/PLAN.md
 include examples/research/duet/autopilot/lifetime/held-out.json
 include examples/research/duet/autopilot/lifetime/longitudinal/PLAN.md
 include examples/research/duet/autopilot/lifetime/longitudinal/README.md
@@ -1920,6 +1922,13 @@ include examples/research/duet/autopilot/lifetime/readout/PLAN.md
 include examples/research/duet/autopilot/lifetime/readout/README.md
 include examples/research/duet/autopilot/lifetime/readout/probe.py
 include examples/research/duet/autopilot/lifetime/readout/summary.json
+include examples/research/duet/autopilot/lifetime/reversal/PLAN.md
+include examples/research/duet/autopilot/lifetime/reversal/level/assignments.csv
+include examples/research/duet/autopilot/lifetime/reversal/level/manifest.json
+include examples/research/duet/autopilot/lifetime/reversal/level/spec.json
+include examples/research/duet/autopilot/lifetime/reversal/order/assignments.csv
+include examples/research/duet/autopilot/lifetime/reversal/order/manifest.json
+include examples/research/duet/autopilot/lifetime/reversal/order/spec.json
 include examples/research/duet/autopilot/lifetime/test_assay.py
 include examples/research/duet/autopilot/lifetime/unselected/PLAN.md
 include examples/research/duet/autopilot/lifetime/unselected/README.md
