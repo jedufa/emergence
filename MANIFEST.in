@@ -1884,7 +1884,13 @@ include examples/research/duet/autopilot/lifetime/persistence.py
 include examples/research/duet/autopilot/lifetime/pilot.json
 include examples/research/duet/autopilot/lifetime/test_assay.py
 include examples/research/duet/autopilot/lifetime/unselected/PLAN.md
+include examples/research/duet/autopilot/lifetime/unselected/README.md
 include examples/research/duet/autopilot/lifetime/unselected/assignments.csv
+include examples/research/duet/autopilot/lifetime/unselected/data/alt.jsonl
+include examples/research/duet/autopilot/lifetime/unselected/data/alt.sources
+include examples/research/duet/autopilot/lifetime/unselected/data/main.jsonl
+include examples/research/duet/autopilot/lifetime/unselected/data/main.sources
+include examples/research/duet/autopilot/lifetime/unselected/data/summary.json
 include examples/research/duet/autopilot/lifetime/unselected/manifest.json
 include examples/research/duet/autopilot/lifetime/unselected/sample.cpp
 include examples/research/duet/autopilot/lifetime/unselected/spec.json
