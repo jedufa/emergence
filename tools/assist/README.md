@@ -342,14 +342,18 @@ totals from child evidence without overwriting the saved record.
 emergence_assist regress --changed HEAD~1 --plan
 emergence_assist regress --suite assist --suite overnight --suite genes \
   --suite production --suite controller --suite backend --suite autopilot \
-  --suite consult --suite panels --suite inheritance --logs "$work/checks"
+  --suite consult --suite lifetime --suite panels --suite inheritance --logs "$work/checks"
 emergence_assist release validate
 ```
 
 Use a temporary filesystem with sufficient free space for the production
 test doubles. Unknown paths select the representative CPU gate, which
 needs the repository's CI dependencies. The quick default runs assist,
-overnight, panels and autopilot. Additional native or custom tests may
+overnight, panels and autopilot. A change under `autopilot/lifetime/`
+also selects `--suite lifetime`. It discovers the offline study tests
+from the repository root. Add an `__init__.py` in each new test
+subdirectory so discovery includes it. Run the study's separate replay
+command for fresh native trajectories. Additional native or custom tests may
 be needed. Failed suites retain the exit code and a short log tail.
 
 After staging reviewed public files, `release prepare` regenerates and

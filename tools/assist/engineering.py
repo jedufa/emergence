@@ -27,6 +27,8 @@ SUITES = {
     "production": (CUDA, (*PYTHON, "test_production.py", "-v")),
     "controller": (CUDA, (*PYTHON, "test_campaign.py", "-v")),
     "backend": (CUDA, (*PYTHON, "test_backend.py", "-v")),
+    "lifetime": (".", (*PYTHON, "-m", "unittest", "discover", "-v",
+                       "-s", DUET+"autopilot/lifetime", "-t", ".")),
     "autopilot": (DUET+"autopilot", (*PYTHON, "verify.py")),
     "admission": (CUDA+"overnight", (*CAMPAIGN_PYTHON, "-m", "unittest", "-v", "test_launch")),
     "budget": (CUDA, (*CAMPAIGN_PYTHON, "-m", "pytest", "-q", "-o", "addopts=", "--color=no", "test_budget_campaign.py")),
@@ -78,6 +80,8 @@ def select(paths):
                 suites.update(("admission", "budget"))
         elif path.startswith(DUET+"autopilot/"):
             suites.update(("autopilot", "consult", "assist"))
+            if path.startswith(DUET+"autopilot/lifetime/"):
+                suites.add("lifetime")
         elif path.startswith(DUET+"experience/"):
             suites.update(("panels", "inheritance", "assist"))
             if path.startswith(DUET+"experience/duplication/delay/"):

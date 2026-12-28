@@ -1908,6 +1908,7 @@ include examples/research/duet/autopilot/lifetime/access/run.py
 include examples/research/duet/autopilot/lifetime/access/test_access.py
 include examples/research/duet/autopilot/lifetime/ancestry/PLAN.md
 include examples/research/duet/autopilot/lifetime/ancestry/README.md
+include examples/research/duet/autopilot/lifetime/ancestry/__init__.py
 include examples/research/duet/autopilot/lifetime/ancestry/depth.cpp
 include examples/research/duet/autopilot/lifetime/ancestry/paths.csv
 include examples/research/duet/autopilot/lifetime/ancestry/pedigree.py
@@ -1924,6 +1925,7 @@ include examples/research/duet/autopilot/lifetime/continuity/results.json
 include examples/research/duet/autopilot/lifetime/continuity/run.py
 include examples/research/duet/autopilot/lifetime/durable/PLAN.md
 include examples/research/duet/autopilot/lifetime/durable/README.md
+include examples/research/duet/autopilot/lifetime/durable/__init__.py
 include examples/research/duet/autopilot/lifetime/durable/check.cpp
 include examples/research/duet/autopilot/lifetime/durable/results.json
 include examples/research/duet/autopilot/lifetime/durable/run.py
@@ -1932,6 +1934,7 @@ include examples/research/duet/autopilot/lifetime/ecology/PLAN.md
 include examples/research/duet/autopilot/lifetime/ecology/README.md
 include examples/research/duet/autopilot/lifetime/ecology/SUPPLY.md
 include examples/research/duet/autopilot/lifetime/ecology/SUPPLY_PLAN.md
+include examples/research/duet/autopilot/lifetime/ecology/__init__.py
 include examples/research/duet/autopilot/lifetime/ecology/data/branches.csv
 include examples/research/duet/autopilot/lifetime/ecology/data/receipts.jsonl
 include examples/research/duet/autopilot/lifetime/ecology/data/summary.json

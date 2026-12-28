@@ -122,6 +122,22 @@ class Engineering(unittest.TestCase):
                 call.return_value = subprocess.CompletedProcess([], 0, json.dumps(response).encode())
                 self.assertEqual(eng.checks_for(self.first, 0, "main")["ok"], not delta)
 
+    def test_lifetime_discovery(self):
+        path = eng.DUET+"autopilot/lifetime/"
+        suites, unknown = eng.select([path+"ecology/probe.cpp"])
+        self.assertEqual((suites, unknown), (["assist", "autopilot", "consult", "lifetime"], []))
+        # unittest silently skips a subdirectory without a package marker.
+        # Check the public inventory, including trees distributed without .git.
+        entries = (eng.ROOT/"MANIFEST.in").read_text().splitlines()
+        tests = [line.split(" ", 1)[1] for line in entries if line.startswith("include "+path)
+                 and Path(line).name.startswith("test_") and line.endswith(".py")]
+        self.assertGreaterEqual(len(tests), 11)
+        for name in tests:
+            directory = (eng.ROOT/name).parent
+            while directory != eng.ROOT/path:
+                self.assertTrue((directory/"__init__.py").is_file(), name)
+                directory = directory.parent
+
     def test_selection_and_zero_test_detection(self):
         suites, unknown = eng.select([eng.CUDA+"overnight/run.py", "tools/assist/a.py", "unknown"])
         self.assertIn("overnight", suites)
