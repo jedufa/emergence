@@ -55,10 +55,14 @@ def verified():
         lower,upper = ranges[key]['bounds']
         low,high = primary['preservation'][label]['reversed_outer_bounds']
         check(low<=lower<=upper<=high,'incompatible bounds')
-    work = sums.report()
-    saved = bounds.HERE/'duration.json'
-    if saved.is_file():
-        check(work==v.read(saved),'duration drift')
+    work = sums.report(panels)
+    # The published arithmetic belongs to the ten completed full-size
+    # panels at the hold. New comparisons can identify additional terms.
+    saved = v.read(bounds.HERE/'duration.json')
+    names = set(sums.STUDY)-{'exception','fresh_marks'}
+    check(set(saved['panels'])==names,'historical membership')
+    prior = {k:x for k,x in panels.items() if x[0]['founders']!=8192 or k in names}
+    check(sums.report(prior)==saved,'duration drift')
     return dict(complete=summarize(complete),fresh=performance(complete),
                 missing=sorted(set(FRESH)-complete.keys()),
                 paired=len(primary['paired']),sharp=sum(r['sharp'] for r in ranges.values()),

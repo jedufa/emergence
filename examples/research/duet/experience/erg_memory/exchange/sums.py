@@ -116,8 +116,9 @@ def exception(c):
     return {a.label(t):c.intersection(LB,t) for t in s.SIX}
 
 
-def report():
-    panels = a.v.verify()
+def report(panels=None):
+    if panels is None:
+        panels = a.v.verify()
     c = s.load(panels)
     s.measure(c,a.key_check(0,c.size)['touched'])
     work = {}
