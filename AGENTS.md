@@ -40,6 +40,18 @@ the relevant records. See [commands and measurements](tools/assist/README.md).
   Counts of output bytes or tokens do not measure total agent usage.
   Use `evaluate FILE` for paired, independently reviewed private sessions.
 
+**Autopilot: production use and continuous improvement.** Use the Autopilot
+for suitable real CPU and GPU research wherever the route supports it. It is
+a productive tool under active development over the coming months, not a finished
+or fully qualified instrument. Agents should periodically spot-check its results,
+especially new capabilities, surprising findings and consequential decisions,
+against retained evidence or an independent check. When a defect is found, fix
+it directly, add an appropriate regression check, validate and deploy the
+correction through the normal safe release workflow, then resume the science.
+Routine fixes need no separate escalation or extensive report. Preserve evidence,
+record material corrections, and flag issues that invalidate results, compromise
+safety or privacy, or cannot be fixed within the current authorization.
+
 Read the primary evidence when interpreting science, investigating a failure,
 or resolving omissions or contradictions. Use the underlying tools for
 unsupported cases. Keep existing audits, required tests, reservations and

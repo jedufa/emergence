@@ -7,6 +7,22 @@ Start with [the product design](design/PRODUCT.md), [what is implemented](design
 
 CPU and GPU are peer scientific tracks under the [shared research lifecycle](../../../../docs/release/CPU_GPU_RESEARCH_TRACKS.md). This component is the current CPU investigator; GPU work uses its native admitted adapter. Use the common `assist tracks` status report for both.
 
+## Production use and continuous development
+
+The Autopilot is a productive research tool: use it on real campaigns now,
+within the supported CPU and GPU routes, and expect continued development over
+the coming months. Agents should periodically verify its results against
+retained evidence or independent checks, especially when findings are unusual,
+consequential or produced by a new capability.
+
+If an agent discovers a defect, fix it, add a relevant regression check, validate
+and deploy the correction through the normal safe release workflow, and move on
+with the science. Routine defects do not require a separate escalation or lengthy
+report. Preserve the original evidence, note material corrections, and flag
+anything that invalidates scientific results or compromises safety or privacy.
+Production use is not a claim of completed scientific qualification; keep
+learning from actual use and improving the Autopilot.
+
 ## Duet Autopilot 1.0.0 · Investigate a birth
 
 Read the [fresh trial and limits](fieldwork/RESULTS.md) and [what happened to the nine-tick newborn](fieldwork/history/RESULTS.md).
