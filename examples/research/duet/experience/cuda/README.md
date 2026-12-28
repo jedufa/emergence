@@ -1,16 +1,19 @@
 # Six-row Duet on CUDA
 
-**GPU-only update.** Use the [agent handoff](../../../../../GPU_AGENT.md).
-All rehearsal and campaign ticks execute on CUDA. The commands in the
-developer section below include separate CPU diagnostics and should be
-skipped on the campaign PC.
+**Default route for new supported Duet campaigns.** Use the [production launcher](production.py)
+with the terrain-corrected `vector4` runner on compute capability 7.5. The
+[operating guide](OPERATIONS.md) explains scope, rehearsal and resume. The
+original [campaign launcher](campaign.py) and [benchmark](final/BENCH.md)
+remain available with their frozen source identities.
 
-**Phase 1, 27 December 2026.** The standalone W32 runner compiles for four
-CUDA targets. Historical CPU outcomes and cooperative host checks are
-[recorded here](CHECKS.md). Device execution, sustained speed and physical
-power-loss recovery remain unverified. No long run is selected. The [older warning experiment](../../../week/README.md) is separate.
+A full replay on the GTX 1660 Ti returned 425,984 worlds over 87 batches with
+identical reported output to the original campaign. Active batch time fell
+from 28,311.07 s to 1,077.42 s (26.28×). The replay executed 1,477,819,047
+physical ticks for 5,887,247,589 logical ticks. The production integration
+must pass its own restart rehearsal before the first new study. See the
+[promotion record](PROMOTION.md) for evidence and limits.
 
-[Operating guide](OPERATIONS.md) · [Launcher](campaign.py) ·
+[Operating guide](OPERATIONS.md) · [Production launcher](production.py) ·
 [CPU results](../INHERITANCE_STUDIES.md) · [Frozen cases](archive.json)
 
 ## Scope of the port
@@ -50,8 +53,9 @@ in the archive. They do not establish an advantage for copying or exchange.
 ## Implementation and integrity
 
 Each world owns a 256-thread CUDA block, native W32 state and one
-[overlay](overlay.hpp). The [runner](runner.cu) keeps the entire batch on the
-device across K-step calls and both phases. It stages up to 64 rows at a time
+[overlay](overlay.hpp). The [original runner](runner.cu) keeps the entire batch on the
+device across K-step calls and both phases. The promoted [vector4 runner](final/runner.cu)
+shares identical development histories, reuses extinct slots and streams challenge windows. It stages up to 64 rows at a time
 on the host. Explicit device buffers occupy at most 512 KiB per world, before
 driver and kernel overhead. A single block processes each world independently.
 The [fork](dispatch.hpp) fingerprints the state before any intervention.

@@ -1,3 +1,15 @@
+# Current GPU operator instructions
+
+For new supported W32 Duet campaigns, the production route is
+[vector4](examples/research/duet/experience/cuda/PROMOTION.md).
+Follow that record and the updated
+[operating guide](examples/research/duet/experience/cuda/OPERATIONS.md).
+Run the production launcher rehearsal on an idle GPU before launching a
+new scientific plan. The historical handoff below remains the reference
+for its original source and existing campaign roots.
+
+---
+
 # GPU operator handoff · Emergence · 27 December 2026
 
 **Run the rehearsal first. Report the result and stop there until the owner

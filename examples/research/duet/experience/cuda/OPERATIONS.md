@@ -1,8 +1,12 @@
 # Operating a Duet GPU run
 
-This is the controller for a **future** test on a Linux NVIDIA computer. No
-production plan is selected. See the [single agent handoff](../../../../../GPU_AGENT.md) for the rehearsal and proposed study. The old W32 week campaign stays stopped and its
-files are incompatible with this controller. Do not reuse its directory.
+Use `production.py` for new six-row Duet campaigns on compute capability 7.5.
+It selects the measured `vector4` implementation, K=64 and a 2,304 MiB
+explicit allocation cap. The underlying CUDA allocation checks also reserve
+768 MiB and limit the pool by available memory. Use the existing
+`campaign.py` launcher for its frozen runs or other CUDA architectures.
+The old W32 week campaign and other Emergence GPU providers are unchanged.
+Choose a fresh root for each new plan. See [promotion evidence](PROMOTION.md).
 
 ## Start, observe and resume
 
@@ -19,17 +23,17 @@ From the repository root, once a plan has been agreed and saved, use the
 following command. Replace the placeholder filepath with that exact file.
 
 ```bash
-c=examples/research/duet/experience/cuda/campaign.py
+c=examples/research/duet/experience/cuda/production.py
 python3 -BS "$c" --plan /path/to/approved-plan.txt --detach
 ```
 
-The command waits through compilation, GPU controls and timing before
+The command waits through compilation and GPU correctness controls before
 announcing the worker PID. Omit `--detach` to stay in the foreground. The
 worker exits when all assigned worlds are committed. A second worker cannot
 acquire the same run lock. Different run directories do **not** coordinate GPU
 use. Avoid starting other workloads on this GPU during the test.
 
-The default directory is `~/.local/share/emergence/duet-cuda`. To use another
+The default directory is `~/.local/share/emergence/duet-vector4`. To use another
 location, add the same `--root DIR` to **every** command, including monitoring.
 These commands inspect the run, request a clean stop, and verify a stopped
 run, respectively. They do not launch a simulation.
@@ -63,8 +67,10 @@ last status change. One long batch can legitimately keep that age rising.
 
 - `completed`, `total`, `batches` and `in_flight` count complete worlds, assigned
   worlds, committed batches and worlds in the current batch, respectively.
-- `world_ticks` counts actual development and challenge steps through survival
-  or extinction. `world_ticks_per_second` divides these by cumulative validated
+- `world_ticks` and `logical_world_ticks` count development and challenge steps through survival
+  or extinction for every assigned result. Shared development is counted once per result.
+  `physical_world_ticks` counts executed ticks once per child request, with sharing.
+  Both rates divide the respective totals by cumulative validated
   batch time, excluding compilation, tuning, disk
   publication, restarts and failed work. `remaining_seconds` is a rough
   extrapolation from completed worlds. A stop or crash can leave `status.json`
@@ -98,18 +104,22 @@ assignment, key overlap, controls and analysis remain separate design work.
 | `prefix` | 1 to 57,600 development ticks, constant within the file |
 | `ticks` | 1 to 14,400 challenge ticks, constant within the file |
 
-Every launch checks fixed GPU controls against K=1 runs. It measures multiple widths
-and kernel step settings, confirms two leading candidates on longer controls
-when available, and records the choice. The default ceiling is 8,192 worlds,
-limited by remaining cases and free VRAM with a 768 MiB reserve estimate. Use
-`--max-width N` to lower it. Calibration speed does not establish sustained
-throughput. Before accepting work, the selected K must also reproduce four
-[full-length historical controls](archive.json) with real memory use and row
-exchange. The launch record identifies these cases and their output digests.
-The launcher never builds or runs a CPU simulator. Production has no replay
-spot checks. Host work includes initialization, row accounting and disk I/O.
-A CUDA allocation failure can subdivide a batch. All parts must pass together.
-There is no production CPU fallback.
+Every new launch builds the unchanged GPU baseline and the selected
+vector4 binary. Startup checks the one-tick movement regression, nine
+forward controls at K=1, reverse order with K=64 under a 3 MiB cap, and all
+18 archived rows at K=64. No CPU world simulator is built or executed.
+A parity failure stops the launch before committing new science rows.
+The default logical batch ceiling is 8,192. Use `--max-width N` to lower
+it. K and the cap use the hardware-tested settings. Actual allocation
+adapts to free device memory; allocation failures alone allow subdividing
+the logical batch. All child results must pass validation. Binary and
+source hashes, per-child physical/logical work, pool counters and output
+digests are retained in the launch and batch receipts. The verifier
+reconstructs per-child physical counts from the committed CSV.
+
+For the first run on a checkout, use the [rehearsal](PROMOTION.md).
+Keep existing completed or paused roots with their original launchers.
+Do not migrate an in-flight batch or reuse a root with a different source.
 
 Before GPU work the launcher waits up to five minutes for a device at 83 °C or
 above to cool to 75 °C. A sample at 88 °C or higher fails the run. Sampling
