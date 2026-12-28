@@ -22,6 +22,16 @@ class Blocks(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'incompatible bounds'):
             v.combine([x,y],bound(2,10))
 
+    def test_pilot(self):
+        from . import pilot
+        c,fixed=pilot.pilot(self.data)
+        self.assertEqual(len(v.b.observed(c)),56)
+        self.assertEqual(fixed['robust_C']['bounds'],[2,2])
+        self.assertEqual(fixed['any_success']['bounds'],[3,3])
+        path=v.HERE/'pilot.json'
+        if path.exists():
+            self.assertEqual(pilot.evaluate(self.data),v.v.read(path))
+
     def test_saved(self):
         checked=0
         for n in v.SIZES:

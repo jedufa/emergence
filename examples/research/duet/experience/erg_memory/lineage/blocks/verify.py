@@ -127,6 +127,8 @@ def combine(parts,total):
 
 def evaluate(data,n,record=False):
     check(n in CUTS,'unknown cut')
+    t.a.analyze(data)  # includes the shared engine and schedule checks
+    t.interruption(data)
     for limit in SIZES:
         design(data,limit)
     cohorts={end:collect(data,end) for _,end in CUTS[n]}
