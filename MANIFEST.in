@@ -2078,12 +2078,17 @@ include examples/research/duet/autopilot/lifetime/reference/test_reference.py
 include examples/research/duet/autopilot/lifetime/retention/FIRST.md
 include examples/research/duet/autopilot/lifetime/retention/MECHANISM.md
 include examples/research/duet/autopilot/lifetime/retention/PLAN.md
+include examples/research/duet/autopilot/lifetime/retention/README.md
 include examples/research/duet/autopilot/lifetime/retention/__init__.py
 include examples/research/duet/autopilot/lifetime/retention/first.cpp
 include examples/research/duet/autopilot/lifetime/retention/first.json
 include examples/research/duet/autopilot/lifetime/retention/first.py
+include examples/research/duet/autopilot/lifetime/retention/mechanism.json
+include examples/research/duet/autopilot/lifetime/retention/mechanism.py
 include examples/research/duet/autopilot/lifetime/retention/results.json
 include examples/research/duet/autopilot/lifetime/retention/run.py
+include examples/research/duet/autopilot/lifetime/retention/test_retention.py
+include examples/research/duet/autopilot/lifetime/retention/verify.py
 include examples/research/duet/autopilot/lifetime/reversal/BOUNDS.md
 include examples/research/duet/autopilot/lifetime/reversal/CALIBRATION.md
 include examples/research/duet/autopilot/lifetime/reversal/PAIRED_PLAN.md

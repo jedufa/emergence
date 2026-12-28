@@ -82,8 +82,8 @@
     },
     {
       "path": "MANIFEST.in",
-      "sha256": "1099984d930cce8bf8359a9abe5a1b530a119d9b9f6022e1ea00b79073da2056",
-      "bytes": 439271,
+      "sha256": "6aa261166fe71817c92a5b8fa43d9765a817330d64b48e13d82e21fa1865c7f5",
+      "bytes": 439637,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -12471,6 +12471,12 @@
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
+      "path": "examples/research/duet/autopilot/lifetime/retention/README.md",
+      "sha256": "44459d3ec8b3dc6ba86f9a68cec45277ddd65bee806e18350638e34fd1215eee",
+      "bytes": 6598,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
       "path": "examples/research/duet/autopilot/lifetime/retention/__init__.py",
       "sha256": "1b473ad57d467dc63da4742de90b3b24f53fd5f944839fd9a7dd9328c656eb4e",
       "bytes": 64,
@@ -12495,6 +12501,18 @@
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
+      "path": "examples/research/duet/autopilot/lifetime/retention/mechanism.json",
+      "sha256": "4428f424368d9ea9758763d7b5ab7b09ba913b74c41c47294d8233028d17eb4f",
+      "bytes": 5410,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/retention/mechanism.py",
+      "sha256": "c92b1cd553081803809f9f67ff473abb48ea2f024163321ca0c3c56163cc7e1c",
+      "bytes": 5982,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
       "path": "examples/research/duet/autopilot/lifetime/retention/results.json",
       "sha256": "6fa4fbd36f38d85cec63c77f9ab85962f3f4486b66e62c8c989027d23a0ddfe3",
       "bytes": 29585,
@@ -12504,6 +12522,18 @@
       "path": "examples/research/duet/autopilot/lifetime/retention/run.py",
       "sha256": "f5526c82a1001fe7e2d0100f150eb1aabddd7e5dbbc9121c786a462c8d0f778c",
       "bytes": 6250,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/retention/test_retention.py",
+      "sha256": "8670d931797fafc459366d4ae9b460043fa793812746e990e1f4b1e44624fda4",
+      "bytes": 3951,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/autopilot/lifetime/retention/verify.py",
+      "sha256": "cf993b979172f66234f9c5e59d0e0bd2848010bf4c38bcc331faa9f1927d8111",
+      "bytes": 487,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
