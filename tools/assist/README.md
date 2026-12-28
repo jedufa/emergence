@@ -117,6 +117,16 @@ emergence_assist investigate birth "$BIRTH_ROOT"
 emergence_assist investigate birth "$BIRTH_ROOT" --case 2297014846 174285
 ```
 
+The [inheritance investigator](../../examples/research/duet/autopilot/lifetime/inheritance/README.md)
+checks the 487 endpoint histories in the one surviving D5 fixture.
+Run `python3 -BS -m tools.eiel assist investigate inheritance --case 215917`
+to see the last alternative and the consequences of one changed choice.
+Omit the case for a summary. Use `--full` for every unmatched UID and
+evidence hashes. The slower `--replay` also recomputes all 249,344
+controller comparisons in Python and the physical copy tables across
+17 histories. For new native world replays use the study commands.
+The immediate comparison is selected and cannot establish fitness.
+
 The [reversal investigator](../../examples/research/duet/autopilot/lifetime/reversal/README.md)
 checks 41 pinned inputs against both release inventories. It recounts all
 512 assigned histories, recomputes the feasibility exclusions, and

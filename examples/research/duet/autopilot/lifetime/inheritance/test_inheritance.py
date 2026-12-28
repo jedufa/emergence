@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from . import last, run
+from . import last, payoff, run
 
 
 class Inheritance(unittest.TestCase):
@@ -28,3 +28,6 @@ class Inheritance(unittest.TestCase):
             for other in case['rivals']:
                 self.assertGreater(other['margin'], 0)
                 self.assertNotEqual(case['actual'], other['action'])
+
+    def test_payoffs(self):
+        self.assertEqual(payoff.verify(), dict(gains=5, ties=0, losses=6, energy_difference=0))

@@ -46,6 +46,9 @@ comparisons was strict on both sides. A difference in score alone,
 a choice tie or an unrelated change of physical context cannot explain
 these separations.
 
+[Immediate physical comparison](PAYOFF.md) found five energy gains and
+six losses against the last matched alternatives, summing to zero.
+
 ## Evidence boundary
 
 The histories condition on the **same descendant body, costs, native

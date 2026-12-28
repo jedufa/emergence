@@ -1953,6 +1953,7 @@ include examples/research/duet/autopilot/lifetime/ecology/supply.py
 include examples/research/duet/autopilot/lifetime/ecology/test_ecology.py
 include examples/research/duet/autopilot/lifetime/ecology/test_supply.py
 include examples/research/duet/autopilot/lifetime/held-out.json
+include examples/research/duet/autopilot/lifetime/inheritance/PAYOFF.md
 include examples/research/duet/autopilot/lifetime/inheritance/PAYOFF_PLAN.md
 include examples/research/duet/autopilot/lifetime/inheritance/PLAN.md
 include examples/research/duet/autopilot/lifetime/inheritance/README.md
@@ -1967,9 +1968,13 @@ include examples/research/duet/autopilot/lifetime/inheritance/data/choices-6.txt
 include examples/research/duet/autopilot/lifetime/inheritance/data/individuals.csv
 include examples/research/duet/autopilot/lifetime/inheritance/data/last.json
 include examples/research/duet/autopilot/lifetime/inheritance/data/matches.txt
+include examples/research/duet/autopilot/lifetime/inheritance/data/payoffs.csv
+include examples/research/duet/autopilot/lifetime/inheritance/data/payoffs.json
 include examples/research/duet/autopilot/lifetime/inheritance/data/summary.json
 include examples/research/duet/autopilot/lifetime/inheritance/last.py
 include examples/research/duet/autopilot/lifetime/inheritance/native.py
+include examples/research/duet/autopilot/lifetime/inheritance/payoff.hpp
+include examples/research/duet/autopilot/lifetime/inheritance/payoff.py
 include examples/research/duet/autopilot/lifetime/inheritance/run.py
 include examples/research/duet/autopilot/lifetime/inheritance/test_inheritance.py
 include examples/research/duet/autopilot/lifetime/living/METHODS.md
@@ -4504,6 +4509,7 @@ include tests/assist/test_brief.py
 include tests/assist/test_diagnose.py
 include tests/assist/test_engineering.py
 include tests/assist/test_evaluation.py
+include tests/assist/test_inheritance.py
 include tests/assist/test_investigate.py
 include tests/assist/test_memory.py
 include tests/assist/test_metrics.py
@@ -5982,6 +5988,7 @@ include tools/assist/benchmark.py
 include tools/assist/diagnose.py
 include tools/assist/engineering.py
 include tools/assist/evaluation.py
+include tools/assist/inheritance.py
 include tools/assist/investigate.py
 include tools/assist/knowledge.json
 include tools/assist/memory.py
