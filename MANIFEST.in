@@ -3138,6 +3138,7 @@ include examples/research/duet/experience/erg_memory/ADMISSION.md
 include examples/research/duet/experience/erg_memory/AMENDMENT.md
 include examples/research/duet/experience/erg_memory/DURATION_PLAN.md
 include examples/research/duet/experience/erg_memory/EXPANSION.md
+include examples/research/duet/experience/erg_memory/EXTENSION.md
 include examples/research/duet/experience/erg_memory/JOINT_PLAN.md
 include examples/research/duet/experience/erg_memory/OVERLAP.md
 include examples/research/duet/experience/erg_memory/PLAN.md
@@ -3154,6 +3155,7 @@ include examples/research/duet/experience/erg_memory/data/fresh792.json
 include examples/research/duet/experience/erg_memory/data/growth792.json
 include examples/research/duet/experience/erg_memory/data/intact_lag.json
 include examples/research/duet/experience/erg_memory/data/intersection.json
+include examples/research/duet/experience/erg_memory/data/mark_intact.json
 include examples/research/duet/experience/erg_memory/data/mark_intact792.json
 include examples/research/duet/experience/erg_memory/data/mark_lag792.json
 include examples/research/duet/experience/erg_memory/data/overlap.json
@@ -3164,12 +3166,15 @@ include examples/research/duet/experience/erg_memory/data/switch_lag792.json
 include examples/research/duet/experience/erg_memory/duration.py
 include examples/research/duet/experience/erg_memory/history.py
 include examples/research/duet/experience/erg_memory/plans/blank.json
+include examples/research/duet/experience/erg_memory/plans/blank2048.json
 include examples/research/duet/experience/erg_memory/plans/blank792.json
 include examples/research/duet/experience/erg_memory/plans/blank8192.json
 include examples/research/duet/experience/erg_memory/plans/combined.json
+include examples/research/duet/experience/erg_memory/plans/copy2048.json
 include examples/research/duet/experience/erg_memory/plans/copy792.json
 include examples/research/duet/experience/erg_memory/plans/copy8192.json
 include examples/research/duet/experience/erg_memory/plans/fresh.json
+include examples/research/duet/experience/erg_memory/plans/fresh2048.json
 include examples/research/duet/experience/erg_memory/plans/fresh792.json
 include examples/research/duet/experience/erg_memory/plans/fresh8192.json
 include examples/research/duet/experience/erg_memory/plans/growth792.json
@@ -3190,6 +3195,7 @@ include examples/research/duet/experience/erg_memory/plans/structure8192.json
 include examples/research/duet/experience/erg_memory/plans/switch_lag.json
 include examples/research/duet/experience/erg_memory/plans/switch_lag792.json
 include examples/research/duet/experience/erg_memory/plans/transmission.json
+include examples/research/duet/experience/erg_memory/plans/wiring2048.json
 include examples/research/duet/experience/erg_memory/test_analyze.py
 include examples/research/duet/experience/erg_memory/test_duration.py
 include examples/research/duet/experience/erg_memory/test_exports.py

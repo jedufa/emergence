@@ -39,3 +39,18 @@ and a complete process query. The original job remains a separate
 unverified attempt. The two withdrawal contrasts can still identify
 the intact duration difference using their common term. Do not infer
 paired intact versus substitution flips from their margin difference.
+
+At 17:12:53 UTC the 8,192 withdrawal versus intact pair also reported
+a telemetry hold. The last confirmed progress was 11,136 of 16,384
+rows in 87 batches. The 128 in-flight rows remain unconfirmed. The
+read-only monitoring sample at 17:12:31 showed one compute process and
+87% utilization. The sample at 17:12:41 showed zero processes and 99%
+utilization. Both reported complete, untruncated process queries and
+the observed lease was owned. At 17:13:11 the host reported a free
+lease and zero active or queued jobs. The monitoring stream cannot establish
+the reason for the native admission decision. GPU load and process counts
+can be sampled on opposite sides of a process exit.
+
+Stop the remaining 8,192 submissions pending reconciliation. The original
+three large attempts are preserved. The new primary check uses a smaller
+cohort and separate assignments. No held prefix supplies any outcome.

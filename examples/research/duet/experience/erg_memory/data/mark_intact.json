@@ -1,0 +1,31 @@
+{
+  "audit_state": "not_started",
+  "engine_sha256": "134232be2ef8b2263668a2ec01992acc9f1bfad4fc58f1644ffa36100cc4ef51",
+  "native_plan_sha256": "45b16bdfd089d3b7c059bf1089ba455ca0bf6674ae31b631841f29c707691d95",
+  "native_receipt_sha256": null,
+  "performance": {
+    "active_batch_seconds": 222.78473485645372,
+    "attempted_gpu_seconds": 0,
+    "charged_gpu_seconds": 0,
+    "elapsed_seconds": 261.3365481910296,
+    "eta_method": "native_status",
+    "eta_seconds": 105,
+    "failed_attempts": 0,
+    "logical_ticks_per_active_batch_second": 700474.3,
+    "logical_world_ticks": 156054983,
+    "physical_ticks_per_active_batch_second": 361820.8,
+    "physical_ticks_per_reported_elapsed_second": 308445.8,
+    "physical_world_ticks": 80608157
+  },
+  "plan_sha256": "61030717c0bcf117de8acb6cb6430597a319a487f212a3bb88ab55bcb950ac3a",
+  "rows": {
+    "assigned_rows": 16384,
+    "committed_batches": 87,
+    "committed_rows": 11136,
+    "in_flight_rows": 128
+  },
+  "source_revision": "827b8358421880ae7b45740425e3a79122f5c83e",
+  "state": "held",
+  "terminal_reason": "gpu_telemetry_unknown",
+  "updated_at": "2026-12-28T17:12:53Z"
+}
