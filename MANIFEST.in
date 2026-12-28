@@ -2093,6 +2093,9 @@ include examples/research/duet/autopilot/lifetime/retention/activation/AGE.md
 include examples/research/duet/autopilot/lifetime/retention/activation/PLAN.md
 include examples/research/duet/autopilot/lifetime/retention/activation/PREFIX.md
 include examples/research/duet/autopilot/lifetime/retention/consequence/PLAN.md
+include examples/research/duet/autopilot/lifetime/retention/consequence/__init__.py
+include examples/research/duet/autopilot/lifetime/retention/consequence/native.py
+include examples/research/duet/autopilot/lifetime/retention/consequence/observe.hpp
 include examples/research/duet/autopilot/lifetime/retention/families/BLOCKS.md
 include examples/research/duet/autopilot/lifetime/retention/families/DESCENT.md
 include examples/research/duet/autopilot/lifetime/retention/families/DESCENT_RESULTS.md
