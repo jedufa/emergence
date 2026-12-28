@@ -31,3 +31,11 @@ The copy and fresh frozen plans agree on the new digest. The copy
 export matches its frozen plan. The native engine digest is unchanged.
 [Verification](verify.py) now checks the exact source and analysis pair
 on every completed export. Unknown pairs fail verification.
+
+A fifth telemetry hold at 17:07:11 UTC affected the two-arm 8,192
+intact versus substitution plan before its first confirmed batch.
+At 17:07:40 UTC ERG returned a free GPU, zero active and queued jobs
+and a complete process query. The original job remains a separate
+unverified attempt. The two withdrawal contrasts can still identify
+the intact duration difference using their common term. Do not infer
+paired intact versus substitution flips from their margin difference.
