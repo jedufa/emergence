@@ -1,0 +1,106 @@
+{
+  "conditional_expected_offspring": {
+    "available": 18.128105403717733,
+    "available_positive_existing_vote": 18.128092178698786,
+    "available_positive_opportunities": 36939.75,
+    "realized": 20.322354855691618,
+    "realized_positive_existing_vote": 20.32234171710579,
+    "realized_positive_opportunities": 36953.0
+  },
+  "fork_and_crosses": {
+    "adjacent": {
+      "absent": 1045,
+      "comparator": 75,
+      "distance_0": 75,
+      "distance_1": 87,
+      "distance_2": 171,
+      "distance_3": 466,
+      "distance_4": 534,
+      "distance_5": 265,
+      "distance_6": 187,
+      "distance_7": 22,
+      "pairs": 2852,
+      "positive_vote": 75
+    },
+    "all_crosses": {
+      "absent": 122076,
+      "comparator": 12418,
+      "distance_0": 12418,
+      "distance_1": 21112,
+      "distance_2": 126371,
+      "distance_3": 120844,
+      "distance_4": 86397,
+      "distance_5": 27798,
+      "distance_6": 5992,
+      "distance_7": 214,
+      "distance_8": 42,
+      "pairs": 523264,
+      "positive_vote": 12418
+    },
+    "available": {
+      "absent": 751,
+      "comparator": 75,
+      "distance_0": 75,
+      "distance_1": 49,
+      "distance_2": 392,
+      "distance_3": 1642,
+      "distance_4": 148216,
+      "distance_5": 5438,
+      "distance_6": 2671,
+      "distance_7": 14,
+      "pairs": 159248,
+      "positive_vote": 75
+    },
+    "fork": {
+      "absent": 189,
+      "comparator": 14,
+      "distance_0": 14,
+      "distance_1": 12,
+      "distance_2": 32,
+      "distance_3": 86,
+      "distance_4": 104,
+      "distance_5": 42,
+      "distance_6": 31,
+      "distance_7": 2,
+      "pairs": 512,
+      "positive_vote": 14
+    },
+    "realized": {
+      "absent": 182,
+      "comparator": 21,
+      "distance_0": 21,
+      "distance_1": 13,
+      "distance_2": 105,
+      "distance_3": 407,
+      "distance_4": 37046,
+      "distance_5": 1345,
+      "distance_6": 689,
+      "distance_7": 4,
+      "pairs": 39812,
+      "positive_vote": 21
+    },
+    "targets": {
+      "comparator": 0,
+      "distance_2": 20,
+      "distance_3": 17,
+      "distance_4": 58,
+      "distance_5": 21,
+      "distance_6": 21,
+      "pairs": 137,
+      "positive_vote": 0
+    }
+  },
+  "routes_in_targets": {
+    "alternative_shortest": 107,
+    "both_raw_unit_cost_2": 20,
+    "both_raw_unit_cost_3": 16,
+    "both_raw_unit_cost_4": 59,
+    "both_raw_unit_cost_5": 18,
+    "both_raw_unit_cost_6": 24,
+    "cheaper_than_raw_clear": 4,
+    "minimal_sites_10_22": 107,
+    "minimal_sites_22_31": 133,
+    "one_on_each_strand_possible": 2,
+    "two_site_route_minimal": 133
+  }
+}
