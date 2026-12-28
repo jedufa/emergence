@@ -77,8 +77,8 @@ challenge, reproduce across two builds.
 The first different executed action occurs at decision 43,403,
 4,378 ticks after the original writing event. Agent 127625
 gathers in the factual run, rests in the prevented run.
-The two original strand paths reach this very agent after 28 and
-27 transmissions; both end at writer 114612 at tick 39,025.
+The two original strand paths reach this very agent after 28
+transmissions each; both end at writer 114612 at tick 39,025.
 The [factual](data/witness-factual.csv) and
 [prevented](data/witness-prevent.csv) witness contain the complete
 phased genomes, paths, hidden values, recent history and scores.
@@ -94,13 +94,22 @@ memory adjustment for rest from 96 to 192, while the gather adjustment
 is unchanged at 192. With the identical native scores and stochastic
 key, rest instead of gather wins.
 
-This is not yet the most common later computation. By the development
+Both the second and third units at this decision repeat B. Once
+two positive balances exist, the repeated unit always casts the same
+positive sign vote. This first example alone shows no discrimination
+between earlier positive readings. For a test of discrimination, the
+matched opposite-harvest probes in the final 7,200 development ticks
+changed 6,501 of 32,068 choices (20.27%) in the factual and sham
+worlds, compared with 7 of 33,741 (0.021%) after prevention. Those
+histories had already diverged. The probes within them are dependent.
+
+By the development
 fork, 161 of the 207 link carriers have the third-row linear polynomial
 
     -A + 2B - C = (B - C) - (A - B)
 
 where A is newest, B second and C third. Of these, 137 become
--A+B-C when the marked link is removed; 28 change the actual first
+`-A+B-C` when the marked link is removed; 28 change the actual first
 challenge action. For the other 24 the same expressed polynomial
 persists through diploid sign masking and their action is unchanged.
 The independent decoder reconstructs the original hidden states
@@ -109,10 +118,11 @@ occurs in the observed third-row histories of the link carriers.
 The [mechanism table](data/mechanism.json) includes every polynomial
 pair, including exceptions.
 
-Thus a copied incoming coefficient helped establish a delayed reading
-and survived subsequent rewiring until it participated in comparing
-successive changes in energy. We did not put that formula in the
-genome. Preventing the original write estimates its total effect in
+Descendants of the same copied coefficient used it in at least
+two distinct ways. Some repeated an earlier reading, others compared
+successive changes in energy. These can be different branches of the
+pedigree. The simulation supplied the energy sensor and sign-based
+update rule. The observed formula arose within that architecture. Preventing the original write estimates its total effect in
 this trajectory, including later mutation, mating and ecology. It
 does not establish that the exact coefficient is essential in every
 possible history or that second differences are generally necessary.
@@ -141,7 +151,7 @@ constraints:
    reverse links and self-links but the physical point-mutation
    operator still proposes edits there. At the observed fork we
    enumerated all 68,164 equally weighted +/-1 adult strand edits.
-   261 hit a saturated allele; 18,709 targeted a disabled address;
+   261 hit a saturated allele; 18,709 were nonsaturated edits at disabled addresses;
    7,647 were hidden by signed diploid expression. Another 20,302
    changed the expressed circuit but not its score contrasts on the
    actual history. 21,245 (31.17%) changed a memory score contrast.

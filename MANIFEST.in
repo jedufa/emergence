@@ -2177,6 +2177,11 @@ include examples/research/duet/experience/duplication/data/records.json
 include examples/research/duet/experience/duplication/data/summary.csv
 include examples/research/duet/experience/duplication/data/survivors.csv
 include examples/research/duet/experience/duplication/data/tests.csv
+include examples/research/duet/experience/duplication/feedback/PROTOCOL.md
+include examples/research/duet/experience/duplication/feedback/driver.py
+include examples/research/duet/experience/duplication/feedback/experiment.cpp
+include examples/research/duet/experience/duplication/feedback/run.py
+include examples/research/duet/experience/duplication/feedback/sensor.hpp
 include examples/research/duet/experience/duplication/lineage/PLAN.md
 include examples/research/duet/experience/duplication/lineage/README.md
 include examples/research/duet/experience/duplication/lineage/data/access.json
@@ -2200,6 +2205,14 @@ include examples/research/duet/experience/duplication/lineage/prevent.py
 include examples/research/duet/experience/duplication/lineage/run.py
 include examples/research/duet/experience/duplication/lineage/trace.cpp
 include examples/research/duet/experience/duplication/lineage/verify.py
+include examples/research/duet/experience/duplication/relative/PROTOCOL.md
+include examples/research/duet/experience/duplication/relative/experiment.cpp
+include examples/research/duet/experience/duplication/relative/expression.hpp
+include examples/research/duet/experience/duplication/relative/run.py
+include examples/research/duet/experience/duplication/relative/seeds.txt
+include examples/research/duet/experience/duplication/relative/stress.cpp
+include examples/research/duet/experience/duplication/relative/stress.json
+include examples/research/duet/experience/duplication/relative/stress.py
 include examples/research/duet/experience/duplication/run.py
 include examples/research/duet/experience/duplication/spare.hpp
 include examples/research/duet/experience/duplication/test_duplication.py

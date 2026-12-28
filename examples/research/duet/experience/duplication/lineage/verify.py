@@ -2,6 +2,7 @@
 import csv
 from collections import Counter
 import json
+from hashlib import sha256
 from pathlib import Path
 import sys
 HERE=Path(__file__).resolve().parent
@@ -59,9 +60,31 @@ def verify():
         a=list(map(int,factual['strand',side].split()))
         b=list(map(int,prevent['strand',side].split()))
         assert [i for i in range(len(a)) if a[i]!=b[i]]==[31] and a[31]==-1 and b[31]==0
-        assert factual['lineage',side].split()[-1]=='114612:39025:1'
+        route=factual['lineage',side].split()
+        assert len(route)==29 and route[-1]=='114612:39025:1'
+        assert route[0]==f'127625:43390:{side}'
+        assert all(int(x.split(':')[1])>int(y.split(':')[1]) for x,y in zip(route,route[1:]))
     assert (DATA/'witness-factual.csv').read_bytes()==(DATA/'witness-sham.csv').read_bytes()
     receipt={(r['study'],r['build'],r['relative_artifact']):(r['bytes'],r['sha256']) for r in load('receipts.csv')}
+    assert len(receipt)==162 and len(load('receipts.csv'))==162
+    for study,path,public in [
+            ('lineage','frame.actions.csv','frame.actions.csv'),
+            ('lineage','frame.marks.csv','frame.marks.csv'),
+            ('lineage','frame.ancestry.csv','frame.ancestry.csv'),
+            ('lineage','splits.csv','splits.csv'),
+            ('fields','fields.csv','fields.csv'),
+            ('prevention','outcomes.csv','prevention.csv'),
+            ('witness','outcomes.csv','prevention.csv'),
+            ('prevention','first_changes.csv','first_changes.csv'),
+            ('witness','first_changes.csv','first_changes.csv')]:
+        data=(DATA/public).read_bytes()
+        assert (str(len(data)),sha256(data).hexdigest())==receipt[study,'main',path]
+    for arm in ('factual','sham','prevent'):
+        # The C++ emitter appends one space to each nonempty ancestry list.
+        lines=(DATA/f'witness-{arm}.csv').read_text().splitlines()
+        data=''.join(s+(' ' if s.startswith('lineage,') and not s.endswith(',') else '')+'\n'
+                     for s in lines).encode()
+        assert (str(len(data)),sha256(data).hexdigest())==receipt['witness','main',arm+'/frame.witness.csv']
     for (study,build,path),value in receipt.items():
         if build=='main':
             assert receipt[study,'alt',path]==value,(study,path)
