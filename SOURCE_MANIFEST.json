@@ -76,8 +76,8 @@
     },
     {
       "path": "MANIFEST.in",
-      "sha256": "aa7095801568b7bb1364c355549be39093320bed6884385992d12c10c57369e0",
-      "bytes": 369386,
+      "sha256": "8d1aa78eff4e4282059f648a5f10a0e82d199f1a39fba5cd74bef10d720dc391",
+      "bytes": 369647,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -12081,6 +12081,24 @@
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
+      "path": "examples/research/duet/experience/cuda/five_hour.py",
+      "sha256": "f100a6fe0313fbe30ad05928b9171431a03ea11d242df927ae7f1880e90d564d",
+      "bytes": 11751,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/five_hour_analysis.py",
+      "sha256": "7f08f3eedb947542a149596805ae25254c98c6ee5c0f30b25c8ebc31cf54c0fa",
+      "bytes": 5470,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/five_hour_plan.py",
+      "sha256": "1623ade61ca0a6c29859e15d9a729f1103f44394a7ed0b0e4aed43460104c913",
+      "bytes": 2322,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
       "path": "examples/research/duet/experience/cuda/genes.hpp",
       "sha256": "f9cbec13c78bdb51c58d876cb0c410f93e4707adab27f9106c5b5e695ff65fd1",
       "bytes": 10116,
@@ -12270,6 +12288,12 @@
       "path": "examples/research/duet/experience/cuda/test_production.py",
       "sha256": "8a88f15f106ea61885ec1ee61a764dbb91898b7627fb4963576fe1d8c6fc824b",
       "bytes": 9013,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/experience/cuda/vector4_provider.py",
+      "sha256": "cf584c740b0324a0d28ac1f80322ecbfc944b5101e0f07fd2d19acd3d658fae9",
+      "bytes": 17540,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
