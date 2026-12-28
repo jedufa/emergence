@@ -1,0 +1,150 @@
+{
+  "actual": 426,
+  "actual_split": {
+    "0": {
+      "band": {
+        "actual": 0,
+        "control_fraction": 0.2796232,
+        "controls": 1513,
+        "covered": 50,
+        "difference": -0.2796232,
+        "lower": -0.3895112,
+        "members": 59,
+        "upper": -0.2369688
+      },
+      "exact": {
+        "actual": 0,
+        "control_fraction": 0.4166667,
+        "controls": 29,
+        "covered": 17,
+        "difference": -0.4166667,
+        "lower": -0.8319209,
+        "members": 59,
+        "upper": -0.1200565
+      }
+    },
+    "1": {
+      "band": {
+        "actual": 401,
+        "control_fraction": 0.486628,
+        "controls": 23674,
+        "covered": 401,
+        "difference": 0.513372,
+        "lower": 0.4832446,
+        "members": 426,
+        "upper": 0.54193
+      },
+      "exact": {
+        "actual": 195,
+        "control_fraction": 0.4850427,
+        "controls": 355,
+        "covered": 195,
+        "difference": 0.5149573,
+        "lower": 0.2357199,
+        "members": 426,
+        "upper": 0.7779734
+      }
+    }
+  },
+  "comparisons": 348230,
+  "hashes": {
+    "matches.csv": "baf9d61ea67498dc45b1d2a60510b339c0dad6803f4cffe17d8fe3799bb0caaf",
+    "members.csv": "7b35feb94dd43994cbc8e4b2e47b4c389213c0ea01bb593325e2ca8cda4b90eb",
+    "strata.csv": "65d9cd8f7ef4bd8ed268f86d2f1343f838f3508cb24fca8f361afb8d0822f118"
+  },
+  "inputs": {
+    "../results.json": "332c96f6c816da4737f26971cf92db563a698ad898f547a7229f4c76ed9c9543",
+    "PLAN.md": "16ae92d36323ac3a3e9d0bc672693cec10086c29a1c7749000c931731b092e2e"
+  },
+  "key_order": "05c5a76786a94e49635f8b411cf30e55ed968881de9ae38d2ce5fd39e7764efe",
+  "keys": 718,
+  "pair_diff_split": {
+    "0": {
+      "band": {
+        "actual": 376,
+        "control_fraction": 0.4705142,
+        "controls": 22308,
+        "covered": 376,
+        "difference": 0.5294858,
+        "lower": 0.4977167,
+        "members": 400,
+        "upper": 0.5577167
+      },
+      "exact": {
+        "actual": 182,
+        "control_fraction": 0.4757326,
+        "controls": 333,
+        "covered": 182,
+        "difference": 0.5242674,
+        "lower": 0.2385417,
+        "members": 400,
+        "upper": 0.7835417
+      }
+    },
+    "1": {
+      "band": {
+        "actual": 25,
+        "control_fraction": 0.4294086,
+        "controls": 2879,
+        "covered": 75,
+        "difference": -0.0960753,
+        "lower": -0.1906547,
+        "members": 85,
+        "upper": -0.0730076
+      },
+      "exact": {
+        "actual": 13,
+        "control_fraction": 0.5027778,
+        "controls": 51,
+        "covered": 30,
+        "difference": -0.0694444,
+        "lower": -0.5186275,
+        "members": 85,
+        "upper": 0.1284314
+      }
+    }
+  },
+  "panels": {
+    "all": {
+      "actual": 426,
+      "control_fraction": 0.328591,
+      "controls": 21212919,
+      "covered": 485,
+      "difference": 0.5497595,
+      "lower": 0.5497595,
+      "members": 485,
+      "upper": 0.5497595
+    },
+    "band": {
+      "actual": 401,
+      "control_fraction": 0.4636784,
+      "controls": 25187,
+      "covered": 451,
+      "difference": 0.4254568,
+      "lower": 0.3770743,
+      "members": 485,
+      "upper": 0.4471774
+    },
+    "endpoint": {
+      "actual": 426,
+      "control_fraction": 0.3707795,
+      "controls": 233197,
+      "covered": 485,
+      "difference": 0.507571,
+      "lower": 0.507571,
+      "members": 485,
+      "upper": 0.507571
+    },
+    "exact": {
+      "actual": 195,
+      "control_fraction": 0.4795597,
+      "controls": 384,
+      "covered": 212,
+      "difference": 0.4402516,
+      "lower": 0.1058419,
+      "members": 485,
+      "upper": 0.6687285
+    }
+  },
+  "protocol": "duet.pairing.specificity.v1"
+}

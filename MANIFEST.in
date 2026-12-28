@@ -2055,6 +2055,15 @@ include examples/research/duet/autopilot/lifetime/pairing/pilot/worlds.csv
 include examples/research/duet/autopilot/lifetime/pairing/results.json
 include examples/research/duet/autopilot/lifetime/pairing/run.py
 include examples/research/duet/autopilot/lifetime/pairing/specificity/PLAN.md
+include examples/research/duet/autopilot/lifetime/pairing/specificity/README.md
+include examples/research/duet/autopilot/lifetime/pairing/specificity/__init__.py
+include examples/research/duet/autopilot/lifetime/pairing/specificity/matches.csv
+include examples/research/duet/autopilot/lifetime/pairing/specificity/members.csv
+include examples/research/duet/autopilot/lifetime/pairing/specificity/replay.py
+include examples/research/duet/autopilot/lifetime/pairing/specificity/results.json
+include examples/research/duet/autopilot/lifetime/pairing/specificity/run.py
+include examples/research/duet/autopilot/lifetime/pairing/specificity/strata.csv
+include examples/research/duet/autopilot/lifetime/pairing/specificity/test_specificity.py
 include examples/research/duet/autopilot/lifetime/pairing/test_pairing.py
 include examples/research/duet/autopilot/lifetime/pairing/worlds.csv
 include examples/research/duet/autopilot/lifetime/persistence.cpp
