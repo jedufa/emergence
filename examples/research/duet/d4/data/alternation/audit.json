@@ -1,0 +1,517 @@
+{
+  "cases": 512,
+  "exposed": {
+    "age": {
+      "active": 0,
+      "altered": 110646,
+      "carriers": 0,
+      "changed_action": 4,
+      "decisions": 1636035,
+      "lost": [
+        16
+      ],
+      "multiple": 0,
+      "rescued": [],
+      "survived": [],
+      "ticks": 15212
+    },
+    "difference": {
+      "active": 0,
+      "altered": 150096,
+      "carriers": 0,
+      "changed_action": 4,
+      "decisions": 1250087,
+      "lost": [
+        16
+      ],
+      "multiple": 0,
+      "rescued": [],
+      "survived": [],
+      "ticks": 9554
+    },
+    "intact": {
+      "active": 469,
+      "altered": 0,
+      "carriers": 469,
+      "changed_action": 0,
+      "decisions": 5891319,
+      "lost": [],
+      "multiple": 0,
+      "rescued": [],
+      "survived": [
+        16
+      ],
+      "ticks": 19545
+    },
+    "lag2": {
+      "active": 0,
+      "altered": 3055,
+      "carriers": 0,
+      "changed_action": 4,
+      "decisions": 1446337,
+      "lost": [
+        16
+      ],
+      "multiple": 0,
+      "rescued": [],
+      "survived": [],
+      "ticks": 13299
+    },
+    "lag4": {
+      "active": 0,
+      "altered": 2613,
+      "carriers": 0,
+      "changed_action": 4,
+      "decisions": 1220632,
+      "lost": [
+        16
+      ],
+      "multiple": 0,
+      "rescued": [],
+      "survived": [],
+      "ticks": 10095
+    },
+    "lag7": {
+      "active": 0,
+      "altered": 3132,
+      "carriers": 0,
+      "changed_action": 4,
+      "decisions": 1068884,
+      "lost": [
+        16
+      ],
+      "multiple": 0,
+      "rescued": [],
+      "survived": [],
+      "ticks": 9141
+    },
+    "last_1": {
+      "active": 0,
+      "altered": 37508,
+      "carriers": 0,
+      "changed_action": 4,
+      "decisions": 1054082,
+      "lost": [
+        16
+      ],
+      "multiple": 0,
+      "rescued": [],
+      "survived": [],
+      "ticks": 8446
+    },
+    "last_2": {
+      "active": 0,
+      "altered": 150096,
+      "carriers": 0,
+      "changed_action": 4,
+      "decisions": 1250087,
+      "lost": [
+        16
+      ],
+      "multiple": 0,
+      "rescued": [],
+      "survived": [],
+      "ticks": 9554
+    },
+    "last_3": {
+      "active": 0,
+      "altered": 49635,
+      "carriers": 0,
+      "changed_action": 4,
+      "decisions": 1263584,
+      "lost": [
+        16
+      ],
+      "multiple": 0,
+      "rescued": [],
+      "survived": [],
+      "ticks": 14234
+    },
+    "last_4": {
+      "active": 455,
+      "altered": 4383922,
+      "carriers": 455,
+      "changed_action": 4,
+      "decisions": 6582717,
+      "lost": [],
+      "multiple": 0,
+      "rescued": [],
+      "survived": [
+        16
+      ],
+      "ticks": 20950
+    },
+    "last_5": {
+      "active": 0,
+      "altered": 44663,
+      "carriers": 0,
+      "changed_action": 4,
+      "decisions": 1101680,
+      "lost": [
+        16
+      ],
+      "multiple": 0,
+      "rescued": [],
+      "survived": [],
+      "ticks": 8591
+    },
+    "last_6": {
+      "active": 0,
+      "altered": 114207,
+      "carriers": 0,
+      "changed_action": 4,
+      "decisions": 1299625,
+      "lost": [
+        16
+      ],
+      "multiple": 0,
+      "rescued": [],
+      "survived": [],
+      "ticks": 12266
+    },
+    "last_7": {
+      "active": 0,
+      "altered": 35913,
+      "carriers": 0,
+      "changed_action": 4,
+      "decisions": 1154439,
+      "lost": [
+        16
+      ],
+      "multiple": 0,
+      "rescued": [],
+      "survived": [],
+      "ticks": 9014
+    },
+    "positive": {
+      "active": 0,
+      "altered": 37508,
+      "carriers": 0,
+      "changed_action": 4,
+      "decisions": 1054082,
+      "lost": [
+        16
+      ],
+      "multiple": 0,
+      "rescued": [],
+      "survived": [],
+      "ticks": 8446
+    },
+    "retain": {
+      "active": 0,
+      "altered": 632986,
+      "carriers": 0,
+      "changed_action": 4,
+      "decisions": 1515134,
+      "lost": [
+        16
+      ],
+      "multiple": 0,
+      "rescued": [],
+      "survived": [],
+      "ticks": 12801
+    },
+    "suppress": {
+      "active": 0,
+      "altered": 131222,
+      "carriers": 0,
+      "changed_action": 4,
+      "decisions": 969759,
+      "lost": [
+        16
+      ],
+      "multiple": 0,
+      "rescued": [],
+      "survived": [],
+      "ticks": 8187
+    }
+  },
+  "initial": [
+    512,
+    87,
+    0
+  ],
+  "other": {
+    "age": {
+      "active": 0,
+      "altered": 505277,
+      "carriers": 0,
+      "changed_action": 28,
+      "decisions": 7510288,
+      "lost": [
+        9
+      ],
+      "multiple": 0,
+      "rescued": [],
+      "survived": [],
+      "ticks": 69218
+    },
+    "difference": {
+      "active": 991,
+      "altered": 11116139,
+      "carriers": 991,
+      "changed_action": 28,
+      "decisions": 19456490,
+      "lost": [
+        9
+      ],
+      "multiple": 0,
+      "rescued": [
+        21,
+        29
+      ],
+      "survived": [
+        21,
+        29
+      ],
+      "ticks": 92038
+    },
+    "intact": {
+      "active": 468,
+      "altered": 0,
+      "carriers": 468,
+      "changed_action": 0,
+      "decisions": 13692463,
+      "lost": [],
+      "multiple": 0,
+      "rescued": [],
+      "survived": [
+        9
+      ],
+      "ticks": 91221
+    },
+    "lag2": {
+      "active": 0,
+      "altered": 16340,
+      "carriers": 0,
+      "changed_action": 28,
+      "decisions": 6946847,
+      "lost": [
+        9
+      ],
+      "multiple": 0,
+      "rescued": [],
+      "survived": [],
+      "ticks": 66123
+    },
+    "lag4": {
+      "active": 375,
+      "altered": 15293,
+      "carriers": 0,
+      "changed_action": 28,
+      "decisions": 11978966,
+      "lost": [
+        9
+      ],
+      "multiple": 0,
+      "rescued": [
+        18
+      ],
+      "survived": [
+        18
+      ],
+      "ticks": 88221
+    },
+    "lag7": {
+      "active": 0,
+      "altered": 25083,
+      "carriers": 0,
+      "changed_action": 28,
+      "decisions": 7598921,
+      "lost": [
+        9
+      ],
+      "multiple": 0,
+      "rescued": [],
+      "survived": [],
+      "ticks": 68913
+    },
+    "last_1": {
+      "active": 276,
+      "altered": 276133,
+      "carriers": 0,
+      "changed_action": 28,
+      "decisions": 10762819,
+      "lost": [
+        9
+      ],
+      "multiple": 0,
+      "rescued": [
+        13
+      ],
+      "survived": [
+        13
+      ],
+      "ticks": 81254
+    },
+    "last_2": {
+      "active": 991,
+      "altered": 11116139,
+      "carriers": 991,
+      "changed_action": 28,
+      "decisions": 19456490,
+      "lost": [
+        9
+      ],
+      "multiple": 0,
+      "rescued": [
+        21,
+        29
+      ],
+      "survived": [
+        21,
+        29
+      ],
+      "ticks": 92038
+    },
+    "last_3": {
+      "active": 0,
+      "altered": 285597,
+      "carriers": 0,
+      "changed_action": 28,
+      "decisions": 7021814,
+      "lost": [
+        9
+      ],
+      "multiple": 0,
+      "rescued": [],
+      "survived": [],
+      "ticks": 61578
+    },
+    "last_4": {
+      "active": 2382,
+      "altered": 21179860,
+      "carriers": 2382,
+      "changed_action": 28,
+      "decisions": 34241225,
+      "lost": [
+        9
+      ],
+      "multiple": 0,
+      "rescued": [
+        4,
+        7,
+        12,
+        20,
+        22
+      ],
+      "survived": [
+        4,
+        7,
+        12,
+        20,
+        22
+      ],
+      "ticks": 122670
+    },
+    "last_5": {
+      "active": 0,
+      "altered": 280940,
+      "carriers": 0,
+      "changed_action": 28,
+      "decisions": 6976879,
+      "lost": [
+        9
+      ],
+      "multiple": 0,
+      "rescued": [],
+      "survived": [],
+      "ticks": 61523
+    },
+    "last_6": {
+      "active": 1469,
+      "altered": 12571962,
+      "carriers": 1469,
+      "changed_action": 28,
+      "decisions": 24539377,
+      "lost": [
+        9
+      ],
+      "multiple": 0,
+      "rescued": [
+        13,
+        18,
+        21
+      ],
+      "survived": [
+        13,
+        18,
+        21
+      ],
+      "ticks": 102553
+    },
+    "last_7": {
+      "active": 128,
+      "altered": 323969,
+      "carriers": 0,
+      "changed_action": 28,
+      "decisions": 10382225,
+      "lost": [
+        9
+      ],
+      "multiple": 0,
+      "rescued": [
+        21
+      ],
+      "survived": [
+        21
+      ],
+      "ticks": 79854
+    },
+    "positive": {
+      "active": 276,
+      "altered": 276133,
+      "carriers": 0,
+      "changed_action": 28,
+      "decisions": 10762819,
+      "lost": [
+        9
+      ],
+      "multiple": 0,
+      "rescued": [
+        13
+      ],
+      "survived": [
+        13
+      ],
+      "ticks": 81254
+    },
+    "retain": {
+      "active": 333,
+      "altered": 5451342,
+      "carriers": 310,
+      "changed_action": 28,
+      "decisions": 11144230,
+      "lost": [
+        9
+      ],
+      "multiple": 0,
+      "rescued": [
+        19
+      ],
+      "survived": [
+        19
+      ],
+      "ticks": 80197
+    },
+    "suppress": {
+      "active": 319,
+      "altered": 1050736,
+      "carriers": 0,
+      "changed_action": 28,
+      "decisions": 10856893,
+      "lost": [
+        9
+      ],
+      "multiple": 0,
+      "rescued": [
+        13
+      ],
+      "survived": [
+        13
+      ],
+      "ticks": 78663
+    }
+  },
+  "seed": "1140564972"
+}
