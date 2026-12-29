@@ -2503,6 +2503,10 @@ include examples/research/duet/d4/data/portability/README.md
 include examples/research/duet/d4/data/portability/populations.csv
 include examples/research/duet/d4/data/portability/receipt.json
 include examples/research/duet/d4/data/portability/summary.json
+include examples/research/duet/d4/data/predictability/README.md
+include examples/research/duet/d4/data/predictability/audit.json
+include examples/research/duet/d4/data/predictability/populations.csv
+include examples/research/duet/d4/data/predictability/receipt.json
 include examples/research/duet/d4/data/pressure/README.md
 include examples/research/duet/d4/data/pressure/analysis.json
 include examples/research/duet/d4/data/pressure/b01/audit.json
@@ -2707,6 +2711,7 @@ include examples/research/duet/d4/residual.md
 include examples/research/duet/d4/residual.py
 include examples/research/duet/d4/review.py
 include examples/research/duet/d4/run.py
+include examples/research/duet/d4/second_panel.md
 include examples/research/duet/d4/structure.cpp
 include examples/research/duet/d4/structure.py
 include examples/research/duet/d4/subjects.cpp

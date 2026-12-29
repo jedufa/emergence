@@ -35,6 +35,23 @@ class Archive(unittest.TestCase):
         self.assertEqual(data['contrast']['losses'],177)
         self.assertEqual(data['contrast']['wins'],0)
 
+    def test_matched_schedule_transfers(self):
+        from . import predictability as p
+        folder=self.path.parent/'predictability'
+        data=p.check(self.root,folder)
+        self.assertEqual(data,r.assist.load(folder/'audit.json'))
+        self.assertEqual(data['trials'],25600)
+        self.assertEqual(data['decisions'],3033765)
+        self.assertTrue(all(data['sources'][s]['prediction'] for s in data['selected']))
+        self.assertEqual(data['other_pass'],5)
+        for example in (dict(field=1),dict(field=1351603191)):
+            for m in (0,1):
+                a,b=p.fields(example,m)
+                self.assertEqual(a[0],b[0])
+                self.assertGreater(a[1],b[1])
+                for site in (0,127,900,1023):
+                    self.assertEqual(sum(v[site] for v in a[2]),sum(v[site] for v in b[2]))
+
     def test_repack_and_detect_section_drift(self):
         with tempfile.TemporaryDirectory() as name:
             folder=Path(name)/'worlds'
