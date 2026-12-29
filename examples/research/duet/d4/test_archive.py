@@ -114,6 +114,32 @@ class Archive(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'extra rows'):
                 archive.unpack(folder,Path(name)/'copy','g1','worlds')
 
+    def test_explicit_replay_autopilot_receipt(self):
+        from . import campaign
+        with tempfile.TemporaryDirectory() as name:
+            folder=Path(name)/'b01'
+            shutil.copytree(self.root/'b01',folder)
+            request=dict(schema=campaign.SCHEMA,cohort='b01',autopilot=True,mode='alt')
+            r.emit(folder/'replay-request.json',request)
+            model=r.assist.load(folder/'model.json')
+            receipt=r.assist.load(folder/'receipt.json')
+            review=r.assist.load(folder/'paired.json')
+            model['plan']=campaign.digest(campaign.plan(request))
+            receipt.update(plan=model['plan'],model=campaign.digest(model),
+                           review_sha256=campaign.digest(review),followup=review['followup'])
+            def replace(file,value):
+                (folder/file).unlink()
+                r.emit(folder/file,value)
+            replace('model.json',model)
+            replace('receipt.json',receipt)
+            ledger.check(folder,'b01')
+            with self.assertRaisesRegex(ValueError,'only the original plans'):
+                archive.package(folder.parent,folder.parent/'dst','g1','worlds')
+            receipt['review_sha256']='0'*64
+            replace('receipt.json',receipt)
+            with self.assertRaisesRegex(ValueError,'paired join'):
+                ledger.check(folder,'b01')
+
     def test_reject_changed_contrast(self):
         with tempfile.TemporaryDirectory() as name:
             folder=Path(name)/'b01'

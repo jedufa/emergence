@@ -317,6 +317,19 @@ def check_model(work, p):
 
 
 def reference(p):
+    if p['kind']=='expansion':
+        # The registered 16 blocks have complete reference tables. Resolve
+        # only this group and retain exact original counters and hashes.
+        from .expansion import archive, ledger
+        cohort=p['request']['cohort']
+        group=next(k for k,v in archive.GROUPS.items() if cohort in v)
+        path=r.HERE/'data/expansion'/group/'worlds'
+        with tempfile.TemporaryDirectory() as name:
+            folder=Path(name)
+            archive.unpack(path,folder,group,'worlds')
+            ledger.check(folder/cohort,cohort)
+            with (folder/cohort/'results.csv').open() as f:
+                return {(int(x['seed']),x['arm']):x for x in csv.DictReader(f)}
     if p['kind'] != 'reference':
         return None
     cohort = p['request']['cohort']

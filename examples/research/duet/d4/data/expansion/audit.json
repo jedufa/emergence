@@ -1,0 +1,435 @@
+{
+  "additional": [],
+  "arms": {
+    "combined": {
+      "assigned": 2048,
+      "at2400": 795,
+      "at4800": 732,
+      "births": 208256484,
+      "carriers": {
+        "entry": {
+          "beyond": 68,
+          "multiple": 3,
+          "narrow": 65,
+          "wide": 117
+        },
+        "normal": {
+          "beyond": 0,
+          "multiple": 0,
+          "narrow": 2,
+          "wide": 2
+        }
+      },
+      "entrant_only": {
+        "favors_more": 698,
+        "gain_more": 3,
+        "gather_after_bad": 0.74457896,
+        "gather_after_good": 0.24668679,
+        "max_longest_parent_path": 1176,
+        "median_longest_parent_path": 953.0,
+        "more_gather_after_bad": 730,
+        "occupied_hazard": 0.02642558,
+        "repeat_among_attempts": 0.9306815,
+        "returned_among_repeats": 0.00030402
+      },
+      "entry": 730,
+      "median_action_entropy_bits": 1.94704,
+      "median_births": 91.0,
+      "median_distinct_harvest_sites": 351.0,
+      "median_ticks": 955.5,
+      "relocated": 62856287,
+      "reproductive": 2042,
+      "returns": 1614609,
+      "revisits": 4558745127,
+      "survival_wilson_pct": [
+        33.6,
+        37.74
+      ],
+      "survived": 730
+    },
+    "rotating_scattered": {
+      "assigned": 2048,
+      "at2400": 411,
+      "at4800": 334,
+      "births": 57616199,
+      "carriers": {
+        "entry": {
+          "beyond": 24,
+          "multiple": 9,
+          "narrow": 33,
+          "wide": 43
+        },
+        "normal": {
+          "beyond": 1,
+          "multiple": 1,
+          "narrow": 4,
+          "wide": 4
+        }
+      },
+      "entrant_only": {
+        "favors_more": 321,
+        "gain_more": 0,
+        "gather_after_bad": 0.24298327,
+        "gather_after_good": 0.26141096,
+        "max_longest_parent_path": 976,
+        "median_longest_parent_path": 708,
+        "more_gather_after_bad": 0,
+        "occupied_hazard": 0.12941316,
+        "repeat_among_attempts": 0.93933488,
+        "returned_among_repeats": 0.00044166
+      },
+      "entry": 331,
+      "median_action_entropy_bits": 1.96967,
+      "median_births": 28.0,
+      "median_distinct_harvest_sites": 268.0,
+      "median_ticks": 714.0,
+      "relocated": 42667528,
+      "reproductive": 2027,
+      "returns": 906321,
+      "revisits": 1661301990,
+      "survival_wilson_pct": [
+        0.08,
+        0.5
+      ],
+      "survived": 4
+    }
+  },
+  "blocks": [
+    "b01",
+    "b02",
+    "b03",
+    "b04",
+    "b05",
+    "b06",
+    "b07",
+    "b08",
+    "b09",
+    "b10",
+    "b11",
+    "b12",
+    "b13",
+    "b14",
+    "b15",
+    "b16"
+  ],
+  "contrast": {
+    "adjusted": "9.44811193929E-215",
+    "assigned": 2048,
+    "difference_pp": -35.449219,
+    "losses": 728,
+    "p": "9.44811193929E-215",
+    "ties": 1318,
+    "wins": 2
+  },
+  "decisions": 34660444192,
+  "mechanisms": {
+    "narrow": {
+      "all_interval": [
+        0.03,
+        0.36
+      ],
+      "assigned": 2048,
+      "carriers": 33,
+      "control": {
+        "available": 51,
+        "changed": 30,
+        "copies": 66,
+        "eligible_decisions": 27648736
+      },
+      "entrants": 331,
+      "entry_interval": [
+        0.17,
+        2.18
+      ],
+      "hits": [
+        "1169510073",
+        "1175623137"
+      ],
+      "loss": [
+        [
+          "1162947519",
+          1
+        ],
+        [
+          "1169510073",
+          0
+        ],
+        [
+          "1169510073",
+          1
+        ],
+        [
+          "1175623137",
+          0
+        ],
+        [
+          "1175623137",
+          1
+        ],
+        [
+          "1189946885",
+          0
+        ],
+        [
+          "1189946885",
+          1
+        ]
+      ],
+      "placements": {
+        "latest": {
+          "altered": 1437680,
+          "occupied": 0,
+          "ticks": 57312
+        },
+        "only_row": {
+          "altered": 59099873,
+          "occupied": 10,
+          "ticks": 212021
+        },
+        "other_without_gain": {
+          "altered": 587313,
+          "occupied": 9,
+          "ticks": 184607
+        },
+        "replay": {
+          "altered": 0,
+          "occupied": 9,
+          "ticks": 184348
+        },
+        "row_without_gain": {
+          "altered": 425276,
+          "occupied": 1,
+          "ticks": 73299
+        },
+        "silent_all": {
+          "altered": 3361487,
+          "occupied": 0,
+          "ticks": 58937
+        },
+        "silent_row": {
+          "altered": 2734826,
+          "occupied": 2,
+          "ticks": 88111
+        },
+        "two": {
+          "altered": 21605953,
+          "occupied": 12,
+          "ticks": 226574
+        },
+        "unrelated": {
+          "altered": 3490544,
+          "occupied": 8,
+          "ticks": 173777
+        },
+        "without_gain": {
+          "altered": 121029,
+          "occupied": 0,
+          "ticks": 60566
+        },
+        "without_loss": {
+          "altered": 25177,
+          "occupied": 9,
+          "ticks": 182470
+        }
+      },
+      "rescue": []
+    },
+    "wide": {
+      "all_interval": [
+        0.01,
+        0.28
+      ],
+      "assigned": 2048,
+      "carriers": 43,
+      "control": {
+        "available": 69,
+        "changed": 40,
+        "copies": 86,
+        "eligible_decisions": 32877556
+      },
+      "entrants": 331,
+      "entry_interval": [
+        0.05,
+        1.69
+      ],
+      "hits": [
+        "1175623137"
+      ],
+      "loss": [
+        [
+          "1162947519",
+          1
+        ],
+        [
+          "1169510073",
+          0
+        ],
+        [
+          "1169510073",
+          1
+        ],
+        [
+          "1175623137",
+          0
+        ],
+        [
+          "1175623137",
+          1
+        ],
+        [
+          "1189257667",
+          1
+        ],
+        [
+          "1189946885",
+          0
+        ],
+        [
+          "1189946885",
+          1
+        ]
+      ],
+      "placements": {
+        "latest": {
+          "altered": 1784066,
+          "occupied": 0,
+          "ticks": 76634
+        },
+        "only_row": {
+          "altered": 48309506,
+          "occupied": 8,
+          "ticks": 206675
+        },
+        "other_without_gain": {
+          "altered": 577768,
+          "occupied": 9,
+          "ticks": 203109
+        },
+        "replay": {
+          "altered": 0,
+          "occupied": 9,
+          "ticks": 204536
+        },
+        "row_without_gain": {
+          "altered": 99668,
+          "occupied": 0,
+          "ticks": 76510
+        },
+        "silent_all": {
+          "altered": 4357525,
+          "occupied": 0,
+          "ticks": 79074
+        },
+        "silent_row": {
+          "altered": 1377906,
+          "occupied": 1,
+          "ticks": 93756
+        },
+        "two": {
+          "altered": 26679518,
+          "occupied": 13,
+          "ticks": 259067
+        },
+        "unrelated": {
+          "altered": 8198362,
+          "occupied": 10,
+          "ticks": 228051
+        },
+        "without_gain": {
+          "altered": 126836,
+          "occupied": 0,
+          "ticks": 82389
+        },
+        "without_loss": {
+          "altered": 26106,
+          "occupied": 9,
+          "ticks": 202385
+        }
+      },
+      "rescue": []
+    }
+  },
+  "origins": 2048,
+  "readings": {
+    "assigned": 512,
+    "challenge": {
+      "both": 12,
+      "gain_origins": 31,
+      "loss_origins": 22,
+      "neither": 44,
+      "totals": {
+        "changed": 2493,
+        "different": 1106,
+        "eligible": 101928,
+        "gain": 1008,
+        "gain_other": 437,
+        "level_gain": 940,
+        "level_loss": 46,
+        "levels": 94579,
+        "loss": 56,
+        "loss_other": 56,
+        "meals": 105109,
+        "move_gain": 22,
+        "move_loss": 50,
+        "omitted_gain": 1055,
+        "omitted_loss": 51,
+        "silent": 99435,
+        "zero_width": 24475
+      }
+    },
+    "entrants": 85,
+    "entry": {
+      "both": 2,
+      "gain_origins": 8,
+      "loss_origins": 4,
+      "neither": 75,
+      "totals": {
+        "changed": 148,
+        "different": 59,
+        "eligible": 7044,
+        "gain": 51,
+        "gain_other": 21,
+        "level_gain": 49,
+        "level_loss": 5,
+        "levels": 6888,
+        "loss": 5,
+        "loss_other": 5,
+        "meals": 7357,
+        "move_gain": 2,
+        "move_loss": 5,
+        "omitted_gain": 55,
+        "omitted_loss": 4,
+        "silent": 6896,
+        "zero_width": 1533
+      }
+    },
+    "examples": 927,
+    "shift": {
+      "both": 19,
+      "gain_origins": 34,
+      "loss_origins": 27,
+      "neither": 43,
+      "totals": {
+        "changed": 26772,
+        "different": 21413,
+        "eligible": 126054,
+        "gain": 20483,
+        "gain_other": 276,
+        "level_gain": 19321,
+        "level_loss": 50,
+        "levels": 117307,
+        "loss": 60,
+        "loss_other": 60,
+        "meals": 130536,
+        "move_gain": 843,
+        "move_loss": 63,
+        "omitted_gain": 21340,
+        "omitted_loss": 75,
+        "silent": 99282,
+        "zero_width": 23987
+      }
+    }
+  },
+  "ticks": 74571177,
+  "worlds": 4096
+}

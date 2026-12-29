@@ -178,6 +178,10 @@ class D4(unittest.TestCase):
         with (self.root/'b01/results.csv').open() as stream:
             rows=[{k:v if k=='arm' or k.endswith('_sha256') else int(v)
                    for k,v in x.items()} for x in csv.DictReader(stream)]
+        expected=c.reference(p)
+        self.assertEqual(len(expected),len(rows))
+        for row in rows:
+            self.assertEqual(expected[row['seed'],row['arm']],{k:str(v) for k,v in row.items()})
         model=dict(plan=c.digest(p))
         out=self.root/'join'
         out.mkdir()

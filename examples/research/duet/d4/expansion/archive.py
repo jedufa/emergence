@@ -28,6 +28,9 @@ def members(group,kind):
 def package(src, folder, group, kind):
     r.require(not folder.is_relative_to(r.REPO),'external directory required')
     blocks = members(group,kind)
+    if kind=='worlds':
+        r.require(not any((src/b/'replay-request.json').exists() for b in blocks),
+                  'only the original plans belong in the expansion archive')
     folder.mkdir(parents=True)
     metadata = dict(group=group,kind=kind,launch=WORLD,assessment=REVIEW,tables={},blocks={})
     for b in blocks:

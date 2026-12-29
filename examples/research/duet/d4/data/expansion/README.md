@@ -2,15 +2,54 @@
 
 [Design](../../expansion/STUDY.md) · [Second prediction](../../expansion/GENERALIZE.md) · [Assignments](../../expansion/README.md) · [Autopilot](../../paired.md)
 
-Interim. The first 512 of 2,048 matched founders have complete
-published reference results. Keep later blocks in admission order.
-The conditioning and private-ledger limitations in the design apply.
-This prefix is the fixed panel for the functional assay.
+## Primary result
+
+All 2,048 matched starts ran in order. The 4,096 worlds accumulated
+74,571,177 ticks and 34,660,444,192 decisions. No case was excluded.
+The [full audit](audit.json) keeps early losses, interventions and
+resource measures. Founder independence is scoped to the [checked
+inventory](../../expansion/README.md). Private device reservations
+were unavailable.
 
 | World | Assigned | Alive at 2,400 | At 4,800 | At 57,600 | At 72,000 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Fixed clusters | 512 | 200 | 179 | 177 | 177 |
-| Rotating, scattered | 512 | 101 | 86 | 85 | 0 |
+| Fixed clusters | 2,048 | 795 | 732 | 730 | 730 |
+| Rotating, scattered | 2,048 | 411 | 334 | 331 | 4 |
+
+There were 728 fixed-only and two rotating-only survivors, two in both
+and 1,316 in neither. Rotation with scatter reduced survival by 35.45
+percentage points, with 1,318 ties and a two-sided paired sign probability
+of 9.45 × 10⁻²¹⁵. Both geometry and timing change in this contrast.
+The earlier [four-layout experiment](../discovery/structure/README.md)
+isolates those factors. All four moving survivors came from the
+[second](g2/worlds/results.csv), [third](g3/worlds/results.csv) and
+[fourth](g4/worlds/results.csv) groups. The [first](g1/worlds/results.csv)
+was also the fixed functional diagnostic panel.
+
+## What the population counts conceal
+
+| Measure | Fixed | Rotating scattered |
+| --- | ---: | ---: |
+| Populations with a birth | 2,042 | 2,027 |
+| Total births | 208,256,484 | 57,616,199 |
+| Median births per start | 91 | 28 |
+| Median action entropy, bits | 1.947 | 1.970 |
+| Median distinct harvested sites | 351 | 268 |
+| Actual moves to a different cell | 62,856,287 | 42,667,528 |
+| Repeated harvests | 4,558,745,127 | 1,661,301,990 |
+| Returns after leaving | 1,614,609 | 906,321 |
+| Median longest parental path among entrants | 953 | 708 |
+
+Among entrants the median share of decisions at harmful sites was
+2.64% versus 12.94%. The median fraction of repeated harvests that
+followed a departure was 0.030% versus 0.044%. Most repeat visits
+consisted of staying put. Across the complete histories of entrants,
+the median gather rate after gain versus harm was 24.7% versus 74.5%
+in fixed worlds and 26.1% versus 24.3% in moving ones. These are
+conditional rates. Differences in place, stock, survival and the
+composition of the population can all change them.
+
+## First 512 pairs
 
 All 85 rotating entrants were lost after the original pressure
 increase. Nine carried a directional subtraction in at least one row.
@@ -94,3 +133,59 @@ survivors. The second strict [narrow case](g3/interventions/narrow-cases.csv)
 was 1175623137. The [single-carrier tests](../focal/README.md) include
 both cases and the original discovery. The remaining four blocks are
 outside those selected tests.
+
+## Registered interventions after all 16 blocks
+
+At entry, 65 fixed and 33 moving populations had a directional
+comparison in the first two private rows. The wider screen found 117
+and 43 respectively. By the end, two of 730 surviving fixed worlds
+and all four surviving moving worlds had the narrow form. This is
+strong enrichment among a tiny selected group. Occurrence alone is
+a poor predictor. Only four of 33 moving populations with the form
+at entry survived.
+
+Every eligible moving population was tested in the original and
+shifted placement. The table gives **resident counts at 72,000**.
+Each pair of numbers follows that placement order. All copies allow
+reproduction with mutation frozen, and keep the original width charges.
+
+| Founder | Intact | Latest only | Last two | Narrow row silent | Narrow row only |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1169510073 | 512 / 501 | 0 / 0 | 509 / 512 | 0 / 0 | 512 / 445 |
+| 1175623137 | 512 / 512 | 0 / 0 | 512 / 512 | 0 / 0 | 512 / 512 |
+| 1189257667 | 479 / 512 | 0 / 0 | 496 / 491 | 452 / 468 | 445 / 443 |
+| 1189946885 | 88 / 475 | 0 / 0 | 506 / 466 | 0 / 0 | 512 / 0 |
+
+All eight intact survivors lost occupancy with only the latest reading,
+but retained occupancy with the last two. Removing just the positive
+bite from all private scoring also lost all eight. These are paired
+diagnostics of four selected populations. Earlier information could
+matter in other environments or to endpoints other than occupancy.
+
+- **Narrow recurrence.** The [strict test](../../replication/PROTOCOL.md)
+  passed for the first two rows in 1169510073 and 1175623137.
+  That is 2/2,048 assigned (0.098%, Wilson 95% interval 0.03–0.36%),
+  2/331 entrants (0.60%, interval 0.17–2.18%), and 2/33 carriers.
+  Unrelated outputs were available in 51 of 66 copies but altered
+  scores in only 30. Null controls have uneven exposure.
+- **Failed generalization.** There were 24 moving populations with
+  qualifying rows beyond the original two. The occurrence prediction
+  held, but the wider intervention found only 1175623137. There was
+  no additional strict case. Wider unrelated controls were available
+  in 69 of 86 placements and changed scores in 40.
+- **Last-block exceptions.** In [1189257667](g4/interventions/narrow-cases.csv)
+  removing the first directional output left both placements alive.
+  In [the wider assay](g4/interventions/wide-cases.csv) removal left
+  the original alive. In 1189946885 retaining only the comparison
+  failed to rescue the shifted placement. Both fail the strict rule.
+  Both were marked by Autopilot for negative immediate or lagged
+  signals. A local gather/rest comparison ignores future exploitation,
+  carrier turnover and changes to other actions.
+- **Less familiar reversals.** The shifted-only survivor in the first
+  panel was rescued at the other placement with two readings. The
+  [minority test](../minority/README.md) shows that the sign of a
+  population effect in two placements can reverse in a broader test.
+
+One founder contributed both placements and many related carriers.
+The row checks do not show that learning occurred, that two observations
+always suffice, or that more recurrence would be better.

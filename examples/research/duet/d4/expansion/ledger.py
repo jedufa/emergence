@@ -63,7 +63,12 @@ def census(directory, row, phase):
 
 
 def check(folder, block):
-    plan = campaign.plan(dict(schema=campaign.SCHEMA, cohort=block))
+    # The historical commands omitted optional flags. A user replay may
+    # explicitly select the CPU build or ask for Autopilot at the join.
+    request = folder/'replay-request.json'
+    req = r.assist.load(request) if request.exists() else dict(schema=campaign.SCHEMA, cohort=block)
+    r.require(req.get('cohort')==block, 'wrong replay reservation')
+    plan = campaign.plan(req)
     model = r.assist.load(folder/'model.json')
     receipt = r.assist.load(folder/'receipt.json')
     raw = folder/'results.csv'
@@ -82,8 +87,13 @@ def check(folder, block):
     contrast = r.assist.contrast(endpoints[left], endpoints[right], 1, False)
     r.require(receipt['contrasts']==[dict(left=left,right=right,**contrast)],
               'block paired contrast')
-    r.require(paired.review(r.HERE/'expansion'/block/'assignments.csv',raw)==
-              json.loads((folder/'paired.json').read_text()), 'paired audit')
+    review = paired.review(r.HERE/'expansion'/block/'assignments.csv',raw)
+    r.require(review==json.loads((folder/'paired.json').read_text()), 'paired audit')
+    if plan['autopilot']:
+        r.require(receipt['review_sha256']==campaign.digest(review) and receipt['followup']==review['followup'],
+                  'paired join')
+    else:
+        r.require('review_sha256' not in receipt and 'followup' not in receipt,'unexpected paired join')
     records = audit.rows(folder/'circuits.csv')
     r.require(len(records)==2*len(rows), 'census coverage')
     for i,(task,x) in enumerate(zip(plan['tasks'],rows,strict=True)):
@@ -103,7 +113,11 @@ def check(folder, block):
 
 def collect(work, folder, block):
     r.require(not folder.is_relative_to(r.REPO) and not work.is_relative_to(r.REPO), 'external only')
+    p = campaign.load_plan(work)
+    r.require(p['request'].get('cohort')==block,'wrong replay reservation')
     folder.mkdir(parents=True)
+    if p['request'] != dict(schema=campaign.SCHEMA, cohort=block):
+        r.emit(folder/'replay-request.json',p['request'])
     for k in ('results.csv','receipt.json'):
         shutil.copyfile(work/'join'/k, folder/k)
     shutil.copyfile(work/'model.json',folder/'model.json')
