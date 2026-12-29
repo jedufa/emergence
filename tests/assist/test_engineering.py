@@ -122,6 +122,12 @@ class Engineering(unittest.TestCase):
                 call.return_value = subprocess.CompletedProcess([], 0, json.dumps(response).encode())
                 self.assertEqual(eng.checks_for(self.first, 0, "main")["ok"], not delta)
 
+    def test_d4_discovery_includes_native_and_evidence_checks(self):
+        for name in ("ecology.hpp", "data/pilot/results.csv"):
+            suites, unknown = eng.select([eng.DUET+"d4/"+name])
+            self.assertEqual((suites, unknown), (["assist", "autopilot", "cpu", "d4", "lifetime"], []))
+        self.assertIn("examples.research.duet.d4.test_evidence", eng.SUITES["d4"][1])
+
     def test_lifetime_discovery(self):
         path = eng.DUET+"autopilot/lifetime/"
         suites, unknown = eng.select([path+"ecology/probe.cpp"])

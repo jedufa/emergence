@@ -27,6 +27,8 @@ SUITES = {
     "production": (CUDA, (*PYTHON, "test_production.py", "-v")),
     "controller": (CUDA, (*PYTHON, "test_campaign.py", "-v")),
     "backend": (CUDA, (*PYTHON, "test_backend.py", "-v")),
+    "d4": (".", (*PYTHON, "-m", "unittest", "-v",
+                 "examples.research.duet.d4.test_review", "examples.research.duet.d4.test_evidence")),
     "lifetime": (".", (*PYTHON, "-m", "unittest", "discover", "-v",
                        "-s", DUET+"autopilot/lifetime", "-t", ".")),
     "autopilot": (DUET+"autopilot", (*PYTHON, "verify.py")),
@@ -78,6 +80,8 @@ def select(paths):
                 suites.add("archive")
             if path.startswith(CUDA+"overnight/") or path.endswith(("vector4_provider.py", "five_hour.py", "budget_campaign.py", "budget_manifest.py", "test_budget_campaign.py", "five_hour_plan.py", "five_hour_analysis.py")):
                 suites.update(("admission", "budget"))
+        elif path.startswith(DUET+"d4/"):
+            suites.update(("assist", "autopilot", "d4", "lifetime", "cpu"))
         elif path.startswith(DUET+"autopilot/"):
             suites.update(("autopilot", "consult", "assist"))
             if path.startswith(DUET+"autopilot/lifetime/"):

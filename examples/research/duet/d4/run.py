@@ -65,7 +65,7 @@ def simulate(exe, dest, seed, arm, field, period=0, *, parent=None, stage=0, bra
     lines = [line.split() for line in proc.stdout.decode('ascii').splitlines()]
     stats = {k: int(v) for k, v in lines}
     require(len(stats) == len(lines) and sum(stats[k] for k in
-            'rest move1 move2 move3 move4 gathers emit'.split()) == stats['decisions'], 'actions')
+            'rest move1 move2 move3 move4 gathers attack_attempts'.split()) == stats['decisions'], 'actions')
     require(stats['gathers'] == stats['good']+stats['bad']+stats['empty']
             and stats['after_bad'] <= stats['negative_experiences'] <= stats['bad']
             and stats['entry_active'] <= 512 and stats['max_active'] <= 512

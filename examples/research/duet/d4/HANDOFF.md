@@ -58,3 +58,15 @@ v1 raw bytes. Read via the corrected descriptor. Follow-ups include
 relocating quality, changing history at scoring, and direct assessment of
 the same individuals. Early high survival on a new field cannot establish
 learning or transfer to a new rule family.
+
+## Diagnostic controls
+
+[Placement](data/placement/README.md) shows that the same quality map
+can produce different establishment outcomes after a one-cell shift.
+[Challenge copies](data/pilot/challenge/README.md) expose a width-one
+replay defect in the first diagnostic. The corrected latest-only control
+is local to D4. [Individual measurements](data/pilot/individuals/README.md)
+supply an independent replay. The full discovery follow-ups are separate.
+Future raw action columns now use `attack_attempts`. For exact published
+headers use `fe5710f` for the pilot and discovery reference runs or
+normalize only the label. No simulation arithmetic changed.

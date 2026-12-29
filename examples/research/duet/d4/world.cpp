@@ -34,7 +34,7 @@ void report(const Census& w,const Budget& b,int active) {
     item("rest",m.actions[0]);
     for (int i=1;i<=4;++i) std::cout<<"move"<<i<<' '<<m.actions[i]<<'\n';
     item("gathers",m.actions[5]);
-    item("emit",m.actions[6]);
+    item("attack_attempts",m.actions[6]);
 #define METRIC(x) item(#x,m.x)
     METRIC(earned); METRIC(lost); METRIC(empty); METRIC(risk); METRIC(good); METRIC(bad);
     METRIC(revisits); METRIC(returns); METRIC(returning_yield); METRIC(repeated_yield);
