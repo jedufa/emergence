@@ -82,8 +82,8 @@
     },
     {
       "path": "MANIFEST.in",
-      "sha256": "f3e9439197a7efca21f05653eeb813b1aeadd16ac0b9e4190263156061c989b3",
-      "bytes": 427311,
+      "sha256": "c6d236bb75cf8fa4540b439f361ce55152514daf7b3db916634dd9c233f81f52",
+      "bytes": 428159,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -13764,6 +13764,90 @@
       "path": "examples/research/duet/components.py",
       "sha256": "4b9b8e8e15dfaa563038be88fb6d383bd644f6d4543ecbf84b50c7298cd10c3e",
       "bytes": 2481,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/d4/HANDOFF.md",
+      "sha256": "525980b065e969ae778d952f5cb6f2822493c83aafd1c57cdc511e4ab474c0d9",
+      "bytes": 1116,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/d4/PLAN.md",
+      "sha256": "95793573257bc0b372a074938f45c35184351b8467d2f44ff13bfd757973bd92",
+      "bytes": 4405,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/d4/build.py",
+      "sha256": "180d251d93132f545ad149f6bd90ea8a27d7713ed52a0d46b345728ecd114a2b",
+      "bytes": 1925,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/d4/ecology.hpp",
+      "sha256": "10658bea1c24ca03ca93a23c5cca05080fff768553402bd4c61c09da87cec82c",
+      "bytes": 1436,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/d4/native.hpp",
+      "sha256": "e86684f2496a192d948747a3dd6339cff1c0188eab03bfbdbd3372261c208210",
+      "bytes": 853,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/d4/reservations/discovery/assignments.csv",
+      "sha256": "abdf5526bd4c6dca8e90466a99515bece22332d2e969305322466563f4ea8cfe",
+      "bytes": 11164,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/d4/reservations/discovery/manifest.json",
+      "sha256": "fd66b89a78b69a5512a60defbea526a2727d2984310fd14e821e9a2442f7b36f",
+      "bytes": 277,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/d4/reservations/discovery/spec.json",
+      "sha256": "cdd1d36c75c75daaa621abca8f438e615ce17db74a7297f58d1a8362fc87d772",
+      "bytes": 335,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/d4/reservations/pilot/assignments.csv",
+      "sha256": "c34db3747e37fcff2e300c5653be58e292a6cfafccf02c1e26cb541b8da9a945",
+      "bytes": 2812,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/d4/reservations/pilot/manifest.json",
+      "sha256": "581227aa02c2aed3bb563b8592191b110a01bc7f22d7554efef80893993296f8",
+      "bytes": 277,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/d4/reservations/pilot/spec.json",
+      "sha256": "83e38de3ec64183a4a22a526de6c7ef0a23cea7b72dbc167d3a326d62a73f947",
+      "bytes": 331,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/d4/reservations/replication/assignments.csv",
+      "sha256": "c059e7769457fba2b7aa6e4b142f79f425b496f309cb47f37e8f913f53ed8aac",
+      "bytes": 11164,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/d4/reservations/replication/manifest.json",
+      "sha256": "40e29b6a47a755b407843f65cb571e75e8d3c5f0cf41f733ba2fd30960db3889",
+      "bytes": 277,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/d4/reservations/replication/spec.json",
+      "sha256": "eb5fe0039c60275ac021614237e3124628fd697df008866da78dabbde4649ba0",
+      "bytes": 337,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
