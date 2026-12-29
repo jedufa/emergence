@@ -1,0 +1,80 @@
+{
+  "b05": {
+    "acquired": 1001,
+    "acquired_minus_possible": 1798,
+    "chosen": 1010,
+    "chosen_minus_expected": -3.75,
+    "distribution": [
+      92959,
+      2283,
+      870,
+      0,
+      8
+    ],
+    "expected": 1013.75,
+    "first": {
+      "acquired": 6091,
+      "chosen": 6987,
+      "possible": 4293,
+      "retained": 6987
+    },
+    "gained": 39,
+    "lost": 48,
+    "matings": 96120,
+    "missed": 2151,
+    "possible": 3161,
+    "retained": 962
+  },
+  "b09": {
+    "acquired": 1187,
+    "acquired_minus_possible": -3645,
+    "chosen": 1206,
+    "chosen_minus_expected": 52.25,
+    "distribution": [
+      119536,
+      2095,
+      1246,
+      0,
+      7
+    ],
+    "expected": 1153.75,
+    "first": {
+      "acquired": 1779,
+      "chosen": 5424,
+      "possible": 5424,
+      "retained": 5424
+    },
+    "gained": 38,
+    "lost": 57,
+    "matings": 122884,
+    "missed": 2142,
+    "possible": 3348,
+    "retained": 1149
+  },
+  "discovery": {
+    "acquired": 1357,
+    "acquired_minus_possible": 20,
+    "chosen": 1366,
+    "chosen_minus_expected": -45.5,
+    "distribution": [
+      82942,
+      3256,
+      1161,
+      0,
+      17
+    ],
+    "expected": 1411.5,
+    "first": {
+      "acquired": 12631,
+      "chosen": 12631,
+      "possible": 12611,
+      "retained": 12631
+    },
+    "gained": 40,
+    "lost": 49,
+    "matings": 87376,
+    "missed": 3068,
+    "possible": 4434,
+    "retained": 1317
+  }
+}

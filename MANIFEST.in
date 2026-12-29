@@ -2603,6 +2603,11 @@ include examples/research/duet/d4/data/residual/alt-receipt.json
 include examples/research/duet/d4/data/residual/audit.json
 include examples/research/duet/d4/data/residual/readouts.csv
 include examples/research/duet/d4/data/residual/receipt.json
+include examples/research/duet/d4/data/segregation/README.md
+include examples/research/duet/d4/data/segregation/choices.csv
+include examples/research/duet/d4/data/segregation/development.csv
+include examples/research/duet/d4/data/segregation/receipt.json
+include examples/research/duet/d4/data/segregation/summary.json
 include examples/research/duet/d4/data/verification/README.md
 include examples/research/duet/d4/data/verification/rebuild/receipt.json
 include examples/research/duet/d4/data/verification/rebuild/results.csv
@@ -2762,6 +2767,7 @@ include examples/research/duet/d4/review.py
 include examples/research/duet/d4/run.py
 include examples/research/duet/d4/second_panel.md
 include examples/research/duet/d4/second_panel.py
+include examples/research/duet/d4/segregation.py
 include examples/research/duet/d4/structure.cpp
 include examples/research/duet/d4/structure.py
 include examples/research/duet/d4/subjects.cpp
@@ -2783,6 +2789,7 @@ include examples/research/duet/d4/test_pressure.py
 include examples/research/duet/d4/test_pressure_archive.py
 include examples/research/duet/d4/test_replication.py
 include examples/research/duet/d4/test_review.py
+include examples/research/duet/d4/test_segregation.py
 include examples/research/duet/d4/test_temporal.py
 include examples/research/duet/d4/test_transfer288.py
 include examples/research/duet/d4/transfer288.md
