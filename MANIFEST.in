@@ -419,8 +419,13 @@ include docs/release/modules/ops.md
 include docs/release/modules/runtime.md
 include docs/release/modules/worldkit.md
 include docs/release/source-to-module.json
+include docs/research/ARCHIVE_D5_ERGMEMORY_AUDIT_20261229.md
+include docs/research/DIRECTIVE_LEDGER_20261229.md
+include docs/research/ECOLOGY_AND_FITNESS_METRICS_20261229.md
 include docs/research/EIMF_Investigator_CPU_Handoff.md
 include docs/research/Emergence_EIMF_Design_v1.md
+include docs/research/REV02_AND_SIXROW_CALIBRATION_20261229.md
+include docs/research/TIMING_LEAKAGE_AUDIT_20261229.md
 include eiel_composition/__init__.py
 include eiel_composition/adapters/__init__.py
 include eiel_composition/adapters/legacy_components.py
@@ -1717,9 +1722,11 @@ include examples/research/delay/invasion/README.md
 include examples/research/delay/invasion/RESULTS.md
 include examples/research/delay/invasion/competition.cpp
 include examples/research/delay/invasion/donors.py
+include examples/research/delay/invasion/mechanism_audit.py
 include examples/research/delay/invasion/run.py
 include examples/research/delay/invasion/score.py
 include examples/research/delay/invasion/test_invasion.py
+include examples/research/delay/invasion/test_mechanism_audit.py
 include examples/research/delay/mechanism.cpp
 include examples/research/delay/mechanism.py
 include examples/research/delay/paired.py
@@ -2076,6 +2083,7 @@ include examples/research/duet/autopilot/lifetime/pairing/pilot/results.json
 include examples/research/duet/autopilot/lifetime/pairing/pilot/run.py
 include examples/research/duet/autopilot/lifetime/pairing/pilot/test_operation.py
 include examples/research/duet/autopilot/lifetime/pairing/pilot/worlds.csv
+include examples/research/duet/autopilot/lifetime/pairing/rehearsal_benchmark.py
 include examples/research/duet/autopilot/lifetime/pairing/results.json
 include examples/research/duet/autopilot/lifetime/pairing/run.py
 include examples/research/duet/autopilot/lifetime/pairing/specificity/PLAN.md
@@ -2089,6 +2097,7 @@ include examples/research/duet/autopilot/lifetime/pairing/specificity/run.py
 include examples/research/duet/autopilot/lifetime/pairing/specificity/strata.csv
 include examples/research/duet/autopilot/lifetime/pairing/specificity/test_specificity.py
 include examples/research/duet/autopilot/lifetime/pairing/test_pairing.py
+include examples/research/duet/autopilot/lifetime/pairing/test_rehearsal_benchmark.py
 include examples/research/duet/autopilot/lifetime/pairing/worlds.csv
 include examples/research/duet/autopilot/lifetime/persistence.cpp
 include examples/research/duet/autopilot/lifetime/persistence.json
@@ -3227,6 +3236,7 @@ include examples/research/duet/eimf/YIELD.md
 include examples/research/duet/eimf/__init__.py
 include examples/research/duet/eimf/__main__.py
 include examples/research/duet/eimf/accessibility.py
+include examples/research/duet/eimf/archive_investigator.py
 include examples/research/duet/eimf/attribution.py
 include examples/research/duet/eimf/captures.py
 include examples/research/duet/eimf/characterize.py
@@ -3234,6 +3244,7 @@ include examples/research/duet/eimf/compensation.py
 include examples/research/duet/eimf/d2.py
 include examples/research/duet/eimf/diagnostics.py
 include examples/research/duet/eimf/discovery.py
+include examples/research/duet/eimf/ecology_calibration.py
 include examples/research/duet/eimf/evidence.py
 include examples/research/duet/eimf/explore.py
 include examples/research/duet/eimf/gpu.py
@@ -3248,9 +3259,17 @@ include examples/research/duet/eimf/readout.py
 include examples/research/duet/eimf/realized.py
 include examples/research/duet/eimf/records.py
 include examples/research/duet/eimf/report.py
+include examples/research/duet/eimf/rev02.py
 include examples/research/duet/eimf/selection.py
+include examples/research/duet/eimf/signed_schedule.py
+include examples/research/duet/eimf/sixrow_accessibility.py
 include examples/research/duet/eimf/stream.py
 include examples/research/duet/eimf/study.py
+include examples/research/duet/eimf/test_archive_investigator.py
+include examples/research/duet/eimf/test_ecology_calibration.py
+include examples/research/duet/eimf/test_rev02.py
+include examples/research/duet/eimf/test_signed_schedule.py
+include examples/research/duet/eimf/test_sixrow_accessibility.py
 include examples/research/duet/eimf/threshold.py
 include examples/research/duet/eimf/viewer.html
 include examples/research/duet/eimf/yield_bounds.py
@@ -4146,6 +4165,7 @@ include examples/research/duet/experience/erg_memory/data/wc_links.json
 include examples/research/duet/experience/erg_memory/data/wf_links.json
 include examples/research/duet/experience/erg_memory/data/wiring2048.json
 include examples/research/duet/experience/erg_memory/duration.py
+include examples/research/duet/experience/erg_memory/exception_reconcile.py
 include examples/research/duet/experience/erg_memory/exchange/BOUNDS.md
 include examples/research/duet/experience/erg_memory/exchange/DURATION.md
 include examples/research/duet/experience/erg_memory/exchange/EXCEPTION.md
@@ -4273,6 +4293,7 @@ include examples/research/duet/experience/erg_memory/plans/wf_links.json
 include examples/research/duet/experience/erg_memory/plans/wiring2048.json
 include examples/research/duet/experience/erg_memory/test_analyze.py
 include examples/research/duet/experience/erg_memory/test_duration.py
+include examples/research/duet/experience/erg_memory/test_exception_reconcile.py
 include examples/research/duet/experience/erg_memory/test_exports.py
 include examples/research/duet/experience/erg_memory/test_verify.py
 include examples/research/duet/experience/erg_memory/verify.py
