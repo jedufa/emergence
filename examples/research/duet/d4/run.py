@@ -19,6 +19,7 @@ from .review import ARMS, assist, require, review
 STATES = ('prefix', 'entry', 'entry.prior', 'normal', 'normal.prior', 'state1', 'state3', 'state4')
 CHECKPOINTS = {1: 'state1', 3: 'state3'}
 DEFAULT_CHALLENGE_RISK = 384
+DEFAULT_DEVELOPMENT_RISK = 144
 COHORTS = ('pilot', 'discovery')  # historical panels for the original paired studies
 
 
@@ -115,20 +116,33 @@ def _launch(exe, dest, args, payload, key, *, on_join=None):
     return b''.join(lines), joins
 
 
-def ecology_header(arm, field, period, geometry, rate, challenge_risk):
-    """Keep archived headers intact and pin a nonstandard challenge at all stages."""
+def development_override(value):
+    """Normalize scalar or block risks. The historical schedule needs no extra words."""
+    values = [value]*24 if type(value) is int else value
+    require(type(values) is list and len(values) == 24 and
+            all(type(k) is int and 0 <= k <= 1024 for k in values),
+            'development_risk must be one integer or 24 integers in 0..1024')
+    return list(values) if any(k != DEFAULT_DEVELOPMENT_RISK for k in values) else []
+
+
+def ecology_header(arm, field, period, geometry, rate, challenge_risk, development=()):
+    """Keep archived headers intact and pin every nonstandard threshold at all stages."""
     i = ARMS.index(arm)
     version = 3 if challenge_risk != DEFAULT_CHALLENGE_RISK else (2 if geometry else 1)
+    if development:
+        version = 4
     options = [0xd4000001, version, field, i&1, (i>>1)&1, period]
     if version >= 2:
         options.extend((geometry, rate))
-    if version == 3:
+    if version >= 3:
         options.append(challenge_risk)
+    options.extend(development)
     return pack(f'<{len(options)}I', *options)
 
 
 def recover(exe, previous, dest, seed, arm, field, period=0, *, geometry=0, rate=8,
-            challenge_risk=DEFAULT_CHALLENGE_RISK, on_join=None):
+            challenge_risk=DEFAULT_CHALLENGE_RISK, development_risk=DEFAULT_DEVELOPMENT_RISK,
+            on_join=None):
     """Continue an interrupted CPU assignment into a fresh attempt.
 
     Never open a partial native file or use the previous terminal output.
@@ -139,11 +153,13 @@ def recover(exe, previous, dest, seed, arm, field, period=0, *, geometry=0, rate
                  if (previous/(name+'.sealed')).exists()), default=0)
     return simulate(exe, dest, seed, arm, field, period, stage=stage,
                     parent=previous if stage else None, geometry=geometry, rate=rate,
-                    challenge_risk=challenge_risk, interrupted=True, on_join=on_join)
+                    challenge_risk=challenge_risk, development_risk=development_risk,
+                    interrupted=True, on_join=on_join)
 
 
 def simulate(exe, dest, seed, arm, field, period=0, *, parent=None, stage=0, branch=0,
-             geometry=0, rate=8, challenge_risk=DEFAULT_CHALLENGE_RISK, interrupted=False, on_join=None):
+             geometry=0, rate=8, challenge_risk=DEFAULT_CHALLENGE_RISK,
+             development_risk=DEFAULT_DEVELOPMENT_RISK, interrupted=False, on_join=None):
     """Run one assignment. Diagnostic branches require a completed parent."""
     require((stage in CHECKPOINTS if parent else stage == 0) and
             (branch == 0 or (stage == 3 and branch in (1, 2) and not interrupted)),
@@ -154,12 +170,13 @@ def simulate(exe, dest, seed, arm, field, period=0, *, parent=None, stage=0, bra
             and type(period) is int and 0 <= period <= 72000 and arm in ARMS
             and type(challenge_risk) is int and 0 <= challenge_risk <= 1024
             and all(type(x) is int and 0 <= x < 2**32 for x in (seed,field)), 'configuration')
+    development = development_override(development_risk)
     require(not dest.resolve().is_relative_to(REPO), 'external workspace required')
     dest.mkdir(parents=True)
     key = identity(exe)
     payload = restore(parent, seed, stage, key) if parent else b''
     if parent:
-        header = ecology_header(arm, field, period, geometry, rate, challenge_risk)
+        header = ecology_header(arm, field, period, geometry, rate, challenge_risk, development)
         require(payload.startswith(header), 'checkpoint ecology')
         shutil.copyfile(parent/'prefix', dest/'prefix')
         if stage == 3:
@@ -168,8 +185,9 @@ def simulate(exe, dest, seed, arm, field, period=0, *, parent=None, stage=0, bra
             _seal(dest, seed, 1, key)
             require(digest(dest/'state1.sealed') == digest(parent/'state1.sealed'), 'prior join')
     args = [seed, field, ARMS.index(arm), period, stage, branch, geometry, rate]
-    if challenge_risk != DEFAULT_CHALLENGE_RISK:
+    if development or challenge_risk != DEFAULT_CHALLENGE_RISK:
         args.append(challenge_risk)
+        args.extend(development)
     output, joins = _launch(exe, dest, args, payload, key, on_join=on_join)
     (dest/'output').write_bytes(output)
     lines = [line.split() for line in output.decode('ascii').splitlines()]

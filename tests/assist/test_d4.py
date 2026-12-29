@@ -110,6 +110,31 @@ class D4(unittest.TestCase):
         self.assertEqual([x['geometry'] for x in p['schedule']], [0, 0, 3, 3])
         self.assertTrue(all(x['challenge_risk'] == 1024 for x in p['schedule']))
 
+    def test_development_risk(self):
+        baseline = c.plan(SMALL)
+        for value in (144, [144]*24):
+            p = c.plan(dict(SMALL, development_risk=value))
+            self.assertEqual(p['kind'], 'reference')
+            self.assertEqual(p['tasks'], baseline['tasks'])
+        for value in (True, '144', 3.0, -1, 1025, None, [], [144]*23, [144]*25,
+                      [144]*23+[True], [1025]+[1]*23, [10]*23+[None]):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, 'development_risk'):
+                c.plan(dict(SMALL, development_risk=value))
+        for cohort in c.REFERENCE:
+            p = c.plan(dict(BASE, cohort=cohort, development_risk=0))
+            self.assertEqual(p['kind'], 'reused origins')
+            self.assertTrue(all(x['development_risk'] == [0]*24 for x in p['tasks']))
+        for cohort in c.BLOCKS:
+            with self.assertRaisesRegex(ValueError, 'fixed development'):
+                c.plan(dict(BASE, cohort=cohort, development_risk=144))
+        values = [0, 144, 1024]*8
+        self.request.write_bytes(a.encode(dict(SMALL, layout='rotating_scattered', rate=12,
+                                               period=101, development_risk=values, challenge_risk=12)))
+        p = self.cli('d4', 'plan', self.request)
+        self.assertEqual(p['risk_per_1024'], [values, 12])
+        self.assertTrue(all(x['development_risk'] == values for x in p['schedule']))
+        self.assertEqual(p['phase_ticks'], [57600, 14400])
+
     def test_named_blocks_and_exclusions(self):
         used = set()
         for i in range(1, 17):
@@ -159,6 +184,8 @@ class D4(unittest.TestCase):
             special = fixture('special', 1700100071, 1800100071, ('combined', 'hidden', 'rotating_scattered'))
             with self.assertRaisesRegex(ValueError, 'fixed challenge'):
                 c.plan(dict(special, challenge_risk=0), registry)
+            with self.assertRaisesRegex(ValueError, 'fixed development'):
+                c.plan(dict(special, development_risk=[0]*24), registry)
         self.assertEqual(c.plan(BASE)['kind'], 'reference')
         with self.assertRaises(ValueError):
             c.plan(request)
@@ -317,6 +344,20 @@ class D4(unittest.TestCase):
         self.assertEqual(raw[36:], (self.work/'cases/000003/native/state4').read_bytes()[24:])
         with self.assertRaisesRegex(ValueError, 'checkpoint configuration'):
             c.check_native(native, dict(task, challenge_risk=1), row, model, None)
+
+        # A future change is bound even if the founder never gets that far.
+        values = [144]*23+[1024]
+        later = self.root/'later'
+        schedule = dict(task, development_risk=values)
+        row = c.r.simulate(self.work/'main', later, task['seed'], task['native'], task['field'],
+                           challenge_risk=0, development_risk=values)
+        c.check_native(later, schedule, row, model, None)
+        v4 = (later/'state4').read_bytes()
+        self.assertEqual(struct.unpack_from('<33I', v4),
+                         (0xd4000001, 4, task['field'], 1, 1, 0, 0, 8, 0, *values))
+        self.assertEqual(v4[132:], raw[36:])
+        with self.assertRaisesRegex(ValueError, 'checkpoint configuration'):
+            c.check_native(later, dict(schedule, development_risk=[144]*23+[1]), row, model, None)
         peer = self.cli('tracks', '--cpu', self.work)['tracks']['cpu'][0]
         self.assertEqual((peer['adapter'], peer['native']['joined'], peer['progress']['completed']),
                          ('d4', True, 4))

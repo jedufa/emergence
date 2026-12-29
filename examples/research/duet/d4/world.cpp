@@ -7,14 +7,29 @@
 
 namespace {
 constexpr unsigned default_challenge_risk=384;
+static_assert(blocks==24 && span==2400);
+using Development = std::array<unsigned,blocks>;
+constexpr auto default_development=[] {
+    Development values{};
+    values.fill(144);
+    return values;
+}();
+
+bool read_risk(std::string_view arg,unsigned& risk) {
+    const auto end=arg.data()+arg.size();
+    const auto parsed=std::from_chars(arg.data(),end,risk);
+    return parsed.ec==std::errc{} && parsed.ptr==end && risk<=1024;
+}
 
 void snapshot_d4(FILE* file, bool read, unsigned seed, int stage,
                  Arena& z, Census& w, Budget& b, unsigned layout, unsigned rate,
-                 unsigned risk=default_challenge_risk) {
+                 unsigned risk=default_challenge_risk,
+                 const Development& development=default_development) {
     Transfer io{file,read};
     const auto c=d4::current;
-    // Keep v1 and v2 byte-identical. Bind a changed challenge even before entry.
-    const unsigned version=risk!=default_challenge_risk ? 3u : layout ? 2u : 1u;
+    // Keep v1 through v3 byte-identical. A v4 save binds all future blocks.
+    const unsigned version=development!=default_development ? 4u :
+                           risk!=default_challenge_risk ? 3u : layout ? 2u : 1u;
     const std::array<unsigned,6> expected{0xd4000001u,version,c.field,c.regen,c.hidden,c.period};
     auto received=expected;
     io(received);
@@ -24,10 +39,15 @@ void snapshot_d4(FILE* file, bool read, unsigned seed, int stage,
         io(options);
         assert(options[0]==layout && options[1]==rate);
     }
-    if (version==3) {
+    if (version>=3) {
         unsigned threshold=risk;
         io(threshold);
         assert(threshold==risk);
+    }
+    if (version==4) {
+        auto thresholds=development;
+        io(thresholds);
+        assert(thresholds==development);
     }
     transfer(file,read,seed,stage,z,w,b);
     io(w.m,w.history);
@@ -67,7 +87,7 @@ void report(const Census& w,const Budget& b,int active) {
 }
 
 int main(int argc,char** argv) {
-    if (argc!=8 && argc!=10 && argc!=11) return 2;
+    if (argc!=8 && argc!=10 && argc!=11 && argc!=11+blocks) return 2;
     const std::string root=std::string(argv[1])+"/";
     const auto seed=unsigned(std::stoul(argv[2])),field_key=unsigned(std::stoul(argv[3]));
     const int arm=std::stoi(argv[4]),resume=std::stoi(argv[6]),branch=std::stoi(argv[7]);
@@ -75,12 +95,11 @@ int main(int argc,char** argv) {
     const unsigned layout=argc>=10 ? std::stoul(argv[8]) : 0;
     const unsigned rate=argc>=10 ? std::stoul(argv[9]) : 8;
     unsigned risk=default_challenge_risk;
-    if (argc==11) {
-        const std::string_view arg(argv[10]);
-        const auto end=arg.data()+arg.size();
-        const auto parsed=std::from_chars(arg.data(),end,risk);
-        if (parsed.ec!=std::errc{} || parsed.ptr!=end || risk>1024) return 2;
-    }
+    if (argc>=11 && !read_risk(argv[10],risk)) return 2;
+    auto development=default_development;
+    if (argc==11+blocks)
+        for (int i=0;i<blocks;++i)
+            if (!read_risk(argv[11+i],development[i])) return 2;
     assert(layout<4 && (!layout || (arm&2)) && (layout>=2 || rate==8));
     assert(arm>=0 && arm<4 && (resume==0 || resume==1 || resume==3));
     assert(!branch || (resume==3 && (branch==1 || branch==2)));
@@ -98,14 +117,14 @@ int main(int argc,char** argv) {
     auto save=[&](int stage) {
         FILE* file=std::fopen((root+"state"+std::to_string(stage)).c_str(),"wbx");
         assert(file);
-        snapshot_d4(file,false,seed,stage,z,w,b,layout,rate,risk);
+        snapshot_d4(file,false,seed,stage,z,w,b,layout,rate,risk,development);
         assert(!std::fclose(file));
         // Announce a closed native image while the simulation is running.
         if (argc>=10 && stage!=4) std::cout<<"join "<<stage<<std::endl;
     };
     if (resume) {
         w.prefix.close();
-        snapshot_d4(stdin,true,seed,resume,z,w,b,layout,rate,risk);
+        snapshot_d4(stdin,true,seed,resume,z,w,b,layout,rate,risk,development);
         save(resume);
     }
     auto evolve=[&](auto& env) {
@@ -113,7 +132,7 @@ int main(int argc,char** argv) {
         audit.inspect=true;
         while (b.completed<blocks) {
             w.q={};
-            const auto c=play(z,env,span,144,true,audit,w);
+            const auto c=play(z,env,span,int(development[b.completed]),true,audit,w);
             w.collect(c);
             assert(c.checks==w.q.audited && w.closed);
             ++b.completed;

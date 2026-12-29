@@ -49,7 +49,8 @@ to 384 per 1,024 at that boundary. Each matched set shares one field key.
 | `layout` | `fixed` (default), `scattered`, `rotating` or `rotating_scattered`. Changes the hidden quality addresses in `hidden` and `combined`. |
 | `rate` | Ticks per step around the 256-patch ring, 1–72,000, default 8. Only specify this for a rotating layout. |
 | `period` | 0 disables seasons. A positive integer up to 72,000 swaps growth bands and redraws persistent qualities at that interval, across every selected arm where applicable. Independent of rotation. |
-| `challenge_risk` | Integer 0–1,024, default 384. Only the challenge threshold changes. Development always uses 144. |
+| `development_risk` | Integer 0–1,024 for the entire developmental phase, or a list of exactly 24 such integers, one per 2,400-tick block. Default 144 throughout. |
+| `challenge_risk` | Integer 0–1,024 for the 14,400-tick challenge. Default 384. |
 | `mode` | `main` (default) or `alt` for the alternate CPU build. |
 | `autopilot` | Defaults to true for a complete four-arm panel of at least two founders. Only those panels support true. |
 
@@ -77,14 +78,28 @@ Quality ranks below the threshold spoil. At 0 no bites spoil. At 1,024
 all bites spoil. A finite field and an organism's actual encounters can
 differ from the nominal fraction. The historical `structure.csv` column
 `challenge_risk` counts decisions at spoiled sites. The existing
-CPU rules support both endpoints. Changing the threshold records a
-version 3 checkpoint header from founding. Even a pre-challenge save
-must match the new threshold. The default retains version 1 or 2.
+CPU rules support both endpoints. For a schedule that changes only the
+last developmental block, add this property to the request.
+
+```json
+{"development_risk":[144,144,144,144,144,144,144,144,144,144,144,144,
+                     144,144,144,144,144,144,144,144,144,144,144,0]}
+```
+
+Block 1 starts at tick 0 and block 24 at 55,200. The challenge begins at
+57,600. Seasons and rotation keep their own clocks. `d4 plan` reports
+the developmental and challenge values in `risk_per_1024`. For a changed
+developmental schedule, each task includes the full list of thresholds.
+
+Default development retains version 1 or 2 checkpoint headers, or
+version 3 with a changed challenge. Nondefault development uses version
+4 from founding. A restart must match the full schedule, including
+thresholds for blocks the world has yet to reach.
 
 The [expansion](expansion/README.md) fixes both arms, every origin and
 the schedule. The label `rotating_scattered` runs `combined` with
 scattered addresses and an eight-tick rotation. Keep the default layout
-and period. Omit `challenge_risk` on all blocks and on any plan with
+and period. Omit both risk options on all blocks and on any plan with
 the named `rotating_scattered` arm. The layout of the same name on
 `combined` or `hidden` supports a custom risk as shown above.
 For a registered block the short name also works in place
@@ -142,9 +157,10 @@ before deciding whether any remaining work is appropriate.
   Keep the original sources and binary. Restore the original checkout
   on dependency drift. Git revision changes alone do not invalidate a run.
   Use the original build's source revision for older campaigns, including
+  [9145d9f](https://github.com/jedufa/emergence/tree/9145d9f),
   [cf1a18b](https://github.com/jedufa/emergence/tree/cf1a18b) and
   [f743b8f](https://github.com/jedufa/emergence/tree/f743b8f).
-  The latter predates ledger pinning and additional physical checks.
+  The last of these predates ledger pinning and additional physical checks.
 - `audit` checks the native reports, physical bounds and frame digests
   and reconstructs the join. It needs no private exclusion file.
   Exit 1 indicates an incomplete join. Invalid evidence or arguments
