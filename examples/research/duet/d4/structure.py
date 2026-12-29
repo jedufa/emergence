@@ -114,7 +114,7 @@ if __name__ == '__main__':
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('parent', type=Path)
     cli.add_argument('work', type=Path)
-    cli.add_argument('cohort', choices=r.COHORTS)
+    cli.add_argument('cohort', choices=(*r.COHORTS, 'replication'))
     cli.add_argument('--mode', choices=('main', 'alt'), default='main')
     cli.add_argument('--jobs', choices=range(1, 10), type=int, default=5)
     a = cli.parse_args()

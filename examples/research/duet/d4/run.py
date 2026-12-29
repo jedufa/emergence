@@ -14,7 +14,7 @@ from .review import ARMS, assist, require, review
 
 STATES = ('prefix', 'entry', 'entry.prior', 'normal', 'normal.prior', 'state1', 'state3', 'state4')
 CHECKPOINTS = {1: 'state1', 3: 'state3'}
-COHORTS = ('pilot', 'discovery')  # replication is reserved
+COHORTS = ('pilot', 'discovery')  # historical panels for the original paired studies
 
 
 def digest(path):
@@ -93,7 +93,7 @@ def simulate(exe, dest, seed, arm, field, period=0, *, parent=None, stage=0, bra
 
 
 def panel(work, cohort, mode, jobs):
-    require(cohort in COHORTS and not work.is_relative_to(REPO), 'external work and active panel only')
+    require(cohort in (*COHORTS, 'replication') and not work.is_relative_to(REPO), 'external work and active panel only')
     folder = HERE/'reservations'/cohort
     spec = assist.load(folder/'spec.json')
     manifest = assist.verify(folder, spec)
@@ -132,7 +132,7 @@ def panel(work, cohort, mode, jobs):
 if __name__ == '__main__':
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('work', type=Path)
-    cli.add_argument('cohort', choices=COHORTS)
+    cli.add_argument('cohort', choices=(*COHORTS, 'replication'))
     cli.add_argument('--mode', choices=('main', 'alt'), default='main')
     cli.add_argument('--jobs', choices=range(1, 10), type=int, default=6)
     args = cli.parse_args()
