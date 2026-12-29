@@ -45,7 +45,11 @@ terminal states and first action changes. Replay and latest-only matched
 the [earlier controls](../exceptions/README.md) independently. The
 constant stream starts at birth even for older individuals. An eligible
 subject on later steps is the same UID, with its own age and inherited
-circuit. The observed charge is unchanged up to a change in survival.
+circuit. The billing rule is shared.
+A matching UID with the same width on the same tick pays the same fee.
+Births and deaths can change the roster and total charges even when both
+populations persist. In the original placement, replay cost 233,925 units
+and the two-reading branch cost 200,179.
 
 [Protocol](../../../FEEDBACK.md) · [All branches](feedback.csv) ·
 [Counts](audit.json) · [Alternate build](receipt.json) ·

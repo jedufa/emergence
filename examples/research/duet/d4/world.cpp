@@ -1,17 +1,22 @@
 // One process per assignment. Keep the historical lifecycle, private input,
 // six-row rule, mating window and developmental/challenge transition intact.
 #include "observe.hpp"
-#include <numeric>
+#include "layout.hpp"
 
 namespace {
 void snapshot_d4(FILE* file, bool read, unsigned seed, int stage,
-                 Arena& z, Census& w, Budget& b) {
+                 Arena& z, Census& w, Budget& b, unsigned layout, unsigned rate) {
     Transfer io{file,read};
     const auto c=d4::current;
-    const std::array<unsigned,6> expected{0xd4000001u,1,c.field,c.regen,c.hidden,c.period};
+    const std::array<unsigned,6> expected{0xd4000001u,layout ? 2u : 1u,c.field,c.regen,c.hidden,c.period};
     auto received=expected;
     io(received);
     assert(expected==received);
+    if (layout) {
+        std::array<unsigned,2> options{layout,rate};
+        io(options);
+        assert(options[0]==layout && options[1]==rate);
+    }
     transfer(file,read,seed,stage,z,w,b);
     io(w.m,w.history);
     if (read) assert(std::fgetc(file)==EOF && !std::ferror(file));
@@ -50,11 +55,14 @@ void report(const Census& w,const Budget& b,int active) {
 }
 
 int main(int argc,char** argv) {
-    if (argc!=8) return 2;
+    if (argc!=8 && argc!=10) return 2;
     const std::string root=std::string(argv[1])+"/";
     const auto seed=unsigned(std::stoul(argv[2])),field_key=unsigned(std::stoul(argv[3]));
     const int arm=std::stoi(argv[4]),resume=std::stoi(argv[6]),branch=std::stoi(argv[7]);
     const unsigned period=std::stoul(argv[5]);
+    const unsigned layout=argc==10 ? std::stoul(argv[8]) : 0;
+    const unsigned rate=argc==10 ? std::stoul(argv[9]) : 8;
+    assert(layout<4 && (!layout || (arm&2)) && (layout>=2 || rate==8));
     assert(arm>=0 && arm<4 && (resume==0 || resume==1 || resume==3));
     assert(!branch || (resume==3 && (branch==1 || branch==2)));
     d4::configure({field_key,bool(arm&1),bool(arm&2),period});
@@ -63,8 +71,7 @@ int main(int argc,char** argv) {
     auto model=create(seed,bare,true,false,Rule{0,6,24,24,8,false,false,0});
     auto& z=*model;
     initialize(z,seed,true);
-    d4::Environment env(seed);
-    auto meter=std::make_unique<Census>(root+"prefix");
+    auto meter=std::make_unique<Census>(root+(resume ? "unused" : "prefix"));
     auto& w=*meter;
     w.pool=true;
     w.mode=1;
@@ -72,54 +79,64 @@ int main(int argc,char** argv) {
     auto save=[&](int stage) {
         FILE* file=std::fopen((root+"state"+std::to_string(stage)).c_str(),"wbx");
         assert(file);
-        snapshot_d4(file,false,seed,stage,z,w,b);
+        snapshot_d4(file,false,seed,stage,z,w,b,layout,rate);
         assert(!std::fclose(file));
+        // Announce a closed native image while the simulation is running.
+        if (argc==10 && stage!=4) std::cout<<"join "<<stage<<std::endl;
     };
     if (resume) {
         w.prefix.close();
-        snapshot_d4(stdin,true,seed,resume,z,w,b);
+        snapshot_d4(stdin,true,seed,resume,z,w,b,layout,rate);
         save(resume);
     }
-    Test audit;
-    audit.inspect=true;
-    while (b.completed<blocks) {
+    auto evolve=[&](auto& env) {
+        Test audit;
+        audit.inspect=true;
+        while (b.completed<blocks) {
+            w.q={};
+            const auto c=play(z,env,span,144,true,audit,w);
+            w.collect(c);
+            assert(c.checks==w.q.audited && w.closed);
+            ++b.completed;
+            b.ticks+=c.ticks; b.decisions+=c.decisions; b.births+=c.births;
+            b.paid+=w.q.paid; b.checks+=c.checks;
+            if (b.completed==1) w.m.at2400=c.active;
+            if (b.completed==2) {
+                w.m.at4800=c.active;
+                if (z.live()) save(1);
+            }
+            if (b.completed==blocks) {
+                w.m.entry_active=c.active;
+                w.m.entry_units=c.power;
+                for (int j=0;j<kCapacity;++j) if (z.w.alive(j))
+                    for (auto u:z.net[j].units) w.m.entry_loops+=u.self!=0;
+                if (z.live()) save(3);
+            }
+        }
+        keep_state(z,root+"entry");
+        w.pool=false;
+        w.frozen=true;
         w.q={};
-        const auto c=play(z,env,span,144,true,audit,w);
+        const auto mutation=z.w.header()[kMutationCount];
+        Test test;
+        if (branch==1) { test.replace=3; test.from=2; }
+        if (branch==2) diagonal::regime=1;
+        const auto c=play(z,env,challenge,384,false,test,w);
+        diagonal::regime=0;
         w.collect(c);
-        assert(c.checks==w.q.audited && w.closed);
-        ++b.completed;
-        b.ticks+=c.ticks; b.decisions+=c.decisions; b.births+=c.births;
-        b.paid+=w.q.paid; b.checks+=c.checks;
-        if (b.completed==1) w.m.at2400=c.active;
-        if (b.completed==2) {
-            w.m.at4800=c.active;
-            if (z.live()) save(1);
-        }
-        if (b.completed==blocks) {
-            w.m.entry_active=c.active;
-            w.m.entry_units=c.power;
-            for (int j=0;j<kCapacity;++j) if (z.w.alive(j))
-                for (auto u:z.net[j].units) w.m.entry_loops+=u.self!=0;
-            if (z.live()) save(3);
-        }
+        assert(z.w.header()[kMutationCount]==mutation && !c.changes.point_changes &&
+               !c.changes.up_attempts && !c.changes.down_attempts && c.births==w.audited_births);
+        b.normal_ticks=c.ticks; b.normal_decisions=c.decisions; b.normal_births=c.births;
+        b.normal_paid=w.q.paid;
+        keep_state(z,root+"normal");
+        save(4);
+        report(w,b,z.live());
+        return std::cout.flush() ? 0 : 1;
+    };
+    if (!layout) {
+        d4::Environment env(seed);
+        return evolve(env);
     }
-    keep_state(z,root+"entry");
-    w.pool=false;
-    w.frozen=true;
-    w.q={};
-    const auto mutation=z.w.header()[kMutationCount];
-    Test test;
-    if (branch==1) { test.replace=3; test.from=2; }
-    if (branch==2) diagonal::regime=1;
-    const auto c=play(z,env,challenge,384,false,test,w);
-    diagonal::regime=0;
-    w.collect(c);
-    assert(z.w.header()[kMutationCount]==mutation && !c.changes.point_changes &&
-           !c.changes.up_attempts && !c.changes.down_attempts && c.births==w.audited_births);
-    b.normal_ticks=c.ticks; b.normal_decisions=c.decisions; b.normal_births=c.births;
-    b.normal_paid=w.q.paid;
-    keep_state(z,root+"normal");
-    save(4);
-    report(w,b,z.live());
-    return std::cout.flush() ? 0 : 1;
+    Layout env(seed,layout&1,layout&2,rate,false);
+    return evolve(env);
 }
