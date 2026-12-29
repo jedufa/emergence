@@ -102,3 +102,17 @@ After integrating live checkpoint recovery and layout controls,
 replayed all 256 reference rows and 256 geometry rows in the alternate
 build. Both complete CSV files matched the earlier primary build byte
 for byte. [Reference receipt](alt-receipt.json) · [Geometry receipt](structure/alt-receipt.json).
+
+## The expanded intervention
+
+In an exploratory follow-up we removed the directional subtraction
+wherever it occurred in the inherited rows. Both previously observed
+survivors now met the full set of loss and preservation tests in both
+placements. Silencing those outputs or removing the effect of positive
+intake on those outputs caused extinction. Retaining those outputs
+alone sustained the populations. The tests covered all 15 entrants in
+both builds. This broader rule was informed by the second cohort and
+does not repair the original prediction. Its prospective test is on
+the separate [expansion](../../expansion/STUDY.md).
+
+[Discovery copies](../discovery/wide/cases.csv) · [Replication copies](wide/cases.csv) · [Newborn-state tests on unfamiliar sites](../portability/README.md)

@@ -1,0 +1,80 @@
+{
+  "analyzed": 8,
+  "assigned": 64,
+  "carriers": [
+    "1150340351",
+    "1150864756"
+  ],
+  "entrants": 8,
+  "hits": [
+    "1150340351"
+  ],
+  "loss": [
+    [
+      "1150340351",
+      0
+    ],
+    [
+      "1150340351",
+      1
+    ]
+  ],
+  "placements": {
+    "latest": {
+      "altered": 254191,
+      "occupied": 0,
+      "ticks": 15573
+    },
+    "only_row": {
+      "altered": 12672063,
+      "occupied": 2,
+      "ticks": 42058
+    },
+    "other_without_gain": {
+      "altered": 12622,
+      "occupied": 2,
+      "ticks": 41887
+    },
+    "replay": {
+      "altered": 0,
+      "occupied": 2,
+      "ticks": 41706
+    },
+    "row_without_gain": {
+      "altered": 8837,
+      "occupied": 0,
+      "ticks": 14328
+    },
+    "silent_all": {
+      "altered": 561735,
+      "occupied": 0,
+      "ticks": 14991
+    },
+    "silent_row": {
+      "altered": 16957,
+      "occupied": 0,
+      "ticks": 14541
+    },
+    "two": {
+      "altered": 2040578,
+      "occupied": 2,
+      "ticks": 42400
+    },
+    "unrelated": {
+      "altered": 1848769,
+      "occupied": 2,
+      "ticks": 42051
+    },
+    "without_gain": {
+      "altered": 11232,
+      "occupied": 0,
+      "ticks": 15177
+    },
+    "without_loss": {
+      "altered": 538,
+      "occupied": 2,
+      "ticks": 41263
+    }
+  },
+  "rescue": []
+}

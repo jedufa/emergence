@@ -1,0 +1,982 @@
+{
+  "discovery": {
+    "assigned": 64,
+    "entrants": 7,
+    "rates": {
+      "16": {
+        "intact": {
+          "totals": {
+            "alive": 188,
+            "alive_all": 134,
+            "alive_down": 11,
+            "alive_up": 7,
+            "altered": 0,
+            "attack_attempts": 2126,
+            "bad": 5163,
+            "different": 1895,
+            "diverged": 0,
+            "earned": 64416,
+            "eligible": 15171,
+            "eligible_bad": 4634,
+            "energy": 22447,
+            "first_change_sum": 0,
+            "gain_only": 1755,
+            "gained": 175,
+            "gained_all": 114,
+            "gathers": 16068,
+            "good": 10905,
+            "health": 40286,
+            "living_down": 21,
+            "living_energy": 22726,
+            "living_up": 25,
+            "loss_only": 19,
+            "lost": 29920,
+            "moves": 1649,
+            "net": 9007,
+            "paid": 640,
+            "post_bad": 4921,
+            "post_meals": 15792,
+            "private_score": 2551,
+            "risk": 16386,
+            "ticks": 47551,
+            "travel": 6655,
+            "zero_width": 3170
+          },
+          "versus_latest": {
+            "alive": {
+              "higher": 0,
+              "lower": 3,
+              "tied": 4,
+              "total": -4
+            },
+            "living_energy": {
+              "higher": 2,
+              "lower": 4,
+              "tied": 1,
+              "total": 1876
+            }
+          }
+        },
+        "latest": {
+          "totals": {
+            "alive": 192,
+            "alive_all": 125,
+            "alive_down": 0,
+            "alive_up": 0,
+            "altered": 7556,
+            "attack_attempts": 2681,
+            "bad": 5488,
+            "different": 0,
+            "diverged": 97,
+            "earned": 61606,
+            "eligible": 15141,
+            "eligible_bad": 4840,
+            "energy": 20425,
+            "first_change_sum": 1051,
+            "gain_only": 0,
+            "gained": 175,
+            "gained_all": 104,
+            "gathers": 16290,
+            "good": 10802,
+            "health": 40370,
+            "living_down": 0,
+            "living_energy": 20850,
+            "living_up": 0,
+            "loss_only": 0,
+            "lost": 30924,
+            "moves": 1007,
+            "net": 6985,
+            "paid": 697,
+            "post_bad": 5240,
+            "post_meals": 16004,
+            "private_score": 0,
+            "risk": 16600,
+            "ticks": 48021,
+            "travel": 4029,
+            "zero_width": 3170
+          },
+          "versus_latest": {
+            "alive": {
+              "higher": 0,
+              "lower": 0,
+              "tied": 7,
+              "total": 0
+            },
+            "living_energy": {
+              "higher": 0,
+              "lower": 0,
+              "tied": 7,
+              "total": 0
+            }
+          }
+        },
+        "two": {
+          "totals": {
+            "alive": 188,
+            "alive_all": 125,
+            "alive_down": 17,
+            "alive_up": 13,
+            "altered": 5779,
+            "attack_attempts": 2139,
+            "bad": 5263,
+            "different": 2917,
+            "diverged": 70,
+            "earned": 66739,
+            "eligible": 15752,
+            "eligible_bad": 4762,
+            "energy": 23167,
+            "first_change_sum": 493,
+            "gain_only": 2259,
+            "gained": 175,
+            "gained_all": 106,
+            "gathers": 16621,
+            "good": 11358,
+            "health": 40486,
+            "living_down": 26,
+            "living_energy": 23571,
+            "living_up": 32,
+            "loss_only": 399,
+            "lost": 30571,
+            "moves": 1735,
+            "net": 9727,
+            "paid": 667,
+            "post_bad": 5029,
+            "post_meals": 16348,
+            "private_score": 4315,
+            "risk": 16079,
+            "ticks": 47460,
+            "travel": 7014,
+            "zero_width": 3170
+          },
+          "versus_latest": {
+            "alive": {
+              "higher": 1,
+              "lower": 3,
+              "tied": 3,
+              "total": -4
+            },
+            "living_energy": {
+              "higher": 4,
+              "lower": 2,
+              "tied": 1,
+              "total": 2721
+            }
+          }
+        }
+      },
+      "4": {
+        "intact": {
+          "totals": {
+            "alive": 222,
+            "alive_all": 134,
+            "alive_down": 15,
+            "alive_up": 19,
+            "altered": 0,
+            "attack_attempts": 1672,
+            "bad": 6133,
+            "different": 1909,
+            "diverged": 0,
+            "earned": 72661,
+            "eligible": 17629,
+            "eligible_bad": 5627,
+            "energy": 21883,
+            "first_change_sum": 0,
+            "gain_only": 1774,
+            "gained": 200,
+            "gained_all": 114,
+            "gathers": 18517,
+            "good": 12384,
+            "health": 39623,
+            "living_down": 23,
+            "living_energy": 22253,
+            "living_up": 34,
+            "loss_only": 29,
+            "lost": 35586,
+            "moves": 1879,
+            "net": 8443,
+            "paid": 698,
+            "post_bad": 5922,
+            "post_meals": 18265,
+            "private_score": 3234,
+            "risk": 18798,
+            "ticks": 52499,
+            "travel": 7745,
+            "zero_width": 4075
+          },
+          "versus_latest": {
+            "alive": {
+              "higher": 1,
+              "lower": 3,
+              "tied": 3,
+              "total": 4
+            },
+            "living_energy": {
+              "higher": 3,
+              "lower": 3,
+              "tied": 1,
+              "total": 2572
+            }
+          }
+        },
+        "latest": {
+          "totals": {
+            "alive": 218,
+            "alive_all": 125,
+            "alive_down": 0,
+            "alive_up": 0,
+            "altered": 8651,
+            "attack_attempts": 2204,
+            "bad": 6498,
+            "different": 0,
+            "diverged": 99,
+            "earned": 69102,
+            "eligible": 17410,
+            "eligible_bad": 5873,
+            "energy": 19243,
+            "first_change_sum": 922,
+            "gain_only": 0,
+            "gained": 191,
+            "gained_all": 104,
+            "gathers": 18475,
+            "good": 11977,
+            "health": 39982,
+            "living_down": 0,
+            "living_energy": 19681,
+            "living_up": 0,
+            "loss_only": 0,
+            "lost": 37132,
+            "moves": 1176,
+            "net": 5803,
+            "paid": 740,
+            "post_bad": 6270,
+            "post_meals": 18209,
+            "private_score": 0,
+            "risk": 18886,
+            "ticks": 52477,
+            "travel": 4748,
+            "zero_width": 4075
+          },
+          "versus_latest": {
+            "alive": {
+              "higher": 0,
+              "lower": 0,
+              "tied": 7,
+              "total": 0
+            },
+            "living_energy": {
+              "higher": 0,
+              "lower": 0,
+              "tied": 7,
+              "total": 0
+            }
+          }
+        },
+        "two": {
+          "totals": {
+            "alive": 216,
+            "alive_all": 125,
+            "alive_down": 22,
+            "alive_up": 20,
+            "altered": 6084,
+            "attack_attempts": 1714,
+            "bad": 6081,
+            "different": 2961,
+            "diverged": 72,
+            "earned": 71839,
+            "eligible": 17516,
+            "eligible_bad": 5577,
+            "energy": 21714,
+            "first_change_sum": 516,
+            "gain_only": 2468,
+            "gained": 196,
+            "gained_all": 106,
+            "gathers": 18399,
+            "good": 12318,
+            "health": 39961,
+            "living_down": 27,
+            "living_energy": 22168,
+            "living_up": 36,
+            "loss_only": 287,
+            "lost": 35247,
+            "moves": 1838,
+            "net": 8274,
+            "paid": 682,
+            "post_bad": 5871,
+            "post_meals": 18150,
+            "private_score": 4434,
+            "risk": 18460,
+            "ticks": 51416,
+            "travel": 7523,
+            "zero_width": 4075
+          },
+          "versus_latest": {
+            "alive": {
+              "higher": 1,
+              "lower": 5,
+              "tied": 1,
+              "total": -2
+            },
+            "living_energy": {
+              "higher": 2,
+              "lower": 3,
+              "tied": 2,
+              "total": 2487
+            }
+          }
+        }
+      },
+      "8": {
+        "intact": {
+          "totals": {
+            "alive": 203,
+            "alive_all": 134,
+            "alive_down": 11,
+            "alive_up": 17,
+            "altered": 0,
+            "attack_attempts": 1657,
+            "bad": 5471,
+            "different": 1788,
+            "diverged": 0,
+            "earned": 66364,
+            "eligible": 15792,
+            "eligible_bad": 4963,
+            "energy": 22045,
+            "first_change_sum": 0,
+            "gain_only": 1669,
+            "gained": 183,
+            "gained_all": 114,
+            "gathers": 16660,
+            "good": 11189,
+            "health": 40083,
+            "living_down": 15,
+            "living_energy": 22467,
+            "living_up": 35,
+            "loss_only": 27,
+            "lost": 32216,
+            "moves": 1633,
+            "net": 8605,
+            "paid": 631,
+            "post_bad": 5240,
+            "post_meals": 16397,
+            "private_score": 2577,
+            "risk": 16959,
+            "ticks": 48335,
+            "travel": 6595,
+            "zero_width": 3315
+          },
+          "versus_latest": {
+            "alive": {
+              "higher": 3,
+              "lower": 1,
+              "tied": 3,
+              "total": 6
+            },
+            "living_energy": {
+              "higher": 3,
+              "lower": 3,
+              "tied": 1,
+              "total": 3421
+            }
+          }
+        },
+        "latest": {
+          "totals": {
+            "alive": 197,
+            "alive_all": 125,
+            "alive_down": 0,
+            "alive_up": 0,
+            "altered": 7424,
+            "attack_attempts": 2307,
+            "bad": 5969,
+            "different": 0,
+            "diverged": 97,
+            "earned": 63884,
+            "eligible": 15925,
+            "eligible_bad": 5349,
+            "energy": 18610,
+            "first_change_sum": 976,
+            "gain_only": 0,
+            "gained": 172,
+            "gained_all": 104,
+            "gathers": 17002,
+            "good": 11033,
+            "health": 40146,
+            "living_down": 0,
+            "living_energy": 19046,
+            "living_up": 0,
+            "loss_only": 0,
+            "lost": 34326,
+            "moves": 1088,
+            "net": 5170,
+            "paid": 675,
+            "post_bad": 5720,
+            "post_meals": 16721,
+            "private_score": 0,
+            "risk": 17194,
+            "ticks": 48488,
+            "travel": 4404,
+            "zero_width": 3315
+          },
+          "versus_latest": {
+            "alive": {
+              "higher": 0,
+              "lower": 0,
+              "tied": 7,
+              "total": 0
+            },
+            "living_energy": {
+              "higher": 0,
+              "lower": 0,
+              "tied": 7,
+              "total": 0
+            }
+          }
+        },
+        "two": {
+          "totals": {
+            "alive": 196,
+            "alive_all": 125,
+            "alive_down": 20,
+            "alive_up": 19,
+            "altered": 5520,
+            "attack_attempts": 1707,
+            "bad": 5642,
+            "different": 2872,
+            "diverged": 69,
+            "earned": 67593,
+            "eligible": 16288,
+            "eligible_bad": 5149,
+            "energy": 21381,
+            "first_change_sum": 502,
+            "gain_only": 2321,
+            "gained": 175,
+            "gained_all": 106,
+            "gathers": 17141,
+            "good": 11499,
+            "health": 40225,
+            "living_down": 28,
+            "living_energy": 21797,
+            "living_up": 32,
+            "loss_only": 339,
+            "lost": 33168,
+            "moves": 1713,
+            "net": 7941,
+            "paid": 620,
+            "post_bad": 5417,
+            "post_meals": 16882,
+            "private_score": 4340,
+            "risk": 16706,
+            "ticks": 47694,
+            "travel": 7016,
+            "zero_width": 3315
+          },
+          "versus_latest": {
+            "alive": {
+              "higher": 1,
+              "lower": 3,
+              "tied": 3,
+              "total": -1
+            },
+            "living_energy": {
+              "higher": 2,
+              "lower": 4,
+              "tied": 1,
+              "total": 2751
+            }
+          }
+        }
+      }
+    },
+    "trials_per_cell": 448
+  },
+  "replication": {
+    "assigned": 64,
+    "entrants": 8,
+    "rates": {
+      "16": {
+        "intact": {
+          "totals": {
+            "alive": 213,
+            "alive_all": 151,
+            "alive_down": 5,
+            "alive_up": 7,
+            "altered": 0,
+            "attack_attempts": 701,
+            "bad": 6611,
+            "different": 620,
+            "diverged": 0,
+            "earned": 77601,
+            "eligible": 18610,
+            "eligible_bad": 5911,
+            "energy": 26868,
+            "first_change_sum": 0,
+            "gain_only": 591,
+            "gained": 199,
+            "gained_all": 132,
+            "gathers": 19667,
+            "good": 13056,
+            "health": 45601,
+            "living_down": 13,
+            "living_energy": 27403,
+            "living_up": 19,
+            "loss_only": 1,
+            "lost": 39370,
+            "moves": 1402,
+            "net": 11508,
+            "paid": 893,
+            "post_bad": 6313,
+            "post_meals": 19339,
+            "private_score": 1173,
+            "risk": 18165,
+            "ticks": 51352,
+            "travel": 5462,
+            "zero_width": 5893
+          },
+          "versus_latest": {
+            "alive": {
+              "higher": 2,
+              "lower": 1,
+              "tied": 5,
+              "total": 2
+            },
+            "living_energy": {
+              "higher": 4,
+              "lower": 1,
+              "tied": 3,
+              "total": 773
+            }
+          }
+        },
+        "latest": {
+          "totals": {
+            "alive": 211,
+            "alive_all": 146,
+            "alive_down": 0,
+            "alive_up": 0,
+            "altered": 6786,
+            "attack_attempts": 700,
+            "bad": 6552,
+            "different": 0,
+            "diverged": 58,
+            "earned": 75749,
+            "eligible": 18150,
+            "eligible_bad": 5840,
+            "energy": 26047,
+            "first_change_sum": 620,
+            "gain_only": 0,
+            "gained": 198,
+            "gained_all": 127,
+            "gathers": 19222,
+            "good": 12670,
+            "health": 45649,
+            "living_down": 0,
+            "living_energy": 26630,
+            "living_up": 0,
+            "loss_only": 0,
+            "lost": 39098,
+            "moves": 1331,
+            "net": 10687,
+            "paid": 863,
+            "post_bad": 6251,
+            "post_meals": 18891,
+            "private_score": 0,
+            "risk": 18019,
+            "ticks": 50787,
+            "travel": 5179,
+            "zero_width": 5893
+          },
+          "versus_latest": {
+            "alive": {
+              "higher": 0,
+              "lower": 0,
+              "tied": 8,
+              "total": 0
+            },
+            "living_energy": {
+              "higher": 0,
+              "lower": 0,
+              "tied": 8,
+              "total": 0
+            }
+          }
+        },
+        "two": {
+          "totals": {
+            "alive": 216,
+            "alive_all": 151,
+            "alive_down": 5,
+            "alive_up": 10,
+            "altered": 3173,
+            "attack_attempts": 623,
+            "bad": 6550,
+            "different": 755,
+            "diverged": 13,
+            "earned": 76849,
+            "eligible": 18447,
+            "eligible_bad": 5859,
+            "energy": 26717,
+            "first_change_sum": 354,
+            "gain_only": 677,
+            "gained": 202,
+            "gained_all": 132,
+            "gathers": 19495,
+            "good": 12945,
+            "health": 45502,
+            "living_down": 14,
+            "living_energy": 27158,
+            "living_up": 19,
+            "loss_only": 0,
+            "lost": 38994,
+            "moves": 1400,
+            "net": 11357,
+            "paid": 904,
+            "post_bad": 6257,
+            "post_meals": 19172,
+            "private_score": 1572,
+            "risk": 18236,
+            "ticks": 51562,
+            "travel": 5476,
+            "zero_width": 5893
+          },
+          "versus_latest": {
+            "alive": {
+              "higher": 4,
+              "lower": 0,
+              "tied": 4,
+              "total": 5
+            },
+            "living_energy": {
+              "higher": 4,
+              "lower": 1,
+              "tied": 3,
+              "total": 528
+            }
+          }
+        }
+      },
+      "4": {
+        "intact": {
+          "totals": {
+            "alive": 264,
+            "alive_all": 151,
+            "alive_down": 6,
+            "alive_up": 11,
+            "altered": 0,
+            "attack_attempts": 547,
+            "bad": 7909,
+            "different": 1207,
+            "diverged": 0,
+            "earned": 90336,
+            "eligible": 22186,
+            "eligible_bad": 7218,
+            "energy": 27802,
+            "first_change_sum": 0,
+            "gain_only": 1159,
+            "gained": 246,
+            "gained_all": 132,
+            "gathers": 23258,
+            "good": 15349,
+            "health": 44737,
+            "living_down": 18,
+            "living_energy": 27832,
+            "living_up": 32,
+            "loss_only": 0,
+            "lost": 46714,
+            "moves": 1624,
+            "net": 12442,
+            "paid": 1098,
+            "post_bad": 7669,
+            "post_meals": 22968,
+            "private_score": 2215,
+            "risk": 21850,
+            "ticks": 61083,
+            "travel": 6277,
+            "zero_width": 7178
+          },
+          "versus_latest": {
+            "alive": {
+              "higher": 2,
+              "lower": 0,
+              "tied": 6,
+              "total": 5
+            },
+            "living_energy": {
+              "higher": 3,
+              "lower": 2,
+              "tied": 3,
+              "total": 1752
+            }
+          }
+        },
+        "latest": {
+          "totals": {
+            "alive": 259,
+            "alive_all": 146,
+            "alive_down": 0,
+            "alive_up": 0,
+            "altered": 10191,
+            "attack_attempts": 614,
+            "bad": 8190,
+            "different": 0,
+            "diverged": 63,
+            "earned": 90263,
+            "eligible": 22429,
+            "eligible_bad": 7471,
+            "energy": 25962,
+            "first_change_sum": 569,
+            "gain_only": 0,
+            "gained": 243,
+            "gained_all": 127,
+            "gathers": 23537,
+            "good": 15347,
+            "health": 44869,
+            "living_down": 0,
+            "living_energy": 26080,
+            "living_up": 0,
+            "loss_only": 0,
+            "lost": 48153,
+            "moves": 1624,
+            "net": 10602,
+            "paid": 1071,
+            "post_bad": 7940,
+            "post_meals": 23235,
+            "private_score": 0,
+            "risk": 21733,
+            "ticks": 60799,
+            "travel": 6286,
+            "zero_width": 7178
+          },
+          "versus_latest": {
+            "alive": {
+              "higher": 0,
+              "lower": 0,
+              "tied": 8,
+              "total": 0
+            },
+            "living_energy": {
+              "higher": 0,
+              "lower": 0,
+              "tied": 8,
+              "total": 0
+            }
+          }
+        },
+        "two": {
+          "totals": {
+            "alive": 258,
+            "alive_all": 151,
+            "alive_down": 8,
+            "alive_up": 7,
+            "altered": 4152,
+            "attack_attempts": 493,
+            "bad": 7888,
+            "different": 1309,
+            "diverged": 14,
+            "earned": 89427,
+            "eligible": 22004,
+            "eligible_bad": 7188,
+            "energy": 27175,
+            "first_change_sum": 309,
+            "gain_only": 1224,
+            "gained": 241,
+            "gained_all": 132,
+            "gathers": 23083,
+            "good": 15195,
+            "health": 44663,
+            "living_down": 21,
+            "living_energy": 27189,
+            "living_up": 26,
+            "loss_only": 0,
+            "lost": 46590,
+            "moves": 1648,
+            "net": 11815,
+            "paid": 1073,
+            "post_bad": 7643,
+            "post_meals": 22790,
+            "private_score": 2585,
+            "risk": 21728,
+            "ticks": 60490,
+            "travel": 6373,
+            "zero_width": 7178
+          },
+          "versus_latest": {
+            "alive": {
+              "higher": 1,
+              "lower": 2,
+              "tied": 5,
+              "total": -1
+            },
+            "living_energy": {
+              "higher": 1,
+              "lower": 4,
+              "tied": 3,
+              "total": 1109
+            }
+          }
+        }
+      },
+      "8": {
+        "intact": {
+          "totals": {
+            "alive": 233,
+            "alive_all": 151,
+            "alive_down": 5,
+            "alive_up": 3,
+            "altered": 0,
+            "attack_attempts": 721,
+            "bad": 6887,
+            "different": 587,
+            "diverged": 0,
+            "earned": 78503,
+            "eligible": 19214,
+            "eligible_bad": 6225,
+            "energy": 25753,
+            "first_change_sum": 0,
+            "gain_only": 566,
+            "gained": 220,
+            "gained_all": 132,
+            "gathers": 20250,
+            "good": 13363,
+            "health": 45740,
+            "living_down": 16,
+            "living_energy": 26138,
+            "living_up": 19,
+            "loss_only": 1,
+            "lost": 40932,
+            "moves": 1357,
+            "net": 10393,
+            "paid": 905,
+            "post_bad": 6621,
+            "post_meals": 19937,
+            "private_score": 1075,
+            "risk": 19138,
+            "ticks": 53524,
+            "travel": 5302,
+            "zero_width": 6493
+          },
+          "versus_latest": {
+            "alive": {
+              "higher": 0,
+              "lower": 1,
+              "tied": 7,
+              "total": -2
+            },
+            "living_energy": {
+              "higher": 3,
+              "lower": 2,
+              "tied": 3,
+              "total": 469
+            }
+          }
+        },
+        "latest": {
+          "totals": {
+            "alive": 235,
+            "alive_all": 146,
+            "alive_down": 0,
+            "alive_up": 0,
+            "altered": 7696,
+            "attack_attempts": 755,
+            "bad": 7067,
+            "different": 0,
+            "diverged": 57,
+            "earned": 79403,
+            "eligible": 19561,
+            "eligible_bad": 6395,
+            "energy": 25283,
+            "first_change_sum": 616,
+            "gain_only": 0,
+            "gained": 223,
+            "gained_all": 127,
+            "gathers": 20615,
+            "good": 13548,
+            "health": 45609,
+            "living_down": 0,
+            "living_energy": 25669,
+            "living_up": 0,
+            "loss_only": 0,
+            "lost": 41847,
+            "moves": 1373,
+            "net": 9923,
+            "paid": 897,
+            "post_bad": 6798,
+            "post_meals": 20294,
+            "private_score": 0,
+            "risk": 19170,
+            "ticks": 53667,
+            "travel": 5366,
+            "zero_width": 6493
+          },
+          "versus_latest": {
+            "alive": {
+              "higher": 0,
+              "lower": 0,
+              "tied": 8,
+              "total": 0
+            },
+            "living_energy": {
+              "higher": 0,
+              "lower": 0,
+              "tied": 8,
+              "total": 0
+            }
+          }
+        },
+        "two": {
+          "totals": {
+            "alive": 231,
+            "alive_all": 151,
+            "alive_down": 6,
+            "alive_up": 2,
+            "altered": 3013,
+            "attack_attempts": 621,
+            "bad": 6849,
+            "different": 667,
+            "diverged": 12,
+            "earned": 77739,
+            "eligible": 19051,
+            "eligible_bad": 6184,
+            "energy": 25493,
+            "first_change_sum": 292,
+            "gain_only": 609,
+            "gained": 217,
+            "gained_all": 132,
+            "gathers": 20090,
+            "good": 13241,
+            "health": 45691,
+            "living_down": 18,
+            "living_energy": 25849,
+            "living_up": 17,
+            "loss_only": 0,
+            "lost": 40669,
+            "moves": 1359,
+            "net": 10133,
+            "paid": 895,
+            "post_bad": 6582,
+            "post_meals": 19776,
+            "private_score": 1341,
+            "risk": 19100,
+            "ticks": 53263,
+            "travel": 5331,
+            "zero_width": 6493
+          },
+          "versus_latest": {
+            "alive": {
+              "higher": 0,
+              "lower": 1,
+              "tied": 7,
+              "total": -4
+            },
+            "living_energy": {
+              "higher": 2,
+              "lower": 3,
+              "tied": 3,
+              "total": 180
+            }
+          }
+        }
+      }
+    },
+    "trials_per_cell": 512
+  }
+}

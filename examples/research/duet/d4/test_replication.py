@@ -2,6 +2,7 @@
 import unittest
 
 from . import run as r
+from .expansion import causal
 from .expansion.ledger import targets
 from .replication import assess, contrast
 from .subjects_audit import length
@@ -45,6 +46,16 @@ class Replication(unittest.TestCase):
             b[k]=0
         b[length(3)+11]=-1
         self.assertEqual(targets(b,4),0)
+
+    def test_exploratory_wider_intervention(self):
+        for name, survivor in [('discovery','1141044428'),('replication','1150340351')]:
+            path = self.data.parent/name/'wide'
+            result = causal.verify(self.data.parent, name, 'wide', path)
+            self.assertEqual(result, r.assist.load(path/'audit.json'))
+            self.assertEqual(result['hits'], [survivor])
+            other = r.assist.load(path/'alt-receipt.json')
+            for table in causal.FILES:
+                self.assertEqual(r.digest(path/table), other[table])
 
     def test_recovery(self):
         result = r.assist.load(self.data.parent/'verification/recovery.json')
