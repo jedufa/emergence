@@ -23,6 +23,9 @@ anything that invalidates scientific results or compromises safety or privacy.
 Production use is not a claim of completed scientific qualification; keep
 learning from actual use and improving the Autopilot.
 
+For individual food feedback, use the [CPU lifetime Investigator](lifetime/threshold/README.md)
+with `python3 -BS lab.py investigate lifetime --help` in this directory.
+
 ## Duet Autopilot 1.0.0 · Investigate a birth
 
 Read the [fresh trial and limits](fieldwork/RESULTS.md) and [what happened to the nine-tick newborn](fieldwork/history/RESULTS.md).

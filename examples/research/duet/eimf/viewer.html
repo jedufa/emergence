@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>EIMF · Where does a decision change?</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172e36;--muted:#52666b;--green:#066c60;--orange:#984012;--line:#c8d6d2;--paper:#f6f7f3}
+body{margin:0;color:var(--ink);font:16px/1.53 system-ui,sans-serif;background:var(--paper)}
+main,header,footer{width:min(1120px,93%);margin:auto}
+header{padding:32px 0 30px}
+nav,.top,.group,.stats{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+nav{border-bottom:1px solid var(--ink);padding-bottom:16px;font-weight:650}
+nav a{font-size:14px;color:var(--green);text-underline-offset:4px}
+h1,h2,h3,p{margin:0 0 12px}
+h1{font:500 clamp(36px,5.4vw,70px)/1.07 Georgia,serif;letter-spacing:-.04em;max-width:900px;margin-top:22px}
+header p{max-width:810px;color:var(--muted);font-size:18px;margin:17px 0 0}
+h2{font:500 30px/1.15 Georgia,serif;letter-spacing:-.02em}
+h3{font-size:17px}
+small,.eyebrow,label{font:650 12px/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.07em;color:var(--green)}
+section{border-top:1px solid var(--line);padding:26px 0}
+article,aside{padding:24px;border:1px solid var(--line);background:white;border-radius:12px;min-width:0}
+aside{background:#e4efea;border-color:transparent}
+.group{justify-content:flex-start;align-items:end;margin:18px 0}
+.group label{flex:1}
+select,button{font:500 15px system-ui;color:var(--ink);border:1px solid #98aca8;border-radius:6px;padding:10px 11px;background:white;min-height:44px}
+select{display:block;width:100%;margin-top:5px}
+button{cursor:pointer;background:var(--ink);color:white;border-color:var(--ink)}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #b75b15;outline-offset:3px}
+.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:16px}
+.stats{align-items:flex-start;justify-content:flex-start;margin:22px 0 14px;gap:26px}
+.stats b{display:block;font:500 31px/1.15 Georgia,serif;color:var(--green)}
+.sub,.note,footer{font-size:14px;color:var(--muted)}
+.note{margin:18px 0 0}
+.row{display:grid;grid-template-columns:145px 1fr 72px;gap:9px;align-items:center;font-size:14px;min-height:36px}
+.row b{text-align:right;font-variant-numeric:tabular-nums}
+.track{background:#e4ece9;border-radius:4px;height:17px;overflow:hidden}
+.bar{background:var(--green);height:100%;border-radius:4px}
+#detail,#scope{font-size:14px}
+#detail{border-top:1px solid #b0c9bd;padding-top:12px}
+em{color:var(--orange);font-style:normal;font-weight:650}
+#path{margin-top:15px}
+input[type=range]{accent-color:var(--green);width:100%;margin:12px 0}
+details{border-bottom:1px solid var(--line);padding:14px 0}
+details p{max-width:830px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+summary small{float:right;padding-top:3px}
+footer{overflow-wrap:anywhere;padding:16px 0 38px}
+[hidden]{display:none}
+@media(max-width:780px){.grid{grid-template-columns:1fr}article,aside{padding:16px}.row{grid-template-columns:118px 1fr 58px;font-size:13px}.group label{flex:1 0 100%}summary small{float:none;margin-left:10px}}
+</style>
+<header>
+<nav><span>EMERGENCE &nbsp; / &nbsp; EIMF <!--VERSION--></span><div class="top"><a href="#readout">Decisions</a><a href="#access">Mutation</a><a href="#stages">12 stages</a></div></nav>
+<h1>Where does a decision change?</h1>
+<p>Different past experiences can leave different private states. A controller still has to turn that difference into a useful action. Follow each step for 126 archived individuals.</p>
+<div class="stats">
+<div><b>512</b>assigned origins</div><div><b>126</b>entrants at tick 57,600</div><div><b>13,860</b>paired readouts</div><div><b>0</b>complete responses</div>
+</div>
+<div class="sub">CPU W32 · Historical development evidence · 384 early extinctions and two entry losses · Lifetime learning unresolved</div>
+</header>
+<main>
+<section id="readout">
+<div class="eyebrow">01 &nbsp; Computational capability</div>
+<h2>From private state to a winning action</h2>
+<p>Keep the current input fixed and substitute one earlier energy reading. Ask for different choices at middle scent while retaining the required choices at low and high scent. All seven actions compete.</p>
+<div class="group">
+<label>Readout<select id="rule"><option>Original sign</option><option>Sign 64 + magnitude 32</option><option>Sign 32 + magnitude 64</option><option>Normalized magnitude</option><option>Exact magnitude</option></select></label>
+<label>Filter by response<select id="filter"><option>All entrants</option><option>Private state differs</option><option>Score differs</option><option>Winner differs</option><option>Middle choice switches</option><option>Complete response</option></select></label>
+<label>Inspect an individual<select id="person"></select></label>
+<button id="next" type="button">Next individual</button>
+</div>
+<div class="grid" aria-live="polite">
+<article>
+<div class="eyebrow" id="scope"></div>
+<h3>Paired histories meeting each condition</h3>
+<div id="bars"></div>
+<p class="note">Bars share the selected pair count as denominator. Each subject contributes 110 pairs across five stock settings. The last row requires a rest and gather switch at the middle with both anchors preserved.</p>
+</article>
+<aside>
+<div class="eyebrow">Original sign readout only</div>
+<h3 id="identity"></h3>
+<p id="reason"></p>
+<p id="detail"></p>
+<p class="note" id="follow"></p>
+</aside>
+</div>
+<p class="note">Fixed weights and gain 96, cues −16, 0 and +16, matched present observations, positive surviving updates and no resets. Historical inputs were perturbed artificially. The same readout limit need not hold if current physiology differs across histories.</p>
+</section>
+<section id="access">
+<div class="eyebrow">02 &nbsp; Evolutionary accessibility</div>
+<h2>Can three point edits reach a working response?</h2>
+<div class="grid">
+<article>
+<p>A constructed circuit starts at five correct choices out of six. Every first edit leaves that score unchanged. Try increasing the number of attempted edits.</p>
+<label for="budget">Attempt budget &nbsp; <output id="count"></output></label>
+<input type="range" min="0" max="11" value="6" step="1" id="budget">
+<div id="path" aria-live="polite"></div>
+</article>
+<aside>
+<h3>Probability of reaching all six choices</h3>
+<p>All three rules sample the same six signed edits. Rejected proposals consume a draw. Reaching a solution ends the search.</p>
+<p>Accepting ties lets the first two edits survive. Any two loci can change before the final gain. A rule requiring immediate improvement stays at the starting point.</p>
+<p class="note">Exact first-hit calculation for one artificial 343-state grid. Natural mutation rates, costs and competition remain unmeasured.</p>
+</aside>
+</div>
+</section>
+<section id="stages">
+<div class="eyebrow">03 &nbsp; Investigation guide</div>
+<h2>Twelve questions for the next experiment</h2>
+<p>Each stage describes its own study and scope. Several limitations may coexist.</p>
+<!--FINDINGS-->
+</section>
+<noscript>Enable local JavaScript for the readout filters and mutation budget. The findings above remain readable without it.</noscript>
+</main>
+<footer>Historical source &nbsp; <code><!--SOURCE--></code><br>Evidence index SHA-256 &nbsp; <code><!--DIGEST--></code><br>Read-only offline view. No live campaign data or execution controls.</footer>
+<script>
+"use strict";
+const data = /*DATA*/null;
+const el = id => document.getElementById(id);
+const fmt = x => x.toLocaleString("en-US");
+const labels = ["All pairs","Private state","Motor score","Winning action","Middle switch","Full response"];
+const reasons = {
+ score_spacing:"The scent interval is too narrow for the 96-point private score increments.",
+ constant_contrast:"The private contribution to the gather versus rest difference is constant.",
+ motor_spacing:"The available private score changes are too large for this scent interval.",
+ invariant_sign:"Persistent signs prevent the required change while energy stays positive.",
+ unresolved:"This calculation leaves the response open."
+};
+function bar(parent, label, percent, text){
+ const row=document.createElement("div"), name=document.createElement("span"), track=document.createElement("div"), fill=document.createElement("div"), value=document.createElement("b");
+ row.className="row";track.className="track";fill.className="bar";fill.style.width=percent+"%";
+ name.textContent=label;value.textContent=text;track.append(fill);row.append(name,track,value);parent.append(row);
+}
+function display(){
+ const method=el("rule").selectedIndex, filter=el("filter").selectedIndex;
+ const available=data.rows.filter(r=>r.outcomes[method][filter]>0);
+ const old=el("person").value, choice=el("person");
+ choice.replaceChildren(new Option("Group · "+available.length+" entrants","all"));
+ for(const r of available)choice.add(new Option(r.seed+" · UID "+r.uid,r.seed));
+ choice.value=available.some(r=>String(r.seed)===old)?old:"all";
+ el("next").disabled=!available.length;
+ const single=available.find(r=>String(r.seed)===choice.value);
+ const group=single?[single]:available;
+ const totals=labels.map((_,k)=>group.reduce((v,r)=>v+r.outcomes[method][k],0));
+ el("scope").textContent=group.length+" of "+data.rows.length+" entrants";
+ el("bars").replaceChildren();
+ if(group.length)labels.forEach((name,k)=>bar(el("bars"),name,100*totals[k]/totals[0],fmt(totals[k])));
+ else el("bars").textContent="No individual met this condition. Choose a different filter.";
+ el("identity").textContent=single?"Origin "+single.seed+" · UID "+single.uid:"Why the threshold stays fixed";
+ el("reason").textContent=single?reasons[single.bound]:"Across the full panel, 117 entrants have a scent interval no wider than one private step. For the other nine, the motor weights or an invariant sign exclude the required shift.";
+ el("detail").textContent=single?
+    "Scent slope "+single.slope+" · interval width "+single.width+" · "+
+    (single.step===null?"one private offset":"minimum private step "+single.step)+". "+
+    (single.offsets.length?"A direct change to the scent weights produced an assisted pair.":"No tested symmetric scent adjustment yielded a complete pair."):
+    "Select an entrant to see its specific limitation. Other readout rules alter the score calculation, leaving the stored states unchanged.";
+ el("follow").textContent=single?single.follow:"Changing the readout can reveal more score differences while fewer winning actions change.";
+}
+function curves(){
+ const i=Number(el("budget").value);
+ el("path").replaceChildren();
+ el("count").textContent=data.paths.strict[i][0];
+ el("budget").setAttribute("aria-valuetext",el("count").textContent+" attempts");
+ for(const [k,name] of [["strict","Strict gain"],["ties","Accept ties"],["unselected","Accept all"]]){
+  const p=100*data.paths[k][i][1];
+  bar(el("path"),name,p,p.toFixed(2)+"%");
+ }
+}
+if(data){
+for(const id of ["person","rule","filter"])el(id).addEventListener("change",display);
+el("next").onclick=()=>{const p=el("person");p.selectedIndex=p.selectedIndex%(p.options.length-1)+1;display()};
+el("budget").max=data.paths.strict.length-1;
+el("budget").oninput=curves;
+display();curves()
+}else el("bars").textContent="Generate this viewer with the EIMF explore command.";
+</script>
+</html>

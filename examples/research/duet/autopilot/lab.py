@@ -2,13 +2,18 @@
 import argparse,json,sys
 from contextlib import redirect_stdout
 from pathlib import Path
-from coordinator.mission import spec,run,status,read,ORDER
 
 def main():
+    if sys.argv[1:3]==['investigate','lifetime']:
+        # Individual assignments have their own census, timing and outcomes.
+        sys.path.insert(0,str(Path(__file__).resolve().parents[4]))
+        from tools.assist import main as assist
+        return assist(sys.argv[1:])
     if sys.argv[1:2]==['investigate']:
         from pilot import main as investigate
         return investigate(sys.argv[2:])
-    parser=argparse.ArgumentParser(description=__doc__,epilog="For causal birth investigations use lab.py investigate --help.")
+    from coordinator.mission import spec,run,status,read,ORDER
+    parser=argparse.ArgumentParser(description=__doc__,epilog="For birth investigations use lab.py investigate --help. For food feedback use lab.py investigate lifetime --help.")
     cmd=parser.add_subparsers(dest='command',required=True)
     for name in ('run','resume','status','audit'):
         c=cmd.add_parser(name)
@@ -38,4 +43,4 @@ def main():
         print(json.dumps(brief,indent=2))
     else: print(json.dumps(result,indent=2))
 
-if __name__=='__main__': main()
+if __name__=='__main__': sys.exit(main())

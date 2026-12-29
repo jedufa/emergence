@@ -1,5 +1,10 @@
 # Resume the Emergence investigation
 
+**CPU EIMF integration on `codex/eimf-investigator-cpu`.** Follow the
+[Investigator handoff and GPT prompt](docs/research/EIMF_Investigator_CPU_Handoff.md).
+This task stays on an isolated CPU branch. The general instructions below
+for main and the remote gateway belong to the separate research programme.
+
 ## Live research checkpoint · 28 December 2026
 
 **Memory changes decisions in this simulation. We have not demonstrated that an evolved individual learns the reversal rule.** A separate surprise is that new action histories appeared while mutation was frozen. The immediate cost comparison was neutral in total. See the [roadmap update](ROADMAP.md#what-changed-on-28-december).
