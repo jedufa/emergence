@@ -167,6 +167,11 @@ class Coordinator:
         operation = spec["operationId"]
         if spec["x-required-scope"] not in principal.scopes:
             wire.fail(403, "missing_scope", "The requested operation is outside the credential scope.")
+        # The client also speaks to commissioned gateways. This fixture has
+        # no native grant ledger and must not record a grant as a command.
+        if operation in ("request_grant", "get_grant_request"):
+            wire.fail(422 if operation == "request_grant" else 404, "capability_unavailable",
+                      "Native grant requests are unavailable on this installation.")
         now = self.clock()
         body = None
         if "requestBody" in spec:

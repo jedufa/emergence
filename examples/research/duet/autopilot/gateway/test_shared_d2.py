@@ -194,3 +194,17 @@ def test_public_cuda_requires_device_admission_before_allocation(monkeypatch, tm
     with pytest.raises(ValueError, match="installed ERG device adapter"):
         science.run(dict(SAMPLE, backend="cuda"))
     assert not list(tmp_path.iterdir())
+
+
+def test_client_grant_routes_do_not_create_fixture_commands(lab):
+    service, client, _ = lab
+    body = dict(request_id="grant-request-0001", purpose="Discover whether D2 is available.",
+                expires_at="2031-01-01T00:00:00Z", templates=["duet.d2.cpu.v1"],
+                budgets=dict(max_gpu_seconds=300, max_elapsed_seconds=300, max_artifact_bytes=1024**3),
+                limits=dict(max_attempts_per_job=1, max_attempts=1, max_queued_jobs=1,
+                            autonomous_followup=False, summary_export=True))
+    status, error = client.call("request_grant", body=body)
+    assert status == 422 and error["code"] == "capability_unavailable"
+    status, error = client.call("get_grant_request", resource_id=body["request_id"])
+    assert status == 404 and error["code"] == "capability_unavailable"
+    assert not service.db.execute("SELECT 1 FROM commands").fetchone()

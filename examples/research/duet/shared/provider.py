@@ -418,7 +418,8 @@ def launch(req, *, resume_root, on_start):
             started = time.monotonic()
             outcome = _lease_and_execute(root, req)
             elapsed = time.monotonic() - started
-            receipt["execution_started"] = bool(outcome.get("execution_status"))
+            receipt["execution_started"] = bool(outcome.get("execution_status")) and (
+                outcome.get("status", "").lower() not in ("wait_storage", "wait_resource"))
             if not outcome.get("ok"):
                 reasons = outcome.get("warnings") or [outcome.get("result_class")]
                 return dict(receipt, ok=False, status=outcome["status"], runtime_root=str(root),
