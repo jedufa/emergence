@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Emergence Remote Research Gateway",
-    "version": "1.1.0-observation",
-    "description": "Local fixture and observation contract. Native GPU admission requires a commissioned carrier. The architecture document governs semantic validation beyond JSON Schema, idempotency, scientific evidence, resource admission and failure recovery. All IDs, hashes and budgets in examples are synthetic."
+    "version": "1.2.0-pipeline",
+    "description": "Workstation science pipeline, fixture and observation contract. Native GPU admission requires a commissioned carrier. Pipeline controls affect waiting proposals only. All examples are synthetic."
   },
   "servers": [
     {
@@ -1101,6 +1101,186 @@
             "$ref": "#/components/responses/Error503"
           }
         }
+      }
+    },
+    "/pipeline": {
+      "get": {
+        "operationId": "get_pipeline",
+        "summary": "Read active and waiting science, estimates and edit history",
+        "parameters": [
+          {
+            "name": "after_revision",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "required": false,
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read active and waiting science, estimates and edit history",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pipeline"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "410": {
+            "$ref": "#/components/responses/Error410"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-required-scope": "read"
+      },
+      "post": {
+        "operationId": "edit_pipeline",
+        "summary": "Edit your waiting science pipeline at its current revision",
+        "parameters": [],
+        "responses": {
+          "202": {
+            "description": "Edit your waiting science pipeline at its current revision",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PipelineChange"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "410": {
+            "$ref": "#/components/responses/Error410"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-required-scope": "control",
+        "description": "Requires read, submit and control. Append proposals, replace one, move to a zero-based waiting position, remove, clear, pause future dispatch or resume. Never changes an admitted job. Retry identical requests with the original ID.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PipelineEdit"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pipeline/items/{id}": {
+      "get": {
+        "operationId": "get_pipeline_item",
+        "summary": "Recover an exact proposal and its job ID, including closed items",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$"
+            },
+            "description": ""
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recover an exact proposal and its job ID, including closed items",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PipelineDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "410": {
+            "$ref": "#/components/responses/Error410"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-required-scope": "read"
       }
     },
     "/research/resume": {
@@ -3993,6 +4173,553 @@
           "limitations"
         ]
       },
+      "PipelineEntry": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "source_revision": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
+          },
+          "grant_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$"
+          },
+          "proposal": {
+            "$ref": "#/components/schemas/PanelProposal"
+          },
+          "review_after": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "source_revision",
+          "grant_id",
+          "proposal",
+          "review_after"
+        ]
+      },
+      "PipelineEdit": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 96,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]+$"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "append",
+              "replace",
+              "move",
+              "remove",
+              "clear",
+              "pause",
+              "resume"
+            ]
+          },
+          "item_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$"
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 63
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PipelineEntry"
+            },
+            "maxItems": 16,
+            "minItems": 1
+          }
+        },
+        "required": [
+          "request_id",
+          "expected_revision",
+          "reason",
+          "action"
+        ],
+        "oneOf": [
+          {
+            "properties": {
+              "action": {
+                "const": "append"
+              },
+              "item_id": false,
+              "position": false
+            },
+            "required": [
+              "entries"
+            ]
+          },
+          {
+            "properties": {
+              "action": {
+                "const": "replace"
+              },
+              "position": false,
+              "entries": {
+                "maxItems": 1
+              }
+            },
+            "required": [
+              "item_id",
+              "entries"
+            ]
+          },
+          {
+            "properties": {
+              "action": {
+                "const": "move"
+              },
+              "entries": false
+            },
+            "required": [
+              "item_id",
+              "position"
+            ]
+          },
+          {
+            "properties": {
+              "action": {
+                "const": "remove"
+              },
+              "position": false,
+              "entries": false
+            },
+            "required": [
+              "item_id"
+            ]
+          },
+          {
+            "properties": {
+              "action": {
+                "const": "clear"
+              },
+              "item_id": false,
+              "position": false,
+              "entries": false
+            }
+          },
+          {
+            "properties": {
+              "action": {
+                "const": "pause"
+              },
+              "item_id": false,
+              "position": false,
+              "entries": false
+            }
+          },
+          {
+            "properties": {
+              "action": {
+                "const": "resume"
+              },
+              "item_id": false,
+              "position": false,
+              "entries": false
+            }
+          }
+        ]
+      },
+      "PipelineChange": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "append",
+              "replace",
+              "move",
+              "remove",
+              "clear",
+              "pause",
+              "resume",
+              "dispatch",
+              "finish",
+              "hold"
+            ]
+          },
+          "item_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$"
+            },
+            "maxItems": 64,
+            "minItems": 0
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 16,
+                "maxLength": 96,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "revision",
+          "action",
+          "item_ids",
+          "reason",
+          "request_id",
+          "at"
+        ]
+      },
+      "PipelineDetail": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$"
+          },
+          "entry": {
+            "$ref": "#/components/schemas/PipelineEntry"
+          },
+          "entry_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "state": {
+            "type": "string",
+            "maxLength": 96
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "entry",
+          "entry_sha256",
+          "state",
+          "job_id",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "PipelineBrief": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pause_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 96
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "active_job_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "waiting": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "enabled",
+          "revision",
+          "pause_reason",
+          "active_job_id",
+          "waiting"
+        ]
+      },
+      "PipelineItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "question": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "state": {
+            "type": "string",
+            "maxLength": 96
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "duet.vector4.panel.v1",
+              "duet.vector4.fixture.v1"
+            ]
+          },
+          "review_after": {
+            "type": "boolean"
+          },
+          "estimate": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "seconds": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "method": {
+                "type": "string",
+                "enum": [
+                  "uncalibrated",
+                  "native_status",
+                  "progress",
+                  "history",
+                  "complete"
+                ]
+              },
+              "samples": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "cap_seconds": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "seconds",
+              "method",
+              "samples",
+              "cap_seconds"
+            ]
+          },
+          "estimated_finish_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "assigned_rows": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "committed_rows": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "holds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 96
+            },
+            "maxItems": 16,
+            "minItems": 0
+          }
+        },
+        "required": [
+          "id",
+          "job_id",
+          "question",
+          "state",
+          "template",
+          "review_after",
+          "estimate",
+          "estimated_finish_at",
+          "assigned_rows",
+          "committed_rows",
+          "holds"
+        ]
+      },
+      "Pipeline": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pause_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 96
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "active_job_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "waiting": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source_revision": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
+          },
+          "worker_fresh": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PipelineItem"
+            },
+            "maxItems": 65,
+            "minItems": 0
+          },
+          "remaining_seconds": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "remaining_cap_seconds": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PipelineChange"
+            },
+            "maxItems": 10,
+            "minItems": 0
+          },
+          "more_changes": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled",
+          "revision",
+          "pause_reason",
+          "active_job_id",
+          "waiting",
+          "observed_at",
+          "source_revision",
+          "worker_fresh",
+          "items",
+          "remaining_seconds",
+          "remaining_cap_seconds",
+          "changes",
+          "more_changes"
+        ]
+      },
       "ResearchResume": {
         "type": "object",
         "additionalProperties": false,
@@ -4017,6 +4744,9 @@
             "items": {
               "$ref": "#/components/schemas/Hold"
             }
+          },
+          "pipeline": {
+            "$ref": "#/components/schemas/PipelineBrief"
           },
           "recent_jobs": {
             "type": "array",

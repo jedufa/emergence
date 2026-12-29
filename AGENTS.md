@@ -58,7 +58,11 @@ For authorized remote Duet work use the [gateway](examples/research/duet/autopil
 and start with `research_resume`. Inspect the current native admission flag
 before planning GPU submissions. Use approved immutable summaries for handoff
 and retain the distinction between provisional progress, sealed reports and
-native audit.
+native audit. If the [science pipeline](examples/research/duet/autopilot/gateway/PIPELINE.md)
+is enabled, read `get_pipeline` before scheduling. For authorized unattended
+work, submit the ordered proposals with one revision-checked `edit_pipeline`.
+On a lost response retry the identical request. Review holds, recent changes
+and the linked jobs before continuing. Queue edits affect waiting work only.
 
 Read the primary evidence when interpreting science, investigating a failure,
 or resolving omissions or contradictions. Use the underlying tools for
