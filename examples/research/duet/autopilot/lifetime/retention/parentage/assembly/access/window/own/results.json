@@ -1,0 +1,1463 @@
+{
+  "decisions": 1290,
+  "members": [
+    {
+      "across_tests": {
+        "changed": 573,
+        "decisions": 301,
+        "strict": 571,
+        "strict_decisions": 301
+      },
+      "choices": 394,
+      "ninth": {
+        "first": {
+          "actual": 0,
+          "actual_tie": false,
+          "alternative": 5,
+          "alternative_tie": false,
+          "choice": 305,
+          "edit": 9,
+          "gap": 295
+        },
+        "status": "changed",
+        "through_305": true
+      },
+      "tests": {
+        "minus": {
+          "actual_ties": 0,
+          "alternative_ties": 1,
+          "attempted": 393,
+          "changed": 262,
+          "decisions": 237,
+          "edits": 393,
+          "end": 131,
+          "longest": {
+            "count": 44,
+            "decisions": 44,
+            "first": {
+              "actual": 0,
+              "actual_tie": false,
+              "alternative": 5,
+              "alternative_tie": false,
+              "choice": 25,
+              "edit": 22,
+              "gap": 2
+            },
+            "gap": 2
+          },
+          "longest_strict": {
+            "count": 44,
+            "decisions": 44,
+            "first": {
+              "actual": 0,
+              "actual_tie": false,
+              "alternative": 5,
+              "alternative_tie": false,
+              "choice": 25,
+              "edit": 22,
+              "gap": 2
+            },
+            "gap": 2
+          },
+          "merged": 0,
+          "out_of_range": 0,
+          "strict": 261,
+          "strict_decisions": 236,
+          "strict_transitions": {
+            "0_to_5": 247,
+            "5_to_0": 14
+          },
+          "thresholds": {
+            "295": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 98,
+              "strict": 0,
+              "strict_decisions": 0
+            },
+            "6": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 387,
+              "strict": 0,
+              "strict_decisions": 0
+            },
+            "64": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 329,
+              "strict": 0,
+              "strict_decisions": 0
+            }
+          },
+          "transitions": {
+            "0_to_5": 247,
+            "5_to_0": 15
+          },
+          "unchanged": 0
+        },
+        "plus": {
+          "actual_ties": 0,
+          "alternative_ties": 1,
+          "attempted": 393,
+          "changed": 232,
+          "decisions": 229,
+          "edits": 393,
+          "end": 161,
+          "longest": {
+            "count": 3,
+            "decisions": 3,
+            "first": {
+              "actual": 5,
+              "actual_tie": false,
+              "alternative": 0,
+              "alternative_tie": false,
+              "choice": 5,
+              "edit": 2,
+              "gap": 2
+            },
+            "gap": 2
+          },
+          "longest_strict": {
+            "count": 3,
+            "decisions": 3,
+            "first": {
+              "actual": 5,
+              "actual_tie": false,
+              "alternative": 0,
+              "alternative_tie": false,
+              "choice": 5,
+              "edit": 2,
+              "gap": 2
+            },
+            "gap": 2
+          },
+          "merged": 0,
+          "out_of_range": 0,
+          "strict": 231,
+          "strict_decisions": 228,
+          "strict_transitions": {
+            "0_to_5": 203,
+            "5_to_0": 28
+          },
+          "thresholds": {
+            "295": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 98,
+              "strict": 0,
+              "strict_decisions": 0
+            },
+            "6": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 387,
+              "strict": 0,
+              "strict_decisions": 0
+            },
+            "64": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 329,
+              "strict": 0,
+              "strict_decisions": 0
+            }
+          },
+          "transitions": {
+            "0_to_5": 203,
+            "5_to_0": 29
+          },
+          "unchanged": 0
+        },
+        "stale": {
+          "actual_ties": 0,
+          "alternative_ties": 0,
+          "attempted": 392,
+          "changed": 79,
+          "decisions": 76,
+          "edits": 87,
+          "end": 8,
+          "longest": {
+            "count": 1,
+            "decisions": 1,
+            "first": {
+              "actual": 0,
+              "actual_tie": false,
+              "alternative": 5,
+              "alternative_tie": false,
+              "choice": 320,
+              "edit": 2,
+              "gap": 317
+            },
+            "gap": 317
+          },
+          "longest_strict": {
+            "count": 1,
+            "decisions": 1,
+            "first": {
+              "actual": 0,
+              "actual_tie": false,
+              "alternative": 5,
+              "alternative_tie": false,
+              "choice": 320,
+              "edit": 2,
+              "gap": 317
+            },
+            "gap": 317
+          },
+          "merged": 0,
+          "out_of_range": 0,
+          "strict": 79,
+          "strict_decisions": 76,
+          "strict_transitions": {
+            "0_to_5": 23,
+            "5_to_0": 56
+          },
+          "thresholds": {
+            "295": {
+              "changed": 2,
+              "decisions": 2,
+              "eligible": 25,
+              "strict": 2,
+              "strict_decisions": 2
+            },
+            "6": {
+              "changed": 4,
+              "decisions": 2,
+              "eligible": 87,
+              "strict": 4,
+              "strict_decisions": 2
+            },
+            "64": {
+              "changed": 4,
+              "decisions": 2,
+              "eligible": 72,
+              "strict": 4,
+              "strict_decisions": 2
+            }
+          },
+          "transitions": {
+            "0_to_5": 23,
+            "5_to_0": 56
+          },
+          "unchanged": 305
+        }
+      },
+      "tied_choices": 0,
+      "uid": 176011,
+      "updates": 393
+    },
+    {
+      "across_tests": {
+        "changed": 150,
+        "decisions": 77,
+        "strict": 150,
+        "strict_decisions": 77
+      },
+      "choices": 97,
+      "ninth": {
+        "first": null,
+        "status": "end",
+        "through_305": false
+      },
+      "tests": {
+        "minus": {
+          "actual_ties": 0,
+          "alternative_ties": 0,
+          "attempted": 96,
+          "changed": 65,
+          "decisions": 54,
+          "edits": 96,
+          "end": 31,
+          "longest": {
+            "count": 11,
+            "decisions": 11,
+            "first": {
+              "actual": 0,
+              "actual_tie": false,
+              "alternative": 5,
+              "alternative_tie": false,
+              "choice": 28,
+              "edit": 25,
+              "gap": 2
+            },
+            "gap": 2
+          },
+          "longest_strict": {
+            "count": 11,
+            "decisions": 11,
+            "first": {
+              "actual": 0,
+              "actual_tie": false,
+              "alternative": 5,
+              "alternative_tie": false,
+              "choice": 28,
+              "edit": 25,
+              "gap": 2
+            },
+            "gap": 2
+          },
+          "merged": 0,
+          "out_of_range": 0,
+          "strict": 65,
+          "strict_decisions": 54,
+          "strict_transitions": {
+            "0_to_5": 61,
+            "1_to_0": 1,
+            "1_to_5": 1,
+            "5_to_0": 2
+          },
+          "thresholds": {
+            "295": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 0,
+              "strict": 0,
+              "strict_decisions": 0
+            },
+            "6": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 90,
+              "strict": 0,
+              "strict_decisions": 0
+            },
+            "64": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 32,
+              "strict": 0,
+              "strict_decisions": 0
+            }
+          },
+          "transitions": {
+            "0_to_5": 61,
+            "1_to_0": 1,
+            "1_to_5": 1,
+            "5_to_0": 2
+          },
+          "unchanged": 0
+        },
+        "plus": {
+          "actual_ties": 0,
+          "alternative_ties": 0,
+          "attempted": 96,
+          "changed": 60,
+          "decisions": 58,
+          "edits": 96,
+          "end": 36,
+          "longest": {
+            "count": 2,
+            "decisions": 2,
+            "first": {
+              "actual": 5,
+              "actual_tie": false,
+              "alternative": 0,
+              "alternative_tie": false,
+              "choice": 86,
+              "edit": 83,
+              "gap": 2
+            },
+            "gap": 2
+          },
+          "longest_strict": {
+            "count": 2,
+            "decisions": 2,
+            "first": {
+              "actual": 5,
+              "actual_tie": false,
+              "alternative": 0,
+              "alternative_tie": false,
+              "choice": 86,
+              "edit": 83,
+              "gap": 2
+            },
+            "gap": 2
+          },
+          "merged": 0,
+          "out_of_range": 0,
+          "strict": 60,
+          "strict_decisions": 58,
+          "strict_transitions": {
+            "0_to_5": 51,
+            "1_to_0": 2,
+            "5_to_0": 7
+          },
+          "thresholds": {
+            "295": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 0,
+              "strict": 0,
+              "strict_decisions": 0
+            },
+            "6": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 90,
+              "strict": 0,
+              "strict_decisions": 0
+            },
+            "64": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 32,
+              "strict": 0,
+              "strict_decisions": 0
+            }
+          },
+          "transitions": {
+            "0_to_5": 51,
+            "1_to_0": 2,
+            "5_to_0": 7
+          },
+          "unchanged": 0
+        },
+        "stale": {
+          "actual_ties": 0,
+          "alternative_ties": 0,
+          "attempted": 95,
+          "changed": 25,
+          "decisions": 24,
+          "edits": 26,
+          "end": 1,
+          "longest": {
+            "count": 1,
+            "decisions": 1,
+            "first": {
+              "actual": 0,
+              "actual_tie": false,
+              "alternative": 5,
+              "alternative_tie": false,
+              "choice": 26,
+              "edit": 2,
+              "gap": 23
+            },
+            "gap": 23
+          },
+          "longest_strict": {
+            "count": 1,
+            "decisions": 1,
+            "first": {
+              "actual": 0,
+              "actual_tie": false,
+              "alternative": 5,
+              "alternative_tie": false,
+              "choice": 26,
+              "edit": 2,
+              "gap": 23
+            },
+            "gap": 23
+          },
+          "merged": 0,
+          "out_of_range": 0,
+          "strict": 25,
+          "strict_decisions": 24,
+          "strict_transitions": {
+            "0_to_5": 8,
+            "1_to_0": 1,
+            "5_to_0": 16
+          },
+          "thresholds": {
+            "295": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 0,
+              "strict": 0,
+              "strict_decisions": 0
+            },
+            "6": {
+              "changed": 1,
+              "decisions": 1,
+              "eligible": 26,
+              "strict": 1,
+              "strict_decisions": 1
+            },
+            "64": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 15,
+              "strict": 0,
+              "strict_decisions": 0
+            }
+          },
+          "transitions": {
+            "0_to_5": 8,
+            "1_to_0": 1,
+            "5_to_0": 16
+          },
+          "unchanged": 69
+        }
+      },
+      "tied_choices": 0,
+      "uid": 176068,
+      "updates": 96
+    },
+    {
+      "across_tests": {
+        "changed": 651,
+        "decisions": 316,
+        "strict": 646,
+        "strict_decisions": 314
+      },
+      "choices": 394,
+      "ninth": {
+        "first": {
+          "actual": 0,
+          "actual_tie": false,
+          "alternative": 5,
+          "alternative_tie": false,
+          "choice": 10,
+          "edit": 9,
+          "gap": 0
+        },
+        "status": "changed",
+        "through_305": false
+      },
+      "tests": {
+        "minus": {
+          "actual_ties": 3,
+          "alternative_ties": 0,
+          "attempted": 393,
+          "changed": 271,
+          "decisions": 215,
+          "edits": 393,
+          "end": 122,
+          "longest": {
+            "count": 1,
+            "decisions": 1,
+            "first": {
+              "actual": 5,
+              "actual_tie": false,
+              "alternative": 0,
+              "alternative_tie": false,
+              "choice": 202,
+              "edit": 1,
+              "gap": 200
+            },
+            "gap": 200
+          },
+          "longest_strict": {
+            "count": 1,
+            "decisions": 1,
+            "first": {
+              "actual": 5,
+              "actual_tie": false,
+              "alternative": 0,
+              "alternative_tie": false,
+              "choice": 202,
+              "edit": 1,
+              "gap": 200
+            },
+            "gap": 200
+          },
+          "merged": 0,
+          "out_of_range": 0,
+          "strict": 268,
+          "strict_decisions": 213,
+          "strict_transitions": {
+            "0_to_5": 204,
+            "5_to_0": 64
+          },
+          "thresholds": {
+            "295": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 98,
+              "strict": 0,
+              "strict_decisions": 0
+            },
+            "6": {
+              "changed": 27,
+              "decisions": 1,
+              "eligible": 387,
+              "strict": 27,
+              "strict_decisions": 1
+            },
+            "64": {
+              "changed": 22,
+              "decisions": 1,
+              "eligible": 329,
+              "strict": 22,
+              "strict_decisions": 1
+            }
+          },
+          "transitions": {
+            "0_to_5": 207,
+            "5_to_0": 64
+          },
+          "unchanged": 0
+        },
+        "plus": {
+          "actual_ties": 2,
+          "alternative_ties": 0,
+          "attempted": 393,
+          "changed": 269,
+          "decisions": 225,
+          "edits": 393,
+          "end": 124,
+          "longest": {
+            "count": 1,
+            "decisions": 1,
+            "first": {
+              "actual": 5,
+              "actual_tie": false,
+              "alternative": 0,
+              "alternative_tie": false,
+              "choice": 202,
+              "edit": 2,
+              "gap": 199
+            },
+            "gap": 199
+          },
+          "longest_strict": {
+            "count": 1,
+            "decisions": 1,
+            "first": {
+              "actual": 5,
+              "actual_tie": false,
+              "alternative": 0,
+              "alternative_tie": false,
+              "choice": 202,
+              "edit": 2,
+              "gap": 199
+            },
+            "gap": 199
+          },
+          "merged": 0,
+          "out_of_range": 0,
+          "strict": 267,
+          "strict_decisions": 223,
+          "strict_transitions": {
+            "0_to_5": 177,
+            "5_to_0": 90
+          },
+          "thresholds": {
+            "295": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 98,
+              "strict": 0,
+              "strict_decisions": 0
+            },
+            "6": {
+              "changed": 31,
+              "decisions": 1,
+              "eligible": 387,
+              "strict": 31,
+              "strict_decisions": 1
+            },
+            "64": {
+              "changed": 25,
+              "decisions": 1,
+              "eligible": 329,
+              "strict": 25,
+              "strict_decisions": 1
+            }
+          },
+          "transitions": {
+            "0_to_5": 179,
+            "5_to_0": 90
+          },
+          "unchanged": 0
+        },
+        "stale": {
+          "actual_ties": 0,
+          "alternative_ties": 0,
+          "attempted": 392,
+          "changed": 111,
+          "decisions": 109,
+          "edits": 115,
+          "end": 4,
+          "longest": {
+            "count": 1,
+            "decisions": 1,
+            "first": {
+              "actual": 0,
+              "actual_tie": false,
+              "alternative": 5,
+              "alternative_tie": false,
+              "choice": 210,
+              "edit": 16,
+              "gap": 193
+            },
+            "gap": 193
+          },
+          "longest_strict": {
+            "count": 1,
+            "decisions": 1,
+            "first": {
+              "actual": 0,
+              "actual_tie": false,
+              "alternative": 5,
+              "alternative_tie": false,
+              "choice": 210,
+              "edit": 16,
+              "gap": 193
+            },
+            "gap": 193
+          },
+          "merged": 0,
+          "out_of_range": 0,
+          "strict": 111,
+          "strict_decisions": 109,
+          "strict_transitions": {
+            "0_to_5": 32,
+            "5_to_0": 79
+          },
+          "thresholds": {
+            "295": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 21,
+              "strict": 0,
+              "strict_decisions": 0
+            },
+            "6": {
+              "changed": 2,
+              "decisions": 1,
+              "eligible": 112,
+              "strict": 2,
+              "strict_decisions": 1
+            },
+            "64": {
+              "changed": 2,
+              "decisions": 1,
+              "eligible": 86,
+              "strict": 2,
+              "strict_decisions": 1
+            }
+          },
+          "transitions": {
+            "0_to_5": 32,
+            "5_to_0": 79
+          },
+          "unchanged": 277
+        }
+      },
+      "tied_choices": 2,
+      "uid": 176236,
+      "updates": 393
+    },
+    {
+      "across_tests": {
+        "changed": 652,
+        "decisions": 330,
+        "strict": 652,
+        "strict_decisions": 330
+      },
+      "choices": 394,
+      "ninth": {
+        "first": null,
+        "status": "unchanged",
+        "through_305": true
+      },
+      "tests": {
+        "minus": {
+          "actual_ties": 0,
+          "alternative_ties": 0,
+          "attempted": 393,
+          "changed": 283,
+          "decisions": 247,
+          "edits": 393,
+          "end": 110,
+          "longest": {
+            "count": 36,
+            "decisions": 36,
+            "first": {
+              "actual": 0,
+              "actual_tie": false,
+              "alternative": 5,
+              "alternative_tie": false,
+              "choice": 9,
+              "edit": 6,
+              "gap": 2
+            },
+            "gap": 2
+          },
+          "longest_strict": {
+            "count": 36,
+            "decisions": 36,
+            "first": {
+              "actual": 0,
+              "actual_tie": false,
+              "alternative": 5,
+              "alternative_tie": false,
+              "choice": 9,
+              "edit": 6,
+              "gap": 2
+            },
+            "gap": 2
+          },
+          "merged": 0,
+          "out_of_range": 0,
+          "strict": 283,
+          "strict_decisions": 247,
+          "strict_transitions": {
+            "0_to_5": 251,
+            "5_to_0": 32
+          },
+          "thresholds": {
+            "295": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 98,
+              "strict": 0,
+              "strict_decisions": 0
+            },
+            "6": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 387,
+              "strict": 0,
+              "strict_decisions": 0
+            },
+            "64": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 329,
+              "strict": 0,
+              "strict_decisions": 0
+            }
+          },
+          "transitions": {
+            "0_to_5": 251,
+            "5_to_0": 32
+          },
+          "unchanged": 0
+        },
+        "plus": {
+          "actual_ties": 0,
+          "alternative_ties": 0,
+          "attempted": 393,
+          "changed": 267,
+          "decisions": 259,
+          "edits": 393,
+          "end": 126,
+          "longest": {
+            "count": 8,
+            "decisions": 8,
+            "first": {
+              "actual": 5,
+              "actual_tie": false,
+              "alternative": 0,
+              "alternative_tie": false,
+              "choice": 6,
+              "edit": 3,
+              "gap": 2
+            },
+            "gap": 2
+          },
+          "longest_strict": {
+            "count": 8,
+            "decisions": 8,
+            "first": {
+              "actual": 5,
+              "actual_tie": false,
+              "alternative": 0,
+              "alternative_tie": false,
+              "choice": 6,
+              "edit": 3,
+              "gap": 2
+            },
+            "gap": 2
+          },
+          "merged": 0,
+          "out_of_range": 0,
+          "strict": 267,
+          "strict_decisions": 259,
+          "strict_transitions": {
+            "0_to_5": 222,
+            "5_to_0": 45
+          },
+          "thresholds": {
+            "295": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 98,
+              "strict": 0,
+              "strict_decisions": 0
+            },
+            "6": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 387,
+              "strict": 0,
+              "strict_decisions": 0
+            },
+            "64": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 329,
+              "strict": 0,
+              "strict_decisions": 0
+            }
+          },
+          "transitions": {
+            "0_to_5": 222,
+            "5_to_0": 45
+          },
+          "unchanged": 0
+        },
+        "stale": {
+          "actual_ties": 0,
+          "alternative_ties": 0,
+          "attempted": 392,
+          "changed": 102,
+          "decisions": 102,
+          "edits": 106,
+          "end": 4,
+          "longest": {
+            "count": 68,
+            "decisions": 68,
+            "first": {
+              "actual": 5,
+              "actual_tie": false,
+              "alternative": 0,
+              "alternative_tie": false,
+              "choice": 5,
+              "edit": 3,
+              "gap": 1
+            },
+            "gap": 1
+          },
+          "longest_strict": {
+            "count": 68,
+            "decisions": 68,
+            "first": {
+              "actual": 5,
+              "actual_tie": false,
+              "alternative": 0,
+              "alternative_tie": false,
+              "choice": 5,
+              "edit": 3,
+              "gap": 1
+            },
+            "gap": 1
+          },
+          "merged": 0,
+          "out_of_range": 0,
+          "strict": 102,
+          "strict_decisions": 102,
+          "strict_transitions": {
+            "0_to_5": 13,
+            "5_to_0": 89
+          },
+          "thresholds": {
+            "295": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 23,
+              "strict": 0,
+              "strict_decisions": 0
+            },
+            "6": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 102,
+              "strict": 0,
+              "strict_decisions": 0
+            },
+            "64": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 89,
+              "strict": 0,
+              "strict_decisions": 0
+            }
+          },
+          "transitions": {
+            "0_to_5": 13,
+            "5_to_0": 89
+          },
+          "unchanged": 286
+        }
+      },
+      "tied_choices": 0,
+      "uid": 177123,
+      "updates": 393
+    },
+    {
+      "across_tests": {
+        "changed": 7,
+        "decisions": 2,
+        "strict": 7,
+        "strict_decisions": 2
+      },
+      "choices": 5,
+      "ninth": {
+        "first": null,
+        "status": "short",
+        "through_305": false
+      },
+      "tests": {
+        "minus": {
+          "actual_ties": 0,
+          "alternative_ties": 0,
+          "attempted": 4,
+          "changed": 2,
+          "decisions": 2,
+          "edits": 4,
+          "end": 2,
+          "longest": {
+            "count": 2,
+            "decisions": 2,
+            "first": {
+              "actual": 5,
+              "actual_tie": false,
+              "alternative": 1,
+              "alternative_tie": false,
+              "choice": 4,
+              "edit": 2,
+              "gap": 1
+            },
+            "gap": 1
+          },
+          "longest_strict": {
+            "count": 2,
+            "decisions": 2,
+            "first": {
+              "actual": 5,
+              "actual_tie": false,
+              "alternative": 1,
+              "alternative_tie": false,
+              "choice": 4,
+              "edit": 2,
+              "gap": 1
+            },
+            "gap": 1
+          },
+          "merged": 0,
+          "out_of_range": 0,
+          "strict": 2,
+          "strict_decisions": 2,
+          "strict_transitions": {
+            "5_to_1": 2
+          },
+          "thresholds": {
+            "295": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 0,
+              "strict": 0,
+              "strict_decisions": 0
+            },
+            "6": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 0,
+              "strict": 0,
+              "strict_decisions": 0
+            },
+            "64": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 0,
+              "strict": 0,
+              "strict_decisions": 0
+            }
+          },
+          "transitions": {
+            "5_to_1": 2
+          },
+          "unchanged": 0
+        },
+        "plus": {
+          "actual_ties": 0,
+          "alternative_ties": 0,
+          "attempted": 4,
+          "changed": 4,
+          "decisions": 2,
+          "edits": 4,
+          "end": 0,
+          "longest": {
+            "count": 2,
+            "decisions": 2,
+            "first": {
+              "actual": 5,
+              "actual_tie": false,
+              "alternative": 1,
+              "alternative_tie": false,
+              "choice": 4,
+              "edit": 1,
+              "gap": 2
+            },
+            "gap": 2
+          },
+          "longest_strict": {
+            "count": 2,
+            "decisions": 2,
+            "first": {
+              "actual": 5,
+              "actual_tie": false,
+              "alternative": 1,
+              "alternative_tie": false,
+              "choice": 4,
+              "edit": 1,
+              "gap": 2
+            },
+            "gap": 2
+          },
+          "merged": 0,
+          "out_of_range": 0,
+          "strict": 4,
+          "strict_decisions": 2,
+          "strict_transitions": {
+            "5_to_1": 4
+          },
+          "thresholds": {
+            "295": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 0,
+              "strict": 0,
+              "strict_decisions": 0
+            },
+            "6": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 0,
+              "strict": 0,
+              "strict_decisions": 0
+            },
+            "64": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 0,
+              "strict": 0,
+              "strict_decisions": 0
+            }
+          },
+          "transitions": {
+            "5_to_1": 4
+          },
+          "unchanged": 0
+        },
+        "stale": {
+          "actual_ties": 0,
+          "alternative_ties": 0,
+          "attempted": 3,
+          "changed": 1,
+          "decisions": 1,
+          "edits": 3,
+          "end": 2,
+          "longest": {
+            "count": 1,
+            "decisions": 1,
+            "first": {
+              "actual": 5,
+              "actual_tie": false,
+              "alternative": 1,
+              "alternative_tie": false,
+              "choice": 5,
+              "edit": 2,
+              "gap": 2
+            },
+            "gap": 2
+          },
+          "longest_strict": {
+            "count": 1,
+            "decisions": 1,
+            "first": {
+              "actual": 5,
+              "actual_tie": false,
+              "alternative": 1,
+              "alternative_tie": false,
+              "choice": 5,
+              "edit": 2,
+              "gap": 2
+            },
+            "gap": 2
+          },
+          "merged": 0,
+          "out_of_range": 0,
+          "strict": 1,
+          "strict_decisions": 1,
+          "strict_transitions": {
+            "5_to_1": 1
+          },
+          "thresholds": {
+            "295": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 0,
+              "strict": 0,
+              "strict_decisions": 0
+            },
+            "6": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 0,
+              "strict": 0,
+              "strict_decisions": 0
+            },
+            "64": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 0,
+              "strict": 0,
+              "strict_decisions": 0
+            }
+          },
+          "transitions": {
+            "5_to_1": 1
+          },
+          "unchanged": 0
+        }
+      },
+      "tied_choices": 0,
+      "uid": 178280,
+      "updates": 4
+    },
+    {
+      "across_tests": {
+        "changed": 9,
+        "decisions": 2,
+        "strict": 9,
+        "strict_decisions": 2
+      },
+      "choices": 6,
+      "ninth": {
+        "first": null,
+        "status": "short",
+        "through_305": false
+      },
+      "tests": {
+        "minus": {
+          "actual_ties": 0,
+          "alternative_ties": 0,
+          "attempted": 5,
+          "changed": 2,
+          "decisions": 2,
+          "edits": 5,
+          "end": 3,
+          "longest": {
+            "count": 2,
+            "decisions": 2,
+            "first": {
+              "actual": 5,
+              "actual_tie": false,
+              "alternative": 0,
+              "alternative_tie": false,
+              "choice": 5,
+              "edit": 3,
+              "gap": 1
+            },
+            "gap": 1
+          },
+          "longest_strict": {
+            "count": 2,
+            "decisions": 2,
+            "first": {
+              "actual": 5,
+              "actual_tie": false,
+              "alternative": 0,
+              "alternative_tie": false,
+              "choice": 5,
+              "edit": 3,
+              "gap": 1
+            },
+            "gap": 1
+          },
+          "merged": 0,
+          "out_of_range": 0,
+          "strict": 2,
+          "strict_decisions": 2,
+          "strict_transitions": {
+            "5_to_0": 2
+          },
+          "thresholds": {
+            "295": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 0,
+              "strict": 0,
+              "strict_decisions": 0
+            },
+            "6": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 0,
+              "strict": 0,
+              "strict_decisions": 0
+            },
+            "64": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 0,
+              "strict": 0,
+              "strict_decisions": 0
+            }
+          },
+          "transitions": {
+            "5_to_0": 2
+          },
+          "unchanged": 0
+        },
+        "plus": {
+          "actual_ties": 0,
+          "alternative_ties": 0,
+          "attempted": 5,
+          "changed": 4,
+          "decisions": 2,
+          "edits": 5,
+          "end": 1,
+          "longest": {
+            "count": 2,
+            "decisions": 2,
+            "first": {
+              "actual": 5,
+              "actual_tie": false,
+              "alternative": 0,
+              "alternative_tie": false,
+              "choice": 5,
+              "edit": 2,
+              "gap": 2
+            },
+            "gap": 2
+          },
+          "longest_strict": {
+            "count": 2,
+            "decisions": 2,
+            "first": {
+              "actual": 5,
+              "actual_tie": false,
+              "alternative": 0,
+              "alternative_tie": false,
+              "choice": 5,
+              "edit": 2,
+              "gap": 2
+            },
+            "gap": 2
+          },
+          "merged": 0,
+          "out_of_range": 0,
+          "strict": 4,
+          "strict_decisions": 2,
+          "strict_transitions": {
+            "5_to_0": 4
+          },
+          "thresholds": {
+            "295": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 0,
+              "strict": 0,
+              "strict_decisions": 0
+            },
+            "6": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 0,
+              "strict": 0,
+              "strict_decisions": 0
+            },
+            "64": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 0,
+              "strict": 0,
+              "strict_decisions": 0
+            }
+          },
+          "transitions": {
+            "5_to_0": 4
+          },
+          "unchanged": 0
+        },
+        "stale": {
+          "actual_ties": 0,
+          "alternative_ties": 0,
+          "attempted": 4,
+          "changed": 3,
+          "decisions": 2,
+          "edits": 3,
+          "end": 0,
+          "longest": {
+            "count": 1,
+            "decisions": 1,
+            "first": {
+              "actual": 5,
+              "actual_tie": false,
+              "alternative": 0,
+              "alternative_tie": false,
+              "choice": 6,
+              "edit": 3,
+              "gap": 2
+            },
+            "gap": 2
+          },
+          "longest_strict": {
+            "count": 1,
+            "decisions": 1,
+            "first": {
+              "actual": 5,
+              "actual_tie": false,
+              "alternative": 0,
+              "alternative_tie": false,
+              "choice": 6,
+              "edit": 3,
+              "gap": 2
+            },
+            "gap": 2
+          },
+          "merged": 0,
+          "out_of_range": 0,
+          "strict": 3,
+          "strict_decisions": 2,
+          "strict_transitions": {
+            "5_to_0": 3
+          },
+          "thresholds": {
+            "295": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 0,
+              "strict": 0,
+              "strict_decisions": 0
+            },
+            "6": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 0,
+              "strict": 0,
+              "strict_decisions": 0
+            },
+            "64": {
+              "changed": 0,
+              "decisions": 0,
+              "eligible": 0,
+              "strict": 0,
+              "strict_decisions": 0
+            }
+          },
+          "transitions": {
+            "5_to_0": 3
+          },
+          "unchanged": 1
+        }
+      },
+      "tied_choices": 0,
+      "uid": 178431,
+      "updates": 5
+    }
+  ],
+  "native": {
+    "active": "488c323715f2c173d3cc2fff4f095b2a9ef0d340cd7c94ada7af3c883919b833",
+    "births": "97e21dc5977fc0735dff339aecafe1ab3155c5919d0ef1f7e19993a8429eb71a",
+    "sources": {
+      "alt": "3740cc9da641d091bfa3dd127321fd8f70635337a90504631973ae5ae3da624e",
+      "main": "d09e85d9b68c7dd9b853e97409bde9b9358b062140cba8a3ff14be08da86307b"
+    }
+  },
+  "other_long_carriers": 2,
+  "plan_sha256": "8ed36ee753ba9c8381324912ee7914e6b3188cc6155c0655ca39be9a257daddb",
+  "predictions": {
+    "at_least_one_strict_64": true,
+    "neither_repeats": true
+  },
+  "protocol": "duet.access.own.v1",
+  "recovery_sha256": "2a7819cf7ee6d84756915d400e6fe3cb1e60a0c0a40aa50a5ad02beb8950ead5",
+  "repeated_timing": 0,
+  "stale_strict_64": 1
+}

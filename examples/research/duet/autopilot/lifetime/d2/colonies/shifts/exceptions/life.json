@@ -1,0 +1,38 @@
+{
+  "births": 3,
+  "choices": 160,
+  "displaced": 1,
+  "end": 261485,
+  "interventions": {
+    "261376": {
+      "actual": {
+        "gather": 1,
+        "net": 6,
+        "state": 0
+      },
+      "energy": 84,
+      "opposite_update": {
+        "gather": 0,
+        "net": -1,
+        "state": 7
+      },
+      "value": 7
+    },
+    "261421": {
+      "actual": {
+        "gather": 0,
+        "net": -1,
+        "state": 7
+      },
+      "energy": 62,
+      "opposite_update": {
+        "gather": 1,
+        "net": -10,
+        "state": 0
+      },
+      "value": 9
+    }
+  },
+  "net": 194,
+  "start": 261326
+}

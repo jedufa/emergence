@@ -1,0 +1,1065 @@
+{
+  "keys": [
+    "second",
+    "third",
+    "fourth",
+    "transfer"
+  ],
+  "ledger": "bab92f7d3c25df2fc19bd159b3d5c8dd96aba00650293ec04c101e4145fadd11",
+  "noise0": {
+    "contrasts": {
+      "0": {
+        "active_only": 0,
+        "assigned_correct": {
+          "losses": 156,
+          "net": 19016,
+          "p": 0.37774542510450054,
+          "ties": 183,
+          "wins": 173
+        },
+        "masked_only": 0,
+        "paired": 447,
+        "pairs": {
+          "correct": {
+            "losses": 156,
+            "net": 19016,
+            "p": 0.37774542510450054,
+            "ties": 118,
+            "wins": 173
+          },
+          "energy": {
+            "losses": 157,
+            "net": 106574,
+            "p": 0.507006460810343,
+            "ties": 120,
+            "wins": 170
+          },
+          "returns": {
+            "losses": 105,
+            "net": -8071,
+            "p": 0.2101767276222432,
+            "ties": 217,
+            "wins": 125
+          },
+          "survival": {
+            "losses": 101,
+            "net": -192,
+            "p": 0.22588707069169486,
+            "ties": 226,
+            "wins": 120
+          },
+          "whole_correct": {
+            "losses": 158,
+            "net": -16467,
+            "p": 0.7385516041250152,
+            "ties": 124,
+            "wins": 165
+          },
+          "whole_seen": {
+            "losses": 105,
+            "net": -42588,
+            "p": 0.2101767276222432,
+            "ties": 217,
+            "wins": 125
+          }
+        }
+      },
+      "1": {
+        "active_only": 0,
+        "assigned_correct": {
+          "losses": 178,
+          "net": -15665,
+          "p": 0.012471022581393331,
+          "ties": 201,
+          "wins": 133
+        },
+        "masked_only": 0,
+        "paired": 447,
+        "pairs": {
+          "correct": {
+            "losses": 178,
+            "net": -15665,
+            "p": 0.012471022581393331,
+            "ties": 136,
+            "wins": 133
+          },
+          "energy": {
+            "losses": 179,
+            "net": -333190,
+            "p": 0.005154545039543964,
+            "ties": 139,
+            "wins": 129
+          },
+          "returns": {
+            "losses": 138,
+            "net": -6051,
+            "p": 0.0008197384117862574,
+            "ties": 222,
+            "wins": 87
+          },
+          "survival": {
+            "losses": 133,
+            "net": -193,
+            "p": 0.00034406318274259637,
+            "ties": 234,
+            "wins": 80
+          },
+          "whole_correct": {
+            "losses": 177,
+            "net": -64026,
+            "p": 0.005897315542155453,
+            "ties": 142,
+            "wins": 128
+          },
+          "whole_seen": {
+            "losses": 137,
+            "net": -30592,
+            "p": 0.0013221270635353569,
+            "ties": 222,
+            "wins": 88
+          }
+        }
+      }
+    },
+    "control": {
+      "coin0": {
+        "correct": 1493,
+        "energy": 15682,
+        "returns": 3034,
+        "survival": 63,
+        "whole_correct": 13214,
+        "whole_seen": 15812
+      },
+      "coin1": {
+        "correct": 1491,
+        "energy": 15504,
+        "returns": 3033,
+        "survival": 63,
+        "whole_correct": 13205,
+        "whole_seen": 15817
+      },
+      "flip0": {
+        "correct": 1700,
+        "energy": 18385,
+        "returns": 3013,
+        "survival": 60,
+        "whole_correct": 13482,
+        "whole_seen": 15723
+      },
+      "flip1": {
+        "correct": 1666,
+        "energy": 17919,
+        "returns": 2951,
+        "survival": 58,
+        "whole_correct": 13242,
+        "whole_seen": 15446
+      },
+      "hold0": {
+        "correct": 1684,
+        "energy": 18333,
+        "returns": 2960,
+        "survival": 60,
+        "whole_correct": 13266,
+        "whole_seen": 15447
+      },
+      "hold1": {
+        "correct": 1648,
+        "energy": 17738,
+        "returns": 2911,
+        "survival": 58,
+        "whole_correct": 13034,
+        "whole_seen": 15210
+      },
+      "odd0": {
+        "correct": 2768,
+        "energy": 32498,
+        "returns": 3072,
+        "survival": 64,
+        "whole_correct": 15454,
+        "whole_seen": 16008
+      },
+      "odd1": {
+        "correct": 2768,
+        "energy": 32372,
+        "returns": 3072,
+        "survival": 64,
+        "whole_correct": 15436,
+        "whole_seen": 16008
+      },
+      "odd2": {
+        "correct": 2769,
+        "energy": 32514,
+        "returns": 3072,
+        "survival": 64,
+        "whole_correct": 15456,
+        "whole_seen": 16008
+      },
+      "odd3": {
+        "correct": 2769,
+        "energy": 32388,
+        "returns": 3072,
+        "survival": 64,
+        "whole_correct": 15438,
+        "whole_seen": 16008
+      },
+      "reset00": {
+        "correct": 1479,
+        "energy": 15603,
+        "returns": 2914,
+        "survival": 57,
+        "whole_correct": 12730,
+        "whole_seen": 15181
+      },
+      "reset01": {
+        "correct": 1505,
+        "energy": 15819,
+        "returns": 2942,
+        "survival": 59,
+        "whole_correct": 12884,
+        "whole_seen": 15358
+      },
+      "reset10": {
+        "correct": 1516,
+        "energy": 16131,
+        "returns": 2920,
+        "survival": 58,
+        "whole_correct": 12914,
+        "whole_seen": 15286
+      },
+      "reset11": {
+        "correct": 1504,
+        "energy": 16032,
+        "returns": 2886,
+        "survival": 58,
+        "whole_correct": 12810,
+        "whole_seen": 15157
+      },
+      "take0": {
+        "correct": 190,
+        "energy": -4303,
+        "returns": 371,
+        "survival": 0,
+        "whole_correct": 950,
+        "whole_seen": 1913
+      },
+      "update0": {
+        "correct": 2782,
+        "energy": 32818,
+        "returns": 3072,
+        "survival": 64,
+        "whole_correct": 15494,
+        "whole_seen": 16008
+      },
+      "update1": {
+        "correct": 2784,
+        "energy": 32692,
+        "returns": 3072,
+        "survival": 64,
+        "whole_correct": 15476,
+        "whole_seen": 16008
+      },
+      "update2": {
+        "correct": 2784,
+        "energy": 32818,
+        "returns": 3072,
+        "survival": 64,
+        "whole_correct": 15494,
+        "whole_seen": 16008
+      },
+      "update3": {
+        "correct": 2782,
+        "energy": 32692,
+        "returns": 3072,
+        "survival": 64,
+        "whole_correct": 15476,
+        "whole_seen": 16008
+      }
+    },
+    "groups": {
+      "00": {
+        "observed": 447,
+        "scores": {
+          "clear": {
+            "correct": 660324,
+            "energy": 6849351,
+            "returns": 1281165,
+            "survival": 25275,
+            "whole_correct": 5637227,
+            "whole_seen": 6705195
+          },
+          "false": {
+            "correct": 205970,
+            "energy": -1489117,
+            "returns": 355415,
+            "survival": 2406,
+            "whole_correct": 1130114,
+            "whole_seen": 1863985
+          },
+          "full": {
+            "correct": 1083986,
+            "energy": 12442052,
+            "returns": 1353895,
+            "survival": 27864,
+            "whole_correct": 6591774,
+            "whole_seen": 7059530
+          },
+          "recent": {
+            "correct": 650041,
+            "energy": 5070702,
+            "returns": 1240283,
+            "survival": 23772,
+            "whole_correct": 5267881,
+            "whole_seen": 6490258
+          },
+          "sham": {
+            "correct": 1083986,
+            "energy": 12442052,
+            "returns": 1353895,
+            "survival": 27864,
+            "whole_correct": 6591774,
+            "whole_seen": 7059530
+          }
+        }
+      },
+      "01": {
+        "observed": 447,
+        "scores": {
+          "clear": {
+            "correct": 655901,
+            "energy": 6761702,
+            "returns": 1270844,
+            "survival": 25011,
+            "whole_correct": 5584216,
+            "whole_seen": 6650001
+          },
+          "false": {
+            "correct": 209403,
+            "energy": -1466762,
+            "returns": 358346,
+            "survival": 2501,
+            "whole_correct": 1143915,
+            "whole_seen": 1878382
+          },
+          "full": {
+            "correct": 1103002,
+            "energy": 12548626,
+            "returns": 1345824,
+            "survival": 27672,
+            "whole_correct": 6575307,
+            "whole_seen": 7016942
+          },
+          "recent": {
+            "correct": 614864,
+            "energy": 4076270,
+            "returns": 1171472,
+            "survival": 21551,
+            "whole_correct": 4908978,
+            "whole_seen": 6132362
+          },
+          "sham": {
+            "correct": 1103002,
+            "energy": 12548626,
+            "returns": 1345824,
+            "survival": 27672,
+            "whole_correct": 6575307,
+            "whole_seen": 7016942
+          }
+        }
+      },
+      "10": {
+        "observed": 447,
+        "scores": {
+          "clear": {
+            "correct": 659128,
+            "energy": 6842445,
+            "returns": 1278778,
+            "survival": 25180,
+            "whole_correct": 5626062,
+            "whole_seen": 6691737
+          },
+          "false": {
+            "correct": 202320,
+            "energy": -1514302,
+            "returns": 352191,
+            "survival": 2342,
+            "whole_correct": 1116614,
+            "whole_seen": 1848192
+          },
+          "full": {
+            "correct": 1052852,
+            "energy": 12110607,
+            "returns": 1350050,
+            "survival": 27696,
+            "whole_correct": 6537328,
+            "whole_seen": 7040635
+          },
+          "recent": {
+            "correct": 652123,
+            "energy": 5205504,
+            "returns": 1243502,
+            "survival": 23872,
+            "whole_correct": 5301287,
+            "whole_seen": 6507170
+          },
+          "sham": {
+            "correct": 1052852,
+            "energy": 12110607,
+            "returns": 1350050,
+            "survival": 27696,
+            "whole_correct": 6537328,
+            "whole_seen": 7040635
+          }
+        }
+      },
+      "11": {
+        "observed": 447,
+        "scores": {
+          "clear": {
+            "correct": 659149,
+            "energy": 6866637,
+            "returns": 1279126,
+            "survival": 25230,
+            "whole_correct": 5627045,
+            "whole_seen": 6693279
+          },
+          "false": {
+            "correct": 200503,
+            "energy": -1533568,
+            "returns": 350324,
+            "survival": 2262,
+            "whole_correct": 1107782,
+            "whole_seen": 1839292
+          },
+          "full": {
+            "correct": 1037187,
+            "energy": 11777417,
+            "returns": 1343999,
+            "survival": 27503,
+            "whole_correct": 6473302,
+            "whole_seen": 7010043
+          },
+          "recent": {
+            "correct": 620150,
+            "energy": 3832611,
+            "returns": 1179159,
+            "survival": 21560,
+            "whole_correct": 4918417,
+            "whole_seen": 6172501
+          },
+          "sham": {
+            "correct": 1037187,
+            "energy": 11777417,
+            "returns": 1343999,
+            "survival": 27503,
+            "whole_correct": 6473302,
+            "whole_seen": 7010043
+          }
+        }
+      },
+      "warm": {
+        "observed": 447,
+        "scores": {
+          "clear": {
+            "correct": 640689,
+            "energy": 6305894,
+            "returns": 1237786,
+            "survival": 24018,
+            "whole_correct": 5424258,
+            "whole_seen": 6480671
+          },
+          "false": {
+            "correct": 188306,
+            "energy": -1609164,
+            "returns": 336058,
+            "survival": 1959,
+            "whole_correct": 1053668,
+            "whole_seen": 1769177
+          },
+          "full": {
+            "correct": 916248,
+            "energy": 9796764,
+            "returns": 1298235,
+            "survival": 26044,
+            "whole_correct": 6079660,
+            "whole_seen": 6778191
+          },
+          "recent": {
+            "correct": 621389,
+            "energy": 4256161,
+            "returns": 1169738,
+            "survival": 21618,
+            "whole_correct": 4923911,
+            "whole_seen": 6124058
+          },
+          "sham": {
+            "correct": 916248,
+            "energy": 9796764,
+            "returns": 1298235,
+            "survival": 26044,
+            "whole_correct": 6079660,
+            "whole_seen": 6778191
+          }
+        }
+      }
+    },
+    "scores_sha256": "365d451a83b0142b7398b9687a21883a8ba1f9debafe9fd3034137165c0f7d8d",
+    "signed_per_orientation": 4002,
+    "tape": "ec664f7cac4d200c22bda663018e22da17ba8264ea34e252eb11862aa1544b2a"
+  },
+  "noise1": {
+    "contrasts": {
+      "0": {
+        "active_only": 0,
+        "assigned_correct": {
+          "losses": 172,
+          "net": 4173,
+          "p": 1.0,
+          "ties": 167,
+          "wins": 173
+        },
+        "masked_only": 0,
+        "paired": 447,
+        "pairs": {
+          "correct": {
+            "losses": 172,
+            "net": 4173,
+            "p": 1.0,
+            "ties": 102,
+            "wins": 173
+          },
+          "energy": {
+            "losses": 175,
+            "net": -122832,
+            "p": 0.8719020111644468,
+            "ties": 101,
+            "wins": 171
+          },
+          "returns": {
+            "losses": 126,
+            "net": -15567,
+            "p": 0.43768624390803057,
+            "ties": 208,
+            "wins": 113
+          },
+          "survival": {
+            "losses": 122,
+            "net": -441,
+            "p": 0.4702578061777516,
+            "ties": 215,
+            "wins": 110
+          },
+          "whole_correct": {
+            "losses": 178,
+            "net": -70104,
+            "p": 0.6285609938641296,
+            "ties": 101,
+            "wins": 168
+          },
+          "whole_seen": {
+            "losses": 128,
+            "net": -79965,
+            "p": 0.40338944420856293,
+            "ties": 205,
+            "wins": 114
+          }
+        }
+      },
+      "1": {
+        "active_only": 0,
+        "assigned_correct": {
+          "losses": 185,
+          "net": -15390,
+          "p": 0.001864421326095513,
+          "ties": 198,
+          "wins": 129
+        },
+        "masked_only": 0,
+        "paired": 447,
+        "pairs": {
+          "correct": {
+            "losses": 185,
+            "net": -15390,
+            "p": 0.001864421326095513,
+            "ties": 133,
+            "wins": 129
+          },
+          "energy": {
+            "losses": 189,
+            "net": -304160,
+            "p": 0.0005787082926270888,
+            "ties": 131,
+            "wins": 127
+          },
+          "returns": {
+            "losses": 137,
+            "net": -10879,
+            "p": 4.953344057530979e-05,
+            "ties": 233,
+            "wins": 77
+          },
+          "survival": {
+            "losses": 128,
+            "net": -366,
+            "p": 0.0006057765544979981,
+            "ties": 241,
+            "wins": 78
+          },
+          "whole_correct": {
+            "losses": 188,
+            "net": -77455,
+            "p": 0.0006987548088074814,
+            "ties": 132,
+            "wins": 127
+          },
+          "whole_seen": {
+            "losses": 137,
+            "net": -54004,
+            "p": 9.622612440558154e-05,
+            "ties": 231,
+            "wins": 79
+          }
+        }
+      }
+    },
+    "control": {
+      "coin0": {
+        "correct": 1513,
+        "energy": 11788,
+        "returns": 3072,
+        "survival": 64,
+        "whole_correct": 12870,
+        "whole_seen": 16008
+      },
+      "coin1": {
+        "correct": 1494,
+        "energy": 11539,
+        "returns": 3039,
+        "survival": 63,
+        "whole_correct": 12749,
+        "whole_seen": 15888
+      },
+      "flip0": {
+        "correct": 1632,
+        "energy": 14033,
+        "returns": 2935,
+        "survival": 59,
+        "whole_correct": 12666,
+        "whole_seen": 15367
+      },
+      "flip1": {
+        "correct": 1593,
+        "energy": 13405,
+        "returns": 2851,
+        "survival": 56,
+        "whole_correct": 12267,
+        "whole_seen": 14904
+      },
+      "hold0": {
+        "correct": 1631,
+        "energy": 13717,
+        "returns": 2905,
+        "survival": 58,
+        "whole_correct": 12547,
+        "whole_seen": 15224
+      },
+      "hold1": {
+        "correct": 1632,
+        "energy": 13538,
+        "returns": 2909,
+        "survival": 58,
+        "whole_correct": 12552,
+        "whole_seen": 15263
+      },
+      "odd0": {
+        "correct": 2505,
+        "energy": 24444,
+        "returns": 3072,
+        "survival": 64,
+        "whole_correct": 14446,
+        "whole_seen": 16008
+      },
+      "odd1": {
+        "correct": 2505,
+        "energy": 24254,
+        "returns": 3072,
+        "survival": 64,
+        "whole_correct": 14420,
+        "whole_seen": 16008
+      },
+      "odd2": {
+        "correct": 2506,
+        "energy": 24460,
+        "returns": 3072,
+        "survival": 64,
+        "whole_correct": 14448,
+        "whole_seen": 16008
+      },
+      "odd3": {
+        "correct": 2506,
+        "energy": 24270,
+        "returns": 3072,
+        "survival": 64,
+        "whole_correct": 14422,
+        "whole_seen": 16008
+      },
+      "reset00": {
+        "correct": 1452,
+        "energy": 11317,
+        "returns": 2888,
+        "survival": 56,
+        "whole_correct": 12170,
+        "whole_seen": 15104
+      },
+      "reset01": {
+        "correct": 1463,
+        "energy": 11225,
+        "returns": 2901,
+        "survival": 57,
+        "whole_correct": 12248,
+        "whole_seen": 15242
+      },
+      "reset10": {
+        "correct": 1506,
+        "energy": 12141,
+        "returns": 3004,
+        "survival": 60,
+        "whole_correct": 12663,
+        "whole_seen": 15667
+      },
+      "reset11": {
+        "correct": 1531,
+        "energy": 12056,
+        "returns": 3056,
+        "survival": 62,
+        "whole_correct": 12854,
+        "whole_seen": 15940
+      },
+      "take0": {
+        "correct": 204,
+        "energy": -4328,
+        "returns": 401,
+        "survival": 0,
+        "whole_correct": 1064,
+        "whole_seen": 2095
+      },
+      "update0": {
+        "correct": 2386,
+        "energy": 23114,
+        "returns": 3072,
+        "survival": 64,
+        "whole_correct": 14282,
+        "whole_seen": 16008
+      },
+      "update1": {
+        "correct": 2388,
+        "energy": 22952,
+        "returns": 3072,
+        "survival": 64,
+        "whole_correct": 14260,
+        "whole_seen": 16008
+      },
+      "update2": {
+        "correct": 2388,
+        "energy": 23142,
+        "returns": 3072,
+        "survival": 64,
+        "whole_correct": 14286,
+        "whole_seen": 16008
+      },
+      "update3": {
+        "correct": 2386,
+        "energy": 22924,
+        "returns": 3072,
+        "survival": 64,
+        "whole_correct": 14256,
+        "whole_seen": 16008
+      }
+    },
+    "groups": {
+      "00": {
+        "observed": 447,
+        "scores": {
+          "clear": {
+            "correct": 656572,
+            "energy": 4977846,
+            "returns": 1307559,
+            "survival": 25718,
+            "whole_correct": 5495800,
+            "whole_seen": 6832885
+          },
+          "false": {
+            "correct": 129557,
+            "energy": -1928049,
+            "returns": 252032,
+            "survival": 143,
+            "whole_correct": 688686,
+            "whole_seen": 1316912
+          },
+          "full": {
+            "correct": 956876,
+            "energy": 8758222,
+            "returns": 1351382,
+            "survival": 27813,
+            "whole_correct": 6121899,
+            "whole_seen": 7046518
+          },
+          "recent": {
+            "correct": 631271,
+            "energy": 3471624,
+            "returns": 1228354,
+            "survival": 23022,
+            "whole_correct": 5028406,
+            "whole_seen": 6438718
+          },
+          "sham": {
+            "correct": 956876,
+            "energy": 8758222,
+            "returns": 1351382,
+            "survival": 27813,
+            "whole_correct": 6121899,
+            "whole_seen": 7046518
+          }
+        }
+      },
+      "01": {
+        "observed": 447,
+        "scores": {
+          "clear": {
+            "correct": 649584,
+            "energy": 4853359,
+            "returns": 1293024,
+            "survival": 25322,
+            "whole_correct": 5424624,
+            "whole_seen": 6757418
+          },
+          "false": {
+            "correct": 128542,
+            "energy": -1929672,
+            "returns": 250884,
+            "survival": 106,
+            "whole_correct": 685029,
+            "whole_seen": 1310885
+          },
+          "full": {
+            "correct": 961049,
+            "energy": 8635390,
+            "returns": 1335815,
+            "survival": 27372,
+            "whole_correct": 6051795,
+            "whole_seen": 6966553
+          },
+          "recent": {
+            "correct": 590288,
+            "energy": 2550672,
+            "returns": 1149075,
+            "survival": 20369,
+            "whole_correct": 4639586,
+            "whole_seen": 6028896
+          },
+          "sham": {
+            "correct": 961049,
+            "energy": 8635390,
+            "returns": 1335815,
+            "survival": 27372,
+            "whole_correct": 6051795,
+            "whole_seen": 6966553
+          }
+        }
+      },
+      "10": {
+        "observed": 447,
+        "scores": {
+          "clear": {
+            "correct": 656366,
+            "energy": 5011271,
+            "returns": 1307671,
+            "survival": 25739,
+            "whole_correct": 5497766,
+            "whole_seen": 6832203
+          },
+          "false": {
+            "correct": 128106,
+            "energy": -1929702,
+            "returns": 249973,
+            "survival": 101,
+            "whole_correct": 681281,
+            "whole_seen": 1306292
+          },
+          "full": {
+            "correct": 940986,
+            "energy": 8685332,
+            "returns": 1350709,
+            "survival": 27771,
+            "whole_correct": 6110763,
+            "whole_seen": 7043199
+          },
+          "recent": {
+            "correct": 634307,
+            "energy": 3626221,
+            "returns": 1231997,
+            "survival": 23222,
+            "whole_correct": 5064463,
+            "whole_seen": 6458666
+          },
+          "sham": {
+            "correct": 940986,
+            "energy": 8685332,
+            "returns": 1350709,
+            "survival": 27771,
+            "whole_correct": 6110763,
+            "whole_seen": 7043199
+          }
+        }
+      },
+      "11": {
+        "observed": 447,
+        "scores": {
+          "clear": {
+            "correct": 656843,
+            "energy": 5020379,
+            "returns": 1308364,
+            "survival": 25785,
+            "whole_correct": 5499627,
+            "whole_seen": 6835863
+          },
+          "false": {
+            "correct": 128486,
+            "energy": -1929353,
+            "returns": 250019,
+            "survival": 117,
+            "whole_correct": 682141,
+            "whole_seen": 1307526
+          },
+          "full": {
+            "correct": 925596,
+            "energy": 8381172,
+            "returns": 1339830,
+            "survival": 27405,
+            "whole_correct": 6033308,
+            "whole_seen": 6989195
+          },
+          "recent": {
+            "correct": 596231,
+            "energy": 2389776,
+            "returns": 1150959,
+            "survival": 20291,
+            "whole_correct": 4637376,
+            "whole_seen": 6038843
+          },
+          "sham": {
+            "correct": 925596,
+            "energy": 8381172,
+            "returns": 1339830,
+            "survival": 27405,
+            "whole_correct": 6033308,
+            "whole_seen": 6989195
+          }
+        }
+      },
+      "warm": {
+        "observed": 447,
+        "scores": {
+          "clear": {
+            "correct": 628934,
+            "energy": 4405079,
+            "returns": 1250464,
+            "survival": 24004,
+            "whole_correct": 5228428,
+            "whole_seen": 6540314
+          },
+          "false": {
+            "correct": 126361,
+            "energy": -1924552,
+            "returns": 245708,
+            "survival": 132,
+            "whole_correct": 672266,
+            "whole_seen": 1288260
+          },
+          "full": {
+            "correct": 827704,
+            "energy": 6733330,
+            "returns": 1280978,
+            "survival": 25484,
+            "whole_correct": 5634404,
+            "whole_seen": 6691261
+          },
+          "recent": {
+            "correct": 596623,
+            "energy": 2722437,
+            "returns": 1143311,
+            "survival": 20553,
+            "whole_correct": 4635865,
+            "whole_seen": 5997661
+          },
+          "sham": {
+            "correct": 827704,
+            "energy": 6733330,
+            "returns": 1280978,
+            "survival": 25484,
+            "whole_correct": 5634404,
+            "whole_seen": 6691261
+          }
+        }
+      }
+    },
+    "scores_sha256": "044494869dae5f447a60a0acbd10339bc0ca6b94d322cb4954844197a70295b4",
+    "signed_per_orientation": 4002,
+    "tape": "2541609c665071f4b13d052dd565383364e81045f579c46b3cd2b9c2a15850d2"
+  },
+  "probes": {
+    "00": {
+      "counts": {
+        "0000": 217,
+        "0100": 3,
+        "0110": 9,
+        "1000": 1,
+        "1010": 3,
+        "1110": 214
+      },
+      "drawn": 447
+    },
+    "01": {
+      "counts": {
+        "0000": 186,
+        "0100": 1,
+        "0110": 14,
+        "1000": 1,
+        "1010": 2,
+        "1110": 243
+      },
+      "drawn": 447
+    },
+    "10": {
+      "counts": {
+        "0000": 255,
+        "0100": 1,
+        "0110": 21,
+        "1000": 1,
+        "1010": 2,
+        "1110": 167
+      },
+      "drawn": 447
+    },
+    "11": {
+      "counts": {
+        "0000": 269,
+        "0100": 1,
+        "0110": 14,
+        "1000": 4,
+        "1110": 159
+      },
+      "drawn": 447
+    },
+    "warm": {
+      "counts": {
+        "0000": 368,
+        "0100": 1,
+        "0110": 10,
+        "1000": 1,
+        "1010": 2,
+        "1110": 65
+      },
+      "drawn": 447
+    }
+  }
+}

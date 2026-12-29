@@ -1,0 +1,159 @@
+{
+  "1": {
+    "specifications": 2,
+    "net": -2560,
+    "code": 0,
+    "tied": 1,
+    "reachable": [
+      0
+    ],
+    "choices": [
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "waits": {},
+    "sum_over_specifications": -7680
+  },
+  "2": {
+    "specifications": 36,
+    "net": -1246,
+    "code": 10,
+    "tied": 1,
+    "reachable": [
+      0,
+      1
+    ],
+    "choices": [
+      [
+        1,
+        1,
+        0
+      ],
+      [
+        0,
+        1,
+        1
+      ]
+    ],
+    "waits": {
+      "0": null
+    },
+    "sum_over_specifications": -151936
+  },
+  "3": {
+    "specifications": 1728,
+    "net": -370,
+    "code": 121,
+    "tied": 2,
+    "reachable": [
+      0,
+      1,
+      2
+    ],
+    "choices": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        1,
+        2,
+        1
+      ],
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "waits": {
+      "1": 2
+    },
+    "sum_over_specifications": -7646272
+  },
+  "4": {
+    "specifications": 160000,
+    "net": 480,
+    "code": 472,
+    "tied": 6,
+    "reachable": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "choices": [
+      [
+        1,
+        2,
+        0
+      ],
+      [
+        0,
+        3,
+        3
+      ],
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "waits": {
+      "0": 3
+    },
+    "sum_over_specifications": -728571336
+  },
+  "5": {
+    "specifications": 24300000,
+    "net": 480,
+    "code": 1005,
+    "tied": 864,
+    "reachable": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "choices": [
+      [
+        1,
+        2,
+        0
+      ],
+      [
+        0,
+        3,
+        3
+      ],
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "waits": {
+      "0": 3
+    },
+    "sum_over_specifications": -112808280000
+  }
+}

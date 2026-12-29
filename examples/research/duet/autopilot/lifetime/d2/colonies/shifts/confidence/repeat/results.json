@@ -1,0 +1,532 @@
+{
+  "census_sha256": "28304f6bd419a228d0bc41367de8b005ed09bdb52c2e78c66562cbb0db02374b",
+  "contrasts": {
+    "exposed_minus_matched": {
+      "alive": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 512,
+        "wins": 0
+      },
+      "alt_eligible": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 512,
+        "wins": 0
+      },
+      "alt_encoded": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 512,
+        "wins": 0
+      },
+      "alt_gathered": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 512,
+        "wins": 0
+      },
+      "alt_pass": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 512,
+        "wins": 0
+      },
+      "alt_reverse": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 512,
+        "wins": 0
+      },
+      "any_gradient": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 512,
+        "wins": 0
+      },
+      "eligible": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 512,
+        "wins": 0
+      },
+      "encoded": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 512,
+        "wins": 0
+      },
+      "full_gradient": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 512,
+        "wins": 0
+      },
+      "gathered": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 512,
+        "wins": 0
+      },
+      "n": 512,
+      "net": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 512,
+        "wins": 0
+      },
+      "pass": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 512,
+        "wins": 0
+      },
+      "reverse": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 512,
+        "wins": 0
+      }
+    },
+    "exposed_minus_matched_both": {
+      "alive": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 0,
+        "wins": 0
+      },
+      "alt_eligible": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 0,
+        "wins": 0
+      },
+      "alt_encoded": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 0,
+        "wins": 0
+      },
+      "alt_gathered": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 0,
+        "wins": 0
+      },
+      "alt_pass": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 0,
+        "wins": 0
+      },
+      "alt_reverse": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 0,
+        "wins": 0
+      },
+      "any_gradient": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 0,
+        "wins": 0
+      },
+      "eligible": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 0,
+        "wins": 0
+      },
+      "encoded": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 0,
+        "wins": 0
+      },
+      "full_gradient": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 0,
+        "wins": 0
+      },
+      "gathered": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 0,
+        "wins": 0
+      },
+      "n": 0,
+      "net": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 0,
+        "wins": 0
+      },
+      "pass": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 0,
+        "wins": 0
+      },
+      "reverse": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 0,
+        "wins": 0
+      }
+    },
+    "exposed_minus_slow": {
+      "alive": {
+        "losses": 436,
+        "net": -11269,
+        "p": 1.1270725851789228e-131,
+        "ties": 76,
+        "wins": 0
+      },
+      "alt_eligible": {
+        "losses": 8,
+        "net": -8,
+        "p": 0.0078125,
+        "ties": 504,
+        "wins": 0
+      },
+      "alt_encoded": {
+        "losses": 1,
+        "net": -1,
+        "p": 1.0,
+        "ties": 511,
+        "wins": 0
+      },
+      "alt_gathered": {
+        "losses": 8,
+        "net": -8,
+        "p": 0.0078125,
+        "ties": 504,
+        "wins": 0
+      },
+      "alt_pass": {
+        "losses": 1,
+        "net": -1,
+        "p": 1.0,
+        "ties": 511,
+        "wins": 0
+      },
+      "alt_reverse": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 512,
+        "wins": 0
+      },
+      "any_gradient": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 512,
+        "wins": 0
+      },
+      "eligible": {
+        "losses": 6,
+        "net": -6,
+        "p": 0.03125,
+        "ties": 506,
+        "wins": 0
+      },
+      "encoded": {
+        "losses": 1,
+        "net": -1,
+        "p": 1.0,
+        "ties": 511,
+        "wins": 0
+      },
+      "full_gradient": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 512,
+        "wins": 0
+      },
+      "gathered": {
+        "losses": 11,
+        "net": -11,
+        "p": 0.0009765625,
+        "ties": 501,
+        "wins": 0
+      },
+      "n": 512,
+      "net": {
+        "losses": 0,
+        "net": 629192,
+        "p": 3.522101828684134e-133,
+        "ties": 71,
+        "wins": 441
+      },
+      "pass": {
+        "losses": 1,
+        "net": -1,
+        "p": 1.0,
+        "ties": 511,
+        "wins": 0
+      },
+      "reverse": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 512,
+        "wins": 0
+      }
+    },
+    "exposed_minus_slow_both": {
+      "alive": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 0,
+        "wins": 0
+      },
+      "alt_eligible": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 0,
+        "wins": 0
+      },
+      "alt_encoded": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 0,
+        "wins": 0
+      },
+      "alt_gathered": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 0,
+        "wins": 0
+      },
+      "alt_pass": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 0,
+        "wins": 0
+      },
+      "alt_reverse": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 0,
+        "wins": 0
+      },
+      "any_gradient": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 0,
+        "wins": 0
+      },
+      "eligible": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 0,
+        "wins": 0
+      },
+      "encoded": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 0,
+        "wins": 0
+      },
+      "full_gradient": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 0,
+        "wins": 0
+      },
+      "gathered": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 0,
+        "wins": 0
+      },
+      "n": 0,
+      "net": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 0,
+        "wins": 0
+      },
+      "pass": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 0,
+        "wins": 0
+      },
+      "reverse": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 0,
+        "wins": 0
+      }
+    }
+  },
+  "lives": 64,
+  "pools": 512,
+  "population": {
+    "exposed": {
+      "bad": 3401429,
+      "births": 81247,
+      "choices": 37343221,
+      "died": 187632,
+      "dropped": 782087,
+      "edits": 19196,
+      "excess": 535564,
+      "extinct": 512,
+      "finish": 0,
+      "flips": 732428,
+      "gaps": 13926450,
+      "high": 39804,
+      "initial": 9484134,
+      "live": 0,
+      "net_energy": -9237611,
+      "proposed": 20187,
+      "replaced": 10348,
+      "shocks": 2928657,
+      "takes": 11789782
+    },
+    "matched": {
+      "bad": 1727871,
+      "births": 15976,
+      "choices": 14821656,
+      "died": 126584,
+      "dropped": 470241,
+      "edits": 3809,
+      "excess": 360807,
+      "extinct": 512,
+      "finish": 0,
+      "flips": 2201335,
+      "gaps": 5510482,
+      "high": 2127,
+      "initial": 9484134,
+      "live": 0,
+      "net_energy": -9374700,
+      "proposed": 3999,
+      "replaced": 6125,
+      "shocks": 0,
+      "takes": 4727556
+    },
+    "slow": {
+      "bad": 1500836282,
+      "births": 583065289,
+      "choices": 59185474881,
+      "died": 12526366,
+      "dropped": 47755209815,
+      "edits": 138825688,
+      "excess": 39632772,
+      "extinct": 71,
+      "finish": 9474729,
+      "flips": 1165838069,
+      "gaps": 21878427196,
+      "high": 1982419025,
+      "initial": 9484134,
+      "live": 112894,
+      "net_energy": 47715567638,
+      "proposed": 145768623,
+      "replaced": 570542762,
+      "shocks": 0,
+      "takes": 18702060433
+    }
+  },
+  "primary": {
+    "net": false,
+    "pass": false
+  },
+  "scheduled": 24317,
+  "tape_sha256": "d1465eae656bebde596af1e2565905f0815efc734db380adaca05f671b9f3952",
+  "totals": {
+    "exposed": {
+      "alive": 0,
+      "alt_eligible": 0,
+      "alt_encoded": 0,
+      "alt_gathered": 0,
+      "alt_pass": 0,
+      "alt_reverse": 0,
+      "any_gradient": 0,
+      "eligible": 0,
+      "encoded": 0,
+      "full_gradient": 0,
+      "gathered": 0,
+      "net": 0,
+      "pass": 0,
+      "reverse": 0
+    },
+    "matched": {
+      "alive": 0,
+      "alt_eligible": 0,
+      "alt_encoded": 0,
+      "alt_gathered": 0,
+      "alt_pass": 0,
+      "alt_reverse": 0,
+      "any_gradient": 0,
+      "eligible": 0,
+      "encoded": 0,
+      "full_gradient": 0,
+      "gathered": 0,
+      "net": 0,
+      "pass": 0,
+      "reverse": 0
+    },
+    "slow": {
+      "alive": 11269,
+      "alt_eligible": 8,
+      "alt_encoded": 1,
+      "alt_gathered": 8,
+      "alt_pass": 1,
+      "alt_reverse": 0,
+      "any_gradient": 0,
+      "eligible": 6,
+      "encoded": 1,
+      "full_gradient": 0,
+      "gathered": 11,
+      "net": -629192,
+      "pass": 1,
+      "reverse": 0
+    }
+  }
+}

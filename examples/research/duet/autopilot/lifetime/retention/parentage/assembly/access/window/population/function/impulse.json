@@ -1,0 +1,56 @@
+{
+  "active": "e63fb8332fa3635ff2d34025dbdfbc62cef1ca588481424f7ad163a3a52e89ff",
+  "after": {
+    "altered": -4,
+    "delay": 312,
+    "deviations": 0,
+    "first_deviation": null,
+    "largest_unbounded": 459,
+    "no_clipping": true,
+    "observed": -18,
+    "original": 14,
+    "predicted": -18,
+    "sensitivity": {
+      "counts": {
+        "earlier": 67,
+        "target": 1,
+        "unchanged": 16
+      },
+      "max_recorded": 84,
+      "minus_one": "unchanged",
+      "nearest_negative": -3,
+      "nearest_positive": null,
+      "plus_one": "unchanged",
+      "tested": 84
+    },
+    "shift": -3,
+    "updates": 367
+  },
+  "before": {
+    "altered": 46,
+    "delay": 288,
+    "deviations": 0,
+    "first_deviation": null,
+    "largest_unbounded": 763,
+    "no_clipping": true,
+    "observed": 90,
+    "original": -44,
+    "predicted": 90,
+    "sensitivity": {
+      "counts": {
+        "earlier": 132,
+        "target": 68,
+        "unchanged": 8
+      },
+      "max_recorded": 208,
+      "minus_one": "earlier",
+      "nearest_negative": null,
+      "nearest_positive": 8,
+      "plus_one": "unchanged",
+      "tested": 208
+    },
+    "shift": 15,
+    "updates": 333
+  },
+  "plan": "b0c77f5eb4d1c369cf67953f4920407338755285383ef365f9659537c37251fe"
+}

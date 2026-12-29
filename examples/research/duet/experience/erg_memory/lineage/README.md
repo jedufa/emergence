@@ -3,13 +3,17 @@
 [Roadmap](../../../../../../ROADMAP.md#start-here) · [Starting point](START.md) ·
 [Plan](PLAN.md) · [All measured pairs](comparisons.json) ·
 [Proof and reproduction](certificates/README.md) · [Duration](TIME.md) ·
-[Schedule checks](blocks/PLAN.md)
+[Schedule checks](blocks/README.md)
 
 Of 141 fixed simulated origins where copying won and fresh wiring
 lost, **at least 78 kept that outcome under each of three separate
 interventions**. The first prediction passed. The second, that more
 origins consistently favored copying than consistently favored fresh
 wiring, is unresolved by the full schedule totals alone.
+
+The [disjoint blocks](blocks/README.md) subsequently resolved this
+comparison to **2–72 more consistent copy wins** including the pilot.
+The intervals below preserve the original analysis of unsplit totals.
 
 ## What was held fixed
 

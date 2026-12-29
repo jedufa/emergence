@@ -1,0 +1,188 @@
+{
+  "attempts_failed": 0,
+  "bytes": 3508,
+  "elapsed": 7,
+  "export_sha256": "049f02c7ee7c230f300896821f6623984ac5f7ba6cc26705d6171b90eb605c3a",
+  "proposal": {
+    "alternative": "The visible outcome or retained trace differs by backend.",
+    "budget": {
+      "max_artifact_bytes": 2147483648,
+      "max_elapsed_seconds": 360,
+      "max_gpu_seconds": 360,
+      "max_logical_world_ticks": 2048
+    },
+    "engine_sha256": "efd658de1947820c2069694b69e1ac4704cef5d2904e4967e63e2ae146d42d42",
+    "falsifier": "Any mismatch in corresponding measured outcomes.",
+    "hypothesis": "Identical treatments and origins produce matching scientific results across backends.",
+    "parameters": {
+      "arms": [
+        "active",
+        "inactive",
+        "masked",
+        "uninformative"
+      ],
+      "backend": "cuda",
+      "batch_size": 16,
+      "checkpoint_ticks": [
+        64
+      ],
+      "cost": 0,
+      "d4": true,
+      "dispatch_ticks": 32,
+      "field": 15090929,
+      "gap_ticks": [
+        1,
+        2,
+        5
+      ],
+      "origins": [
+        15090930,
+        15090931,
+        15090932,
+        15090933
+      ],
+      "schema_version": "EIEL_DUET_D2_REQUEST_V1",
+      "states": 8,
+      "total_ticks": 128,
+      "trace": true,
+      "wall_seconds": 240,
+      "workers": 1,
+      "world_size": 32
+    },
+    "prediction": "Same reported scientific outcomes for every comparable row.",
+    "question": "Can D2 W32 distinguish histories under the same interventions across CPU and CUDA?",
+    "source_revision": "56cc2ef3d9329c1909ce6cdc6c774c14e3004bc1",
+    "template": "duet.d2.cuda.v1"
+  },
+  "summary": {
+    "analysis_sha256": "efd658de1947820c2069694b69e1ac4704cef5d2904e4967e63e2ae146d42d42",
+    "arms": [
+      {
+        "arm_id": "active",
+        "assigned_rows": 4,
+        "challenge_entrants": 4,
+        "early_extinctions": 0,
+        "informative_controls": 0,
+        "missing_rows": 0,
+        "observed_rows": 4,
+        "survived_challenge": 4
+      },
+      {
+        "arm_id": "inactive",
+        "assigned_rows": 4,
+        "challenge_entrants": 4,
+        "early_extinctions": 0,
+        "informative_controls": 0,
+        "missing_rows": 0,
+        "observed_rows": 4,
+        "survived_challenge": 4
+      },
+      {
+        "arm_id": "masked",
+        "assigned_rows": 4,
+        "challenge_entrants": 4,
+        "early_extinctions": 0,
+        "informative_controls": 4,
+        "missing_rows": 0,
+        "observed_rows": 4,
+        "survived_challenge": 4
+      },
+      {
+        "arm_id": "uninformative",
+        "assigned_rows": 4,
+        "challenge_entrants": 4,
+        "early_extinctions": 0,
+        "informative_controls": 0,
+        "missing_rows": 0,
+        "observed_rows": 4,
+        "survived_challenge": 4
+      }
+    ],
+    "assigned_rows": 16,
+    "audit_state": "verified_complete",
+    "committed_rows": 16,
+    "contradictions": [],
+    "contrasts": [
+      {
+        "comparison_id": "contrast-1",
+        "complete_pairs": 4,
+        "control_arm": "masked",
+        "effect": 0.0,
+        "excluded_pairs": 0,
+        "informative_pairs": 0,
+        "negative_pairs": 0,
+        "planned_pairs": 4,
+        "positive_pairs": 0,
+        "tied_pairs": 4,
+        "treatment_arm": "active",
+        "uncertainty": null,
+        "unit": "founder"
+      },
+      {
+        "comparison_id": "contrast-2",
+        "complete_pairs": 4,
+        "control_arm": "masked",
+        "effect": 0.0,
+        "excluded_pairs": 0,
+        "informative_pairs": 0,
+        "negative_pairs": 0,
+        "planned_pairs": 4,
+        "positive_pairs": 0,
+        "tied_pairs": 4,
+        "treatment_arm": "inactive",
+        "uncertainty": null,
+        "unit": "founder"
+      },
+      {
+        "comparison_id": "contrast-3",
+        "complete_pairs": 4,
+        "control_arm": "masked",
+        "effect": 0.0,
+        "excluded_pairs": 0,
+        "informative_pairs": 0,
+        "negative_pairs": 0,
+        "planned_pairs": 4,
+        "positive_pairs": 0,
+        "tied_pairs": 4,
+        "treatment_arm": "uninformative",
+        "uncertainty": null,
+        "unit": "founder"
+      }
+    ],
+    "controls": [
+      "All assigned origins enter at tick zero. Survival means at least one survivor.",
+      "Contrasts use the state-masked arm only when assigned."
+    ],
+    "d2": {
+      "assessment_sha256": "fb01029c98ddaf0904dafd25764737be373ab4615b12bc890552810e207b80cd",
+      "backend": "cuda",
+      "births": 397,
+      "build_sha256": "64342df7b9f2f7849865f1bc740ca0a9158dc1c822f2b5346ff82e329ffff69b",
+      "checkpoints_sha256": "c9b274eb7e3643afd6bd291646050a9703c289a7cc8bd0b4c37c3eed7ee7488f",
+      "deaths": 3938,
+      "execution_sha256": "b8a0117e46e4ff24f26ceeaf69b6567ecf648acb7d916616ba7b6e73603cb0db",
+      "extinctions": 0,
+      "logical_world_ticks": 2048,
+      "mutations": 3185,
+      "outcomes_sha256": "5889a8d8cee3cd2042418fa2bdf2dc5ef8acaa1a8028ce2ff6dc68958a5a2f5d",
+      "physical_world_ticks": 2048,
+      "plan_sha256": "b9226fddf2ce182ee580ee8d3f983ab7d39d8311db276ed4529eb5577d4d296f",
+      "semantic_sha256": "92a0536ed4008ea025e8c06ecda9dd2752b569b481a1eed8e84bcb7f2c7e2169",
+      "source_sha256": "efd658de1947820c2069694b69e1ac4704cef5d2904e4967e63e2ae146d42d42"
+    },
+    "early_extinctions": 0,
+    "independent_founders": null,
+    "limitations": [
+      "Exploratory W32 D2. Shared fields and repeated origins do not establish independent replication.",
+      "The native report and EIMF replay passed. No intelligence or Qualification claim."
+    ],
+    "missing_rows": 0,
+    "native_receipt_sha256": "e014a5a32e12fd1a45ba20bd1f2b228d42bc92a913c21e91bf8c9b6c7bda092c",
+    "observed_at": "2026-12-29T14:25:12Z",
+    "observed_founders": 4,
+    "plan_sha256": "a409575597f32461bd2d8737fbe748f8feb09b68fef4b6a36cd89e0fb6404723",
+    "snapshot_sha256": "547e5b118650af1c7aa2e26ed72b3193c80044ed98eddfbb46bab593891d0e56",
+    "source_revision": "56cc2ef3d9329c1909ce6cdc6c774c14e3004bc1",
+    "truncated": false
+  }
+}

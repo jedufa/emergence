@@ -1,0 +1,164 @@
+{
+  "assigned": 256,
+  "exposed_minus_clean": {
+    "bad": {
+      "difference": 88233634,
+      "higher": 212,
+      "lower": 22,
+      "tied": 22
+    },
+    "births": {
+      "difference": -19249091,
+      "higher": 6,
+      "lower": 227,
+      "tied": 23
+    },
+    "choices": {
+      "difference": -336223249,
+      "higher": 8,
+      "lower": 226,
+      "tied": 22
+    },
+    "died": {
+      "difference": 2863937,
+      "higher": 189,
+      "lower": 44,
+      "tied": 23
+    },
+    "dropped": {
+      "difference": -1866628197,
+      "higher": 7,
+      "lower": 227,
+      "tied": 22
+    },
+    "edits": {
+      "difference": -4583859,
+      "higher": 6,
+      "lower": 226,
+      "tied": 24
+    },
+    "excess": {
+      "difference": 7114029,
+      "higher": 185,
+      "lower": 48,
+      "tied": 23
+    },
+    "extinct": {
+      "difference": 5,
+      "higher": 5,
+      "lower": 0,
+      "tied": 251
+    },
+    "finish": {
+      "difference": -230273,
+      "higher": 45,
+      "lower": 176,
+      "tied": 35
+    },
+    "flips": {
+      "difference": -2297074,
+      "higher": 211,
+      "lower": 23,
+      "tied": 22
+    },
+    "gaps": {
+      "difference": -115343453,
+      "higher": 211,
+      "lower": 23,
+      "tied": 22
+    },
+    "high": {
+      "difference": 15915853,
+      "higher": 112,
+      "lower": 118,
+      "tied": 26
+    },
+    "initial": {
+      "difference": 0,
+      "higher": 0,
+      "lower": 0,
+      "tied": 256
+    },
+    "live": {
+      "difference": -1285,
+      "higher": 6,
+      "lower": 17,
+      "tied": 233
+    },
+    "net_energy": {
+      "difference": -1873972499,
+      "higher": 11,
+      "lower": 223,
+      "tied": 22
+    },
+    "proposed": {
+      "difference": -4813516,
+      "higher": 6,
+      "lower": 226,
+      "tied": 24
+    },
+    "replaced": {
+      "difference": -22111743,
+      "higher": 7,
+      "lower": 223,
+      "tied": 26
+    },
+    "shocks": {
+      "difference": 222111199,
+      "higher": 234,
+      "lower": 0,
+      "tied": 22
+    },
+    "takes": {
+      "difference": -114065372,
+      "higher": 30,
+      "lower": 204,
+      "tied": 22
+    }
+  },
+  "extinct_at_split": 22,
+  "totals": {
+    "clean": {
+      "bad": 636831282,
+      "births": 112844586,
+      "choices": 14825772121,
+      "died": 12247748,
+      "dropped": 7709604999,
+      "edits": 26869030,
+      "excess": 32682339,
+      "extinct": 35,
+      "finish": 4352281,
+      "flips": 114026404,
+      "gaps": 5499281929,
+      "high": 1292924024,
+      "initial": 4850533,
+      "live": 56563,
+      "net_energy": 7676424408,
+      "proposed": 28211840,
+      "replaced": 100600174,
+      "shocks": 0,
+      "takes": 4670213863
+    },
+    "exposed": {
+      "bad": 725064916,
+      "births": 93595495,
+      "choices": 14489548872,
+      "died": 15111685,
+      "dropped": 5842976802,
+      "edits": 22285171,
+      "excess": 39796368,
+      "extinct": 40,
+      "finish": 4122008,
+      "flips": 111729330,
+      "gaps": 5383938476,
+      "high": 1308839877,
+      "initial": 4850533,
+      "live": 55278,
+      "net_energy": 5802451909,
+      "proposed": 23398324,
+      "replaced": 78488431,
+      "shocks": 222111199,
+      "takes": 4556148491
+    }
+  }
+}

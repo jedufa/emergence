@@ -1,0 +1,34 @@
+{
+  "founders": 6144,
+  "arms": [
+    {
+      "arm_id": "copy",
+      "mode": 1,
+      "law": 0,
+      "intervention": 0
+    },
+    {
+      "arm_id": "copy_exchange",
+      "mode": 1,
+      "law": 2,
+      "intervention": 0
+    }
+  ],
+  "control_arm": "copy",
+  "question": "How does row exchange at birth compare with changing an older reading?",
+  "hypothesis": "Reading order dominates net duration while exchange can move in either direction.",
+  "alternative": "A large net transmission effect is hidden in a smaller group.",
+  "prediction": "In every quarter and growth mode the reading contrast exceeds five absolute exchange contrasts.",
+  "falsifier": "Any cell at or below five times the absolute exchange difference defeats the prediction.",
+  "template": "duet.vector4.panel.v1",
+  "design_role": "exploratory",
+  "prefix_ticks": 57600,
+  "challenge_ticks": 14400,
+  "max_batch_width": 128,
+  "engine_sha256": "134232be2ef8b2263668a2ec01992acc9f1bfad4fc58f1644ffa36100cc4ef51",
+  "budget": {
+    "max_gpu_seconds": 720,
+    "max_elapsed_seconds": 900,
+    "max_artifact_bytes": 8589934592
+  }
+}

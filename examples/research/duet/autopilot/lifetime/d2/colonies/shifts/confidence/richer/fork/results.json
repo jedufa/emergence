@@ -1,0 +1,82 @@
+{
+  "arms": {
+    "actual_bit": {
+      "fraction": 0.073486328125,
+      "mean_peak": 4.140869140625,
+      "mean_terminal": 1.303466796875,
+      "mutations": 17009,
+      "present": 301
+    },
+    "reverted": {
+      "fraction": 0.05810546875,
+      "mean_peak": 3.647216796875,
+      "mean_terminal": 0.843017578125,
+      "mutations": 13181,
+      "present": 238
+    }
+  },
+  "baseline": {
+    "alive": 256,
+    "code": "11141431340007052370020527373343320545177763502331704570",
+    "edit": {
+      "after": 2,
+      "before": 0,
+      "bit": 64,
+      "cue": -1,
+      "field": "rise",
+      "state": 2
+    },
+    "event": 594928,
+    "ledger_sha256": "ba6cf52a7cfa5b6dce4b6b81b3c0bbb0a509677a9b4f31d7d2c71de32d1f86bd",
+    "original": {
+      "births": 97,
+      "deaths": 7,
+      "displaced": 86,
+      "edited": 22,
+      "id": 12000095,
+      "peak": 19,
+      "peak_tick": 261729,
+      "reverted": 0,
+      "steps": 11026,
+      "terminal": 5,
+      "ticks": 1791
+    },
+    "pool": 12000095,
+    "slot": 205,
+    "source": 594705,
+    "source_code": "11141431340007052370000527373343320545177763502331704570",
+    "source_slot": 136,
+    "tick": 260353
+  },
+  "descriptive": {
+    "peak": {
+      "higher": 539,
+      "lower": 437,
+      "mean_difference": 0.49365234375,
+      "tied": 3120
+    },
+    "terminal": {
+      "higher": 255,
+      "lower": 189,
+      "mean_difference": 0.46044921875,
+      "tied": 3652
+    }
+  },
+  "pairs": 4096,
+  "presence": {
+    "both": 92,
+    "difference": 0.015380859375,
+    "losses": 146,
+    "neither": 3649,
+    "net": 63,
+    "p": 0.000972741717541898,
+    "passes": true,
+    "ties": 3741,
+    "wins": 209
+  },
+  "sha256": {
+    "futures": "b0fa83933c23379dae16e8e9e2584eef4375be2a1441890b0b408a4d884543b2",
+    "original": "e040d667e663532ad37e37e7b3a746bbc4445219d85c71ae3f026e6e13f05cf3",
+    "population": "1890d40bee9f7a87d07988e28c045441728f8c7462d8e8e9b57cd55603af20a7"
+  }
+}

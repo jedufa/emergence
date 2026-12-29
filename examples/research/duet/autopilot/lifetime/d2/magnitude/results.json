@@ -1,0 +1,438 @@
+{
+  "assignments": {
+    "level": {
+      "assigned": 256,
+      "eligible": 18620,
+      "ineligible": 0,
+      "lost": 186,
+      "tested": 70
+    },
+    "order": {
+      "assigned": 256,
+      "eligible": 15595,
+      "ineligible": 0,
+      "lost": 198,
+      "tested": 58
+    }
+  },
+  "certificates_sha256": "af996e4db211df7d7e8c008c3937c48374aa2f9b0beb3a3885582483b46cd52f",
+  "classification_sha256": "427a0bcbc54fd9b801722881fd03b2f0485f8fcd120c7febec8790706fda3ff3",
+  "conditions": {
+    "level": {
+      "methods": {
+        "affine": {
+          "all_tests": {
+            "members": 0,
+            "origins": 0
+          },
+          "amplitude_6": {
+            "members": 0,
+            "origins": 0
+          },
+          "amplitude_7": {
+            "members": 0,
+            "origins": 0
+          },
+          "both_amplitudes": {
+            "members": 0,
+            "origins": 0
+          },
+          "both_gaps": {
+            "members": 0,
+            "origins": 0
+          },
+          "fit": {
+            "members": 0,
+            "origins": 0
+          },
+          "gap_5": {
+            "members": 0,
+            "origins": 0
+          },
+          "gap_8": {
+            "members": 0,
+            "origins": 0
+          }
+        },
+        "native": {
+          "all_tests": {
+            "members": 0,
+            "origins": 0
+          },
+          "amplitude_6": {
+            "members": 0,
+            "origins": 0
+          },
+          "amplitude_7": {
+            "members": 0,
+            "origins": 0
+          },
+          "both_amplitudes": {
+            "members": 0,
+            "origins": 0
+          },
+          "both_gaps": {
+            "members": 0,
+            "origins": 0
+          },
+          "fit": {
+            "members": 0,
+            "origins": 0
+          },
+          "gap_5": {
+            "members": 0,
+            "origins": 0
+          },
+          "gap_8": {
+            "members": 0,
+            "origins": 0
+          }
+        },
+        "raw_over_48": {
+          "all_tests": {
+            "members": 0,
+            "origins": 0
+          },
+          "amplitude_6": {
+            "members": 0,
+            "origins": 0
+          },
+          "amplitude_7": {
+            "members": 0,
+            "origins": 0
+          },
+          "both_amplitudes": {
+            "members": 0,
+            "origins": 0
+          },
+          "both_gaps": {
+            "members": 0,
+            "origins": 0
+          },
+          "fit": {
+            "members": 0,
+            "origins": 0
+          },
+          "gap_5": {
+            "members": 0,
+            "origins": 0
+          },
+          "gap_8": {
+            "members": 0,
+            "origins": 0
+          }
+        },
+        "single_row": {
+          "all_tests": {
+            "members": 0,
+            "origins": 0
+          },
+          "amplitude_6": {
+            "members": 0,
+            "origins": 0
+          },
+          "amplitude_7": {
+            "members": 0,
+            "origins": 0
+          },
+          "both_amplitudes": {
+            "members": 0,
+            "origins": 0
+          },
+          "both_gaps": {
+            "members": 0,
+            "origins": 0
+          },
+          "fit": {
+            "members": 0,
+            "origins": 0
+          },
+          "gap_5": {
+            "members": 0,
+            "origins": 0
+          },
+          "gap_8": {
+            "members": 0,
+            "origins": 0
+          }
+        },
+        "threshold": {
+          "all_tests": {
+            "members": 0,
+            "origins": 0
+          },
+          "amplitude_6": {
+            "members": 0,
+            "origins": 0
+          },
+          "amplitude_7": {
+            "members": 0,
+            "origins": 0
+          },
+          "both_amplitudes": {
+            "members": 0,
+            "origins": 0
+          },
+          "both_gaps": {
+            "members": 0,
+            "origins": 0
+          },
+          "fit": {
+            "members": 0,
+            "origins": 0
+          },
+          "gap_5": {
+            "members": 0,
+            "origins": 0
+          },
+          "gap_8": {
+            "members": 0,
+            "origins": 0
+          }
+        }
+      },
+      "screen": {
+        "affine_impossible": {
+          "members": 1,
+          "origins": 1
+        },
+        "lost_when_pooled": {
+          "members": 0,
+          "origins": 0
+        },
+        "raw_6": {
+          "members": 1,
+          "origins": 1
+        },
+        "raw_7": {
+          "members": 2,
+          "origins": 2
+        },
+        "raw_both_separate": {
+          "members": 1,
+          "origins": 1
+        },
+        "raw_joint": {
+          "members": 1,
+          "origins": 1
+        },
+        "sign_joint": {
+          "members": 0,
+          "origins": 0
+        }
+      }
+    },
+    "order": {
+      "methods": {
+        "affine": {
+          "all_tests": {
+            "members": 0,
+            "origins": 0
+          },
+          "amplitude_6": {
+            "members": 0,
+            "origins": 0
+          },
+          "amplitude_7": {
+            "members": 0,
+            "origins": 0
+          },
+          "both_amplitudes": {
+            "members": 0,
+            "origins": 0
+          },
+          "both_gaps": {
+            "members": 0,
+            "origins": 0
+          },
+          "fit": {
+            "members": 0,
+            "origins": 0
+          },
+          "gap_5": {
+            "members": 0,
+            "origins": 0
+          },
+          "gap_8": {
+            "members": 0,
+            "origins": 0
+          }
+        },
+        "native": {
+          "all_tests": {
+            "members": 0,
+            "origins": 0
+          },
+          "amplitude_6": {
+            "members": 0,
+            "origins": 0
+          },
+          "amplitude_7": {
+            "members": 0,
+            "origins": 0
+          },
+          "both_amplitudes": {
+            "members": 0,
+            "origins": 0
+          },
+          "both_gaps": {
+            "members": 0,
+            "origins": 0
+          },
+          "fit": {
+            "members": 0,
+            "origins": 0
+          },
+          "gap_5": {
+            "members": 0,
+            "origins": 0
+          },
+          "gap_8": {
+            "members": 0,
+            "origins": 0
+          }
+        },
+        "raw_over_48": {
+          "all_tests": {
+            "members": 0,
+            "origins": 0
+          },
+          "amplitude_6": {
+            "members": 0,
+            "origins": 0
+          },
+          "amplitude_7": {
+            "members": 0,
+            "origins": 0
+          },
+          "both_amplitudes": {
+            "members": 0,
+            "origins": 0
+          },
+          "both_gaps": {
+            "members": 0,
+            "origins": 0
+          },
+          "fit": {
+            "members": 0,
+            "origins": 0
+          },
+          "gap_5": {
+            "members": 0,
+            "origins": 0
+          },
+          "gap_8": {
+            "members": 0,
+            "origins": 0
+          }
+        },
+        "single_row": {
+          "all_tests": {
+            "members": 0,
+            "origins": 0
+          },
+          "amplitude_6": {
+            "members": 0,
+            "origins": 0
+          },
+          "amplitude_7": {
+            "members": 0,
+            "origins": 0
+          },
+          "both_amplitudes": {
+            "members": 0,
+            "origins": 0
+          },
+          "both_gaps": {
+            "members": 0,
+            "origins": 0
+          },
+          "fit": {
+            "members": 0,
+            "origins": 0
+          },
+          "gap_5": {
+            "members": 0,
+            "origins": 0
+          },
+          "gap_8": {
+            "members": 0,
+            "origins": 0
+          }
+        },
+        "threshold": {
+          "all_tests": {
+            "members": 0,
+            "origins": 0
+          },
+          "amplitude_6": {
+            "members": 0,
+            "origins": 0
+          },
+          "amplitude_7": {
+            "members": 0,
+            "origins": 0
+          },
+          "both_amplitudes": {
+            "members": 0,
+            "origins": 0
+          },
+          "both_gaps": {
+            "members": 0,
+            "origins": 0
+          },
+          "fit": {
+            "members": 0,
+            "origins": 0
+          },
+          "gap_5": {
+            "members": 0,
+            "origins": 0
+          },
+          "gap_8": {
+            "members": 0,
+            "origins": 0
+          }
+        }
+      },
+      "screen": {
+        "affine_impossible": {
+          "members": 279,
+          "origins": 51
+        },
+        "lost_when_pooled": {
+          "members": 0,
+          "origins": 0
+        },
+        "raw_6": {
+          "members": 287,
+          "origins": 51
+        },
+        "raw_7": {
+          "members": 281,
+          "origins": 51
+        },
+        "raw_both_separate": {
+          "members": 279,
+          "origins": 51
+        },
+        "raw_joint": {
+          "members": 279,
+          "origins": 51
+        },
+        "sign_joint": {
+          "members": 0,
+          "origins": 0
+        }
+      }
+    }
+  },
+  "members": 34215,
+  "plan_sha256": "f0e1f178cfaf1b704d0b5e3e3696f97d30eb6edf8cdd9ff882af58a4b325d224",
+  "predictions": {
+    "affine_fit": false,
+    "failed_transfer": null,
+    "no_seven_action_pass": true,
+    "order_new_collision": false
+  }
+}

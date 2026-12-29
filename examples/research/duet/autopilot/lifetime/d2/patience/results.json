@@ -1,0 +1,919 @@
+{
+  "pooled_net": {
+    "full": 72018,
+    "one_step": 64847,
+    "no_bit": 64074,
+    "sham": 72018,
+    "erase": 45474,
+    "rest": -147456,
+    "retry3": 31834
+  },
+  "pooled_ticks": 147456,
+  "advantage_per_turn": {
+    "full": 0.0,
+    "one_step": 0.0486315,
+    "no_bit": 0.0538737,
+    "sham": 0.0,
+    "erase": 0.180013,
+    "rest": 1.4884033,
+    "retry3": 0.2725152
+  },
+  "domains": {
+    "stationary": {
+      "full": {
+        "net": 62976,
+        "late_net": 31488,
+        "ticks": 49152,
+        "probes": 26112,
+        "bad": 1536,
+        "missed": 0,
+        "good": 24576,
+        "loss_with_prior": 0,
+        "loss_without_prior": 1536,
+        "informative_delay": 1536,
+        "win_tie_loss_full": [
+          0,
+          256,
+          0
+        ],
+        "full_advantage_per_tick": 0.0
+      },
+      "one_step": {
+        "net": 45056,
+        "late_net": 22528,
+        "ticks": 49152,
+        "probes": 28672,
+        "bad": 4096,
+        "missed": 0,
+        "good": 24576,
+        "loss_with_prior": 0,
+        "loss_without_prior": 4096,
+        "informative_delay": 4096,
+        "win_tie_loss_full": [
+          256,
+          0,
+          0
+        ],
+        "full_advantage_per_tick": 0.3645833
+      },
+      "no_bit": {
+        "net": 48640,
+        "late_net": 24320,
+        "ticks": 49152,
+        "probes": 28160,
+        "bad": 3584,
+        "missed": 0,
+        "good": 24576,
+        "loss_with_prior": 0,
+        "loss_without_prior": 3584,
+        "informative_delay": 0,
+        "win_tie_loss_full": [
+          256,
+          0,
+          0
+        ],
+        "full_advantage_per_tick": 0.2916667
+      },
+      "sham": {
+        "net": 62976,
+        "late_net": 31488,
+        "ticks": 49152,
+        "probes": 26112,
+        "bad": 1536,
+        "missed": 0,
+        "good": 24576,
+        "loss_with_prior": 0,
+        "loss_without_prior": 1536,
+        "informative_delay": 1536,
+        "win_tie_loss_full": [
+          0,
+          256,
+          0
+        ],
+        "full_advantage_per_tick": 0.0
+      },
+      "erase": {
+        "net": 62976,
+        "late_net": 31488,
+        "ticks": 49152,
+        "probes": 26112,
+        "bad": 1536,
+        "missed": 0,
+        "good": 24576,
+        "loss_with_prior": 0,
+        "loss_without_prior": 1536,
+        "informative_delay": 1536,
+        "win_tie_loss_full": [
+          0,
+          256,
+          0
+        ],
+        "full_advantage_per_tick": 0.0
+      },
+      "rest": {
+        "net": -49152,
+        "late_net": -24576,
+        "ticks": 49152,
+        "probes": 0,
+        "bad": 0,
+        "missed": 24576,
+        "good": 0,
+        "loss_with_prior": 0,
+        "loss_without_prior": 0,
+        "informative_delay": 0,
+        "win_tie_loss_full": [
+          256,
+          0,
+          0
+        ],
+        "full_advantage_per_tick": 2.28125
+      },
+      "retry3": {
+        "net": 30720,
+        "late_net": 15360,
+        "ticks": 49152,
+        "probes": 30720,
+        "bad": 6144,
+        "missed": 0,
+        "good": 24576,
+        "loss_with_prior": 0,
+        "loss_without_prior": 6144,
+        "informative_delay": 0,
+        "win_tie_loss_full": [
+          256,
+          0,
+          0
+        ],
+        "full_advantage_per_tick": 0.65625
+      }
+    },
+    "slow": {
+      "full": {
+        "net": 22938,
+        "late_net": 10948,
+        "ticks": 49152,
+        "probes": 23526,
+        "bad": 3795,
+        "missed": 4845,
+        "good": 19731,
+        "loss_with_prior": 3419,
+        "loss_without_prior": 376,
+        "informative_delay": 3795,
+        "win_tie_loss_full": [
+          0,
+          256,
+          0
+        ],
+        "full_advantage_per_tick": 0.0
+      },
+      "one_step": {
+        "net": 28586,
+        "late_net": 13616,
+        "ticks": 49152,
+        "probes": 26158,
+        "bad": 4421,
+        "missed": 2839,
+        "good": 21737,
+        "loss_with_prior": 3717,
+        "loss_without_prior": 704,
+        "informative_delay": 4421,
+        "win_tie_loss_full": [
+          75,
+          0,
+          181
+        ],
+        "full_advantage_per_tick": -0.1149089
+      },
+      "no_bit": {
+        "net": 24350,
+        "late_net": 10973,
+        "ticks": 49152,
+        "probes": 24802,
+        "bad": 4209,
+        "missed": 3983,
+        "good": 20593,
+        "loss_with_prior": 3530,
+        "loss_without_prior": 679,
+        "informative_delay": 0,
+        "win_tie_loss_full": [
+          91,
+          0,
+          165
+        ],
+        "full_advantage_per_tick": -0.0287272
+      },
+      "sham": {
+        "net": 22938,
+        "late_net": 10948,
+        "ticks": 49152,
+        "probes": 23526,
+        "bad": 3795,
+        "missed": 4845,
+        "good": 19731,
+        "loss_with_prior": 3419,
+        "loss_without_prior": 376,
+        "informative_delay": 3795,
+        "win_tie_loss_full": [
+          0,
+          256,
+          0
+        ],
+        "full_advantage_per_tick": 0.0
+      },
+      "erase": {
+        "net": 21901,
+        "late_net": 8850,
+        "ticks": 49152,
+        "probes": 19109,
+        "bad": 2041,
+        "missed": 7508,
+        "good": 17068,
+        "loss_with_prior": 1665,
+        "loss_without_prior": 376,
+        "informative_delay": 2041,
+        "win_tie_loss_full": [
+          134,
+          0,
+          122
+        ],
+        "full_advantage_per_tick": 0.0210978
+      },
+      "rest": {
+        "net": -49152,
+        "late_net": -24576,
+        "ticks": 49152,
+        "probes": 0,
+        "bad": 0,
+        "missed": 24576,
+        "good": 0,
+        "loss_with_prior": 0,
+        "loss_without_prior": 0,
+        "informative_delay": 0,
+        "win_tie_loss_full": [
+          256,
+          0,
+          0
+        ],
+        "full_advantage_per_tick": 1.4666748
+      },
+      "retry3": {
+        "net": 15617,
+        "late_net": 7502,
+        "ticks": 49152,
+        "probes": 29221,
+        "bad": 6778,
+        "missed": 2133,
+        "good": 22443,
+        "loss_with_prior": 5681,
+        "loss_without_prior": 1097,
+        "informative_delay": 0,
+        "win_tie_loss_full": [
+          182,
+          1,
+          73
+        ],
+        "full_advantage_per_tick": 0.1489461
+      }
+    },
+    "fast": {
+      "full": {
+        "net": -13896,
+        "late_net": -5382,
+        "ticks": 49152,
+        "probes": 18228,
+        "bad": 4657,
+        "missed": 11005,
+        "good": 13571,
+        "loss_with_prior": 4249,
+        "loss_without_prior": 408,
+        "informative_delay": 4657,
+        "win_tie_loss_full": [
+          0,
+          256,
+          0
+        ],
+        "full_advantage_per_tick": 0.0
+      },
+      "one_step": {
+        "net": -8795,
+        "late_net": -4620,
+        "ticks": 49152,
+        "probes": 20297,
+        "bad": 5094,
+        "missed": 9373,
+        "good": 15203,
+        "loss_with_prior": 4797,
+        "loss_without_prior": 297,
+        "informative_delay": 5094,
+        "win_tie_loss_full": [
+          50,
+          0,
+          206
+        ],
+        "full_advantage_per_tick": -0.1037801
+      },
+      "no_bit": {
+        "net": -8916,
+        "late_net": -4647,
+        "ticks": 49152,
+        "probes": 20100,
+        "bad": 5022,
+        "missed": 9498,
+        "good": 15078,
+        "loss_with_prior": 4733,
+        "loss_without_prior": 289,
+        "informative_delay": 0,
+        "win_tie_loss_full": [
+          2,
+          0,
+          254
+        ],
+        "full_advantage_per_tick": -0.1013184
+      },
+      "sham": {
+        "net": -13896,
+        "late_net": -5382,
+        "ticks": 49152,
+        "probes": 18228,
+        "bad": 4657,
+        "missed": 11005,
+        "good": 13571,
+        "loss_with_prior": 4249,
+        "loss_without_prior": 408,
+        "informative_delay": 4657,
+        "win_tie_loss_full": [
+          0,
+          256,
+          0
+        ],
+        "full_advantage_per_tick": 0.0
+      },
+      "erase": {
+        "net": -39403,
+        "late_net": -21662,
+        "ticks": 49152,
+        "probes": 8545,
+        "bad": 2748,
+        "missed": 18779,
+        "good": 5797,
+        "loss_with_prior": 2340,
+        "loss_without_prior": 408,
+        "informative_delay": 2748,
+        "win_tie_loss_full": [
+          252,
+          1,
+          3
+        ],
+        "full_advantage_per_tick": 0.5189412
+      },
+      "rest": {
+        "net": -49152,
+        "late_net": -24576,
+        "ticks": 49152,
+        "probes": 0,
+        "bad": 0,
+        "missed": 24576,
+        "good": 0,
+        "loss_with_prior": 0,
+        "loss_without_prior": 0,
+        "informative_delay": 0,
+        "win_tie_loss_full": [
+          255,
+          0,
+          1
+        ],
+        "full_advantage_per_tick": 0.7172852
+      },
+      "retry3": {
+        "net": -14503,
+        "late_net": -7738,
+        "ticks": 49152,
+        "probes": 25921,
+        "bad": 7913,
+        "missed": 6568,
+        "good": 18008,
+        "loss_with_prior": 7486,
+        "loss_without_prior": 427,
+        "informative_delay": 0,
+        "win_tie_loss_full": [
+          135,
+          0,
+          121
+        ],
+        "full_advantage_per_tick": 0.0123494
+      }
+    },
+    "geometric": {
+      "full": {
+        "net": 1192,
+        "late_net": 1722,
+        "ticks": 49152,
+        "probes": 20000,
+        "bad": 4138,
+        "missed": 8714,
+        "good": 15862,
+        "loss_with_prior": 3600,
+        "loss_without_prior": 538,
+        "informative_delay": 4138,
+        "win_tie_loss_full": [
+          0,
+          256,
+          0
+        ],
+        "full_advantage_per_tick": 0.0
+      },
+      "one_step": {
+        "net": 6965,
+        "late_net": 3202,
+        "ticks": 49152,
+        "probes": 23125,
+        "bad": 4959,
+        "missed": 6410,
+        "good": 18166,
+        "loss_with_prior": 4331,
+        "loss_without_prior": 628,
+        "informative_delay": 4959,
+        "win_tie_loss_full": [
+          76,
+          0,
+          180
+        ],
+        "full_advantage_per_tick": -0.117452
+      },
+      "no_bit": {
+        "net": 6156,
+        "late_net": 2418,
+        "ticks": 49152,
+        "probes": 22236,
+        "bad": 4656,
+        "missed": 6996,
+        "good": 17580,
+        "loss_with_prior": 4036,
+        "loss_without_prior": 620,
+        "informative_delay": 0,
+        "win_tie_loss_full": [
+          63,
+          0,
+          193
+        ],
+        "full_advantage_per_tick": -0.1009928
+      },
+      "sham": {
+        "net": 1192,
+        "late_net": 1722,
+        "ticks": 49152,
+        "probes": 20000,
+        "bad": 4138,
+        "missed": 8714,
+        "good": 15862,
+        "loss_with_prior": 3600,
+        "loss_without_prior": 538,
+        "informative_delay": 4138,
+        "win_tie_loss_full": [
+          0,
+          256,
+          0
+        ],
+        "full_advantage_per_tick": 0.0
+      },
+      "erase": {
+        "net": -12339,
+        "late_net": -6388,
+        "ticks": 49152,
+        "probes": 13257,
+        "bad": 2456,
+        "missed": 13775,
+        "good": 10801,
+        "loss_with_prior": 1918,
+        "loss_without_prior": 538,
+        "informative_delay": 2456,
+        "win_tie_loss_full": [
+          218,
+          0,
+          38
+        ],
+        "full_advantage_per_tick": 0.2752889
+      },
+      "rest": {
+        "net": -49152,
+        "late_net": -24576,
+        "ticks": 49152,
+        "probes": 0,
+        "bad": 0,
+        "missed": 24576,
+        "good": 0,
+        "loss_with_prior": 0,
+        "loss_without_prior": 0,
+        "informative_delay": 0,
+        "win_tie_loss_full": [
+          256,
+          0,
+          0
+        ],
+        "full_advantage_per_tick": 1.0242513
+      },
+      "retry3": {
+        "net": 5145,
+        "late_net": 2716,
+        "ticks": 49152,
+        "probes": 28089,
+        "bad": 7179,
+        "missed": 3666,
+        "good": 20910,
+        "loss_with_prior": 6415,
+        "loss_without_prior": 764,
+        "informative_delay": 0,
+        "win_tie_loss_full": [
+          99,
+          0,
+          157
+        ],
+        "full_advantage_per_tick": -0.080424
+      }
+    },
+    "wake": {
+      "full": {
+        "net": 45932,
+        "late_net": 14444,
+        "ticks": 49152,
+        "probes": 24976,
+        "bad": 2483,
+        "missed": 2083,
+        "good": 22493,
+        "loss_with_prior": 1459,
+        "loss_without_prior": 1024,
+        "informative_delay": 2483,
+        "win_tie_loss_full": [
+          0,
+          256,
+          0
+        ],
+        "full_advantage_per_tick": 0.0
+      },
+      "one_step": {
+        "net": 37440,
+        "late_net": 14912,
+        "ticks": 49152,
+        "probes": 27624,
+        "bad": 4294,
+        "missed": 1246,
+        "good": 23330,
+        "loss_with_prior": 1533,
+        "loss_without_prior": 2761,
+        "informative_delay": 4294,
+        "win_tie_loss_full": [
+          218,
+          0,
+          38
+        ],
+        "full_advantage_per_tick": 0.1727702
+      },
+      "no_bit": {
+        "net": 37786,
+        "late_net": 13466,
+        "ticks": 49152,
+        "probes": 26738,
+        "bad": 3896,
+        "missed": 1734,
+        "good": 22842,
+        "loss_with_prior": 1459,
+        "loss_without_prior": 2437,
+        "informative_delay": 0,
+        "win_tie_loss_full": [
+          256,
+          0,
+          0
+        ],
+        "full_advantage_per_tick": 0.1657308
+      },
+      "sham": {
+        "net": 45932,
+        "late_net": 14444,
+        "ticks": 49152,
+        "probes": 24976,
+        "bad": 2483,
+        "missed": 2083,
+        "good": 22493,
+        "loss_with_prior": 1459,
+        "loss_without_prior": 1024,
+        "informative_delay": 2483,
+        "win_tie_loss_full": [
+          0,
+          256,
+          0
+        ],
+        "full_advantage_per_tick": 0.0
+      },
+      "erase": {
+        "net": 47089,
+        "late_net": 15601,
+        "ticks": 49152,
+        "probes": 23489,
+        "bad": 1767,
+        "missed": 2854,
+        "good": 21722,
+        "loss_with_prior": 743,
+        "loss_without_prior": 1024,
+        "informative_delay": 1767,
+        "win_tie_loss_full": [
+          126,
+          0,
+          130
+        ],
+        "full_advantage_per_tick": -0.0235392
+      },
+      "rest": {
+        "net": -49152,
+        "late_net": -24576,
+        "ticks": 49152,
+        "probes": 0,
+        "bad": 0,
+        "missed": 24576,
+        "good": 0,
+        "loss_with_prior": 0,
+        "loss_without_prior": 0,
+        "informative_delay": 0,
+        "win_tie_loss_full": [
+          256,
+          0,
+          0
+        ],
+        "full_advantage_per_tick": 1.9344889
+      },
+      "retry3": {
+        "net": 23171,
+        "late_net": 7811,
+        "ticks": 49152,
+        "probes": 30067,
+        "bad": 6501,
+        "missed": 1010,
+        "good": 23566,
+        "loss_with_prior": 2328,
+        "loss_without_prior": 4173,
+        "informative_delay": 0,
+        "win_tie_loss_full": [
+          256,
+          0,
+          0
+        ],
+        "full_advantage_per_tick": 0.4630737
+      }
+    },
+    "settle": {
+      "full": {
+        "net": 36921,
+        "late_net": 24303,
+        "ticks": 49152,
+        "probes": 25449,
+        "bad": 3431,
+        "missed": 2558,
+        "good": 22018,
+        "loss_with_prior": 3030,
+        "loss_without_prior": 401,
+        "informative_delay": 3431,
+        "win_tie_loss_full": [
+          0,
+          256,
+          0
+        ],
+        "full_advantage_per_tick": 0.0
+      },
+      "one_step": {
+        "net": 36914,
+        "late_net": 22289,
+        "ticks": 49152,
+        "probes": 27478,
+        "bad": 4277,
+        "missed": 1375,
+        "good": 23201,
+        "loss_with_prior": 3577,
+        "loss_without_prior": 700,
+        "informative_delay": 4277,
+        "win_tie_loss_full": [
+          146,
+          0,
+          110
+        ],
+        "full_advantage_per_tick": 0.0001424
+      },
+      "no_bit": {
+        "net": 36926,
+        "late_net": 24034,
+        "ticks": 49152,
+        "probes": 26578,
+        "bad": 3901,
+        "missed": 1899,
+        "good": 22677,
+        "loss_with_prior": 3235,
+        "loss_without_prior": 666,
+        "informative_delay": 0,
+        "win_tie_loss_full": [
+          99,
+          0,
+          157
+        ],
+        "full_advantage_per_tick": -0.0001017
+      },
+      "sham": {
+        "net": 36921,
+        "late_net": 24303,
+        "ticks": 49152,
+        "probes": 25449,
+        "bad": 3431,
+        "missed": 2558,
+        "good": 22018,
+        "loss_with_prior": 3030,
+        "loss_without_prior": 401,
+        "informative_delay": 3431,
+        "win_tie_loss_full": [
+          0,
+          256,
+          0
+        ],
+        "full_advantage_per_tick": 0.0
+      },
+      "erase": {
+        "net": 43396,
+        "late_net": 29500,
+        "ticks": 49152,
+        "probes": 22724,
+        "bad": 1756,
+        "missed": 3608,
+        "good": 20968,
+        "loss_with_prior": 1355,
+        "loss_without_prior": 401,
+        "informative_delay": 1756,
+        "win_tie_loss_full": [
+          88,
+          0,
+          168
+        ],
+        "full_advantage_per_tick": -0.1317342
+      },
+      "rest": {
+        "net": -49152,
+        "late_net": -24576,
+        "ticks": 49152,
+        "probes": 0,
+        "bad": 0,
+        "missed": 24576,
+        "good": 0,
+        "loss_with_prior": 0,
+        "loss_without_prior": 0,
+        "informative_delay": 0,
+        "win_tie_loss_full": [
+          256,
+          0,
+          0
+        ],
+        "full_advantage_per_tick": 1.7511597
+      },
+      "retry3": {
+        "net": 23232,
+        "late_net": 15220,
+        "ticks": 49152,
+        "probes": 30072,
+        "bad": 6498,
+        "missed": 1002,
+        "good": 23574,
+        "loss_with_prior": 5421,
+        "loss_without_prior": 1077,
+        "informative_delay": 0,
+        "win_tie_loss_full": [
+          243,
+          0,
+          13
+        ],
+        "full_advantage_per_tick": 0.2785034
+      }
+    },
+    "independent": {
+      "full": {
+        "net": -60489,
+        "late_net": -30670,
+        "ticks": 49152,
+        "probes": 11439,
+        "bad": 5711,
+        "missed": 18848,
+        "good": 5728,
+        "loss_with_prior": 5226,
+        "loss_without_prior": 485,
+        "informative_delay": 5711,
+        "win_tie_loss_full": [
+          0,
+          256,
+          0
+        ],
+        "full_advantage_per_tick": 0.0
+      },
+      "one_step": {
+        "net": -62940,
+        "late_net": -30835,
+        "ticks": 49152,
+        "probes": 13332,
+        "bad": 6704,
+        "missed": 17948,
+        "good": 6628,
+        "loss_with_prior": 6196,
+        "loss_without_prior": 508,
+        "informative_delay": 6704,
+        "win_tie_loss_full": [
+          156,
+          2,
+          98
+        ],
+        "full_advantage_per_tick": 0.0498657
+      },
+      "no_bit": {
+        "net": -62584,
+        "late_net": -30839,
+        "ticks": 49152,
+        "probes": 12520,
+        "bad": 6336,
+        "missed": 18392,
+        "good": 6184,
+        "loss_with_prior": 5811,
+        "loss_without_prior": 525,
+        "informative_delay": 0,
+        "win_tie_loss_full": [
+          136,
+          0,
+          120
+        ],
+        "full_advantage_per_tick": 0.0426229
+      },
+      "sham": {
+        "net": -60489,
+        "late_net": -30670,
+        "ticks": 49152,
+        "probes": 11439,
+        "bad": 5711,
+        "missed": 18848,
+        "good": 5728,
+        "loss_with_prior": 5226,
+        "loss_without_prior": 485,
+        "informative_delay": 5711,
+        "win_tie_loss_full": [
+          0,
+          256,
+          0
+        ],
+        "full_advantage_per_tick": 0.0
+      },
+      "erase": {
+        "net": -55280,
+        "late_net": -27532,
+        "ticks": 49152,
+        "probes": 6020,
+        "bad": 3019,
+        "missed": 21575,
+        "good": 3001,
+        "loss_with_prior": 2534,
+        "loss_without_prior": 485,
+        "informative_delay": 3019,
+        "win_tie_loss_full": [
+          74,
+          0,
+          182
+        ],
+        "full_advantage_per_tick": -0.1059774
+      },
+      "rest": {
+        "net": -49152,
+        "late_net": -24576,
+        "ticks": 49152,
+        "probes": 0,
+        "bad": 0,
+        "missed": 24576,
+        "good": 0,
+        "loss_with_prior": 0,
+        "loss_without_prior": 0,
+        "informative_delay": 0,
+        "win_tie_loss_full": [
+          22,
+          0,
+          234
+        ],
+        "full_advantage_per_tick": -0.2306519
+      },
+      "retry3": {
+        "net": -68830,
+        "late_net": -34395,
+        "ticks": 49152,
+        "probes": 19930,
+        "bad": 9944,
+        "missed": 14590,
+        "good": 9986,
+        "loss_with_prior": 9457,
+        "loss_without_prior": 487,
+        "informative_delay": 0,
+        "win_tie_loss_full": [
+          182,
+          8,
+          66
+        ],
+        "full_advantage_per_tick": 0.1696981
+      }
+    }
+  }
+}

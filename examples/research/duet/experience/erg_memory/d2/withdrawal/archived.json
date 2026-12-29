@@ -1,0 +1,434 @@
+{
+  "stock-16": {
+    "audit_state": "verified_complete",
+    "controls": "Archived stock, switched and sham. No independent replication.",
+    "elapsed_seconds": 2.268558979034424,
+    "entry_sha256": "f10e78ad4aca4289e8d14ee99f180147a9b1e818f73d8876a06d2020d81a7e38",
+    "result": {
+      "case_id": "stock-16",
+      "cohort": {
+        "assigned": 512,
+        "early_losses": 384,
+        "entrants": 126,
+        "entry_loss_seeds": [
+          1784231680,
+          1793242918
+        ],
+        "entry_losses": 2,
+        "entry_tick": 57600,
+        "sample_tick": 57596,
+        "sampled": 128
+      },
+      "complete_without_harvest_verdict": "INSUFFICIENT_EXPOSURE",
+      "execution_authority": false,
+      "facts": {
+        "Assigned founders": "512",
+        "Completed with both actions and both surviving signs in each change window": "13",
+        "Entered the assay": "126",
+        "Gather actions": "1416",
+        "Live decisions / scheduled": "13215 / 17968",
+        "Net energy": "-6339",
+        "Sampled individuals": "128",
+        "Switched and sham counters": "Identical for every paired copy"
+      },
+      "kind": "history",
+      "learning": "UNASSESSED",
+      "limitation": "The other copies need separate checks. Archived counts cannot establish a subsequent middle choice after feedback or an effect on learning.",
+      "next_test": "Does a surviving sample at the middle scent alter a later choice?",
+      "observation": "Of 256 switched copies scheduled at stock 16, 137 completed the schedule. 58 of those never gathered and received no gathering feedback.",
+      "ok": true,
+      "receipt_sha256": "af3133823296069f47be19a8d6a0314b41cf849a92ed26a91d2243b8a3ed359c",
+      "references": {
+        "evidence.json": "63d5c380f0f617826d040ef81bfa173d32c592a39578d9f0a801a72555418b76",
+        "verdict.json": "169534fa1f6dda5755e8fce35a0881fffe0b2e5e03d61d998959431961b2393c"
+      },
+      "rival": "A fixed reluctance to gather can produce complete schedules without testing the food.",
+      "scheduled": false,
+      "stock": "16",
+      "switch": {
+        "complete": 137,
+        "complete_both_signs": 13,
+        "complete_without_harvest": 58,
+        "copies": 256,
+        "gather": 1416,
+        "net": -6339,
+        "ticks": 13215,
+        "windows": [
+          {
+            "both": 83,
+            "both_signs_copies": 51,
+            "correct": 1557,
+            "feedback_copies": 94,
+            "gather": 384,
+            "gathering_copies": 94,
+            "live": 3770,
+            "live_copies": 252,
+            "negative": 185,
+            "phase": "entry",
+            "positive": 191,
+            "rest": 2731,
+            "scheduled": 4096
+          },
+          {
+            "both": 89,
+            "both_signs_copies": 39,
+            "correct": 1358,
+            "feedback_copies": 101,
+            "gather": 355,
+            "gathering_copies": 102,
+            "live": 3015,
+            "live_copies": 195,
+            "negative": 170,
+            "phase": "first",
+            "positive": 181,
+            "rest": 2344,
+            "scheduled": 4096
+          },
+          {
+            "both": 78,
+            "both_signs_copies": 30,
+            "correct": 1092,
+            "feedback_copies": 84,
+            "gather": 279,
+            "gathering_copies": 86,
+            "live": 2333,
+            "live_copies": 159,
+            "negative": 137,
+            "phase": "second",
+            "positive": 137,
+            "rest": 1903,
+            "scheduled": 4096
+          }
+        ]
+      },
+      "validity": "VALID",
+      "verdict": "INCONCLUSIVE"
+    },
+    "science_revision": "5664d9ecd96c870fa596234ccf9571dd5f95e9b8",
+    "sha256": "d7d2dd31249cc91d27bad9c9b5f1ccbf8bbe36beb7d418ebf2d36735dfb0bb0e"
+  },
+  "stock-32": {
+    "audit_state": "verified_complete",
+    "controls": "Archived stock, switched and sham. No independent replication.",
+    "elapsed_seconds": 2.5477418899536133,
+    "entry_sha256": "78b38159ae9455647d1ee789f3b01a2f954ca87f43056787b11a611d844c4baf",
+    "result": {
+      "case_id": "stock-32",
+      "cohort": {
+        "assigned": 512,
+        "early_losses": 384,
+        "entrants": 126,
+        "entry_loss_seeds": [
+          1784231680,
+          1793242918
+        ],
+        "entry_losses": 2,
+        "entry_tick": 57600,
+        "sample_tick": 57596,
+        "sampled": 128
+      },
+      "complete_without_harvest_verdict": "INSUFFICIENT_EXPOSURE",
+      "execution_authority": false,
+      "facts": {
+        "Assigned founders": "512",
+        "Completed with both actions and both surviving signs in each change window": "12",
+        "Entered the assay": "126",
+        "Gather actions": "2858",
+        "Live decisions / scheduled": "12767 / 17968",
+        "Net energy": "-8083",
+        "Sampled individuals": "128",
+        "Switched and sham counters": "Identical for every paired copy"
+      },
+      "kind": "history",
+      "learning": "UNASSESSED",
+      "limitation": "The other copies need separate checks. Archived counts cannot establish a subsequent middle choice after feedback or an effect on learning.",
+      "next_test": "Does a surviving sample at the middle scent alter a later choice?",
+      "observation": "Of 256 switched copies scheduled at stock 32, 127 completed the schedule. 16 of those never gathered and received no gathering feedback.",
+      "ok": true,
+      "receipt_sha256": "bf80e0314d6dfda468fd80b2a6745f1edfc9471bbf0881694a23fb9c7e74fbe7",
+      "references": {
+        "evidence.json": "bc21fc6701b9e46c059d4b31ca0d4137788d69d56556edfba63145fc6f276243",
+        "verdict.json": "ec366a9bb2ff55b3efe5e3317bf548af382b1d39a8942dfb131b64695227ba28"
+      },
+      "rival": "A fixed reluctance to gather can produce complete schedules without testing the food.",
+      "scheduled": false,
+      "stock": "32",
+      "switch": {
+        "complete": 127,
+        "complete_both_signs": 12,
+        "complete_without_harvest": 16,
+        "copies": 256,
+        "gather": 2858,
+        "net": -8083,
+        "ticks": 12767,
+        "windows": [
+          {
+            "both": 152,
+            "both_signs_copies": 119,
+            "correct": 1513,
+            "feedback_copies": 183,
+            "gather": 951,
+            "gathering_copies": 184,
+            "live": 3785,
+            "live_copies": 252,
+            "negative": 460,
+            "phase": "entry",
+            "positive": 475,
+            "rest": 2067,
+            "scheduled": 4096
+          },
+          {
+            "both": 137,
+            "both_signs_copies": 70,
+            "correct": 1303,
+            "feedback_copies": 158,
+            "gather": 670,
+            "gathering_copies": 160,
+            "live": 2892,
+            "live_copies": 193,
+            "negative": 336,
+            "phase": "first",
+            "positive": 320,
+            "rest": 1977,
+            "scheduled": 4096
+          },
+          {
+            "both": 109,
+            "both_signs_copies": 39,
+            "correct": 1040,
+            "feedback_copies": 117,
+            "gather": 434,
+            "gathering_copies": 123,
+            "live": 2199,
+            "live_copies": 147,
+            "negative": 199,
+            "phase": "second",
+            "positive": 220,
+            "rest": 1610,
+            "scheduled": 4096
+          }
+        ]
+      },
+      "validity": "VALID",
+      "verdict": "INCONCLUSIVE"
+    },
+    "science_revision": "5664d9ecd96c870fa596234ccf9571dd5f95e9b8",
+    "sha256": "bd63e6342e57b723a7af14ec224def2938539b8cc0fb245275f76960cb560f30"
+  },
+  "stock-64": {
+    "audit_state": "verified_complete",
+    "controls": "Archived stock, switched and sham. No independent replication.",
+    "elapsed_seconds": 2.2693631649017334,
+    "entry_sha256": "ad68d441a2235ea57ff1ecea10ca1d8c294ed7bdfe1d03e0c2b76e38725c1f4a",
+    "result": {
+      "case_id": "stock-64",
+      "cohort": {
+        "assigned": 512,
+        "early_losses": 384,
+        "entrants": 126,
+        "entry_loss_seeds": [
+          1784231680,
+          1793242918
+        ],
+        "entry_losses": 2,
+        "entry_tick": 57600,
+        "sample_tick": 57596,
+        "sampled": 128
+      },
+      "complete_without_harvest_verdict": "INSUFFICIENT_EXPOSURE",
+      "execution_authority": false,
+      "facts": {
+        "Assigned founders": "512",
+        "Completed with both actions and both surviving signs in each change window": "12",
+        "Entered the assay": "126",
+        "Gather actions": "5538",
+        "Live decisions / scheduled": "11567 / 17968",
+        "Net energy": "-9735",
+        "Sampled individuals": "128",
+        "Switched and sham counters": "Identical for every paired copy"
+      },
+      "kind": "history",
+      "learning": "UNASSESSED",
+      "limitation": "The other copies need separate checks. Archived counts cannot establish a subsequent middle choice after feedback or an effect on learning.",
+      "next_test": "Does a surviving sample at the middle scent alter a later choice?",
+      "observation": "Of 256 switched copies scheduled at stock 64, 96 completed the schedule. 0 of those never gathered and received no gathering feedback.",
+      "ok": true,
+      "receipt_sha256": "ba71af90dbcf7db448708b17335947274070d89a66488818603f70cbd2824f33",
+      "references": {
+        "evidence.json": "6fb7bb6af63eeafba507f53fb59d99f891f896511e1100aab9c7efae30bb0b3e",
+        "verdict.json": "e885efa8f7a726870973446a045eede22ac2ccc2b8957084ba915dcadb8a5c6e"
+      },
+      "rival": "A fixed reluctance to gather can produce complete schedules without testing the food.",
+      "scheduled": false,
+      "stock": "64",
+      "switch": {
+        "complete": 96,
+        "complete_both_signs": 12,
+        "complete_without_harvest": 0,
+        "copies": 256,
+        "gather": 5538,
+        "net": -9735,
+        "ticks": 11567,
+        "windows": [
+          {
+            "both": 118,
+            "both_signs_copies": 203,
+            "correct": 1570,
+            "feedback_copies": 242,
+            "gather": 2254,
+            "gathering_copies": 242,
+            "live": 3666,
+            "live_copies": 252,
+            "negative": 1111,
+            "phase": "entry",
+            "positive": 1113,
+            "rest": 900,
+            "scheduled": 4096
+          },
+          {
+            "both": 111,
+            "both_signs_copies": 109,
+            "correct": 1179,
+            "feedback_copies": 178,
+            "gather": 1143,
+            "gathering_copies": 182,
+            "live": 2610,
+            "live_copies": 182,
+            "negative": 575,
+            "phase": "first",
+            "positive": 536,
+            "rest": 1263,
+            "scheduled": 4096
+          },
+          {
+            "both": 89,
+            "both_signs_copies": 50,
+            "correct": 785,
+            "feedback_copies": 114,
+            "gather": 582,
+            "gathering_copies": 118,
+            "live": 1709,
+            "live_copies": 120,
+            "negative": 278,
+            "phase": "second",
+            "positive": 283,
+            "rest": 1027,
+            "scheduled": 4096
+          }
+        ]
+      },
+      "validity": "VALID",
+      "verdict": "INCONCLUSIVE"
+    },
+    "science_revision": "5664d9ecd96c870fa596234ccf9571dd5f95e9b8",
+    "sha256": "3d0ca5b688301a486e3397b83b6d07db8bb62e9448b912e9d341728b98dcf81c"
+  },
+  "stock-abundant": {
+    "audit_state": "verified_complete",
+    "controls": "Archived stock, switched and sham. No independent replication.",
+    "elapsed_seconds": 2.386997938156128,
+    "entry_sha256": "cfea62d13fad1d87fb7f991789c76de620b9830a7c55604a19e65fecca56216e",
+    "result": {
+      "case_id": "stock-abundant",
+      "cohort": {
+        "assigned": 512,
+        "early_losses": 384,
+        "entrants": 126,
+        "entry_loss_seeds": [
+          1784231680,
+          1793242918
+        ],
+        "entry_losses": 2,
+        "entry_tick": 57600,
+        "sample_tick": 57596,
+        "sampled": 128
+      },
+      "complete_without_harvest_verdict": "INSUFFICIENT_EXPOSURE",
+      "execution_authority": false,
+      "facts": {
+        "Assigned founders": "512",
+        "Completed with both actions and both surviving signs in each change window": "29",
+        "Entered the assay": "126",
+        "Gather actions": "8000",
+        "Live decisions / scheduled": "11194 / 17968",
+        "Net energy": "-11444",
+        "Sampled individuals": "128",
+        "Switched and sham counters": "Identical for every paired copy"
+      },
+      "kind": "history",
+      "learning": "UNASSESSED",
+      "limitation": "The other copies need separate checks. Archived counts cannot establish a subsequent middle choice after feedback or an effect on learning.",
+      "next_test": "Does a surviving sample at the middle scent alter a later choice?",
+      "observation": "Of 256 switched copies scheduled at stock abundant, 78 completed the schedule. 0 of those never gathered and received no gathering feedback.",
+      "ok": true,
+      "receipt_sha256": "844002c0ec9b3db51f2cd8cc01e9a9348781ab0500f6fb10836252dd18c65d13",
+      "references": {
+        "evidence.json": "4f59a7843215e83a4f6fd474857fb2f1d2b0d828c1be053ca3e31926ba2f9474",
+        "verdict.json": "b9dbb7f95ca4df33259a2afb85cef257d6e2408c6f6708ac0dcea50e6a906295"
+      },
+      "rival": "A fixed reluctance to gather can produce complete schedules without testing the food.",
+      "scheduled": false,
+      "stock": "abundant",
+      "switch": {
+        "complete": 78,
+        "complete_both_signs": 29,
+        "complete_without_harvest": 0,
+        "copies": 256,
+        "gather": 8000,
+        "net": -11444,
+        "ticks": 11194,
+        "windows": [
+          {
+            "both": 59,
+            "both_signs_copies": 241,
+            "correct": 1707,
+            "feedback_copies": 248,
+            "gather": 3308,
+            "gathering_copies": 248,
+            "live": 3702,
+            "live_copies": 252,
+            "negative": 1636,
+            "phase": "entry",
+            "positive": 1636,
+            "rest": 129,
+            "scheduled": 4096
+          },
+          {
+            "both": 92,
+            "both_signs_copies": 153,
+            "correct": 1159,
+            "feedback_copies": 176,
+            "gather": 1626,
+            "gathering_copies": 178,
+            "live": 2549,
+            "live_copies": 179,
+            "negative": 803,
+            "phase": "first",
+            "positive": 783,
+            "rest": 734,
+            "scheduled": 4096
+          },
+          {
+            "both": 66,
+            "both_signs_copies": 84,
+            "correct": 668,
+            "feedback_copies": 103,
+            "gather": 775,
+            "gathering_copies": 104,
+            "live": 1485,
+            "live_copies": 108,
+            "negative": 383,
+            "phase": "second",
+            "positive": 371,
+            "rest": 603,
+            "scheduled": 4096
+          }
+        ]
+      },
+      "validity": "VALID",
+      "verdict": "INCONCLUSIVE"
+    },
+    "science_revision": "5664d9ecd96c870fa596234ccf9571dd5f95e9b8",
+    "sha256": "89193da6d4c2c1f2fe7e61b4a2ffe5b9efeef2b065390fcddf33fdc0d87b842d"
+  }
+}

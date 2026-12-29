@@ -1,0 +1,1335 @@
+{
+  "archived": {},
+  "controls": {
+    "-1": {
+      "eight": {
+        "after_change": 1,
+        "fourth": {
+          "answers": 128,
+          "complete": 32,
+          "energy": 320,
+          "natural": 8,
+          "paired": 32,
+          "pairs": 32,
+          "passes": 1,
+          "ready": 32,
+          "unfiltered": 32
+        },
+        "lengths": {
+          "1_1": 8,
+          "2_2": 8,
+          "2_5": 8,
+          "5_2": 8,
+          "5_5": 8
+        },
+        "second": {
+          "answers": 32,
+          "complete": 8,
+          "energy": 80,
+          "natural": 2,
+          "paired": 8,
+          "pairs": 8,
+          "passes": 1,
+          "ready": 8,
+          "unfiltered": 8
+        },
+        "signature": {
+          "0": [
+            -1,
+            1,
+            1,
+            -1
+          ],
+          "1": [
+            1,
+            -1,
+            1,
+            -1
+          ],
+          "2": [
+            -1,
+            -1,
+            -1,
+            1
+          ],
+          "3": [
+            1,
+            1,
+            -1,
+            1
+          ],
+          "4": [
+            -1,
+            -1,
+            1,
+            1
+          ],
+          "5": [
+            1,
+            1,
+            -1,
+            -1
+          ],
+          "6": [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "7": [
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "third": {
+          "answers": 64,
+          "complete": 16,
+          "energy": 160,
+          "natural": 0,
+          "paired": 16,
+          "pairs": 16,
+          "passes": 1,
+          "ready": 16,
+          "unfiltered": 16
+        },
+        "transfer": {
+          "answers": 128,
+          "changed_answers": 64,
+          "changed_paired": 16,
+          "changed_pairs": 16,
+          "changed_ready": 16,
+          "complete": 32,
+          "energy": 320,
+          "natural": 8,
+          "paired": 32,
+          "pairs": 32,
+          "passes": 1,
+          "ready": 32,
+          "same_answers": 64,
+          "same_paired": 16,
+          "same_pairs": 16,
+          "same_ready": 16,
+          "unfiltered": 32
+        }
+      },
+      "four": {
+        "fourth": {
+          "answers": 128,
+          "complete": 32,
+          "energy": 320,
+          "natural": 0,
+          "paired": 32,
+          "pairs": 32,
+          "passes": 1,
+          "ready": 32,
+          "unfiltered": 32
+        },
+        "lengths": {
+          "1_1": 8,
+          "2_2": 0,
+          "2_5": 0,
+          "5_2": 0,
+          "5_5": 8
+        },
+        "screen": {
+          "answers": 32,
+          "common": 8,
+          "complete": 8,
+          "different": 8,
+          "distinct": 8,
+          "exposed": 8,
+          "first": 8,
+          "intact": 32,
+          "intact_energy": 80,
+          "natural": 0,
+          "natural_ready": 0,
+          "no_first_paired": 0,
+          "no_first_ready": 8,
+          "paired": 8,
+          "passes": 1,
+          "ready": 8,
+          "recent": 16,
+          "recent_energy": -48,
+          "safe": 8,
+          "swapped": 0,
+          "swapped_energy": -176,
+          "unfiltered": 8
+        },
+        "second": {
+          "answers": 32,
+          "complete": 8,
+          "energy": 80,
+          "natural": 0,
+          "paired": 8,
+          "pairs": 8,
+          "passes": 1,
+          "ready": 8,
+          "unfiltered": 8
+        },
+        "third": {
+          "answers": 64,
+          "complete": 16,
+          "energy": 160,
+          "natural": 0,
+          "paired": 16,
+          "pairs": 16,
+          "passes": 1,
+          "ready": 16,
+          "unfiltered": 16
+        },
+        "transfer": {
+          "answers": 64,
+          "changed_answers": 0,
+          "changed_paired": 0,
+          "changed_pairs": 16,
+          "changed_ready": 16,
+          "complete": 32,
+          "energy": -192,
+          "natural": 0,
+          "paired": 16,
+          "pairs": 32,
+          "passes": 0,
+          "ready": 32,
+          "same_answers": 64,
+          "same_paired": 16,
+          "same_pairs": 16,
+          "same_ready": 16,
+          "unfiltered": 16
+        }
+      },
+      "once": {
+        "fourth": {
+          "answers": 64,
+          "complete": 32,
+          "energy": -192,
+          "natural": 0,
+          "paired": 0,
+          "pairs": 32,
+          "passes": 0,
+          "ready": 32,
+          "unfiltered": 0
+        },
+        "lengths": {
+          "1_1": 0,
+          "2_2": 0,
+          "2_5": 0,
+          "5_2": 0,
+          "5_5": 0
+        },
+        "second": {
+          "answers": 16,
+          "complete": 8,
+          "energy": -48,
+          "natural": 0,
+          "paired": 0,
+          "pairs": 8,
+          "passes": 0,
+          "ready": 8,
+          "unfiltered": 0
+        },
+        "third": {
+          "answers": 32,
+          "complete": 16,
+          "energy": -96,
+          "natural": 0,
+          "paired": 0,
+          "pairs": 16,
+          "passes": 0,
+          "ready": 16,
+          "unfiltered": 0
+        },
+        "transfer": {
+          "answers": 64,
+          "changed_answers": 32,
+          "changed_paired": 0,
+          "changed_pairs": 16,
+          "changed_ready": 16,
+          "complete": 32,
+          "energy": -192,
+          "natural": 0,
+          "paired": 0,
+          "pairs": 32,
+          "passes": 0,
+          "ready": 32,
+          "same_answers": 32,
+          "same_paired": 0,
+          "same_pairs": 16,
+          "same_ready": 16,
+          "unfiltered": 0
+        }
+      },
+      "persist": {
+        "fourth": {
+          "answers": 64,
+          "complete": 32,
+          "energy": -192,
+          "natural": 0,
+          "paired": 0,
+          "pairs": 32,
+          "passes": 0,
+          "ready": 32,
+          "unfiltered": 0
+        },
+        "lengths": {
+          "1_1": 0,
+          "2_2": 0,
+          "2_5": 0,
+          "5_2": 0,
+          "5_5": 0
+        },
+        "second": {
+          "answers": 16,
+          "complete": 8,
+          "energy": -48,
+          "natural": 0,
+          "paired": 0,
+          "pairs": 8,
+          "passes": 0,
+          "ready": 8,
+          "unfiltered": 0
+        },
+        "third": {
+          "answers": 32,
+          "complete": 16,
+          "energy": -96,
+          "natural": 0,
+          "paired": 0,
+          "pairs": 16,
+          "passes": 0,
+          "ready": 16,
+          "unfiltered": 0
+        },
+        "transfer": {
+          "answers": 64,
+          "changed_answers": 32,
+          "changed_paired": 0,
+          "changed_pairs": 16,
+          "changed_ready": 16,
+          "complete": 32,
+          "energy": -192,
+          "natural": 0,
+          "paired": 0,
+          "pairs": 32,
+          "passes": 0,
+          "ready": 32,
+          "same_answers": 32,
+          "same_paired": 0,
+          "same_pairs": 16,
+          "same_ready": 16,
+          "unfiltered": 0
+        }
+      },
+      "recall": {
+        "fourth": {
+          "answers": 128,
+          "complete": 32,
+          "energy": 320,
+          "natural": 0,
+          "paired": 32,
+          "pairs": 32,
+          "passes": 1,
+          "ready": 32,
+          "unfiltered": 32
+        },
+        "lengths": {
+          "1_1": 8,
+          "2_2": 8,
+          "2_5": 8,
+          "5_2": 8,
+          "5_5": 8
+        },
+        "second": {
+          "answers": 32,
+          "complete": 8,
+          "energy": 80,
+          "natural": 2,
+          "paired": 8,
+          "pairs": 8,
+          "passes": 1,
+          "ready": 8,
+          "unfiltered": 8
+        },
+        "third": {
+          "answers": 32,
+          "complete": 16,
+          "energy": -96,
+          "natural": 0,
+          "paired": 0,
+          "pairs": 16,
+          "passes": 0,
+          "ready": 16,
+          "unfiltered": 0
+        },
+        "transfer": {
+          "answers": 64,
+          "changed_answers": 0,
+          "changed_paired": 0,
+          "changed_pairs": 16,
+          "changed_ready": 16,
+          "complete": 32,
+          "energy": -192,
+          "natural": 4,
+          "paired": 16,
+          "pairs": 32,
+          "passes": 0,
+          "ready": 32,
+          "same_answers": 64,
+          "same_paired": 16,
+          "same_pairs": 16,
+          "same_ready": 16,
+          "unfiltered": 16
+        }
+      },
+      "relation": {
+        "fourth": {
+          "answers": 128,
+          "complete": 32,
+          "energy": 320,
+          "natural": 8,
+          "paired": 32,
+          "pairs": 32,
+          "passes": 1,
+          "ready": 32,
+          "unfiltered": 32
+        },
+        "lengths": {
+          "1_1": 8,
+          "2_2": 8,
+          "2_5": 8,
+          "5_2": 8,
+          "5_5": 8
+        },
+        "second": {
+          "answers": 32,
+          "complete": 8,
+          "energy": 80,
+          "natural": 2,
+          "paired": 8,
+          "pairs": 8,
+          "passes": 1,
+          "ready": 8,
+          "unfiltered": 8
+        },
+        "third": {
+          "answers": 64,
+          "complete": 16,
+          "energy": 160,
+          "natural": 0,
+          "paired": 16,
+          "pairs": 16,
+          "passes": 1,
+          "ready": 16,
+          "unfiltered": 16
+        },
+        "transfer": {
+          "answers": 128,
+          "changed_answers": 64,
+          "changed_paired": 16,
+          "changed_pairs": 16,
+          "changed_ready": 16,
+          "complete": 32,
+          "energy": 320,
+          "natural": 8,
+          "paired": 32,
+          "pairs": 32,
+          "passes": 1,
+          "ready": 32,
+          "same_answers": 64,
+          "same_paired": 16,
+          "same_pairs": 16,
+          "same_ready": 16,
+          "unfiltered": 32
+        }
+      },
+      "reset": {
+        "fourth": {
+          "answers": 64,
+          "complete": 32,
+          "energy": -192,
+          "natural": 0,
+          "paired": 0,
+          "pairs": 32,
+          "passes": 0,
+          "ready": 32,
+          "unfiltered": 0
+        },
+        "lengths": {
+          "1_1": 0,
+          "2_2": 0,
+          "2_5": 0,
+          "5_2": 0,
+          "5_5": 0
+        },
+        "second": {
+          "answers": 16,
+          "complete": 8,
+          "energy": -48,
+          "natural": 0,
+          "paired": 0,
+          "pairs": 8,
+          "passes": 0,
+          "ready": 8,
+          "unfiltered": 0
+        },
+        "third": {
+          "answers": 32,
+          "complete": 16,
+          "energy": -96,
+          "natural": 0,
+          "paired": 0,
+          "pairs": 16,
+          "passes": 0,
+          "ready": 16,
+          "unfiltered": 0
+        },
+        "transfer": {
+          "answers": 64,
+          "changed_answers": 32,
+          "changed_paired": 0,
+          "changed_pairs": 16,
+          "changed_ready": 16,
+          "complete": 32,
+          "energy": -192,
+          "natural": 0,
+          "paired": 0,
+          "pairs": 32,
+          "passes": 0,
+          "ready": 32,
+          "same_answers": 32,
+          "same_paired": 0,
+          "same_pairs": 16,
+          "same_ready": 16,
+          "unfiltered": 0
+        }
+      },
+      "six": {
+        "after_change": -1,
+        "fourth": {
+          "answers": 128,
+          "complete": 32,
+          "energy": 320,
+          "natural": 8,
+          "paired": 32,
+          "pairs": 32,
+          "passes": 1,
+          "ready": 32,
+          "unfiltered": 32
+        },
+        "lengths": {
+          "1_1": 8,
+          "2_2": 8,
+          "2_5": 8,
+          "5_2": 8,
+          "5_5": 8
+        },
+        "second": {
+          "answers": 32,
+          "complete": 8,
+          "energy": 80,
+          "natural": 2,
+          "paired": 8,
+          "pairs": 8,
+          "passes": 1,
+          "ready": 8,
+          "unfiltered": 8
+        },
+        "signature": {
+          "0": [
+            -1,
+            1,
+            1,
+            -1
+          ],
+          "1": [
+            1,
+            -1,
+            1,
+            -1
+          ],
+          "2": [
+            -1,
+            -1,
+            -1,
+            1
+          ],
+          "3": [
+            1,
+            1,
+            -1,
+            1
+          ],
+          "4": [
+            -1,
+            -1,
+            1,
+            1
+          ],
+          "5": [
+            1,
+            1,
+            -1,
+            -1
+          ]
+        },
+        "third": {
+          "answers": 64,
+          "complete": 16,
+          "energy": 160,
+          "natural": 0,
+          "paired": 16,
+          "pairs": 16,
+          "passes": 1,
+          "ready": 16,
+          "unfiltered": 16
+        },
+        "transfer": {
+          "answers": 128,
+          "changed_answers": 64,
+          "changed_paired": 16,
+          "changed_pairs": 16,
+          "changed_ready": 16,
+          "complete": 32,
+          "energy": 320,
+          "natural": 8,
+          "paired": 32,
+          "pairs": 32,
+          "passes": 1,
+          "ready": 32,
+          "same_answers": 64,
+          "same_paired": 16,
+          "same_pairs": 16,
+          "same_ready": 16,
+          "unfiltered": 32
+        }
+      },
+      "toggle": {
+        "fourth": {
+          "answers": 64,
+          "complete": 32,
+          "energy": -192,
+          "natural": 0,
+          "paired": 0,
+          "pairs": 32,
+          "passes": 0,
+          "ready": 32,
+          "unfiltered": 0
+        },
+        "lengths": {
+          "1_1": 0,
+          "2_2": 0,
+          "2_5": 0,
+          "5_2": 0,
+          "5_5": 0
+        },
+        "second": {
+          "answers": 16,
+          "complete": 8,
+          "energy": -48,
+          "natural": 0,
+          "paired": 0,
+          "pairs": 8,
+          "passes": 0,
+          "ready": 8,
+          "unfiltered": 0
+        },
+        "third": {
+          "answers": 32,
+          "complete": 16,
+          "energy": -96,
+          "natural": 0,
+          "paired": 0,
+          "pairs": 16,
+          "passes": 0,
+          "ready": 16,
+          "unfiltered": 0
+        },
+        "transfer": {
+          "answers": 64,
+          "changed_answers": 32,
+          "changed_paired": 0,
+          "changed_pairs": 16,
+          "changed_ready": 16,
+          "complete": 32,
+          "energy": -192,
+          "natural": 0,
+          "paired": 0,
+          "pairs": 32,
+          "passes": 0,
+          "ready": 32,
+          "same_answers": 32,
+          "same_paired": 0,
+          "same_pairs": 16,
+          "same_ready": 16,
+          "unfiltered": 0
+        }
+      }
+    },
+    "1": {
+      "eight": {
+        "after_change": 1,
+        "fourth": {
+          "answers": 128,
+          "complete": 32,
+          "energy": 320,
+          "natural": 8,
+          "paired": 32,
+          "pairs": 32,
+          "passes": 1,
+          "ready": 32,
+          "unfiltered": 32
+        },
+        "lengths": {
+          "1_1": 8,
+          "2_2": 8,
+          "2_5": 8,
+          "5_2": 8,
+          "5_5": 8
+        },
+        "second": {
+          "answers": 32,
+          "complete": 8,
+          "energy": 80,
+          "natural": 2,
+          "paired": 8,
+          "pairs": 8,
+          "passes": 1,
+          "ready": 8,
+          "unfiltered": 8
+        },
+        "signature": {
+          "0": [
+            1,
+            -1,
+            1,
+            -1
+          ],
+          "1": [
+            -1,
+            1,
+            1,
+            -1
+          ],
+          "2": [
+            1,
+            1,
+            -1,
+            1
+          ],
+          "3": [
+            -1,
+            -1,
+            -1,
+            1
+          ],
+          "4": [
+            1,
+            1,
+            -1,
+            -1
+          ],
+          "5": [
+            -1,
+            -1,
+            1,
+            1
+          ],
+          "6": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "7": [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        },
+        "third": {
+          "answers": 64,
+          "complete": 16,
+          "energy": 160,
+          "natural": 0,
+          "paired": 16,
+          "pairs": 16,
+          "passes": 1,
+          "ready": 16,
+          "unfiltered": 16
+        },
+        "transfer": {
+          "answers": 128,
+          "changed_answers": 64,
+          "changed_paired": 16,
+          "changed_pairs": 16,
+          "changed_ready": 16,
+          "complete": 32,
+          "energy": 320,
+          "natural": 8,
+          "paired": 32,
+          "pairs": 32,
+          "passes": 1,
+          "ready": 32,
+          "same_answers": 64,
+          "same_paired": 16,
+          "same_pairs": 16,
+          "same_ready": 16,
+          "unfiltered": 32
+        }
+      },
+      "four": {
+        "fourth": {
+          "answers": 128,
+          "complete": 32,
+          "energy": 320,
+          "natural": 0,
+          "paired": 32,
+          "pairs": 32,
+          "passes": 1,
+          "ready": 32,
+          "unfiltered": 32
+        },
+        "lengths": {
+          "1_1": 8,
+          "2_2": 0,
+          "2_5": 0,
+          "5_2": 0,
+          "5_5": 8
+        },
+        "screen": {
+          "answers": 32,
+          "common": 8,
+          "complete": 8,
+          "different": 8,
+          "distinct": 8,
+          "exposed": 8,
+          "first": 8,
+          "intact": 32,
+          "intact_energy": 80,
+          "natural": 0,
+          "natural_ready": 0,
+          "no_first_paired": 0,
+          "no_first_ready": 8,
+          "paired": 8,
+          "passes": 1,
+          "ready": 8,
+          "recent": 16,
+          "recent_energy": -48,
+          "safe": 8,
+          "swapped": 0,
+          "swapped_energy": -176,
+          "unfiltered": 8
+        },
+        "second": {
+          "answers": 32,
+          "complete": 8,
+          "energy": 80,
+          "natural": 0,
+          "paired": 8,
+          "pairs": 8,
+          "passes": 1,
+          "ready": 8,
+          "unfiltered": 8
+        },
+        "third": {
+          "answers": 64,
+          "complete": 16,
+          "energy": 160,
+          "natural": 0,
+          "paired": 16,
+          "pairs": 16,
+          "passes": 1,
+          "ready": 16,
+          "unfiltered": 16
+        },
+        "transfer": {
+          "answers": 64,
+          "changed_answers": 0,
+          "changed_paired": 0,
+          "changed_pairs": 16,
+          "changed_ready": 16,
+          "complete": 32,
+          "energy": -192,
+          "natural": 0,
+          "paired": 16,
+          "pairs": 32,
+          "passes": 0,
+          "ready": 32,
+          "same_answers": 64,
+          "same_paired": 16,
+          "same_pairs": 16,
+          "same_ready": 16,
+          "unfiltered": 16
+        }
+      },
+      "once": {
+        "fourth": {
+          "answers": 64,
+          "complete": 32,
+          "energy": -192,
+          "natural": 0,
+          "paired": 0,
+          "pairs": 32,
+          "passes": 0,
+          "ready": 32,
+          "unfiltered": 0
+        },
+        "lengths": {
+          "1_1": 0,
+          "2_2": 0,
+          "2_5": 0,
+          "5_2": 0,
+          "5_5": 0
+        },
+        "second": {
+          "answers": 16,
+          "complete": 8,
+          "energy": -48,
+          "natural": 0,
+          "paired": 0,
+          "pairs": 8,
+          "passes": 0,
+          "ready": 8,
+          "unfiltered": 0
+        },
+        "third": {
+          "answers": 32,
+          "complete": 16,
+          "energy": -96,
+          "natural": 0,
+          "paired": 0,
+          "pairs": 16,
+          "passes": 0,
+          "ready": 16,
+          "unfiltered": 0
+        },
+        "transfer": {
+          "answers": 64,
+          "changed_answers": 32,
+          "changed_paired": 0,
+          "changed_pairs": 16,
+          "changed_ready": 16,
+          "complete": 32,
+          "energy": -192,
+          "natural": 0,
+          "paired": 0,
+          "pairs": 32,
+          "passes": 0,
+          "ready": 32,
+          "same_answers": 32,
+          "same_paired": 0,
+          "same_pairs": 16,
+          "same_ready": 16,
+          "unfiltered": 0
+        }
+      },
+      "persist": {
+        "fourth": {
+          "answers": 64,
+          "complete": 32,
+          "energy": -192,
+          "natural": 0,
+          "paired": 0,
+          "pairs": 32,
+          "passes": 0,
+          "ready": 32,
+          "unfiltered": 0
+        },
+        "lengths": {
+          "1_1": 0,
+          "2_2": 0,
+          "2_5": 0,
+          "5_2": 0,
+          "5_5": 0
+        },
+        "second": {
+          "answers": 16,
+          "complete": 8,
+          "energy": -48,
+          "natural": 0,
+          "paired": 0,
+          "pairs": 8,
+          "passes": 0,
+          "ready": 8,
+          "unfiltered": 0
+        },
+        "third": {
+          "answers": 32,
+          "complete": 16,
+          "energy": -96,
+          "natural": 0,
+          "paired": 0,
+          "pairs": 16,
+          "passes": 0,
+          "ready": 16,
+          "unfiltered": 0
+        },
+        "transfer": {
+          "answers": 64,
+          "changed_answers": 32,
+          "changed_paired": 0,
+          "changed_pairs": 16,
+          "changed_ready": 16,
+          "complete": 32,
+          "energy": -192,
+          "natural": 0,
+          "paired": 0,
+          "pairs": 32,
+          "passes": 0,
+          "ready": 32,
+          "same_answers": 32,
+          "same_paired": 0,
+          "same_pairs": 16,
+          "same_ready": 16,
+          "unfiltered": 0
+        }
+      },
+      "recall": {
+        "fourth": {
+          "answers": 128,
+          "complete": 32,
+          "energy": 320,
+          "natural": 0,
+          "paired": 32,
+          "pairs": 32,
+          "passes": 1,
+          "ready": 32,
+          "unfiltered": 32
+        },
+        "lengths": {
+          "1_1": 8,
+          "2_2": 8,
+          "2_5": 8,
+          "5_2": 8,
+          "5_5": 8
+        },
+        "second": {
+          "answers": 32,
+          "complete": 8,
+          "energy": 80,
+          "natural": 2,
+          "paired": 8,
+          "pairs": 8,
+          "passes": 1,
+          "ready": 8,
+          "unfiltered": 8
+        },
+        "third": {
+          "answers": 32,
+          "complete": 16,
+          "energy": -96,
+          "natural": 0,
+          "paired": 0,
+          "pairs": 16,
+          "passes": 0,
+          "ready": 16,
+          "unfiltered": 0
+        },
+        "transfer": {
+          "answers": 64,
+          "changed_answers": 0,
+          "changed_paired": 0,
+          "changed_pairs": 16,
+          "changed_ready": 16,
+          "complete": 32,
+          "energy": -192,
+          "natural": 4,
+          "paired": 16,
+          "pairs": 32,
+          "passes": 0,
+          "ready": 32,
+          "same_answers": 64,
+          "same_paired": 16,
+          "same_pairs": 16,
+          "same_ready": 16,
+          "unfiltered": 16
+        }
+      },
+      "relation": {
+        "fourth": {
+          "answers": 128,
+          "complete": 32,
+          "energy": 320,
+          "natural": 8,
+          "paired": 32,
+          "pairs": 32,
+          "passes": 1,
+          "ready": 32,
+          "unfiltered": 32
+        },
+        "lengths": {
+          "1_1": 8,
+          "2_2": 8,
+          "2_5": 8,
+          "5_2": 8,
+          "5_5": 8
+        },
+        "second": {
+          "answers": 32,
+          "complete": 8,
+          "energy": 80,
+          "natural": 2,
+          "paired": 8,
+          "pairs": 8,
+          "passes": 1,
+          "ready": 8,
+          "unfiltered": 8
+        },
+        "third": {
+          "answers": 64,
+          "complete": 16,
+          "energy": 160,
+          "natural": 0,
+          "paired": 16,
+          "pairs": 16,
+          "passes": 1,
+          "ready": 16,
+          "unfiltered": 16
+        },
+        "transfer": {
+          "answers": 128,
+          "changed_answers": 64,
+          "changed_paired": 16,
+          "changed_pairs": 16,
+          "changed_ready": 16,
+          "complete": 32,
+          "energy": 320,
+          "natural": 8,
+          "paired": 32,
+          "pairs": 32,
+          "passes": 1,
+          "ready": 32,
+          "same_answers": 64,
+          "same_paired": 16,
+          "same_pairs": 16,
+          "same_ready": 16,
+          "unfiltered": 32
+        }
+      },
+      "reset": {
+        "fourth": {
+          "answers": 64,
+          "complete": 32,
+          "energy": -192,
+          "natural": 0,
+          "paired": 0,
+          "pairs": 32,
+          "passes": 0,
+          "ready": 32,
+          "unfiltered": 0
+        },
+        "lengths": {
+          "1_1": 0,
+          "2_2": 0,
+          "2_5": 0,
+          "5_2": 0,
+          "5_5": 0
+        },
+        "second": {
+          "answers": 16,
+          "complete": 8,
+          "energy": -48,
+          "natural": 0,
+          "paired": 0,
+          "pairs": 8,
+          "passes": 0,
+          "ready": 8,
+          "unfiltered": 0
+        },
+        "third": {
+          "answers": 32,
+          "complete": 16,
+          "energy": -96,
+          "natural": 0,
+          "paired": 0,
+          "pairs": 16,
+          "passes": 0,
+          "ready": 16,
+          "unfiltered": 0
+        },
+        "transfer": {
+          "answers": 64,
+          "changed_answers": 32,
+          "changed_paired": 0,
+          "changed_pairs": 16,
+          "changed_ready": 16,
+          "complete": 32,
+          "energy": -192,
+          "natural": 0,
+          "paired": 0,
+          "pairs": 32,
+          "passes": 0,
+          "ready": 32,
+          "same_answers": 32,
+          "same_paired": 0,
+          "same_pairs": 16,
+          "same_ready": 16,
+          "unfiltered": 0
+        }
+      },
+      "six": {
+        "after_change": -1,
+        "fourth": {
+          "answers": 128,
+          "complete": 32,
+          "energy": 320,
+          "natural": 8,
+          "paired": 32,
+          "pairs": 32,
+          "passes": 1,
+          "ready": 32,
+          "unfiltered": 32
+        },
+        "lengths": {
+          "1_1": 8,
+          "2_2": 8,
+          "2_5": 8,
+          "5_2": 8,
+          "5_5": 8
+        },
+        "second": {
+          "answers": 32,
+          "complete": 8,
+          "energy": 80,
+          "natural": 2,
+          "paired": 8,
+          "pairs": 8,
+          "passes": 1,
+          "ready": 8,
+          "unfiltered": 8
+        },
+        "signature": {
+          "0": [
+            1,
+            -1,
+            1,
+            -1
+          ],
+          "1": [
+            -1,
+            1,
+            1,
+            -1
+          ],
+          "2": [
+            1,
+            1,
+            -1,
+            1
+          ],
+          "3": [
+            -1,
+            -1,
+            -1,
+            1
+          ],
+          "4": [
+            1,
+            1,
+            -1,
+            -1
+          ],
+          "5": [
+            -1,
+            -1,
+            1,
+            1
+          ]
+        },
+        "third": {
+          "answers": 64,
+          "complete": 16,
+          "energy": 160,
+          "natural": 0,
+          "paired": 16,
+          "pairs": 16,
+          "passes": 1,
+          "ready": 16,
+          "unfiltered": 16
+        },
+        "transfer": {
+          "answers": 128,
+          "changed_answers": 64,
+          "changed_paired": 16,
+          "changed_pairs": 16,
+          "changed_ready": 16,
+          "complete": 32,
+          "energy": 320,
+          "natural": 8,
+          "paired": 32,
+          "pairs": 32,
+          "passes": 1,
+          "ready": 32,
+          "same_answers": 64,
+          "same_paired": 16,
+          "same_pairs": 16,
+          "same_ready": 16,
+          "unfiltered": 32
+        }
+      },
+      "toggle": {
+        "fourth": {
+          "answers": 64,
+          "complete": 32,
+          "energy": -192,
+          "natural": 0,
+          "paired": 0,
+          "pairs": 32,
+          "passes": 0,
+          "ready": 32,
+          "unfiltered": 0
+        },
+        "lengths": {
+          "1_1": 0,
+          "2_2": 0,
+          "2_5": 0,
+          "5_2": 0,
+          "5_5": 0
+        },
+        "second": {
+          "answers": 16,
+          "complete": 8,
+          "energy": -48,
+          "natural": 0,
+          "paired": 0,
+          "pairs": 8,
+          "passes": 0,
+          "ready": 8,
+          "unfiltered": 0
+        },
+        "third": {
+          "answers": 32,
+          "complete": 16,
+          "energy": -96,
+          "natural": 0,
+          "paired": 0,
+          "pairs": 16,
+          "passes": 0,
+          "ready": 16,
+          "unfiltered": 0
+        },
+        "transfer": {
+          "answers": 64,
+          "changed_answers": 32,
+          "changed_paired": 0,
+          "changed_pairs": 16,
+          "changed_ready": 16,
+          "complete": 32,
+          "energy": -192,
+          "natural": 0,
+          "paired": 0,
+          "pairs": 32,
+          "passes": 0,
+          "ready": 32,
+          "same_answers": 32,
+          "same_paired": 0,
+          "same_pairs": 16,
+          "same_ready": 16,
+          "unfiltered": 0
+        }
+      }
+    }
+  }
+}

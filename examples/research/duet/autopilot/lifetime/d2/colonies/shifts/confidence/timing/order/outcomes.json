@@ -1,0 +1,474 @@
+{
+  "banks": {
+    "after": {
+      "no_pause": 0,
+      "pause": 1011,
+      "primary": 1
+    },
+    "between": {
+      "no_pause": 317,
+      "pause": 1322,
+      "primary": 1
+    }
+  },
+  "controls": {
+    "A": "11111114120000051000043000653000756000455000766000007000",
+    "A_edited": "11111114120000051000043000453000756000455000766000007000",
+    "B": "44444441000012001005003004003065006075005045006076007000",
+    "B_edited": "44444441000012001005003004003045006075005045006076007000"
+  },
+  "primary": {
+    "after": {
+      "G-LGL": [
+        0.693359375,
+        0.35668789808917195,
+        0.8422535211267606
+      ],
+      "L-GGL": [
+        0.8299814356435643,
+        0.643312101910828,
+        0.8682199440820131
+      ]
+    },
+    "between": {
+      "G-LGL": [
+        0.75927734375,
+        0.45792659736308317,
+        0.8281400723472668
+      ],
+      "L-GGL": [
+        0.75927734375,
+        0.45792659736308317,
+        0.8281400723472668
+      ]
+    }
+  },
+  "results": {
+    "first": {
+      "after": {
+        "all_draws": {
+          "assigned": 512,
+          "living": 439,
+          "no_pause": {
+            "both_keep": 0,
+            "both_switch": 0,
+            "distinct": 0,
+            "preference": 0,
+            "reverse": 0,
+            "reward": 0,
+            "target": 0,
+            "voluntary": 0
+          },
+          "pause": {
+            "both_keep": 24,
+            "both_switch": 2,
+            "distinct": 6,
+            "preference": 29,
+            "reverse": 1,
+            "reward": 29,
+            "target": 2,
+            "voluntary": 29
+          },
+          "primary": {
+            "both_keep": 1,
+            "both_switch": 0,
+            "distinct": 1,
+            "preference": 2,
+            "reverse": 0,
+            "reward": 2,
+            "target": 1,
+            "voluntary": 2
+          }
+        },
+        "ggl": {
+          "assigned": 162,
+          "living": 162,
+          "no_pause": {
+            "both_keep": 0,
+            "both_switch": 0,
+            "distinct": 0,
+            "preference": 0,
+            "reverse": 0,
+            "reward": 0,
+            "target": 0,
+            "voluntary": 0
+          },
+          "pause": {
+            "both_keep": 13,
+            "both_switch": 1,
+            "distinct": 3,
+            "preference": 17,
+            "reverse": 1,
+            "reward": 17,
+            "target": 1,
+            "voluntary": 17
+          },
+          "primary": {
+            "both_keep": 0,
+            "both_switch": 0,
+            "distinct": 0,
+            "preference": 0,
+            "reverse": 0,
+            "reward": 0,
+            "target": 0,
+            "voluntary": 0
+          }
+        }
+      },
+      "between": {
+        "all_draws": {
+          "assigned": 512,
+          "living": 438,
+          "no_pause": {
+            "both_keep": 81,
+            "both_switch": 0,
+            "distinct": 9,
+            "preference": 90,
+            "reverse": 0,
+            "reward": 90,
+            "target": 7,
+            "voluntary": 90
+          },
+          "pause": {
+            "both_keep": 84,
+            "both_switch": 4,
+            "distinct": 9,
+            "preference": 92,
+            "reverse": 0,
+            "reward": 92,
+            "target": 7,
+            "voluntary": 92
+          },
+          "primary": {
+            "both_keep": 2,
+            "both_switch": 0,
+            "distinct": 0,
+            "preference": 2,
+            "reverse": 0,
+            "reward": 2,
+            "target": 0,
+            "voluntary": 2
+          }
+        },
+        "ggl": {
+          "assigned": 12,
+          "living": 12,
+          "no_pause": {
+            "both_keep": 6,
+            "both_switch": 0,
+            "distinct": 0,
+            "preference": 6,
+            "reverse": 0,
+            "reward": 6,
+            "target": 0,
+            "voluntary": 6
+          },
+          "pause": {
+            "both_keep": 6,
+            "both_switch": 0,
+            "distinct": 0,
+            "preference": 6,
+            "reverse": 0,
+            "reward": 6,
+            "target": 0,
+            "voluntary": 6
+          },
+          "primary": {
+            "both_keep": 0,
+            "both_switch": 0,
+            "distinct": 0,
+            "preference": 0,
+            "reverse": 0,
+            "reward": 0,
+            "target": 0,
+            "voluntary": 0
+          }
+        }
+      }
+    },
+    "pooled": {
+      "after": {
+        "all_draws": {
+          "assigned": 1024,
+          "living": 871,
+          "no_pause": {
+            "both_keep": 0,
+            "both_switch": 0,
+            "distinct": 0,
+            "preference": 0,
+            "reverse": 0,
+            "reward": 0,
+            "target": 0,
+            "voluntary": 0
+          },
+          "pause": {
+            "both_keep": 50,
+            "both_switch": 3,
+            "distinct": 12,
+            "preference": 61,
+            "reverse": 1,
+            "reward": 61,
+            "target": 2,
+            "voluntary": 61
+          },
+          "primary": {
+            "both_keep": 4,
+            "both_switch": 1,
+            "distinct": 2,
+            "preference": 6,
+            "reverse": 0,
+            "reward": 6,
+            "target": 1,
+            "voluntary": 6
+          }
+        },
+        "ggl": {
+          "assigned": 309,
+          "living": 309,
+          "no_pause": {
+            "both_keep": 0,
+            "both_switch": 0,
+            "distinct": 0,
+            "preference": 0,
+            "reverse": 0,
+            "reward": 0,
+            "target": 0,
+            "voluntary": 0
+          },
+          "pause": {
+            "both_keep": 25,
+            "both_switch": 1,
+            "distinct": 6,
+            "preference": 31,
+            "reverse": 1,
+            "reward": 31,
+            "target": 1,
+            "voluntary": 31
+          },
+          "primary": {
+            "both_keep": 0,
+            "both_switch": 0,
+            "distinct": 0,
+            "preference": 0,
+            "reverse": 0,
+            "reward": 0,
+            "target": 0,
+            "voluntary": 0
+          }
+        }
+      },
+      "between": {
+        "all_draws": {
+          "assigned": 1024,
+          "living": 867,
+          "no_pause": {
+            "both_keep": 154,
+            "both_switch": 1,
+            "distinct": 21,
+            "preference": 176,
+            "reverse": 3,
+            "reward": 176,
+            "target": 16,
+            "voluntary": 177
+          },
+          "pause": {
+            "both_keep": 161,
+            "both_switch": 8,
+            "distinct": 22,
+            "preference": 181,
+            "reverse": 2,
+            "reward": 181,
+            "target": 16,
+            "voluntary": 181
+          },
+          "primary": {
+            "both_keep": 7,
+            "both_switch": 0,
+            "distinct": 0,
+            "preference": 7,
+            "reverse": 0,
+            "reward": 7,
+            "target": 0,
+            "voluntary": 7
+          }
+        },
+        "ggl": {
+          "assigned": 31,
+          "living": 31,
+          "no_pause": {
+            "both_keep": 16,
+            "both_switch": 1,
+            "distinct": 3,
+            "preference": 18,
+            "reverse": 1,
+            "reward": 18,
+            "target": 3,
+            "voluntary": 18
+          },
+          "pause": {
+            "both_keep": 17,
+            "both_switch": 2,
+            "distinct": 4,
+            "preference": 19,
+            "reverse": 1,
+            "reward": 19,
+            "target": 4,
+            "voluntary": 19
+          },
+          "primary": {
+            "both_keep": 0,
+            "both_switch": 0,
+            "distinct": 0,
+            "preference": 0,
+            "reverse": 0,
+            "reward": 0,
+            "target": 0,
+            "voluntary": 0
+          }
+        }
+      }
+    },
+    "repeat": {
+      "after": {
+        "all_draws": {
+          "assigned": 512,
+          "living": 432,
+          "no_pause": {
+            "both_keep": 0,
+            "both_switch": 0,
+            "distinct": 0,
+            "preference": 0,
+            "reverse": 0,
+            "reward": 0,
+            "target": 0,
+            "voluntary": 0
+          },
+          "pause": {
+            "both_keep": 26,
+            "both_switch": 1,
+            "distinct": 6,
+            "preference": 32,
+            "reverse": 0,
+            "reward": 32,
+            "target": 0,
+            "voluntary": 32
+          },
+          "primary": {
+            "both_keep": 3,
+            "both_switch": 1,
+            "distinct": 1,
+            "preference": 4,
+            "reverse": 0,
+            "reward": 4,
+            "target": 0,
+            "voluntary": 4
+          }
+        },
+        "ggl": {
+          "assigned": 147,
+          "living": 147,
+          "no_pause": {
+            "both_keep": 0,
+            "both_switch": 0,
+            "distinct": 0,
+            "preference": 0,
+            "reverse": 0,
+            "reward": 0,
+            "target": 0,
+            "voluntary": 0
+          },
+          "pause": {
+            "both_keep": 12,
+            "both_switch": 0,
+            "distinct": 3,
+            "preference": 14,
+            "reverse": 0,
+            "reward": 14,
+            "target": 0,
+            "voluntary": 14
+          },
+          "primary": {
+            "both_keep": 0,
+            "both_switch": 0,
+            "distinct": 0,
+            "preference": 0,
+            "reverse": 0,
+            "reward": 0,
+            "target": 0,
+            "voluntary": 0
+          }
+        }
+      },
+      "between": {
+        "all_draws": {
+          "assigned": 512,
+          "living": 429,
+          "no_pause": {
+            "both_keep": 73,
+            "both_switch": 1,
+            "distinct": 12,
+            "preference": 86,
+            "reverse": 3,
+            "reward": 86,
+            "target": 9,
+            "voluntary": 87
+          },
+          "pause": {
+            "both_keep": 77,
+            "both_switch": 4,
+            "distinct": 13,
+            "preference": 89,
+            "reverse": 2,
+            "reward": 89,
+            "target": 9,
+            "voluntary": 89
+          },
+          "primary": {
+            "both_keep": 5,
+            "both_switch": 0,
+            "distinct": 0,
+            "preference": 5,
+            "reverse": 0,
+            "reward": 5,
+            "target": 0,
+            "voluntary": 5
+          }
+        },
+        "ggl": {
+          "assigned": 19,
+          "living": 19,
+          "no_pause": {
+            "both_keep": 10,
+            "both_switch": 1,
+            "distinct": 3,
+            "preference": 12,
+            "reverse": 1,
+            "reward": 12,
+            "target": 3,
+            "voluntary": 12
+          },
+          "pause": {
+            "both_keep": 11,
+            "both_switch": 2,
+            "distinct": 4,
+            "preference": 13,
+            "reverse": 1,
+            "reward": 13,
+            "target": 4,
+            "voluntary": 13
+          },
+          "primary": {
+            "both_keep": 0,
+            "both_switch": 0,
+            "distinct": 0,
+            "preference": 0,
+            "reverse": 0,
+            "reward": 0,
+            "target": 0,
+            "voluntary": 0
+          }
+        }
+      }
+    }
+  }
+}

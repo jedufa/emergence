@@ -1,0 +1,988 @@
+{
+  "actors": 1636051,
+  "coverage": {
+    "distinct_hit": 88,
+    "distinct_too_late": 0,
+    "identical": 12
+  },
+  "evidence_sha256": "7a36bfb61e087669921d425ecc22b5110e689a61d6ca69e47ca5e67d766b0377",
+  "frames": 13344,
+  "phases": {
+    "all": {
+      "comparisons": 59807,
+      "distant_returns_hit": 0,
+      "farther": {
+        "cases": 25359,
+        "hits": 0
+      },
+      "gain_twice": 18440,
+      "informative": 2467,
+      "max_hit_distance": 2,
+      "near_gain": 0.154163,
+      "nearby": {
+        "cases": 66050,
+        "hits": 3483
+      },
+      "returns_hit": 88,
+      "scores": {
+        "abundance": {
+          "equal_windows": 0.568019,
+          "losses": 24487,
+          "pooled": 0.562869,
+          "ties": 3313,
+          "wins": 32007
+        },
+        "near": {
+          "equal_windows": 0.690027,
+          "losses": 14471,
+          "pooled": 0.717031,
+          "ties": 4905,
+          "wins": 40431
+        }
+      },
+      "windows": 11559
+    },
+    "original": {
+      "comparisons": 513,
+      "distant_returns_hit": 0,
+      "farther": {
+        "cases": 224,
+        "hits": 0
+      },
+      "gain_twice": 135,
+      "informative": 20,
+      "max_hit_distance": 2,
+      "near_gain": 0.131579,
+      "nearby": {
+        "cases": 534,
+        "hits": 30
+      },
+      "returns_hit": 30,
+      "scores": {
+        "abundance": {
+          "equal_windows": 0.58524,
+          "losses": 210,
+          "pooled": 0.55848,
+          "ties": 33,
+          "wins": 270
+        },
+        "near": {
+          "equal_windows": 0.682046,
+          "losses": 138,
+          "pooled": 0.690058,
+          "ties": 42,
+          "wins": 333
+        }
+      },
+      "windows": 102
+    },
+    "shifted": {
+      "comparisons": 59294,
+      "distant_returns_hit": 0,
+      "farther": {
+        "cases": 25135,
+        "hits": 0
+      },
+      "gain_twice": 18305,
+      "informative": 2447,
+      "max_hit_distance": 2,
+      "near_gain": 0.154358,
+      "nearby": {
+        "cases": 65516,
+        "hits": 3453
+      },
+      "returns_hit": 88,
+      "scores": {
+        "abundance": {
+          "equal_windows": 0.567878,
+          "losses": 24277,
+          "pooled": 0.562907,
+          "ties": 3280,
+          "wins": 31737
+        },
+        "near": {
+          "equal_windows": 0.690092,
+          "losses": 14333,
+          "pooled": 0.717265,
+          "ties": 4863,
+          "wins": 40098
+        }
+      },
+      "windows": 11457
+    }
+  },
+  "plan_sha256": "e0240d77f1fd9439c2cc96650142c411de0bffe7e02766ab6d1edca2346a217a",
+  "prediction": true,
+  "support": [
+    {
+      "actors": 124356,
+      "all": {
+        "comparisons": 5795,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 3493,
+          "hits": 0
+        },
+        "gain_twice": 618,
+        "informative": 184,
+        "max_hit_distance": 1,
+        "near_gain": 0.053322,
+        "nearby": {
+          "cases": 6255,
+          "hits": 238
+        },
+        "returns_hit": 9,
+        "windows": 569
+      },
+      "original": {
+        "comparisons": 30,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 32,
+          "hits": 0
+        },
+        "gain_twice": 8,
+        "informative": 1,
+        "max_hit_distance": 1,
+        "near_gain": 0.133333,
+        "nearby": {
+          "cases": 48,
+          "hits": 1
+        },
+        "returns_hit": 1,
+        "windows": 5
+      },
+      "shifted": {
+        "comparisons": 5765,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 3461,
+          "hits": 0
+        },
+        "gain_twice": 610,
+        "informative": 183,
+        "max_hit_distance": 1,
+        "near_gain": 0.052905,
+        "nearby": {
+          "cases": 6207,
+          "hits": 237
+        },
+        "returns_hit": 9,
+        "windows": 564
+      },
+      "ticks": 688
+    },
+    {
+      "actors": 110089,
+      "all": {
+        "comparisons": 6135,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 1429,
+          "hits": 0
+        },
+        "gain_twice": 2336,
+        "informative": 240,
+        "max_hit_distance": 1,
+        "near_gain": 0.190383,
+        "nearby": {
+          "cases": 5298,
+          "hits": 382
+        },
+        "returns_hit": 9,
+        "windows": 786
+      },
+      "original": {
+        "comparisons": 74,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 13,
+          "hits": 0
+        },
+        "gain_twice": 27,
+        "informative": 2,
+        "max_hit_distance": 1,
+        "near_gain": 0.182432,
+        "nearby": {
+          "cases": 47,
+          "hits": 5
+        },
+        "returns_hit": 5,
+        "windows": 7
+      },
+      "shifted": {
+        "comparisons": 6061,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 1416,
+          "hits": 0
+        },
+        "gain_twice": 2309,
+        "informative": 238,
+        "max_hit_distance": 1,
+        "near_gain": 0.19048,
+        "nearby": {
+          "cases": 5251,
+          "hits": 377
+        },
+        "returns_hit": 9,
+        "windows": 779
+      },
+      "ticks": 905
+    },
+    {
+      "actors": 123839,
+      "all": {
+        "comparisons": 2920,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 2317,
+          "hits": 0
+        },
+        "gain_twice": 105,
+        "informative": 121,
+        "max_hit_distance": 2,
+        "near_gain": 0.017979,
+        "nearby": {
+          "cases": 6417,
+          "hits": 145
+        },
+        "returns_hit": 6,
+        "windows": 947
+      },
+      "original": {
+        "comparisons": 22,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 21,
+          "hits": 0
+        },
+        "gain_twice": 3,
+        "informative": 1,
+        "max_hit_distance": 2,
+        "near_gain": 0.068182,
+        "nearby": {
+          "cases": 53,
+          "hits": 1
+        },
+        "returns_hit": 1,
+        "windows": 8
+      },
+      "shifted": {
+        "comparisons": 2898,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 2296,
+          "hits": 0
+        },
+        "gain_twice": 102,
+        "informative": 120,
+        "max_hit_distance": 2,
+        "near_gain": 0.017598,
+        "nearby": {
+          "cases": 6364,
+          "hits": 144
+        },
+        "returns_hit": 6,
+        "windows": 939
+      },
+      "ticks": 1066
+    },
+    {
+      "actors": 133113,
+      "all": {
+        "comparisons": 3162,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 1450,
+          "hits": 0
+        },
+        "gain_twice": 121,
+        "informative": 193,
+        "max_hit_distance": 2,
+        "near_gain": 0.019133,
+        "nearby": {
+          "cases": 3970,
+          "hits": 215
+        },
+        "returns_hit": 6,
+        "windows": 1097
+      },
+      "original": {
+        "comparisons": 30,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 12,
+          "hits": 0
+        },
+        "gain_twice": -5,
+        "informative": 2,
+        "max_hit_distance": 1,
+        "near_gain": -0.083333,
+        "nearby": {
+          "cases": 32,
+          "hits": 2
+        },
+        "returns_hit": 2,
+        "windows": 10
+      },
+      "shifted": {
+        "comparisons": 3132,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 1438,
+          "hits": 0
+        },
+        "gain_twice": 126,
+        "informative": 191,
+        "max_hit_distance": 2,
+        "near_gain": 0.020115,
+        "nearby": {
+          "cases": 3938,
+          "hits": 213
+        },
+        "returns_hit": 6,
+        "windows": 1087
+      },
+      "ticks": 1216
+    },
+    {
+      "actors": 96149,
+      "all": {
+        "comparisons": 105,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 487,
+          "hits": 0
+        },
+        "gain_twice": -75,
+        "informative": 12,
+        "max_hit_distance": 1,
+        "near_gain": -0.357143,
+        "nearby": {
+          "cases": 3332,
+          "hits": 29
+        },
+        "returns_hit": 3,
+        "windows": 779
+      },
+      "original": {
+        "comparisons": 0,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 6,
+          "hits": 0
+        },
+        "gain_twice": 0,
+        "informative": 0,
+        "max_hit_distance": 1,
+        "near_gain": null,
+        "nearby": {
+          "cases": 26,
+          "hits": 1
+        },
+        "returns_hit": 1,
+        "windows": 7
+      },
+      "shifted": {
+        "comparisons": 105,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 481,
+          "hits": 0
+        },
+        "gain_twice": -75,
+        "informative": 12,
+        "max_hit_distance": 1,
+        "near_gain": -0.357143,
+        "nearby": {
+          "cases": 3306,
+          "hits": 28
+        },
+        "returns_hit": 3,
+        "windows": 772
+      },
+      "ticks": 898
+    },
+    {
+      "actors": 96773,
+      "all": {
+        "comparisons": 248,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 824,
+          "hits": 0
+        },
+        "gain_twice": 91,
+        "informative": 20,
+        "max_hit_distance": 1,
+        "near_gain": 0.183468,
+        "nearby": {
+          "cases": 3127,
+          "hits": 20
+        },
+        "returns_hit": 1,
+        "windows": 561
+      },
+      "original": {
+        "comparisons": 0,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 7,
+          "hits": 0
+        },
+        "gain_twice": 0,
+        "informative": 0,
+        "max_hit_distance": null,
+        "near_gain": null,
+        "nearby": {
+          "cases": 25,
+          "hits": 0
+        },
+        "returns_hit": 0,
+        "windows": 5
+      },
+      "shifted": {
+        "comparisons": 248,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 817,
+          "hits": 0
+        },
+        "gain_twice": 91,
+        "informative": 20,
+        "max_hit_distance": 1,
+        "near_gain": 0.183468,
+        "nearby": {
+          "cases": 3102,
+          "hits": 20
+        },
+        "returns_hit": 1,
+        "windows": 556
+      },
+      "ticks": 680
+    },
+    {
+      "actors": 109464,
+      "all": {
+        "comparisons": 2914,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 446,
+          "hits": 0
+        },
+        "gain_twice": 152,
+        "informative": 162,
+        "max_hit_distance": 1,
+        "near_gain": 0.026081,
+        "nearby": {
+          "cases": 4215,
+          "hits": 368
+        },
+        "returns_hit": 10,
+        "windows": 823
+      },
+      "original": {
+        "comparisons": 10,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 3,
+          "hits": 0
+        },
+        "gain_twice": 2,
+        "informative": 1,
+        "max_hit_distance": 1,
+        "near_gain": 0.1,
+        "nearby": {
+          "cases": 29,
+          "hits": 1
+        },
+        "returns_hit": 1,
+        "windows": 7
+      },
+      "shifted": {
+        "comparisons": 2904,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 443,
+          "hits": 0
+        },
+        "gain_twice": 150,
+        "informative": 161,
+        "max_hit_distance": 1,
+        "near_gain": 0.025826,
+        "nearby": {
+          "cases": 4186,
+          "hits": 367
+        },
+        "returns_hit": 10,
+        "windows": 816
+      },
+      "ticks": 942
+    },
+    {
+      "actors": 110473,
+      "all": {
+        "comparisons": 5384,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 1542,
+          "hits": 0
+        },
+        "gain_twice": 399,
+        "informative": 246,
+        "max_hit_distance": 1,
+        "near_gain": 0.037054,
+        "nearby": {
+          "cases": 4430,
+          "hits": 322
+        },
+        "returns_hit": 6,
+        "windows": 628
+      },
+      "original": {
+        "comparisons": 70,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 15,
+          "hits": 0
+        },
+        "gain_twice": 7,
+        "informative": 2,
+        "max_hit_distance": 1,
+        "near_gain": 0.05,
+        "nearby": {
+          "cases": 33,
+          "hits": 4
+        },
+        "returns_hit": 4,
+        "windows": 6
+      },
+      "shifted": {
+        "comparisons": 5314,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 1527,
+          "hits": 0
+        },
+        "gain_twice": 392,
+        "informative": 244,
+        "max_hit_distance": 1,
+        "near_gain": 0.036884,
+        "nearby": {
+          "cases": 4397,
+          "hits": 318
+        },
+        "returns_hit": 6,
+        "windows": 622
+      },
+      "ticks": 747
+    },
+    {
+      "actors": 104715,
+      "all": {
+        "comparisons": 2322,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 1168,
+          "hits": 0
+        },
+        "gain_twice": 1775,
+        "informative": 231,
+        "max_hit_distance": 1,
+        "near_gain": 0.382214,
+        "nearby": {
+          "cases": 3675,
+          "hits": 244
+        },
+        "returns_hit": 6,
+        "windows": 813
+      },
+      "original": {
+        "comparisons": 13,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 11,
+          "hits": 0
+        },
+        "gain_twice": 14,
+        "informative": 1,
+        "max_hit_distance": 1,
+        "near_gain": 0.538462,
+        "nearby": {
+          "cases": 33,
+          "hits": 1
+        },
+        "returns_hit": 1,
+        "windows": 7
+      },
+      "shifted": {
+        "comparisons": 2309,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 1157,
+          "hits": 0
+        },
+        "gain_twice": 1761,
+        "informative": 230,
+        "max_hit_distance": 1,
+        "near_gain": 0.381334,
+        "nearby": {
+          "cases": 3642,
+          "hits": 243
+        },
+        "returns_hit": 6,
+        "windows": 806
+      },
+      "ticks": 932
+    },
+    {
+      "actors": 110834,
+      "all": {
+        "comparisons": 22612,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 3455,
+          "hits": 0
+        },
+        "gain_twice": 12748,
+        "informative": 412,
+        "max_hit_distance": 2,
+        "near_gain": 0.281886,
+        "nearby": {
+          "cases": 10294,
+          "hits": 745
+        },
+        "returns_hit": 11,
+        "windows": 937
+      },
+      "original": {
+        "comparisons": 160,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 30,
+          "hits": 0
+        },
+        "gain_twice": 80,
+        "informative": 3,
+        "max_hit_distance": 1,
+        "near_gain": 0.25,
+        "nearby": {
+          "cases": 86,
+          "hits": 5
+        },
+        "returns_hit": 5,
+        "windows": 8
+      },
+      "shifted": {
+        "comparisons": 22452,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 3425,
+          "hits": 0
+        },
+        "gain_twice": 12668,
+        "informative": 409,
+        "max_hit_distance": 2,
+        "near_gain": 0.282113,
+        "nearby": {
+          "cases": 10208,
+          "hits": 740
+        },
+        "returns_hit": 11,
+        "windows": 929
+      },
+      "ticks": 1056
+    },
+    {
+      "actors": 85799,
+      "all": {
+        "comparisons": 1002,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 938,
+          "hits": 0
+        },
+        "gain_twice": 444,
+        "informative": 133,
+        "max_hit_distance": 1,
+        "near_gain": 0.221557,
+        "nearby": {
+          "cases": 1629,
+          "hits": 133
+        },
+        "returns_hit": 2,
+        "windows": 816
+      },
+      "original": {
+        "comparisons": 7,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 9,
+          "hits": 0
+        },
+        "gain_twice": 4,
+        "informative": 1,
+        "max_hit_distance": 1,
+        "near_gain": 0.285714,
+        "nearby": {
+          "cases": 14,
+          "hits": 1
+        },
+        "returns_hit": 1,
+        "windows": 7
+      },
+      "shifted": {
+        "comparisons": 995,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 929,
+          "hits": 0
+        },
+        "gain_twice": 440,
+        "informative": 132,
+        "max_hit_distance": 1,
+        "near_gain": 0.221106,
+        "nearby": {
+          "cases": 1615,
+          "hits": 132
+        },
+        "returns_hit": 2,
+        "windows": 809
+      },
+      "ticks": 935
+    },
+    {
+      "actors": 100888,
+      "all": {
+        "comparisons": 3341,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 2277,
+          "hits": 0
+        },
+        "gain_twice": -622,
+        "informative": 217,
+        "max_hit_distance": 1,
+        "near_gain": -0.093086,
+        "nearby": {
+          "cases": 2660,
+          "hits": 285
+        },
+        "returns_hit": 7,
+        "windows": 678
+      },
+      "original": {
+        "comparisons": 41,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 16,
+          "hits": 0
+        },
+        "gain_twice": -11,
+        "informative": 2,
+        "max_hit_distance": 1,
+        "near_gain": -0.134146,
+        "nearby": {
+          "cases": 24,
+          "hits": 3
+        },
+        "returns_hit": 3,
+        "windows": 6
+      },
+      "shifted": {
+        "comparisons": 3300,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 2261,
+          "hits": 0
+        },
+        "gain_twice": -611,
+        "informative": 215,
+        "max_hit_distance": 1,
+        "near_gain": -0.092576,
+        "nearby": {
+          "cases": 2636,
+          "hits": 282
+        },
+        "returns_hit": 7,
+        "windows": 672
+      },
+      "ticks": 797
+    },
+    {
+      "actors": 128146,
+      "all": {
+        "comparisons": 2430,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 2201,
+          "hits": 0
+        },
+        "gain_twice": 794,
+        "informative": 190,
+        "max_hit_distance": 1,
+        "near_gain": 0.163374,
+        "nearby": {
+          "cases": 3833,
+          "hits": 251
+        },
+        "returns_hit": 7,
+        "windows": 821
+      },
+      "original": {
+        "comparisons": 30,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 17,
+          "hits": 0
+        },
+        "gain_twice": 15,
+        "informative": 2,
+        "max_hit_distance": 1,
+        "near_gain": 0.25,
+        "nearby": {
+          "cases": 33,
+          "hits": 3
+        },
+        "returns_hit": 3,
+        "windows": 7
+      },
+      "shifted": {
+        "comparisons": 2400,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 2184,
+          "hits": 0
+        },
+        "gain_twice": 779,
+        "informative": 188,
+        "max_hit_distance": 1,
+        "near_gain": 0.162292,
+        "nearby": {
+          "cases": 3800,
+          "hits": 248
+        },
+        "returns_hit": 7,
+        "windows": 814
+      },
+      "ticks": 940
+    },
+    {
+      "actors": 111647,
+      "all": {
+        "comparisons": 1017,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 1752,
+          "hits": 0
+        },
+        "gain_twice": -382,
+        "informative": 76,
+        "max_hit_distance": 1,
+        "near_gain": -0.187807,
+        "nearby": {
+          "cases": 3649,
+          "hits": 76
+        },
+        "returns_hit": 4,
+        "windows": 671
+      },
+      "original": {
+        "comparisons": 11,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 15,
+          "hits": 0
+        },
+        "gain_twice": -6,
+        "informative": 1,
+        "max_hit_distance": 1,
+        "near_gain": -0.272727,
+        "nearby": {
+          "cases": 27,
+          "hits": 1
+        },
+        "returns_hit": 1,
+        "windows": 6
+      },
+      "shifted": {
+        "comparisons": 1006,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 1737,
+          "hits": 0
+        },
+        "gain_twice": -376,
+        "informative": 75,
+        "max_hit_distance": 1,
+        "near_gain": -0.186879,
+        "nearby": {
+          "cases": 3622,
+          "hits": 75
+        },
+        "returns_hit": 4,
+        "windows": 665
+      },
+      "ticks": 790
+    },
+    {
+      "actors": 89766,
+      "all": {
+        "comparisons": 420,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 1580,
+          "hits": 0
+        },
+        "gain_twice": -64,
+        "informative": 30,
+        "max_hit_distance": 1,
+        "near_gain": -0.07619,
+        "nearby": {
+          "cases": 3266,
+          "hits": 30
+        },
+        "returns_hit": 1,
+        "windows": 633
+      },
+      "original": {
+        "comparisons": 15,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 17,
+          "hits": 0
+        },
+        "gain_twice": -3,
+        "informative": 1,
+        "max_hit_distance": 1,
+        "near_gain": -0.1,
+        "nearby": {
+          "cases": 24,
+          "hits": 1
+        },
+        "returns_hit": 1,
+        "windows": 6
+      },
+      "shifted": {
+        "comparisons": 405,
+        "distant_returns_hit": 0,
+        "farther": {
+          "cases": 1563,
+          "hits": 0
+        },
+        "gain_twice": -61,
+        "informative": 29,
+        "max_hit_distance": 1,
+        "near_gain": -0.075309,
+        "nearby": {
+          "cases": 3242,
+          "hits": 29
+        },
+        "returns_hit": 1,
+        "windows": 627
+      },
+      "ticks": 752
+    }
+  ]
+}

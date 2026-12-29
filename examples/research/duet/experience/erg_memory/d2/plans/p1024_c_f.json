@@ -1,0 +1,34 @@
+{
+  "founders": 1024,
+  "arms": [
+    {
+      "arm_id": "copy",
+      "mode": 1,
+      "law": 0,
+      "intervention": 0
+    },
+    {
+      "arm_id": "fresh",
+      "mode": 2,
+      "law": 0,
+      "intervention": 0
+    }
+  ],
+  "control_arm": "copy",
+  "question": "Does an older private balance buy time even when both populations die?",
+  "hypothesis": "Intact reading order prolongs challenge duration across growth modes.",
+  "alternative": "The benefit concentrates in a few origins that survive to the cap.",
+  "prediction": "Intact duration is longer in each main block and one joint failure lower bound is positive.",
+  "falsifier": "A nonpositive total rejects the first prediction. Nonpositive upper bounds everywhere reject the second.",
+  "template": "duet.vector4.panel.v1",
+  "design_role": "exploratory",
+  "prefix_ticks": 57600,
+  "challenge_ticks": 14400,
+  "max_batch_width": 128,
+  "engine_sha256": "134232be2ef8b2263668a2ec01992acc9f1bfad4fc58f1644ffa36100cc4ef51",
+  "budget": {
+    "max_gpu_seconds": 240,
+    "max_elapsed_seconds": 420,
+    "max_artifact_bytes": 8589934592
+  }
+}

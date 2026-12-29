@@ -1,0 +1,1198 @@
+{
+  "after": {
+    "all": {
+      "all": {
+        "contrasts": {
+          "gather": {
+            "absent": 0,
+            "equal_pool": -0.3287435051200706,
+            "negative": 14,
+            "per_offer": -0.31851389878831077,
+            "positive": 2,
+            "ties": 0
+          },
+          "opposite": {
+            "absent": 0,
+            "equal_pool": 0.9345086231202188,
+            "negative": 0,
+            "per_offer": 0.9421329294369208,
+            "positive": 16,
+            "ties": 0
+          },
+          "refuse": {
+            "absent": 0,
+            "equal_pool": 0.10737834128144946,
+            "negative": 7,
+            "per_offer": 0.11292765502494655,
+            "positive": 9,
+            "ties": 0
+          },
+          "stay": {
+            "absent": 0,
+            "equal_pool": -0.37447403097075965,
+            "negative": 13,
+            "per_offer": -0.3729953670705631,
+            "positive": 3,
+            "ties": 0
+          },
+          "switch": {
+            "absent": 0,
+            "equal_pool": 0.15310886713213853,
+            "negative": 7,
+            "per_offer": 0.16740912330719887,
+            "positive": 9,
+            "ties": 0
+          }
+        },
+        "counts": {
+          "actual": -19913,
+          "blank": 5753,
+          "gather": -12763,
+          "good": 11863,
+          "histories": 28408,
+          "opposite": -41062,
+          "refuse": -22448,
+          "signed": 22448,
+          "stay": -11540,
+          "switch": -23671,
+          "unreached": 207
+        },
+        "same_food": 0.5284657875980042
+      },
+      "both": 16,
+      "early": {
+        "contrasts": {
+          "gather": {
+            "absent": 0,
+            "equal_pool": -1.5100862986467485,
+            "negative": 14,
+            "per_offer": -1.4685542470558757,
+            "positive": 2,
+            "ties": 0
+          },
+          "opposite": {
+            "absent": 0,
+            "equal_pool": 0.5707191832712878,
+            "negative": 4,
+            "per_offer": 0.6295414683036833,
+            "positive": 9,
+            "ties": 3
+          },
+          "refuse": {
+            "absent": 0,
+            "equal_pool": -1.023240926445693,
+            "negative": 14,
+            "per_offer": -0.970934602856427,
+            "positive": 2,
+            "ties": 0
+          },
+          "stay": {
+            "absent": 0,
+            "equal_pool": -3.1040464083637294,
+            "negative": 16,
+            "per_offer": -3.069030318215986,
+            "positive": 0,
+            "ties": 0
+          },
+          "switch": {
+            "absent": 0,
+            "equal_pool": 0.5707191832712878,
+            "negative": 4,
+            "per_offer": 0.6295414683036833,
+            "positive": 9,
+            "ties": 3
+          }
+        },
+        "counts": {
+          "actual": -15732,
+          "blank": 2027,
+          "gather": -4010,
+          "good": 5545,
+          "histories": 10095,
+          "opposite": -20757,
+          "refuse": -7982,
+          "signed": 7982,
+          "stay": 8765,
+          "switch": -20757,
+          "unreached": 86
+        },
+        "same_food": 0.6946880481082436
+      },
+      "late": {
+        "contrasts": {
+          "gather": {
+            "absent": 0,
+            "equal_pool": 0.3231704309036203,
+            "negative": 0,
+            "per_offer": 0.31605143094151805,
+            "positive": 16,
+            "ties": 0
+          },
+          "opposite": {
+            "absent": 0,
+            "equal_pool": 1.1304326130202296,
+            "negative": 0,
+            "per_offer": 1.114613576662519,
+            "positive": 16,
+            "ties": 0
+          },
+          "refuse": {
+            "absent": 0,
+            "equal_pool": 0.7262192862353107,
+            "negative": 0,
+            "per_offer": 0.7109774643992811,
+            "positive": 16,
+            "ties": 0
+          },
+          "stay": {
+            "absent": 0,
+            "equal_pool": 1.1304326130202296,
+            "negative": 0,
+            "per_offer": 1.114613576662519,
+            "positive": 16,
+            "ties": 0
+          },
+          "switch": {
+            "absent": 0,
+            "equal_pool": -0.0810428958812986,
+            "negative": 12,
+            "per_offer": -0.0875846813217199,
+            "positive": 4,
+            "ties": 0
+          }
+        },
+        "counts": {
+          "actual": -4181,
+          "blank": 3726,
+          "gather": -8753,
+          "good": 6318,
+          "histories": 18313,
+          "opposite": -20305,
+          "refuse": -14466,
+          "signed": 14466,
+          "stay": -20305,
+          "switch": -2914,
+          "unreached": 121
+        },
+        "same_food": 0.436748237245956
+      }
+    },
+    "outside": {
+      "all": {
+        "contrasts": {
+          "gather": {
+            "absent": 0,
+            "equal_pool": -0.42186191547385743,
+            "negative": 16,
+            "per_offer": -0.448784046692607,
+            "positive": 0,
+            "ties": 0
+          },
+          "opposite": {
+            "absent": 0,
+            "equal_pool": 0.8320442403262622,
+            "negative": 0,
+            "per_offer": 0.8056420233463035,
+            "positive": 16,
+            "ties": 0
+          },
+          "refuse": {
+            "absent": 0,
+            "equal_pool": 0.017544377376339203,
+            "negative": 7,
+            "per_offer": 0.001313229571984436,
+            "positive": 9,
+            "ties": 0
+          },
+          "stay": {
+            "absent": 0,
+            "equal_pool": -0.47522641333623716,
+            "negative": 15,
+            "per_offer": -0.49041828793774317,
+            "positive": 1,
+            "ties": 0
+          },
+          "switch": {
+            "absent": 0,
+            "equal_pool": 0.07090887523871893,
+            "negative": 8,
+            "per_offer": 0.04294747081712062,
+            "positive": 8,
+            "ties": 0
+          }
+        },
+        "counts": {
+          "actual": -20533,
+          "blank": 5229,
+          "gather": -11306,
+          "good": 10858,
+          "histories": 25970,
+          "opposite": -37097,
+          "refuse": -20560,
+          "signed": 20560,
+          "stay": -10450,
+          "switch": -21416,
+          "unreached": 181
+        },
+        "same_food": 0.5281128404669261
+      },
+      "both": 16,
+      "early": {
+        "contrasts": {
+          "gather": {
+            "absent": 0,
+            "equal_pool": -1.6598582886270927,
+            "negative": 15,
+            "per_offer": -1.7766190998902305,
+            "positive": 1,
+            "ties": 0
+          },
+          "opposite": {
+            "absent": 0,
+            "equal_pool": 0.40739189464684894,
+            "negative": 4,
+            "per_offer": 0.29500548847420416,
+            "positive": 9,
+            "ties": 3
+          },
+          "refuse": {
+            "absent": 0,
+            "equal_pool": -1.1942299046033933,
+            "negative": 14,
+            "per_offer": -1.2896542261251371,
+            "positive": 1,
+            "ties": 1
+          },
+          "stay": {
+            "absent": 0,
+            "equal_pool": -3.261480087877335,
+            "negative": 16,
+            "per_offer": -3.3612788144895718,
+            "positive": 0,
+            "ties": 0
+          },
+          "switch": {
+            "absent": 0,
+            "equal_pool": 0.40739189464684894,
+            "negative": 4,
+            "per_offer": 0.29500548847420416,
+            "positive": 9,
+            "ties": 3
+          }
+        },
+        "counts": {
+          "actual": -16687,
+          "blank": 1837,
+          "gather": -3739,
+          "good": 5047,
+          "histories": 9199,
+          "opposite": -18837,
+          "refuse": -7288,
+          "signed": 7288,
+          "stay": 7810,
+          "switch": -18837,
+          "unreached": 74
+        },
+        "same_food": 0.6925082327113062
+      },
+      "late": {
+        "contrasts": {
+          "gather": {
+            "absent": 0,
+            "equal_pool": 0.26407104365406553,
+            "negative": 1,
+            "per_offer": 0.28036467751657623,
+            "positive": 15,
+            "ties": 0
+          },
+          "opposite": {
+            "absent": 0,
+            "equal_pool": 1.0639167008405543,
+            "negative": 0,
+            "per_offer": 1.0860458107293551,
+            "positive": 16,
+            "ties": 0
+          },
+          "refuse": {
+            "absent": 0,
+            "equal_pool": 0.683777086482402,
+            "negative": 0,
+            "per_offer": 0.7102169981916817,
+            "positive": 16,
+            "ties": 0
+          },
+          "stay": {
+            "absent": 0,
+            "equal_pool": 1.0639167008405543,
+            "negative": 0,
+            "per_offer": 1.0860458107293551,
+            "positive": 16,
+            "ties": 0
+          },
+          "switch": {
+            "absent": 0,
+            "equal_pool": -0.11606857070408667,
+            "negative": 12,
+            "per_offer": -0.09546413502109705,
+            "positive": 4,
+            "ties": 0
+          }
+        },
+        "counts": {
+          "actual": -3846,
+          "blank": 3392,
+          "gather": -7567,
+          "good": 5811,
+          "histories": 16771,
+          "opposite": -18260,
+          "refuse": -13272,
+          "signed": 13272,
+          "stay": -18260,
+          "switch": -2579,
+          "unreached": 107
+        },
+        "same_food": 0.4378390596745027
+      }
+    },
+    "strict": {
+      "all": {
+        "contrasts": {
+          "gather": {
+            "absent": 11,
+            "equal_pool": -0.8275774225188657,
+            "negative": 2,
+            "per_offer": 1.10010593220339,
+            "positive": 3,
+            "ties": 0
+          },
+          "opposite": {
+            "absent": 11,
+            "equal_pool": 0.3933066010608852,
+            "negative": 1,
+            "per_offer": 2.4284957627118646,
+            "positive": 4,
+            "ties": 0
+          },
+          "refuse": {
+            "absent": 11,
+            "equal_pool": 1.220884023579751,
+            "negative": 0,
+            "per_offer": 1.3283898305084745,
+            "positive": 4,
+            "ties": 1
+          },
+          "stay": {
+            "absent": 11,
+            "equal_pool": -0.06358629056453853,
+            "negative": 2,
+            "per_offer": 0.9057203389830508,
+            "positive": 2,
+            "ties": 1
+          },
+          "switch": {
+            "absent": 11,
+            "equal_pool": 0.4568928916254237,
+            "negative": 1,
+            "per_offer": 1.5227754237288136,
+            "positive": 4,
+            "ties": 0
+          }
+        },
+        "counts": {
+          "actual": 620,
+          "blank": 524,
+          "gather": -1457,
+          "good": 1005,
+          "histories": 2438,
+          "opposite": -3965,
+          "refuse": -1888,
+          "signed": 1888,
+          "stay": -1090,
+          "switch": -2255,
+          "unreached": 26
+        },
+        "same_food": 0.5323093220338984
+      },
+      "both": 4,
+      "early": {
+        "contrasts": {
+          "gather": {
+            "absent": 11,
+            "equal_pool": -0.2297376961829103,
+            "negative": 1,
+            "per_offer": 1.7665706051873198,
+            "positive": 4,
+            "ties": 0
+          },
+          "opposite": {
+            "absent": 11,
+            "equal_pool": 2.5300041174191046,
+            "negative": 1,
+            "per_offer": 4.142651296829971,
+            "positive": 4,
+            "ties": 0
+          },
+          "refuse": {
+            "absent": 11,
+            "equal_pool": 2.759741813602015,
+            "negative": 0,
+            "per_offer": 2.376080691642651,
+            "positive": 4,
+            "ties": 1
+          },
+          "stay": {
+            "absent": 11,
+            "equal_pool": 0.0,
+            "negative": 0,
+            "per_offer": 0.0,
+            "positive": 0,
+            "ties": 5
+          },
+          "switch": {
+            "absent": 11,
+            "equal_pool": 2.5300041174191046,
+            "negative": 1,
+            "per_offer": 4.142651296829971,
+            "positive": 4,
+            "ties": 0
+          }
+        },
+        "counts": {
+          "actual": 955,
+          "blank": 190,
+          "gather": -271,
+          "good": 498,
+          "histories": 896,
+          "opposite": -1920,
+          "refuse": -694,
+          "signed": 694,
+          "stay": 955,
+          "switch": -1920,
+          "unreached": 12
+        },
+        "same_food": 0.7175792507204611
+      },
+      "late": {
+        "contrasts": {
+          "gather": {
+            "absent": 12,
+            "equal_pool": 0.27520634621098194,
+            "negative": 1,
+            "per_offer": 0.7127303182579564,
+            "positive": 2,
+            "ties": 1
+          },
+          "opposite": {
+            "absent": 12,
+            "equal_pool": -1.6590060594661578,
+            "negative": 2,
+            "per_offer": 1.4321608040201006,
+            "positive": 2,
+            "ties": 0
+          },
+          "refuse": {
+            "absent": 12,
+            "equal_pool": -1.9342124056771397,
+            "negative": 2,
+            "per_offer": 0.7194304857621441,
+            "positive": 2,
+            "ties": 0
+          },
+          "stay": {
+            "absent": 12,
+            "equal_pool": -1.6590060594661578,
+            "negative": 2,
+            "per_offer": 1.4321608040201006,
+            "positive": 2,
+            "ties": 0
+          },
+          "switch": {
+            "absent": 12,
+            "equal_pool": 0.0,
+            "negative": 0,
+            "per_offer": 0.0,
+            "positive": 0,
+            "ties": 4
+          }
+        },
+        "counts": {
+          "actual": -335,
+          "blank": 334,
+          "gather": -1186,
+          "good": 507,
+          "histories": 1542,
+          "opposite": -2045,
+          "refuse": -1194,
+          "signed": 1194,
+          "stay": -2045,
+          "switch": -335,
+          "unreached": 14
+        },
+        "same_food": 0.42462311557788945
+      }
+    }
+  },
+  "between": {
+    "all": {
+      "all": {
+        "contrasts": {
+          "gather": {
+            "absent": 0,
+            "equal_pool": -0.8634455538049322,
+            "negative": 11,
+            "per_offer": -0.8294406515750389,
+            "positive": 5,
+            "ties": 0
+          },
+          "opposite": {
+            "absent": 0,
+            "equal_pool": -0.9540481511744089,
+            "negative": 13,
+            "per_offer": -0.9199305306024673,
+            "positive": 3,
+            "ties": 0
+          },
+          "refuse": {
+            "absent": 0,
+            "equal_pool": -0.4795104877583409,
+            "negative": 11,
+            "per_offer": -0.4409510120972572,
+            "positive": 5,
+            "ties": 0
+          },
+          "stay": {
+            "absent": 0,
+            "equal_pool": -2.437489386225735,
+            "negative": 16,
+            "per_offer": -2.4017247574559826,
+            "positive": 0,
+            "ties": 0
+          },
+          "switch": {
+            "absent": 0,
+            "equal_pool": 1.094533344662462,
+            "negative": 1,
+            "per_offer": 1.1313330937836867,
+            "positive": 15,
+            "ties": 0
+          }
+        },
+        "counts": {
+          "actual": -24061,
+          "blank": 4215,
+          "gather": -10211,
+          "good": 11456,
+          "histories": 21094,
+          "opposite": -8700,
+          "refuse": -16698,
+          "signed": 16698,
+          "stay": 16043,
+          "switch": -42952,
+          "unreached": 181
+        },
+        "same_food": 0.6860701880464727
+      },
+      "both": 16,
+      "early": {
+        "contrasts": {
+          "gather": {
+            "absent": 0,
+            "equal_pool": -0.7055023884840452,
+            "negative": 12,
+            "per_offer": -0.6761444724997255,
+            "positive": 4,
+            "ties": 0
+          },
+          "opposite": {
+            "absent": 0,
+            "equal_pool": 0.880840180099171,
+            "negative": 1,
+            "per_offer": 0.9085519815567021,
+            "positive": 15,
+            "ties": 0
+          },
+          "refuse": {
+            "absent": 0,
+            "equal_pool": -0.25250873700310383,
+            "negative": 10,
+            "per_offer": -0.22307607860357886,
+            "positive": 6,
+            "ties": 0
+          },
+          "stay": {
+            "absent": 0,
+            "equal_pool": -1.83885130558632,
+            "negative": 16,
+            "per_offer": -1.8077725326600065,
+            "positive": 0,
+            "ties": 0
+          },
+          "switch": {
+            "absent": 0,
+            "equal_pool": 0.880840180099171,
+            "negative": 1,
+            "per_offer": 0.9085519815567021,
+            "positive": 15,
+            "ties": 0
+          }
+        },
+        "counts": {
+          "actual": -11141,
+          "blank": 2256,
+          "gather": -4982,
+          "good": 5855,
+          "histories": 11470,
+          "opposite": -19417,
+          "refuse": -9109,
+          "signed": 9109,
+          "stay": 5326,
+          "switch": -19417,
+          "unreached": 105
+        },
+        "same_food": 0.6427708859369854
+      },
+      "late": {
+        "contrasts": {
+          "gather": {
+            "absent": 0,
+            "equal_pool": -1.0533445722312362,
+            "negative": 11,
+            "per_offer": -1.0134405059955198,
+            "positive": 5,
+            "ties": 0
+          },
+          "opposite": {
+            "absent": 0,
+            "equal_pool": -3.1607447841065848,
+            "negative": 16,
+            "per_offer": -3.114639609961787,
+            "positive": 0,
+            "ties": 0
+          },
+          "refuse": {
+            "absent": 0,
+            "equal_pool": -0.758355021346969,
+            "negative": 10,
+            "per_offer": -0.7024640927658453,
+            "positive": 6,
+            "ties": 0
+          },
+          "stay": {
+            "absent": 0,
+            "equal_pool": -3.1607447841065848,
+            "negative": 16,
+            "per_offer": -3.114639609961787,
+            "positive": 0,
+            "ties": 0
+          },
+          "switch": {
+            "absent": 0,
+            "equal_pool": 1.3490451905283793,
+            "negative": 2,
+            "per_offer": 1.3987350112004218,
+            "positive": 14,
+            "ties": 0
+          }
+        },
+        "counts": {
+          "actual": -12920,
+          "blank": 1959,
+          "gather": -5229,
+          "good": 5601,
+          "histories": 9624,
+          "opposite": 10717,
+          "refuse": -7589,
+          "signed": 7589,
+          "stay": 10717,
+          "switch": -23535,
+          "unreached": 76
+        },
+        "same_food": 0.7380419027539861
+      }
+    },
+    "outside": {
+      "all": {
+        "contrasts": {
+          "gather": {
+            "absent": 0,
+            "equal_pool": -0.8335524850903407,
+            "negative": 11,
+            "per_offer": -0.8497899818193216,
+            "positive": 5,
+            "ties": 0
+          },
+          "opposite": {
+            "absent": 0,
+            "equal_pool": -0.9202666248068175,
+            "negative": 13,
+            "per_offer": -0.9369318538022694,
+            "positive": 3,
+            "ties": 0
+          },
+          "refuse": {
+            "absent": 0,
+            "equal_pool": -0.44164086167675065,
+            "negative": 11,
+            "per_offer": -0.45401542223058117,
+            "positive": 5,
+            "ties": 0
+          },
+          "stay": {
+            "absent": 0,
+            "equal_pool": -2.3901457080843156,
+            "negative": 16,
+            "per_offer": -2.4088144943890666,
+            "positive": 0,
+            "ties": 0
+          },
+          "switch": {
+            "absent": 0,
+            "equal_pool": 1.1149523613172243,
+            "negative": 1,
+            "per_offer": 1.1050090903391636,
+            "positive": 15,
+            "ties": 0
+          }
+        },
+        "counts": {
+          "actual": -23193,
+          "blank": 4021,
+          "gather": -9638,
+          "good": 10927,
+          "histories": 20140,
+          "opposite": -8248,
+          "refuse": -15951,
+          "signed": 15951,
+          "stay": 15230,
+          "switch": -40819,
+          "unreached": 168
+        },
+        "same_food": 0.6850354209767413
+      },
+      "both": 16,
+      "early": {
+        "contrasts": {
+          "gather": {
+            "absent": 0,
+            "equal_pool": -0.7611630167137406,
+            "negative": 12,
+            "per_offer": -0.773556754275221,
+            "positive": 4,
+            "ties": 0
+          },
+          "opposite": {
+            "absent": 0,
+            "equal_pool": 0.8157462906456118,
+            "negative": 1,
+            "per_offer": 0.8046597038907379,
+            "positive": 15,
+            "ties": 0
+          },
+          "refuse": {
+            "absent": 0,
+            "equal_pool": -0.2980448151491891,
+            "negative": 10,
+            "per_offer": -0.3117181223459199,
+            "positive": 6,
+            "ties": 0
+          },
+          "stay": {
+            "absent": 0,
+            "equal_pool": -1.8749541225085415,
+            "negative": 16,
+            "per_offer": -1.8899345805118788,
+            "positive": 0,
+            "ties": 0
+          },
+          "switch": {
+            "absent": 0,
+            "equal_pool": 0.8157462906456118,
+            "negative": 1,
+            "per_offer": 0.8046597038907379,
+            "positive": 15,
+            "ties": 0
+          }
+        },
+        "counts": {
+          "actual": -11429,
+          "blank": 2145,
+          "gather": -4689,
+          "good": 5590,
+          "histories": 10954,
+          "opposite": -18440,
+          "refuse": -8713,
+          "signed": 8713,
+          "stay": 5038,
+          "switch": -18440,
+          "unreached": 96
+        },
+        "same_food": 0.6415700677149088
+      },
+      "late": {
+        "contrasts": {
+          "gather": {
+            "absent": 0,
+            "equal_pool": -0.9195052711767041,
+            "negative": 10,
+            "per_offer": -0.9415584415584416,
+            "positive": 6,
+            "ties": 0
+          },
+          "opposite": {
+            "absent": 0,
+            "equal_pool": -3.0135387437991015,
+            "negative": 16,
+            "per_offer": -3.033434650455927,
+            "positive": 0,
+            "ties": 0
+          },
+          "refuse": {
+            "absent": 0,
+            "equal_pool": -0.6185806349666545,
+            "negative": 10,
+            "per_offer": -0.6253108593534126,
+            "positive": 6,
+            "ties": 0
+          },
+          "stay": {
+            "absent": 0,
+            "equal_pool": -3.0135387437991015,
+            "negative": 16,
+            "per_offer": -3.033434650455927,
+            "positive": 0,
+            "ties": 0
+          },
+          "switch": {
+            "absent": 0,
+            "equal_pool": 1.475452837655743,
+            "negative": 2,
+            "per_offer": 1.466565349544073,
+            "positive": 14,
+            "ties": 0
+          }
+        },
+        "counts": {
+          "actual": -11764,
+          "blank": 1876,
+          "gather": -4949,
+          "good": 5337,
+          "histories": 9186,
+          "opposite": 10192,
+          "refuse": -7238,
+          "signed": 7238,
+          "stay": 10192,
+          "switch": -22379,
+          "unreached": 72
+        },
+        "same_food": 0.7373583862945565
+      }
+    },
+    "strict": {
+      "all": {
+        "contrasts": {
+          "gather": {
+            "absent": 6,
+            "equal_pool": 1.2658414119343848,
+            "negative": 5,
+            "per_offer": -0.3949129852744311,
+            "positive": 4,
+            "ties": 1
+          },
+          "opposite": {
+            "absent": 6,
+            "equal_pool": -0.3527027104129533,
+            "negative": 6,
+            "per_offer": -0.5568942436412316,
+            "positive": 3,
+            "ties": 1
+          },
+          "refuse": {
+            "absent": 6,
+            "equal_pool": -1.618544122347338,
+            "negative": 7,
+            "per_offer": -0.16198125836680052,
+            "positive": 2,
+            "ties": 1
+          },
+          "stay": {
+            "absent": 6,
+            "equal_pool": -1.5710181854499965,
+            "negative": 9,
+            "per_offer": -2.250334672021419,
+            "positive": 1,
+            "ties": 0
+          },
+          "switch": {
+            "absent": 6,
+            "equal_pool": 1.218315475037043,
+            "negative": 1,
+            "per_offer": 1.6934404283801874,
+            "positive": 8,
+            "ties": 1
+          }
+        },
+        "counts": {
+          "actual": -868,
+          "blank": 194,
+          "gather": -573,
+          "good": 529,
+          "histories": 954,
+          "opposite": -452,
+          "refuse": -747,
+          "signed": 747,
+          "stay": 813,
+          "switch": -2133,
+          "unreached": 13
+        },
+        "same_food": 0.7081659973226239
+      },
+      "both": 9,
+      "early": {
+        "contrasts": {
+          "gather": {
+            "absent": 7,
+            "equal_pool": 2.317758145327685,
+            "negative": 1,
+            "per_offer": 1.4671717171717171,
+            "positive": 7,
+            "ties": 1
+          },
+          "opposite": {
+            "absent": 7,
+            "equal_pool": 2.601248902179135,
+            "negative": 1,
+            "per_offer": 3.1944444444444446,
+            "positive": 8,
+            "ties": 0
+          },
+          "refuse": {
+            "absent": 7,
+            "equal_pool": 0.2834907568514499,
+            "negative": 1,
+            "per_offer": 1.7272727272727273,
+            "positive": 7,
+            "ties": 1
+          },
+          "stay": {
+            "absent": 7,
+            "equal_pool": 0.0,
+            "negative": 0,
+            "per_offer": 0.0,
+            "positive": 0,
+            "ties": 9
+          },
+          "switch": {
+            "absent": 7,
+            "equal_pool": 2.601248902179135,
+            "negative": 1,
+            "per_offer": 3.1944444444444446,
+            "positive": 8,
+            "ties": 0
+          }
+        },
+        "counts": {
+          "actual": 288,
+          "blank": 111,
+          "gather": -293,
+          "good": 265,
+          "histories": 516,
+          "opposite": -977,
+          "refuse": -396,
+          "signed": 396,
+          "stay": 288,
+          "switch": -977,
+          "unreached": 9
+        },
+        "same_food": 0.6691919191919192
+      },
+      "late": {
+        "contrasts": {
+          "gather": {
+            "absent": 6,
+            "equal_pool": -0.5807371292862803,
+            "negative": 6,
+            "per_offer": -2.4957264957264957,
+            "positive": 2,
+            "ties": 2
+          },
+          "opposite": {
+            "absent": 6,
+            "equal_pool": -4.29027682449192,
+            "negative": 9,
+            "per_offer": -4.789173789173789,
+            "positive": 1,
+            "ties": 0
+          },
+          "refuse": {
+            "absent": 6,
+            "equal_pool": -3.709539695205639,
+            "negative": 9,
+            "per_offer": -2.2934472934472936,
+            "positive": 0,
+            "ties": 1
+          },
+          "stay": {
+            "absent": 6,
+            "equal_pool": -4.29027682449192,
+            "negative": 9,
+            "per_offer": -4.789173789173789,
+            "positive": 1,
+            "ties": 0
+          },
+          "switch": {
+            "absent": 6,
+            "equal_pool": 0.0,
+            "negative": 0,
+            "per_offer": 0.0,
+            "positive": 0,
+            "ties": 10
+          }
+        },
+        "counts": {
+          "actual": -1156,
+          "blank": 83,
+          "gather": -280,
+          "good": 264,
+          "histories": 438,
+          "opposite": 525,
+          "refuse": -351,
+          "signed": 351,
+          "stay": 525,
+          "switch": -1156,
+          "unreached": 4
+        },
+        "same_food": 0.7521367521367521
+      }
+    }
+  },
+  "receipts": {
+    "14000024": {
+      "births": [
+        600138,
+        607954
+      ],
+      "histories": "7a19b13b7ef6ce812d884f2fded29cdc30cb5a00630e19f49dfc8f2fe1c96d03",
+      "ledger": "1991dc4113f67945a7704f25ca7970f517d0f4b7e087be306a7104d3e8792951"
+    },
+    "14000028": {
+      "births": [
+        611023,
+        588857
+      ],
+      "histories": "282b2328cfcf31c6d1c9e65ab6b9161298f5fe26ce70ef128bcc91e01e451c36",
+      "ledger": "f285c5359db93f71d7186545ddb7b1e8b3dabb6feac2337a183b80cde27d7370"
+    },
+    "14000059": {
+      "births": [
+        602218,
+        595242
+      ],
+      "histories": "16c8a878ef9efe13aabfbc5cae59356e79f05012574bf43290f9fee505c10041",
+      "ledger": "4cd0d60e72ef2a7280c6cd782061520c5d2d3d85fdefe9224ba943a008e4d3bb"
+    },
+    "14000126": {
+      "births": [
+        637631,
+        650398
+      ],
+      "histories": "6e68d2c17025898079c9d876545b692ea95aa7ea4e95095639cc5d17abc62e7f",
+      "ledger": "909d98509b9e76646ccccf3237a7854a13a942f8604d6e1efd9a3c70e34aa620"
+    },
+    "14000157": {
+      "births": [
+        623101,
+        647111
+      ],
+      "histories": "b30171269a2e4a37f298cefc7fdbb0a5f1631721130fc48d270c92cdab5824f5",
+      "ledger": "8b50845f4a2931f1737f54070aebeac49c76d09c5cc43ad4256b3ab32cfcf56f"
+    },
+    "14000192": {
+      "births": [
+        599320,
+        607142
+      ],
+      "histories": "50c6af78bb082ff05fc28c3b436ffd2f72684f293bb01beb4089f1e6b5cae3fa",
+      "ledger": "62a635dbb43828dcabae41851b2567791af0c4795b4bcb5479060f0b3c77ce7c"
+    },
+    "14000203": {
+      "births": [
+        595811,
+        680533
+      ],
+      "histories": "e57b73635aeaf160a2c16cd7d609cc234a9ce34b39fc25d1b3d33383c5731b61",
+      "ledger": "c50b7e220f6bd73f94c0e6cdeaa29efe559ef5e4c590c9b79a06cc7fff7b28e7"
+    },
+    "14000206": {
+      "births": [
+        612329,
+        633005
+      ],
+      "histories": "0f34bed6ad3ddef2f22f0220dd85d03dd4b82eaab9fe8726537ab67d79560e9c",
+      "ledger": "1f919fd338a3cce8bf6d9b6b807aa217463ac2f5a0b602f9cbf80d653e068083"
+    },
+    "14000280": {
+      "births": [
+        594306,
+        604759
+      ],
+      "histories": "b0001e456cb79741a9ee6e6ee6c03fff19ca22341ac27ba0bb4f7c9f249283ca",
+      "ledger": "46defe9dd20b1274818c92f63f4d5f1a38f26cd6dca45fd3854ef50d664c6016"
+    },
+    "14000292": {
+      "births": [
+        645822,
+        694856
+      ],
+      "histories": "8901771f373105fd1a9f6ff345fd4962bb81d9659009914e4d3696c90e8a767b",
+      "ledger": "d523ed7d8516d4c0e376c0bcccb4174b1704e277aef11a9dba776e1a8c6dad9c"
+    },
+    "14000351": {
+      "births": [
+        594149,
+        623881
+      ],
+      "histories": "c43b525bb3f79a4dcbd7d742d8251e0d9a428cd767747b4ce04e0b2805071631",
+      "ledger": "5f24f4eafb32c679d52d5024a4cf29d8414e1842881096174c527bddac5c0db5"
+    },
+    "14000365": {
+      "births": [
+        596329,
+        605069
+      ],
+      "histories": "bbaf5eec911d4e8be4820352c1b3d659398a05ebdd91d30515f9bab0be190fbe",
+      "ledger": "852d5e668afd297c432091b0febc197614fb1b29cbb280779a40034c3233f4fb"
+    },
+    "14000441": {
+      "births": [
+        591653,
+        633270
+      ],
+      "histories": "b247f5bf1f24157ea6d1b4246ff69d40b14b884412062be9073da4c3cb737524",
+      "ledger": "c1fcd3316ba2ba2578cfd844dd6d3d7e2519283cb1900a78f5321cebe16546f4"
+    },
+    "14000466": {
+      "births": [
+        598700,
+        607912
+      ],
+      "histories": "1406b7f7f53325802c5e5a4f45335b67d750c832fa82fb321a51c33f878d3464",
+      "ledger": "1f67b3a34d194fa1e32912abf8da1dd66ecfef0bff807b4989a48927a6eef660"
+    },
+    "14000476": {
+      "births": [
+        615406,
+        585403
+      ],
+      "histories": "d1b2637561a5af669efd9fb48193f00366452ee61e1e18ca8263cea5b2fcdf0d",
+      "ledger": "8bd5ee2fd20cfed169ed57519f417eb0d65f99d647f8062db8f22229804ec901"
+    },
+    "14000491": {
+      "births": [
+        612207,
+        606724
+      ],
+      "histories": "005fd3da003374280daf69e2a4dca4a9873df232befa8fb329c70450376ed4f7",
+      "ledger": "965022ebf5df8ef57ffaa43ea216e7d52097d0864bfbc84f93fd79bd1cc126a2"
+    }
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "ancestry": {
+    "different": {
+      "birth_both_different": 4,
+      "birth_both_same": 22,
+      "birth_neither": 146,
+      "birth_one": 31,
+      "birth_paths_always_separate": 203,
+      "births": 203,
+      "type_at_least_one_separated": 203,
+      "type_both_different": 4,
+      "type_both_same": 22,
+      "type_neither": 146,
+      "type_one": 31,
+      "types": 203
+    },
+    "equal": {
+      "birth_both_same": 13,
+      "birth_neither": 30,
+      "birth_one": 3,
+      "birth_paths_always_separate": 24,
+      "births": 46,
+      "type_at_least_one_separated": 24,
+      "type_both_same": 13,
+      "type_neither": 30,
+      "type_one": 3,
+      "types": 46
+    }
+  },
+  "births": 43746,
+  "boundaries": 14401,
+  "pairs": {
+    "entry": {
+      "endpoint": 1,
+      "events": 61,
+      "first_return_to_end": 0,
+      "gaps_305": 8,
+      "gaps_56": 33,
+      "max_gap": 1388,
+      "max_returns": 6,
+      "no_return": 455,
+      "once": 14,
+      "returned_at_end": 1,
+      "returning": 29,
+      "several": 15,
+      "types": 484,
+      "types_gap_305": 5,
+      "types_gap_56": 21
+    },
+    "new": {
+      "endpoint": 18,
+      "events": 532,
+      "first_return_to_end": 2,
+      "gaps_305": 132,
+      "gaps_56": 362,
+      "max_gap": 7686,
+      "max_returns": 14,
+      "no_return": 447,
+      "once": 151,
+      "returned_at_end": 13,
+      "returning": 249,
+      "several": 98,
+      "types": 696,
+      "types_gap_305": 83,
+      "types_gap_56": 193
+    }
+  },
+  "panel": {
+    "entry": {
+      "endpoint": 1,
+      "events": 97,
+      "first_return_to_end": 0,
+      "gaps_305": 18,
+      "gaps_56": 58,
+      "max_gap": 1388,
+      "max_returns": 6,
+      "no_return": 393,
+      "once": 25,
+      "returned_at_end": 1,
+      "returning": 50,
+      "several": 25,
+      "types": 443,
+      "types_gap_305": 15,
+      "types_gap_56": 37
+    },
+    "new": {
+      "endpoint": 18,
+      "events": 493,
+      "first_return_to_end": 2,
+      "gaps_305": 132,
+      "gaps_56": 345,
+      "max_gap": 7686,
+      "max_returns": 14,
+      "no_return": 340,
+      "once": 123,
+      "returned_at_end": 13,
+      "returning": 217,
+      "several": 94,
+      "types": 557,
+      "types_gap_305": 81,
+      "types_gap_56": 174
+    }
+  },
+  "plan_sha256": "c091452167598a340d4763852d35acad2bd7e10b25845e7951de1063bb26e1aa",
+  "response_sources": {
+    "entry": {
+      "all_new": 23,
+      "all_seen": 74,
+      "distinct_pairs_across_events": 97,
+      "never_seen_at_return": 23
+    },
+    "new": {
+      "all_new": 19,
+      "all_seen": 474,
+      "distinct_pairs_across_events": 493,
+      "never_seen_at_return": 19
+    }
+  },
+  "source_sha256": "af76cb2d0611d2c975fb000e1c3a8fe0d4a862767299e918b840d9caa28fecb1"
+}

@@ -1,0 +1,5022 @@
+{
+  "first": {
+    "rates": {
+      "p0_q0": {
+        "best_fixed": {
+          "accuracy": [
+            "flip1"
+          ],
+          "energy": [
+            "hold0"
+          ]
+        },
+        "comparisons": {
+          "pending-flip1": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.433092753,
+              "se": 0.000425853,
+              "ties": 0,
+              "wins": 2048
+            }
+          },
+          "pending-hold0": {
+            "energy": {
+              "losses": 0,
+              "mean": 268.481079102,
+              "se": 0.575885308,
+              "ties": 0,
+              "wins": 2048
+            }
+          },
+          "pending-parity": {
+            "accuracy": {
+              "losses": 3,
+              "mean": -2.543e-06,
+              "se": 1.557e-06,
+              "ties": 2045,
+              "wins": 0
+            },
+            "energy": {
+              "losses": 10,
+              "mean": -0.001495361,
+              "se": 0.002625477,
+              "ties": 2030,
+              "wins": 8
+            }
+          },
+          "pending-ready": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            },
+            "energy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            }
+          },
+          "pending-switch": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            },
+            "energy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            }
+          },
+          "pending_paid-flip1": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.433092753,
+              "se": 0.000425853,
+              "ties": 0,
+              "wins": 2048
+            }
+          },
+          "pending_paid-hold0": {
+            "energy": {
+              "losses": 0,
+              "mean": 231.739868164,
+              "se": 0.524676574,
+              "ties": 0,
+              "wins": 2048
+            }
+          },
+          "pending_paid-parity_paid": {
+            "accuracy": {
+              "losses": 3,
+              "mean": -2.543e-06,
+              "se": 1.557e-06,
+              "ties": 2045,
+              "wins": 0
+            },
+            "energy": {
+              "losses": 10,
+              "mean": -0.001495361,
+              "se": 0.002625477,
+              "ties": 2030,
+              "wins": 8
+            }
+          },
+          "pending_paid-switch": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            },
+            "energy": {
+              "losses": 2048,
+              "mean": -36.741210938,
+              "se": 0.087867815,
+              "ties": 0,
+              "wins": 0
+            }
+          },
+          "pending_paid-switch_paid": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            },
+            "energy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            }
+          }
+        },
+        "first_losses": {
+          "even": {
+            "died": 0,
+            "eligible": 36,
+            "first": 36,
+            "minus7": 10,
+            "minus9": 8,
+            "no_gap": 0,
+            "plus7": 8,
+            "plus9": 10
+          },
+          "fed": {
+            "died": 0,
+            "eligible": 0,
+            "first": 0,
+            "minus7": 0,
+            "minus9": 0,
+            "no_gap": 0,
+            "plus7": 0,
+            "plus9": 0
+          },
+          "initial": {
+            "died": 0,
+            "eligible": 16148,
+            "first": 16148,
+            "minus7": 4037,
+            "minus9": 4037,
+            "no_gap": 0,
+            "plus7": 4037,
+            "plus9": 4037
+          },
+          "odd": {
+            "died": 0,
+            "eligible": 16584,
+            "first": 16484,
+            "minus7": 46,
+            "minus9": 54,
+            "no_gap": 0,
+            "plus7": 8197,
+            "plus9": 8187
+          }
+        },
+        "tallies": "f6847d66a0809a6d32dc359de67753aa37b80e15d5911467ebadb26af79371d3",
+        "tapes": "89370b872b555fd89b9af66a1b92941b93597cc8f72af1871280a55691bd5801",
+        "totals": {
+          "coin0": {
+            "changes": 0,
+            "hit": 195141,
+            "losses": 166487,
+            "meals": 1000111,
+            "net8": 15583888,
+            "returns": 390151,
+            "right": 1666580,
+            "seen": 1998844,
+            "survived": 8090,
+            "ticks": 2388999
+          },
+          "coin1": {
+            "changes": 0,
+            "hit": 195034,
+            "losses": 166413,
+            "meals": 999023,
+            "net8": 15544312,
+            "returns": 389918,
+            "right": 1665097,
+            "seen": 1997590,
+            "survived": 8086,
+            "ticks": 2387514
+          },
+          "flip0": {
+            "changes": 0,
+            "hit": 217867,
+            "losses": 111395,
+            "meals": 888093,
+            "net8": 18501416,
+            "returns": 346869,
+            "right": 1552590,
+            "seen": 1774693,
+            "survived": 6371,
+            "ticks": 2121654
+          },
+          "flip1": {
+            "changes": 0,
+            "hit": 217925,
+            "losses": 111918,
+            "meals": 889707,
+            "net8": 18486736,
+            "returns": 347529,
+            "right": 1555224,
+            "seen": 1778769,
+            "survived": 6363,
+            "ticks": 2126419
+          },
+          "hold0": {
+            "changes": 0,
+            "hit": 217836,
+            "losses": 111513,
+            "meals": 888633,
+            "net8": 18506104,
+            "returns": 346943,
+            "right": 1553619,
+            "seen": 1775929,
+            "survived": 6388,
+            "ticks": 2122960
+          },
+          "hold1": {
+            "changes": 0,
+            "hit": 217903,
+            "losses": 111621,
+            "meals": 888667,
+            "net8": 18481712,
+            "returns": 347205,
+            "right": 1554069,
+            "seen": 1777222,
+            "survived": 6385,
+            "ticks": 2124519
+          },
+          "parity": {
+            "changes": 16584,
+            "hit": 1552900,
+            "losses": 32768,
+            "meals": 4029495,
+            "net8": 144405512,
+            "returns": 1572864,
+            "right": 7993271,
+            "seen": 8058624,
+            "survived": 32768,
+            "ticks": 9631488
+          },
+          "parity_paid": {
+            "changes": 16584,
+            "hit": 1552900,
+            "losses": 32768,
+            "meals": 4029495,
+            "net8": 134774024,
+            "returns": 1572864,
+            "right": 7993271,
+            "seen": 8058624,
+            "survived": 32768,
+            "ticks": 9631488
+          },
+          "pending": {
+            "changes": 16620,
+            "hit": 1552896,
+            "losses": 32768,
+            "meals": 4029488,
+            "net8": 144405120,
+            "returns": 1572864,
+            "right": 7993264,
+            "seen": 8058624,
+            "survived": 32768,
+            "ticks": 9631488
+          },
+          "pending_paid": {
+            "changes": 16620,
+            "hit": 1552896,
+            "losses": 32768,
+            "meals": 4029488,
+            "net8": 134773632,
+            "returns": 1572864,
+            "right": 7993264,
+            "seen": 8058624,
+            "survived": 32768,
+            "ticks": 9631488
+          },
+          "ready": {
+            "changes": 32768,
+            "hit": 1552896,
+            "losses": 32768,
+            "meals": 4029488,
+            "net8": 144405120,
+            "returns": 1572864,
+            "right": 7993264,
+            "seen": 8058624,
+            "survived": 32768,
+            "ticks": 9631488
+          },
+          "ready_paid": {
+            "changes": 32768,
+            "hit": 1552896,
+            "losses": 32768,
+            "meals": 4029488,
+            "net8": 134773632,
+            "returns": 1572864,
+            "right": 7993264,
+            "seen": 8058624,
+            "survived": 32768,
+            "ticks": 9631488
+          },
+          "reset00": {
+            "changes": 0,
+            "hit": 196553,
+            "losses": 125709,
+            "meals": 878027,
+            "net8": 16296976,
+            "returns": 342661,
+            "right": 1504186,
+            "seen": 1754982,
+            "survived": 6492,
+            "ticks": 2097723
+          },
+          "reset01": {
+            "changes": 0,
+            "hit": 196510,
+            "losses": 134275,
+            "meals": 903665,
+            "net8": 16133568,
+            "returns": 352957,
+            "right": 1538856,
+            "seen": 1807521,
+            "survived": 6643,
+            "ticks": 2160559
+          },
+          "reset10": {
+            "changes": 0,
+            "hit": 196461,
+            "losses": 134959,
+            "meals": 906585,
+            "net8": 16174960,
+            "returns": 353827,
+            "right": 1541996,
+            "seen": 1810971,
+            "survived": 6626,
+            "ticks": 2164881
+          },
+          "reset11": {
+            "changes": 0,
+            "hit": 196534,
+            "losses": 126093,
+            "meals": 879421,
+            "net8": 16298848,
+            "returns": 343268,
+            "right": 1506069,
+            "seen": 1757734,
+            "survived": 6471,
+            "ticks": 2101103
+          },
+          "switch": {
+            "changes": 32768,
+            "hit": 1552896,
+            "losses": 32768,
+            "meals": 4029488,
+            "net8": 144405120,
+            "returns": 1572864,
+            "right": 7993264,
+            "seen": 8058624,
+            "survived": 32768,
+            "ticks": 9631488
+          },
+          "switch_paid": {
+            "changes": 32768,
+            "hit": 1552896,
+            "losses": 32768,
+            "meals": 4029488,
+            "net8": 134773632,
+            "returns": 1572864,
+            "right": 7993264,
+            "seen": 8058624,
+            "survived": 32768,
+            "ticks": 9631488
+          },
+          "take0": {
+            "changes": 0,
+            "hit": 23775,
+            "losses": 126637,
+            "meals": 253300,
+            "net8": -4431888,
+            "returns": 47370,
+            "right": 126663,
+            "seen": 253300,
+            "survived": 1,
+            "ticks": 300894
+          }
+        }
+      },
+      "p0_q1": {
+        "best_fixed": {
+          "accuracy": [
+            "hold1"
+          ],
+          "energy": [
+            "hold1"
+          ]
+        },
+        "comparisons": {
+          "pending-hold1": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.383082072,
+              "se": 0.001424162,
+              "ties": 0,
+              "wins": 2048
+            },
+            "energy": {
+              "losses": 0,
+              "mean": 240.417480469,
+              "se": 0.938877616,
+              "ties": 0,
+              "wins": 2048
+            }
+          },
+          "pending-parity": {
+            "accuracy": {
+              "losses": 122,
+              "mean": 0.005939484,
+              "se": 0.000216025,
+              "ties": 876,
+              "wins": 1050
+            },
+            "energy": {
+              "losses": 139,
+              "mean": 3.739776611,
+              "se": 0.146576116,
+              "ties": 836,
+              "wins": 1073
+            }
+          },
+          "pending-ready": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            },
+            "energy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            }
+          },
+          "pending-switch": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            },
+            "energy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            }
+          },
+          "pending_paid-hold1": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.383082072,
+              "se": 0.001424162,
+              "ties": 0,
+              "wins": 2048
+            },
+            "energy": {
+              "losses": 0,
+              "mean": 203.676269531,
+              "se": 0.92568426,
+              "ties": 0,
+              "wins": 2048
+            }
+          },
+          "pending_paid-parity_paid": {
+            "accuracy": {
+              "losses": 122,
+              "mean": 0.005960464,
+              "se": 0.000217007,
+              "ties": 876,
+              "wins": 1050
+            },
+            "energy": {
+              "losses": 139,
+              "mean": 3.74684906,
+              "se": 0.146711564,
+              "ties": 836,
+              "wins": 1073
+            }
+          },
+          "pending_paid-switch": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            },
+            "energy": {
+              "losses": 2048,
+              "mean": -36.741210938,
+              "se": 0.087867815,
+              "ties": 0,
+              "wins": 0
+            }
+          },
+          "pending_paid-switch_paid": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            },
+            "energy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            }
+          }
+        },
+        "first_losses": {
+          "even": {
+            "died": 0,
+            "eligible": 11518,
+            "first": 9808,
+            "minus7": 642,
+            "minus9": 666,
+            "no_gap": 212,
+            "plus7": 4074,
+            "plus9": 4214
+          },
+          "fed": {
+            "died": 0,
+            "eligible": 0,
+            "first": 0,
+            "minus7": 0,
+            "minus9": 0,
+            "no_gap": 0,
+            "plus7": 0,
+            "plus9": 0
+          },
+          "initial": {
+            "died": 0,
+            "eligible": 16148,
+            "first": 16148,
+            "minus7": 4037,
+            "minus9": 4037,
+            "no_gap": 0,
+            "plus7": 4037,
+            "plus9": 4037
+          },
+          "odd": {
+            "died": 0,
+            "eligible": 96654,
+            "first": 31514,
+            "minus7": 1150,
+            "minus9": 1142,
+            "no_gap": 53,
+            "plus7": 14630,
+            "plus9": 14539
+          }
+        },
+        "tallies": "0209d69d621a97ab03f6757055c31d75199bac8ecbc9e7e84e2f86fb8fc8672c",
+        "tapes": "c2fec16d4e5546c70a4a616497be7fcff4b7ba8c8595966a222b07ee14694040",
+        "totals": {
+          "coin0": {
+            "changes": 0,
+            "hit": 195218,
+            "losses": 166437,
+            "meals": 1000461,
+            "net8": 15607096,
+            "returns": 390181,
+            "right": 1667166,
+            "seen": 1999159,
+            "survived": 8092,
+            "ticks": 2389348
+          },
+          "coin1": {
+            "changes": 0,
+            "hit": 194936,
+            "losses": 166243,
+            "meals": 998439,
+            "net8": 15545552,
+            "returns": 389657,
+            "right": 1664231,
+            "seen": 1996329,
+            "survived": 8075,
+            "ticks": 2385991
+          },
+          "flip0": {
+            "changes": 0,
+            "hit": 209675,
+            "losses": 136892,
+            "meals": 946529,
+            "net8": 17400216,
+            "returns": 369184,
+            "right": 1618516,
+            "seen": 1891178,
+            "survived": 7385,
+            "ticks": 2260404
+          },
+          "flip1": {
+            "changes": 0,
+            "hit": 209865,
+            "losses": 137239,
+            "meals": 947934,
+            "net8": 17395888,
+            "returns": 369786,
+            "right": 1621336,
+            "seen": 1895383,
+            "survived": 7398,
+            "ticks": 2265228
+          },
+          "hold0": {
+            "changes": 0,
+            "hit": 209410,
+            "losses": 136627,
+            "meals": 945080,
+            "net8": 17375896,
+            "returns": 368683,
+            "right": 1616212,
+            "seen": 1888815,
+            "survived": 7367,
+            "ticks": 2257541
+          },
+          "hold1": {
+            "changes": 0,
+            "hit": 210198,
+            "losses": 137036,
+            "meals": 947983,
+            "net8": 17426480,
+            "returns": 369932,
+            "right": 1621254,
+            "seen": 1895025,
+            "survived": 7402,
+            "ticks": 2264995
+          },
+          "parity": {
+            "changes": 104532,
+            "hit": 1433986,
+            "losses": 132130,
+            "meals": 4030609,
+            "net8": 131749560,
+            "returns": 1572864,
+            "right": 7795661,
+            "seen": 8058624,
+            "survived": 32768,
+            "ticks": 9631488
+          },
+          "parity_paid": {
+            "changes": 104529,
+            "hit": 1433953,
+            "losses": 132127,
+            "meals": 4030534,
+            "net8": 122116218,
+            "returns": 1572826,
+            "right": 7795486,
+            "seen": 8058444,
+            "survived": 32767,
+            "ticks": 9631270
+          },
+          "pending": {
+            "changes": 108172,
+            "hit": 1443328,
+            "losses": 124320,
+            "meals": 4030264,
+            "net8": 132729920,
+            "returns": 1572864,
+            "right": 7810936,
+            "seen": 8058624,
+            "survived": 32768,
+            "ticks": 9631488
+          },
+          "pending_paid": {
+            "changes": 108172,
+            "hit": 1443328,
+            "losses": 124320,
+            "meals": 4030264,
+            "net8": 123098432,
+            "returns": 1572864,
+            "right": 7810936,
+            "seen": 8058624,
+            "survived": 32768,
+            "ticks": 9631488
+          },
+          "ready": {
+            "changes": 124320,
+            "hit": 1443328,
+            "losses": 124320,
+            "meals": 4030264,
+            "net8": 132729920,
+            "returns": 1572864,
+            "right": 7810936,
+            "seen": 8058624,
+            "survived": 32768,
+            "ticks": 9631488
+          },
+          "ready_paid": {
+            "changes": 124320,
+            "hit": 1443328,
+            "losses": 124320,
+            "meals": 4030264,
+            "net8": 123098432,
+            "returns": 1572864,
+            "right": 7810936,
+            "seen": 8058624,
+            "survived": 32768,
+            "ticks": 9631488
+          },
+          "reset00": {
+            "changes": 0,
+            "hit": 185675,
+            "losses": 147068,
+            "meals": 916036,
+            "net8": 14961984,
+            "returns": 357532,
+            "right": 1537517,
+            "seen": 1831325,
+            "survived": 6989,
+            "ticks": 2188916
+          },
+          "reset01": {
+            "changes": 0,
+            "hit": 188340,
+            "losses": 151490,
+            "meals": 935830,
+            "net8": 15117328,
+            "returns": 365458,
+            "right": 1568692,
+            "seen": 1871795,
+            "survived": 7169,
+            "ticks": 2237304
+          },
+          "reset10": {
+            "changes": 0,
+            "hit": 188886,
+            "losses": 152487,
+            "meals": 941575,
+            "net8": 15222680,
+            "returns": 367288,
+            "right": 1577041,
+            "seen": 1881042,
+            "survived": 7209,
+            "ticks": 2248398
+          },
+          "reset11": {
+            "changes": 0,
+            "hit": 185481,
+            "losses": 147898,
+            "meals": 917819,
+            "net8": 14920280,
+            "returns": 358316,
+            "right": 1539851,
+            "seen": 1834947,
+            "survived": 6996,
+            "ticks": 2193330
+          },
+          "switch": {
+            "changes": 124320,
+            "hit": 1443328,
+            "losses": 124320,
+            "meals": 4030264,
+            "net8": 132729920,
+            "returns": 1572864,
+            "right": 7810936,
+            "seen": 8058624,
+            "survived": 32768,
+            "ticks": 9631488
+          },
+          "switch_paid": {
+            "changes": 124320,
+            "hit": 1443328,
+            "losses": 124320,
+            "meals": 4030264,
+            "net8": 123098432,
+            "returns": 1572864,
+            "right": 7810936,
+            "seen": 8058624,
+            "survived": 32768,
+            "ticks": 9631488
+          },
+          "take0": {
+            "changes": 0,
+            "hit": 23664,
+            "losses": 126582,
+            "meals": 253128,
+            "net8": -4433552,
+            "returns": 47406,
+            "right": 126546,
+            "seen": 253128,
+            "survived": 0,
+            "ticks": 300778
+          }
+        }
+      },
+      "p0_q8": {
+        "best_fixed": {
+          "accuracy": [
+            "reset10"
+          ],
+          "energy": [
+            "reset10"
+          ]
+        },
+        "comparisons": {
+          "pending-parity": {
+            "accuracy": {
+              "losses": 926,
+              "mean": -4.5776e-05,
+              "se": 0.000534615,
+              "ties": 187,
+              "wins": 935
+            },
+            "energy": {
+              "losses": 1001,
+              "mean": -0.121734619,
+              "se": 0.383586219,
+              "ties": 22,
+              "wins": 1025
+            }
+          },
+          "pending-ready": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            },
+            "energy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            }
+          },
+          "pending-reset10": {
+            "accuracy": {
+              "losses": 984,
+              "mean": 0.000814438,
+              "se": 0.001630537,
+              "ties": 86,
+              "wins": 978
+            },
+            "energy": {
+              "losses": 1022,
+              "mean": 0.286254883,
+              "se": 1.149038917,
+              "ties": 3,
+              "wins": 1023
+            }
+          },
+          "pending-switch": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            },
+            "energy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            }
+          },
+          "pending_paid-parity_paid": {
+            "accuracy": {
+              "losses": 928,
+              "mean": -9.537e-06,
+              "se": 0.000575461,
+              "ties": 175,
+              "wins": 945
+            },
+            "energy": {
+              "losses": 1002,
+              "mean": -0.173679352,
+              "se": 0.3931428,
+              "ties": 20,
+              "wins": 1026
+            }
+          },
+          "pending_paid-reset10": {
+            "accuracy": {
+              "losses": 1004,
+              "mean": -0.002844493,
+              "se": 0.001702913,
+              "ties": 84,
+              "wins": 960
+            },
+            "energy": {
+              "losses": 1540,
+              "mean": -37.695110321,
+              "se": 1.166329451,
+              "ties": 2,
+              "wins": 506
+            }
+          },
+          "pending_paid-switch": {
+            "accuracy": {
+              "losses": 278,
+              "mean": -0.00365893,
+              "se": 0.000245092,
+              "ties": 1770,
+              "wins": 0
+            },
+            "energy": {
+              "losses": 2048,
+              "mean": -37.981365204,
+              "se": 0.144862734,
+              "ties": 0,
+              "wins": 0
+            }
+          },
+          "pending_paid-switch_paid": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            },
+            "energy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            }
+          }
+        },
+        "first_losses": {
+          "even": {
+            "died": 5,
+            "eligible": 91503,
+            "first": 31259,
+            "minus7": 7773,
+            "minus9": 7739,
+            "no_gap": 132,
+            "plus7": 7665,
+            "plus9": 7945
+          },
+          "fed": {
+            "died": 0,
+            "eligible": 0,
+            "first": 0,
+            "minus7": 0,
+            "minus9": 0,
+            "no_gap": 0,
+            "plus7": 0,
+            "plus9": 0
+          },
+          "initial": {
+            "died": 0,
+            "eligible": 16148,
+            "first": 16148,
+            "minus7": 4037,
+            "minus9": 4037,
+            "no_gap": 0,
+            "plus7": 4037,
+            "plus9": 4037
+          },
+          "odd": {
+            "died": 0,
+            "eligible": 555779,
+            "first": 32768,
+            "minus7": 8128,
+            "minus9": 8238,
+            "no_gap": 0,
+            "plus7": 8237,
+            "plus9": 8165
+          }
+        },
+        "tallies": "52600389a8d3a6603963749db592de34161a8971ea6336e9a16bd364b2922668",
+        "tapes": "8f0d41774d940d34a3c6972be090f4ab4d67ae24db3a8309c00834a36de8310f",
+        "totals": {
+          "coin0": {
+            "changes": 0,
+            "hit": 194712,
+            "losses": 166369,
+            "meals": 998912,
+            "net8": 15554056,
+            "returns": 389670,
+            "right": 1664471,
+            "seen": 1996543,
+            "survived": 8075,
+            "ticks": 2386223
+          },
+          "coin1": {
+            "changes": 0,
+            "hit": 194662,
+            "losses": 166283,
+            "meals": 998057,
+            "net8": 15523840,
+            "returns": 389510,
+            "right": 1663465,
+            "seen": 1995873,
+            "survived": 8072,
+            "ticks": 2385391
+          },
+          "flip0": {
+            "changes": 0,
+            "hit": 194762,
+            "losses": 166356,
+            "meals": 999072,
+            "net8": 15568280,
+            "returns": 389592,
+            "right": 1664484,
+            "seen": 1996172,
+            "survived": 8071,
+            "ticks": 2385773
+          },
+          "flip1": {
+            "changes": 0,
+            "hit": 194599,
+            "losses": 166257,
+            "meals": 997793,
+            "net8": 15524184,
+            "returns": 389277,
+            "right": 1662684,
+            "seen": 1994631,
+            "survived": 8068,
+            "ticks": 2383916
+          },
+          "hold0": {
+            "changes": 0,
+            "hit": 194808,
+            "losses": 166233,
+            "meals": 998768,
+            "net8": 15566896,
+            "returns": 389593,
+            "right": 1664417,
+            "seen": 1996179,
+            "survived": 8074,
+            "ticks": 2385786
+          },
+          "hold1": {
+            "changes": 0,
+            "hit": 194685,
+            "losses": 166162,
+            "meals": 997659,
+            "net8": 15523208,
+            "returns": 389404,
+            "right": 1662930,
+            "seen": 1995208,
+            "survived": 8065,
+            "ticks": 2384620
+          },
+          "parity": {
+            "changes": 555725,
+            "hit": 781053,
+            "losses": 663972,
+            "meals": 3998058,
+            "net8": 62513288,
+            "returns": 1559302,
+            "right": 6665056,
+            "seen": 7989362,
+            "survived": 32319,
+            "ticks": 9548693
+          },
+          "parity_paid": {
+            "changes": 551397,
+            "hit": 775241,
+            "losses": 659145,
+            "meals": 3968627,
+            "net8": 52570318,
+            "returns": 1547649,
+            "right": 6615810,
+            "seen": 7930328,
+            "survived": 31921,
+            "ticks": 9478026
+          },
+          "pending": {
+            "changes": 647282,
+            "hit": 780981,
+            "losses": 663779,
+            "meals": 3996629,
+            "net8": 62481376,
+            "returns": 1558887,
+            "right": 6662752,
+            "seen": 7986849,
+            "survived": 32313,
+            "ticks": 9545767
+          },
+          "pending_paid": {
+            "changes": 642101,
+            "hit": 775226,
+            "losses": 658878,
+            "meals": 3966633,
+            "net8": 52524789,
+            "returns": 1547229,
+            "right": 6612797,
+            "seen": 7927170,
+            "survived": 31914,
+            "ticks": 9474475
+          },
+          "ready": {
+            "changes": 663430,
+            "hit": 780981,
+            "losses": 663779,
+            "meals": 3996629,
+            "net8": 62481376,
+            "returns": 1558887,
+            "right": 6662752,
+            "seen": 7986849,
+            "survived": 32313,
+            "ticks": 9545767
+          },
+          "ready_paid": {
+            "changes": 658249,
+            "hit": 775226,
+            "losses": 658878,
+            "meals": 3966633,
+            "net8": 52524789,
+            "returns": 1547229,
+            "right": 6612797,
+            "seen": 7927170,
+            "survived": 31914,
+            "ticks": 9474475
+          },
+          "reset00": {
+            "changes": 0,
+            "hit": 194472,
+            "losses": 166008,
+            "meals": 996719,
+            "net8": 15518640,
+            "returns": 388910,
+            "right": 1660719,
+            "seen": 1992160,
+            "survived": 8050,
+            "ticks": 2381075
+          },
+          "reset01": {
+            "changes": 0,
+            "hit": 194586,
+            "losses": 166079,
+            "meals": 996705,
+            "net8": 15496080,
+            "returns": 389106,
+            "right": 1661352,
+            "seen": 1993546,
+            "survived": 8057,
+            "ticks": 2382661
+          },
+          "reset10": {
+            "changes": 0,
+            "hit": 194925,
+            "losses": 166298,
+            "meals": 999813,
+            "net8": 15601584,
+            "returns": 389846,
+            "right": 1666179,
+            "seen": 1997868,
+            "survived": 8087,
+            "ticks": 2387725
+          },
+          "reset11": {
+            "changes": 0,
+            "hit": 194610,
+            "losses": 166017,
+            "meals": 997770,
+            "net8": 15553656,
+            "returns": 389183,
+            "right": 1663176,
+            "seen": 1994718,
+            "survived": 8062,
+            "ticks": 2383911
+          },
+          "switch": {
+            "changes": 663430,
+            "hit": 780981,
+            "losses": 663779,
+            "meals": 3996629,
+            "net8": 62481376,
+            "returns": 1558887,
+            "right": 6662752,
+            "seen": 7986849,
+            "survived": 32313,
+            "ticks": 9545767
+          },
+          "switch_paid": {
+            "changes": 658249,
+            "hit": 775226,
+            "losses": 658878,
+            "meals": 3966633,
+            "net8": 52524789,
+            "returns": 1547229,
+            "right": 6612797,
+            "seen": 7927170,
+            "survived": 31914,
+            "ticks": 9474475
+          },
+          "take0": {
+            "changes": 0,
+            "hit": 23820,
+            "losses": 126472,
+            "meals": 252762,
+            "net8": -4437408,
+            "returns": 47434,
+            "right": 126290,
+            "seen": 252762,
+            "survived": 0,
+            "ticks": 300458
+          }
+        }
+      },
+      "p1_q0": {
+        "best_fixed": {
+          "accuracy": [
+            "hold0"
+          ],
+          "energy": [
+            "hold0"
+          ]
+        },
+        "comparisons": {
+          "pending-hold0": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.337678909,
+              "se": 0.001226536,
+              "ties": 0,
+              "wins": 2048
+            },
+            "energy": {
+              "losses": 0,
+              "mean": 187.392791748,
+              "se": 0.907371751,
+              "ties": 0,
+              "wins": 2048
+            }
+          },
+          "pending-parity": {
+            "accuracy": {
+              "losses": 1557,
+              "mean": -0.011406581,
+              "se": 0.000264832,
+              "ties": 387,
+              "wins": 104
+            },
+            "energy": {
+              "losses": 1566,
+              "mean": -7.014129639,
+              "se": 0.17638629,
+              "ties": 331,
+              "wins": 151
+            }
+          },
+          "pending-ready": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            },
+            "energy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            }
+          },
+          "pending-switch": {
+            "accuracy": {
+              "losses": 67,
+              "mean": 0.057689667,
+              "se": 0.000839508,
+              "ties": 46,
+              "wins": 1935
+            },
+            "energy": {
+              "losses": 89,
+              "mean": 35.248840332,
+              "se": 0.540333925,
+              "ties": 34,
+              "wins": 1925
+            }
+          },
+          "pending_paid-hold0": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.337126414,
+              "se": 0.001240024,
+              "ties": 0,
+              "wins": 2048
+            },
+            "energy": {
+              "losses": 0,
+              "mean": 150.42791748,
+              "se": 0.880519905,
+              "ties": 0,
+              "wins": 2048
+            }
+          },
+          "pending_paid-parity_paid": {
+            "accuracy": {
+              "losses": 1555,
+              "mean": -0.011435191,
+              "se": 0.000278427,
+              "ties": 387,
+              "wins": 106
+            },
+            "energy": {
+              "losses": 1565,
+              "mean": -7.021572113,
+              "se": 0.181435254,
+              "ties": 331,
+              "wins": 152
+            }
+          },
+          "pending_paid-switch": {
+            "accuracy": {
+              "losses": 73,
+              "mean": 0.057137171,
+              "se": 0.000841029,
+              "ties": 46,
+              "wins": 1929
+            },
+            "energy": {
+              "losses": 1139,
+              "mean": -1.716033936,
+              "se": 0.522187997,
+              "ties": 5,
+              "wins": 904
+            }
+          },
+          "pending_paid-switch_paid": {
+            "accuracy": {
+              "losses": 66,
+              "mean": 0.058218002,
+              "se": 0.000875422,
+              "ties": 46,
+              "wins": 1936
+            },
+            "energy": {
+              "losses": 88,
+              "mean": 35.450088501,
+              "se": 0.554280389,
+              "ties": 34,
+              "wins": 1926
+            }
+          }
+        },
+        "first_losses": {
+          "even": {
+            "died": 0,
+            "eligible": 20359,
+            "first": 15462,
+            "minus7": 6973,
+            "minus9": 6429,
+            "no_gap": 218,
+            "plus7": 853,
+            "plus9": 989
+          },
+          "fed": {
+            "died": 0,
+            "eligible": 134146,
+            "first": 31925,
+            "minus7": 2680,
+            "minus9": 2553,
+            "no_gap": 102,
+            "plus7": 13331,
+            "plus9": 13259
+          },
+          "initial": {
+            "died": 0,
+            "eligible": 16148,
+            "first": 16148,
+            "minus7": 4037,
+            "minus9": 4037,
+            "no_gap": 0,
+            "plus7": 4037,
+            "plus9": 4037
+          },
+          "odd": {
+            "died": 0,
+            "eligible": 170363,
+            "first": 32061,
+            "minus7": 6492,
+            "minus9": 6516,
+            "no_gap": 36,
+            "plus7": 9502,
+            "plus9": 9515
+          }
+        },
+        "tallies": "184fee73454188b068fc5fc1f02a81058b4b10db7506d4b1b2dc042bba24226e",
+        "tapes": "ac806cc419202e3f8f98d03e0893dbf9582ae34e3baff7b1303409e20144ee99",
+        "totals": {
+          "coin0": {
+            "changes": 0,
+            "hit": 190693,
+            "losses": 195416,
+            "meals": 977133,
+            "net8": 11030488,
+            "returns": 381279,
+            "right": 1562943,
+            "seen": 1953152,
+            "survived": 7799,
+            "ticks": 2334464
+          },
+          "coin1": {
+            "changes": 0,
+            "hit": 190838,
+            "losses": 195398,
+            "meals": 977062,
+            "net8": 11017576,
+            "returns": 381539,
+            "right": 1563627,
+            "seen": 1954313,
+            "survived": 7799,
+            "ticks": 2335869
+          },
+          "flip0": {
+            "changes": 0,
+            "hit": 208137,
+            "losses": 134833,
+            "meals": 844184,
+            "net8": 13881512,
+            "returns": 329639,
+            "right": 1418405,
+            "seen": 1686996,
+            "survived": 5763,
+            "ticks": 2016771
+          },
+          "flip1": {
+            "changes": 0,
+            "hit": 208338,
+            "losses": 135093,
+            "meals": 845333,
+            "net8": 13879736,
+            "returns": 330266,
+            "right": 1420608,
+            "seen": 1690463,
+            "survived": 5791,
+            "ticks": 2020876
+          },
+          "hold0": {
+            "changes": 0,
+            "hit": 208488,
+            "losses": 135591,
+            "meals": 847680,
+            "net8": 13910256,
+            "returns": 331065,
+            "right": 1423508,
+            "seen": 1694322,
+            "survived": 5808,
+            "ticks": 2025522
+          },
+          "hold1": {
+            "changes": 0,
+            "hit": 208381,
+            "losses": 135289,
+            "meals": 845862,
+            "net8": 13870608,
+            "returns": 330728,
+            "right": 1421151,
+            "seen": 1691730,
+            "survived": 5788,
+            "ticks": 2022584
+          },
+          "parity": {
+            "changes": 156328,
+            "hit": 1383016,
+            "losses": 327154,
+            "meals": 4026645,
+            "net8": 106603632,
+            "returns": 1572047,
+            "right": 7399641,
+            "seen": 8054549,
+            "survived": 32748,
+            "ticks": 9626597
+          },
+          "parity_paid": {
+            "changes": 156240,
+            "hit": 1382192,
+            "losses": 326996,
+            "meals": 4024294,
+            "net8": 96915463,
+            "returns": 1571129,
+            "right": 7395311,
+            "seen": 8049923,
+            "survived": 32723,
+            "ticks": 9621057
+          },
+          "pending": {
+            "changes": 190722,
+            "hit": 1365075,
+            "losses": 341038,
+            "meals": 4025328,
+            "net8": 104764920,
+            "returns": 1571823,
+            "right": 7369915,
+            "seen": 8053249,
+            "survived": 32741,
+            "ticks": 9625073
+          },
+          "pending_paid": {
+            "changes": 190605,
+            "hit": 1364206,
+            "losses": 340861,
+            "meals": 4022791,
+            "net8": 95074800,
+            "returns": 1570833,
+            "right": 7365236,
+            "seen": 8048192,
+            "survived": 32715,
+            "ticks": 9619032
+          },
+          "ready": {
+            "changes": 206870,
+            "hit": 1365075,
+            "losses": 341038,
+            "meals": 4025328,
+            "net8": 104764920,
+            "returns": 1571823,
+            "right": 7369915,
+            "seen": 8053249,
+            "survived": 32741,
+            "ticks": 9625073
+          },
+          "ready_paid": {
+            "changes": 206753,
+            "hit": 1364206,
+            "losses": 340861,
+            "meals": 4022791,
+            "net8": 95074800,
+            "returns": 1570833,
+            "right": 7365236,
+            "seen": 8048192,
+            "survived": 32715,
+            "ticks": 9619032
+          },
+          "reset00": {
+            "changes": 0,
+            "hit": 182327,
+            "losses": 185540,
+            "meals": 930523,
+            "net8": 10574200,
+            "returns": 363036,
+            "right": 1489345,
+            "seen": 1860160,
+            "survived": 7205,
+            "ticks": 2223246
+          },
+          "reset01": {
+            "changes": 0,
+            "hit": 184305,
+            "losses": 187272,
+            "meals": 939725,
+            "net8": 10681944,
+            "returns": 366865,
+            "right": 1504816,
+            "seen": 1879574,
+            "survived": 7280,
+            "ticks": 2246480
+          },
+          "reset10": {
+            "changes": 0,
+            "hit": 184782,
+            "losses": 187668,
+            "meals": 941710,
+            "net8": 10719840,
+            "returns": 367422,
+            "right": 1507625,
+            "seen": 1881832,
+            "survived": 7313,
+            "ticks": 2249302
+          },
+          "reset11": {
+            "changes": 0,
+            "hit": 183090,
+            "losses": 185956,
+            "meals": 933076,
+            "net8": 10611944,
+            "returns": 364114,
+            "right": 1494381,
+            "seen": 1865580,
+            "survived": 7257,
+            "ticks": 2229743
+          },
+          "switch": {
+            "changes": 412968,
+            "hit": 1274337,
+            "losses": 413009,
+            "meals": 4023982,
+            "net8": 95524648,
+            "returns": 1570812,
+            "right": 7222100,
+            "seen": 8048332,
+            "survived": 32714,
+            "ticks": 9619149
+          },
+          "switch_paid": {
+            "changes": 412401,
+            "hit": 1272637,
+            "losses": 412475,
+            "meals": 4018478,
+            "net8": 85781772,
+            "returns": 1568712,
+            "right": 7212365,
+            "seen": 8037517,
+            "survived": 32655,
+            "ticks": 9606244
+          },
+          "take0": {
+            "changes": 0,
+            "hit": 23561,
+            "losses": 126326,
+            "meals": 252468,
+            "net8": -4430880,
+            "returns": 47198,
+            "right": 126142,
+            "seen": 252468,
+            "survived": 0,
+            "ticks": 299920
+          }
+        }
+      },
+      "p1_q1": {
+        "best_fixed": {
+          "accuracy": [
+            "hold1"
+          ],
+          "energy": [
+            "flip1"
+          ]
+        },
+        "comparisons": {
+          "pending-flip1": {
+            "energy": {
+              "losses": 0,
+              "mean": 178.459381104,
+              "se": 1.10357029,
+              "ties": 0,
+              "wins": 2048
+            }
+          },
+          "pending-hold1": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.309991201,
+              "se": 0.001851009,
+              "ties": 0,
+              "wins": 2048
+            }
+          },
+          "pending-parity": {
+            "accuracy": {
+              "losses": 1070,
+              "mean": -0.003723145,
+              "se": 0.000328065,
+              "ties": 372,
+              "wins": 606
+            },
+            "energy": {
+              "losses": 1168,
+              "mean": -2.379333496,
+              "se": 0.215918059,
+              "ties": 203,
+              "wins": 677
+            }
+          },
+          "pending-ready": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            },
+            "energy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            }
+          },
+          "pending-switch": {
+            "accuracy": {
+              "losses": 125,
+              "mean": 0.04884402,
+              "p": "2.3098822115E-395",
+              "passed": true,
+              "se": 0.000836104,
+              "ties": 68,
+              "wins": 1855
+            },
+            "energy": {
+              "losses": 163,
+              "mean": 29.598266602,
+              "p": "3.2665607192E-360",
+              "passed": true,
+              "se": 0.539947053,
+              "ties": 42,
+              "wins": 1843
+            }
+          },
+          "pending_paid-flip1": {
+            "energy": {
+              "losses": 2,
+              "mean": 141.390678406,
+              "se": 1.097795534,
+              "ties": 0,
+              "wins": 2046
+            }
+          },
+          "pending_paid-hold1": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.309151967,
+              "se": 0.001864499,
+              "ties": 0,
+              "wins": 2048
+            }
+          },
+          "pending_paid-parity_paid": {
+            "accuracy": {
+              "losses": 1066,
+              "mean": -0.003682454,
+              "se": 0.00035246,
+              "ties": 369,
+              "wins": 613
+            },
+            "energy": {
+              "losses": 1161,
+              "mean": -2.366580963,
+              "se": 0.224342209,
+              "ties": 203,
+              "wins": 684
+            }
+          },
+          "pending_paid-switch": {
+            "accuracy": {
+              "losses": 138,
+              "mean": 0.048004786,
+              "se": 0.000842839,
+              "ties": 67,
+              "wins": 1843
+            },
+            "energy": {
+              "losses": 1328,
+              "mean": -7.470436096,
+              "se": 0.525456499,
+              "ties": 3,
+              "wins": 717
+            }
+          },
+          "pending_paid-switch_paid": {
+            "accuracy": {
+              "losses": 124,
+              "mean": 0.049427032,
+              "se": 0.000864129,
+              "ties": 67,
+              "wins": 1857
+            },
+            "energy": {
+              "losses": 163,
+              "mean": 29.820167542,
+              "se": 0.547611827,
+              "ties": 42,
+              "wins": 1843
+            }
+          }
+        },
+        "first_losses": {
+          "even": {
+            "died": 0,
+            "eligible": 29212,
+            "first": 19714,
+            "minus7": 6024,
+            "minus9": 5510,
+            "no_gap": 224,
+            "plus7": 3835,
+            "plus9": 4121
+          },
+          "fed": {
+            "died": 0,
+            "eligible": 134077,
+            "first": 31916,
+            "minus7": 3487,
+            "minus9": 3354,
+            "no_gap": 80,
+            "plus7": 12455,
+            "plus9": 12540
+          },
+          "initial": {
+            "died": 0,
+            "eligible": 16148,
+            "first": 16148,
+            "minus7": 4037,
+            "minus9": 4037,
+            "no_gap": 0,
+            "plus7": 4037,
+            "plus9": 4037
+          },
+          "odd": {
+            "died": 0,
+            "eligible": 225013,
+            "first": 32718,
+            "minus7": 4752,
+            "minus9": 4703,
+            "no_gap": 4,
+            "plus7": 11690,
+            "plus9": 11569
+          }
+        },
+        "tallies": "6e75813b6c286c2ff9212c8e9f72c6345e273890d352f6ee10c31f2eb4317def",
+        "tapes": "585cb17da64c22e3648e5a1a4788248fcde7a4e3748297078b2e25631068136c",
+        "totals": {
+          "coin0": {
+            "changes": 0,
+            "hit": 190828,
+            "losses": 195404,
+            "meals": 977474,
+            "net8": 11043712,
+            "returns": 381442,
+            "right": 1563716,
+            "seen": 1953922,
+            "survived": 7806,
+            "ticks": 2335390
+          },
+          "coin1": {
+            "changes": 0,
+            "hit": 190889,
+            "losses": 195222,
+            "meals": 977226,
+            "net8": 11050432,
+            "returns": 381432,
+            "right": 1564044,
+            "seen": 1954267,
+            "survived": 7802,
+            "ticks": 2335726
+          },
+          "flip0": {
+            "changes": 0,
+            "hit": 199047,
+            "losses": 165647,
+            "meals": 912144,
+            "net8": 12448800,
+            "returns": 355763,
+            "right": 1492235,
+            "seen": 1822713,
+            "survived": 6918,
+            "ticks": 2178556
+          },
+          "flip1": {
+            "changes": 0,
+            "hit": 199019,
+            "losses": 165557,
+            "meals": 911996,
+            "net8": 12451112,
+            "returns": 355766,
+            "right": 1492038,
+            "seen": 1822830,
+            "survived": 6930,
+            "ticks": 2178671
+          },
+          "hold0": {
+            "changes": 0,
+            "hit": 198999,
+            "losses": 165756,
+            "meals": 911445,
+            "net8": 12397024,
+            "returns": 355882,
+            "right": 1491262,
+            "seen": 1822448,
+            "survived": 6926,
+            "ticks": 2178391
+          },
+          "hold1": {
+            "changes": 0,
+            "hit": 199396,
+            "losses": 166107,
+            "meals": 913262,
+            "net8": 12412232,
+            "returns": 356712,
+            "right": 1494681,
+            "seen": 1826812,
+            "survived": 6958,
+            "ticks": 2183593
+          },
+          "parity": {
+            "changes": 220514,
+            "hit": 1291014,
+            "losses": 399946,
+            "meals": 4024363,
+            "net8": 97210232,
+            "returns": 1571003,
+            "right": 7249034,
+            "seen": 8049121,
+            "survived": 32720,
+            "ticks": 9620126
+          },
+          "parity_paid": {
+            "changes": 220291,
+            "hit": 1289630,
+            "losses": 399588,
+            "meals": 4020136,
+            "net8": 87489551,
+            "returns": 1569364,
+            "right": 7241346,
+            "seen": 8040717,
+            "survived": 32676,
+            "ticks": 9610089
+          },
+          "pending": {
+            "changes": 254225,
+            "hit": 1285158,
+            "losses": 404487,
+            "meals": 4023593,
+            "net8": 96586504,
+            "returns": 1570971,
+            "right": 7239060,
+            "seen": 8049073,
+            "survived": 32719,
+            "ticks": 9620046
+          },
+          "pending_paid": {
+            "changes": 253962,
+            "hit": 1283838,
+            "losses": 404115,
+            "meals": 4019404,
+            "net8": 86869166,
+            "returns": 1569376,
+            "right": 7231442,
+            "seen": 8040698,
+            "survived": 32674,
+            "ticks": 9610082
+          },
+          "ready": {
+            "changes": 270373,
+            "hit": 1285158,
+            "losses": 404487,
+            "meals": 4023593,
+            "net8": 96586504,
+            "returns": 1570971,
+            "right": 7239060,
+            "seen": 8049073,
+            "survived": 32719,
+            "ticks": 9620046
+          },
+          "ready_paid": {
+            "changes": 270110,
+            "hit": 1283838,
+            "losses": 404115,
+            "meals": 4019404,
+            "net8": 86869166,
+            "returns": 1569376,
+            "right": 7231442,
+            "seen": 8040698,
+            "survived": 32674,
+            "ticks": 9610082
+          },
+          "reset00": {
+            "changes": 0,
+            "hit": 184023,
+            "losses": 187483,
+            "meals": 940228,
+            "net8": 10684512,
+            "returns": 366786,
+            "right": 1504697,
+            "seen": 1879468,
+            "survived": 7315,
+            "ticks": 2246304
+          },
+          "reset01": {
+            "changes": 0,
+            "hit": 185591,
+            "losses": 188896,
+            "meals": 947190,
+            "net8": 10748864,
+            "returns": 369803,
+            "right": 1516597,
+            "seen": 1894550,
+            "survived": 7385,
+            "ticks": 2264386
+          },
+          "reset10": {
+            "changes": 0,
+            "hit": 185514,
+            "losses": 189462,
+            "meals": 948565,
+            "net8": 10741368,
+            "returns": 370035,
+            "right": 1517837,
+            "seen": 1895806,
+            "survived": 7404,
+            "ticks": 2265892
+          },
+          "reset11": {
+            "changes": 0,
+            "hit": 184224,
+            "losses": 188033,
+            "meals": 941666,
+            "net8": 10662776,
+            "returns": 367428,
+            "right": 1507258,
+            "seen": 1882809,
+            "survived": 7335,
+            "ticks": 2250287
+          },
+          "switch": {
+            "changes": 464814,
+            "hit": 1208333,
+            "losses": 464877,
+            "meals": 4021947,
+            "net8": 88827496,
+            "returns": 1569727,
+            "right": 7113309,
+            "seen": 8042430,
+            "survived": 32682,
+            "ticks": 9612160
+          },
+          "switch_paid": {
+            "changes": 463928,
+            "hit": 1206096,
+            "losses": 464049,
+            "meals": 4014217,
+            "net8": 79051988,
+            "returns": 1566817,
+            "right": 7099744,
+            "seen": 8027158,
+            "survived": 32603,
+            "ticks": 9593988
+          },
+          "take0": {
+            "changes": 0,
+            "hit": 23451,
+            "losses": 126116,
+            "meals": 251855,
+            "net8": -4432752,
+            "returns": 47094,
+            "right": 125739,
+            "seen": 251855,
+            "survived": 0,
+            "ticks": 299223
+          }
+        }
+      },
+      "p1_q8": {
+        "best_fixed": {
+          "accuracy": [
+            "coin1"
+          ],
+          "energy": [
+            "reset10"
+          ]
+        },
+        "comparisons": {
+          "pending-coin1": {
+            "accuracy": {
+              "losses": 964,
+              "mean": 0.00196902,
+              "se": 0.001778992,
+              "ties": 53,
+              "wins": 1031
+            }
+          },
+          "pending-parity": {
+            "accuracy": {
+              "losses": 923,
+              "mean": 0.000217438,
+              "se": 0.000629874,
+              "ties": 173,
+              "wins": 952
+            },
+            "energy": {
+              "losses": 1014,
+              "mean": -0.307800293,
+              "se": 0.38873655,
+              "ties": 24,
+              "wins": 1010
+            }
+          },
+          "pending-ready": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            },
+            "energy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            }
+          },
+          "pending-reset10": {
+            "energy": {
+              "losses": 1022,
+              "mean": 1.375640869,
+              "se": 1.104961599,
+              "ties": 2,
+              "wins": 1024
+            }
+          },
+          "pending-switch": {
+            "accuracy": {
+              "losses": 911,
+              "mean": 0.000924428,
+              "se": 0.000888751,
+              "ties": 148,
+              "wins": 989
+            },
+            "energy": {
+              "losses": 960,
+              "mean": 0.309783936,
+              "se": 0.529583354,
+              "ties": 53,
+              "wins": 1035
+            }
+          },
+          "pending_paid-coin1": {
+            "accuracy": {
+              "losses": 1036,
+              "mean": -0.007966359,
+              "se": 0.00192102,
+              "ties": 49,
+              "wins": 963
+            }
+          },
+          "pending_paid-parity_paid": {
+            "accuracy": {
+              "losses": 937,
+              "mean": 0.000137965,
+              "se": 0.000704624,
+              "ties": 158,
+              "wins": 953
+            },
+            "energy": {
+              "losses": 1014,
+              "mean": -0.341545105,
+              "se": 0.392917563,
+              "ties": 19,
+              "wins": 1015
+            }
+          },
+          "pending_paid-reset10": {
+            "energy": {
+              "losses": 1579,
+              "mean": -37.166034698,
+              "se": 1.118847957,
+              "ties": 3,
+              "wins": 466
+            }
+          },
+          "pending_paid-switch": {
+            "accuracy": {
+              "losses": 1066,
+              "mean": -0.009010951,
+              "se": 0.000985984,
+              "ties": 129,
+              "wins": 853
+            },
+            "energy": {
+              "losses": 1956,
+              "mean": -38.231891632,
+              "se": 0.551551392,
+              "ties": 0,
+              "wins": 92
+            }
+          },
+          "pending_paid-switch_paid": {
+            "accuracy": {
+              "losses": 913,
+              "mean": 0.000965118,
+              "se": 0.000987028,
+              "ties": 133,
+              "wins": 1002
+            },
+            "energy": {
+              "losses": 968,
+              "mean": 0.241565704,
+              "se": 0.540904331,
+              "ties": 52,
+              "wins": 1028
+            }
+          }
+        },
+        "first_losses": {
+          "even": {
+            "died": 20,
+            "eligible": 89072,
+            "first": 30933,
+            "minus7": 7643,
+            "minus9": 7392,
+            "no_gap": 142,
+            "plus7": 7617,
+            "plus9": 8119
+          },
+          "fed": {
+            "died": 6,
+            "eligible": 130258,
+            "first": 31695,
+            "minus7": 7753,
+            "minus9": 7820,
+            "no_gap": 86,
+            "plus7": 7911,
+            "plus9": 8119
+          },
+          "initial": {
+            "died": 0,
+            "eligible": 16148,
+            "first": 16148,
+            "minus7": 4037,
+            "minus9": 4037,
+            "no_gap": 0,
+            "plus7": 4037,
+            "plus9": 4037
+          },
+          "odd": {
+            "died": 1,
+            "eligible": 544467,
+            "first": 32768,
+            "minus7": 8048,
+            "minus9": 8044,
+            "no_gap": 0,
+            "plus7": 8415,
+            "plus9": 8260
+          }
+        },
+        "tallies": "732a2e10d53e5ce7dae73addb0cdae0b099907fbbd94285bb48cf5aa7a19b94f",
+        "tapes": "e74a1e11fb5287ef618a8abcc5927cb8e8315ead780829f0785afabe50676151",
+        "totals": {
+          "coin0": {
+            "changes": 0,
+            "hit": 191034,
+            "losses": 195683,
+            "meals": 978658,
+            "net8": 11049872,
+            "returns": 382013,
+            "right": 1565647,
+            "seen": 1956400,
+            "survived": 7814,
+            "ticks": 2338444
+          },
+          "coin1": {
+            "changes": 0,
+            "hit": 191064,
+            "losses": 195769,
+            "meals": 978801,
+            "net8": 11035848,
+            "returns": 382259,
+            "right": 1566083,
+            "seen": 1957536,
+            "survived": 7813,
+            "ticks": 2339822
+          },
+          "flip0": {
+            "changes": 0,
+            "hit": 190228,
+            "losses": 195166,
+            "meals": 975175,
+            "net8": 10991464,
+            "returns": 380523,
+            "right": 1559679,
+            "seen": 1949086,
+            "survived": 7769,
+            "ticks": 2329636
+          },
+          "flip1": {
+            "changes": 0,
+            "hit": 190707,
+            "losses": 195367,
+            "meals": 976855,
+            "net8": 11019544,
+            "returns": 381434,
+            "right": 1562779,
+            "seen": 1953207,
+            "survived": 7801,
+            "ticks": 2334670
+          },
+          "hold0": {
+            "changes": 0,
+            "hit": 190349,
+            "losses": 195304,
+            "meals": 976356,
+            "net8": 11018248,
+            "returns": 380875,
+            "right": 1561420,
+            "seen": 1951453,
+            "survived": 7780,
+            "ticks": 2332347
+          },
+          "hold1": {
+            "changes": 0,
+            "hit": 190568,
+            "losses": 195462,
+            "meals": 976814,
+            "net8": 11003808,
+            "returns": 381340,
+            "right": 1562587,
+            "seen": 1953463,
+            "survived": 7783,
+            "ticks": 2334830
+          },
+          "parity": {
+            "changes": 544526,
+            "hit": 767011,
+            "losses": 781339,
+            "meals": 3921345,
+            "net8": 44672856,
+            "returns": 1529455,
+            "right": 6276414,
+            "seen": 7834340,
+            "survived": 31296,
+            "ticks": 9363884
+          },
+          "parity_paid": {
+            "changes": 532965,
+            "hit": 751509,
+            "losses": 765767,
+            "meals": 3842313,
+            "net8": 34578233,
+            "returns": 1498572,
+            "right": 6149358,
+            "seen": 7676031,
+            "survived": 30132,
+            "ticks": 9174791
+          },
+          "pending": {
+            "changes": 633539,
+            "hit": 767353,
+            "losses": 781105,
+            "meals": 3918915,
+            "net8": 44592168,
+            "returns": 1528921,
+            "right": 6273045,
+            "seen": 7831690,
+            "survived": 31254,
+            "ticks": 9360704
+          },
+          "pending_paid": {
+            "changes": 619570,
+            "hit": 751726,
+            "losses": 765130,
+            "meals": 3838165,
+            "net8": 34488699,
+            "returns": 1497487,
+            "right": 6143651,
+            "seen": 7670282,
+            "survived": 30053,
+            "ticks": 9167989
+          },
+          "ready": {
+            "changes": 649687,
+            "hit": 767353,
+            "losses": 781105,
+            "meals": 3918915,
+            "net8": 44592168,
+            "returns": 1528921,
+            "right": 6273045,
+            "seen": 7831690,
+            "survived": 31254,
+            "ticks": 9360704
+          },
+          "ready_paid": {
+            "changes": 635718,
+            "hit": 751726,
+            "losses": 765130,
+            "meals": 3838165,
+            "net8": 34488699,
+            "returns": 1497487,
+            "right": 6143651,
+            "seen": 7670282,
+            "survived": 30053,
+            "ticks": 9167989
+          },
+          "reset00": {
+            "changes": 0,
+            "hit": 190939,
+            "losses": 195529,
+            "meals": 978073,
+            "net8": 11043112,
+            "returns": 381883,
+            "right": 1565001,
+            "seen": 1955748,
+            "survived": 7804,
+            "ticks": 2337658
+          },
+          "reset01": {
+            "changes": 0,
+            "hit": 190853,
+            "losses": 195327,
+            "meals": 977143,
+            "net8": 11025616,
+            "returns": 381712,
+            "right": 1563853,
+            "seen": 1954827,
+            "survived": 7808,
+            "ticks": 2336567
+          },
+          "reset10": {
+            "changes": 0,
+            "hit": 191001,
+            "losses": 195920,
+            "meals": 979445,
+            "net8": 11057888,
+            "returns": 382054,
+            "right": 1566184,
+            "seen": 1957082,
+            "survived": 7798,
+            "ticks": 2339159
+          },
+          "reset11": {
+            "changes": 0,
+            "hit": 190902,
+            "losses": 195664,
+            "meals": 978399,
+            "net8": 11044248,
+            "returns": 381873,
+            "right": 1564742,
+            "seen": 1955739,
+            "survived": 7802,
+            "ticks": 2337638
+          },
+          "switch": {
+            "changes": 779765,
+            "hit": 765899,
+            "losses": 780965,
+            "meals": 3915998,
+            "net8": 44510960,
+            "returns": 1527517,
+            "right": 6266894,
+            "seen": 7825068,
+            "survived": 31226,
+            "ticks": 9352676
+          },
+          "switch_paid": {
+            "changes": 762845,
+            "hit": 750208,
+            "losses": 764855,
+            "meals": 3834996,
+            "net8": 34425374,
+            "returns": 1495960,
+            "right": 6137017,
+            "seen": 7663045,
+            "survived": 30069,
+            "ticks": 9159218
+          },
+          "take0": {
+            "changes": 0,
+            "hit": 23817,
+            "losses": 126582,
+            "meals": 253143,
+            "net8": -4433504,
+            "returns": 47467,
+            "right": 126561,
+            "seen": 253143,
+            "survived": 1,
+            "ticks": 300877
+          }
+        }
+      }
+    },
+    "returns_per_world": 98304,
+    "seed": 290611790,
+    "signed_per_world": 503664,
+    "tapes": 2048
+  },
+  "repeat": {
+    "rates": {
+      "p0_q0": {
+        "best_fixed": {
+          "accuracy": [
+            "flip1"
+          ],
+          "energy": [
+            "hold0"
+          ]
+        },
+        "comparisons": {
+          "pending-flip1": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.432957967,
+              "se": 0.000429559,
+              "ties": 0,
+              "wins": 2048
+            }
+          },
+          "pending-hold0": {
+            "energy": {
+              "losses": 0,
+              "mean": 267.711425781,
+              "se": 0.557826812,
+              "ties": 0,
+              "wins": 2048
+            }
+          },
+          "pending-parity": {
+            "accuracy": {
+              "losses": 2,
+              "mean": 0.0,
+              "se": 1.799e-06,
+              "ties": 2043,
+              "wins": 3
+            },
+            "energy": {
+              "losses": 9,
+              "mean": -0.002349854,
+              "se": 0.001874273,
+              "ties": 2033,
+              "wins": 6
+            }
+          },
+          "pending-ready": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            },
+            "energy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            }
+          },
+          "pending-switch": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            },
+            "energy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            }
+          },
+          "pending_paid-flip1": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.432957967,
+              "se": 0.000429559,
+              "ties": 0,
+              "wins": 2048
+            }
+          },
+          "pending_paid-hold0": {
+            "energy": {
+              "losses": 0,
+              "mean": 231.048278809,
+              "se": 0.50952917,
+              "ties": 0,
+              "wins": 2048
+            }
+          },
+          "pending_paid-parity_paid": {
+            "accuracy": {
+              "losses": 2,
+              "mean": 0.0,
+              "se": 1.799e-06,
+              "ties": 2043,
+              "wins": 3
+            },
+            "energy": {
+              "losses": 9,
+              "mean": -0.002349854,
+              "se": 0.001874273,
+              "ties": 2033,
+              "wins": 6
+            }
+          },
+          "pending_paid-switch": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            },
+            "energy": {
+              "losses": 2048,
+              "mean": -36.663146973,
+              "se": 0.085232322,
+              "ties": 0,
+              "wins": 0
+            }
+          },
+          "pending_paid-switch_paid": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            },
+            "energy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            }
+          }
+        },
+        "first_losses": {
+          "even": {
+            "died": 0,
+            "eligible": 30,
+            "first": 30,
+            "minus7": 9,
+            "minus9": 6,
+            "no_gap": 0,
+            "plus7": 6,
+            "plus9": 9
+          },
+          "fed": {
+            "died": 0,
+            "eligible": 0,
+            "first": 0,
+            "minus7": 0,
+            "minus9": 0,
+            "no_gap": 0,
+            "plus7": 0,
+            "plus9": 0
+          },
+          "initial": {
+            "died": 0,
+            "eligible": 16172,
+            "first": 16172,
+            "minus7": 4043,
+            "minus9": 4043,
+            "no_gap": 0,
+            "plus7": 4043,
+            "plus9": 4043
+          },
+          "odd": {
+            "died": 0,
+            "eligible": 16566,
+            "first": 16475,
+            "minus7": 42,
+            "minus9": 49,
+            "no_gap": 0,
+            "plus7": 8197,
+            "plus9": 8187
+          }
+        },
+        "tallies": "3c1966e2d8a4e95d8c1ab058b017eb3b5165c20954f9d1822eca369ea00837ee",
+        "tapes": "7a4f1ca836757939772038fd6b7f50798d469c0fd5ba82d93756f537c684904a",
+        "totals": {
+          "coin0": {
+            "changes": 0,
+            "hit": 194563,
+            "losses": 166021,
+            "meals": 994963,
+            "net8": 15435200,
+            "returns": 389255,
+            "right": 1657856,
+            "seen": 1989739,
+            "survived": 8068,
+            "ticks": 2379005
+          },
+          "coin1": {
+            "changes": 0,
+            "hit": 194849,
+            "losses": 166291,
+            "meals": 996062,
+            "net8": 15432664,
+            "returns": 389882,
+            "right": 1659894,
+            "seen": 1992809,
+            "survived": 8085,
+            "ticks": 2382695
+          },
+          "flip0": {
+            "changes": 0,
+            "hit": 217936,
+            "losses": 111914,
+            "meals": 888178,
+            "net8": 18426152,
+            "returns": 347521,
+            "right": 1552347,
+            "seen": 1775727,
+            "survived": 6386,
+            "ticks": 2123353
+          },
+          "flip1": {
+            "changes": 0,
+            "hit": 217979,
+            "losses": 112128,
+            "meals": 888429,
+            "net8": 18397080,
+            "returns": 347877,
+            "right": 1552975,
+            "seen": 1777339,
+            "survived": 6380,
+            "ticks": 2125320
+          },
+          "hold0": {
+            "changes": 0,
+            "hit": 217855,
+            "losses": 111440,
+            "meals": 887239,
+            "net8": 18458536,
+            "returns": 346932,
+            "right": 1551110,
+            "seen": 1773274,
+            "survived": 6406,
+            "ticks": 2120316
+          },
+          "hold1": {
+            "changes": 0,
+            "hit": 217833,
+            "losses": 110968,
+            "meals": 884906,
+            "net8": 18421512,
+            "returns": 346443,
+            "right": 1547791,
+            "seen": 1769645,
+            "survived": 6394,
+            "ticks": 2116165
+          },
+          "parity": {
+            "changes": 16566,
+            "hit": 1552900,
+            "losses": 32768,
+            "meals": 4019575,
+            "net8": 144013704,
+            "returns": 1572864,
+            "right": 7973119,
+            "seen": 8038160,
+            "survived": 32768,
+            "ticks": 9611024
+          },
+          "parity_paid": {
+            "changes": 16566,
+            "hit": 1552900,
+            "losses": 32768,
+            "meals": 4019575,
+            "net8": 134402680,
+            "returns": 1572864,
+            "right": 7973119,
+            "seen": 8038160,
+            "survived": 32768,
+            "ticks": 9611024
+          },
+          "pending": {
+            "changes": 16596,
+            "hit": 1552900,
+            "losses": 32768,
+            "meals": 4019564,
+            "net8": 144013088,
+            "returns": 1572864,
+            "right": 7973108,
+            "seen": 8038160,
+            "survived": 32768,
+            "ticks": 9611024
+          },
+          "pending_paid": {
+            "changes": 16596,
+            "hit": 1552900,
+            "losses": 32768,
+            "meals": 4019564,
+            "net8": 134402064,
+            "returns": 1572864,
+            "right": 7973108,
+            "seen": 8038160,
+            "survived": 32768,
+            "ticks": 9611024
+          },
+          "ready": {
+            "changes": 32768,
+            "hit": 1552900,
+            "losses": 32768,
+            "meals": 4019564,
+            "net8": 144013088,
+            "returns": 1572864,
+            "right": 7973108,
+            "seen": 8038160,
+            "survived": 32768,
+            "ticks": 9611024
+          },
+          "ready_paid": {
+            "changes": 32768,
+            "hit": 1552900,
+            "losses": 32768,
+            "meals": 4019564,
+            "net8": 134402064,
+            "returns": 1572864,
+            "right": 7973108,
+            "seen": 8038160,
+            "survived": 32768,
+            "ticks": 9611024
+          },
+          "reset00": {
+            "changes": 0,
+            "hit": 196516,
+            "losses": 125697,
+            "meals": 875171,
+            "net8": 16181384,
+            "returns": 342388,
+            "right": 1498856,
+            "seen": 1749909,
+            "survived": 6465,
+            "ticks": 2092372
+          },
+          "reset01": {
+            "changes": 0,
+            "hit": 196427,
+            "losses": 133734,
+            "meals": 898520,
+            "net8": 15999816,
+            "returns": 352016,
+            "right": 1529998,
+            "seen": 1797824,
+            "survived": 6585,
+            "ticks": 2149919
+          },
+          "reset10": {
+            "changes": 0,
+            "hit": 196418,
+            "losses": 134573,
+            "meals": 903093,
+            "net8": 16070960,
+            "returns": 353647,
+            "right": 1536844,
+            "seen": 1805891,
+            "survived": 6622,
+            "ticks": 2159613
+          },
+          "reset11": {
+            "changes": 0,
+            "hit": 196528,
+            "losses": 125777,
+            "meals": 876147,
+            "net8": 16198256,
+            "returns": 343211,
+            "right": 1500777,
+            "seen": 1752520,
+            "survived": 6474,
+            "ticks": 2095815
+          },
+          "switch": {
+            "changes": 32768,
+            "hit": 1552900,
+            "losses": 32768,
+            "meals": 4019564,
+            "net8": 144013088,
+            "returns": 1572864,
+            "right": 7973108,
+            "seen": 8038160,
+            "survived": 32768,
+            "ticks": 9611024
+          },
+          "switch_paid": {
+            "changes": 32768,
+            "hit": 1552900,
+            "losses": 32768,
+            "meals": 4019564,
+            "net8": 134402064,
+            "returns": 1572864,
+            "right": 7973108,
+            "seen": 8038160,
+            "survived": 32768,
+            "ticks": 9611024
+          },
+          "take0": {
+            "changes": 0,
+            "hit": 23650,
+            "losses": 126700,
+            "meals": 253365,
+            "net8": -4436784,
+            "returns": 47372,
+            "right": 126665,
+            "seen": 253365,
+            "survived": 0,
+            "ticks": 300953
+          }
+        }
+      },
+      "p0_q1": {
+        "best_fixed": {
+          "accuracy": [
+            "flip1"
+          ],
+          "energy": [
+            "flip0"
+          ]
+        },
+        "comparisons": {
+          "pending-flip0": {
+            "energy": {
+              "losses": 0,
+              "mean": 239.468505859,
+              "se": 0.939297987,
+              "ties": 0,
+              "wins": 2048
+            }
+          },
+          "pending-flip1": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.381843567,
+              "se": 0.001475853,
+              "ties": 0,
+              "wins": 2048
+            }
+          },
+          "pending-parity": {
+            "accuracy": {
+              "losses": 121,
+              "mean": 0.006039302,
+              "se": 0.000219846,
+              "ties": 875,
+              "wins": 1052
+            },
+            "energy": {
+              "losses": 157,
+              "mean": 3.9246521,
+              "se": 0.159877353,
+              "ties": 812,
+              "wins": 1079
+            }
+          },
+          "pending-ready": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            },
+            "energy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            }
+          },
+          "pending-switch": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            },
+            "energy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            }
+          },
+          "pending_paid-flip0": {
+            "energy": {
+              "losses": 0,
+              "mean": 202.805358887,
+              "se": 0.930510978,
+              "ties": 0,
+              "wins": 2048
+            }
+          },
+          "pending_paid-flip1": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.381843567,
+              "se": 0.001475853,
+              "ties": 0,
+              "wins": 2048
+            }
+          },
+          "pending_paid-parity_paid": {
+            "accuracy": {
+              "losses": 121,
+              "mean": 0.006084442,
+              "se": 0.00022608,
+              "ties": 875,
+              "wins": 1052
+            },
+            "energy": {
+              "losses": 157,
+              "mean": 3.949119568,
+              "se": 0.162330115,
+              "ties": 812,
+              "wins": 1079
+            }
+          },
+          "pending_paid-switch": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            },
+            "energy": {
+              "losses": 2048,
+              "mean": -36.663146973,
+              "se": 0.085232322,
+              "ties": 0,
+              "wins": 0
+            }
+          },
+          "pending_paid-switch_paid": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            },
+            "energy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            }
+          }
+        },
+        "first_losses": {
+          "even": {
+            "died": 0,
+            "eligible": 11926,
+            "first": 10085,
+            "minus7": 773,
+            "minus9": 665,
+            "no_gap": 190,
+            "plus7": 4282,
+            "plus9": 4175
+          },
+          "fed": {
+            "died": 0,
+            "eligible": 0,
+            "first": 0,
+            "minus7": 0,
+            "minus9": 0,
+            "no_gap": 0,
+            "plus7": 0,
+            "plus9": 0
+          },
+          "initial": {
+            "died": 0,
+            "eligible": 16172,
+            "first": 16172,
+            "minus7": 4043,
+            "minus9": 4043,
+            "no_gap": 0,
+            "plus7": 4043,
+            "plus9": 4043
+          },
+          "odd": {
+            "died": 0,
+            "eligible": 98558,
+            "first": 31570,
+            "minus7": 1148,
+            "minus9": 1137,
+            "no_gap": 104,
+            "plus7": 14591,
+            "plus9": 14590
+          }
+        },
+        "tallies": "893ad84e270bc4e33ab743767c45d0ed9f5c56ad454bce44563f004e8898957d",
+        "tapes": "32fb0bae02e48afae5f703759ffa0921239fc817a2b473094675cb0376f953ff",
+        "totals": {
+          "coin0": {
+            "changes": 0,
+            "hit": 194570,
+            "losses": 166030,
+            "meals": 994905,
+            "net8": 15432752,
+            "returns": 389231,
+            "right": 1657678,
+            "seen": 1989517,
+            "survived": 8065,
+            "ticks": 2378761
+          },
+          "coin1": {
+            "changes": 0,
+            "hit": 194760,
+            "losses": 166162,
+            "meals": 995534,
+            "net8": 15432256,
+            "returns": 389606,
+            "right": 1658941,
+            "seen": 1991501,
+            "survived": 8076,
+            "ticks": 2381114
+          },
+          "flip0": {
+            "changes": 0,
+            "hit": 209912,
+            "losses": 137728,
+            "meals": 947123,
+            "net8": 17294520,
+            "returns": 370449,
+            "right": 1618647,
+            "seen": 1893902,
+            "survived": 7426,
+            "ticks": 2264398
+          },
+          "flip1": {
+            "changes": 0,
+            "hit": 209979,
+            "losses": 137832,
+            "meals": 947169,
+            "net8": 17273712,
+            "returns": 370658,
+            "right": 1619119,
+            "seen": 1894955,
+            "survived": 7427,
+            "ticks": 2265657
+          },
+          "hold0": {
+            "changes": 0,
+            "hit": 209309,
+            "losses": 137269,
+            "meals": 944534,
+            "net8": 17259808,
+            "returns": 369313,
+            "right": 1614441,
+            "seen": 1888592,
+            "survived": 7384,
+            "ticks": 2257958
+          },
+          "hold1": {
+            "changes": 0,
+            "hit": 209194,
+            "losses": 136999,
+            "meals": 942306,
+            "net8": 17200384,
+            "returns": 368898,
+            "right": 1611054,
+            "seen": 1885168,
+            "survived": 7367,
+            "ticks": 2254110
+          },
+          "parity": {
+            "changes": 106487,
+            "hit": 1431005,
+            "losses": 134587,
+            "meals": 4018532,
+            "net8": 130924488,
+            "returns": 1572826,
+            "right": 7768327,
+            "seen": 8037945,
+            "survived": 32767,
+            "ticks": 9610771
+          },
+          "parity_paid": {
+            "changes": 106481,
+            "hit": 1430934,
+            "losses": 134583,
+            "meals": 4018322,
+            "net8": 121307050,
+            "returns": 1572751,
+            "right": 7767903,
+            "seen": 8037511,
+            "survived": 32765,
+            "ticks": 9610262
+          },
+          "pending": {
+            "changes": 110484,
+            "hit": 1440504,
+            "losses": 126656,
+            "meals": 4018812,
+            "net8": 131953312,
+            "returns": 1572864,
+            "right": 7784580,
+            "seen": 8038160,
+            "survived": 32768,
+            "ticks": 9611024
+          },
+          "pending_paid": {
+            "changes": 110484,
+            "hit": 1440504,
+            "losses": 126656,
+            "meals": 4018812,
+            "net8": 122342288,
+            "returns": 1572864,
+            "right": 7784580,
+            "seen": 8038160,
+            "survived": 32768,
+            "ticks": 9611024
+          },
+          "ready": {
+            "changes": 126656,
+            "hit": 1440504,
+            "losses": 126656,
+            "meals": 4018812,
+            "net8": 131953312,
+            "returns": 1572864,
+            "right": 7784580,
+            "seen": 8038160,
+            "survived": 32768,
+            "ticks": 9611024
+          },
+          "ready_paid": {
+            "changes": 126656,
+            "hit": 1440504,
+            "losses": 126656,
+            "meals": 4018812,
+            "net8": 122342288,
+            "returns": 1572864,
+            "right": 7784580,
+            "seen": 8038160,
+            "survived": 32768,
+            "ticks": 9611024
+          },
+          "reset00": {
+            "changes": 0,
+            "hit": 185299,
+            "losses": 148249,
+            "meals": 916063,
+            "net8": 14803400,
+            "returns": 358277,
+            "right": 1535169,
+            "seen": 1831699,
+            "survived": 7009,
+            "ticks": 2190032
+          },
+          "reset01": {
+            "changes": 0,
+            "hit": 187660,
+            "losses": 152209,
+            "meals": 933457,
+            "net8": 14926384,
+            "returns": 365386,
+            "right": 1562718,
+            "seen": 1867626,
+            "survived": 7151,
+            "ticks": 2233057
+          },
+          "reset10": {
+            "changes": 0,
+            "hit": 188686,
+            "losses": 152872,
+            "meals": 939682,
+            "net8": 15078224,
+            "returns": 367819,
+            "right": 1573803,
+            "seen": 1879171,
+            "survived": 7235,
+            "ticks": 2247044
+          },
+          "reset11": {
+            "changes": 0,
+            "hit": 185726,
+            "losses": 148771,
+            "meals": 919536,
+            "net8": 14855200,
+            "returns": 359987,
+            "right": 1542000,
+            "seen": 1839472,
+            "survived": 7054,
+            "ticks": 2199516
+          },
+          "switch": {
+            "changes": 126656,
+            "hit": 1440504,
+            "losses": 126656,
+            "meals": 4018812,
+            "net8": 131953312,
+            "returns": 1572864,
+            "right": 7784580,
+            "seen": 8038160,
+            "survived": 32768,
+            "ticks": 9611024
+          },
+          "switch_paid": {
+            "changes": 126656,
+            "hit": 1440504,
+            "losses": 126656,
+            "meals": 4018812,
+            "net8": 122342288,
+            "returns": 1572864,
+            "right": 7784580,
+            "seen": 8038160,
+            "survived": 32768,
+            "ticks": 9611024
+          },
+          "take0": {
+            "changes": 0,
+            "hit": 23666,
+            "losses": 126683,
+            "meals": 253336,
+            "net8": -4436720,
+            "returns": 47463,
+            "right": 126653,
+            "seen": 253336,
+            "survived": 1,
+            "ticks": 301014
+          }
+        }
+      },
+      "p0_q8": {
+        "best_fixed": {
+          "accuracy": [
+            "coin1"
+          ],
+          "energy": [
+            "reset10"
+          ]
+        },
+        "comparisons": {
+          "pending-coin1": {
+            "accuracy": {
+              "losses": 1014,
+              "mean": -0.000422796,
+              "se": 0.001626136,
+              "ties": 57,
+              "wins": 977
+            }
+          },
+          "pending-parity": {
+            "accuracy": {
+              "losses": 946,
+              "mean": -0.000159582,
+              "se": 0.000595512,
+              "ties": 171,
+              "wins": 931
+            },
+            "energy": {
+              "losses": 1005,
+              "mean": 0.083251953,
+              "se": 0.411833869,
+              "ties": 16,
+              "wins": 1027
+            }
+          },
+          "pending-ready": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            },
+            "energy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            }
+          },
+          "pending-reset10": {
+            "energy": {
+              "losses": 1040,
+              "mean": -0.617340088,
+              "se": 1.177471105,
+              "ties": 2,
+              "wins": 1006
+            }
+          },
+          "pending-switch": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            },
+            "energy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            }
+          },
+          "pending_paid-coin1": {
+            "accuracy": {
+              "losses": 1038,
+              "mean": -0.004517237,
+              "se": 0.001708723,
+              "ties": 56,
+              "wins": 954
+            }
+          },
+          "pending_paid-parity_paid": {
+            "accuracy": {
+              "losses": 948,
+              "mean": -0.000219345,
+              "se": 0.000670266,
+              "ties": 163,
+              "wins": 937
+            },
+            "energy": {
+              "losses": 1002,
+              "mean": 0.072238922,
+              "se": 0.428714254,
+              "ties": 15,
+              "wins": 1031
+            }
+          },
+          "pending_paid-reset10": {
+            "energy": {
+              "losses": 1583,
+              "mean": -38.653675079,
+              "se": 1.196114827,
+              "ties": 3,
+              "wins": 462
+            }
+          },
+          "pending_paid-switch": {
+            "accuracy": {
+              "losses": 274,
+              "mean": -0.004094442,
+              "se": 0.000279407,
+              "ties": 1774,
+              "wins": 0
+            },
+            "energy": {
+              "losses": 2048,
+              "mean": -38.036334991,
+              "se": 0.147771948,
+              "ties": 0,
+              "wins": 0
+            }
+          },
+          "pending_paid-switch_paid": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            },
+            "energy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            }
+          }
+        },
+        "first_losses": {
+          "even": {
+            "died": 0,
+            "eligible": 91483,
+            "first": 31227,
+            "minus7": 8061,
+            "minus9": 7767,
+            "no_gap": 100,
+            "plus7": 7580,
+            "plus9": 7719
+          },
+          "fed": {
+            "died": 0,
+            "eligible": 0,
+            "first": 0,
+            "minus7": 0,
+            "minus9": 0,
+            "no_gap": 0,
+            "plus7": 0,
+            "plus9": 0
+          },
+          "initial": {
+            "died": 0,
+            "eligible": 16172,
+            "first": 16172,
+            "minus7": 4043,
+            "minus9": 4043,
+            "no_gap": 0,
+            "plus7": 4043,
+            "plus9": 4043
+          },
+          "odd": {
+            "died": 0,
+            "eligible": 554866,
+            "first": 32768,
+            "minus7": 8187,
+            "minus9": 8053,
+            "no_gap": 0,
+            "plus7": 8245,
+            "plus9": 8283
+          }
+        },
+        "tallies": "0815354f5209b3391ca9b59d77170c5fb036973c466e5467c9b14ae02ab8f200",
+        "tapes": "6d4f30af9d6838b955255d7c905b0ec295ff3880a235e0c2fc6ca375e632f4e0",
+        "totals": {
+          "coin0": {
+            "changes": 0,
+            "hit": 195023,
+            "losses": 165750,
+            "meals": 994963,
+            "net8": 15463944,
+            "returns": 389481,
+            "right": 1658616,
+            "seen": 1990256,
+            "survived": 8073,
+            "ticks": 2379748
+          },
+          "coin1": {
+            "changes": 0,
+            "hit": 195256,
+            "losses": 165932,
+            "meals": 995821,
+            "net8": 15463832,
+            "returns": 389948,
+            "right": 1660378,
+            "seen": 1992898,
+            "survived": 8088,
+            "ticks": 2382856
+          },
+          "flip0": {
+            "changes": 0,
+            "hit": 194401,
+            "losses": 165909,
+            "meals": 993785,
+            "net8": 15406816,
+            "returns": 388828,
+            "right": 1655699,
+            "seen": 1987264,
+            "survived": 8059,
+            "ticks": 2376099
+          },
+          "flip1": {
+            "changes": 0,
+            "hit": 194761,
+            "losses": 166212,
+            "meals": 995270,
+            "net8": 15415176,
+            "returns": 389599,
+            "right": 1658302,
+            "seen": 1990998,
+            "survived": 8079,
+            "ticks": 2380601
+          },
+          "hold0": {
+            "changes": 0,
+            "hit": 194978,
+            "losses": 166198,
+            "meals": 996277,
+            "net8": 15465576,
+            "returns": 389718,
+            "right": 1659822,
+            "seen": 1991845,
+            "survived": 8078,
+            "ticks": 2381574
+          },
+          "hold1": {
+            "changes": 0,
+            "hit": 194964,
+            "losses": 166041,
+            "meals": 995516,
+            "net8": 15448840,
+            "returns": 389581,
+            "right": 1659077,
+            "seen": 1991261,
+            "survived": 8077,
+            "ticks": 2380851
+          },
+          "parity": {
+            "changes": 555940,
+            "hit": 780610,
+            "losses": 663348,
+            "meals": 3979402,
+            "net8": 61773688,
+            "returns": 1557964,
+            "right": 6634061,
+            "seen": 7962544,
+            "survived": 32291,
+            "ticks": 9520535
+          },
+          "parity_paid": {
+            "changes": 551094,
+            "hit": 774264,
+            "losses": 658034,
+            "meals": 3946856,
+            "net8": 51805578,
+            "returns": 1545296,
+            "right": 6580028,
+            "seen": 7897978,
+            "survived": 31859,
+            "ticks": 9443334
+          },
+          "pending": {
+            "changes": 646349,
+            "hit": 780359,
+            "losses": 662879,
+            "meals": 3978651,
+            "net8": 61795512,
+            "returns": 1557825,
+            "right": 6633847,
+            "seen": 7962190,
+            "survived": 32291,
+            "ticks": 9520054
+          },
+          "pending_paid": {
+            "changes": 640646,
+            "hit": 773919,
+            "losses": 657510,
+            "meals": 3945752,
+            "net8": 51824515,
+            "returns": 1545011,
+            "right": 6579099,
+            "seen": 7896735,
+            "survived": 31835,
+            "ticks": 9441813
+          },
+          "ready": {
+            "changes": 662521,
+            "hit": 780359,
+            "losses": 662879,
+            "meals": 3978651,
+            "net8": 61795512,
+            "returns": 1557825,
+            "right": 6633847,
+            "seen": 7962190,
+            "survived": 32291,
+            "ticks": 9520054
+          },
+          "ready_paid": {
+            "changes": 656818,
+            "hit": 773919,
+            "losses": 657510,
+            "meals": 3945752,
+            "net8": 51824515,
+            "returns": 1545011,
+            "right": 6579099,
+            "seen": 7896735,
+            "survived": 31835,
+            "ticks": 9441813
+          },
+          "reset00": {
+            "changes": 0,
+            "hit": 194679,
+            "losses": 166352,
+            "meals": 994776,
+            "net8": 15384000,
+            "returns": 389314,
+            "right": 1656816,
+            "seen": 1989481,
+            "survived": 8071,
+            "ticks": 2378800
+          },
+          "reset01": {
+            "changes": 0,
+            "hit": 194727,
+            "losses": 166359,
+            "meals": 994338,
+            "net8": 15356184,
+            "returns": 389416,
+            "right": 1656519,
+            "seen": 1989675,
+            "survived": 8070,
+            "ticks": 2379099
+          },
+          "reset10": {
+            "changes": 0,
+            "hit": 194861,
+            "losses": 165885,
+            "meals": 995834,
+            "net8": 15489336,
+            "returns": 389640,
+            "right": 1659423,
+            "seen": 1990869,
+            "survived": 8077,
+            "ticks": 2380511
+          },
+          "reset11": {
+            "changes": 0,
+            "hit": 195070,
+            "losses": 166104,
+            "meals": 996824,
+            "net8": 15488848,
+            "returns": 390142,
+            "right": 1661464,
+            "seen": 1993850,
+            "survived": 8091,
+            "ticks": 2383998
+          },
+          "switch": {
+            "changes": 662521,
+            "hit": 780359,
+            "losses": 662879,
+            "meals": 3978651,
+            "net8": 61795512,
+            "returns": 1557825,
+            "right": 6633847,
+            "seen": 7962190,
+            "survived": 32291,
+            "ticks": 9520054
+          },
+          "switch_paid": {
+            "changes": 656818,
+            "hit": 773919,
+            "losses": 657510,
+            "meals": 3945752,
+            "net8": 51824515,
+            "returns": 1545011,
+            "right": 6579099,
+            "seen": 7896735,
+            "survived": 31835,
+            "ticks": 9441813
+          },
+          "take0": {
+            "changes": 0,
+            "hit": 23897,
+            "losses": 127646,
+            "meals": 255926,
+            "net8": -4438792,
+            "returns": 47841,
+            "right": 128280,
+            "seen": 255926,
+            "survived": 1,
+            "ticks": 303995
+          }
+        }
+      },
+      "p1_q0": {
+        "best_fixed": {
+          "accuracy": [
+            "flip0"
+          ],
+          "energy": [
+            "flip0"
+          ]
+        },
+        "comparisons": {
+          "pending-flip0": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.33470281,
+              "se": 0.001248544,
+              "ties": 0,
+              "wins": 2048
+            },
+            "energy": {
+              "losses": 0,
+              "mean": 184.948822021,
+              "se": 0.924170174,
+              "ties": 0,
+              "wins": 2048
+            }
+          },
+          "pending-parity": {
+            "accuracy": {
+              "losses": 1557,
+              "mean": -0.011606216,
+              "se": 0.00027929,
+              "ties": 409,
+              "wins": 82
+            },
+            "energy": {
+              "losses": 1565,
+              "mean": -7.145904541,
+              "se": 0.183392397,
+              "ties": 334,
+              "wins": 149
+            }
+          },
+          "pending-ready": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            },
+            "energy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            }
+          },
+          "pending-switch": {
+            "accuracy": {
+              "losses": 73,
+              "mean": 0.058116277,
+              "se": 0.000841386,
+              "ties": 50,
+              "wins": 1925
+            },
+            "energy": {
+              "losses": 104,
+              "mean": 35.678436279,
+              "se": 0.532697171,
+              "ties": 21,
+              "wins": 1923
+            }
+          },
+          "pending_paid-flip0": {
+            "accuracy": {
+              "losses": 1,
+              "mean": 0.33396848,
+              "se": 0.001278814,
+              "ties": 0,
+              "wins": 2047
+            },
+            "energy": {
+              "losses": 5,
+              "mean": 148.028385162,
+              "se": 0.904651452,
+              "ties": 0,
+              "wins": 2043
+            }
+          },
+          "pending_paid-parity_paid": {
+            "accuracy": {
+              "losses": 1554,
+              "mean": -0.01164182,
+              "se": 0.000305367,
+              "ties": 408,
+              "wins": 86
+            },
+            "energy": {
+              "losses": 1562,
+              "mean": -7.131526947,
+              "se": 0.189627812,
+              "ties": 334,
+              "wins": 152
+            }
+          },
+          "pending_paid-switch": {
+            "accuracy": {
+              "losses": 81,
+              "mean": 0.057381948,
+              "se": 0.000847867,
+              "ties": 50,
+              "wins": 1917
+            },
+            "energy": {
+              "losses": 1093,
+              "mean": -1.24200058,
+              "se": 0.517910014,
+              "ties": 3,
+              "wins": 952
+            }
+          },
+          "pending_paid-switch_paid": {
+            "accuracy": {
+              "losses": 74,
+              "mean": 0.058544795,
+              "se": 0.000863942,
+              "ties": 50,
+              "wins": 1924
+            },
+            "energy": {
+              "losses": 105,
+              "mean": 35.799434662,
+              "se": 0.536999159,
+              "ties": 21,
+              "wins": 1922
+            }
+          }
+        },
+        "first_losses": {
+          "even": {
+            "died": 3,
+            "eligible": 21395,
+            "first": 15945,
+            "minus7": 6955,
+            "minus9": 6629,
+            "no_gap": 266,
+            "plus7": 1014,
+            "plus9": 1078
+          },
+          "fed": {
+            "died": 1,
+            "eligible": 134939,
+            "first": 32160,
+            "minus7": 2733,
+            "minus9": 2671,
+            "no_gap": 60,
+            "plus7": 13310,
+            "plus9": 13385
+          },
+          "initial": {
+            "died": 0,
+            "eligible": 16172,
+            "first": 16172,
+            "minus7": 4043,
+            "minus9": 4043,
+            "no_gap": 0,
+            "plus7": 4043,
+            "plus9": 4043
+          },
+          "odd": {
+            "died": 0,
+            "eligible": 173444,
+            "first": 31997,
+            "minus7": 6502,
+            "minus9": 6431,
+            "no_gap": 40,
+            "plus7": 9554,
+            "plus9": 9470
+          }
+        },
+        "tallies": "6a64a8640fc96d86a120ddbd881d4dda2015a4479e683bc9899780d0220f89f6",
+        "tapes": "1ea69d7465cc9263b855245d812454e1dbaeda4bcfae156f73694f209247852f",
+        "totals": {
+          "coin0": {
+            "changes": 0,
+            "hit": 191126,
+            "losses": 195697,
+            "meals": 977007,
+            "net8": 10971888,
+            "returns": 382294,
+            "right": 1562702,
+            "seen": 1954092,
+            "survived": 7819,
+            "ticks": 2336411
+          },
+          "coin1": {
+            "changes": 0,
+            "hit": 191224,
+            "losses": 195776,
+            "meals": 977204,
+            "net8": 10961144,
+            "returns": 382495,
+            "right": 1563405,
+            "seen": 1955353,
+            "survived": 7823,
+            "ticks": 2337869
+          },
+          "flip0": {
+            "changes": 0,
+            "hit": 208310,
+            "losses": 136057,
+            "meals": 846478,
+            "net8": 13800816,
+            "returns": 331249,
+            "right": 1420094,
+            "seen": 1691966,
+            "survived": 5816,
+            "ticks": 2023332
+          },
+          "flip1": {
+            "changes": 0,
+            "hit": 208223,
+            "losses": 135883,
+            "meals": 845153,
+            "net8": 13765256,
+            "returns": 330939,
+            "right": 1418397,
+            "seen": 1690225,
+            "survived": 5801,
+            "ticks": 2021286
+          },
+          "hold0": {
+            "changes": 0,
+            "hit": 208160,
+            "losses": 135090,
+            "meals": 842830,
+            "net8": 13785936,
+            "returns": 330026,
+            "right": 1415231,
+            "seen": 1684962,
+            "survived": 5782,
+            "ticks": 2015128
+          },
+          "hold1": {
+            "changes": 0,
+            "hit": 208245,
+            "losses": 135413,
+            "meals": 843875,
+            "net8": 13773768,
+            "returns": 330492,
+            "right": 1417178,
+            "seen": 1688153,
+            "survived": 5805,
+            "ticks": 2018796
+          },
+          "parity": {
+            "changes": 159524,
+            "hit": 1377937,
+            "losses": 332012,
+            "meals": 4015574,
+            "net8": 105559744,
+            "returns": 1571389,
+            "right": 7366766,
+            "seen": 8030467,
+            "survived": 32731,
+            "ticks": 9601858
+          },
+          "parity_paid": {
+            "changes": 159396,
+            "hit": 1376838,
+            "losses": 331783,
+            "meals": 4012405,
+            "net8": 95877504,
+            "returns": 1570153,
+            "right": 7360925,
+            "seen": 8024170,
+            "survived": 32699,
+            "ticks": 9594328
+          },
+          "pending": {
+            "changes": 194839,
+            "hit": 1359682,
+            "losses": 345986,
+            "meals": 4013669,
+            "net8": 103686488,
+            "returns": 1570943,
+            "right": 7335733,
+            "seen": 8028149,
+            "survived": 32718,
+            "ticks": 9599096
+          },
+          "pending_paid": {
+            "changes": 194653,
+            "hit": 1358527,
+            "losses": 345698,
+            "meals": 4010301,
+            "net8": 94008017,
+            "returns": 1569602,
+            "right": 7329605,
+            "seen": 8021447,
+            "survived": 32680,
+            "ticks": 9591055
+          },
+          "ready": {
+            "changes": 211011,
+            "hit": 1359682,
+            "losses": 345986,
+            "meals": 4013669,
+            "net8": 103686488,
+            "returns": 1570943,
+            "right": 7335733,
+            "seen": 8028149,
+            "survived": 32718,
+            "ticks": 9599096
+          },
+          "ready_paid": {
+            "changes": 210825,
+            "hit": 1358527,
+            "losses": 345698,
+            "meals": 4010301,
+            "net8": 94008017,
+            "returns": 1569602,
+            "right": 7329605,
+            "seen": 8021447,
+            "survived": 32680,
+            "ticks": 9591055
+          },
+          "reset00": {
+            "changes": 0,
+            "hit": 182928,
+            "losses": 185535,
+            "meals": 929277,
+            "net8": 10523480,
+            "returns": 363391,
+            "right": 1486737,
+            "seen": 1857514,
+            "survived": 7220,
+            "ticks": 2220944
+          },
+          "reset01": {
+            "changes": 0,
+            "hit": 184671,
+            "losses": 187583,
+            "meals": 938331,
+            "net8": 10583360,
+            "returns": 367222,
+            "right": 1501334,
+            "seen": 1876811,
+            "survived": 7302,
+            "ticks": 2244069
+          },
+          "reset10": {
+            "changes": 0,
+            "hit": 185495,
+            "losses": 187972,
+            "meals": 942398,
+            "net8": 10687696,
+            "returns": 368711,
+            "right": 1508924,
+            "seen": 1884508,
+            "survived": 7332,
+            "ticks": 2253272
+          },
+          "reset11": {
+            "changes": 0,
+            "hit": 183139,
+            "losses": 185754,
+            "meals": 930376,
+            "net8": 10521736,
+            "returns": 364079,
+            "right": 1489613,
+            "seen": 1861220,
+            "survived": 7230,
+            "ticks": 2225351
+          },
+          "switch": {
+            "changes": 418086,
+            "hit": 1268273,
+            "losses": 418150,
+            "meals": 4010703,
+            "net8": 94333600,
+            "returns": 1569824,
+            "right": 7185952,
+            "seen": 8022989,
+            "survived": 32687,
+            "ticks": 9592821
+          },
+          "switch_paid": {
+            "changes": 417542,
+            "hit": 1266444,
+            "losses": 417642,
+            "meals": 4005335,
+            "net8": 84623410,
+            "returns": 1567592,
+            "right": 7176115,
+            "seen": 8012085,
+            "survived": 32627,
+            "ticks": 9579686
+          },
+          "take0": {
+            "changes": 0,
+            "hit": 23911,
+            "losses": 127278,
+            "meals": 254989,
+            "net8": -4435848,
+            "returns": 47751,
+            "right": 127711,
+            "seen": 254989,
+            "survived": 2,
+            "ticks": 302956
+          }
+        }
+      },
+      "p1_q1": {
+        "best_fixed": {
+          "accuracy": [
+            "flip0"
+          ],
+          "energy": [
+            "hold0"
+          ]
+        },
+        "comparisons": {
+          "pending-flip0": {
+            "accuracy": {
+              "losses": 1,
+              "mean": 0.304442088,
+              "se": 0.001884352,
+              "ties": 0,
+              "wins": 2047
+            }
+          },
+          "pending-hold0": {
+            "energy": {
+              "losses": 0,
+              "mean": 174.571807861,
+              "se": 1.087764889,
+              "ties": 0,
+              "wins": 2048
+            }
+          },
+          "pending-parity": {
+            "accuracy": {
+              "losses": 1063,
+              "mean": -0.003778458,
+              "se": 0.000352547,
+              "ties": 390,
+              "wins": 595
+            },
+            "energy": {
+              "losses": 1132,
+              "mean": -2.254089355,
+              "se": 0.239366326,
+              "ties": 208,
+              "wins": 708
+            }
+          },
+          "pending-ready": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            },
+            "energy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            }
+          },
+          "pending-switch": {
+            "accuracy": {
+              "losses": 132,
+              "mean": 0.049247742,
+              "p": "2.9187482169E-387",
+              "passed": true,
+              "se": 0.000825999,
+              "ties": 68,
+              "wins": 1848
+            },
+            "energy": {
+              "losses": 186,
+              "mean": 30.200683594,
+              "p": "6.3775774862E-342",
+              "passed": true,
+              "se": 0.527565898,
+              "ties": 22,
+              "wins": 1840
+            }
+          },
+          "pending_paid-flip0": {
+            "accuracy": {
+              "losses": 2,
+              "mean": 0.303503036,
+              "se": 0.001908351,
+              "ties": 0,
+              "wins": 2046
+            }
+          },
+          "pending_paid-hold0": {
+            "energy": {
+              "losses": 7,
+              "mean": 137.555187225,
+              "se": 1.090269371,
+              "ties": 0,
+              "wins": 2041
+            }
+          },
+          "pending_paid-parity_paid": {
+            "accuracy": {
+              "losses": 1058,
+              "mean": -0.003756205,
+              "se": 0.000373263,
+              "ties": 390,
+              "wins": 600
+            },
+            "energy": {
+              "losses": 1128,
+              "mean": -2.239311218,
+              "se": 0.239139585,
+              "ties": 208,
+              "wins": 712
+            }
+          },
+          "pending_paid-switch": {
+            "accuracy": {
+              "losses": 145,
+              "mean": 0.04830869,
+              "se": 0.00084073,
+              "ties": 67,
+              "wins": 1836
+            },
+            "energy": {
+              "losses": 1265,
+              "mean": -6.815937042,
+              "se": 0.519940441,
+              "ties": 5,
+              "wins": 778
+            }
+          },
+          "pending_paid-switch_paid": {
+            "accuracy": {
+              "losses": 136,
+              "mean": 0.049792608,
+              "se": 0.00085305,
+              "ties": 66,
+              "wins": 1846
+            },
+            "energy": {
+              "losses": 188,
+              "mean": 30.350257874,
+              "se": 0.533355701,
+              "ties": 22,
+              "wins": 1838
+            }
+          }
+        },
+        "first_losses": {
+          "even": {
+            "died": 3,
+            "eligible": 30531,
+            "first": 20145,
+            "minus7": 5804,
+            "minus9": 5731,
+            "no_gap": 312,
+            "plus7": 4039,
+            "plus9": 4256
+          },
+          "fed": {
+            "died": 1,
+            "eligible": 134926,
+            "first": 32191,
+            "minus7": 3489,
+            "minus9": 3474,
+            "no_gap": 56,
+            "plus7": 12621,
+            "plus9": 12550
+          },
+          "initial": {
+            "died": 0,
+            "eligible": 16172,
+            "first": 16172,
+            "minus7": 4043,
+            "minus9": 4043,
+            "no_gap": 0,
+            "plus7": 4043,
+            "plus9": 4043
+          },
+          "odd": {
+            "died": 0,
+            "eligible": 230700,
+            "first": 32706,
+            "minus7": 4759,
+            "minus9": 4754,
+            "no_gap": 10,
+            "plus7": 11646,
+            "plus9": 11537
+          }
+        },
+        "tallies": "28d3d6103790c013892d0f7a021c9ec34ee24c0fbabb4df850f81880f1d3cbf2",
+        "tapes": "e37b3700a1603eff62446458836caf0094b1d42458a10ddfd0e939dc9a64ca2b",
+        "totals": {
+          "coin0": {
+            "changes": 0,
+            "hit": 191138,
+            "losses": 195666,
+            "meals": 977398,
+            "net8": 10994888,
+            "returns": 382213,
+            "right": 1563256,
+            "seen": 1954524,
+            "survived": 7823,
+            "ticks": 2336769
+          },
+          "coin1": {
+            "changes": 0,
+            "hit": 191196,
+            "losses": 195663,
+            "meals": 976727,
+            "net8": 10960176,
+            "returns": 382249,
+            "right": 1562620,
+            "seen": 1954186,
+            "survived": 7819,
+            "ticks": 2336459
+          },
+          "flip0": {
+            "changes": 0,
+            "hit": 199334,
+            "losses": 167292,
+            "meals": 914687,
+            "net8": 12315544,
+            "returns": 357660,
+            "right": 1494551,
+            "seen": 1828969,
+            "survived": 6978,
+            "ticks": 2186694
+          },
+          "flip1": {
+            "changes": 0,
+            "hit": 199283,
+            "losses": 167476,
+            "meals": 914750,
+            "net8": 12282072,
+            "returns": 357875,
+            "right": 1495109,
+            "seen": 1830430,
+            "survived": 6969,
+            "ticks": 2188375
+          },
+          "hold0": {
+            "changes": 0,
+            "hit": 199233,
+            "losses": 167111,
+            "meals": 914138,
+            "net8": 12321544,
+            "returns": 357438,
+            "right": 1493437,
+            "seen": 1827486,
+            "survived": 6975,
+            "ticks": 2184997
+          },
+          "hold1": {
+            "changes": 0,
+            "hit": 198628,
+            "losses": 166880,
+            "meals": 911840,
+            "net8": 12259144,
+            "returns": 356654,
+            "right": 1489779,
+            "seen": 1823685,
+            "survived": 6945,
+            "ticks": 2180407
+          },
+          "parity": {
+            "changes": 226336,
+            "hit": 1282125,
+            "losses": 407950,
+            "meals": 4011098,
+            "net8": 95640024,
+            "returns": 1570355,
+            "right": 7207823,
+            "seen": 8025124,
+            "survived": 32701,
+            "ticks": 9595483
+          },
+          "parity_paid": {
+            "changes": 226078,
+            "hit": 1280613,
+            "losses": 407528,
+            "meals": 4006307,
+            "net8": 85932465,
+            "returns": 1568532,
+            "right": 7199149,
+            "seen": 8015585,
+            "survived": 32649,
+            "ticks": 9584127
+          },
+          "pending": {
+            "changes": 261231,
+            "hit": 1276182,
+            "losses": 412379,
+            "meals": 4010611,
+            "net8": 95049128,
+            "returns": 1570289,
+            "right": 7198163,
+            "seen": 8024780,
+            "survived": 32701,
+            "ticks": 9595072
+          },
+          "pending_paid": {
+            "changes": 260901,
+            "hit": 1274705,
+            "losses": 411910,
+            "meals": 4005772,
+            "net8": 85345443,
+            "returns": 1568468,
+            "right": 7189541,
+            "seen": 8015226,
+            "survived": 32650,
+            "ticks": 9583701
+          },
+          "ready": {
+            "changes": 277403,
+            "hit": 1276182,
+            "losses": 412379,
+            "meals": 4010611,
+            "net8": 95049128,
+            "returns": 1570289,
+            "right": 7198163,
+            "seen": 8024780,
+            "survived": 32701,
+            "ticks": 9595072
+          },
+          "ready_paid": {
+            "changes": 277073,
+            "hit": 1274705,
+            "losses": 411910,
+            "meals": 4005772,
+            "net8": 85345443,
+            "returns": 1568468,
+            "right": 7189541,
+            "seen": 8015226,
+            "survived": 32650,
+            "ticks": 9583701
+          },
+          "reset00": {
+            "changes": 0,
+            "hit": 184151,
+            "losses": 187932,
+            "meals": 938559,
+            "net8": 10552264,
+            "returns": 367074,
+            "right": 1501278,
+            "seen": 1876849,
+            "survived": 7328,
+            "ticks": 2243968
+          },
+          "reset01": {
+            "changes": 0,
+            "hit": 185835,
+            "losses": 189875,
+            "meals": 947410,
+            "net8": 10617832,
+            "returns": 370811,
+            "right": 1515725,
+            "seen": 1895790,
+            "survived": 7422,
+            "ticks": 2266641
+          },
+          "reset10": {
+            "changes": 0,
+            "hit": 186116,
+            "losses": 189734,
+            "meals": 948830,
+            "net8": 10703376,
+            "returns": 371182,
+            "right": 1517807,
+            "seen": 1896907,
+            "survived": 7414,
+            "ticks": 2268144
+          },
+          "reset11": {
+            "changes": 0,
+            "hit": 184191,
+            "losses": 188167,
+            "meals": 939812,
+            "net8": 10566520,
+            "returns": 367637,
+            "right": 1503261,
+            "seen": 1879504,
+            "survived": 7335,
+            "ticks": 2247197
+          },
+          "switch": {
+            "changes": 473652,
+            "hit": 1198722,
+            "losses": 473733,
+            "meals": 4008548,
+            "net8": 87132200,
+            "returns": 1569182,
+            "right": 7070823,
+            "seen": 8019394,
+            "survived": 32670,
+            "ticks": 9588583
+          },
+          "switch_paid": {
+            "changes": 472775,
+            "hit": 1196388,
+            "losses": 472905,
+            "meals": 4000980,
+            "net8": 77389305,
+            "returns": 1566172,
+            "right": 7057356,
+            "seen": 8004231,
+            "survived": 32585,
+            "ticks": 9570415
+          },
+          "take0": {
+            "changes": 0,
+            "hit": 23798,
+            "losses": 127352,
+            "meals": 255136,
+            "net8": -4438248,
+            "returns": 47757,
+            "right": 127784,
+            "seen": 255136,
+            "survived": 0,
+            "ticks": 303101
+          }
+        }
+      },
+      "p1_q8": {
+        "best_fixed": {
+          "accuracy": [
+            "coin0"
+          ],
+          "energy": [
+            "coin0"
+          ]
+        },
+        "comparisons": {
+          "pending-coin0": {
+            "accuracy": {
+              "losses": 1025,
+              "mean": -0.000583649,
+              "se": 0.001797661,
+              "ties": 48,
+              "wins": 975
+            },
+            "energy": {
+              "losses": 1049,
+              "mean": -1.068939209,
+              "se": 1.079378804,
+              "ties": 3,
+              "wins": 996
+            }
+          },
+          "pending-parity": {
+            "accuracy": {
+              "losses": 968,
+              "mean": -0.00042216,
+              "se": 0.000669956,
+              "ties": 158,
+              "wins": 922
+            },
+            "energy": {
+              "losses": 1027,
+              "mean": -0.05947876,
+              "se": 0.406380495,
+              "ties": 18,
+              "wins": 1003
+            }
+          },
+          "pending-ready": {
+            "accuracy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            },
+            "energy": {
+              "losses": 0,
+              "mean": 0.0,
+              "se": 0.0,
+              "ties": 2048,
+              "wins": 0
+            }
+          },
+          "pending-switch": {
+            "accuracy": {
+              "losses": 953,
+              "mean": 0.00016276,
+              "se": 0.00086954,
+              "ties": 159,
+              "wins": 936
+            },
+            "energy": {
+              "losses": 1026,
+              "mean": 0.040771484,
+              "se": 0.518028296,
+              "ties": 34,
+              "wins": 988
+            }
+          },
+          "pending_paid-coin0": {
+            "accuracy": {
+              "losses": 1096,
+              "mean": -0.010376612,
+              "se": 0.001932912,
+              "ties": 43,
+              "wins": 909
+            },
+            "energy": {
+              "losses": 1623,
+              "mean": -39.4296875,
+              "se": 1.089527836,
+              "ties": 0,
+              "wins": 425
+            }
+          },
+          "pending_paid-parity_paid": {
+            "accuracy": {
+              "losses": 959,
+              "mean": -0.000511805,
+              "se": 0.000757343,
+              "ties": 140,
+              "wins": 949
+            },
+            "energy": {
+              "losses": 1026,
+              "mean": -0.140865326,
+              "se": 0.412150542,
+              "ties": 14,
+              "wins": 1008
+            }
+          },
+          "pending_paid-switch": {
+            "accuracy": {
+              "losses": 1121,
+              "mean": -0.009630203,
+              "se": 0.000960079,
+              "ties": 143,
+              "wins": 784
+            },
+            "energy": {
+              "losses": 1956,
+              "mean": -38.319976807,
+              "se": 0.53280951,
+              "ties": 0,
+              "wins": 92
+            }
+          },
+          "pending_paid-switch_paid": {
+            "accuracy": {
+              "losses": 978,
+              "mean": 0.000582377,
+              "se": 0.000949036,
+              "ties": 142,
+              "wins": 928
+            },
+            "energy": {
+              "losses": 1020,
+              "mean": 0.049499512,
+              "se": 0.518908118,
+              "ties": 33,
+              "wins": 995
+            }
+          }
+        },
+        "first_losses": {
+          "even": {
+            "died": 20,
+            "eligible": 89576,
+            "first": 30986,
+            "minus7": 7772,
+            "minus9": 7795,
+            "no_gap": 92,
+            "plus7": 7780,
+            "plus9": 7527
+          },
+          "fed": {
+            "died": 16,
+            "eligible": 130532,
+            "first": 31863,
+            "minus7": 7679,
+            "minus9": 7826,
+            "no_gap": 30,
+            "plus7": 8109,
+            "plus9": 8203
+          },
+          "initial": {
+            "died": 0,
+            "eligible": 16172,
+            "first": 16172,
+            "minus7": 4043,
+            "minus9": 4043,
+            "no_gap": 0,
+            "plus7": 4043,
+            "plus9": 4043
+          },
+          "odd": {
+            "died": 1,
+            "eligible": 545218,
+            "first": 32767,
+            "minus7": 8180,
+            "minus9": 8126,
+            "no_gap": 0,
+            "plus7": 8166,
+            "plus9": 8294
+          }
+        },
+        "tallies": "51bf4ad3a72f8398f862c796a7e9cecb18b3aa3941d8d2aa8dfba984806740bb",
+        "tapes": "d7220e796af5e423667843f47ef5c83417e1639f9a079c9779a13395f743b944",
+        "totals": {
+          "coin0": {
+            "changes": 0,
+            "hit": 191064,
+            "losses": 194993,
+            "meals": 974634,
+            "net8": 10971696,
+            "returns": 381505,
+            "right": 1559507,
+            "seen": 1949553,
+            "survived": 7788,
+            "ticks": 2331088
+          },
+          "coin1": {
+            "changes": 0,
+            "hit": 190784,
+            "losses": 194785,
+            "meals": 973276,
+            "net8": 10941120,
+            "returns": 381056,
+            "right": 1557483,
+            "seen": 1947649,
+            "survived": 7770,
+            "ticks": 2328732
+          },
+          "flip0": {
+            "changes": 0,
+            "hit": 190639,
+            "losses": 195729,
+            "meals": 975522,
+            "net8": 10913072,
+            "returns": 381647,
+            "right": 1559555,
+            "seen": 1951182,
+            "survived": 7806,
+            "ticks": 2332856
+          },
+          "flip1": {
+            "changes": 0,
+            "hit": 190770,
+            "losses": 195814,
+            "meals": 975996,
+            "net8": 10911832,
+            "returns": 381855,
+            "right": 1561002,
+            "seen": 1953093,
+            "survived": 7806,
+            "ticks": 2334969
+          },
+          "hold0": {
+            "changes": 0,
+            "hit": 190875,
+            "losses": 195547,
+            "meals": 975496,
+            "net8": 10943184,
+            "returns": 381551,
+            "right": 1559630,
+            "seen": 1950248,
+            "survived": 7795,
+            "ticks": 2331822
+          },
+          "hold1": {
+            "changes": 0,
+            "hit": 190722,
+            "losses": 195326,
+            "meals": 974361,
+            "net8": 10923216,
+            "returns": 381206,
+            "right": 1557979,
+            "seen": 1948682,
+            "survived": 7790,
+            "ticks": 2329909
+          },
+          "parity": {
+            "changes": 545711,
+            "hit": 764002,
+            "losses": 782851,
+            "meals": 3902780,
+            "net8": 43622160,
+            "returns": 1528229,
+            "right": 6243631,
+            "seen": 7812741,
+            "survived": 31267,
+            "ticks": 9341074
+          },
+          "parity_paid": {
+            "changes": 533713,
+            "hit": 748740,
+            "losses": 766883,
+            "meals": 3823564,
+            "net8": 33587455,
+            "returns": 1497255,
+            "right": 6117038,
+            "seen": 7654901,
+            "survived": 30089,
+            "ticks": 9152345
+          },
+          "pending": {
+            "changes": 634794,
+            "hit": 763338,
+            "losses": 782653,
+            "meals": 3901597,
+            "net8": 43606568,
+            "returns": 1527902,
+            "right": 6241595,
+            "seen": 7809900,
+            "survived": 31254,
+            "ticks": 9337910
+          },
+          "pending_paid": {
+            "changes": 620928,
+            "hit": 747935,
+            "losses": 766729,
+            "meals": 3821754,
+            "net8": 33550528,
+            "returns": 1496729,
+            "right": 6113878,
+            "seen": 7650440,
+            "survived": 30073,
+            "ticks": 9147376
+          },
+          "ready": {
+            "changes": 650966,
+            "hit": 763338,
+            "losses": 782653,
+            "meals": 3901597,
+            "net8": 43606568,
+            "returns": 1527902,
+            "right": 6241595,
+            "seen": 7809900,
+            "survived": 31254,
+            "ticks": 9337910
+          },
+          "ready_paid": {
+            "changes": 637100,
+            "hit": 747935,
+            "losses": 766729,
+            "meals": 3821754,
+            "net8": 33550528,
+            "returns": 1496729,
+            "right": 6113878,
+            "seen": 7650440,
+            "survived": 30073,
+            "ticks": 9147376
+          },
+          "reset00": {
+            "changes": 0,
+            "hit": 190915,
+            "losses": 195791,
+            "meals": 975654,
+            "net8": 10909120,
+            "returns": 381831,
+            "right": 1559920,
+            "seen": 1951428,
+            "survived": 7805,
+            "ticks": 2333282
+          },
+          "reset01": {
+            "changes": 0,
+            "hit": 190648,
+            "losses": 195470,
+            "meals": 974004,
+            "net8": 10882328,
+            "returns": 381282,
+            "right": 1557695,
+            "seen": 1948909,
+            "survived": 7790,
+            "ticks": 2330217
+          },
+          "reset10": {
+            "changes": 0,
+            "hit": 190950,
+            "losses": 195581,
+            "meals": 976201,
+            "net8": 10962568,
+            "returns": 381900,
+            "right": 1561192,
+            "seen": 1951871,
+            "survived": 7810,
+            "ticks": 2333790
+          },
+          "reset11": {
+            "changes": 0,
+            "hit": 190705,
+            "losses": 195393,
+            "meals": 974914,
+            "net8": 10929152,
+            "returns": 381508,
+            "right": 1559480,
+            "seen": 1950426,
+            "survived": 7795,
+            "ticks": 2331966
+          },
+          "switch": {
+            "changes": 781648,
+            "hit": 763082,
+            "losses": 782805,
+            "meals": 3901353,
+            "net8": 43595880,
+            "returns": 1527590,
+            "right": 6239578,
+            "seen": 7807415,
+            "survived": 31236,
+            "ticks": 9335106
+          },
+          "switch_paid": {
+            "changes": 764516,
+            "hit": 747019,
+            "losses": 766610,
+            "meals": 3820142,
+            "net8": 33537552,
+            "returns": 1495395,
+            "right": 6109463,
+            "seen": 7644900,
+            "survived": 29980,
+            "ticks": 9140480
+          },
+          "take0": {
+            "changes": 0,
+            "hit": 23882,
+            "losses": 127571,
+            "meals": 255793,
+            "net8": -4435416,
+            "returns": 47809,
+            "right": 128222,
+            "seen": 255793,
+            "survived": 0,
+            "ticks": 303842
+          }
+        }
+      }
+    },
+    "returns_per_world": 98304,
+    "seed": 290612790,
+    "signed_per_world": 502385,
+    "tapes": 2048
+  }
+}

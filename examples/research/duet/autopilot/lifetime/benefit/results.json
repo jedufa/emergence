@@ -1,0 +1,182 @@
+{
+  "checks": {
+    "16": {
+      "more_correct": true,
+      "more_ticks_without_fewer_survivors": false,
+      "positive_checks": {
+        "correct": {
+          "both_families": true,
+          "both_polarities": false,
+          "more_wins": false,
+          "omit_max": false
+        },
+        "correct1": {
+          "both_families": true,
+          "both_polarities": true,
+          "more_wins": true,
+          "omit_max": true
+        },
+        "net": {
+          "both_families": true,
+          "both_polarities": true,
+          "more_wins": true,
+          "omit_max": true
+        }
+      }
+    },
+    "32": {
+      "more_correct": true,
+      "more_ticks_without_fewer_survivors": true,
+      "positive_checks": {
+        "correct": {
+          "both_families": true,
+          "both_polarities": true,
+          "more_wins": true,
+          "omit_max": true
+        },
+        "correct1": {
+          "both_families": true,
+          "both_polarities": true,
+          "more_wins": true,
+          "omit_max": true
+        },
+        "correct2": {
+          "both_families": true,
+          "both_polarities": true,
+          "more_wins": true,
+          "omit_max": true
+        },
+        "net": {
+          "both_families": true,
+          "both_polarities": true,
+          "more_wins": true,
+          "omit_max": true
+        },
+        "ticks": {
+          "both_families": true,
+          "both_polarities": false,
+          "more_wins": true,
+          "omit_max": true
+        }
+      }
+    },
+    "64": {
+      "more_correct": true,
+      "more_ticks_without_fewer_survivors": true,
+      "positive_checks": {
+        "alive": {
+          "both_families": false,
+          "both_polarities": false,
+          "more_wins": true,
+          "omit_max": false
+        },
+        "correct": {
+          "both_families": false,
+          "both_polarities": false,
+          "more_wins": false,
+          "omit_max": false
+        },
+        "correct1": {
+          "both_families": false,
+          "both_polarities": false,
+          "more_wins": false,
+          "omit_max": false
+        },
+        "correct2": {
+          "both_families": false,
+          "both_polarities": false,
+          "more_wins": false,
+          "omit_max": false
+        },
+        "ticks": {
+          "both_families": false,
+          "both_polarities": false,
+          "more_wins": true,
+          "omit_max": true
+        }
+      }
+    },
+    "8": {
+      "more_correct": true,
+      "more_ticks_without_fewer_survivors": false,
+      "positive_checks": {
+        "correct": {
+          "both_families": false,
+          "both_polarities": false,
+          "more_wins": true,
+          "omit_max": false
+        },
+        "correct1": {
+          "both_families": false,
+          "both_polarities": true,
+          "more_wins": true,
+          "omit_max": true
+        },
+        "net": {
+          "both_families": true,
+          "both_polarities": true,
+          "more_wins": true,
+          "omit_max": true
+        }
+      }
+    },
+    "abundant": {
+      "more_correct": true,
+      "more_ticks_without_fewer_survivors": false,
+      "positive_checks": {
+        "correct": {
+          "both_families": false,
+          "both_polarities": false,
+          "more_wins": true,
+          "omit_max": true
+        },
+        "correct1": {
+          "both_families": false,
+          "both_polarities": false,
+          "more_wins": true,
+          "omit_max": false
+        },
+        "correct2": {
+          "both_families": true,
+          "both_polarities": false,
+          "more_wins": true,
+          "omit_max": true
+        },
+        "net": {
+          "both_families": false,
+          "both_polarities": true,
+          "more_wins": true,
+          "omit_max": false
+        },
+        "ticks": {
+          "both_families": false,
+          "both_polarities": false,
+          "more_wins": false,
+          "omit_max": false
+        }
+      }
+    }
+  },
+  "inputs": {
+    "branches.csv": "cfe27debf1ed89087d18466f44890d7a5e24c2ba4efdf5fa9f02984e6f21a216",
+    "origins.csv": "216c686f8f0caecc936ead90c4b53a9511233c9bb0de66ee2309eba283458f26"
+  },
+  "ledgers": 7680,
+  "living_receipt_sha256": "d165bcdfbf3ddfcd480979ec29086839045654a829d5a7d505c1c579ab37585b",
+  "origins": {
+    "level": {
+      "entry_loss": 1,
+      "exposed": 69,
+      "lost": 186
+    },
+    "order": {
+      "entry_loss": 1,
+      "exposed": 57,
+      "lost": 198
+    }
+  },
+  "paired_sha256": "22878c400fbc120d000377c026cd6a2425ffdf8c2c506d46b35170f155f2766f",
+  "plan_sha256": "6f0542ddc1f64d65679103787a1e6c9622d18d1eb8534ebf04e91132ede112ce",
+  "primary": "32",
+  "sham_pairs": 1280
+}

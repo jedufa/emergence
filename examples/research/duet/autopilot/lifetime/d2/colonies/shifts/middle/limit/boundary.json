@@ -1,0 +1,47 @@
+{
+  "offers_sha256": "9e8b67988e474a4806094d65d6593b8be2744f6f8a261c888156000e3dc5bc16",
+  "rules": {
+    "every_start": {
+      "hits": [
+        1527,
+        1737,
+        960
+      ],
+      "middle": [
+        1672,
+        1912,
+        1024
+      ],
+      "minimum_energy": 47,
+      "net": 19584
+    },
+    "sample": {
+      "hits": [
+        1463,
+        1673,
+        896
+      ],
+      "middle": [
+        1672,
+        1912,
+        1024
+      ],
+      "minimum_energy": 38,
+      "net": 17856
+    },
+    "second_only": {
+      "hits": [
+        1527,
+        1673,
+        896
+      ],
+      "middle": [
+        1672,
+        1912,
+        1024
+      ],
+      "minimum_energy": 47,
+      "net": 18432
+    }
+  }
+}

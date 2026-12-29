@@ -1,0 +1,144 @@
+{
+  "blocks": [
+    {
+      "F_minus_LF": 20,
+      "RF_minus_F": -860,
+      "RF_minus_LF": -840,
+      "assigned": 38,
+      "early": 32,
+      "entered": 6,
+      "first": 641,
+      "last": 678,
+      "triple_failures": 6
+    },
+    {
+      "F_minus_LF": -479,
+      "RF_minus_F": -434,
+      "RF_minus_LF": -913,
+      "assigned": 38,
+      "early": 29,
+      "entered": 9,
+      "first": 679,
+      "last": 716,
+      "triple_failures": 9
+    },
+    {
+      "F_minus_LF": 7545,
+      "RF_minus_F": -6830,
+      "RF_minus_LF": 715,
+      "assigned": 38,
+      "early": 30,
+      "entered": 8,
+      "first": 717,
+      "last": 754,
+      "triple_failures": 8
+    },
+    {
+      "F_minus_LF": -35,
+      "RF_minus_F": 0,
+      "RF_minus_LF": -35,
+      "assigned": 38,
+      "early": 32,
+      "entered": 6,
+      "first": 755,
+      "last": 792,
+      "triple_failures": 6
+    }
+  ],
+  "group": {
+    "F_minus_LF": 7051,
+    "RF_minus_F": -8124,
+    "RF_minus_LF": -1073,
+    "assigned": 152,
+    "early": 123,
+    "entered": 29,
+    "first": 641,
+    "last": 792,
+    "triple_failures": 29
+  },
+  "retrospective": {
+    "RF": {
+      "entered": 46,
+      "ordinary_minus_substitution": [
+        -2431,
+        40766
+      ],
+      "shared_survivors": 3,
+      "triple_failures": 43,
+      "withdrawal_minus_ordinary": 5040,
+      "withdrawal_minus_substitution": [
+        2609,
+        45806
+      ]
+    },
+    "WC": {
+      "entered": 46,
+      "ordinary_minus_substitution": [
+        -1869,
+        26929
+      ],
+      "shared_survivors": 2,
+      "triple_failures": 44,
+      "withdrawal_minus_ordinary": 5472,
+      "withdrawal_minus_substitution": [
+        3603,
+        32401
+      ]
+    },
+    "pooled_RF": {
+      "entered": 75,
+      "ordinary_minus_substitution": [
+        4620,
+        47817
+      ],
+      "shared_survivors": 3,
+      "triple_failures": 72,
+      "withdrawal_minus_ordinary": -3084,
+      "withdrawal_minus_substitution": [
+        1536,
+        44733
+      ]
+    }
+  },
+  "tests": {
+    "F_minus_LF": {
+      "passes": false,
+      "positive_groups": 2
+    },
+    "RF_minus_LF": {
+      "passes": false,
+      "positive_groups": 1
+    }
+  },
+  "totals": {
+    "678": {
+      "F": 8596629,
+      "LF": 8475933,
+      "RF": 8583819
+    },
+    "716": {
+      "F": 9150372,
+      "LF": 9030155,
+      "RF": 9137128
+    },
+    "754": {
+      "F": 9652417,
+      "LF": 9524655,
+      "RF": 9632343
+    }
+  },
+  "usage": {
+    "active_seconds": 236.1535,
+    "assignments": 14168,
+    "batches": 115,
+    "failed_attempts": 0,
+    "logical": 180026530,
+    "panels": 10,
+    "physical": 100122364,
+    "physical_fraction": 0.556153,
+    "physical_per_active_second": 423971.6,
+    "physical_per_reported_second": 193286.4,
+    "reported_seconds": 518,
+    "revisions": 2
+  }
+}

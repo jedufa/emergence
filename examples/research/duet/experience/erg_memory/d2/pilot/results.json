@@ -1,0 +1,168 @@
+{
+  "derivation": {
+    "copy_development": [
+      433997,
+      438283
+    ],
+    "copy_slack": 13663,
+    "fresh_development_floor": 403231,
+    "intersection_floor": 2610553,
+    "other_slack": 76950
+  },
+  "logical": {
+    "combined": 5943593,
+    "intersection": 2730735,
+    "overlap": 4613487,
+    "reading": 1402069
+  },
+  "modes": {
+    "B": {
+      "margins": {
+        "first38": {
+          "failed_both_ticks": [
+            -86394,
+            86394
+          ],
+          "ticks": [
+            -86394,
+            100793
+          ]
+        },
+        "next754": {
+          "failed_both_ticks": [
+            -89637,
+            212742
+          ],
+          "ticks": [
+            25555,
+            212742
+          ]
+        }
+      },
+      "total792": 126348,
+      "with_reuse": {
+        "first38": {
+          "failed_both_ticks": [
+            -76950,
+            86394
+          ],
+          "ticks": [
+            -62551,
+            91349
+          ]
+        },
+        "next754": {
+          "failed_both_ticks": [
+            -80193,
+            188899
+          ],
+          "ticks": [
+            34999,
+            188899
+          ]
+        }
+      }
+    },
+    "C": {
+      "margins": {
+        "first38": {
+          "failed_both_ticks": [
+            -57596,
+            57596
+          ],
+          "ticks": [
+            -57596,
+            100793
+          ]
+        },
+        "next754": {
+          "failed_both_ticks": [
+            -74403,
+            371966
+          ],
+          "ticks": [
+            213577,
+            371966
+          ]
+        }
+      },
+      "total792": 314370,
+      "with_reuse": {
+        "first38": {
+          "failed_both_ticks": [
+            -13663,
+            56860
+          ],
+          "ticks": [
+            29534,
+            56860
+          ]
+        },
+        "next754": {
+          "failed_both_ticks": [
+            -30470,
+            284836
+          ],
+          "ticks": [
+            257510,
+            284836
+          ]
+        }
+      }
+    },
+    "F": {
+      "margins": {
+        "first38": {
+          "failed_both_ticks": [
+            -100793,
+            100793
+          ],
+          "ticks": [
+            -100793,
+            100793
+          ]
+        },
+        "next754": {
+          "failed_both_ticks": [
+            -88258,
+            228520
+          ],
+          "ticks": [
+            26934,
+            228520
+          ]
+        }
+      },
+      "total792": 127727,
+      "with_reuse": {
+        "first38": {
+          "failed_both_ticks": [
+            -100793,
+            76950
+          ],
+          "ticks": [
+            -100793,
+            76950
+          ]
+        },
+        "next754": {
+          "failed_both_ticks": [
+            -64415,
+            228520
+          ],
+          "ticks": [
+            50777,
+            228520
+          ]
+        }
+      }
+    }
+  },
+  "post_hoc": true,
+  "savings": {
+    "combined": 4224178,
+    "intersection": 1244391,
+    "overlap": 3037563,
+    "reading": 867994
+  }
+}

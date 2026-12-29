@@ -1,0 +1,243 @@
+{
+  "pool": 13000136,
+  "arm": "after",
+  "horizon": 262144,
+  "source": "14141403520705035222420025355643502127525603454002542076",
+  "neighbor": "14141403520705035222420025355653502127525603454002542076",
+  "functional": {
+    "checkpoint_counts": {
+      "0": {
+        "other": 256,
+        "source": 0,
+        "neighbor": 0
+      },
+      "16384": {
+        "other": 256,
+        "source": 0,
+        "neighbor": 0
+      },
+      "65536": {
+        "other": 256,
+        "source": 0,
+        "neighbor": 0
+      },
+      "262144": {
+        "other": 251,
+        "source": 5,
+        "neighbor": 0
+      }
+    },
+    "transitions": {
+      "other_to_other": {
+        "count": 688362,
+        "first": 1,
+        "last": 262144
+      },
+      "other_to_source": {
+        "count": 1,
+        "first": 261132,
+        "last": 261132
+      },
+      "other_to_neighbor": {
+        "count": 2,
+        "first": 254687,
+        "last": 257217
+      },
+      "source_to_other": {
+        "count": 7,
+        "first": 261662,
+        "last": 262143
+      },
+      "source_to_source": {
+        "count": 69,
+        "first": 261216,
+        "last": 262120
+      },
+      "source_to_neighbor": {
+        "count": 0,
+        "first": null,
+        "last": null
+      },
+      "neighbor_to_other": {
+        "count": 0,
+        "first": null,
+        "last": null
+      },
+      "neighbor_to_source": {
+        "count": 0,
+        "first": null,
+        "last": null
+      },
+      "neighbor_to_neighbor": {
+        "count": 0,
+        "first": null,
+        "last": null
+      }
+    },
+    "forward_bits": {},
+    "reverse_bits": {},
+    "source_births": 70,
+    "source_offspring": 76,
+    "neighbor_births": 2,
+    "neighbor_offspring": 0,
+    "neighbor_row4_b_declines": {
+      "668711": 1,
+      "675435": 0
+    },
+    "parent_replay_different_destination_ticks": {
+      "668711": 2,
+      "675435": 0
+    },
+    "parent_replay_different_actions": 0,
+    "possible_edits_from_observed_source_tables": {
+      "14141403520305035220420025355643502127525603454002542176": {
+        "children": 3,
+        "bits": [
+          90
+        ]
+      },
+      "14141403520605035222420025355643502127525603454002542176": {
+        "children": 0,
+        "bits": [
+          90
+        ]
+      },
+      "14141403520704035222420025355643502127525603454002542176": {
+        "children": 1,
+        "bits": [
+          90
+        ]
+      },
+      "14141403520704035222420027355643502127525603454002542176": {
+        "children": 10,
+        "bits": [
+          90
+        ]
+      },
+      "14141403520705035220420025355643502127525603454002542176": {
+        "children": 24,
+        "bits": [
+          90
+        ]
+      },
+      "14141403520705035220420225355643502127525603454002542176": {
+        "children": 1,
+        "bits": [
+          90
+        ]
+      },
+      "14141403520705035222420025355643502127525603454002542076": {
+        "children": 0,
+        "bits": [
+          90
+        ]
+      },
+      "14141403520705035222420025355643502127525603454002542176": {
+        "children": 37,
+        "bits": [
+          90
+        ]
+      },
+      "14141403520705035222420025355643502127525603454003542176": {
+        "children": 0,
+        "bits": [
+          90
+        ]
+      },
+      "14141403520705035222420027355643502127525603454002542176": {
+        "children": 0,
+        "bits": [
+          90
+        ]
+      },
+      "14141403520705035322420025355643502127525603454002542176": {
+        "children": 0,
+        "bits": [
+          90
+        ]
+      },
+      "14141443520704035222420027355643502127525603454002542176": {
+        "children": 0,
+        "bits": [
+          90
+        ]
+      },
+      "14141443520705035220420025355643502127525603454002542176": {
+        "children": 0,
+        "bits": [
+          90
+        ]
+      }
+    }
+  },
+  "total_births": 688441,
+  "recorded_births": 1,
+  "source_births": 1,
+  "neighbor_births": 0,
+  "checkpoint_counts": {
+    "0": {
+      "other": 256,
+      "source": 0,
+      "neighbor": 0
+    },
+    "16384": {
+      "other": 256,
+      "source": 0,
+      "neighbor": 0
+    },
+    "65536": {
+      "other": 256,
+      "source": 0,
+      "neighbor": 0
+    },
+    "262144": {
+      "other": 255,
+      "source": 1,
+      "neighbor": 0
+    }
+  },
+  "transitions": {
+    "other_to_source": {
+      "count": 1,
+      "first": 262120,
+      "last": 262120
+    },
+    "other_to_neighbor": {
+      "count": 0,
+      "first": null,
+      "last": null
+    },
+    "source_to_other": {
+      "count": 0,
+      "first": null,
+      "last": null
+    },
+    "source_to_source": {
+      "count": 0,
+      "first": null,
+      "last": null
+    },
+    "source_to_neighbor": {
+      "count": 0,
+      "first": null,
+      "last": null
+    },
+    "neighbor_to_other": {
+      "count": 0,
+      "first": null,
+      "last": null
+    },
+    "neighbor_to_source": {
+      "count": 0,
+      "first": null,
+      "last": null
+    },
+    "neighbor_to_neighbor": {
+      "count": 0,
+      "first": null,
+      "last": null
+    }
+  },
+  "historical_ledger_sha256": "e6a1d79781baa7e98e381a168ba1c36903a00b7e927a0ac0c60721c0f141e16c",
+  "monitor_sha256": "b30041d92c9967514ee16cebe53062316e5a046e9410a50ca2f36d7cfdaf3203"
+}

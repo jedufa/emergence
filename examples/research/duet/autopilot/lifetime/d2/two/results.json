@@ -1,0 +1,389 @@
+{
+  "expansion": {
+    "all": [
+      1,
+      5,
+      8,
+      72
+    ],
+    "assigned": 2048,
+    "entrants": 331,
+    "original_survivors": 4,
+    "others": {
+      "0": [
+        0,
+        3,
+        0,
+        36
+      ],
+      "1": [
+        1,
+        2,
+        0,
+        36
+      ]
+    },
+    "raw_placements": 152,
+    "survivors": {
+      "0": [
+        0,
+        0,
+        4,
+        0
+      ],
+      "1": [
+        0,
+        0,
+        4,
+        0
+      ]
+    },
+    "tested": 43
+  },
+  "isolated": {
+    "also_beat_latest": [],
+    "also_beat_opposite": [],
+    "also_beat_silent": [],
+    "both_schedules_maps_endpoints": [
+      "1176716896",
+      "1180297833",
+      "1189257667",
+      "1189886953"
+    ],
+    "entrants": 161,
+    "grouped": {
+      "alive": {
+        "among_latest_wins": [
+          21,
+          8,
+          7
+        ],
+        "copy_wins_losses": [
+          177,
+          188
+        ],
+        "leave_one_out": [
+          -21,
+          0
+        ],
+        "losses_both_maps": 13,
+        "net": -11,
+        "non_survivor_net": -21,
+        "non_survivors": [
+          29,
+          96,
+          33
+        ],
+        "signs": [
+          31,
+          96,
+          34
+        ],
+        "wins_both_maps": 10
+      },
+      "both_endpoints_both_maps": 7,
+      "diverged": 1401,
+      "living": {
+        "among_latest_wins": [
+          21,
+          5,
+          26
+        ],
+        "copy_wins_losses": [
+          336,
+          422
+        ],
+        "leave_one_out": [
+          -19796,
+          -15961
+        ],
+        "losses_both_maps": 31,
+        "net": -18423,
+        "non_survivor_net": -19376,
+        "non_survivors": [
+          30,
+          76,
+          52
+        ],
+        "signs": [
+          32,
+          76,
+          53
+        ],
+        "wins_both_maps": 14
+      }
+    },
+    "interleaved": {
+      "alive": {
+        "among_latest_wins": [
+          15,
+          8,
+          9
+        ],
+        "copy_wins_losses": [
+          293,
+          214
+        ],
+        "leave_one_out": [
+          63,
+          88
+        ],
+        "losses_both_maps": 8,
+        "net": 79,
+        "non_survivor_net": 63,
+        "non_survivors": [
+          36,
+          89,
+          33
+        ],
+        "signs": [
+          38,
+          89,
+          34
+        ],
+        "wins_both_maps": 27
+      },
+      "both_endpoints_both_maps": 20,
+      "diverged": 1688,
+      "living": {
+        "among_latest_wins": [
+          30,
+          5,
+          14
+        ],
+        "copy_wins_losses": [
+          527,
+          459
+        ],
+        "leave_one_out": [
+          7220,
+          9486
+        ],
+        "losses_both_maps": 16,
+        "net": 8618,
+        "non_survivor_net": 7488,
+        "non_survivors": [
+          50,
+          73,
+          35
+        ],
+        "signs": [
+          52,
+          73,
+          36
+        ],
+        "wins_both_maps": 34
+      }
+    },
+    "minimum_differences": {
+      "1176716896": {
+        "latest": [
+          -2,
+          -75
+        ],
+        "opposite": [
+          -3,
+          -435
+        ],
+        "silent": [
+          -2,
+          -289
+        ],
+        "two": [
+          2,
+          161
+        ]
+      },
+      "1180297833": {
+        "latest": [
+          0,
+          0
+        ],
+        "opposite": [
+          0,
+          -38
+        ],
+        "silent": [
+          0,
+          -11
+        ],
+        "two": [
+          1,
+          35
+        ]
+      },
+      "1189257667": {
+        "latest": [
+          -9,
+          -269
+        ],
+        "opposite": [
+          -2,
+          -581
+        ],
+        "silent": [
+          -2,
+          -169
+        ],
+        "two": [
+          1,
+          94
+        ]
+      },
+      "1189886953": {
+        "latest": [
+          3,
+          -651
+        ],
+        "opposite": [
+          1,
+          -65
+        ],
+        "silent": [
+          -4,
+          96
+        ],
+        "two": [
+          2,
+          51
+        ]
+      }
+    },
+    "original_survivors_among_them": [
+      "1189257667"
+    ],
+    "origins_alive": 3
+  },
+  "separate": {
+    "alternating_rows": [
+      2,
+      2,
+      0,
+      28
+    ],
+    "discovery": [
+      0,
+      0,
+      2,
+      12
+    ],
+    "exceptional": [
+      0,
+      0,
+      2,
+      2
+    ],
+    "held_loop_32": [
+      576,
+      76,
+      -24431
+    ],
+    "held_loop_4": [
+      576,
+      151,
+      -5749
+    ],
+    "isolated_loop_0": [
+      192,
+      53,
+      7690
+    ],
+    "isolated_loop_16": [
+      192,
+      57,
+      -7485
+    ],
+    "isolated_loop_32": [
+      192,
+      48,
+      -10395
+    ],
+    "isolated_loop_4": [
+      192,
+      111,
+      4316
+    ],
+    "isolated_loop_8": [
+      192,
+      59,
+      -7941
+    ],
+    "pilot": [
+      0,
+      0,
+      0,
+      4
+    ],
+    "portability_16": [
+      960,
+      -3,
+      -600
+    ],
+    "portability_4": [
+      960,
+      12,
+      728
+    ],
+    "portability_8": [
+      960,
+      9,
+      959
+    ],
+    "predictability_grouped": [
+      2560,
+      -5,
+      -6327
+    ],
+    "predictability_interleaved": [
+      2560,
+      -5,
+      619
+    ],
+    "replication": [
+      0,
+      0,
+      2,
+      14
+    ],
+    "residual": [
+      1,
+      0,
+      0,
+      7
+    ]
+  },
+  "sources": {
+    "alternation/copies.csv": "8e160e046671be3d322c4e3ac25643e7dc826ec85c5402049ca1c04e14c1766f",
+    "discovery/feedback/feedback.csv": "38021dd0479321ac2c04947339085cc3723a9791ff4f9a49fb68d5aebce64633",
+    "discovery/wide/cases.csv": "e03e4bb39134d6afff6fde84f9992bca755499a29e5159a3d0d4336478c6565f",
+    "exceptional/copies.csv": "26f8ac4c0c052322247ce3591079fad10463b5614485c4e865011a9f0d5f3cbf",
+    "expansion/g1/interventions/narrow-cases.csv": "1d7a1ba1b3ba193e94fd93a6842dea62bbc451eb06914ccaf28bd1433d70311a",
+    "expansion/g1/interventions/wide-cases.csv": "585c590b573e3ace3d5e541a0f824121102f40acd858c19fac0056bd3d9f2825",
+    "expansion/g1/worlds/results.csv": "8adb922f666c3350cb1e1cd212f4612d58f9a026db8c23ceb6de228bf2d06e52",
+    "expansion/g2/interventions/narrow-cases.csv": "7915732d84dc83ff527327aa073cbc1cdf74217e247ca92fe3db891883b11072",
+    "expansion/g2/interventions/wide-cases.csv": "027da772b42fbb511e7c816457330f3461a81eecf67b3bb1746dab73371f2a86",
+    "expansion/g2/worlds/results.csv": "07983c43f1bcca8c809d860ff3a496b1dc62e4a3934ab2a5f54214d22e9a36ed",
+    "expansion/g3/interventions/narrow-cases.csv": "6501e66d18b9d7bcb2d42fde1e1d0b43c3b78c318079ed3e730ee65eaf5bc918",
+    "expansion/g3/interventions/wide-cases.csv": "4e4f5c71fb87a36a9084a67188b33d643dd9744e7934b9bd20c03c3a0d2195cc",
+    "expansion/g3/worlds/results.csv": "841de9dac76a11de522bb556734b66233c4eb9fabd2064cc2cf7fb124328b910",
+    "expansion/g4/interventions/narrow-cases.csv": "1972bd9ce736cc0bfd959d0064a9b915f20ca5be6b1e5caf2076cd8b94100335",
+    "expansion/g4/interventions/wide-cases.csv": "291a3a3204d8006075872b540a1c139614780f551f234eb7a6878996f71d4014",
+    "expansion/g4/worlds/results.csv": "8ef6bb62d4542046bd270d76af6d200cc17b535e83f8cc369e1079aef9bfac9c",
+    "held_loop/populations.csv": "d2692a1ad50e0561e6e1bfcdbdf41737db151d22d9544ce31c300e97a88acea4",
+    "isolated_loop/populations.csv": "369fc7ff8bfff1c3662d6f77fbefb2d6e038d6495612b02d048a8b6d97cf7842",
+    "pilot/feedback/feedback.csv": "a745dc0fe5b4c43430db0a3fac425ab49e2c2f975ac55cf380fe4aef1fa8452c",
+    "portability/populations.csv": "700d6b0130927a1cb60190b2a8d77b087adcaf63438e5d9ed65eee504541235a",
+    "predictability/populations.csv": "e52a66e92ab1893411c355a9839266e28f69c5fd0e7ac47012cc51e10f9e4cad",
+    "replication/contrast/cases.csv": "80d90d840a78e5734c454d651b5f628300c7daa58ec3ef040b5283d2d82aa474",
+    "replication/wide/cases.csv": "df7b58722ebef8c9de3a3504fc8de3ae7e0536f3b587228f83e313515bc9ac3c",
+    "residual/readouts.csv": "881102f0980b6e6acc7f35de2785eeb851d72cb8fb0338123ee2073ad09b6d63",
+    "second_panel/b09/populations.csv": "1c15de6a7a7f7975f21406f69870bdb4b52a8a10f012048edac2eeeb687c58e8",
+    "second_panel/b10/populations.csv": "0869dd83f2cc3415d9b408187a3faeb2c5322467936dbf8873f5fbe6c0f576bc",
+    "second_panel/b11/populations.csv": "56383757cea5b8e532f0d485cfb8100bc568af4e13064390e058328b91d23179",
+    "second_panel/b12/populations.csv": "861d5f645b951731c81cc464644d77b87d6d93652d436121b0812c4d582933c2",
+    "second_panel/b13/populations.csv": "2da1e88b152b10f678a0172c6b6185686387bc4b4411a58a34f0452c824ebed0",
+    "second_panel/b14/populations.csv": "be01476a7adf317001287e9025c3acbe4204c9eba7062246fdd59d2e9de7f022",
+    "second_panel/b15/populations.csv": "4db501f6624d106e2158d298ab0c2c6a81436cd30122a67cf024d6d194227da2",
+    "second_panel/b16/populations.csv": "761c9fed49be9d3742eea805d6d6492910d0cc14188e214ec655048a2bf765f9"
+  }
+}
