@@ -1,0 +1,217 @@
+{
+  "after_fork": {
+    "fixed": {
+      "births": 12785206,
+      "decisions": 2136727032,
+      "earned": 1818394900,
+      "gathers": 378553030,
+      "lost": 261497323,
+      "paid": 25764647,
+      "planned_bad_site_ticks": 545783808,
+      "planned_site_ticks": 4278190080,
+      "risk": 271522749,
+      "ticks": 4177920
+    },
+    "ordered": {
+      "births": 12747412,
+      "decisions": 2116224154,
+      "earned": 1815833450,
+      "gathers": 379907668,
+      "lost": 265126736,
+      "paid": 26637138,
+      "planned_bad_site_ticks": 553353216,
+      "planned_site_ticks": 4278190080,
+      "risk": 270862825,
+      "ticks": 4177920
+    },
+    "permuted": {
+      "births": 12631296,
+      "decisions": 2107695732,
+      "earned": 1816385561,
+      "gathers": 376834800,
+      "lost": 265272164,
+      "paid": 25999154,
+      "planned_bad_site_ticks": 553353216,
+      "planned_site_ticks": 4278190080,
+      "risk": 269279525,
+      "ticks": 4177920
+    }
+  },
+  "at2400": 101,
+  "at4800": 86,
+  "entered_all_histories": 85,
+  "fixed_matches_varied": 37,
+  "intact_challenge_ticks": {
+    "ordered_vs_fixed": {
+      "16": {
+        "all": {
+          "delta": 27233,
+          "equal": 427,
+          "longer": 49,
+          "mean_delta": 53.189453,
+          "pairs": 512,
+          "shorter": 36
+        },
+        "entered_all_histories": {
+          "delta": 27233,
+          "equal": 0,
+          "longer": 49,
+          "mean_delta": 320.388235,
+          "pairs": 85,
+          "shorter": 36
+        }
+      },
+      "8": {
+        "all": {
+          "delta": 35644,
+          "equal": 427,
+          "longer": 45,
+          "mean_delta": 69.617188,
+          "pairs": 512,
+          "shorter": 40
+        },
+        "entered_all_histories": {
+          "delta": 35644,
+          "equal": 0,
+          "longer": 45,
+          "mean_delta": 419.341176,
+          "pairs": 85,
+          "shorter": 40
+        }
+      }
+    },
+    "permuted_vs_fixed": {
+      "16": {
+        "all": {
+          "delta": 5813,
+          "equal": 427,
+          "longer": 44,
+          "mean_delta": 11.353516,
+          "pairs": 512,
+          "shorter": 41
+        },
+        "entered_all_histories": {
+          "delta": 5813,
+          "equal": 0,
+          "longer": 44,
+          "mean_delta": 68.388235,
+          "pairs": 85,
+          "shorter": 41
+        }
+      },
+      "8": {
+        "all": {
+          "delta": 18992,
+          "equal": 427,
+          "longer": 45,
+          "mean_delta": 37.09375,
+          "pairs": 512,
+          "shorter": 40
+        },
+        "entered_all_histories": {
+          "delta": 18992,
+          "equal": 0,
+          "longer": 45,
+          "mean_delta": 223.435294,
+          "pairs": 85,
+          "shorter": 40
+        }
+      }
+    },
+    "permuted_vs_ordered": {
+      "16": {
+        "all": {
+          "delta": -21420,
+          "equal": 427,
+          "longer": 39,
+          "mean_delta": -41.835938,
+          "pairs": 512,
+          "shorter": 46
+        },
+        "entered_all_histories": {
+          "delta": -21420,
+          "equal": 0,
+          "longer": 39,
+          "mean_delta": -252.0,
+          "pairs": 85,
+          "shorter": 46
+        }
+      },
+      "8": {
+        "all": {
+          "delta": -16652,
+          "equal": 427,
+          "longer": 43,
+          "mean_delta": -32.523438,
+          "pairs": 512,
+          "shorter": 42
+        },
+        "entered_all_histories": {
+          "delta": -16652,
+          "equal": 0,
+          "longer": 43,
+          "mean_delta": -195.905882,
+          "pairs": 85,
+          "shorter": 42
+        }
+      }
+    }
+  },
+  "latest_minus_intact_ticks": {
+    "fixed": {
+      "16": {
+        "delta": -3605,
+        "equal": 431,
+        "longer": 40,
+        "mean_delta": -7.041016,
+        "pairs": 512,
+        "shorter": 41
+      },
+      "8": {
+        "delta": -1707,
+        "equal": 429,
+        "longer": 43,
+        "mean_delta": -3.333984,
+        "pairs": 512,
+        "shorter": 40
+      }
+    },
+    "ordered": {
+      "16": {
+        "delta": -28000,
+        "equal": 429,
+        "longer": 41,
+        "mean_delta": -54.6875,
+        "pairs": 512,
+        "shorter": 42
+      },
+      "8": {
+        "delta": -37011,
+        "equal": 429,
+        "longer": 37,
+        "mean_delta": -72.287109,
+        "pairs": 512,
+        "shorter": 46
+      }
+    },
+    "permuted": {
+      "16": {
+        "delta": 8344,
+        "equal": 432,
+        "longer": 42,
+        "mean_delta": 16.296875,
+        "pairs": 512,
+        "shorter": 38
+      },
+      "8": {
+        "delta": -19060,
+        "equal": 432,
+        "longer": 41,
+        "mean_delta": -37.226562,
+        "pairs": 512,
+        "shorter": 39
+      }
+    }
+  },
+  "settled": 85
+}

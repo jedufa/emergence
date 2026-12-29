@@ -1,0 +1,419 @@
+{
+  "assigned": 128,
+  "histories": {
+    "fixed": {
+      "before_neutral": 21,
+      "development": {
+        "active": 10752,
+        "births": 3639408,
+        "decisions": 602430494,
+        "earned": 516733716,
+        "gathers": 111195379,
+        "lost": 78033813,
+        "narrow": 1,
+        "paid": 6906796,
+        "retained": 0,
+        "risk": 79874342,
+        "ticks": 1289046,
+        "wide": 8
+      },
+      "entrants": 21,
+      "joint_balanced": 0,
+      "joint_terminal": 0,
+      "middle": 21,
+      "narrow": 1,
+      "planned_bad_site_ticks": 1071590400,
+      "trials": {
+        "16_intact": {
+          "balanced": 0,
+          "narrow": 0,
+          "survived": 0,
+          "totals": {
+            "active": 0,
+            "altered": 0,
+            "births": 11695,
+            "decisions": 2738410,
+            "earned": 2035116,
+            "gathers": 530543,
+            "lost": 1061831,
+            "narrow": 0,
+            "paid": 36560,
+            "retained": 0,
+            "risk": 954658,
+            "ticks": 23382,
+            "wide": 0
+          },
+          "wide": 0
+        },
+        "16_latest": {
+          "balanced": 0,
+          "exposed": 20,
+          "losses": 0,
+          "narrow": 0,
+          "rescues": 0,
+          "survived": 0,
+          "totals": {
+            "active": 0,
+            "altered": 174453,
+            "births": 10874,
+            "decisions": 2650540,
+            "earned": 1945831,
+            "gathers": 510471,
+            "lost": 1023084,
+            "narrow": 0,
+            "paid": 35710,
+            "retained": 0,
+            "risk": 928827,
+            "ticks": 22183,
+            "wide": 0
+          },
+          "wide": 0
+        },
+        "8_intact": {
+          "balanced": 0,
+          "narrow": 0,
+          "survived": 0,
+          "totals": {
+            "active": 0,
+            "altered": 0,
+            "births": 8480,
+            "decisions": 2543015,
+            "earned": 1823835,
+            "gathers": 484253,
+            "lost": 986955,
+            "narrow": 0,
+            "paid": 34000,
+            "retained": 0,
+            "risk": 906150,
+            "ticks": 19998,
+            "wide": 0
+          },
+          "wide": 0
+        },
+        "8_latest": {
+          "balanced": 0,
+          "exposed": 20,
+          "losses": 0,
+          "narrow": 0,
+          "rescues": 0,
+          "survived": 0,
+          "totals": {
+            "active": 0,
+            "altered": 168820,
+            "births": 8444,
+            "decisions": 2537549,
+            "earned": 1813730,
+            "gathers": 482392,
+            "lost": 984593,
+            "narrow": 0,
+            "paid": 33944,
+            "retained": 0,
+            "risk": 905341,
+            "ticks": 19758,
+            "wide": 0
+          },
+          "wide": 0
+        }
+      },
+      "wide": 2
+    },
+    "ordered": {
+      "before_neutral": 21,
+      "development": {
+        "active": 10752,
+        "births": 3630678,
+        "decisions": 596523094,
+        "earned": 515618152,
+        "gathers": 111342801,
+        "lost": 78657456,
+        "narrow": 258,
+        "paid": 6977742,
+        "retained": 0,
+        "risk": 79116645,
+        "ticks": 1289046,
+        "wide": 274
+      },
+      "entrants": 21,
+      "joint_balanced": 1,
+      "joint_terminal": 1,
+      "middle": 21,
+      "narrow": 3,
+      "planned_bad_site_ticks": 1071950848,
+      "trials": {
+        "16_intact": {
+          "balanced": 1,
+          "narrow": 1,
+          "survived": 1,
+          "totals": {
+            "active": 449,
+            "altered": 0,
+            "births": 52659,
+            "decisions": 8595702,
+            "earned": 6992557,
+            "gathers": 1479498,
+            "lost": 2180499,
+            "narrow": 449,
+            "paid": 134220,
+            "retained": 0,
+            "risk": 3119216,
+            "ticks": 34720,
+            "wide": 449
+          },
+          "wide": 1
+        },
+        "16_latest": {
+          "balanced": 0,
+          "exposed": 20,
+          "losses": 1,
+          "narrow": 0,
+          "rescues": 0,
+          "survived": 0,
+          "totals": {
+            "active": 0,
+            "altered": 268694,
+            "births": 11289,
+            "decisions": 2713562,
+            "earned": 1988427,
+            "gathers": 515737,
+            "lost": 1044099,
+            "narrow": 0,
+            "paid": 39862,
+            "retained": 0,
+            "risk": 944537,
+            "ticks": 22146,
+            "wide": 0
+          },
+          "wide": 0
+        },
+        "8_intact": {
+          "balanced": 1,
+          "narrow": 1,
+          "survived": 1,
+          "totals": {
+            "active": 512,
+            "altered": 0,
+            "births": 50508,
+            "decisions": 9111186,
+            "earned": 7296573,
+            "gathers": 1454340,
+            "lost": 2049398,
+            "narrow": 512,
+            "paid": 173898,
+            "retained": 0,
+            "risk": 3343041,
+            "ticks": 34050,
+            "wide": 512
+          },
+          "wide": 1
+        },
+        "8_latest": {
+          "balanced": 0,
+          "exposed": 20,
+          "losses": 1,
+          "narrow": 0,
+          "rescues": 0,
+          "survived": 0,
+          "totals": {
+            "active": 0,
+            "altered": 290402,
+            "births": 8865,
+            "decisions": 2616394,
+            "earned": 1855421,
+            "gathers": 488477,
+            "lost": 1008538,
+            "narrow": 0,
+            "paid": 39333,
+            "retained": 0,
+            "risk": 928366,
+            "ticks": 20251,
+            "wide": 0
+          },
+          "wide": 0
+        }
+      },
+      "wide": 5
+    },
+    "permuted": {
+      "before_neutral": 21,
+      "development": {
+        "active": 10752,
+        "births": 3584983,
+        "decisions": 594267053,
+        "earned": 516739229,
+        "gathers": 110465999,
+        "lost": 78616641,
+        "narrow": 194,
+        "paid": 7328406,
+        "retained": 0,
+        "risk": 78708862,
+        "ticks": 1289046,
+        "wide": 230
+      },
+      "entrants": 21,
+      "joint_balanced": 0,
+      "joint_terminal": 0,
+      "middle": 21,
+      "narrow": 1,
+      "planned_bad_site_ticks": 1071950848,
+      "trials": {
+        "16_intact": {
+          "balanced": 0,
+          "narrow": 0,
+          "survived": 0,
+          "totals": {
+            "active": 0,
+            "altered": 0,
+            "births": 12825,
+            "decisions": 2938972,
+            "earned": 2229264,
+            "gathers": 569374,
+            "lost": 1128468,
+            "narrow": 0,
+            "paid": 46954,
+            "retained": 0,
+            "risk": 1027467,
+            "ticks": 23784,
+            "wide": 0
+          },
+          "wide": 0
+        },
+        "16_latest": {
+          "balanced": 0,
+          "exposed": 21,
+          "losses": 0,
+          "narrow": 0,
+          "rescues": 0,
+          "survived": 0,
+          "totals": {
+            "active": 0,
+            "altered": 212985,
+            "births": 11868,
+            "decisions": 2765816,
+            "earned": 2049381,
+            "gathers": 532043,
+            "lost": 1080242,
+            "narrow": 0,
+            "paid": 40140,
+            "retained": 0,
+            "risk": 964424,
+            "ticks": 22367,
+            "wide": 0
+          },
+          "wide": 0
+        },
+        "8_intact": {
+          "balanced": 1,
+          "narrow": 0,
+          "survived": 1,
+          "totals": {
+            "active": 485,
+            "altered": 0,
+            "births": 39783,
+            "decisions": 7440304,
+            "earned": 6454512,
+            "gathers": 1401712,
+            "lost": 2240549,
+            "narrow": 0,
+            "paid": 193202,
+            "retained": 0,
+            "risk": 2835869,
+            "ticks": 35324,
+            "wide": 0
+          },
+          "wide": 0
+        },
+        "8_latest": {
+          "balanced": 0,
+          "exposed": 21,
+          "losses": 1,
+          "narrow": 0,
+          "rescues": 0,
+          "survived": 0,
+          "totals": {
+            "active": 0,
+            "altered": 201879,
+            "births": 9011,
+            "decisions": 2576169,
+            "earned": 1842437,
+            "gathers": 486718,
+            "lost": 1013323,
+            "narrow": 0,
+            "paid": 38383,
+            "retained": 0,
+            "risk": 917128,
+            "ticks": 20285,
+            "wide": 0
+          },
+          "wide": 0
+        }
+      },
+      "wide": 3
+    }
+  },
+  "joint_occupancy": {
+    "ordered_vs_fixed": {
+      "active": {
+        "assigned": 128,
+        "difference_pp": 0.78125,
+        "losses": 0,
+        "ties": 127,
+        "wins": 1
+      },
+      "balanced": {
+        "assigned": 128,
+        "difference_pp": 0.78125,
+        "losses": 0,
+        "ties": 127,
+        "wins": 1
+      }
+    },
+    "permuted_vs_fixed": {
+      "active": {
+        "assigned": 128,
+        "difference_pp": 0.0,
+        "losses": 0,
+        "ties": 128,
+        "wins": 0
+      },
+      "balanced": {
+        "assigned": 128,
+        "difference_pp": 0.0,
+        "losses": 0,
+        "ties": 128,
+        "wins": 0
+      }
+    },
+    "permuted_vs_ordered": {
+      "active": {
+        "assigned": 128,
+        "difference_pp": -0.78125,
+        "losses": 1,
+        "ties": 127,
+        "wins": 0
+      },
+      "balanced": {
+        "assigned": 128,
+        "difference_pp": -0.78125,
+        "losses": 1,
+        "ties": 127,
+        "wins": 0
+      }
+    }
+  },
+  "lost_before_fork": 107,
+  "physical_ticks": 3651678,
+  "settlement": {
+    "active": 10500,
+    "births": 461547,
+    "decisions": 74612006,
+    "earned": 70805375,
+    "gathers": 17867048,
+    "lost": 10677450,
+    "narrow": 0,
+    "paid": 468903,
+    "retained": 0,
+    "risk": 9807241,
+    "ticks": 256854,
+    "wide": 0
+  }
+}
