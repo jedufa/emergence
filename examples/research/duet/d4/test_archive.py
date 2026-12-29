@@ -35,6 +35,16 @@ class Archive(unittest.TestCase):
         self.assertEqual(data['contrast']['losses'],177)
         self.assertEqual(data['contrast']['wins'],0)
 
+    def test_direct_births(self):
+        from . import focal
+        folder=self.path.parent/'focal'
+        data=focal.check(self.root,folder)
+        self.assertEqual(data,r.assist.load(folder/'audit.json'))
+        self.assertEqual(data['384']['silent_row']['more_births'],6)
+        self.assertEqual(data['384']['silent_row']['intact_minus_births'],159)
+        self.assertEqual(data['144']['silent_row']['fewer_births'],2)
+        self.assertEqual(data['384']['unrelated']['changed'],26)
+
     def test_matched_schedule_transfers(self):
         from . import predictability as p
         folder=self.path.parent/'predictability'

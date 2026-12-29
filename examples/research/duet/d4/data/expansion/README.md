@@ -85,3 +85,12 @@ subtraction instead killed both, a failure of the proposed generalization.
 The [minority study](../../minority.md) asks how two additional
 readouts could change this result. This comparison concerns survival
 of descendants. It does not show improvement during an individual's life.
+
+## Through twelve blocks
+
+[The next 512 pairs](g3/worlds/results.csv) brought the running total
+to 1,536 matched founders. There were 563 fixed and two rotating
+survivors. The second strict [narrow case](g3/interventions/narrow-cases.csv)
+was 1175623137. The [single-carrier tests](../focal/README.md) include
+both cases and the original discovery. The remaining four blocks are
+outside those selected tests.
