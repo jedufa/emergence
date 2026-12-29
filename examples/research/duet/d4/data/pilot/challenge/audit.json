@@ -1,0 +1,217 @@
+{
+  "baseline": {
+    "entrants": 1,
+    "trials": {
+      "sham": {
+        "survived": 0,
+        "rescued": 0,
+        "lost": 0,
+        "median_ticks": 1257,
+        "births": 356,
+        "changed_scores": 0
+      },
+      "lag3": {
+        "survived": 0,
+        "rescued": 0,
+        "lost": 0,
+        "median_ticks": 1147,
+        "births": 374,
+        "changed_scores": 177
+      },
+      "reset6": {
+        "survived": 0,
+        "rescued": 0,
+        "lost": 0,
+        "median_ticks": 1046,
+        "births": 407,
+        "changed_scores": 5032
+      },
+      "latest": {
+        "survived": 0,
+        "rescued": 0,
+        "lost": 0,
+        "median_ticks": 1088,
+        "births": 432,
+        "changed_scores": 2657
+      },
+      "zero": {
+        "survived": 0,
+        "rescued": 0,
+        "lost": 0,
+        "median_ticks": 1267,
+        "births": 413,
+        "changed_scores": 30961
+      }
+    }
+  },
+  "hidden": {
+    "entrants": 4,
+    "trials": {
+      "sham": {
+        "survived": 4,
+        "rescued": 0,
+        "lost": 0,
+        "median_ticks": 14400.0,
+        "births": 309052,
+        "changed_scores": 0
+      },
+      "lag3": {
+        "survived": 4,
+        "rescued": 0,
+        "lost": 0,
+        "median_ticks": 14400.0,
+        "births": 312617,
+        "changed_scores": 66922
+      },
+      "reset6": {
+        "survived": 4,
+        "rescued": 0,
+        "lost": 0,
+        "median_ticks": 14400.0,
+        "births": 311417,
+        "changed_scores": 2518842
+      },
+      "latest": {
+        "survived": 4,
+        "rescued": 0,
+        "lost": 0,
+        "median_ticks": 14400.0,
+        "births": 320290,
+        "changed_scores": 2036333
+      },
+      "zero": {
+        "survived": 4,
+        "rescued": 0,
+        "lost": 0,
+        "median_ticks": 14400.0,
+        "births": 316239,
+        "changed_scores": 12813060
+      },
+      "displaced": {
+        "survived": 4,
+        "rescued": 0,
+        "lost": 0,
+        "median_ticks": 14400.0,
+        "births": 296197,
+        "changed_scores": 0
+      },
+      "ordered": {
+        "survived": 3,
+        "rescued": 0,
+        "lost": 1,
+        "median_ticks": 14400.0,
+        "births": 140609,
+        "changed_scores": 0
+      },
+      "permuted": {
+        "survived": 4,
+        "rescued": 0,
+        "lost": 0,
+        "median_ticks": 14400.0,
+        "births": 160548,
+        "changed_scores": 0
+      },
+      "ordered_latest": {
+        "survived": 4,
+        "rescued": 1,
+        "lost": 0,
+        "median_ticks": 14400.0,
+        "births": 180314,
+        "changed_scores": 891461
+      },
+      "permuted_latest": {
+        "survived": 4,
+        "rescued": 0,
+        "lost": 0,
+        "median_ticks": 14400.0,
+        "births": 141309,
+        "changed_scores": 2253107
+      }
+    }
+  },
+  "combined": {
+    "entrants": 5,
+    "trials": {
+      "sham": {
+        "survived": 5,
+        "rescued": 0,
+        "lost": 0,
+        "median_ticks": 14400,
+        "births": 370193,
+        "changed_scores": 0
+      },
+      "lag3": {
+        "survived": 5,
+        "rescued": 0,
+        "lost": 0,
+        "median_ticks": 14400,
+        "births": 378371,
+        "changed_scores": 22020
+      },
+      "reset6": {
+        "survived": 5,
+        "rescued": 0,
+        "lost": 0,
+        "median_ticks": 14400,
+        "births": 382349,
+        "changed_scores": 1543892
+      },
+      "latest": {
+        "survived": 5,
+        "rescued": 0,
+        "lost": 0,
+        "median_ticks": 14400,
+        "births": 379909,
+        "changed_scores": 770146
+      },
+      "zero": {
+        "survived": 5,
+        "rescued": 0,
+        "lost": 0,
+        "median_ticks": 14400,
+        "births": 375856,
+        "changed_scores": 7719739
+      },
+      "displaced": {
+        "survived": 5,
+        "rescued": 0,
+        "lost": 0,
+        "median_ticks": 14400,
+        "births": 370292,
+        "changed_scores": 0
+      },
+      "ordered": {
+        "survived": 4,
+        "rescued": 0,
+        "lost": 1,
+        "median_ticks": 14400,
+        "births": 159984,
+        "changed_scores": 0
+      },
+      "permuted": {
+        "survived": 2,
+        "rescued": 0,
+        "lost": 3,
+        "median_ticks": 2709,
+        "births": 97509,
+        "changed_scores": 0
+      },
+      "ordered_latest": {
+        "survived": 4,
+        "rescued": 1,
+        "lost": 1,
+        "median_ticks": 14400,
+        "births": 140237,
+        "changed_scores": 62296
+      },
+      "permuted_latest": {
+        "survived": 2,
+        "rescued": 0,
+        "lost": 0,
+        "median_ticks": 5081,
+        "births": 108727,
+        "changed_scores": 51572
+      }
+    }
+  }
+}

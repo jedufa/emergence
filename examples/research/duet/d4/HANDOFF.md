@@ -70,3 +70,14 @@ supply an independent replay. The full discovery follow-ups are separate.
 Future raw action columns now use `attack_attempts`. For exact published
 headers use `fe5710f` for the pilot and discovery reference runs or
 normalize only the label. No simulation arithmetic changed.
+
+## Short extension
+
+[Discovery evidence](data/discovery/README.md) is in `3baef36`, the
+placement study and pilot intervention controls in `83fc0c8`. The
+[history design](HISTORIES.md) asks what changes if hazards move during
+development after a shared establishment phase. Schedule and driver
+were pinned before starting this extension. Reference entrants retain
+their own initial risks, calendar, policy, reproductive rules and costs.
+There is no new founding allocation. [Audit](audit.py) keeps parent
+identity and challenge coverage separate from unselected population rates.

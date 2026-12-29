@@ -2296,8 +2296,10 @@ include examples/research/duet/compare.py
 include examples/research/duet/components.cpp
 include examples/research/duet/components.py
 include examples/research/duet/d4/HANDOFF.md
+include examples/research/duet/d4/HISTORIES.md
 include examples/research/duet/d4/PLAN.md
 include examples/research/duet/d4/alignment.cpp
+include examples/research/duet/d4/audit.py
 include examples/research/duet/d4/benchmark.cpp
 include examples/research/duet/d4/build.py
 include examples/research/duet/d4/calibrate.cpp
@@ -2319,11 +2321,13 @@ include examples/research/duet/d4/data/pilot/README.md
 include examples/research/duet/d4/data/pilot/behavior.json
 include examples/research/duet/d4/data/pilot/challenge/README.md
 include examples/research/duet/d4/data/pilot/challenge/alternate.csv
+include examples/research/duet/d4/data/pilot/challenge/audit.json
 include examples/research/duet/d4/data/pilot/challenge/challenges.csv
 include examples/research/duet/d4/data/pilot/challenge/elapsed.json
 include examples/research/duet/d4/data/pilot/challenge/receipt.json
 include examples/research/duet/d4/data/pilot/challenge/superseded.csv
 include examples/research/duet/d4/data/pilot/individuals/README.md
+include examples/research/duet/d4/data/pilot/individuals/audit.json
 include examples/research/duet/d4/data/pilot/individuals/receipt.json
 include examples/research/duet/d4/data/pilot/individuals/signed.csv
 include examples/research/duet/d4/data/pilot/individuals/subjects.csv
@@ -2344,6 +2348,8 @@ include examples/research/duet/d4/data/witness/interruptions.csv
 include examples/research/duet/d4/describe.py
 include examples/research/duet/d4/ecology.hpp
 include examples/research/duet/d4/follow.py
+include examples/research/duet/d4/histories.cpp
+include examples/research/duet/d4/histories.py
 include examples/research/duet/d4/native.hpp
 include examples/research/duet/d4/observe.hpp
 include examples/research/duet/d4/placement.cpp

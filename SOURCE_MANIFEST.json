@@ -82,8 +82,8 @@
     },
     {
       "path": "MANIFEST.in",
-      "sha256": "c77bd1a6daf94115272919273971e8a627a5c100b4b552f0f1fb491f88982f15",
-      "bytes": 431807,
+      "sha256": "437d9900218dee75004c34431aec91ee7c27752e2c54a351b2cbbb761efcb661",
+      "bytes": 432126,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -13774,8 +13774,14 @@
     },
     {
       "path": "examples/research/duet/d4/HANDOFF.md",
-      "sha256": "cf1aae9f95531ee947c0e56a9e7b61fc5238657c0432282e2be3704b2ee8c715",
-      "bytes": 3774,
+      "sha256": "4a0ccd68f0bbd4e8cd68e1d931100a8db4ec535379e58e6a38c9a90f2d3abd57",
+      "bytes": 4355,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/d4/HISTORIES.md",
+      "sha256": "368124e84f6a71da15a330b6f34c09b3fa8d51c47aee1b6c62441649c370650b",
+      "bytes": 2990,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -13788,6 +13794,12 @@
       "path": "examples/research/duet/d4/alignment.cpp",
       "sha256": "64598748fc5fe6dac711de68457053f219e2138dc8febe2221c895e79538f448",
       "bytes": 3801,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/d4/audit.py",
+      "sha256": "ff6b19fc3c8aea8c7f2c2d09ed4d86489981c102a26c96fbe0c45376b34cfc66",
+      "bytes": 7323,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -13917,6 +13929,12 @@
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
+      "path": "examples/research/duet/d4/data/pilot/challenge/audit.json",
+      "sha256": "867299a3d189c32f8a97b134d2dc9a49d5ba16e1b51850bd8c26a848c42cb52f",
+      "bytes": 4684,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
       "path": "examples/research/duet/d4/data/pilot/challenge/challenges.csv",
       "sha256": "5aa1a3458d1fd166eb851c9ad2f91f4c5c1c9d763ce950aaf07952f62a0c8b39",
       "bytes": 25473,
@@ -13944,6 +13962,12 @@
       "path": "examples/research/duet/d4/data/pilot/individuals/README.md",
       "sha256": "ae36e0f8956348fbeb8357086a58036c11d603bd739e762a0a0335ef3309a508",
       "bytes": 1031,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/d4/data/pilot/individuals/audit.json",
+      "sha256": "da1a71b53260f3ebd87eeadfc85109a34d2b624e0c4fda494253bc1697fc6660",
+      "bytes": 6671,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -14064,6 +14088,18 @@
       "path": "examples/research/duet/d4/follow.py",
       "sha256": "c52f80995cec25d65b82ffc2f99869bcaee4ec7c9742efc78c158fbb763769df",
       "bytes": 5024,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/d4/histories.cpp",
+      "sha256": "59fdd4c376890c7b6edeb1f20d68aceb5bb6049e5b89cb3ae5bc664e99137b80",
+      "bytes": 4767,
+      "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "path": "examples/research/duet/d4/histories.py",
+      "sha256": "2e16174102c7705bb980421f60fbfccee2f70778f2a4a4674d0ca359f6b955ed",
+      "bytes": 4047,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {
@@ -14194,8 +14230,8 @@
     },
     {
       "path": "examples/research/duet/d4/test_evidence.py",
-      "sha256": "f70bfeeacf115c1d9cc373b1a5eb73fac26579d700f0cb04bc8dbd26724636e5",
-      "bytes": 3196,
+      "sha256": "135c8e8bd095da116f31027eb6940d1300ad451d40a0a9dfb7bbfbdaaacfedc6",
+      "bytes": 3608,
       "attribution": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
     },
     {

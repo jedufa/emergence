@@ -1,0 +1,332 @@
+{
+  "baseline": {
+    "sample": 8,
+    "origins": 1,
+    "probes": {
+      "opportunities": 51,
+      "raw_state": 4,
+      "signs": 0,
+      "private_scores": 0,
+      "private_choice": 0,
+      "current_choice": 0,
+      "joint_choice": 0
+    },
+    "trials": {
+      "intact": {
+        "alive": 3,
+        "living_energy": 413,
+        "changed": 0,
+        "moving": 6,
+        "exposed": 7,
+        "alive_delta": {
+          "higher": 0,
+          "lower": 0,
+          "tied": 8,
+          "total": 0
+        },
+        "energy_delta": {
+          "higher": 0,
+          "lower": 0,
+          "tied": 8,
+          "total": 0
+        }
+      },
+      "sham": {
+        "alive": 3,
+        "living_energy": 413,
+        "changed": 0,
+        "moving": 6,
+        "exposed": 7,
+        "alive_delta": {
+          "higher": 0,
+          "lower": 0,
+          "tied": 8,
+          "total": 0
+        },
+        "energy_delta": {
+          "higher": 0,
+          "lower": 0,
+          "tied": 8,
+          "total": 0
+        }
+      },
+      "latest": {
+        "alive": 3,
+        "living_energy": 413,
+        "changed": 0,
+        "moving": 6,
+        "exposed": 7,
+        "alive_delta": {
+          "higher": 0,
+          "lower": 0,
+          "tied": 8,
+          "total": 0
+        },
+        "energy_delta": {
+          "higher": 0,
+          "lower": 0,
+          "tied": 8,
+          "total": 0
+        }
+      },
+      "harm": {
+        "alive": 3,
+        "living_energy": 413,
+        "changed": 0,
+        "moving": 6,
+        "exposed": 7,
+        "alive_delta": {
+          "higher": 0,
+          "lower": 0,
+          "tied": 8,
+          "total": 0
+        },
+        "energy_delta": {
+          "higher": 0,
+          "lower": 0,
+          "tied": 8,
+          "total": 0
+        }
+      },
+      "movement": {
+        "alive": 3,
+        "living_energy": 413,
+        "changed": 0,
+        "moving": 6,
+        "exposed": 7,
+        "alive_delta": {
+          "higher": 0,
+          "lower": 0,
+          "tied": 8,
+          "total": 0
+        },
+        "energy_delta": {
+          "higher": 0,
+          "lower": 0,
+          "tied": 8,
+          "total": 0
+        }
+      }
+    }
+  },
+  "hidden": {
+    "sample": 32,
+    "origins": 4,
+    "probes": {
+      "opportunities": 59,
+      "raw_state": 19,
+      "signs": 2,
+      "private_scores": 2,
+      "private_choice": 0,
+      "current_choice": 0,
+      "joint_choice": 0
+    },
+    "trials": {
+      "intact": {
+        "alive": 3,
+        "living_energy": 625,
+        "changed": 0,
+        "moving": 3,
+        "exposed": 6,
+        "alive_delta": {
+          "higher": 0,
+          "lower": 0,
+          "tied": 32,
+          "total": 0
+        },
+        "energy_delta": {
+          "higher": 0,
+          "lower": 0,
+          "tied": 32,
+          "total": 0
+        }
+      },
+      "sham": {
+        "alive": 3,
+        "living_energy": 625,
+        "changed": 0,
+        "moving": 3,
+        "exposed": 6,
+        "alive_delta": {
+          "higher": 0,
+          "lower": 0,
+          "tied": 32,
+          "total": 0
+        },
+        "energy_delta": {
+          "higher": 0,
+          "lower": 0,
+          "tied": 32,
+          "total": 0
+        }
+      },
+      "latest": {
+        "alive": 3,
+        "living_energy": 625,
+        "changed": 3,
+        "moving": 3,
+        "exposed": 6,
+        "alive_delta": {
+          "higher": 0,
+          "lower": 0,
+          "tied": 32,
+          "total": 0
+        },
+        "energy_delta": {
+          "higher": 0,
+          "lower": 0,
+          "tied": 32,
+          "total": 0
+        }
+      },
+      "harm": {
+        "alive": 3,
+        "living_energy": 625,
+        "changed": 1,
+        "moving": 3,
+        "exposed": 6,
+        "alive_delta": {
+          "higher": 0,
+          "lower": 0,
+          "tied": 32,
+          "total": 0
+        },
+        "energy_delta": {
+          "higher": 0,
+          "lower": 0,
+          "tied": 32,
+          "total": 0
+        }
+      },
+      "movement": {
+        "alive": 3,
+        "living_energy": 625,
+        "changed": 0,
+        "moving": 3,
+        "exposed": 6,
+        "alive_delta": {
+          "higher": 0,
+          "lower": 0,
+          "tied": 32,
+          "total": 0
+        },
+        "energy_delta": {
+          "higher": 0,
+          "lower": 0,
+          "tied": 32,
+          "total": 0
+        }
+      }
+    }
+  },
+  "combined": {
+    "sample": 40,
+    "origins": 5,
+    "probes": {
+      "opportunities": 148,
+      "raw_state": 16,
+      "signs": 0,
+      "private_scores": 0,
+      "private_choice": 0,
+      "current_choice": 4,
+      "joint_choice": 4
+    },
+    "trials": {
+      "intact": {
+        "alive": 10,
+        "living_energy": 1890,
+        "changed": 0,
+        "moving": 7,
+        "exposed": 14,
+        "alive_delta": {
+          "higher": 0,
+          "lower": 0,
+          "tied": 40,
+          "total": 0
+        },
+        "energy_delta": {
+          "higher": 0,
+          "lower": 0,
+          "tied": 40,
+          "total": 0
+        }
+      },
+      "sham": {
+        "alive": 10,
+        "living_energy": 1890,
+        "changed": 0,
+        "moving": 7,
+        "exposed": 14,
+        "alive_delta": {
+          "higher": 0,
+          "lower": 0,
+          "tied": 40,
+          "total": 0
+        },
+        "energy_delta": {
+          "higher": 0,
+          "lower": 0,
+          "tied": 40,
+          "total": 0
+        }
+      },
+      "latest": {
+        "alive": 10,
+        "living_energy": 1890,
+        "changed": 1,
+        "moving": 7,
+        "exposed": 14,
+        "alive_delta": {
+          "higher": 0,
+          "lower": 0,
+          "tied": 40,
+          "total": 0
+        },
+        "energy_delta": {
+          "higher": 0,
+          "lower": 0,
+          "tied": 40,
+          "total": 0
+        }
+      },
+      "harm": {
+        "alive": 10,
+        "living_energy": 1890,
+        "changed": 0,
+        "moving": 7,
+        "exposed": 14,
+        "alive_delta": {
+          "higher": 0,
+          "lower": 0,
+          "tied": 40,
+          "total": 0
+        },
+        "energy_delta": {
+          "higher": 0,
+          "lower": 0,
+          "tied": 40,
+          "total": 0
+        }
+      },
+      "movement": {
+        "alive": 10,
+        "living_energy": 1890,
+        "changed": 0,
+        "moving": 7,
+        "exposed": 14,
+        "alive_delta": {
+          "higher": 0,
+          "lower": 0,
+          "tied": 40,
+          "total": 0
+        },
+        "energy_delta": {
+          "higher": 0,
+          "lower": 0,
+          "tied": 40,
+          "total": 0
+        }
+      }
+    }
+  }
+}

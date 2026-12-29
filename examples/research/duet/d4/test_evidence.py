@@ -7,7 +7,7 @@ import sys
 import tempfile
 import unittest
 
-from . import calibration, describe, run as r
+from . import audit, calibration, describe, run as r
 
 DATA = r.HERE/'data'
 
@@ -60,6 +60,15 @@ class D4Evidence(unittest.TestCase):
                 self.assertEqual((row['prefix_sha256'], row['at2400'], row['at4800']),
                                  (y['prefix_sha256'], y['active1'], y['active2']))
         self.assertEqual(controls, {})
+
+    def test_interventions(self):
+        for cohort in r.COHORTS:
+            parent = DATA/cohort
+            for kind in ('challenge', 'individuals', 'histories'):
+                folder = parent/kind
+                if folder.exists():
+                    self.assertEqual(audit.audit(parent, cohort, folder, kind),
+                                     json.loads((folder/'audit.json').read_text()))
 
     def test_physics(self):
         with tempfile.TemporaryDirectory() as work:
