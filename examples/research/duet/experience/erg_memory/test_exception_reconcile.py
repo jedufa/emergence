@@ -29,7 +29,7 @@ class ExceptionReconcileTests(unittest.TestCase):
         self.assertEqual(exc["committed_rows"], 22400)
         self.assertEqual(exc["uncommitted_rows"], 26752)
         self.assertEqual(exc["in_flight_rows_last_observed"], 128)
-        self.assertEqual(exc["charged_gpu_seconds"], 0)
+        self.assertEqual(exc["execution_metadata"]["charged_gpu_seconds"], 0)
         self.assertEqual(exc["blank_lag3_survivors_in_blank8192"], 1)
         self.assertEqual(
             set(exc["registered_exception_intersections"]),
@@ -51,11 +51,19 @@ class ExceptionReconcileTests(unittest.TestCase):
         self.assertFalse(audit["subtraction_crosscheck"]["LB_and_XB_separated_by_subtraction"])
         self.assertTrue(audit["subtraction_crosscheck"]["LB_and_XB_identified_by_link_panels"])
 
-        # DURATION.md strict rule: every joint-failure lower bound must be > 0; all four are negative.
-        self.assertFalse(audit["duration_joint_prediction_passed"])
+        # Negative aggregate lower bounds (with positive upper bounds) cannot establish
+        # a positive shared-failure lower bound and do not falsify the underlying claim.
+        self.assertEqual(audit["duration_joint_prediction_verdict"], "unresolved")
+        self.assertFalse(audit["duration_joint_prediction_positive_lb_established"])
+        self.assertIn("do not falsify", audit["duration_joint_prediction_note"])
+        self.assertFalse(audit["duration_joint_predictions"]["blank_exchange_vs_blank_lag3"]["paired_counts_complete"])
         for key, row in audit["duration_joint_predictions"].items():
             self.assertLess(row["joint_failure_ticks_bounds"][0], 0, key)
-            self.assertFalse(row["passes_strict_positive_lower_bound"], key)
+            self.assertGreater(row["joint_failure_ticks_bounds"][1], 0, key)
+            self.assertFalse(row["positive_lower_bound_established"], key)
+            self.assertTrue(row["upper_bound_positive"], key)
+            self.assertEqual(row["verdict"], "unresolved", key)
+            self.assertIn("do not falsify", row["verdict_reason"], key)
 
         # fresh_marks.json verified complete and bounds match.
         fm = audit["fresh_marks"]
@@ -95,9 +103,48 @@ class ExceptionReconcileTests(unittest.TestCase):
 
     def test_full_audit_report_separates_closed_and_unresolved(self):
         report = er.build_audit_report()
+        report_again = er.build_audit_report()
         self.assertEqual(report["execution_authority"], False)
+        self.assertEqual(report["scientific_sha256"], report_again["scientific_sha256"])
+        self.assertEqual(report["scientific_sha256"], er.compute_scientific_sha256(report))
+        self.assertEqual(report["sums_and_duration"]["duration_joint_prediction_verdict"], "unresolved")
+        self.assertNotIn("updated_at", report["exception"])
+        self.assertNotIn("charged_gpu_seconds", report["exception"])
+        self.assertIn("updated_at", report["execution_metadata"])
+        self.assertIn("charged_gpu_seconds", report["execution_metadata"])
+
+        # Mutating execution metadata leaves scientific_sha256 byte-identical.
+        mutated_meta = dict(
+            report,
+            execution_metadata={
+                **report["execution_metadata"],
+                "updated_at": "2099-01-01T00:00:00Z",
+                "charged_gpu_seconds": 99999,
+            },
+        )
+        self.assertEqual(er.compute_scientific_sha256(mutated_meta), report["scientific_sha256"])
+
+        # Mutating a scientific field changes scientific_sha256.
+        mutated_sci = dict(
+            report,
+            sums_and_duration={
+                **report["sums_and_duration"],
+                "rank": 12,
+            },
+        )
+        self.assertNotEqual(er.compute_scientific_sha256(mutated_sci), report["scientific_sha256"])
+
         self.assertGreaterEqual(len(report["closed_from_committed_data"]), 5)
-        self.assertGreaterEqual(len(report["unresolved_requires_custodian_or_gpu"]), 4)
+        self.assertGreaterEqual(len(report["unresolved_requires_custodian_or_gpu"]), 5)
+        self.assertTrue(
+            any("unresolved" in x and "do not falsify" in x for x in report["unresolved_requires_custodian_or_gpu"])
+        )
+        self.assertTrue(
+            any("unresolved" in x and "not falsified" in x for x in report["closed_from_committed_data"])
+        )
+        self.assertFalse(
+            any("fails:" in x.lower() or "falsified" in x.lower().replace("not falsified", "") for x in report["closed_from_committed_data"])
+        )
 
 
 if __name__ == "__main__":

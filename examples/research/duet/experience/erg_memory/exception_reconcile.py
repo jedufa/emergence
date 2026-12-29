@@ -36,9 +36,40 @@ FOUR_CATEGORY_KEYS = (
 )
 
 
+EXECUTION_METADATA_FIELDS = (
+    "updated_at",
+    "charged_gpu_seconds",
+    "attempted_gpu_seconds",
+    "failed_attempts",
+)
+
+
 def _digest_obj(obj: dict) -> str:
     raw = json.dumps(obj, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode("ascii")
     return hashlib.sha256(raw).hexdigest()
+
+
+def extract_scientific_payload(report: dict) -> dict:
+    """Return the deterministic scientific subset of an audit report.
+
+    Excludes execution timestamps, GPU timing/attempt counters, and digest
+    envelopes so scientific_sha256 stays byte-identical when execution metadata
+    changes.
+    """
+    excluded_top = {"execution_metadata", "execution_metadata_sha256", "scientific_sha256"}
+    payload = {k: v for k, v in report.items() if k not in excluded_top}
+    if isinstance(payload.get("exception"), dict):
+        payload["exception"] = {
+            k: v
+            for k, v in payload["exception"].items()
+            if k not in (*EXECUTION_METADATA_FIELDS, "execution_metadata")
+        }
+    return payload
+
+
+def compute_scientific_sha256(report: dict) -> str:
+    """Compute canonical SHA-256 over the scientific subset of an audit report."""
+    return _digest_obj(extract_scientific_payload(report))
 
 
 def independent_rref_solve(equations: dict[str, tuple[tuple, int]], variables: tuple) -> dict:
@@ -114,15 +145,11 @@ def reconcile_exception_record(root: Path = HERE) -> dict:
         "state": record["state"],
         "audit_state": record["audit_state"],
         "terminal_reason": record["terminal_reason"],
-        "updated_at": record["updated_at"],
         "source_revision": record["source_revision"],
         "engine_sha256": record["engine_sha256"],
         "plan_sha256": record["plan_sha256"],
         "native_plan_sha256": record["native_plan_sha256"],
         "native_receipt_sha256": record["native_receipt_sha256"],
-        "charged_gpu_seconds": record["performance"]["charged_gpu_seconds"],
-        "attempted_gpu_seconds": record["performance"]["attempted_gpu_seconds"],
-        "failed_attempts": record["performance"]["failed_attempts"],
         "founders": plan["founders"],
         "control_arm": plan["control_arm"],
         "registered_arms": list(conditions),
@@ -137,6 +164,12 @@ def reconcile_exception_record(root: Path = HERE) -> dict:
             arm_id: "unresolved_exception_panel_held" for arm_id in other_arms
         },
         "contributes_evidence": False,
+        "execution_metadata": {
+            "updated_at": record["updated_at"],
+            "charged_gpu_seconds": record["performance"]["charged_gpu_seconds"],
+            "attempted_gpu_seconds": record["performance"]["attempted_gpu_seconds"],
+            "failed_attempts": record["performance"]["failed_attempts"],
+        },
     }
 
 
@@ -178,7 +211,9 @@ def reconcile_sums_and_duration(root: Path = HERE) -> dict:
         "LB+XB subtraction mismatch",
     )
 
-    # Check DURATION.md strict joint-failure rule: any lower bound <= 0 fails the joint prediction.
+    # Evaluate DURATION.md shared-failure bounds honestly: negative lower bounds
+    # from incomplete/aggregate data cannot establish a positive shared-failure
+    # lower bound and do not falsify the underlying claim.
     duration_contrasts = sums_out["contrasts"]
     joint_prediction_keys = (
         "blank_vs_blank_lag3",
@@ -186,16 +221,43 @@ def reconcile_sums_and_duration(root: Path = HERE) -> dict:
         "fresh_vs_fresh_lag3",
         "fresh_exchange_vs_fresh_lag3",
     )
-    joint_prediction_status = {
-        k: {
-            "ticks": duration_contrasts[k]["ticks"],
-            "joint_failure_ticks_bounds": duration_contrasts[k]["joint_failure_ticks_bounds"],
-            "passes_strict_positive_lower_bound": duration_contrasts[k]["joint_failure_ticks_bounds"][0] > 0,
-            "left_only_survivors": duration_contrasts[k]["left_only_survivors"],
-            "right_only_survivors": duration_contrasts[k]["right_only_survivors"],
+    joint_prediction_status = {}
+    for k in joint_prediction_keys:
+        row = duration_contrasts[k]
+        lb, ub = row["joint_failure_ticks_bounds"]
+        left_only = row["left_only_survivors"]
+        right_only = row["right_only_survivors"]
+        paired_complete = left_only is not None and right_only is not None
+        if lb > 0:
+            verdict = "confirmed"
+            verdict_reason = "strictly positive lower bound established from verified data"
+        elif ub <= 0 and paired_complete and not sums_out["unobserved_panels"]:
+            verdict = "falsified"
+            verdict_reason = "complete verified data yield a non-positive upper bound"
+        else:
+            verdict = "unresolved"
+            verdict_reason = (
+                "negative lower bounds from incomplete/aggregate data cannot establish "
+                "a positive shared-failure lower bound and do not falsify the underlying claim"
+            )
+        joint_prediction_status[k] = {
+            "ticks": row["ticks"],
+            "joint_failure_ticks_bounds": row["joint_failure_ticks_bounds"],
+            "positive_lower_bound_established": lb > 0,
+            "upper_bound_positive": ub > 0,
+            "paired_counts_complete": paired_complete,
+            "left_only_survivors": left_only,
+            "right_only_survivors": right_only,
+            "verdict": verdict,
+            "verdict_reason": verdict_reason,
         }
-        for k in joint_prediction_keys
-    }
+    verdicts = {v["verdict"] for v in joint_prediction_status.values()}
+    if verdicts == {"confirmed"}:
+        overall_verdict = "confirmed"
+    elif "falsified" in verdicts:
+        overall_verdict = "falsified"
+    else:
+        overall_verdict = "unresolved"
 
     # Reconcile fresh_marks.json explicitly.
     fm_plan = verify.read(root / "plans" / "fresh_marks.json")
@@ -220,8 +282,15 @@ def reconcile_sums_and_duration(root: Path = HERE) -> dict:
         },
         "development_intervals": sums_out["development"],
         "duration_joint_predictions": joint_prediction_status,
-        "duration_joint_prediction_passed": all(
-            v["passes_strict_positive_lower_bound"] for v in joint_prediction_status.values()
+        "duration_joint_prediction_verdict": overall_verdict,
+        "duration_joint_prediction_positive_lb_established": all(
+            v["positive_lower_bound_established"] for v in joint_prediction_status.values()
+        ),
+        "duration_joint_prediction_note": (
+            "All four aggregate lower bounds are negative while all four upper bounds are strictly positive; "
+            "negative lower bounds from incomplete/aggregate data cannot establish a positive shared-failure "
+            "lower bound and do not falsify the underlying claim. separate_checks=0 and all 5 LB=1 intersections "
+            "remain unresolved while exception.json is held."
         ),
         "fresh_marks": {
             "state": fm_rec["state"],
@@ -383,19 +452,21 @@ def prove_marginal_joint_entry_insufficient(root: Path = HERE) -> dict:
 def build_audit_report(root: Path = HERE) -> dict:
     """Return the complete committed-data reconciliation without touching live GPU/gateway."""
     exc = reconcile_exception_record(root)
+    exec_meta = dict(exc["execution_metadata"])
+    exc_scientific = {k: v for k, v in exc.items() if k != "execution_metadata"}
     math_audit = reconcile_sums_and_duration(root)
     insufficiency = prove_marginal_joint_entry_insufficient(root)
-    return {
+    report = {
         "schema": "erg_memory.exception_reconciliation.v1",
         "execution_authority": False,
-        "exception": exc,
+        "exception": exc_scientific,
         "sums_and_duration": math_audit,
         "four_category_export_proof": insufficiency,
         "closed_from_committed_data": [
             "data/exception.json identity/digest/plan/row accounting verified (22,400/49,152, held, zero evidence)",
             "Rank-13 logical work totals independently solved over Q across 15 completed 8,192 panels (matches sums.py)",
             "data/fresh_marks.json verified_complete (16,384/16,384; gains=17, losses=11, retained=94; 3-way bounds verified)",
-            "DURATION.md strict joint-failure positive lower-bound prediction evaluated (fails: all four lower bounds < 0)",
+            "DURATION.md aggregate shared-failure bounds computed across 4 contrasts (all lower bounds < 0 and upper bounds > 0: verdict unresolved; positive lower bound not established, underlying claim not falsified)",
             "lineage/blocks/entry.json constructive proof extended to show marginal joint-entry table alone is insufficient",
             "4-category per-origin export builder and validator implemented and verified",
         ],
@@ -404,6 +475,11 @@ def build_audit_report(root: Path = HERE) -> dict:
             "All 5 registered intersections against the lone blank_lag3 survivor (LB=1) remain unresolved",
             "Paired left-only/right-only counts for blank_exchange_vs_blank_lag3 remain unresolved without exception.json",
             "sums.py separate subtraction cross-check (subtract()) requires exception.json (separate_checks=0)",
+            "DURATION.md shared-failure joint claim remains unresolved: negative lower bounds (-54,981, -70,895, -43,403, -67,494) from incomplete/aggregate data cannot establish a positive shared-failure lower bound and do not falsify the underlying claim",
             "Actual empirical 4-category per-origin export values require custodian per-origin table",
         ],
+        "execution_metadata": exec_meta,
     }
+    report["scientific_sha256"] = compute_scientific_sha256(report)
+    report["execution_metadata_sha256"] = _digest_obj(exec_meta)
+    return report

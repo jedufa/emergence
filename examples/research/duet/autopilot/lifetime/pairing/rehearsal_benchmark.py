@@ -27,6 +27,43 @@ MIN_INFORMATIVE_ORIGINS = math.ceil(ASSIGNED_ORIGINS * MIN_INFORMATIVE_RATE)  # 
 PRACTICAL_TARGET_SHARE = 0.60
 NON_TIE_RATES = (0.02, 0.05, 0.10, 0.15, 0.20)
 DEFAULT_REHEARSAL_SEEDS = (2937091394,)
+EXECUTION_METADATA_SEED_KEYS = ("wall_seconds", "cpu_seconds_parent_note")
+
+
+def _canonical_sha256(obj: dict) -> str:
+    raw = json.dumps(obj, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode("ascii")
+    return sha256(raw).hexdigest()
+
+
+def extract_scientific_payload(report: dict) -> dict:
+    """Extract strictly deterministic scientific fields from a rehearsal report.
+
+    Excludes compile/run timings, RSS, binary size, and digest envelopes so
+    scientific_sha256 is byte-identical across repeated runs.
+    """
+    per_seed = [
+        {k: v for k, v in row.items() if k not in EXECUTION_METADATA_SEED_KEYS}
+        for row in report["per_seed_results"]
+    ]
+    extrap = report["extrapolation_only_512_origins"]
+    return {
+        "protocol": report["protocol"],
+        "execution_authority": report["execution_authority"],
+        "launched_512_origins": report["launched_512_origins"],
+        "prospective_sha256": report["prospective_sha256"],
+        "operation_hpp_sha256": report["operation_hpp_sha256"],
+        "per_seed_results": per_seed,
+        "extrapolation_only_512_origins": {
+            "status": extrap["status"],
+            "estimated_uncompressed_checkpoint_bytes": extrap["estimated_uncompressed_checkpoint_bytes"],
+        },
+        "power_audit": report["power_audit"],
+    }
+
+
+def compute_scientific_sha256(report: dict) -> str:
+    """Compute canonical SHA-256 over the scientific subset of a rehearsal report."""
+    return _canonical_sha256(extract_scientific_payload(report))
 
 REHEARSAL_CPP = r'''
 #include "../../../../experience/duplication/recurrence/experiment.cpp"
@@ -767,6 +804,7 @@ def run_native_rehearsal(
     wall_start = time.monotonic()
     cpu_start = time.process_time()
     results = []
+    per_seed_timings = []
     with tempfile.TemporaryDirectory() as tmp:
         tmp_path = Path(tmp)
         virtual_source = HERE / "pilot" / "_rehearsal_check.cpp"
@@ -792,25 +830,25 @@ def run_native_rehearsal(
             run_wall = time.monotonic() - t_run0
             run_cpu = time.process_time() - c_run0
             metrics = json.loads(proc.stdout.strip().splitlines()[-1])
-            metrics["wall_seconds"] = round(run_wall, 4)
-            metrics["cpu_seconds_parent_note"] = round(run_cpu, 4)
             results.append(metrics)
+            per_seed_timings.append(
+                {
+                    "seed": seed,
+                    "wall_seconds": round(run_wall, 4),
+                    "cpu_seconds_parent_note": round(run_cpu, 4),
+                }
+            )
 
         child_usage = resource.getrusage(resource.RUSAGE_CHILDREN)
 
     total_wall = time.monotonic() - wall_start
     total_cpu = time.process_time() - cpu_start
-    per_seed_wall = sum(r["wall_seconds"] for r in results) / len(results)
+    per_seed_wall = sum(t["wall_seconds"] for t in per_seed_timings) / len(per_seed_timings)
     per_seed_storage = max(
         r["entry_snapshot_bytes"] + r["mid_snapshot_bytes"] + r["end_snapshot_bytes"]
         for r in results
     )
-    return {
-        "protocol": "duet.pairing.rehearsal_benchmark.v1",
-        "execution_authority": False,
-        "launched_512_origins": False,
-        "prospective_sha256": prospective_sha,
-        "operation_hpp_sha256": sha256((HERE / "pilot/operation.hpp").read_bytes()).hexdigest(),
+    execution_metadata = {
         "compile_seconds": round(compile_seconds, 4),
         "binary_bytes": binary_bytes,
         "total_wall_seconds": round(total_wall, 4),
@@ -818,15 +856,30 @@ def run_native_rehearsal(
         "child_cpu_user_seconds": round(child_usage.ru_utime, 4),
         "child_cpu_sys_seconds": round(child_usage.ru_stime, 4),
         "child_max_rss_bytes": child_usage.ru_maxrss * 1024,
-        "per_seed_results": results,
-        "extrapolation_only_512_origins": {
+        "per_seed_timings": per_seed_timings,
+        "extrapolation_timing_only_512_origins": {
             "status": "extrapolation_only_not_launched",
             "estimated_serial_wall_seconds": round(per_seed_wall * 512, 1),
             "estimated_serial_cpu_seconds": round((child_usage.ru_utime + child_usage.ru_stime) / len(results) * 512, 1),
+        },
+    }
+    report = {
+        "protocol": "duet.pairing.rehearsal_benchmark.v1",
+        "execution_authority": False,
+        "launched_512_origins": False,
+        "prospective_sha256": prospective_sha,
+        "operation_hpp_sha256": sha256((HERE / "pilot/operation.hpp").read_bytes()).hexdigest(),
+        "per_seed_results": results,
+        "extrapolation_only_512_origins": {
+            "status": "extrapolation_only_not_launched",
             "estimated_uncompressed_checkpoint_bytes": per_seed_storage * 512,
         },
         "power_audit": exact_binomial_power_audit(),
+        "execution_metadata": execution_metadata,
     }
+    report["scientific_sha256"] = compute_scientific_sha256(report)
+    report["execution_metadata_sha256"] = _canonical_sha256(execution_metadata)
+    return report
 
 
 def main() -> None:

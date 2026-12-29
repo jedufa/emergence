@@ -73,6 +73,7 @@ class RehearsalBenchmarkTests(unittest.TestCase):
 
     def test_native_3arm_living_rehearsal_and_restore(self):
         report = rb.run_native_rehearsal(seeds=(2937091394,), post_restore_ticks=120)
+        report_repeat = rb.run_native_rehearsal(seeds=(2937091394,), post_restore_ticks=120)
         self.assertFalse(report["launched_512_origins"])
         self.assertEqual(report["prospective_sha256"], rb.EXPECTED_PROSPECTIVE_SHA256)
         self.assertEqual(len(report["per_seed_results"]), 1)
@@ -89,6 +90,42 @@ class RehearsalBenchmarkTests(unittest.TestCase):
         self.assertGreater(row["mid_snapshot_bytes"], 0)
         self.assertGreater(row["end_snapshot_bytes"], 0)
         self.assertEqual(report["extrapolation_only_512_origins"]["status"], "extrapolation_only_not_launched")
+
+        # Scientific hash is byte-identical across repeated runs and strictly separated from timings/RSS.
+        self.assertEqual(report["scientific_sha256"], report_repeat["scientific_sha256"])
+        self.assertEqual(report["scientific_sha256"], rb.compute_scientific_sha256(report))
+        self.assertNotIn("wall_seconds", row)
+        self.assertNotIn("cpu_seconds_parent_note", row)
+        self.assertNotIn("compile_seconds", report)
+        self.assertNotIn("total_wall_seconds", report)
+        self.assertNotIn("child_max_rss_bytes", report)
+        self.assertNotIn("estimated_serial_wall_seconds", report["extrapolation_only_512_origins"])
+        meta = report["execution_metadata"]
+        for key in (
+            "compile_seconds",
+            "binary_bytes",
+            "total_wall_seconds",
+            "parent_cpu_seconds",
+            "child_cpu_user_seconds",
+            "child_cpu_sys_seconds",
+            "child_max_rss_bytes",
+            "per_seed_timings",
+            "extrapolation_timing_only_512_origins",
+        ):
+            self.assertIn(key, meta)
+
+        # Mutating execution metadata keeps scientific_sha256 unchanged; mutating scientific output changes it.
+        mutated_meta = dict(
+            report,
+            execution_metadata={**meta, "total_wall_seconds": 999.9, "child_max_rss_bytes": 123456},
+        )
+        self.assertEqual(rb.compute_scientific_sha256(mutated_meta), report["scientific_sha256"])
+
+        mutated_sci = dict(
+            report,
+            per_seed_results=[{**row, "intact_changed_pairs": row["intact_changed_pairs"] + 1}],
+        )
+        self.assertNotEqual(rb.compute_scientific_sha256(mutated_sci), report["scientific_sha256"])
 
 
 if __name__ == "__main__":

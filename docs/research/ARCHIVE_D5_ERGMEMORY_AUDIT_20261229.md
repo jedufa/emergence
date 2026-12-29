@@ -86,7 +86,7 @@ Compiled unmodified `pilot/operation.hpp` via the real D5 CPU recurrence route (
 | First eligible / first changed tick | `57,601` / `57,601` |
 | Total fees (`ordinary` / `sham` / `intact`) | `233,671` / `233,671` / `200,909` |
 
-**Extrapolation only (NOT launched, `execution_authority: false`):** 512 serial origins would cost roughly `8,973.4 s` wall (`~2.49 h`), `11,633.6 s` CPU (`~3.23 h`), and `2,718,551,040 B` (`~2.53 GiB`) of uncompressed checkpoints (excluding any extra loss-sample checkpoints).
+**Extrapolation only (NOT launched, `execution_authority: false`):** 512 serial origins would cost roughly `8,973.4 s` wall (`~2.49 h`), `11,633.6 s` CPU (`~3.23 h`), and `2,718,551,040 B` (`~2.53 GiB`) of uncompressed checkpoints (excluding any extra loss-sample checkpoints). Timing extrapolations (`estimated_serial_wall_seconds`, `estimated_serial_cpu_seconds`), `compile_seconds`, `binary_bytes`, `total_wall_seconds`, CPU times, RSS, and per-seed timings are isolated inside `execution_metadata` (digested as `execution_metadata_sha256`), separate from the deterministic `scientific_sha256` payload (`protocol`, pins, per-seed simulation counts/flags/bytes, deterministic checkpoint-byte extrapolation, and `power_audit`).
 
 ### Exact Binomial Power Audit (`assigned = 512`, `alpha = 0.05` two-sided, `family = 1`)
 
@@ -132,12 +132,13 @@ Across the **15 completed 8,192-origin panels** (`blank8192`, `copy8192`, `cross
   - `fresh = 115,079,692`, `fresh_withdraw = 114,847,642`, `fresh_row3 = 114,940,480`, `fresh_lag3 = 113,380,816`, `fresh_exchange = 115,041,202`
 - `sums.development()` confirms non-empty feasible intervals (`low <= high`) for the implied shared pre-challenge development ticks (`total - challenge_ticks`, not bounds on the full logical totals themselves): `blank: [106,105,550, 113,486,516]` (full `blank = 115,232,152`), `copy: [106,047,951, 113,418,907]` (full `copy = 115,785,263`), `fresh: [105,932,753, 113,311,483]` (full `fresh = 115,079,692`).
 - `sums.py` reports `separate_checks = 0` because `subtract()` requires `exception.json` to separate `LB` and `XB`, even though the committed `rc_links`/`rf_links`/`wc_links`/`wf_links` panels already resolve the full rank-13 system directly. Direct subtraction checks agree for `XF = 115,041,202`, `XB + F = 230,252,733`, `B = 115,232,152`, `LB + XB = 228,732,294`, and `LF = 113,380,816`.
-- **`DURATION.md` strict joint-failure prediction fails (`duration_joint_prediction_passed = false`)** — all four lower bounds are strictly negative:
-  - `blank_vs_blank_lag3`: `+1,672,899` ticks, bounds `[-54,981, +1,672,899]` (`120` left-only / `0` right-only)
-  - `blank_exchange_vs_blank_lag3`: `+1,613,788` ticks, bounds `[-70,895, +1,628,187]` (`null` / `null` left-/right-only survivors)
-  - `fresh_vs_fresh_lag3`: `+1,698,876` ticks, bounds `[-43,403, +1,698,876]` (`121` left-only / `0` right-only)
-  - `fresh_exchange_vs_fresh_lag3`: `+1,660,386` ticks, bounds `[-67,494, +1,660,386]` (`120` left-only / `0` right-only)
+- **`DURATION.md` shared-failure joint claim verdict: `unresolved`** (`duration_joint_prediction_verdict = "unresolved"`, `duration_joint_prediction_positive_lb_established = false`). All four aggregate lower bounds are strictly negative while all four upper bounds are strictly positive; **negative lower bounds from incomplete/aggregate data cannot establish a positive shared-failure lower bound and do not falsify the underlying claim** (`separate_checks = 0` and all `5` `LB = 1` intersections remain unresolved, and `blank_exchange_vs_blank_lag3` also lacks paired `left_only`/`right_only` counts). Under `DURATION.md`'s literal non-positive-lower-bound clause, the positive-lower-bound criterion is unmet, not falsified:
+  - `blank_vs_blank_lag3`: `+1,672,899` ticks, bounds `[-54,981, +1,672,899]` (`120` left-only / `0` right-only) — `unresolved`
+  - `blank_exchange_vs_blank_lag3`: `+1,613,788` ticks, bounds `[-70,895, +1,628,187]` (`null` / `null` left-/right-only survivors) — `unresolved`
+  - `fresh_vs_fresh_lag3`: `+1,698,876` ticks, bounds `[-43,403, +1,698,876]` (`121` left-only / `0` right-only) — `unresolved`
+  - `fresh_exchange_vs_fresh_lag3`: `+1,660,386` ticks, bounds `[-67,494, +1,660,386]` (`120` left-only / `0` right-only) — `unresolved`
 - **`data/fresh_marks.json` verified complete (`16,384 / 16,384`):** `fresh_withdraw = 105`, `fresh_row3 = 111`, `retained = 94`, `losses = 11`, `gains = 17`, `neither = 8,070`, `net = +6` (`+0.07324 pp`); 3-way bounds: `all_three = [88, 94]`, `intact_and_all_without_row3 = [1, 7]`, `intact_and_row3_without_all = [11, 17]`, `either_removal_but_not_intact = [10, 16]`.
+- **Digest separation:** `exception_reconcile.build_audit_report()` isolates `updated_at`, `charged_gpu_seconds`, `attempted_gpu_seconds`, and `failed_attempts` into `execution_metadata` (`execution_metadata_sha256`), separate from the deterministic `scientific_sha256` payload.
 
 ### 4-Category Per-Origin Export & Insufficiency Proof
 
@@ -150,8 +151,8 @@ Constructive witness on the committed `lineage/blocks/entry.json` full totals (`
 
 ### Closed vs Unresolved
 
-- **Closed from committed data:** `data/exception.json` accounting/digest verification; rank-13 independent rational solve matching `sums.py`; `fresh_marks.json` verification and 3-way bounds; `DURATION.md` strict joint-failure evaluation (fails); constructive insufficiency proof and 4-category per-origin export schema/validator.
-- **Unresolved (requires custodian export or resumed audited GPU execution):** remaining `26,752` rows of `exception.json`; all `5` registered intersections against `LB = 1`; paired `left_only`/`right_only` counts for `blank_exchange_vs_blank_lag3`; `sums.subtract()` separate check (`separate_checks = 0`); actual empirical 4-category per-origin export counts from the custodian's private per-origin table.
+- **Closed from committed data:** `data/exception.json` accounting/digest verification; rank-13 independent rational solve matching `sums.py`; `fresh_marks.json` verification and 3-way bounds; computation of the 4 aggregate `DURATION.md` shared-failure bounds (all lower bounds `< 0`, all upper bounds `> 0`, verdict `unresolved` — positive lower bound not established, underlying claim not falsified); constructive insufficiency proof and 4-category per-origin export schema/validator.
+- **Unresolved (requires custodian export or resumed audited GPU execution):** remaining `26,752` rows of `exception.json`; all `5` registered intersections against `LB = 1`; paired `left_only`/`right_only` counts for `blank_exchange_vs_blank_lag3`; `sums.subtract()` separate check (`separate_checks = 0`); `DURATION.md` shared-failure joint claim (negative lower bounds `-54,981`, `-70,895`, `-43,403`, `-67,494` from incomplete/aggregate data cannot establish a positive shared-failure lower bound and do not falsify the underlying claim); actual empirical 4-category per-origin export counts from the custodian's private per-origin table.
 
 ---
 
