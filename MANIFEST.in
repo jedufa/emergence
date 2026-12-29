@@ -420,11 +420,14 @@ include docs/release/modules/runtime.md
 include docs/release/modules/worldkit.md
 include docs/release/source-to-module.json
 include docs/research/ARCHIVE_D5_ERGMEMORY_AUDIT_20261229.md
+include docs/research/CONFIDENCE_GENERALIZATION_SIXROW_20261229.md
 include docs/research/DIRECTIVE_LEDGER_20261229.md
 include docs/research/ECOLOGY_AND_FITNESS_METRICS_20261229.md
 include docs/research/EIMF_Investigator_CPU_Handoff.md
 include docs/research/Emergence_EIMF_Design_v1.md
 include docs/research/REV02_AND_SIXROW_CALIBRATION_20261229.md
+include docs/research/SIXROW_DURABLE_EXECUTION_20261229.md
+include docs/research/SIXROW_PILOT_AND_LIVING_ASSAYS_20261229.md
 include docs/research/TIMING_LEAKAGE_AUDIT_20261229.md
 include eiel_composition/__init__.py
 include eiel_composition/adapters/__init__.py
@@ -3241,6 +3244,7 @@ include examples/research/duet/eimf/attribution.py
 include examples/research/duet/eimf/captures.py
 include examples/research/duet/eimf/characterize.py
 include examples/research/duet/eimf/compensation.py
+include examples/research/duet/eimf/confidence_sixrow.py
 include examples/research/duet/eimf/d2.py
 include examples/research/duet/eimf/diagnostics.py
 include examples/research/duet/eimf/discovery.py
@@ -3266,6 +3270,7 @@ include examples/research/duet/eimf/sixrow_accessibility.py
 include examples/research/duet/eimf/stream.py
 include examples/research/duet/eimf/study.py
 include examples/research/duet/eimf/test_archive_investigator.py
+include examples/research/duet/eimf/test_confidence_sixrow.py
 include examples/research/duet/eimf/test_ecology_calibration.py
 include examples/research/duet/eimf/test_rev02.py
 include examples/research/duet/eimf/test_signed_schedule.py
@@ -5527,6 +5532,16 @@ include examples/research/duet/shared/test_native.py
 include examples/research/duet/shared/test_science.py
 include examples/research/duet/shared/verify.py
 include examples/research/duet/shared/worker.py
+include examples/research/duet/sixrow/__init__.py
+include examples/research/duet/sixrow/contract.py
+include examples/research/duet/sixrow/device.cu
+include examples/research/duet/sixrow/host.cpp
+include examples/research/duet/sixrow/living_assay.py
+include examples/research/duet/sixrow/pilot.py
+include examples/research/duet/sixrow/runner.py
+include examples/research/duet/sixrow/sixrow_engine.hpp
+include examples/research/duet/sixrow/test_pilot_living.py
+include examples/research/duet/sixrow/test_sixrow_durable.py
 include examples/research/duet/spacing.cpp
 include examples/research/duet/spacing.py
 include examples/research/duet/tables.py
