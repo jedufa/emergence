@@ -2618,6 +2618,10 @@ include examples/research/duet/d4/data/reachable/README.md
 include examples/research/duet/d4/data/reachable/populations.csv
 include examples/research/duet/d4/data/reachable/receipt.json
 include examples/research/duet/d4/data/reachable/summary.json
+include examples/research/duet/d4/data/realized/README.md
+include examples/research/duet/d4/data/realized/receipt.json
+include examples/research/duet/d4/data/realized/summary.json
+include examples/research/duet/d4/data/realized/worlds.csv
 include examples/research/duet/d4/data/replication/README.md
 include examples/research/duet/d4/data/replication/alt-receipt.json
 include examples/research/duet/d4/data/replication/behavior.json
@@ -2825,7 +2829,9 @@ include examples/research/duet/d4/pressure.cpp
 include examples/research/duet/d4/pressure.md
 include examples/research/duet/d4/pressure.py
 include examples/research/duet/d4/readout.hpp
+include examples/research/duet/d4/realized.cpp
 include examples/research/duet/d4/realized.md
+include examples/research/duet/d4/realized.py
 include examples/research/duet/d4/rebuild.py
 include examples/research/duet/d4/recovery.py
 include examples/research/duet/d4/refuges.cpp
@@ -2874,6 +2880,7 @@ include examples/research/duet/d4/test_portability.py
 include examples/research/duet/d4/test_pressure.py
 include examples/research/duet/d4/test_pressure_archive.py
 include examples/research/duet/d4/test_reachable.py
+include examples/research/duet/d4/test_realized.py
 include examples/research/duet/d4/test_replication.py
 include examples/research/duet/d4/test_review.py
 include examples/research/duet/d4/test_segregation.py
