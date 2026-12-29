@@ -156,6 +156,40 @@ class D4(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'original --reserved'):
             c.check_ledger(path, None)
 
+    def test_offline_expansion_evidence(self):
+        report=self.cli('d4','evidence')
+        self.assertEqual(report['worlds'],report['blocks']*256)
+        self.assertEqual(report['origins'],report['rotating_minus_static']['assigned'])
+        self.assertNotIn('detail',report)
+        self.assertIn('1169510073',report['interventions']['narrow']['strict_hits'])
+        self.assertFalse(self.work.exists())
+
+    def test_pair_review_on_real_results_and_audit(self):
+        from examples.research.duet.d4.expansion import archive
+        raw=dict(BASE,cohort='b01')
+        p=c.plan(dict(raw,autopilot=True))
+        self.assertTrue(p['autopilot'])
+        self.assertEqual(p['tasks'],c.plan(raw)['tasks'])
+        staged=self.root/'reservation'
+        staged.mkdir()
+        for name,data in a.artifacts(p['reservation']).items():
+            (staged/name).write_bytes(data)
+        archive.unpack(c.r.HERE/'data/expansion/g1/worlds', self.root, 'g1','worlds')
+        with (self.root/'b01/results.csv').open() as stream:
+            rows=[{k:v if k=='arm' or k.endswith('_sha256') else int(v)
+                   for k,v in x.items()} for x in csv.DictReader(stream)]
+        model=dict(plan=c.digest(p))
+        out=self.root/'join'
+        out.mkdir()
+        receipt=c.finish(self.root,p,model,rows,out,True)
+        known=a.load(self.root/'b01/paired.json')
+        self.assertEqual(known,a.load(out/'review.json'))
+        self.assertEqual(receipt['followup'],known['followup'])
+        self.assertEqual(receipt,c.finish(self.root,p,model,rows,out,False))
+        (out/'review.json').write_text('{}')
+        with self.assertRaisesRegex(ValueError,'join drift'):
+            c.finish(self.root,p,model,rows,out,False)
+
     def test_external_registry_plan_only(self):
         registry = self.root/'registry'
         registry.mkdir()

@@ -5,6 +5,21 @@ and private local storage outside the checkout. The command builds the
 [serial Duet model](world.cpp) locally. It never draws founders, starts
 a GPU job or publishes results.
 
+## Read the evidence without running a simulation
+
+```sh
+python3 -BS -m tools.eiel assist d4 evidence
+python3 -BS -m tools.eiel assist --full d4 evidence
+```
+
+These commands restore and verify the [paired expansion](data/expansion/README.md)
+in temporary storage. They check the assignments, physical counters,
+reconstructed Autopilot reports, circuit counts and intervention tables.
+`complete` means all 16 blocks and their interventions are present.
+The positive direction is rotating scattered minus fixed clustered.
+The full report adds exposure, turnover, behavior and intervention
+components. This audit cannot replay the native frames from aggregates.
+
 ## Try a short replay
 
 This published pilot founder went extinct early in all four arms.
@@ -52,7 +67,7 @@ to 384 per 1,024 at that boundary. Each matched set shares one field key.
 | `development_risk` | Integer 0–1,024 for the entire developmental phase, or a list of exactly 24 such integers, one per 2,400-tick block. Default 144 throughout. |
 | `challenge_risk` | Integer 0–1,024 for the 14,400-tick challenge. Default 384. |
 | `mode` | `main` (default) or `alt` for the alternate CPU build. |
-| `autopilot` | Defaults to true for a complete four-arm panel of at least two founders. Only those panels support true. |
+| `autopilot` | Defaults to true for a complete four-arm panel of at least two founders. The complete `combined` and `rotating_scattered` pair also supports explicit `true` for two or more founders. |
 
 The four standard arms are `baseline`, `regeneration` (slower recovery
 at low stock), `hidden` (persistent quality) and `combined` (both).
@@ -181,7 +196,17 @@ Survival and nominated follow-ups do not establish learning.
 Use `assist d4 audit` for these tables. Their `ticks` column records
 elapsed time since founding, including early stops. The generic
 `assist analyze` command expects a planned challenge length there.
-After auditing a complete expansion block, run the read-only
+To save the [paired Autopilot review](paired.md) at the join and recheck
+it during audit, request it explicitly before starting a complete paired
+run. The short block name preserves the original study plan with separate
+analysis. This example validates a 256-world request without executing it.
+
+```sh
+echo '{"schema":"duet.d4.cpu.v1","cohort":"b01","autopilot":true}' > "$work/pair.json"
+python3 -BS -m tools.eiel assist d4 plan "$work/pair.json"
+```
+
+For completed blocks with separate analysis, run the read-only
 [paired review](paired.md) with `study` set to its work directory.
 
 ```sh

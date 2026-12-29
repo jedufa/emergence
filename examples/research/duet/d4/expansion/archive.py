@@ -185,6 +185,27 @@ def verify_release(path):
         return materialize(path, Path(name))
 
 
+def evidence(full=False):
+    """An offline Assist view of the shipped expansion. Never starts a world."""
+    path=r.HERE/'data/expansion'
+    report=verify_release(path)
+    done=len(report['blocks'])==len(campaign.BLOCKS) and 'mechanisms' in report
+    if (path/'audit.json').exists():
+        r.require(done and report==r.assist.load(path/'audit.json'),'release summary drift')
+    out=dict(ok=True,study='d4-expansion',complete=done,
+             origins=report['origins'],worlds=report['worlds'],blocks=len(report['blocks']),
+             rotating_minus_static=report['contrast'],
+             arms={k:{j:v[j] for j in ('at2400','at4800','entry','survived')}
+                   for k,v in report['arms'].items()},
+             scope='Paired population endpoints. Geometry and timing change together.')
+    if 'mechanisms' in report:
+        out['interventions']={k:dict(entry_carriers=v['carriers'],strict_hits=v['hits'])
+                              for k,v in report['mechanisms'].items()}
+    if full:
+        out['detail']=report
+    return out
+
+
 if __name__ == '__main__':
     cli = argparse.ArgumentParser(description=__doc__)
     cmd=cli.add_subparsers(dest='operation',required=True)

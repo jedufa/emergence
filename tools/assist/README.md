@@ -59,7 +59,9 @@ emergence_assist --full d4 plan "$work/request.json"
 
 Only `d4 run` and `d4 resume` execute worlds. The CPU track view reports
 directory counts, the writer lock, pause request and final join status.
-Use `d4 audit` to validate the evidence.
+Use `d4 audit` to validate a local run. Use `d4 evidence` for the
+shipped expansion, including paired Autopilot and intervention checks,
+without compiling or launching a simulation.
 
 ## Routine work with less repeated input
 

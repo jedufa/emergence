@@ -150,7 +150,7 @@ def allocation(assignments):
             and set(arms) == set(ARMS) and set(seeds).isdisjoint(fields)
             and (spec.get("prefix", 57600), spec.get("ticks", 14400)) == (57600, 14400),
             "expected matched D4 CPU pair")
-    if spec["name"].startswith("d4-b"):
+    if spec["name"] in {block(i)["name"] for i in range(16)}:
         require(any(spec == block(i) for i in range(16)), "expansion block drift")
     field_map = dict(zip(seeds, fields))
     order = sorted(seeds, key=lambda s: blind({"seed": s}))

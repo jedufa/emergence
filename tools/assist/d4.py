@@ -3,6 +3,9 @@ from pathlib import Path
 
 
 def dispatch(args):
+    if args.operation == "evidence":
+        from examples.research.duet.d4.expansion import archive
+        return archive.evidence(args.full)
     from examples.research.duet.d4 import campaign
     return campaign.command(args)
 
@@ -14,6 +17,7 @@ def register(subparsers):
     parser.set_defaults(handler=dispatch)
     commands = parser.add_subparsers(dest="operation", required=True)
     for name, help_text in (
+        ("evidence", "audit the shipped D4 expansion tables and summarize the matched outcomes"),
         ("validate", "check a duet.d4.cpu.v1 JSON request and reservations without writing"),
         ("plan", "show matched CPU assignments and maximum work without writing"),
         ("run", "start a new campaign in a private directory outside the checkout"),
@@ -26,7 +30,7 @@ def register(subparsers):
         if name in ("validate", "plan", "run"):
             # Keep explicit paths such as ./b01 distinct from a block shorthand.
             sub.add_argument("request", help="duet.d4.cpu.v1 JSON file or a reserved block b01 to b16")
-        if name not in ("validate", "plan"):
+        if name not in ("validate", "plan", "evidence"):
             sub.add_argument("work", type=Path, help="private local D4 campaign directory")
         if name in ("validate", "plan", "run", "resume"):
             sub.add_argument("--registry", type=Path, help="Assist registry for a named custom experiment")

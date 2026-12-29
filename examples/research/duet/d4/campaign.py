@@ -126,10 +126,13 @@ def plan(request, registry=None, reserved=None, *, snapshot=None):
     development = r.development_override(request.get('development_risk', r.DEFAULT_DEVELOPMENT_RISK))
     risk = a.integer(request.get('challenge_risk', r.DEFAULT_CHALLENGE_RISK), 'challenge_risk', 0, 1024)
     changed = risk != r.DEFAULT_CHALLENGE_RISK
-    compatible = len(selected) == len(seeds) >= 2 and set(labels) == set(r.ARMS)
-    autopilot = request.get('autopilot', compatible)
-    require(type(autopilot) is bool and (not autopilot or compatible),
-            'Autopilot needs a complete four-arm panel of at least two founders')
+    complete = len(selected) == len(seeds) >= 2 and set(labels) == set(arms)
+    standard = complete and set(labels) == set(r.ARMS)
+    # Opt in for the pair. Keep the existing default plans and their digests.
+    autopilot = request.get('autopilot', standard)
+    require(type(autopilot) is bool and (not autopilot or standard or
+            (complete and set(labels) == set(PAIR))),
+            'Autopilot needs a complete four-arm or rotating pair panel of at least two founders')
     assignment = dict(zip(seeds, fields))
     tasks = []
     for seed in selected:
@@ -436,7 +439,8 @@ def finish(work, p, model, rows, folder, writing):
                    contrasts=[dict(left=l, right=rgt, **a.contrast(seen[l], seen[rgt], len(pairs), False))
                               for l, rgt in pairs if l in seen and rgt in seen])
     if p['autopilot']:
-        review = r.review(work/'reservation/assignments.csv', folder/'results.csv')
+        investigate = paired.review if set(p['arms']) == set(PAIR) else r.review
+        review = investigate(work/'reservation/assignments.csv', folder/'results.csv')
         materialize('review.json', a.encode(review))
         summary.update(review_sha256=digest(review), followup=review['followup'])
     materialize('receipt.json', a.encode(summary))
