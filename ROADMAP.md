@@ -197,7 +197,7 @@ No hardware procurement, port or robot integration is on the current critical pa
 
 ### D8. Deterministic measurement and discovery
 
-**Question.** Can a machine produce a reproducible, appropriately limited claim and recognize when it cannot decide?
+**Question.** Can a machine produce a reproducible, appropriately limited claim and recognize when it cannot decide? See the [Intelligence Measurement Framework design](docs/research/Emergence_EIMF_Design_v1.md) for proposed assays, evidence rules and integration steps. Existing study protocols remain in force.
 
 - **CPU D8-C.** Implement the versioned record and reader below. Start with reversal and need regulation. For each assay reserve at least 100 unseen null and 100 known-positive scenarios, split across multiple controller families, plus a separate challenge set containing shortcuts. Include a one-shot learner and a known capable strategy using a different mechanism. Recompute the same evidence in a fresh process. Require identical scientific fields, verdicts and evidence references.
 - **GPU D8-G.** Run an independent calibration on the GPU route using the same assay specification where supported. Begin with all 18 archived vector4 cases to verify basic identity and row accounting. These are engineering controls only. Add at least 100 positive and 100 null scenarios per supported assay with observable decisions and 32 common reference traces. Require zero unexplained mismatches on shared exact semantics. Hold out new GPU origins for independent scientific testing.
