@@ -298,6 +298,48 @@ class D4(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, error):
                     c.read_case(root, {}, (0, task), None)
 
+    def test_build_pins_pristine_and_transformed_sources(self):
+        plan = c.plan(SMALL)
+        repo = self.root/'checkout'
+        repo.mkdir()
+        adapter = repo/'adapter.py'
+
+        def build(folder, mode):
+            tree = folder/(mode+'-source')
+            tree.mkdir(parents=True)
+            exe = folder/mode
+            exe.write_bytes(b'fixture')
+            (tree/'world.cpp').write_bytes((repo/'world.cpp').read_bytes())
+            (tree/'kernel.cu').write_bytes((repo/'kernel.cu').read_bytes()+b'patched')
+            exe.with_suffix('.sources').write_text(''.join(
+                f'{c.r.digest(tree/k)}  {k}\n' for k in ('kernel.cu', 'world.cpp')))
+            if change == 'disposable':
+                (tree/'kernel.cu').write_bytes(b'damaged after compilation')
+            elif change == 'replace':
+                temp = repo/'replacement'
+                temp.write_bytes(adapter.read_bytes())
+                temp.replace(adapter)
+            else:
+                (repo/change).write_bytes(b'edited during compilation')
+            return exe
+
+        with patch.object(c.r, 'HERE', repo), patch.object(c.r, 'REPO', repo), \
+                patch.object(c, 'adapters', lambda: [adapter]), patch.object(c.r, 'build', build):
+            for change in ('world.cpp', 'kernel.cu', 'adapter.py', 'replace', 'disposable', 'unrelated.csv'):
+                with self.subTest(change=change):
+                    (repo/'world.cpp').write_text('#include "kernel.cu"\n')
+                    (repo/'kernel.cu').write_bytes(b'original')
+                    adapter.write_bytes(b'adapter')
+                    if change == 'unrelated.csv':
+                        c.prepare(self.work, plan, None, None)
+                        _, model = c.check_model(self.work, plan)
+                        self.assertEqual(model['inputs']['kernel.cu'], a.digest(b'original'))
+                    else:
+                        reason = 'dependency drift' if change == 'disposable' else 'changed during build'
+                        with self.assertRaisesRegex(ValueError, reason):
+                            c.prepare(self.work, plan, None, None)
+                        self.assertFalse(self.work.exists())
+
     def test_dynamic_admission(self):
         pause = self.root/'STOP'
         first = threading.Event()

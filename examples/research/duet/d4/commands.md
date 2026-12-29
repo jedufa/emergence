@@ -48,6 +48,42 @@ Use `assist --full d4 plan` for every assignment. Run in a **new**
 directory. Only resume a trusted directory you created, as resume
 executes its preserved binary.
 
+## Replay a complete living population
+
+This is a selected [discovery case](data/comparator/README.md).
+The first request above is faster if you only want to check installation.
+With the same external `work` directory, replay one population through
+development and challenge using the original scattered eight-tick clock.
+
+```sh
+echo '{"schema":"duet.d4.cpu.v1","cohort":"discovery","origins":[1141044428],"arms":["combined"],"layout":"rotating_scattered"}' > "$work/rapid.json"
+python3 -BS -m tools.eiel assist d4 plan "$work/rapid.json"
+python3 -BS -m tools.eiel assist d4 run "$work/rapid.json" "$work/living"
+python3 -BS -m tools.eiel assist d4 audit "$work/living"
+```
+
+Expect 72,000 ticks, 35,227,739 decisions, 218,374 births and 493
+individuals at the end. The plan reports `reused origins` because
+the layout differs from the original four arms. For an independent
+comparison to the [geometry table](data/discovery/structure/structure.csv)
+check all 21 matching fields, including five frame hashes.
+
+```sh
+python3 -BS - "$work/living" <<'PYTHON'
+import csv, sys
+from pathlib import Path
+def rows(path):
+    with path.open() as f:
+        return list(csv.DictReader(f))
+records = rows(Path("examples/research/duet/d4/data/discovery/structure/structure.csv"))
+expected, = [x for x in records if x["seed"] == "1141044428" and x["layout"] == "rotating_scattered"]
+actual, = rows(Path(sys.argv[1])/"join/results.csv")
+keys = expected.keys() & actual.keys()
+assert len(keys) == 21 and all(expected[k] == actual[k] for k in keys)
+print("Reproduced all 21 shared fields")
+PYTHON
+```
+
 ## Choose a request
 
 Use a JSON object with `schema` set to `duet.d4.cpu.v1` and exactly one

@@ -209,8 +209,7 @@ def publish(directory, target):
         os.close(fd)
 
 
-def sources(listing):
-    """Pin actual compiler dependencies and adapters independent of Git and release manifests."""
+def adapters():
     files = [r.HERE/k for k in ('campaign.py', 'run.py', 'build.py', 'describe.py', 'review.py',
                                 'paired.py', 'expansion/check.py')]
     files.append(r.REPO/'tools/assist/research.py')
@@ -218,13 +217,44 @@ def sources(listing):
         'experience/opening/run.py', 'experience/duplication/lineage/run.py',
         'experience/duplication/recurrence/driver.py', 'experience/duplication/recurrence/stress.py',
         'autopilot/lifetime/durable/run.py', 'autopilot/finder/run.py', 'autopilot/prospect/policy.py')]
+    return files
+
+
+def snapshot(files):
+    # Identity and ctime catch replacements and edit/revert during compilation.
+    # Only content hashes persist, so later checkouts can still resume.
+    result = {}
+    for file in files:
+        stat = regular(file).stat()
+        result[str(file.relative_to(r.REPO))] = (r.digest(file), stat.st_dev, stat.st_ino, stat.st_ctime_ns)
+    return result
+
+
+def before_build():
+    # D4's disposable transformations preserve the include graph. Ask the
+    # compiler for the pristine dependencies before the build copies them.
+    target = (r.HERE/'world.cpp').relative_to(r.REPO)
+    deps = subprocess.check_output(['g++', '-std=c++20', '-DDUET_UNITS=2', '-MM', target],
+                                   cwd=r.REPO, text=True)
+    paths = {(r.REPO/name).resolve() for name in deps.replace('\\\n', ' ').split()[1:]}
+    return snapshot([*adapters(), *paths])
+
+
+def sources(listing, *, tree=None, before=None):
+    """Pin actual compiler dependencies and adapters independent of Git and release manifests."""
+    files = adapters()
     for line in regular(listing).read_text().splitlines():
         checksum, name = line.split('  ', 1)
         file = r.REPO/name
         require(len(checksum) == 64 and file.resolve().is_relative_to(r.REPO), 'source list')
+        if tree is not None:
+            require(name == str(file.relative_to(r.REPO)) and '..' not in file.parts
+                    and checksum == r.digest(regular(tree/name)), 'compiled dependency drift')
         files.append(file)
     require(r.HERE/'world.cpp' in files, 'missing native dependency')
-    return {str(f.relative_to(r.REPO)): r.digest(regular(f)) for f in files}
+    current = snapshot(files)
+    require(before is None or current == before, 'model inputs changed during build')
+    return {k: v[0] for k, v in current.items()}
 
 
 def ledger(path):
@@ -245,11 +275,13 @@ def prepare(work, p, reserved, fingerprint):
             (stage/'reservation'/key).write_bytes(raw)
         (stage/'plan.json').write_bytes(a.encode(p))
         start = time.monotonic()
+        before = before_build()
         exe = r.build(Path(name)/'build', p['mode'])
         for path in (exe, exe.with_suffix('.sources')):
             shutil.copy2(path, stage/path.name)
-        inputs = sources(stage/(p['mode']+'.sources'))
+        inputs = sources(stage/(p['mode']+'.sources'), tree=exe.parent/(exe.name+'-source'), before=before)
         native, binary = r.identity(exe)
+        require(r.identity(stage/exe.name) == (native, binary), 'staged build drift')
         r.emit(stage/'model.json', dict(plan=digest(p), sources=native.hex(), binary=binary.hex(),
                build_seconds=time.monotonic()-start,
                inputs=inputs, compiler=subprocess.check_output(['g++', '-dumpfullversion'], text=True).strip(),
