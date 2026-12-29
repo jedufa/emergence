@@ -2313,6 +2313,12 @@ include examples/research/duet/d4/data/pilot/receipts.json
 include examples/research/duet/d4/data/pilot/results.csv
 include examples/research/duet/d4/data/pilot/review.json
 include examples/research/duet/d4/data/pilot/seasonal-screen.csv
+include examples/research/duet/d4/data/verification/README.md
+include examples/research/duet/d4/data/verification/verification.csv
+include examples/research/duet/d4/data/witness/README.md
+include examples/research/duet/d4/data/witness/development.csv
+include examples/research/duet/d4/data/witness/fresh.csv
+include examples/research/duet/d4/data/witness/interruptions.csv
 include examples/research/duet/d4/ecology.hpp
 include examples/research/duet/d4/native.hpp
 include examples/research/duet/d4/observe.hpp
@@ -2331,6 +2337,9 @@ include examples/research/duet/d4/review.py
 include examples/research/duet/d4/run.py
 include examples/research/duet/d4/test_review.py
 include examples/research/duet/d4/verify.py
+include examples/research/duet/d4/witness.cpp
+include examples/research/duet/d4/witness.py
+include examples/research/duet/d4/witness_dependency.py
 include examples/research/duet/d4/world.cpp
 include examples/research/duet/depth.cpp
 include examples/research/duet/depth.py

@@ -38,3 +38,12 @@ and both corrected builds agreed. The improved survival could arise from
 persistent safe sites. Proceed with all 64 reserved discovery founders
 and retain both the original and the separate interventions. Do not spend
 the replication set on calibration.
+
+## Verification and witness
+
+The repaired CPU model and pilot are pinned at `fe5710f`. [Living
+restores](data/verification/README.md) passed across 8 process restarts.
+The [three-row witness](data/witness/README.md) shows that the unmodified
+controller class can use energy history. Even this designed case sometimes
+reacts to its own travel bill. Do not equate history dependence with a
+benefit or a learned rule.
