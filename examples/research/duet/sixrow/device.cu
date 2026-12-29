@@ -14,6 +14,7 @@ struct Batch {
     Overlay* overlays{};
     std::int64_t* controls{};
     std::int32_t* counts{};
+    int last_frozen{-1};
     cudaEvent_t begin{}, end{};
     ~Batch() {
         if (rows) cudaFree(rows);
@@ -44,16 +45,18 @@ extern "C" const char* allocate(Batch** out, int n) {
     return nullptr;
 }
 
-extern "C" const char* advance(
+extern "C" const char* advance_ex(
     Batch* b, int n, std::uint8_t* rows, Overlay* overlays,
-    int steps, int dispatch, bool upload, float* times
+    int steps, int dispatch, bool upload, bool freeze_mutations, float* times
 ) {
     if (!b || n < 1 || n > b->capacity || steps < 0 || dispatch < 1) {
         return "invalid CUDA batch arguments";
     }
-    constexpr auto mask = kFullCapabilityMask | kBalancedTransfer | kSymmetricJungle;
+    constexpr auto base_mask = kFullCapabilityMask | kBalancedTransfer | kSymmetricJungle;
+    const auto mask = freeze_mutations ? (base_mask & ~kMutation) : base_mask;
     CHECK(cudaEventRecord(b->begin));
-    if (upload) {
+    const int frozen_flag = freeze_mutations ? 1 : 0;
+    if (upload || b->last_frozen != frozen_flag) {
         std::vector<std::int64_t> ctrls(static_cast<std::size_t>(n) * 22);
         for (int i = 0; i < n; ++i) {
             if (!duet::validate_config(overlays[i].config)) {
@@ -67,11 +70,18 @@ extern "C" const char* advance(
             const auto* h = reinterpret_cast<const std::uint64_t*>(
                 rows + static_cast<std::size_t>(i) * row_bytes + kHeaderOffset
             );
-            duet::build_science_controls(overlays[i].config, h, ctrls.data() + static_cast<std::size_t>(i) * 22);
+            auto* dst = ctrls.data() + static_cast<std::size_t>(i) * 22;
+            duet::build_science_controls(overlays[i].config, h, dst);
+            if (freeze_mutations) {
+                dst[kScienceCapabilityMask] &= ~static_cast<std::int64_t>(kMutation);
+            }
         }
-        CHECK(cudaMemcpy(b->rows, rows, static_cast<std::size_t>(n) * row_bytes, cudaMemcpyHostToDevice));
-        CHECK(cudaMemcpy(b->overlays, overlays, static_cast<std::size_t>(n) * sizeof(Overlay), cudaMemcpyHostToDevice));
+        if (upload) {
+            CHECK(cudaMemcpy(b->rows, rows, static_cast<std::size_t>(n) * row_bytes, cudaMemcpyHostToDevice));
+            CHECK(cudaMemcpy(b->overlays, overlays, static_cast<std::size_t>(n) * sizeof(Overlay), cudaMemcpyHostToDevice));
+        }
         CHECK(cudaMemcpy(b->controls, ctrls.data(), ctrls.size() * sizeof(std::int64_t), cudaMemcpyHostToDevice));
+        b->last_frozen = frozen_flag;
     }
     CHECK(cudaEventRecord(b->end));
     CHECK(cudaEventSynchronize(b->end));
@@ -99,6 +109,13 @@ extern "C" const char* advance(
     CHECK(cudaEventSynchronize(b->end));
     CHECK(cudaEventElapsedTime(times + 2, b->begin, b->end));
     return nullptr;
+}
+
+extern "C" const char* advance(
+    Batch* b, int n, std::uint8_t* rows, Overlay* overlays,
+    int steps, int dispatch, bool upload, float* times
+) {
+    return advance_ex(b, n, rows, overlays, steps, dispatch, upload, false, times);
 }
 
 extern "C" void release(Batch* b) { delete b; }

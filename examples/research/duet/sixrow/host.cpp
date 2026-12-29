@@ -22,9 +22,12 @@ extern "C" int founders(std::uint8_t* row, Overlay* s) {
     return 0;
 }
 
-extern "C" int serial(std::uint8_t* row, Overlay* s, int steps) {
+extern "C" int serial_ex(
+    std::uint8_t* row, Overlay* s, int steps, int freeze_mutations
+) {
     if (!duet::validate_config(s->config)) return 99;
-    constexpr auto mask = kFullCapabilityMask | kBalancedTransfer | kSymmetricJungle;
+    constexpr auto base_mask = kFullCapabilityMask | kBalancedTransfer | kSymmetricJungle;
+    const auto mask = freeze_mutations ? (base_mask & ~kMutation) : base_mask;
     alignas(64) std::uint8_t scratch[kReferenceScratchBytes]{};
     LifecycleEventRow events[kEventRowsPerTick]{};
     std::int32_t count = 0;
@@ -32,6 +35,9 @@ extern "C" int serial(std::uint8_t* row, Overlay* s, int steps) {
     auto* waste = field<std::uint16_t>(row, kWasteOffset);
     std::int64_t ctrl[22];
     duet::build_science_controls(s->config, h, ctrl);
+    if (freeze_mutations) {
+        ctrl[kScienceCapabilityMask] &= ~static_cast<std::int64_t>(kMutation);
+    }
     for (int t = 0; t < steps && h[kActiveCount]; ++t) {
         if (h[kNextAbsoluteTick] >= s->config.horizon_ticks) return 98;
         std::uint16_t diffused[kSites];
@@ -45,6 +51,10 @@ extern "C" int serial(std::uint8_t* row, Overlay* s, int steps) {
         if (h[kStatus]) return int(h[kStatus]);
     }
     return 0;
+}
+
+extern "C" int serial(std::uint8_t* row, Overlay* s, int steps) {
+    return serial_ex(row, s, steps, 0);
 }
 
 extern "C" int preview_schedule(

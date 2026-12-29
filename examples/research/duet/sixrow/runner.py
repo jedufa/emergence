@@ -196,6 +196,8 @@ def _load_lib(path: Path, cuda: bool) -> ct.CDLL:
     lib.founders.restype = num
     lib.serial.argtypes = [ptr, ptr, num]
     lib.serial.restype = num
+    lib.serial_ex.argtypes = [ptr, ptr, num, num]
+    lib.serial_ex.restype = num
     lib.preview_schedule.argtypes = [ptr, num, ptr, ptr, ptr, ptr]
     lib.preview_schedule.restype = num
     lib.eval_native_control.argtypes = [
@@ -220,6 +222,8 @@ def _load_lib(path: Path, cuda: bool) -> ct.CDLL:
         lib.allocate.restype = ct.c_char_p
         lib.advance.argtypes = [ptr, num, ptr, ptr, num, num, ct.c_bool, ct.POINTER(ct.c_float)]
         lib.advance.restype = ct.c_char_p
+        lib.advance_ex.argtypes = [ptr, num, ptr, ptr, num, num, ct.c_bool, ct.c_bool, ct.POINTER(ct.c_float)]
+        lib.advance_ex.restype = ct.c_char_p
         lib.release.argtypes = [ptr]
         lib.release.restype = None
     return lib
@@ -272,9 +276,13 @@ class _BatchBuffers:
         ct.memmove(ov_ptr, state[cp.W32_ROW_BYTES:], cp.OVERLAY_PERSIST_BYTES)
         ct.memset(ov_ptr + cp.OVERLAY_PERSIST_BYTES, 0, cp.SITES)
 
-    def step_cpu(self, lib: ct.CDLL, steps: int, pool: ThreadPoolExecutor) -> None:
+    def step_cpu(self, lib: ct.CDLL, steps: int, pool: ThreadPoolExecutor,
+                 freeze_mutations: bool = False) -> None:
         def _one(lane: tuple[int, int]) -> None:
-            rc = lib.serial(lane[0], lane[1], steps)
+            if freeze_mutations:
+                rc = lib.serial_ex(lane[0], lane[1], steps, 1)
+            else:
+                rc = lib.serial(lane[0], lane[1], steps)
             if rc != 0:
                 raise RuntimeError(f"sixrow CPU kernel rejected state (rc={rc})")
         if len(self.lanes) == 1:
@@ -634,15 +642,22 @@ def _advance_batch(
     upload: bool,
     pool: ThreadPoolExecutor,
     timing: dict[str, float],
+    freeze_mutations: bool = False,
 ) -> bool:
     if steps <= 0:
         return upload
     if req["backend"] == "cuda":
         ms = (ct.c_float * 3)()
-        err = lib.advance(
-            handle, len(batch.lanes), batch.rows, batch.overlays,
-            steps, req["dispatch_ticks"], upload, ms,
-        )
+        if freeze_mutations:
+            err = lib.advance_ex(
+                handle, len(batch.lanes), batch.rows, batch.overlays,
+                steps, req["dispatch_ticks"], upload, True, ms,
+            )
+        else:
+            err = lib.advance(
+                handle, len(batch.lanes), batch.rows, batch.overlays,
+                steps, req["dispatch_ticks"], upload, ms,
+            )
         if err:
             raise RuntimeError("sixrow CUDA advance: " + err.decode())
         timing["upload"] += ms[0] / 1000.0
@@ -650,7 +665,7 @@ def _advance_batch(
         timing["download"] += ms[2] / 1000.0
         return False
     t0 = CLOCK()
-    batch.step_cpu(lib, steps, pool)
+    batch.step_cpu(lib, steps, pool, freeze_mutations=freeze_mutations)
     timing["execution"] += CLOCK() - t0
     return upload
 
@@ -664,6 +679,7 @@ def _run_assignments(
     initial_checkpoints: dict[tuple[int, str], bytes] | None = None,
     checkpoint_dir: Path | None = None,
     stop_at_tick: int | None = None,
+    freeze_mutations: bool = False,
     timing: dict[str, float],
 ) -> tuple[list[dict[str, Any]], dict[tuple[int, str], bytes]]:
     cuda = req["backend"] == "cuda"
@@ -747,7 +763,10 @@ def _run_assignments(
             upload = True
             for tick in sorted(events):
                 steps = tick - cursor
-                upload = _advance_batch(lib, handle, batch, steps, req, upload, pool, timing)
+                upload = _advance_batch(
+                    lib, handle, batch, steps, req, upload, pool, timing,
+                    freeze_mutations=freeze_mutations,
+                )
                 cursor = tick
                 t_v = CLOCK()
                 for i, (origin, arm) in enumerate(sub):
@@ -813,6 +832,7 @@ def _build_result_envelope(
     timing: dict[str, float],
     worlds: list[dict[str, Any]],
     include_throughput: bool,
+    freeze_mutations: bool = False,
     ckpts: dict[tuple[int, str], bytes] | None = None,
 ) -> dict[str, Any]:
     in_meta = cp.input_mode_metadata(req["input_mode"])
@@ -833,6 +853,8 @@ def _build_result_envelope(
         "physical_world_ticks": phys_ticks,
         "worlds": worlds,
     }
+    if freeze_mutations:
+        scientific_payload["freeze_mutations"] = True
     sci_sha = cp.canonical_digest(scientific_payload)
     exec_meta: dict[str, Any] = {
         "backend": req["backend"],
@@ -846,6 +868,8 @@ def _build_result_envelope(
         "temp_build_dir": temp_build_dir,
         "seconds": dict(timing),
     }
+    if freeze_mutations:
+        exec_meta["freeze_mutations"] = True
     exec_tps = (phys_ticks / timing["execution"]) if timing["execution"] > 0 else 0.0
     wall_tps = (phys_ticks / timing["wall"]) if timing["wall"] > 0 else 0.0
     if include_throughput:
@@ -879,6 +903,8 @@ def _build_result_envelope(
     if include_throughput:
         result["world_ticks_per_second"] = exec_tps
         result["wall_world_ticks_per_second"] = wall_tps
+    if freeze_mutations:
+        result["freeze_mutations"] = True
     if ckpts is not None:
         result["checkpoint_blobs"] = ckpts
     return result
@@ -941,8 +967,11 @@ def resume_from_checkpoint(
     checkpoint_dir: Path | None = None,
     stop_at_tick: int | None = None,
     return_checkpoints: bool = False,
+    freeze_mutations: bool = False,
 ) -> dict[str, Any]:
     """Resume exact ``DUET_SIXROW_CKPT_V1`` saves across processes or CPU<->CUDA."""
+    if type(freeze_mutations) is not bool:
+        raise ValueError(f"freeze_mutations must be bool, got {freeze_mutations!r}")
     t_start = CLOCK()
     req = cp.validate_request(request)
     source = cp.source_sha256()
@@ -962,6 +991,7 @@ def resume_from_checkpoint(
             initial_checkpoints=checkpoints,
             checkpoint_dir=checkpoint_dir,
             stop_at_tick=stop_at_tick,
+            freeze_mutations=freeze_mutations,
             timing=timing,
         )
     if cp.source_sha256() != source:
@@ -983,6 +1013,7 @@ def resume_from_checkpoint(
         timing=timing,
         worlds=worlds,
         include_throughput=False,
+        freeze_mutations=freeze_mutations,
         ckpts=ckpts if return_checkpoints else None,
     )
 
