@@ -53,5 +53,5 @@ survivors among 512 copies. Excluding the two population survivors
 leaves +151 and −76 energy respectively. The observed benefit is
 concentrated and does not justify a claim of general survival advantage.
 The sample is conditional on reaching challenge entry. Related copies
-are repeated observations. No individual learned a new policy in this
-test and no individual result establishes why a whole population survived.
+are repeated observations. These data do not establish learning within a lifetime or explain
+why a whole population survived.

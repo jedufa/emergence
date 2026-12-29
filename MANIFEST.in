@@ -2307,9 +2307,12 @@ include examples/research/duet/d4/REPLAY.md
 include examples/research/duet/d4/STRUCTURE.md
 include examples/research/duet/d4/TRANSPLANT.md
 include examples/research/duet/d4/alignment.cpp
+include examples/research/duet/d4/alternation.md
 include examples/research/duet/d4/audit.py
 include examples/research/duet/d4/benchmark.cpp
+include examples/research/duet/d4/bottleneck.cpp
 include examples/research/duet/d4/bottleneck.md
+include examples/research/duet/d4/bottleneck.py
 include examples/research/duet/d4/build.py
 include examples/research/duet/d4/calibrate.cpp
 include examples/research/duet/d4/calibration.py
@@ -2319,6 +2322,11 @@ include examples/research/duet/d4/commands.md
 include examples/research/duet/d4/comparator.cpp
 include examples/research/duet/d4/comparator.py
 include examples/research/duet/d4/comparisons.py
+include examples/research/duet/d4/data/bottleneck/README.md
+include examples/research/duet/d4/data/bottleneck/alt-receipt.json
+include examples/research/duet/d4/data/bottleneck/groups.csv
+include examples/research/duet/d4/data/bottleneck/receipt.json
+include examples/research/duet/d4/data/bottleneck/trials.csv
 include examples/research/duet/d4/data/calibration/README.md
 include examples/research/duet/d4/data/calibration/summary.csv
 include examples/research/duet/d4/data/calibration/trials.csv
@@ -2401,6 +2409,11 @@ include examples/research/duet/d4/data/layout-cost/main/trials.csv
 include examples/research/duet/d4/data/performance/README.md
 include examples/research/duet/d4/data/performance/bench_sites.csv
 include examples/research/duet/d4/data/performance/bench_world.csv
+include examples/research/duet/d4/data/persistence/README.md
+include examples/research/duet/d4/data/persistence/alt-receipt.json
+include examples/research/duet/d4/data/persistence/audit.json
+include examples/research/duet/d4/data/persistence/outcomes.csv
+include examples/research/duet/d4/data/persistence/receipt.json
 include examples/research/duet/d4/data/pilot/README.md
 include examples/research/duet/d4/data/pilot/behavior.json
 include examples/research/duet/d4/data/pilot/challenge/README.md
@@ -2480,6 +2493,11 @@ include examples/research/duet/d4/data/replication/wide/cases.csv
 include examples/research/duet/d4/data/replication/wide/census.csv
 include examples/research/duet/d4/data/replication/wide/development.csv
 include examples/research/duet/d4/data/replication/wide/receipt.json
+include examples/research/duet/d4/data/residual/README.md
+include examples/research/duet/d4/data/residual/alt-receipt.json
+include examples/research/duet/d4/data/residual/audit.json
+include examples/research/duet/d4/data/residual/readouts.csv
+include examples/research/duet/d4/data/residual/receipt.json
 include examples/research/duet/d4/data/verification/README.md
 include examples/research/duet/d4/data/verification/recovery.json
 include examples/research/duet/d4/data/verification/verification.csv
@@ -2491,6 +2509,7 @@ include examples/research/duet/d4/describe.py
 include examples/research/duet/d4/ecology.hpp
 include examples/research/duet/d4/exceptions.cpp
 include examples/research/duet/d4/exceptions.py
+include examples/research/duet/d4/expansion/ALTERNATING.md
 include examples/research/duet/d4/expansion/GENERALIZE.md
 include examples/research/duet/d4/expansion/README.md
 include examples/research/duet/d4/expansion/STUDY.md
@@ -2558,6 +2577,7 @@ include examples/research/duet/d4/garden.py
 include examples/research/duet/d4/garden_verify.py
 include examples/research/duet/d4/histories.cpp
 include examples/research/duet/d4/histories.py
+include examples/research/duet/d4/isolated_loop.md
 include examples/research/duet/d4/layout.hpp
 include examples/research/duet/d4/layout_cost.cpp
 include examples/research/duet/d4/layout_cost.md
@@ -2579,6 +2599,7 @@ include examples/research/duet/d4/portability.py
 include examples/research/duet/d4/pressure.cpp
 include examples/research/duet/d4/pressure.md
 include examples/research/duet/d4/pressure.py
+include examples/research/duet/d4/readout.hpp
 include examples/research/duet/d4/recovery.py
 include examples/research/duet/d4/refuges.cpp
 include examples/research/duet/d4/replication/PROTOCOL.md
@@ -2595,6 +2616,9 @@ include examples/research/duet/d4/reservations/pilot/spec.json
 include examples/research/duet/d4/reservations/replication/assignments.csv
 include examples/research/duet/d4/reservations/replication/manifest.json
 include examples/research/duet/d4/reservations/replication/spec.json
+include examples/research/duet/d4/residual.cpp
+include examples/research/duet/d4/residual.md
+include examples/research/duet/d4/residual.py
 include examples/research/duet/d4/review.py
 include examples/research/duet/d4/run.py
 include examples/research/duet/d4/structure.cpp
@@ -2609,6 +2633,7 @@ include examples/research/duet/d4/test_portability.py
 include examples/research/duet/d4/test_pressure.py
 include examples/research/duet/d4/test_replication.py
 include examples/research/duet/d4/test_review.py
+include examples/research/duet/d4/test_temporal.py
 include examples/research/duet/d4/transplant.cpp
 include examples/research/duet/d4/transplant.py
 include examples/research/duet/d4/upbringing.hpp

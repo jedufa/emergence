@@ -146,7 +146,7 @@ class Engineering(unittest.TestCase):
             suites, unknown = eng.select([eng.DUET+"d4/"+name])
             self.assertEqual((suites, unknown), (["assist", "autopilot", "cpu", "d4", "lifetime"], []))
         for suite in ("test_evidence", "test_paired", "test_functional", "test_replication",
-                      "test_portability", "test_pressure"):
+                      "test_portability", "test_pressure", "test_temporal"):
             self.assertIn("examples.research.duet.d4."+suite, eng.SUITES["d4"][1])
 
     def test_lifetime_discovery(self):

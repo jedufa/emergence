@@ -1,7 +1,7 @@
 """Recompute both predeclared physical tests and the zero-hit mechanism result."""
 import unittest
 
-from . import run as r
+from . import audit, paired, run as r
 from .expansion import causal
 from .expansion.ledger import targets
 from .replication import assess, contrast
@@ -57,10 +57,43 @@ class Replication(unittest.TestCase):
             for table in causal.FILES:
                 self.assertEqual(r.digest(path/table), other[table])
 
+    def test_disabled_against_recurrence_archive(self):
+        rows = audit.rows(self.data.parent/'verification/verification.csv')
+        disabled = [x for x in rows if x['arm']=='baseline']
+        self.assertEqual([x['seed'] for x in disabled], ['2936001787','2937091394'])
+        archive = audit.rows(r.HERE.parent/'experience/duplication/recurrence/data/panel.csv')
+        for x in disabled:
+            with self.subTest(seed=x['seed']):
+                ref, = (y for y in archive if y['seed']==x['seed'])
+                self.assertEqual((x['period'],x['field'],ref['arm']), ('0','0','self'))
+                paired.physical(x)
+                for key in ('prefix_sha256','entry_sha256','entry_prior_sha256',
+                            'normal_sha256','normal_prior_sha256','at2400','at4800'):
+                    self.assertEqual(x[key],ref[key],key)
+                for key in ('ticks','decisions','births','paid'):
+                    self.assertEqual(int(x[key]),int(ref[key])+int(ref['normal_'+key]),key)
+                for key, original in (('entry_active','active'),('active','normal_active'),
+                                      ('challenge_ticks','normal_ticks'),('challenge_births','normal_births'),
+                                      ('sampled','replay_checks'),('lag7_changes','action_delta')):
+                    self.assertEqual(x[key],ref[original],key)
+
     def test_recovery(self):
         result = r.assist.load(self.data.parent/'verification/recovery.json')
         self.assertEqual(result['joins'],[1,1,3,3])
         self.assertNotEqual(result['main']['binary'],result['alt']['binary'])
         for k in ('control','mixed'):
+            paired.physical(result[k])
             self.assertTrue(result[k]['entry_active'])
             self.assertTrue(result[k]['state3_sha256'])
+        rows = audit.rows(self.data.parent/'discovery/structure/structure.csv')
+        ref, = (x for x in rows if x['seed']=='1141044428' and x['layout']=='rotating_scattered')
+        for key in ('seed','field','prefix_sha256','entry_sha256','entry_prior_sha256',
+                    'normal_sha256','normal_prior_sha256','ticks','active','births','decisions',
+                    'paid','risk','gathers','earned','lost','challenge_ticks','challenge_births'):
+            self.assertEqual(str(result['control'][key]),ref[key],key)
+        # The 57,600-tick rotation changes the seasonal map only at challenge entry.
+        rows = audit.rows(self.data.parent/'verification/verification.csv')
+        seasonal, = (x for x in rows if x['period']=='8192' and x['arm']=='combined')
+        for key in ('seed','field','prefix_sha256','entry_sha256','entry_prior_sha256'):
+            self.assertEqual(str(result['mixed'][key]),seasonal[key],key)
+        self.assertNotEqual(result['mixed']['normal_sha256'],seasonal['normal_sha256'])
