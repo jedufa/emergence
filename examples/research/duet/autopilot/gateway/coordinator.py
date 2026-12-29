@@ -18,8 +18,9 @@ import time
 
 from . import panel, wire
 from .policy import BUDGETS, deadline, grant_for
+from . import pipeline
 
-SCHEMA = """
+SCHEMA = pipeline.SCHEMA + """
 CREATE TABLE IF NOT EXISTS relay_nonces (nonce TEXT PRIMARY KEY, expires REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS commands (
@@ -182,6 +183,8 @@ class Coordinator:
             return 200, self.read(principal.id, policy, operation, path_id, query, now)
 
     def mutate(self, owner, policy, operation, target, body, now):
+        if operation == "edit_pipeline":
+            return pipeline.edit(self, policy, owner, body, now)
         request_id = body["request_id"]
         digest = wire.sha(wire.encode([operation, target, body]))
         prior = self.db.execute("SELECT digest,receipt,body FROM commands WHERE owner=? AND op=? AND request_id=?",
@@ -360,6 +363,7 @@ class Coordinator:
                                      ORDER BY state='running' DESC, seq LIMIT 1""").fetchone()
             if row:
                 self.advance(row, policy, now)
+            pipeline.tick(self, policy, now)
 
     def freeze(self, command, policy, now):
         body = json.loads(command["body"])
@@ -587,6 +591,12 @@ class Coordinator:
         return obj
 
     def read(self, owner, policy, operation, identifier, query, now):
+        if operation == "get_pipeline":
+            return pipeline.read(self, owner, policy, query, now)
+        if operation == "get_pipeline_item":
+            return pipeline.detail(self, owner, identifier)
+        if operation == "research_resume" and policy.get("pipeline_enabled") is True:
+            return dict(self.resume(owner, policy, now), pipeline=pipeline.brief(self, owner, policy))
         if operation == "research_status":
             return self.status(owner, policy, now)
         if operation == "list_capabilities":

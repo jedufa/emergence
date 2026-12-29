@@ -7,6 +7,15 @@ projection. The native GPU execution capability is disabled. Read
 the [implementation plan](../REMOTE_RESEARCH_GATEWAY_IMPLEMENTATION.md)
 for the remaining commissioning gates.
 
+## Queue experiments across conversations
+
+The [science pipeline](PIPELINE.md) lets a researcher add, reorder, replace
+or remove future experiments and inspect estimated durations, completed
+work and review stops. The PC runs the queue in its existing coordinator.
+The feature is off by default. The public checkout supports synthetic tests.
+A workstation with the separately commissioned native adapter can admit
+eligible vector4 panels under its existing owner policy and grants.
+
 ## Run locally
 
 Run from the root of a pinned checkout. Store the gateway database, owner
