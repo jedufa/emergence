@@ -1,0 +1,97 @@
+{
+  "environments": [
+    {
+      "bills": [
+        45
+      ],
+      "health_end": 63,
+      "observed": 63
+    },
+    {
+      "bills": [],
+      "health_end": 80,
+      "observed": 80
+    },
+    {
+      "bills": [
+        7,
+        68,
+        75
+      ],
+      "health_end": 0,
+      "observed": 96
+    },
+    {
+      "bills": [
+        5,
+        91
+      ],
+      "health_end": 0,
+      "observed": 96
+    }
+  ],
+  "native": {
+    "plan_sha256": "015467523ca14869eb749c48022626db5ce67a6e21900e03f2fe2c9917182335",
+    "readout_sha256": "11d88eaa19fcef8774d6575dc82377d2067d14c9ad83b5dbfc825a24a529ef35",
+    "reference_sha256": "a1e86449a1d7161a12e65505095c92a383155bfb20a09e1a67345233b0c3203d",
+    "schedules_sha256": "bc49fe2e259b33d4ad648da5d7be94a2fe87189281ca3fb44cf979e588a81369",
+    "selection_sha256": "30dad657e4b9a9bbe70130d1b7705ebd42a761511c5166fd79011a1b7ad2c85a",
+    "sources": {
+      "alt": "7e91da9c77626471f2041adc01e799319f46e002927a81017711fe297f4b681c",
+      "main": "d3bc106d60768a4e27c1e80101b5e4bc315ad93e15ad2d076547ac524ce875ec"
+    },
+    "transcript_sha256": "476deaaeb0356ff353ad64e462f76fbcecc0c13349a7107f135a3d72ea4fa446"
+  },
+  "predictions": {
+    "action": true,
+    "no_bit": true,
+    "reset": true
+  },
+  "sha256": {
+    "cases.csv": "6b65d9db6a4a4500f2b8a9fefe3621d8d234acfee16397924b44bf17a44391fd",
+    "pairs.csv": "7fbb55c57a17d4d9c91509e749ba9f9949b03b7bc263efaf4e5df74bf62e4a48",
+    "totals.csv": "ad89c072e71db7d98d6cf9ecef22b6b6badbc7ba06612e2c4a51e43fe652aa98"
+  },
+  "witnesses": {
+    "fast": {
+      "both_retried": 63,
+      "cases": 64,
+      "different_action": 63,
+      "first_gain": 64,
+      "matched": 64,
+      "same_loss": 32,
+      "wait16": 40,
+      "wait6": 454
+    },
+    "raw": {
+      "both_retried": 126,
+      "cases": 136,
+      "different_action": 126,
+      "first_gain": 132,
+      "matched": 127,
+      "same_loss": 63,
+      "wait16": 100,
+      "wait6": 830
+    },
+    "slow": {
+      "both_retried": 63,
+      "cases": 64,
+      "different_action": 63,
+      "first_gain": 64,
+      "matched": 63,
+      "same_loss": 31,
+      "wait16": 40,
+      "wait6": 376
+    },
+    "stationary": {
+      "both_retried": 0,
+      "cases": 8,
+      "different_action": 0,
+      "first_gain": 4,
+      "matched": 0,
+      "same_loss": 0,
+      "wait16": 20,
+      "wait6": 0
+    }
+  }
+}

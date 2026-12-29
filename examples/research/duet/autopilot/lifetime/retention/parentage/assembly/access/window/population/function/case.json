@@ -1,0 +1,106 @@
+{
+  "after": {
+    "actual_scores": [
+      104,
+      -904,
+      -219,
+      -654,
+      -1384,
+      110,
+      -788
+    ],
+    "born": 62612,
+    "changed_scores": [
+      488,
+      -904,
+      -219,
+      -654,
+      -1000,
+      302,
+      -788
+    ],
+    "changed_signs": [
+      4
+    ],
+    "choices": 396,
+    "decision_tick": 62980,
+    "effect": {
+      "after": 0,
+      "altered_margin": 186,
+      "before": 5,
+      "choice": 368,
+      "edit": 55,
+      "gap": 312,
+      "margin": 6,
+      "reading": 71,
+      "rest_delta": 0,
+      "substitute": 68,
+      "transfer": 0
+    },
+    "parent": null,
+    "transfers": [
+      4
+    ],
+    "width": 6
+  },
+  "before": {
+    "actual_scores": [
+      260,
+      -1293,
+      -664,
+      -1223,
+      -1260,
+      258,
+      -1169
+    ],
+    "born": 59416,
+    "changed_scores": [
+      -124,
+      -1293,
+      -664,
+      -1223,
+      -1644,
+      66,
+      -1169
+    ],
+    "changed_signs": [
+      4
+    ],
+    "choices": 389,
+    "decision_tick": 59750,
+    "effect": {
+      "after": 5,
+      "altered_margin": 190,
+      "before": 0,
+      "choice": 334,
+      "edit": 45,
+      "gap": 288,
+      "margin": 2,
+      "reading": 133,
+      "rest_delta": 0,
+      "substitute": 148,
+      "transfer": 0
+    },
+    "parent": null,
+    "transfers": [
+      4
+    ],
+    "width": 6
+  },
+  "common_rows": [
+    4
+  ],
+  "disappearance": 61501,
+  "gap": 1094,
+  "native": {
+    "active": "e63fb8332fa3635ff2d34025dbdfbc62cef1ca588481424f7ad163a3a52e89ff",
+    "births": "97e21dc5977fc0735dff339aecafe1ab3155c5919d0ef1f7e19993a8429eb71a",
+    "sources": {
+      "alt": "3740cc9da641d091bfa3dd127321fd8f70635337a90504631973ae5ae3da624e",
+      "main": "d09e85d9b68c7dd9b853e97409bde9b9358b062140cba8a3ff14be08da86307b"
+    }
+  },
+  "plan": "3d68c0dfeb0b8a2b82b480993e845aa0c9db225a13c81643f7bf716c77187d42",
+  "return_tick": 62595,
+  "same_transition": false
+}

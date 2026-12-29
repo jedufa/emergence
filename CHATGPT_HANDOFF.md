@@ -5,6 +5,255 @@ Use the authorized connection to call `research_resume`, `get_pipeline` and
 `list_capabilities`. Read the item evidence before deciding what to run next.
 For the underlying CPU studies see the [Investigator handoff](docs/research/EIMF_Investigator_CPU_Handoff.md).
 
+## Can old evidence go stale? · 29 December 2026
+
+[Roadmap](ROADMAP.md#start-here) · [Findings](examples/research/duet/autopilot/lifetime/d2/colonies/shifts/confidence/timing/README.md) · [Rebuild](examples/research/duet/autopilot/lifetime/d2/colonies/shifts/confidence/timing/REPRODUCE.md) · [ERG](examples/research/duet/autopilot/lifetime/d2/colonies/shifts/confidence/timing/native/README.md)
+
+After two gains and one loss, some evolved cells stayed with the
+food if a pause separated the gains and switched if the same pause
+came right before the loss. In the locked repeat this occurred in
+147 of 512 uniform draws where pauses could make old evidence stale
+and 19 of 512 where pauses were safe. The benefit in real encounters
+was concentrated in few populations. A simple four-state rule still
+won the whole-life comparison.
+
+A one-bit change improved a selected resident's family presence from
+102 to 464 in 8,192 possible futures. Two [earlier natural births](examples/research/duet/autopilot/lifetime/d2/colonies/shifts/confidence/timing/selected/access/origin/README.md)
+had the same behavior but neither beat its own parent reliably.
+Keep these comparisons separate. The spatial assay also needs a
+stronger control. A [fixed gather preference](examples/research/duet/autopilot/lifetime/d2/colonies/shifts/confidence/timing/native/gather/README.md)
+matched the best survival and produced more births. No general
+learning claim, automatic follow-up or service change follows.
+
+## How much weight does one loss carry? · 29 December 2026
+
+[Roadmap](ROADMAP.md#start-here) · [Confidence study](examples/research/duet/autopilot/lifetime/d2/colonies/shifts/confidence/README.md) · [Reproduce](examples/research/duet/autopilot/lifetime/d2/colonies/shifts/confidence/REPRODUCE.md) · [Native W32](examples/research/duet/autopilot/lifetime/d2/colonies/shifts/confidence/native/README.md) · [Historical panels](examples/research/duet/experience/erg_memory/d2/resolve/README.md)
+
+An evolved private state changed the effect of a bad meal after
+earlier successes. Two copies of the same controller could have
+identical voluntary actions, offers, age, energy and last gain, yet
+respond differently to the same loss. A one-bit change stopped a
+three-success cycle from clearing the stronger state. Replaying the
+[actual birth](examples/research/duet/autopilot/lifetime/d2/colonies/shifts/confidence/richer/fork/README.md) in 4,096 paired futures gave
+301 surviving families with the change and 238 without. All these
+futures share one selected population.
+
+The complete one-through-six response occurred in 24 of 1,024
+noisy endpoint populations, one slow reliable and zero fast reliable.
+Only five uniform noisy draws passed it. The original order test
+missed its first threshold. The [broader test](examples/research/duet/autopilot/lifetime/d2/colonies/shifts/confidence/richer/ORDER.md)
+uses different histories. No selected controller beat the strongest
+simple policy by ten points on the two-reversal evaluation. Do not
+promote these observations to a general learning claim.
+
+Start with [the blank tests](examples/research/duet/autopilot/lifetime/d2/colonies/shifts/confidence/richer/RETENTION.md) and
+[active table size](examples/research/duet/autopilot/lifetime/d2/colonies/shifts/confidence/richer/four/README.md). Blank ticks do not
+advance the hidden rule. One recorded cell lost its distinction in
+one blank. A second kept it through five. Compare the energetic
+results with the [resident family outcomes](examples/research/duet/autopilot/lifetime/d2/colonies/shifts/confidence/richer/gapfork/README.md)
+before proposing longer memory. Work toward retention that helps
+families under noise without locking in a preference after a real
+change. Replicate on unselected populations before generalizing.
+
+The native bridge now returned a CPU and CUDA D2 probe with matching
+endpoints and checkpoints. The W32 template measures survival by
+arm. Check current deployed semantics and individual trace access
+before testing the controller mechanism there. These GPU studies
+do not certify globally fresh founders. Keep earlier assignments
+and all comparison arms when extending the work.
+
+## Can one bad meal be misleading? · 29 December 2026
+
+[Roadmap](ROADMAP.md#start-here) · [Study](examples/research/duet/autopilot/lifetime/d2/colonies/shifts/exceptions/README.md) · [Reproduction](examples/research/duet/autopilot/lifetime/d2/colonies/shifts/exceptions/REPRODUCE.md) · [Native pipeline](examples/research/duet/experience/erg_memory/d2/withdrawal/README.md)
+
+A cell in 9300204 experienced a misleading first meal and a real
+rule change 45 ticks apart. In the same context it kept its previous
+prediction after the first loss. It updated on the next informative
+meal. The [full natural record](examples/research/duet/autopilot/lifetime/d2/colonies/shifts/exceptions/life.csv) includes both events.
+Two independent draws in the second set of 256 matched populations
+solved all regular and shuffled tests, with different six-state
+mechanisms. The first set had no complete draw. Immediate reversal
+can also solve the test. Most successful cases followed this route.
+
+Read the [offspring interventions](examples/research/duet/autopilot/lifetime/d2/colonies/shifts/exceptions/resistance/README.md) before
+claiming an advantage. The cost of protecting a bad initial guess
+can overwhelm the value of resisting a rare exception. Check whether
+an organism can evolve sensitivity to how much prior experience it
+has, without an age, confidence or correctness input. Separate the
+age of a cell from that of a colony. Preserve both signs, variable
+durations, the three-scent holdout and unselected populations.
+The GPU work used the historical cohort. Fresh D2 evolution here
+ran on CPU. Check the live queue first and preserve other campaigns.
+
+## Revising a prediction during life · 29 December 2026
+
+[Roadmap](ROADMAP.md#start-here) · [Study and reproduction](examples/research/duet/autopilot/lifetime/d2/colonies/shifts/README.md) · [Recorded life](examples/research/duet/autopilot/lifetime/d2/colonies/shifts/wild/README.md) · [Paired futures](examples/research/duet/autopilot/lifetime/d2/colonies/shifts/fork/README.md) · [ERG](examples/research/duet/experience/erg_memory/d2/transmission/README.md)
+
+A cell can evolve a way to revise what a pause predicts. In the slow
+condition, 244 of 1,024 populations with duplicated founders had a
+life showing both corrections. The first eligible correction in 265
+populations led to 14% more births over 128 ticks when retained.
+A second founder scheme showed a similar conditional benefit but
+weaker evidence for the difference in how often the rule evolved.
+This is experimental ecology. No new controller ran on the GPU.
+
+Start the next study with the [length intervention](examples/research/duet/autopilot/lifetime/d2/colonies/shifts/length/coverage/README.md)
+and [shuffled three-scent test](examples/research/duet/autopilot/lifetime/d2/colonies/shifts/middle/jitter/README.md).
+The environment can select a timing shortcut. Test whether one
+individual can distinguish a change of rule from a single exception,
+retaining the costs, a simple adaptive competitor, all assigned
+origins and a second unfamiliar family. Read the [handoff correction](examples/research/duet/autopilot/lifetime/d2/colonies/shifts/noise/boundary/README.md)
+before reusing the long runs. Keep selected transfers into W32
+separate from any future native W32 evolution.
+
+## After the pause · 29 December 2026
+
+[Roadmap](ROADMAP.md#start-here) · [D2 study and commands](examples/research/duet/autopilot/lifetime/d2/colonies/README.md) · [Lineage](examples/research/duet/autopilot/lifetime/d2/colonies/extra/descent/README.md) · [ERG duration bounds](examples/research/duet/experience/erg_memory/d2/parts/README.md)
+
+A four-state experimental controller evolved to update its preference
+after a harmful meal and to reverse it once per pause. The [W32 challenge](examples/research/duet/autopilot/lifetime/d2/colonies/extra/witness/README.md)
+showed how specific this was. The transferred controller was right at
+all 70 reached returns when food reversed across a gap and wrong at
+all 70 when it stayed stable. The simple once-per-gap rival matched.
+Use this as a control. The open question is whether a single life can
+discover and revise what a pause predicts. Keep [both short controls](examples/research/duet/autopilot/lifetime/d2/two/README.md)
+and all assigned starts. ERG supported the independent population
+experiment. The new controllers and native transfers ran on CPU.
+
+## Earlier evidence · Learning within one lifetime · 29 December 2026
+
+Start at the [roadmap](ROADMAP.md#start-here) and the [D2 evidence
+guide](examples/research/duet/autopilot/lifetime/d2/README.md).
+The command below reads the combined public evidence without
+submitting work. Add `--html` and a new path outside the checkout
+to produce the offline interactive report.
+
+```sh
+python3 -BS -m examples.research.duet.autopilot.lifetime.d2
+```
+
+**What changed.** The current additive pathway cannot reverse a
+matched pairwise scent preference. [Designed recurrent rows](examples/research/duet/autopilot/lifetime/d2/level/README.md)
+can answer narrow association questions when cues enter first.
+An [acquired bit](examples/research/duet/autopilot/lifetime/d2/interrupt/README.md)
+raised first post-pause accuracy from 23 to 46 of 46 reached
+opportunities, with two more never reached. An earlier gain also
+[changed the retry time after the same loss](examples/research/duet/autopilot/lifetime/d2/sampling/README.md).
+These are supplied mechanisms in isolated copies. Ordinary evolution
+has yet to meet the two-reversal learning criteria.
+
+**Where to look.** [More persistent preferences](examples/research/duet/autopilot/lifetime/d2/confidence/README.md)
+filtered some errors and slowed recovery. [Consecutive misleading
+harvests](examples/research/duet/autopilot/lifetime/d2/clusters/README.md)
+made rapid switching valuable even at equal error count. A [D4 join](examples/research/duet/autopilot/lifetime/d2/ecology/README.md)
+showed that probing only the last harmful meal identified just three
+of 30 exposed individuals with behavior sensitive to older readings.
+Keep both probes and test physical benefit separately. The [duplicate
+analysis](examples/research/duet/autopilot/lifetime/d2/duplicate/README.md)
+motivates counting neutral access to unused machinery. No native
+mutation rule or production controller changed.
+
+**GPU status.** The [18 main panels](examples/research/duet/experience/erg_memory/d2/README.md)
+and [one supplemental panel](examples/research/duet/experience/erg_memory/d2/pilot/SUPPLEMENT.md)
+completed and passed export checks. No outstanding job in this
+campaign. All twelve quarterly duration comparisons favored the
+original reading order. Among fresh-sign pairs failing both ways,
+the lower bound for positions 39–792 alone is +2,948 ticks. These
+are known origins and population outcomes. The earlier failed jobs
+remain separate. Use fresh admission checks for any future work.
+
+**Decision.** Test the smallest mutable cue and consequence connection
+with equal-cost shams and acquired state cleared at birth. Vary reversal
+timing separately from error clustering. Preserve the unselected
+population, test unfamiliar relationships and check simple alternatives.
+The [D2 milestone](ROADMAP.md#d2-learning-within-one-lifetime) still
+requires fresh origins and a validated individual GPU instrument.
+
+## Reassembly and memory · 29 December 2026
+
+Start at the [roadmap](ROADMAP.md#start-here). This is an evidence
+checkpoint on the research branch. The recurrent archive and ERG
+growth comparison are distinct experiments.
+
+**The strongest finding** is a [delayed influence on action in two
+different lives](examples/research/duet/autopilot/lifetime/retention/parentage/assembly/access/window/population/function/TWO_LIVES.md). The same controller
+was absent for 1,094 ticks. A changed private reading first switched
+rest to gather after 288 common updates before loss, and gather to
+rest after 312 in a later carrier. The [fourth row](examples/research/duet/autopilot/lifetime/retention/parentage/assembly/access/window/population/function/MECHANISM.md)
+predicted both shifts exactly. The acquired states were separate.
+At least six intervening updates mattered on both sides in
+[21 of 249 returning types](examples/research/duet/autopilot/lifetime/retention/parentage/assembly/access/window/population/function/README.md).
+
+**Location matters to the forecast.** [The population study](examples/research/duet/autopilot/lifetime/retention/parentage/assembly/access/window/population/README.md)
+connects actual donations, disappeared controllers, short motor
+responses and later births. The [spatial rule](examples/research/duet/autopilot/lifetime/retention/parentage/assembly/access/window/population/local/PHASES.md)
+also improved rankings in [11 of 15 other histories](examples/research/duet/autopilot/lifetime/retention/parentage/assembly/access/window/population/lost/spatial/README.md).
+[Matched counts](examples/research/duet/autopilot/lifetime/retention/parentage/assembly/access/window/population/local/MATCHED.md) support a role for proximity.
+All 15 other populations later died. The [sibling comparison](examples/research/duet/autopilot/lifetime/retention/parentage/assembly/access/window/population/SIBLING_RESULTS.md)
+changed sign under equal family weighting. Treat both as descriptive.
+
+**No learning claim.** The [cue test](examples/research/duet/autopilot/lifetime/association/README.md)
+found no perfect response among 34,215 sampled controllers. Compare
+[shared decisions](examples/research/duet/autopilot/lifetime/benefit/paired/README.md) and [constant
+history](examples/research/duet/autopilot/lifetime/benefit/context/README.md) before interpreting benefit.
+
+**Five new ERG panels** measured 215,040 condition assignments on
+existing origins. Read the [verified accounting](examples/research/duet/experience/erg_memory/transfer/SESSION.md),
+[joint bounds](examples/research/duet/experience/erg_memory/transfer/partial/README.md) and [key sensitivity](examples/research/duet/experience/erg_memory/transfer/partial/SENSITIVITY.md).
+Copy has 3 to 69 more consistent wins outside the pilot on the
+given assignment schedule. Removing positions touched by cross-role
+keys leaves the direction open.
+
+**Dispatch stopped.** Two [terminal incidents](examples/research/duet/experience/erg_memory/transfer/INCIDENT.md)
+need host reconciliation of the original jobs. The earlier telemetry
+hold is separate. Use authenticated read-only status and the original
+private continuations. Never infer outcomes from committed progress.
+Do not start a duplicate, publish private records or mistake an idle
+lease for a recovered job. If original artifacts are recovered, bind
+them to the plans, verify their bytes and audit, and preserve the
+incident observations before updating the accounting. The early
+search still spans prefixes 38 and 792. The remaining block questions
+are specified in the [original plan](examples/research/duet/experience/erg_memory/transfer/HALVES.md).
+
+**Next scientific question.** Do inherited circuits that repeatedly
+use old information improve descendant outcomes in unfamiliar worlds?
+Use independent origins and matched disruptions before drawing an
+adaptation conclusion. Preserve founder failures, life exposure,
+birth timings and repeated family structure. The present analysis
+replays historical evidence and uses ERG for new population work.
+The next run needs a healthy native worker.
+
+## ERG follow-up · 28–29 December 2026
+
+Start at the [roadmap](ROADMAP.md#start-here), then read the
+[combined evidence and reproduction guide](examples/research/duet/experience/erg_memory/lineage/SESSION.md).
+Keep the architectures and evidence levels separate.
+
+**Individual decisions.** In an archived recurrent controller, a
+single private reading altered an immediate birth after 295 shared
+updates. Five inherited changes contributed differently to retention,
+recall and the path to the decision. There were effects in both
+directions, including a missed opportunity after 371 updates. No
+demonstration yet of learning or long-term fitness benefit.
+Next test unseen histories and separate timing from acquired cue
+meaning. Preselect populations and controls before looking at outcomes.
+
+**Population survival.** All 21 assigned ERG panels passed their
+audits. Count the same 8,192 origins once. Copy kept at least 86
+of its 141 exclusive wins against fresh across all three treatments.
+The full lead is pilot-sensitive. Obtain joint entry and win counts
+to distinguish development from challenge survival. A new measurement
+should retain the present control summaries and count consistent
+wins in both directions, with and without opposing entry.
+
+**Operations.** Verify the certificates with the linked audit before
+starting new work. Refresh live resume and owner admission first.
+One interruption recovered on its original job. The earlier telemetry
+hold is separate. Never infer its missing intersections from duration
+equations or count the partial rows. See the [earlier exception plan](examples/research/duet/experience/erg_memory/exchange/EXCEPTION.md).
+Keep job identifiers, private captures, access keys and receipts outside
+the checkout.
+
 ## ERG research branch · 28 December 2026
 
 On `research/erg-memory-20261228`, start with the

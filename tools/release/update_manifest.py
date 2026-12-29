@@ -26,7 +26,7 @@ for name in paths:
     if path.is_symlink() or not path.is_file():
         raise SystemExit(f"not a regular public source file: {name}")
     data = path.read_bytes()
-    attribution = "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+    attribution = "first-party"
     if name.startswith("LICENSES/") or name == "LICENSE":
         attribution = "license text; its own terms apply"
     elif name.startswith("engine/tw_rngv2/"):
@@ -34,13 +34,17 @@ for name in paths:
     elif name == "engine/option_d/native/glibc_2_43_fma_math.cuh":
         attribution = "GNU glibc-derived adaptation; LGPL-2.1-or-later"
     rows.append({"path": name, "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data), "attribution": attribution})
-# Preserve line-oriented diffs as the inventory grows. One-column
-# indentation keeps parallel research snapshots under the privacy
-# guard's file limit without changing any record or exempting a file.
-manifest = {
+# One record per line keeps the generated index reviewable as it grows.
+# Explain the common scope once. Retain the full file-specific terms
+# for license texts, mixed-origin code and third-party adaptations.
+header = {
+    "attribution_key": {
+        "first-party": "eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md",
+    },
     "schema_version": "emergence_public_source_manifest_v1",
     "self_exclusion": "SOURCE_MANIFEST.json only; bind this file through Git or the distribution checksum",
-    "files": rows,
 }
-(root / "SOURCE_MANIFEST.json").write_text(json.dumps(manifest, indent=1, separators=(",", ":")) + "\n")
+records = ",\n".join(json.dumps(row, separators=(",", ":")) for row in rows)
+prefix = json.dumps(header, indent=2).removesuffix("\n}")
+(root / "SOURCE_MANIFEST.json").write_text(prefix + ',\n  "files": [\n' + records + '\n  ]\n}\n')
 print(f"Manifest binds {len(rows)} public files")

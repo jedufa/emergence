@@ -1,0 +1,196 @@
+{
+  "carrier_comparison": {
+    "losses": 2,
+    "paired_p": 0.1796875,
+    "ties": 503,
+    "wins": 7
+  },
+  "even": {
+    "16384": {
+      "active": {
+        "assigned": 512,
+        "carriers_present": 1,
+        "draws": {},
+        "occupied": 79,
+        "totals": {
+          "births": 4858699,
+          "carriers": 11,
+          "decisions": 319947586,
+          "live": 20224,
+          "training": 866
+        },
+        "trained_present": 27
+      },
+      "masked": {
+        "assigned": 512,
+        "carriers_present": 0,
+        "draws": {},
+        "occupied": 79,
+        "totals": {
+          "births": 3555525,
+          "carriers": 0,
+          "decisions": 319735968,
+          "live": 20221,
+          "training": 0
+        },
+        "trained_present": 0
+      }
+    },
+    "4096": {
+      "active": {
+        "assigned": 512,
+        "carriers_present": 0,
+        "draws": {},
+        "occupied": 79,
+        "totals": {
+          "births": 846718,
+          "carriers": 0,
+          "decisions": 71457053,
+          "live": 20220,
+          "training": 338
+        },
+        "trained_present": 5
+      },
+      "masked": {
+        "assigned": 512,
+        "carriers_present": 0,
+        "draws": {},
+        "occupied": 79,
+        "totals": {
+          "births": 775553,
+          "carriers": 0,
+          "decisions": 71338452,
+          "live": 20215,
+          "training": 0
+        },
+        "trained_present": 0
+      }
+    },
+    "65536": {
+      "active": {
+        "assigned": 512,
+        "carriers_present": 2,
+        "draws": {},
+        "occupied": 79,
+        "totals": {
+          "births": 22370437,
+          "carriers": 102,
+          "decisions": 1313956324,
+          "live": 20224,
+          "training": 1806
+        },
+        "trained_present": 47
+      },
+      "masked": {
+        "assigned": 512,
+        "carriers_present": 0,
+        "draws": {},
+        "occupied": 79,
+        "totals": {
+          "births": 14683096,
+          "carriers": 0,
+          "decisions": 1313326754,
+          "live": 20217,
+          "training": 0
+        },
+        "trained_present": 0
+      }
+    },
+    "sha256": "10d62197b1ce544fc102898e1e90a96e92fbf9ae72c540ab5873bf79653a2881"
+  },
+  "mixed": {
+    "16384": {
+      "active": {
+        "assigned": 512,
+        "carriers_present": 2,
+        "draws": {},
+        "occupied": 86,
+        "totals": {
+          "births": 5083276,
+          "carriers": 65,
+          "decisions": 348510136,
+          "live": 22015,
+          "training": 65
+        },
+        "trained_present": 2
+      },
+      "masked": {
+        "assigned": 512,
+        "carriers_present": 0,
+        "draws": {},
+        "occupied": 86,
+        "totals": {
+          "births": 4018083,
+          "carriers": 0,
+          "decisions": 348069527,
+          "live": 22007,
+          "training": 0
+        },
+        "trained_present": 0
+      }
+    },
+    "4096": {
+      "active": {
+        "assigned": 512,
+        "carriers_present": 0,
+        "draws": {},
+        "occupied": 86,
+        "totals": {
+          "births": 963255,
+          "carriers": 0,
+          "decisions": 78002997,
+          "live": 22010,
+          "training": 0
+        },
+        "trained_present": 0
+      },
+      "masked": {
+        "assigned": 512,
+        "carriers_present": 0,
+        "draws": {},
+        "occupied": 86,
+        "totals": {
+          "births": 874556,
+          "carriers": 0,
+          "decisions": 77674950,
+          "live": 21998,
+          "training": 0
+        },
+        "trained_present": 0
+      }
+    },
+    "65536": {
+      "active": {
+        "assigned": 512,
+        "carriers_present": 7,
+        "draws": {
+          "5000345": 467577862810277985
+        },
+        "occupied": 86,
+        "totals": {
+          "births": 21922803,
+          "carriers": 209,
+          "decisions": 1430552789,
+          "live": 22012,
+          "training": 209
+        },
+        "trained_present": 7
+      },
+      "masked": {
+        "assigned": 512,
+        "carriers_present": 0,
+        "draws": {},
+        "occupied": 86,
+        "totals": {
+          "births": 16711714,
+          "carriers": 0,
+          "decisions": 1429634968,
+          "live": 22006,
+          "training": 0
+        },
+        "trained_present": 0
+      }
+    },
+    "sha256": "e81315f2625cc8f3ffb236eedbf8ba1476c4fbb697b7347e61f801a6551b745d"
+  }
+}

@@ -1,0 +1,385 @@
+{
+  "code_space": {
+    "clean_genomes": 13369344,
+    "full_genomes": 1572864,
+    "legal_genomes": 364791569817010176,
+    "per_initial": [
+      {
+        "clean": 96,
+        "full": 6,
+        "initial": 0
+      },
+      {
+        "clean": 96,
+        "full": 6,
+        "initial": 1
+      },
+      {
+        "clean": 6,
+        "full": 6,
+        "initial": 2
+      },
+      {
+        "clean": 6,
+        "full": 6,
+        "initial": 3
+      }
+    ],
+    "reduced_checked": 6144,
+    "standard_start_full_genomes": 393216,
+    "unreachable_gain_factor": 65536
+  },
+  "examples": {
+    "even_gaps": [
+      {
+        "hits": [
+          1,
+          1,
+          1
+        ],
+        "observed": "A.+.A"
+      },
+      {
+        "hits": [
+          1,
+          0,
+          1
+        ],
+        "observed": "A.+.A"
+      }
+    ],
+    "repeated_blanks": {
+      "runs": {
+        "hits": [
+          1,
+          0,
+          1
+        ],
+        "observed": "A.a..A"
+      },
+      "switch": {
+        "hits": [
+          1,
+          0,
+          0
+        ],
+        "observed": "A.a..-"
+      }
+    },
+    "rule_change": {
+      "odd": {
+        "hits": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "observed": "A.+.a.-"
+      },
+      "switch": {
+        "hits": [
+          1,
+          1,
+          0,
+          1
+        ],
+        "observed": "A.+.a.A"
+      }
+    },
+    "unrelated_flip": {
+      "odd": {
+        "hits": [
+          1,
+          0,
+          1
+        ],
+        "observed": "Aa.B"
+      },
+      "switch": {
+        "hits": [
+          1,
+          0,
+          0
+        ],
+        "observed": "Aa.+"
+      }
+    }
+  },
+  "intermeal_induction_nodes": {
+    "runs": 64,
+    "switch": 64
+  },
+  "parity_guard": {
+    "after_signed": {
+      "0": "A",
+      "1": "a",
+      "2": "a.b",
+      "3": "A.a",
+      "4": "A.+",
+      "5": "a.-",
+      "6": "A.a.+",
+      "7": "a.b.-"
+    },
+    "suffixes": {
+      "0 1": "?",
+      "0 2": ".?",
+      "0 3": "?",
+      "0 4": "a.?",
+      "0 5": "?",
+      "0 6": ".?",
+      "0 7": "?",
+      "1 2": "?",
+      "1 3": ".?",
+      "1 4": "?",
+      "1 5": "b.?",
+      "1 6": "?",
+      "1 7": ".?",
+      "2 3": "?",
+      "2 4": ".?",
+      "2 5": "?",
+      "2 6": "a.?",
+      "2 7": "?",
+      "3 4": "?",
+      "3 5": ".?",
+      "3 6": "?",
+      "3 7": "b.?",
+      "4 5": "?",
+      "4 6": ".?",
+      "4 7": "?",
+      "5 6": "?",
+      "5 7": ".?",
+      "6 7": "?"
+    }
+  },
+  "proof": {
+    "runs": {
+      "control_states": 6,
+      "edges": 63,
+      "histories": {
+        "B+": "a.A.",
+        "B-": "A.a.",
+        "R+": "A.a",
+        "R-": "a.A",
+        "S+": "a.a",
+        "S-": "A.A"
+      },
+      "most_harmful_meals": 2,
+      "observer_nodes": 19,
+      "separating_cues": {
+        "B+ B-": "a",
+        "B+ R+": ".a",
+        "B+ R-": "a",
+        "B+ S+": "a.a",
+        "B+ S-": "a",
+        "B- R+": "a",
+        "B- R-": ".a",
+        "B- S+": "a",
+        "B- S-": "a.a",
+        "R+ R-": "a",
+        "R+ S+": ".a",
+        "R+ S-": "a",
+        "R- S+": "a",
+        "R- S-": ".a",
+        "S+ S-": "a"
+      }
+    },
+    "switch": {
+      "control_states": 4,
+      "edges": 54,
+      "histories": {
+        "R+": "A.a",
+        "R-": "a.A",
+        "S+": "a.a",
+        "S-": "A.A"
+      },
+      "most_harmful_meals": 2,
+      "observer_nodes": 19,
+      "separating_cues": {
+        "R+ R-": "a",
+        "R+ S+": ".a",
+        "R+ S-": "a",
+        "R- S+": "a",
+        "R- S-": ".a",
+        "S+ S-": "a"
+      }
+    }
+  },
+  "scope": "analytical controls, no birth or death, no release to selection",
+  "single_blank_control_hex": "cafaf9655003861",
+  "stationary": [
+    {
+      "h": "1/5",
+      "hold": {
+        "net_per_tick": "27/28",
+        "other": "13/14",
+        "resumption": "4/7",
+        "signed": "6/7"
+      },
+      "odd": {
+        "net_per_tick": "23/12",
+        "other": "1",
+        "resumption": "1",
+        "signed": "1"
+      },
+      "p": "0",
+      "q": "0",
+      "reverse": {
+        "net_per_tick": "27/28",
+        "other": "13/14",
+        "resumption": "4/7",
+        "signed": "6/7"
+      },
+      "switch": {
+        "net_per_tick": "23/12",
+        "other": "1",
+        "resumption": "1",
+        "signed": "1"
+      }
+    },
+    {
+      "h": "1/5",
+      "hold": {
+        "net_per_tick": "1061/1124",
+        "other": "521/562",
+        "resumption": "158/281",
+        "signed": "240/281"
+      },
+      "odd": {
+        "net_per_tick": "110438341/63484644",
+        "other": "10440267/10580774",
+        "resumption": "4868866/5290387",
+        "signed": "5149880/5290387"
+      },
+      "p": "0",
+      "q": "1/16",
+      "reverse": {
+        "net_per_tick": "1061/1124",
+        "other": "521/562",
+        "resumption": "158/281",
+        "signed": "240/281"
+      },
+      "switch": {
+        "net_per_tick": "863/492",
+        "other": "81/82",
+        "resumption": "38/41",
+        "signed": "40/41"
+      }
+    },
+    {
+      "h": "1/5",
+      "hold": {
+        "net_per_tick": "29/36",
+        "other": "11/12",
+        "resumption": "1/2",
+        "signed": "5/6"
+      },
+      "odd": {
+        "net_per_tick": "29/36",
+        "other": "11/12",
+        "resumption": "1/2",
+        "signed": "5/6"
+      },
+      "p": "0",
+      "q": "1/2",
+      "reverse": {
+        "net_per_tick": "29/36",
+        "other": "11/12",
+        "resumption": "1/2",
+        "signed": "5/6"
+      },
+      "switch": {
+        "net_per_tick": "29/36",
+        "other": "11/12",
+        "resumption": "1/2",
+        "signed": "5/6"
+      }
+    },
+    {
+      "h": "1/5",
+      "hold": {
+        "net_per_tick": "3313/4692",
+        "other": "691/782",
+        "resumption": "218/391",
+        "signed": "320/391"
+      },
+      "odd": {
+        "net_per_tick": "2585623/1834572",
+        "other": "285301/305762",
+        "resumption": "135638/152881",
+        "signed": "141248/152881"
+      },
+      "p": "1/32",
+      "q": "0",
+      "reverse": {
+        "net_per_tick": "3313/4692",
+        "other": "691/782",
+        "resumption": "218/391",
+        "signed": "320/391"
+      },
+      "switch": {
+        "net_per_tick": "1073/852",
+        "other": "131/142",
+        "resumption": "58/71",
+        "signed": "64/71"
+      }
+    },
+    {
+      "h": "1/5",
+      "hold": {
+        "net_per_tick": "25991/37644",
+        "other": "5537/6274",
+        "resumption": "1726/3137",
+        "signed": "2560/3137"
+      },
+      "odd": {
+        "net_per_tick": "10117948309/7911978276",
+        "other": "1218314083/1318663046",
+        "resumption": "544612154/659331523",
+        "signed": "596248064/659331523"
+      },
+      "p": "1/32",
+      "q": "1/16",
+      "reverse": {
+        "net_per_tick": "25991/37644",
+        "other": "5537/6274",
+        "resumption": "1726/3137",
+        "signed": "2560/3137"
+      },
+      "switch": {
+        "net_per_tick": "8071/6924",
+        "other": "1057/1154",
+        "resumption": "446/577",
+        "signed": "512/577"
+      }
+    },
+    {
+      "h": "1/5",
+      "hold": {
+        "net_per_tick": "7/12",
+        "other": "7/8",
+        "resumption": "1/2",
+        "signed": "4/5"
+      },
+      "odd": {
+        "net_per_tick": "7/12",
+        "other": "7/8",
+        "resumption": "1/2",
+        "signed": "4/5"
+      },
+      "p": "1/32",
+      "q": "1/2",
+      "reverse": {
+        "net_per_tick": "7/12",
+        "other": "7/8",
+        "resumption": "1/2",
+        "signed": "4/5"
+      },
+      "switch": {
+        "net_per_tick": "7/12",
+        "other": "7/8",
+        "resumption": "1/2",
+        "signed": "4/5"
+      }
+    }
+  ]
+}

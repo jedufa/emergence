@@ -1,0 +1,54 @@
+{
+  "first_split": {
+    "burst": {
+      "genuine": 20,
+      "misleading": 44
+    },
+    "independent": {
+      "genuine": 16,
+      "misleading": 48
+    }
+  },
+  "flips_by_tape": {
+    "burst": [
+      8,
+      10,
+      10,
+      10,
+      8,
+      8,
+      4,
+      8
+    ],
+    "independent": [
+      11,
+      11,
+      7,
+      6,
+      8,
+      7,
+      9,
+      9
+    ]
+  },
+  "native": {
+    "plan_sha256": "bf38828c8ea19f5e1643dd1a80de51219dbd35fbc6938bf2a0dbebbaecf37ef0",
+    "readout_sha256": "3322053f4be60b85a3d22cdad7cdec4a8444ef3a96ff4b169c6fd5db4d3feb3e",
+    "reference_sha256": "a1e86449a1d7161a12e65505095c92a383155bfb20a09e1a67345233b0c3203d",
+    "schedules_sha256": "790292662d01c0ac5c02997a143a5e1fc93465ebbab4df0bea73d97e606cc19d",
+    "selection_sha256": "43979a2a8e07b9f93160668195a2f5d0fea990082a7953cfca4bc1b396755398",
+    "sources": {
+      "alt": "728a95338c824bb3371c8ac40e1c1aff320904df5e8ec95073ab9734b67bac35",
+      "main": "f4a9605d22e15b256efb71b9f3d0cf189f0c64f8750a0d340386dae845f722a0"
+    },
+    "transcript_sha256": "ad0ba637c96c37b04c85dab5e75e7034e71524c6c11cd01c1f1582e069d4ff31"
+  },
+  "predictions": {
+    "burst_smaller": true,
+    "independent_positive": true
+  },
+  "sha256": {
+    "pairs.csv": "0b8ffdf413ec635e6bd72ca67d79e0f13a7b563945f6a7574bf67253eaefebf5",
+    "totals.csv": "2256c795001d9f341168afbf8e3fad9596db2f781de5b3bbd719b512fbf13db6"
+  }
+}

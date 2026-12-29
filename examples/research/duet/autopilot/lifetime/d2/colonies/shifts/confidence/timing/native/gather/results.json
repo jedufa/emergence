@@ -1,0 +1,566 @@
+{
+  "a1155": {
+    "assigned_per_policy": 64,
+    "birth_prediction": true,
+    "ceiling": true,
+    "local_rows_sha256": "dcb94d80b173523646a4155bec5634b91ad53bc9e22cb76058e11feca8b9d7a1",
+    "pairs": {
+      "gather_minus_active": {
+        "births": {
+          "difference": 267458,
+          "losses": 1,
+          "ties": 0,
+          "wins": 63
+        },
+        "survival": {
+          "difference": 62,
+          "losses": 0,
+          "ties": 2,
+          "wins": 62
+        }
+      },
+      "gather_minus_harvest": {
+        "births": {
+          "difference": 37654,
+          "losses": 21,
+          "ties": 0,
+          "wins": 43
+        },
+        "survival": {
+          "difference": 0,
+          "losses": 0,
+          "ties": 64,
+          "wins": 0
+        }
+      }
+    },
+    "panel": "a1155",
+    "public_source": "da8bea95a7261c8ccaf35a1dc5545664e4802c482fbae319c7fc36c6efbf83f4",
+    "totals": {
+      "active": {
+        "alive": 529,
+        "attempts": 570573,
+        "before_receipt": 163436,
+        "births": 8853,
+        "controller_mutations": 1110,
+        "deaths": 24708,
+        "decisions": 1272856,
+        "ever_signed": 18168,
+        "mutations": 72097,
+        "physical_ticks": 37138,
+        "positive": 510822,
+        "returned": 18009,
+        "signed_meals": 553803,
+        "spoiled": 42981,
+        "started": 25232,
+        "surviving_worlds": 2
+      },
+      "gather": {
+        "alive": 21983,
+        "attempts": 35904543,
+        "before_receipt": 928670,
+        "births": 276311,
+        "controller_mutations": 34613,
+        "deaths": 270712,
+        "decisions": 38129885,
+        "ever_signed": 278005,
+        "mutations": 2243919,
+        "physical_ticks": 131072,
+        "positive": 26651999,
+        "returned": 277735,
+        "signed_meals": 28223269,
+        "spoiled": 1571270,
+        "started": 292511,
+        "surviving_worlds": 64
+      },
+      "harvest": {
+        "alive": 16787,
+        "attempts": 18151803,
+        "before_receipt": 1440913,
+        "births": 238657,
+        "controller_mutations": 30027,
+        "deaths": 238254,
+        "decisions": 25069904,
+        "ever_signed": 212119,
+        "mutations": 1940270,
+        "physical_ticks": 131072,
+        "positive": 15542559,
+        "returned": 210159,
+        "signed_meals": 16327513,
+        "spoiled": 784954,
+        "started": 254923,
+        "surviving_worlds": 64
+      }
+    }
+  },
+  "a5511": {
+    "assigned_per_policy": 64,
+    "birth_prediction": true,
+    "ceiling": true,
+    "local_rows_sha256": "548f7bfc33fef223bc92ed0382561e938b9f78ef846720f5dc368559a5997c6c",
+    "pairs": {
+      "gather_minus_active": {
+        "births": {
+          "difference": 266917,
+          "losses": 0,
+          "ties": 0,
+          "wins": 64
+        },
+        "survival": {
+          "difference": 62,
+          "losses": 0,
+          "ties": 2,
+          "wins": 62
+        }
+      },
+      "gather_minus_harvest": {
+        "births": {
+          "difference": 28801,
+          "losses": 25,
+          "ties": 0,
+          "wins": 39
+        },
+        "survival": {
+          "difference": 0,
+          "losses": 0,
+          "ties": 64,
+          "wins": 0
+        }
+      }
+    },
+    "panel": "a5511",
+    "public_source": "da8bea95a7261c8ccaf35a1dc5545664e4802c482fbae319c7fc36c6efbf83f4",
+    "totals": {
+      "active": {
+        "alive": 414,
+        "attempts": 363560,
+        "before_receipt": 154318,
+        "births": 4890,
+        "controller_mutations": 657,
+        "deaths": 20860,
+        "decisions": 971041,
+        "ever_signed": 13948,
+        "mutations": 39679,
+        "physical_ticks": 35868,
+        "positive": 335033,
+        "returned": 13783,
+        "signed_meals": 360866,
+        "spoiled": 25833,
+        "started": 21273,
+        "surviving_worlds": 2
+      },
+      "gather": {
+        "alive": 21938,
+        "attempts": 35199176,
+        "before_receipt": 859335,
+        "births": 271807,
+        "controller_mutations": 34299,
+        "deaths": 266253,
+        "decisions": 37273434,
+        "ever_signed": 274822,
+        "mutations": 2209216,
+        "physical_ticks": 131072,
+        "positive": 26180245,
+        "returned": 274584,
+        "signed_meals": 27735933,
+        "spoiled": 1555688,
+        "started": 288009,
+        "surviving_worlds": 64
+      },
+      "harvest": {
+        "alive": 16694,
+        "attempts": 18554750,
+        "before_receipt": 1502543,
+        "births": 243006,
+        "controller_mutations": 30303,
+        "deaths": 242696,
+        "decisions": 25607575,
+        "ever_signed": 213396,
+        "mutations": 1975086,
+        "physical_ticks": 131072,
+        "positive": 15902811,
+        "returned": 211580,
+        "signed_meals": 16685179,
+        "spoiled": 782368,
+        "started": 259253,
+        "surviving_worlds": 64
+      }
+    }
+  },
+  "b1155": {
+    "assigned_per_policy": 64,
+    "birth_prediction": true,
+    "ceiling": true,
+    "local_rows_sha256": "f9ad57509d493266cf64575d6650bb8e1b6750a0b49e7c8f8f15265fbc50f28e",
+    "pairs": {
+      "gather_minus_active": {
+        "births": {
+          "difference": 264171,
+          "losses": 0,
+          "ties": 0,
+          "wins": 64
+        },
+        "survival": {
+          "difference": 58,
+          "losses": 0,
+          "ties": 6,
+          "wins": 58
+        }
+      },
+      "gather_minus_harvest": {
+        "births": {
+          "difference": 16145,
+          "losses": 26,
+          "ties": 0,
+          "wins": 38
+        },
+        "survival": {
+          "difference": 0,
+          "losses": 0,
+          "ties": 64,
+          "wins": 0
+        }
+      }
+    },
+    "panel": "b1155",
+    "public_source": "da8bea95a7261c8ccaf35a1dc5545664e4802c482fbae319c7fc36c6efbf83f4",
+    "totals": {
+      "active": {
+        "alive": 1334,
+        "attempts": 1016457,
+        "before_receipt": 192963,
+        "births": 17710,
+        "controller_mutations": 2192,
+        "deaths": 32760,
+        "decisions": 2094634,
+        "ever_signed": 26438,
+        "mutations": 144624,
+        "physical_ticks": 40035,
+        "positive": 953653,
+        "returned": 26283,
+        "signed_meals": 1000790,
+        "spoiled": 47137,
+        "started": 34081,
+        "surviving_worlds": 6
+      },
+      "gather": {
+        "alive": 23615,
+        "attempts": 37803694,
+        "before_receipt": 868122,
+        "births": 281881,
+        "controller_mutations": 35251,
+        "deaths": 274650,
+        "decisions": 40035029,
+        "ever_signed": 283622,
+        "mutations": 2290368,
+        "physical_ticks": 131072,
+        "positive": 27877511,
+        "returned": 283375,
+        "signed_meals": 29362120,
+        "spoiled": 1484609,
+        "started": 298105,
+        "surviving_worlds": 64
+      },
+      "harvest": {
+        "alive": 20200,
+        "attempts": 20895261,
+        "before_receipt": 1521784,
+        "births": 265736,
+        "controller_mutations": 32912,
+        "deaths": 261920,
+        "decisions": 28858766,
+        "ever_signed": 235731,
+        "mutations": 2158524,
+        "physical_ticks": 131072,
+        "positive": 17706392,
+        "returned": 233594,
+        "signed_meals": 18536592,
+        "spoiled": 830200,
+        "started": 281966,
+        "surviving_worlds": 64
+      }
+    }
+  },
+  "b5511": {
+    "assigned_per_policy": 64,
+    "birth_prediction": true,
+    "ceiling": true,
+    "local_rows_sha256": "69f385e240f0be73c7f3003fb601c1b1d2eeecb77455e696f289620d02fc7ddd",
+    "pairs": {
+      "gather_minus_active": {
+        "births": {
+          "difference": 273628,
+          "losses": 1,
+          "ties": 0,
+          "wins": 63
+        },
+        "survival": {
+          "difference": 60,
+          "losses": 0,
+          "ties": 4,
+          "wins": 60
+        }
+      },
+      "gather_minus_harvest": {
+        "births": {
+          "difference": 6370,
+          "losses": 32,
+          "ties": 0,
+          "wins": 32
+        },
+        "survival": {
+          "difference": 0,
+          "losses": 0,
+          "ties": 64,
+          "wins": 0
+        }
+      }
+    },
+    "panel": "b5511",
+    "public_source": "da8bea95a7261c8ccaf35a1dc5545664e4802c482fbae319c7fc36c6efbf83f4",
+    "totals": {
+      "active": {
+        "alive": 862,
+        "attempts": 771489,
+        "before_receipt": 176842,
+        "births": 13527,
+        "controller_mutations": 1646,
+        "deaths": 29049,
+        "decisions": 1644870,
+        "ever_signed": 22295,
+        "mutations": 109485,
+        "physical_ticks": 40854,
+        "positive": 731047,
+        "returned": 22135,
+        "signed_meals": 764176,
+        "spoiled": 33129,
+        "started": 29898,
+        "surviving_worlds": 4
+      },
+      "gather": {
+        "alive": 24148,
+        "attempts": 38285756,
+        "before_receipt": 909699,
+        "births": 287155,
+        "controller_mutations": 35759,
+        "deaths": 279391,
+        "decisions": 40726113,
+        "ever_signed": 288403,
+        "mutations": 2333662,
+        "physical_ticks": 131072,
+        "positive": 28238928,
+        "returned": 288144,
+        "signed_meals": 29749217,
+        "spoiled": 1510289,
+        "started": 303365,
+        "surviving_worlds": 64
+      },
+      "harvest": {
+        "alive": 20778,
+        "attempts": 22455364,
+        "before_receipt": 1585246,
+        "births": 280785,
+        "controller_mutations": 35456,
+        "deaths": 276391,
+        "decisions": 30404011,
+        "ever_signed": 247242,
+        "mutations": 2281950,
+        "physical_ticks": 131072,
+        "positive": 18950537,
+        "returned": 245250,
+        "signed_meals": 19816271,
+        "spoiled": 865734,
+        "started": 297012,
+        "surviving_worlds": 64
+      }
+    }
+  },
+  "x1155": {
+    "assigned_per_policy": 64,
+    "birth_prediction": true,
+    "ceiling": true,
+    "local_rows_sha256": "e59ba206f8aa1ef688f477076f88e3107d4a731e5c0c990badeb9eb7cca81350",
+    "pairs": {
+      "gather_minus_active": {
+        "births": {
+          "difference": 191468,
+          "losses": 1,
+          "ties": 0,
+          "wins": 63
+        },
+        "survival": {
+          "difference": 62,
+          "losses": 0,
+          "ties": 2,
+          "wins": 62
+        }
+      },
+      "gather_minus_harvest": {
+        "births": {
+          "difference": 16184,
+          "losses": 22,
+          "ties": 0,
+          "wins": 42
+        },
+        "survival": {
+          "difference": 0,
+          "losses": 0,
+          "ties": 64,
+          "wins": 0
+        }
+      }
+    },
+    "panel": "x1155",
+    "public_source": "da8bea95a7261c8ccaf35a1dc5545664e4802c482fbae319c7fc36c6efbf83f4",
+    "totals": {
+      "active": {
+        "alive": 790,
+        "attempts": 383584,
+        "before_receipt": 149105,
+        "births": 6840,
+        "controller_mutations": 809,
+        "deaths": 22434,
+        "decisions": 1142618,
+        "ever_signed": 16537,
+        "mutations": 55359,
+        "physical_ticks": 34152,
+        "positive": 337305,
+        "returned": 16398,
+        "signed_meals": 377763,
+        "spoiled": 40458,
+        "started": 23219,
+        "surviving_worlds": 2
+      },
+      "gather": {
+        "alive": 20890,
+        "attempts": 35721686,
+        "before_receipt": 765702,
+        "births": 198308,
+        "controller_mutations": 25046,
+        "deaths": 193802,
+        "decisions": 38566474,
+        "ever_signed": 203181,
+        "mutations": 1613597,
+        "physical_ticks": 131072,
+        "positive": 25433533,
+        "returned": 203015,
+        "signed_meals": 29522438,
+        "spoiled": 4088905,
+        "started": 214571,
+        "surviving_worlds": 64
+      },
+      "harvest": {
+        "alive": 17425,
+        "attempts": 19860519,
+        "before_receipt": 1024167,
+        "births": 182124,
+        "controller_mutations": 22833,
+        "deaths": 181083,
+        "decisions": 26388585,
+        "ever_signed": 167651,
+        "mutations": 1481018,
+        "physical_ticks": 131072,
+        "positive": 15583299,
+        "returned": 166769,
+        "signed_meals": 18073301,
+        "spoiled": 2490002,
+        "started": 198412,
+        "surviving_worlds": 64
+      }
+    }
+  },
+  "x5511": {
+    "assigned_per_policy": 64,
+    "birth_prediction": true,
+    "ceiling": true,
+    "local_rows_sha256": "102532ed01d842c48d59b6d195647029e2ec1050e6eb90a7da138a418a04b030",
+    "pairs": {
+      "gather_minus_active": {
+        "births": {
+          "difference": 198075,
+          "losses": 0,
+          "ties": 0,
+          "wins": 64
+        },
+        "survival": {
+          "difference": 64,
+          "losses": 0,
+          "ties": 0,
+          "wins": 64
+        }
+      },
+      "gather_minus_harvest": {
+        "births": {
+          "difference": 22901,
+          "losses": 23,
+          "ties": 0,
+          "wins": 41
+        },
+        "survival": {
+          "difference": 0,
+          "losses": 0,
+          "ties": 64,
+          "wins": 0
+        }
+      }
+    },
+    "panel": "x5511",
+    "public_source": "da8bea95a7261c8ccaf35a1dc5545664e4802c482fbae319c7fc36c6efbf83f4",
+    "totals": {
+      "active": {
+        "alive": 0,
+        "attempts": 121293,
+        "before_receipt": 135386,
+        "births": 233,
+        "controller_mutations": 37,
+        "deaths": 16617,
+        "decisions": 502211,
+        "ever_signed": 9671,
+        "mutations": 1837,
+        "physical_ticks": 30205,
+        "positive": 106978,
+        "returned": 9566,
+        "signed_meals": 121293,
+        "spoiled": 14315,
+        "started": 16617,
+        "surviving_worlds": 0
+      },
+      "gather": {
+        "alive": 20890,
+        "attempts": 35721686,
+        "before_receipt": 765702,
+        "births": 198308,
+        "controller_mutations": 25046,
+        "deaths": 193802,
+        "decisions": 38566474,
+        "ever_signed": 203181,
+        "mutations": 1613597,
+        "physical_ticks": 131072,
+        "positive": 25433533,
+        "returned": 203015,
+        "signed_meals": 29522438,
+        "spoiled": 4088905,
+        "started": 214571,
+        "surviving_worlds": 64
+      },
+      "harvest": {
+        "alive": 17348,
+        "attempts": 18817865,
+        "before_receipt": 1033838,
+        "births": 175407,
+        "controller_mutations": 21838,
+        "deaths": 174443,
+        "decisions": 25551221,
+        "ever_signed": 160594,
+        "mutations": 1424929,
+        "physical_ticks": 131072,
+        "positive": 14793148,
+        "returned": 159668,
+        "signed_meals": 17156095,
+        "spoiled": 2362947,
+        "started": 191671,
+        "surviving_worlds": 64
+      }
+    }
+  }
+}

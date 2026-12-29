@@ -66,7 +66,17 @@ def report(data,complete=True):
 def audit(data):
     result=report(data)
     check(result==v.v.read(HERE/'session.json'),'session drift')
-    check(t.recover(data)==v.v.read(HERE/'duration.json'),'arm work drift')
+    original={k:pair for k,pair in data.items() if k in t.PRIMARY or pair[0]['founders']!=8192}
+    early=t.recover(original)
+    check(early==v.v.read(HERE/'duration.json'),'early work drift')
+    current=t.recover(data)
+    check(current==v.v.read(HERE/'expanded.json'),'paired work drift')
+    check(early['arms']==current['arms'],'arm work drift')
+    for key,before in early['within_growth'].items():
+        after=current['within_growth'][key]
+        lo,hi=before['joint_failure_ticks_bounds']
+        left,right=after['joint_failure_ticks_bounds']
+        check(before['ticks']==after['ticks'] and lo<=left<=right<=hi,'inconsistent refinement')
     check(v.k.report()==v.v.read(HERE/'comparisons.json'),'comparison drift')
     for n in v.SIZES:
         check(v.evaluate(data,n)==v.v.read(v.HERE/f'cut{n}.json'),'cut drift')

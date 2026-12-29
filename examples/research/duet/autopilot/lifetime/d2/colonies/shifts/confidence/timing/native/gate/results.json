@@ -1,0 +1,968 @@
+{
+  "a1155": {
+    "assigned_per_policy": 64,
+    "local_rows_sha256": "ff69a0606c86b021754121ba27002cb69f18362dd6eb6d23c187eb4857783183",
+    "masked_minus_early": 0,
+    "ordinary_terminal": "c8d6a798711bae8589d510449ea77240a2f8344013133679fe567fabf52620eb",
+    "original_gap": 44,
+    "pairs": {
+      "active_age": {
+        "both": 0,
+        "first_only": 2,
+        "neither": 61,
+        "second_only": 1
+      },
+      "active_early": {
+        "both": 2,
+        "first_only": 0,
+        "neither": 18,
+        "second_only": 44
+      },
+      "active_masked": {
+        "both": 2,
+        "first_only": 0,
+        "neither": 18,
+        "second_only": 44
+      },
+      "active_wait": {
+        "both": 0,
+        "first_only": 2,
+        "neither": 60,
+        "second_only": 2
+      },
+      "early_age": {
+        "both": 0,
+        "first_only": 46,
+        "neither": 17,
+        "second_only": 1
+      },
+      "masked_age": {
+        "both": 0,
+        "first_only": 46,
+        "neither": 17,
+        "second_only": 1
+      },
+      "masked_early": {
+        "both": 35,
+        "first_only": 11,
+        "neither": 7,
+        "second_only": 11
+      },
+      "masked_wait": {
+        "both": 0,
+        "first_only": 46,
+        "neither": 16,
+        "second_only": 2
+      },
+      "wait_age": {
+        "both": 0,
+        "first_only": 2,
+        "neither": 61,
+        "second_only": 1
+      },
+      "wait_early": {
+        "both": 0,
+        "first_only": 2,
+        "neither": 16,
+        "second_only": 46
+      }
+    },
+    "panel": "a1155",
+    "public_source": "da8bea95a7261c8ccaf35a1dc5545664e4802c482fbae319c7fc36c6efbf83f4",
+    "recovered_half": false,
+    "totals": {
+      "active": {
+        "alive": 529,
+        "before_receipt": 163436,
+        "births": 8853,
+        "controller_mutations": 1110,
+        "deaths": 24708,
+        "decisions": 1272856,
+        "ever_signed": 18168,
+        "mutations": 72097,
+        "nonzero_bypassed": 0,
+        "physical_ticks": 37138,
+        "restricted": 0,
+        "returned": 18009,
+        "signed_meals": 553803,
+        "started": 25232,
+        "surviving_worlds": 2
+      },
+      "age": {
+        "alive": 79,
+        "before_receipt": 134629,
+        "births": 2507,
+        "controller_mutations": 306,
+        "deaths": 18812,
+        "decisions": 697185,
+        "ever_signed": 12576,
+        "mutations": 20144,
+        "nonzero_bypassed": 16620,
+        "physical_ticks": 32895,
+        "restricted": 37768,
+        "returned": 12422,
+        "signed_meals": 246077,
+        "started": 18888,
+        "surviving_worlds": 1
+      },
+      "early": {
+        "alive": 8824,
+        "before_receipt": 665850,
+        "births": 109930,
+        "controller_mutations": 13634,
+        "deaths": 117490,
+        "decisions": 11393612,
+        "ever_signed": 100799,
+        "mutations": 892933,
+        "nonzero_bypassed": 9396606,
+        "physical_ticks": 108646,
+        "restricted": 10727762,
+        "returned": 100037,
+        "signed_meals": 7130303,
+        "started": 126241,
+        "surviving_worlds": 46
+      },
+      "masked": {
+        "alive": 8176,
+        "before_receipt": 778769,
+        "births": 94697,
+        "controller_mutations": 12008,
+        "deaths": 102905,
+        "decisions": 10861590,
+        "ever_signed": 88888,
+        "mutations": 769429,
+        "nonzero_bypassed": 9308634,
+        "physical_ticks": 112170,
+        "restricted": 10861590,
+        "returned": 88592,
+        "signed_meals": 6478862,
+        "started": 111010,
+        "surviving_worlds": 46
+      },
+      "wait": {
+        "alive": 55,
+        "before_receipt": 315809,
+        "births": 1496,
+        "controller_mutations": 193,
+        "deaths": 17825,
+        "decisions": 625035,
+        "ever_signed": 5936,
+        "mutations": 12142,
+        "nonzero_bypassed": 256683,
+        "physical_ticks": 31313,
+        "restricted": 315809,
+        "returned": 5893,
+        "signed_meals": 137050,
+        "started": 17880,
+        "surviving_worlds": 2
+      }
+    },
+    "wait_minus_active": 0,
+    "wait_minus_age": 1
+  },
+  "a5511": {
+    "assigned_per_policy": 64,
+    "local_rows_sha256": "9b2957f8bd68a9c17694cd75d431ddad798a22cb9d2c03f15a562db031fe536c",
+    "masked_minus_early": -4,
+    "ordinary_terminal": "ec1eb66db18df3f90f65535bcf2fd1329f0ce072970c3cf0b6a64fdefea50ea2",
+    "original_gap": 42,
+    "pairs": {
+      "active_age": {
+        "both": 2,
+        "first_only": 0,
+        "neither": 61,
+        "second_only": 1
+      },
+      "active_early": {
+        "both": 1,
+        "first_only": 1,
+        "neither": 15,
+        "second_only": 47
+      },
+      "active_masked": {
+        "both": 2,
+        "first_only": 0,
+        "neither": 20,
+        "second_only": 42
+      },
+      "active_wait": {
+        "both": 0,
+        "first_only": 2,
+        "neither": 62,
+        "second_only": 0
+      },
+      "early_age": {
+        "both": 2,
+        "first_only": 46,
+        "neither": 15,
+        "second_only": 1
+      },
+      "masked_age": {
+        "both": 2,
+        "first_only": 42,
+        "neither": 19,
+        "second_only": 1
+      },
+      "masked_early": {
+        "both": 36,
+        "first_only": 8,
+        "neither": 8,
+        "second_only": 12
+      },
+      "masked_wait": {
+        "both": 0,
+        "first_only": 44,
+        "neither": 20,
+        "second_only": 0
+      },
+      "wait_age": {
+        "both": 0,
+        "first_only": 0,
+        "neither": 61,
+        "second_only": 3
+      },
+      "wait_early": {
+        "both": 0,
+        "first_only": 0,
+        "neither": 16,
+        "second_only": 48
+      }
+    },
+    "panel": "a5511",
+    "public_source": "da8bea95a7261c8ccaf35a1dc5545664e4802c482fbae319c7fc36c6efbf83f4",
+    "recovered_half": false,
+    "totals": {
+      "active": {
+        "alive": 414,
+        "before_receipt": 154318,
+        "births": 4890,
+        "controller_mutations": 657,
+        "deaths": 20860,
+        "decisions": 971041,
+        "ever_signed": 13948,
+        "mutations": 39679,
+        "nonzero_bypassed": 0,
+        "physical_ticks": 35868,
+        "restricted": 0,
+        "returned": 13783,
+        "signed_meals": 360866,
+        "started": 21273,
+        "surviving_worlds": 2
+      },
+      "age": {
+        "alive": 662,
+        "before_receipt": 176733,
+        "births": 8302,
+        "controller_mutations": 1033,
+        "deaths": 24024,
+        "decisions": 1244002,
+        "ever_signed": 16783,
+        "mutations": 67405,
+        "nonzero_bypassed": 21092,
+        "physical_ticks": 36496,
+        "restricted": 49350,
+        "returned": 16550,
+        "signed_meals": 526518,
+        "started": 24684,
+        "surviving_worlds": 3
+      },
+      "early": {
+        "alive": 8576,
+        "before_receipt": 646409,
+        "births": 103194,
+        "controller_mutations": 12694,
+        "deaths": 111002,
+        "decisions": 11304176,
+        "ever_signed": 96555,
+        "mutations": 838538,
+        "nonzero_bypassed": 9212465,
+        "physical_ticks": 112428,
+        "restricted": 10657767,
+        "returned": 95954,
+        "signed_meals": 6841889,
+        "started": 119522,
+        "surviving_worlds": 48
+      },
+      "masked": {
+        "alive": 6143,
+        "before_receipt": 783457,
+        "births": 74966,
+        "controller_mutations": 9416,
+        "deaths": 85207,
+        "decisions": 8702984,
+        "ever_signed": 67696,
+        "mutations": 609223,
+        "nonzero_bypassed": 7465153,
+        "physical_ticks": 108066,
+        "restricted": 8702984,
+        "returned": 67361,
+        "signed_meals": 5020270,
+        "started": 91280,
+        "surviving_worlds": 44
+      },
+      "wait": {
+        "alive": 0,
+        "before_receipt": 315249,
+        "births": 103,
+        "controller_mutations": 7,
+        "deaths": 16487,
+        "decisions": 509207,
+        "ever_signed": 4897,
+        "mutations": 818,
+        "nonzero_bypassed": 254460,
+        "physical_ticks": 27722,
+        "restricted": 315249,
+        "returned": 4826,
+        "signed_meals": 70306,
+        "started": 16487,
+        "surviving_worlds": 0
+      }
+    },
+    "wait_minus_active": -2,
+    "wait_minus_age": -3
+  },
+  "b1155": {
+    "assigned_per_policy": 64,
+    "local_rows_sha256": "aa529108581fcb2c48040e8f7a8a8af3718a7306f05676f124423f37c60959fd",
+    "masked_minus_early": -5,
+    "ordinary_terminal": "5519213cb297257254bcbd69496e33eead376700081ca6dcc02a3060dd4b1974",
+    "original_gap": 46,
+    "pairs": {
+      "active_age": {
+        "both": 2,
+        "first_only": 4,
+        "neither": 53,
+        "second_only": 5
+      },
+      "active_early": {
+        "both": 6,
+        "first_only": 0,
+        "neither": 7,
+        "second_only": 51
+      },
+      "active_masked": {
+        "both": 6,
+        "first_only": 0,
+        "neither": 12,
+        "second_only": 46
+      },
+      "active_wait": {
+        "both": 0,
+        "first_only": 6,
+        "neither": 56,
+        "second_only": 2
+      },
+      "early_age": {
+        "both": 7,
+        "first_only": 50,
+        "neither": 7,
+        "second_only": 0
+      },
+      "masked_age": {
+        "both": 7,
+        "first_only": 45,
+        "neither": 12,
+        "second_only": 0
+      },
+      "masked_early": {
+        "both": 49,
+        "first_only": 3,
+        "neither": 4,
+        "second_only": 8
+      },
+      "masked_wait": {
+        "both": 2,
+        "first_only": 50,
+        "neither": 12,
+        "second_only": 0
+      },
+      "wait_age": {
+        "both": 0,
+        "first_only": 2,
+        "neither": 55,
+        "second_only": 7
+      },
+      "wait_early": {
+        "both": 2,
+        "first_only": 0,
+        "neither": 7,
+        "second_only": 55
+      }
+    },
+    "panel": "b1155",
+    "public_source": "da8bea95a7261c8ccaf35a1dc5545664e4802c482fbae319c7fc36c6efbf83f4",
+    "recovered_half": false,
+    "totals": {
+      "active": {
+        "alive": 1334,
+        "before_receipt": 192963,
+        "births": 17710,
+        "controller_mutations": 2192,
+        "deaths": 32760,
+        "decisions": 2094634,
+        "ever_signed": 26438,
+        "mutations": 144624,
+        "nonzero_bypassed": 0,
+        "physical_ticks": 40035,
+        "restricted": 0,
+        "returned": 26283,
+        "signed_meals": 1000790,
+        "started": 34081,
+        "surviving_worlds": 6
+      },
+      "age": {
+        "alive": 1598,
+        "before_receipt": 231874,
+        "births": 20478,
+        "controller_mutations": 2585,
+        "deaths": 35264,
+        "decisions": 2437249,
+        "ever_signed": 28289,
+        "mutations": 166238,
+        "nonzero_bypassed": 31437,
+        "physical_ticks": 45671,
+        "restricted": 73680,
+        "returned": 28036,
+        "signed_meals": 1151917,
+        "started": 36854,
+        "surviving_worlds": 7
+      },
+      "early": {
+        "alive": 13463,
+        "before_receipt": 815646,
+        "births": 161278,
+        "controller_mutations": 20227,
+        "deaths": 164199,
+        "decisions": 16922040,
+        "ever_signed": 147981,
+        "mutations": 1311772,
+        "nonzero_bypassed": 13926488,
+        "physical_ticks": 123280,
+        "restricted": 16106394,
+        "returned": 147050,
+        "signed_meals": 10351860,
+        "started": 177525,
+        "surviving_worlds": 57
+      },
+      "masked": {
+        "alive": 10842,
+        "before_receipt": 914127,
+        "births": 125259,
+        "controller_mutations": 15604,
+        "deaths": 130801,
+        "decisions": 14146551,
+        "ever_signed": 117121,
+        "mutations": 1017451,
+        "nonzero_bypassed": 12253978,
+        "physical_ticks": 117551,
+        "restricted": 14146551,
+        "returned": 116706,
+        "signed_meals": 8424717,
+        "started": 141564,
+        "surviving_worlds": 52
+      },
+      "wait": {
+        "alive": 90,
+        "before_receipt": 328596,
+        "births": 2894,
+        "controller_mutations": 382,
+        "deaths": 19188,
+        "decisions": 749674,
+        "ever_signed": 7111,
+        "mutations": 23582,
+        "nonzero_bypassed": 270055,
+        "physical_ticks": 32561,
+        "restricted": 328596,
+        "returned": 7041,
+        "signed_meals": 187858,
+        "started": 19276,
+        "surviving_worlds": 2
+      }
+    },
+    "wait_minus_active": -4,
+    "wait_minus_age": -5
+  },
+  "b5511": {
+    "assigned_per_policy": 64,
+    "local_rows_sha256": "432844da300f8c0beda8fb02a15f391f5c74a99d043ef40ab4a96330ed5a34c0",
+    "masked_minus_early": 7,
+    "ordinary_terminal": "f2eb0e40ffc15b996bd74e2745761051772bb50fe93840a5967d674740c9f20c",
+    "original_gap": 54,
+    "pairs": {
+      "active_age": {
+        "both": 1,
+        "first_only": 3,
+        "neither": 55,
+        "second_only": 5
+      },
+      "active_early": {
+        "both": 4,
+        "first_only": 0,
+        "neither": 13,
+        "second_only": 47
+      },
+      "active_masked": {
+        "both": 4,
+        "first_only": 0,
+        "neither": 6,
+        "second_only": 54
+      },
+      "active_wait": {
+        "both": 0,
+        "first_only": 4,
+        "neither": 60,
+        "second_only": 0
+      },
+      "early_age": {
+        "both": 6,
+        "first_only": 45,
+        "neither": 13,
+        "second_only": 0
+      },
+      "masked_age": {
+        "both": 6,
+        "first_only": 52,
+        "neither": 6,
+        "second_only": 0
+      },
+      "masked_early": {
+        "both": 47,
+        "first_only": 11,
+        "neither": 2,
+        "second_only": 4
+      },
+      "masked_wait": {
+        "both": 0,
+        "first_only": 58,
+        "neither": 6,
+        "second_only": 0
+      },
+      "wait_age": {
+        "both": 0,
+        "first_only": 0,
+        "neither": 58,
+        "second_only": 6
+      },
+      "wait_early": {
+        "both": 0,
+        "first_only": 0,
+        "neither": 13,
+        "second_only": 51
+      }
+    },
+    "panel": "b5511",
+    "public_source": "da8bea95a7261c8ccaf35a1dc5545664e4802c482fbae319c7fc36c6efbf83f4",
+    "recovered_half": false,
+    "totals": {
+      "active": {
+        "alive": 862,
+        "before_receipt": 176842,
+        "births": 13527,
+        "controller_mutations": 1646,
+        "deaths": 29049,
+        "decisions": 1644870,
+        "ever_signed": 22295,
+        "mutations": 109485,
+        "nonzero_bypassed": 0,
+        "physical_ticks": 40854,
+        "restricted": 0,
+        "returned": 22135,
+        "signed_meals": 764176,
+        "started": 29898,
+        "surviving_worlds": 4
+      },
+      "age": {
+        "alive": 1162,
+        "before_receipt": 266848,
+        "births": 19256,
+        "controller_mutations": 2435,
+        "deaths": 34478,
+        "decisions": 1900819,
+        "ever_signed": 23517,
+        "mutations": 156697,
+        "nonzero_bypassed": 28566,
+        "physical_ticks": 45912,
+        "restricted": 71235,
+        "returned": 23228,
+        "signed_meals": 971746,
+        "started": 35630,
+        "surviving_worlds": 6
+      },
+      "early": {
+        "alive": 12338,
+        "before_receipt": 788942,
+        "births": 148691,
+        "controller_mutations": 18845,
+        "deaths": 152737,
+        "decisions": 15520326,
+        "ever_signed": 134077,
+        "mutations": 1208623,
+        "nonzero_bypassed": 12632109,
+        "physical_ticks": 118732,
+        "restricted": 14731384,
+        "returned": 133197,
+        "signed_meals": 9421712,
+        "started": 164986,
+        "surviving_worlds": 51
+      },
+      "masked": {
+        "alive": 12333,
+        "before_receipt": 963641,
+        "births": 136990,
+        "controller_mutations": 17083,
+        "deaths": 141041,
+        "decisions": 15466068,
+        "ever_signed": 127117,
+        "mutations": 1112852,
+        "nonzero_bypassed": 13475450,
+        "physical_ticks": 124668,
+        "restricted": 15466068,
+        "returned": 126697,
+        "signed_meals": 9551377,
+        "started": 153278,
+        "surviving_worlds": 58
+      },
+      "wait": {
+        "alive": 0,
+        "before_receipt": 313849,
+        "births": 248,
+        "controller_mutations": 31,
+        "deaths": 16632,
+        "decisions": 539082,
+        "ever_signed": 5084,
+        "mutations": 2070,
+        "nonzero_bypassed": 253783,
+        "physical_ticks": 29331,
+        "restricted": 313849,
+        "returned": 5020,
+        "signed_meals": 83062,
+        "started": 16632,
+        "surviving_worlds": 0
+      }
+    },
+    "wait_minus_active": -4,
+    "wait_minus_age": -6
+  },
+  "x1155": {
+    "assigned_per_policy": 64,
+    "local_rows_sha256": "512396fb57c0753e6eb8b8cfefb127c714b27dfa58eef25a721cede1ce017ea4",
+    "masked_minus_early": 7,
+    "ordinary_terminal": "d909baf5bd8f907908832b3e694ebc49f1cf7960812958f793d26374382dd4f7",
+    "original_gap": 51,
+    "pairs": {
+      "active_age": {
+        "both": 0,
+        "first_only": 2,
+        "neither": 60,
+        "second_only": 2
+      },
+      "active_early": {
+        "both": 2,
+        "first_only": 0,
+        "neither": 18,
+        "second_only": 44
+      },
+      "active_masked": {
+        "both": 2,
+        "first_only": 0,
+        "neither": 11,
+        "second_only": 51
+      },
+      "active_wait": {
+        "both": 0,
+        "first_only": 2,
+        "neither": 62,
+        "second_only": 0
+      },
+      "early_age": {
+        "both": 2,
+        "first_only": 44,
+        "neither": 18,
+        "second_only": 0
+      },
+      "masked_age": {
+        "both": 2,
+        "first_only": 51,
+        "neither": 11,
+        "second_only": 0
+      },
+      "masked_early": {
+        "both": 40,
+        "first_only": 13,
+        "neither": 5,
+        "second_only": 6
+      },
+      "masked_wait": {
+        "both": 0,
+        "first_only": 53,
+        "neither": 11,
+        "second_only": 0
+      },
+      "wait_age": {
+        "both": 0,
+        "first_only": 0,
+        "neither": 62,
+        "second_only": 2
+      },
+      "wait_early": {
+        "both": 0,
+        "first_only": 0,
+        "neither": 18,
+        "second_only": 46
+      }
+    },
+    "panel": "x1155",
+    "public_source": "da8bea95a7261c8ccaf35a1dc5545664e4802c482fbae319c7fc36c6efbf83f4",
+    "recovered_half": false,
+    "totals": {
+      "active": {
+        "alive": 790,
+        "before_receipt": 149105,
+        "births": 6840,
+        "controller_mutations": 809,
+        "deaths": 22434,
+        "decisions": 1142618,
+        "ever_signed": 16537,
+        "mutations": 55359,
+        "nonzero_bypassed": 0,
+        "physical_ticks": 34152,
+        "restricted": 0,
+        "returned": 16398,
+        "signed_meals": 377763,
+        "started": 23219,
+        "surviving_worlds": 2
+      },
+      "age": {
+        "alive": 27,
+        "before_receipt": 132824,
+        "births": 1619,
+        "controller_mutations": 207,
+        "deaths": 17976,
+        "decisions": 638204,
+        "ever_signed": 11675,
+        "mutations": 13288,
+        "nonzero_bypassed": 15722,
+        "physical_ticks": 32157,
+        "restricted": 36001,
+        "returned": 11579,
+        "signed_meals": 187908,
+        "started": 18003,
+        "surviving_worlds": 2
+      },
+      "early": {
+        "alive": 10500,
+        "before_receipt": 584654,
+        "births": 99208,
+        "controller_mutations": 12443,
+        "deaths": 105092,
+        "decisions": 13958698,
+        "ever_signed": 94803,
+        "mutations": 806579,
+        "nonzero_bypassed": 11721967,
+        "physical_ticks": 112785,
+        "restricted": 13374044,
+        "returned": 94295,
+        "signed_meals": 8399157,
+        "started": 115513,
+        "surviving_worlds": 46
+      },
+      "masked": {
+        "alive": 13177,
+        "before_receipt": 829594,
+        "births": 103043,
+        "controller_mutations": 12864,
+        "deaths": 106250,
+        "decisions": 15382847,
+        "ever_signed": 99016,
+        "mutations": 838263,
+        "nonzero_bypassed": 13454352,
+        "physical_ticks": 119040,
+        "restricted": 15382847,
+        "returned": 98716,
+        "signed_meals": 8984746,
+        "started": 119315,
+        "surviving_worlds": 53
+      },
+      "wait": {
+        "alive": 0,
+        "before_receipt": 302036,
+        "births": 106,
+        "controller_mutations": 11,
+        "deaths": 16490,
+        "decisions": 512447,
+        "ever_signed": 5103,
+        "mutations": 895,
+        "nonzero_bypassed": 245960,
+        "physical_ticks": 27822,
+        "restricted": 302036,
+        "returned": 5070,
+        "signed_meals": 69875,
+        "started": 16490,
+        "surviving_worlds": 0
+      }
+    },
+    "wait_minus_active": -2,
+    "wait_minus_age": -2
+  },
+  "x5511": {
+    "assigned_per_policy": 64,
+    "local_rows_sha256": "9ff57a07760c356ac7490005dd5e1901160b011f848acac1c5d92c9607166e76",
+    "masked_minus_early": 6,
+    "ordinary_terminal": "c9a09ddd8884a631ecb6380d1432339478e9ebbf56828042c97a3e0d3f978a93",
+    "original_gap": 54,
+    "pairs": {
+      "active_age": {
+        "both": 0,
+        "first_only": 0,
+        "neither": 60,
+        "second_only": 4
+      },
+      "active_early": {
+        "both": 0,
+        "first_only": 0,
+        "neither": 16,
+        "second_only": 48
+      },
+      "active_masked": {
+        "both": 0,
+        "first_only": 0,
+        "neither": 10,
+        "second_only": 54
+      },
+      "active_wait": {
+        "both": 0,
+        "first_only": 0,
+        "neither": 63,
+        "second_only": 1
+      },
+      "early_age": {
+        "both": 2,
+        "first_only": 46,
+        "neither": 14,
+        "second_only": 2
+      },
+      "masked_age": {
+        "both": 4,
+        "first_only": 50,
+        "neither": 10,
+        "second_only": 0
+      },
+      "masked_early": {
+        "both": 43,
+        "first_only": 11,
+        "neither": 5,
+        "second_only": 5
+      },
+      "masked_wait": {
+        "both": 1,
+        "first_only": 53,
+        "neither": 10,
+        "second_only": 0
+      },
+      "wait_age": {
+        "both": 1,
+        "first_only": 0,
+        "neither": 60,
+        "second_only": 3
+      },
+      "wait_early": {
+        "both": 1,
+        "first_only": 0,
+        "neither": 16,
+        "second_only": 47
+      }
+    },
+    "panel": "x5511",
+    "public_source": "da8bea95a7261c8ccaf35a1dc5545664e4802c482fbae319c7fc36c6efbf83f4",
+    "recovered_half": false,
+    "totals": {
+      "active": {
+        "alive": 0,
+        "before_receipt": 135386,
+        "births": 233,
+        "controller_mutations": 37,
+        "deaths": 16617,
+        "decisions": 502211,
+        "ever_signed": 9671,
+        "mutations": 1837,
+        "nonzero_bypassed": 0,
+        "physical_ticks": 30205,
+        "restricted": 0,
+        "returned": 9566,
+        "signed_meals": 121293,
+        "started": 16617,
+        "surviving_worlds": 0
+      },
+      "age": {
+        "alive": 761,
+        "before_receipt": 165782,
+        "births": 8326,
+        "controller_mutations": 1004,
+        "deaths": 23949,
+        "decisions": 1336333,
+        "ever_signed": 17211,
+        "mutations": 67567,
+        "nonzero_bypassed": 19482,
+        "physical_ticks": 37360,
+        "restricted": 49405,
+        "returned": 17066,
+        "signed_meals": 629742,
+        "started": 24708,
+        "surviving_worlds": 4
+      },
+      "early": {
+        "alive": 10907,
+        "before_receipt": 537293,
+        "births": 95801,
+        "controller_mutations": 11998,
+        "deaths": 101278,
+        "decisions": 13895332,
+        "ever_signed": 92753,
+        "mutations": 777099,
+        "nonzero_bypassed": 11514213,
+        "physical_ticks": 116854,
+        "restricted": 13358039,
+        "returned": 92293,
+        "signed_meals": 8735308,
+        "started": 112110,
+        "surviving_worlds": 48
+      },
+      "masked": {
+        "alive": 12196,
+        "before_receipt": 834361,
+        "births": 102873,
+        "controller_mutations": 12888,
+        "deaths": 107061,
+        "decisions": 15331600,
+        "ever_signed": 98743,
+        "mutations": 835925,
+        "nonzero_bypassed": 13244059,
+        "physical_ticks": 118932,
+        "restricted": 15331600,
+        "returned": 98488,
+        "signed_meals": 8960895,
+        "started": 119182,
+        "surviving_worlds": 54
+      },
+      "wait": {
+        "alive": 258,
+        "before_receipt": 351835,
+        "births": 3569,
+        "controller_mutations": 458,
+        "deaths": 19695,
+        "decisions": 800279,
+        "ever_signed": 7425,
+        "mutations": 28983,
+        "nonzero_bypassed": 286915,
+        "physical_ticks": 29819,
+        "restricted": 351835,
+        "returned": 7341,
+        "signed_meals": 275308,
+        "started": 19948,
+        "surviving_worlds": 1
+      }
+    },
+    "wait_minus_active": 1,
+    "wait_minus_age": -3
+  }
+}

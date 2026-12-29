@@ -1,0 +1,203 @@
+{
+  "assay_seed": 52418813,
+  "carriers": [
+    {
+      "code": "40414101057350351222252432234532074150055656666770237637",
+      "copies": 2,
+      "draw": false,
+      "minimal": 6,
+      "outcomes": {
+        "correct": [
+          984,
+          952,
+          960
+        ],
+        "net": 9826,
+        "reached": [
+          1024,
+          1024,
+          1024
+        ],
+        "survived": 64
+      },
+      "pool": 9100098,
+      "preferred": 1,
+      "reachable": 6,
+      "reverse": true
+    },
+    {
+      "code": "41414101057350151222252432234532074150055656466770237637",
+      "copies": 4,
+      "draw": false,
+      "minimal": 6,
+      "outcomes": {
+        "correct": [
+          984,
+          952,
+          960
+        ],
+        "net": 9826,
+        "reached": [
+          1024,
+          1024,
+          1024
+        ],
+        "survived": 64
+      },
+      "pool": 9100098,
+      "preferred": 1,
+      "reachable": 6,
+      "reverse": true
+    },
+    {
+      "code": "41414101057350351222252032234532074150055656666770237637",
+      "copies": 6,
+      "draw": false,
+      "minimal": 6,
+      "outcomes": {
+        "correct": [
+          984,
+          952,
+          960
+        ],
+        "net": 9826,
+        "reached": [
+          1024,
+          1024,
+          1024
+        ],
+        "survived": 64
+      },
+      "pool": 9100098,
+      "preferred": 1,
+      "reachable": 6,
+      "reverse": true
+    },
+    {
+      "code": "41414101057350351222252432234532074150055256666770237237",
+      "copies": 1,
+      "draw": false,
+      "minimal": 6,
+      "outcomes": {
+        "correct": [
+          984,
+          952,
+          960
+        ],
+        "net": 9826,
+        "reached": [
+          1024,
+          1024,
+          1024
+        ],
+        "survived": 64
+      },
+      "pool": 9100098,
+      "preferred": 1,
+      "reachable": 6,
+      "reverse": true
+    },
+    {
+      "code": "41414101057350351222252432234532074150055656666730237637",
+      "copies": 1,
+      "draw": false,
+      "minimal": 6,
+      "outcomes": {
+        "correct": [
+          984,
+          952,
+          960
+        ],
+        "net": 9826,
+        "reached": [
+          1024,
+          1024,
+          1024
+        ],
+        "survived": 64
+      },
+      "pool": 9100098,
+      "preferred": 1,
+      "reachable": 6,
+      "reverse": true
+    },
+    {
+      "code": "41414101057350351222252432234532074150055656666770237237",
+      "copies": 3,
+      "draw": false,
+      "minimal": 6,
+      "outcomes": {
+        "correct": [
+          984,
+          952,
+          960
+        ],
+        "net": 9826,
+        "reached": [
+          1024,
+          1024,
+          1024
+        ],
+        "survived": 64
+      },
+      "pool": 9100098,
+      "preferred": 1,
+      "reachable": 6,
+      "reverse": true
+    },
+    {
+      "code": "41414101057350351222252432234532074150055656666770237637",
+      "copies": 3,
+      "draw": false,
+      "minimal": 6,
+      "outcomes": {
+        "correct": [
+          984,
+          952,
+          960
+        ],
+        "net": 9826,
+        "reached": [
+          1024,
+          1024,
+          1024
+        ],
+        "survived": 64
+      },
+      "pool": 9100098,
+      "preferred": 1,
+      "reachable": 6,
+      "reverse": true
+    },
+    {
+      "code": "41414101057750151222252432234532074150055656466770237637",
+      "copies": 1,
+      "draw": false,
+      "minimal": 6,
+      "outcomes": {
+        "correct": [
+          984,
+          952,
+          960
+        ],
+        "net": 9826,
+        "reached": [
+          1024,
+          1024,
+          1024
+        ],
+        "survived": 64
+      },
+      "pool": 9100098,
+      "preferred": 1,
+      "reachable": 6,
+      "reverse": true
+    }
+  ],
+  "inspected": 14167,
+  "ledger": "dae8551224d76d1e142296d58eb84c05b36012362d3101d012f2c5725e39f853",
+  "pools": 1,
+  "residents": 21,
+  "sample": "repeat",
+  "types_by_pool": 49367
+}

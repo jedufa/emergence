@@ -1,0 +1,513 @@
+{
+  "arms": {
+    "0_0_16384": {
+      "occupied": 447,
+      "parity_carriers": null,
+      "parity_draws": [],
+      "totals": {
+        "bad": 87414734,
+        "born": 28094234,
+        "choices": 1874826816,
+        "died": 714260,
+        "dropped": 2263883075,
+        "edits": 6686347,
+        "excess": 2102403,
+        "finish": 9439716,
+        "flips": 19289007,
+        "gaps": 308555025,
+        "high": 0,
+        "initial": 9281013,
+        "live": 114432,
+        "proposed": 7021088,
+        "replaced": 27379973,
+        "shocks": 0,
+        "start": 114431,
+        "takes": 790771705
+      }
+    },
+    "0_0_262144": {
+      "occupied": 447,
+      "parity_carriers": null,
+      "parity_draws": [],
+      "totals": {
+        "bad": 1279816268,
+        "born": 466722769,
+        "choices": 29997356797,
+        "died": 9371265,
+        "dropped": 38134108906,
+        "edits": 111113271,
+        "excess": 27695237,
+        "finish": 9548613,
+        "flips": 308409764,
+        "gaps": 4934868934,
+        "high": 0,
+        "initial": 9281013,
+        "live": 114431,
+        "proposed": 116670057,
+        "replaced": 457351504,
+        "shocks": 0,
+        "start": 114431,
+        "takes": 12654442622
+      }
+    },
+    "0_0_524288": {
+      "occupied": 447,
+      "parity_carriers": {},
+      "parity_draws": [],
+      "totals": {
+        "bad": 2452458568,
+        "born": 948969824,
+        "choices": 59994813332,
+        "died": 16972382,
+        "dropped": 77989710443,
+        "edits": 225933529,
+        "excess": 50257524,
+        "finish": 9601111,
+        "flips": 616734819,
+        "gaps": 9867634413,
+        "high": 0,
+        "initial": 9281013,
+        "live": 114432,
+        "proposed": 237231072,
+        "replaced": 931997441,
+        "shocks": 0,
+        "start": 114431,
+        "takes": 25310560491
+      }
+    },
+    "0_0_65536": {
+      "occupied": 447,
+      "parity_carriers": null,
+      "parity_draws": [],
+      "totals": {
+        "bad": 338751270,
+        "born": 113914271,
+        "choices": 7499320392,
+        "died": 2649336,
+        "dropped": 9229564322,
+        "edits": 27114498,
+        "excess": 7813230,
+        "finish": 9482089,
+        "flips": 77138493,
+        "gaps": 1234048752,
+        "high": 0,
+        "initial": 9281013,
+        "live": 114430,
+        "proposed": 28470886,
+        "replaced": 111264936,
+        "shocks": 0,
+        "start": 114431,
+        "takes": 3163041840
+      }
+    },
+    "0_1_16384": {
+      "occupied": 447,
+      "parity_carriers": null,
+      "parity_draws": [],
+      "totals": {
+        "bad": 89556180,
+        "born": 27802082,
+        "choices": 1874824737,
+        "died": 754635,
+        "dropped": 2231190287,
+        "edits": 6616936,
+        "excess": 2233493,
+        "finish": 9396286,
+        "flips": 19291369,
+        "gaps": 308592689,
+        "high": 92167304,
+        "initial": 9281013,
+        "live": 114430,
+        "proposed": 6947972,
+        "replaced": 27047448,
+        "shocks": 0,
+        "start": 114431,
+        "takes": 790970812
+      }
+    },
+    "0_1_262144": {
+      "occupied": 447,
+      "parity_carriers": null,
+      "parity_draws": [],
+      "totals": {
+        "bad": 1301474890,
+        "born": 465486318,
+        "choices": 29997329921,
+        "died": 10430032,
+        "dropped": 37892201442,
+        "edits": 110821764,
+        "excess": 31464785,
+        "finish": 9550424,
+        "flips": 308421587,
+        "gaps": 4935054183,
+        "high": 2855684740,
+        "initial": 9281013,
+        "live": 114432,
+        "proposed": 116362088,
+        "replaced": 455056285,
+        "shocks": 0,
+        "start": 114431,
+        "takes": 12668847747
+      }
+    },
+    "0_1_524288": {
+      "occupied": 447,
+      "parity_carriers": {},
+      "parity_draws": [],
+      "totals": {
+        "bad": 2488234652,
+        "born": 947958663,
+        "choices": 59994762974,
+        "died": 19155725,
+        "dropped": 77640909022,
+        "edits": 225695413,
+        "excess": 58119758,
+        "finish": 9596424,
+        "flips": 616746527,
+        "gaps": 9867824846,
+        "high": 6581242473,
+        "initial": 9281013,
+        "live": 114431,
+        "proposed": 236978521,
+        "replaced": 928802938,
+        "shocks": 0,
+        "start": 114431,
+        "takes": 25341374583
+      }
+    },
+    "0_1_65536": {
+      "occupied": 447,
+      "parity_carriers": null,
+      "parity_draws": [],
+      "totals": {
+        "bad": 349198393,
+        "born": 112588605,
+        "choices": 7499310363,
+        "died": 2883758,
+        "dropped": 9073272515,
+        "edits": 26801071,
+        "excess": 8585345,
+        "finish": 9470669,
+        "flips": 77149629,
+        "gaps": 1234225561,
+        "high": 531931721,
+        "initial": 9281013,
+        "live": 114431,
+        "proposed": 28139600,
+        "replaced": 109704847,
+        "shocks": 0,
+        "start": 114431,
+        "takes": 3164480211
+      }
+    },
+    "1_0_16384": {
+      "occupied": 447,
+      "parity_carriers": null,
+      "parity_draws": [],
+      "totals": {
+        "bad": 128176020,
+        "born": 20962113,
+        "choices": 1874770036,
+        "died": 872212,
+        "dropped": 1607544348,
+        "edits": 4989527,
+        "excess": 2505796,
+        "finish": 9134576,
+        "flips": 19349497,
+        "gaps": 309524332,
+        "high": 0,
+        "initial": 9281013,
+        "live": 114427,
+        "proposed": 5239128,
+        "replaced": 20089905,
+        "shocks": 48909678,
+        "start": 114431,
+        "takes": 790068353
+      }
+    },
+    "1_0_262144": {
+      "occupied": 447,
+      "parity_carriers": null,
+      "parity_draws": [],
+      "totals": {
+        "bad": 2006428197,
+        "born": 341604933,
+        "choices": 29996601581,
+        "died": 11925943,
+        "dropped": 26521184158,
+        "edits": 81327227,
+        "excess": 34074018,
+        "finish": 9207166,
+        "flips": 309477031,
+        "gaps": 4951920833,
+        "high": 0,
+        "initial": 9281013,
+        "live": 114430,
+        "proposed": 85390736,
+        "replaced": 329678991,
+        "shocks": 782651058,
+        "start": 114431,
+        "takes": 12655212718
+      }
+    },
+    "1_0_524288": {
+      "occupied": 447,
+      "parity_carriers": {},
+      "parity_draws": [],
+      "totals": {
+        "bad": 3969900097,
+        "born": 690143292,
+        "choices": 59993468487,
+        "died": 21874730,
+        "dropped": 53910766091,
+        "edits": 164317341,
+        "excess": 62480081,
+        "finish": 9256003,
+        "flips": 618943990,
+        "gaps": 9902968096,
+        "high": 0,
+        "initial": 9281013,
+        "live": 114430,
+        "proposed": 172529914,
+        "replaced": 668268563,
+        "shocks": 1565404163,
+        "start": 114431,
+        "takes": 25337161577
+      }
+    },
+    "1_0_65536": {
+      "occupied": 447,
+      "parity_carriers": null,
+      "parity_draws": [],
+      "totals": {
+        "bad": 507998980,
+        "born": 84392833,
+        "choices": 7499107685,
+        "died": 3296954,
+        "dropped": 6501273276,
+        "edits": 20088660,
+        "excess": 9440680,
+        "finish": 9152793,
+        "flips": 77389754,
+        "gaps": 1238060409,
+        "high": 0,
+        "initial": 9281013,
+        "live": 114427,
+        "proposed": 21092415,
+        "replaced": 81095883,
+        "shocks": 195646931,
+        "start": 114431,
+        "takes": 3159827963
+      }
+    },
+    "1_1_16384": {
+      "occupied": 447,
+      "parity_carriers": null,
+      "parity_draws": [],
+      "totals": {
+        "bad": 129751357,
+        "born": 20737863,
+        "choices": 1874763892,
+        "died": 907454,
+        "dropped": 1583015187,
+        "edits": 4935502,
+        "excess": 2612744,
+        "finish": 9106223,
+        "flips": 19351305,
+        "gaps": 309554325,
+        "high": 79710760,
+        "initial": 9281013,
+        "live": 114429,
+        "proposed": 5182621,
+        "replaced": 19830411,
+        "shocks": 48908520,
+        "start": 114431,
+        "takes": 790144751
+      }
+    },
+    "1_1_262144": {
+      "occupied": 447,
+      "parity_carriers": null,
+      "parity_draws": [],
+      "totals": {
+        "bad": 2035876110,
+        "born": 338171350,
+        "choices": 29996411692,
+        "died": 13642097,
+        "dropped": 26019469789,
+        "edits": 80509046,
+        "excess": 39532637,
+        "finish": 9183986,
+        "flips": 309505356,
+        "gaps": 4952365302,
+        "high": 1959480070,
+        "initial": 9281013,
+        "live": 114432,
+        "proposed": 84532914,
+        "replaced": 324529252,
+        "shocks": 782631407,
+        "start": 114431,
+        "takes": 12650038511
+      }
+    },
+    "1_1_524288": {
+      "occupied": 447,
+      "parity_carriers": {},
+      "parity_draws": [],
+      "totals": {
+        "bad": 4031204073,
+        "born": 682308912,
+        "choices": 59992983592,
+        "died": 26310915,
+        "dropped": 52706734327,
+        "edits": 162450897,
+        "excess": 76523865,
+        "finish": 9199503,
+        "flips": 619005714,
+        "gaps": 9903957344,
+        "high": 4214566084,
+        "initial": 9281013,
+        "live": 114430,
+        "proposed": 170570992,
+        "replaced": 655997998,
+        "shocks": 1565357990,
+        "start": 114431,
+        "takes": 25303196816
+      }
+    },
+    "1_1_65536": {
+      "occupied": 447,
+      "parity_carriers": null,
+      "parity_draws": [],
+      "totals": {
+        "bad": 516942103,
+        "born": 83246337,
+        "choices": 7499072325,
+        "died": 3550803,
+        "dropped": 6368175632,
+        "edits": 19815157,
+        "excess": 10219293,
+        "finish": 9126221,
+        "flips": 77399586,
+        "gaps": 1238218014,
+        "high": 434200417,
+        "initial": 9281013,
+        "live": 114425,
+        "proposed": 20805612,
+        "replaced": 79695540,
+        "shocks": 195640964,
+        "start": 114431,
+        "takes": 3161135360
+      }
+    }
+  },
+  "assigned": 512,
+  "births": {
+    "16384": {
+      "interaction": {
+        "adjusted_p": 6.891623941696118e-08,
+        "losses": 165,
+        "net": 67902,
+        "p": 3.445811970848059e-08,
+        "ties": 65,
+        "wins": 282
+      },
+      "noisy": {
+        "adjusted_p": 3.294210126371479e-91,
+        "losses": 419,
+        "net": -224250,
+        "p": 1.6471050631857396e-91,
+        "ties": 66,
+        "wins": 27
+      },
+      "quiet": {
+        "adjusted_p": 2.545583319122586e-77,
+        "losses": 407,
+        "net": -292152,
+        "p": 1.272791659561293e-77,
+        "ties": 65,
+        "wins": 40
+      }
+    },
+    "65536": {
+      "interaction": {
+        "adjusted_p": 1.8019231979744443e-10,
+        "losses": 155,
+        "net": 179170,
+        "p": 9.009615989872221e-11,
+        "ties": 65,
+        "wins": 292
+      },
+      "noisy": {
+        "adjusted_p": 2.3657422879702617e-79,
+        "losses": 409,
+        "net": -1146496,
+        "p": 1.1828711439851308e-79,
+        "ties": 65,
+        "wins": 38
+      },
+      "quiet": {
+        "adjusted_p": 9.098929746199172e-49,
+        "losses": 373,
+        "net": -1325666,
+        "p": 4.549464873099586e-49,
+        "ties": 65,
+        "wins": 74
+      }
+    },
+    "262144": {
+      "interaction": {
+        "adjusted_p": 6.891623941696118e-08,
+        "losses": 165,
+        "net": -2197132,
+        "p": 3.445811970848059e-08,
+        "ties": 65,
+        "wins": 282
+      },
+      "noisy": {
+        "adjusted_p": 3.7855586570949937e-56,
+        "losses": 383,
+        "net": -3433583,
+        "p": 1.8927793285474969e-56,
+        "ties": 65,
+        "wins": 64
+      },
+      "quiet": {
+        "adjusted_p": 1.0180465832767001e-24,
+        "losses": 331,
+        "net": -1236451,
+        "p": 5.090232916383501e-25,
+        "ties": 65,
+        "wins": 116
+      }
+    },
+    "524288": {
+      "interaction": {
+        "adjusted_p": 6.891623941696118e-08,
+        "losses": 165,
+        "net": -6823219,
+        "p": 3.445811970848059e-08,
+        "ties": 65,
+        "wins": 282
+      },
+      "noisy": {
+        "adjusted_p": 1.0801598102878045e-46,
+        "losses": 370,
+        "net": -7834380,
+        "p": 5.400799051439023e-47,
+        "ties": 65,
+        "wins": 77
+      },
+      "quiet": {
+        "adjusted_p": 3.414987306372329e-19,
+        "losses": 318,
+        "net": -1011161,
+        "p": 1.7074936531861646e-19,
+        "ties": 65,
+        "wins": 129
+      }
+    }
+  },
+  "occupied_initial": 447,
+  "sha256": "bab92f7d3c25df2fc19bd159b3d5c8dd96aba00650293ec04c101e4145fadd11"
+}

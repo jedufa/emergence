@@ -1,0 +1,888 @@
+{
+  "census": "642ea215e25fc4b51e26d81c013eaddf09fa14608b8cbf62fb855e170331fe29",
+  "plan": "254cf2176d293f04e49ad33bbea048217c720785e12541406ba2bb6a99984687",
+  "scores": {
+    "120": {
+      "all": {
+        "all": {
+          "cases": 3080,
+          "hits": 309
+        },
+        "comparisons": 11651,
+        "cross": [
+          [
+            1167,
+            71,
+            2044
+          ],
+          [
+            10,
+            18,
+            49
+          ],
+          [
+            559,
+            83,
+            7650
+          ]
+        ],
+        "farther": {
+          "cases": 972,
+          "hits": 0
+        },
+        "informative": 89,
+        "near_gain": 0.128616,
+        "nearby": {
+          "cases": 2108,
+          "hits": 309
+        },
+        "scores": {
+          "abundance": {
+            "equal_windows": 0.732325,
+            "losses": 3282,
+            "pooled": 0.715003,
+            "ties": 77,
+            "wins": 8292
+          },
+          "adjacent": {
+            "equal_windows": 0.844159,
+            "losses": 1128,
+            "pooled": 0.810703,
+            "ties": 2155,
+            "wins": 8368
+          },
+          "near": {
+            "equal_windows": 0.861847,
+            "losses": 1736,
+            "pooled": 0.843619,
+            "ties": 172,
+            "wins": 9743
+          },
+          "nearest": {
+            "equal_windows": 0.848016,
+            "losses": 616,
+            "pooled": 0.819672,
+            "ties": 2970,
+            "wins": 8065
+          },
+          "recency": {
+            "equal_windows": 0.730235,
+            "losses": 3655,
+            "pooled": 0.685392,
+            "ties": 21,
+            "wins": 7975
+          }
+        },
+        "threshold": true,
+        "windows": 120
+      },
+      "first": {
+        "all": {
+          "cases": 2443,
+          "hits": 252
+        },
+        "comparisons": 10939,
+        "cross": [
+          [
+            1119,
+            66,
+            1916
+          ],
+          [
+            10,
+            18,
+            49
+          ],
+          [
+            535,
+            83,
+            7143
+          ]
+        ],
+        "farther": {
+          "cases": 758,
+          "hits": 0
+        },
+        "informative": 58,
+        "near_gain": 0.127251,
+        "nearby": {
+          "cases": 1685,
+          "hits": 252
+        },
+        "scores": {
+          "abundance": {
+            "equal_windows": 0.742752,
+            "losses": 3101,
+            "pooled": 0.712999,
+            "ties": 77,
+            "wins": 7761
+          },
+          "adjacent": {
+            "equal_windows": 0.847583,
+            "losses": 1087,
+            "pooled": 0.807706,
+            "ties": 2033,
+            "wins": 7819
+          },
+          "near": {
+            "equal_windows": 0.873374,
+            "losses": 1664,
+            "pooled": 0.84025,
+            "ties": 167,
+            "wins": 9108
+          },
+          "nearest": {
+            "equal_windows": 0.84201,
+            "losses": 595,
+            "pooled": 0.814928,
+            "ties": 2859,
+            "wins": 7485
+          },
+          "recency": {
+            "equal_windows": 0.735904,
+            "losses": 3500,
+            "pooled": 0.67913,
+            "ties": 20,
+            "wins": 7419
+          }
+        },
+        "threshold": true,
+        "windows": 60
+      },
+      "second": {
+        "all": {
+          "cases": 637,
+          "hits": 57
+        },
+        "comparisons": 712,
+        "cross": [
+          [
+            48,
+            5,
+            128
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            24,
+            0,
+            507
+          ]
+        ],
+        "farther": {
+          "cases": 214,
+          "hits": 0
+        },
+        "informative": 31,
+        "near_gain": 0.149579,
+        "nearby": {
+          "cases": 423,
+          "hits": 57
+        },
+        "scores": {
+          "abundance": {
+            "equal_windows": 0.712817,
+            "losses": 181,
+            "pooled": 0.745787,
+            "ties": 0,
+            "wins": 531
+          },
+          "adjacent": {
+            "equal_windows": 0.837752,
+            "losses": 41,
+            "pooled": 0.856742,
+            "ties": 122,
+            "wins": 549
+          },
+          "near": {
+            "equal_windows": 0.84028,
+            "losses": 72,
+            "pooled": 0.895365,
+            "ties": 5,
+            "wins": 635
+          },
+          "nearest": {
+            "equal_windows": 0.859254,
+            "losses": 21,
+            "pooled": 0.892556,
+            "ties": 111,
+            "wins": 580
+          },
+          "recency": {
+            "equal_windows": 0.71963,
+            "losses": 155,
+            "pooled": 0.781601,
+            "ties": 1,
+            "wins": 556
+          }
+        },
+        "threshold": true,
+        "windows": 60
+      },
+      "without_longest": {
+        "all": {
+          "cases": 3010,
+          "hits": 303
+        },
+        "comparisons": 11460,
+        "cross": [
+          [
+            1154,
+            71,
+            1966
+          ],
+          [
+            10,
+            18,
+            48
+          ],
+          [
+            558,
+            83,
+            7552
+          ]
+        ],
+        "farther": {
+          "cases": 948,
+          "hits": 0
+        },
+        "informative": 87,
+        "near_gain": 0.123997,
+        "nearby": {
+          "cases": 2062,
+          "hits": 303
+        },
+        "scores": {
+          "abundance": {
+            "equal_windows": 0.734748,
+            "losses": 3191,
+            "pooled": 0.718237,
+            "ties": 76,
+            "wins": 8193
+          },
+          "adjacent": {
+            "equal_windows": 0.841588,
+            "losses": 1119,
+            "pooled": 0.809424,
+            "ties": 2130,
+            "wins": 8211
+          },
+          "near": {
+            "equal_windows": 0.861472,
+            "losses": 1722,
+            "pooled": 0.842234,
+            "ties": 172,
+            "wins": 9566
+          },
+          "nearest": {
+            "equal_windows": 0.845687,
+            "losses": 610,
+            "pooled": 0.818063,
+            "ties": 2950,
+            "wins": 7900
+          },
+          "recency": {
+            "equal_windows": 0.722187,
+            "losses": 3631,
+            "pooled": 0.682286,
+            "ties": 20,
+            "wins": 7809
+          }
+        },
+        "threshold": true,
+        "windows": 120
+      }
+    },
+    "240": {
+      "all": {
+        "all": {
+          "cases": 1527,
+          "hits": 241
+        },
+        "comparisons": 8437,
+        "cross": [
+          [
+            701,
+            55,
+            1422
+          ],
+          [
+            8,
+            11,
+            40
+          ],
+          [
+            432,
+            86,
+            5682
+          ]
+        ],
+        "farther": {
+          "cases": 488,
+          "hits": 3
+        },
+        "informative": 46,
+        "near_gain": 0.1174,
+        "nearby": {
+          "cases": 1039,
+          "hits": 238
+        },
+        "scores": {
+          "abundance": {
+            "equal_windows": 0.719817,
+            "losses": 2178,
+            "pooled": 0.738355,
+            "ties": 59,
+            "wins": 6200
+          },
+          "adjacent": {
+            "equal_windows": 0.807836,
+            "losses": 779,
+            "pooled": 0.79181,
+            "ties": 1955,
+            "wins": 5703
+          },
+          "near": {
+            "equal_windows": 0.873481,
+            "losses": 1141,
+            "pooled": 0.855754,
+            "ties": 152,
+            "wins": 7144
+          },
+          "nearest": {
+            "equal_windows": 0.84137,
+            "losses": 673,
+            "pooled": 0.816463,
+            "ties": 1751,
+            "wins": 6013
+          },
+          "recency": {
+            "equal_windows": 0.71583,
+            "losses": 2714,
+            "pooled": 0.677373,
+            "ties": 16,
+            "wins": 5707
+          }
+        },
+        "threshold": true,
+        "windows": 60
+      },
+      "first": {
+        "all": {
+          "cases": 1201,
+          "hits": 195
+        },
+        "comparisons": 7844,
+        "cross": [
+          [
+            664,
+            51,
+            1316
+          ],
+          [
+            8,
+            11,
+            40
+          ],
+          [
+            417,
+            86,
+            5251
+          ]
+        ],
+        "farther": {
+          "cases": 384,
+          "hits": 3
+        },
+        "informative": 29,
+        "near_gain": 0.114419,
+        "nearby": {
+          "cases": 817,
+          "hits": 192
+        },
+        "scores": {
+          "abundance": {
+            "equal_windows": 0.76019,
+            "losses": 2031,
+            "pooled": 0.737315,
+            "ties": 59,
+            "wins": 5754
+          },
+          "adjacent": {
+            "equal_windows": 0.822303,
+            "losses": 752,
+            "pooled": 0.787736,
+            "ties": 1826,
+            "wins": 5266
+          },
+          "near": {
+            "equal_windows": 0.883314,
+            "losses": 1089,
+            "pooled": 0.851734,
+            "ties": 148,
+            "wins": 6607
+          },
+          "nearest": {
+            "equal_windows": 0.837211,
+            "losses": 650,
+            "pooled": 0.81011,
+            "ties": 1679,
+            "wins": 5515
+          },
+          "recency": {
+            "equal_windows": 0.728049,
+            "losses": 2568,
+            "pooled": 0.671596,
+            "ties": 16,
+            "wins": 5260
+          }
+        },
+        "threshold": true,
+        "windows": 30
+      },
+      "second": {
+        "all": {
+          "cases": 326,
+          "hits": 46
+        },
+        "comparisons": 593,
+        "cross": [
+          [
+            37,
+            4,
+            106
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            15,
+            0,
+            431
+          ]
+        ],
+        "farther": {
+          "cases": 104,
+          "hits": 0
+        },
+        "informative": 17,
+        "near_gain": 0.15683,
+        "nearby": {
+          "cases": 222,
+          "hits": 46
+        },
+        "scores": {
+          "abundance": {
+            "equal_windows": 0.650946,
+            "losses": 147,
+            "pooled": 0.752108,
+            "ties": 0,
+            "wins": 446
+          },
+          "adjacent": {
+            "equal_windows": 0.783158,
+            "losses": 27,
+            "pooled": 0.8457,
+            "ties": 129,
+            "wins": 437
+          },
+          "near": {
+            "equal_windows": 0.856708,
+            "losses": 52,
+            "pooled": 0.908938,
+            "ties": 4,
+            "wins": 537
+          },
+          "nearest": {
+            "equal_windows": 0.848465,
+            "losses": 23,
+            "pooled": 0.900506,
+            "ties": 72,
+            "wins": 498
+          },
+          "recency": {
+            "equal_windows": 0.694985,
+            "losses": 146,
+            "pooled": 0.753794,
+            "ties": 0,
+            "wins": 447
+          }
+        },
+        "threshold": true,
+        "windows": 30
+      },
+      "without_longest": {
+        "all": {
+          "cases": 1494,
+          "hits": 239
+        },
+        "comparisons": 8293,
+        "cross": [
+          [
+            693,
+            53,
+            1358
+          ],
+          [
+            8,
+            11,
+            39
+          ],
+          [
+            429,
+            86,
+            5616
+          ]
+        ],
+        "farther": {
+          "cases": 477,
+          "hits": 3
+        },
+        "informative": 45,
+        "near_gain": 0.111902,
+        "nearby": {
+          "cases": 1017,
+          "hits": 236
+        },
+        "scores": {
+          "abundance": {
+            "equal_windows": 0.727284,
+            "losses": 2104,
+            "pooled": 0.742795,
+            "ties": 58,
+            "wins": 6131
+          },
+          "adjacent": {
+            "equal_windows": 0.819281,
+            "losses": 772,
+            "pooled": 0.79133,
+            "ties": 1917,
+            "wins": 5604
+          },
+          "near": {
+            "equal_windows": 0.874994,
+            "losses": 1130,
+            "pooled": 0.854697,
+            "ties": 150,
+            "wins": 7013
+          },
+          "nearest": {
+            "equal_windows": 0.84515,
+            "losses": 665,
+            "pooled": 0.815447,
+            "ties": 1731,
+            "wins": 5897
+          },
+          "recency": {
+            "equal_windows": 0.72579,
+            "losses": 2691,
+            "pooled": 0.674545,
+            "ties": 16,
+            "wins": 5586
+          }
+        },
+        "threshold": true,
+        "windows": 60
+      }
+    },
+    "60": {
+      "all": {
+        "all": {
+          "cases": 6175,
+          "hits": 358
+        },
+        "comparisons": 14345,
+        "cross": [
+          [
+            1626,
+            87,
+            2573
+          ],
+          [
+            26,
+            21,
+            73
+          ],
+          [
+            611,
+            91,
+            9237
+          ]
+        ],
+        "farther": {
+          "cases": 1958,
+          "hits": 0
+        },
+        "informative": 148,
+        "near_gain": 0.138271,
+        "nearby": {
+          "cases": 4217,
+          "hits": 358
+        },
+        "scores": {
+          "abundance": {
+            "equal_windows": 0.709233,
+            "losses": 4286,
+            "pooled": 0.697037,
+            "ties": 120,
+            "wins": 9939
+          },
+          "adjacent": {
+            "equal_windows": 0.8284,
+            "losses": 1361,
+            "pooled": 0.831265,
+            "ties": 2119,
+            "wins": 10865
+          },
+          "near": {
+            "equal_windows": 0.845087,
+            "losses": 2263,
+            "pooled": 0.835308,
+            "ties": 199,
+            "wins": 11883
+          },
+          "nearest": {
+            "equal_windows": 0.827195,
+            "losses": 486,
+            "pooled": 0.823039,
+            "ties": 4105,
+            "wins": 9754
+          },
+          "recency": {
+            "equal_windows": 0.733622,
+            "losses": 4688,
+            "pooled": 0.672325,
+            "ties": 25,
+            "wins": 9632
+          }
+        },
+        "threshold": true,
+        "windows": 240
+      },
+      "first": {
+        "all": {
+          "cases": 4932,
+          "hits": 294
+        },
+        "comparisons": 13536,
+        "cross": [
+          [
+            1557,
+            80,
+            2416
+          ],
+          [
+            26,
+            21,
+            72
+          ],
+          [
+            584,
+            91,
+            8689
+          ]
+        ],
+        "farther": {
+          "cases": 1546,
+          "hits": 0
+        },
+        "informative": 104,
+        "near_gain": 0.136636,
+        "nearby": {
+          "cases": 3386,
+          "hits": 294
+        },
+        "scores": {
+          "abundance": {
+            "equal_windows": 0.715236,
+            "losses": 4053,
+            "pooled": 0.696181,
+            "ties": 119,
+            "wins": 9364
+          },
+          "adjacent": {
+            "equal_windows": 0.845984,
+            "losses": 1303,
+            "pooled": 0.830489,
+            "ties": 1983,
+            "wins": 10250
+          },
+          "near": {
+            "equal_windows": 0.859193,
+            "losses": 2167,
+            "pooled": 0.832816,
+            "ties": 192,
+            "wins": 11177
+          },
+          "nearest": {
+            "equal_windows": 0.834902,
+            "losses": 458,
+            "pooled": 0.820294,
+            "ties": 3949,
+            "wins": 9129
+          },
+          "recency": {
+            "equal_windows": 0.733029,
+            "losses": 4511,
+            "pooled": 0.665854,
+            "ties": 24,
+            "wins": 9001
+          }
+        },
+        "threshold": true,
+        "windows": 120
+      },
+      "second": {
+        "all": {
+          "cases": 1243,
+          "hits": 64
+        },
+        "comparisons": 809,
+        "cross": [
+          [
+            69,
+            7,
+            157
+          ],
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            27,
+            0,
+            548
+          ]
+        ],
+        "farther": {
+          "cases": 412,
+          "hits": 0
+        },
+        "informative": 44,
+        "near_gain": 0.165637,
+        "nearby": {
+          "cases": 831,
+          "hits": 64
+        },
+        "scores": {
+          "abundance": {
+            "equal_windows": 0.695042,
+            "losses": 233,
+            "pooled": 0.711372,
+            "ties": 1,
+            "wins": 575
+          },
+          "adjacent": {
+            "equal_windows": 0.786839,
+            "losses": 58,
+            "pooled": 0.844252,
+            "ties": 136,
+            "wins": 615
+          },
+          "near": {
+            "equal_windows": 0.811744,
+            "losses": 96,
+            "pooled": 0.877009,
+            "ties": 7,
+            "wins": 706
+          },
+          "nearest": {
+            "equal_windows": 0.808978,
+            "losses": 28,
+            "pooled": 0.868974,
+            "ties": 156,
+            "wins": 625
+          },
+          "recency": {
+            "equal_windows": 0.735024,
+            "losses": 177,
+            "pooled": 0.780593,
+            "ties": 1,
+            "wins": 631
+          }
+        },
+        "threshold": true,
+        "windows": 120
+      },
+      "without_longest": {
+        "all": {
+          "cases": 6035,
+          "hits": 351
+        },
+        "comparisons": 14126,
+        "cross": [
+          [
+            1608,
+            85,
+            2493
+          ],
+          [
+            26,
+            21,
+            73
+          ],
+          [
+            607,
+            91,
+            9122
+          ]
+        ],
+        "farther": {
+          "cases": 1909,
+          "hits": 0
+        },
+        "informative": 141,
+        "near_gain": 0.134964,
+        "nearby": {
+          "cases": 4126,
+          "hits": 351
+        },
+        "scores": {
+          "abundance": {
+            "equal_windows": 0.711908,
+            "losses": 4186,
+            "pooled": 0.69942,
+            "ties": 120,
+            "wins": 9820
+          },
+          "adjacent": {
+            "equal_windows": 0.832814,
+            "losses": 1349,
+            "pooled": 0.830702,
+            "ties": 2085,
+            "wins": 10692
+          },
+          "near": {
+            "equal_windows": 0.85718,
+            "losses": 2241,
+            "pooled": 0.834383,
+            "ties": 197,
+            "wins": 11688
+          },
+          "nearest": {
+            "equal_windows": 0.838617,
+            "losses": 478,
+            "pooled": 0.822066,
+            "ties": 4071,
+            "wins": 9577
+          },
+          "recency": {
+            "equal_windows": 0.731696,
+            "losses": 4657,
+            "pooled": 0.669475,
+            "ties": 24,
+            "wins": 9445
+          }
+        },
+        "threshold": true,
+        "windows": 240
+      }
+    }
+  }
+}

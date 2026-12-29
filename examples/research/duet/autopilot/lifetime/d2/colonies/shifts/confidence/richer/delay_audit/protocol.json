@@ -1,0 +1,39 @@
+{
+  "registered_environment": {
+    "registered": "2026-12-29T15:45:56.342Z",
+    "pool": [
+      12000095,
+      12100096
+    ],
+    "codes": [
+      "11141431340007052370020527373343320445177763502331704570",
+      "14616613130207151101127764160630743355262723066164607500"
+    ],
+    "strong": [
+      2,
+      6
+    ],
+    "history": [
+      "GGL....GG",
+      "GGG....LG"
+    ],
+    "cues": [
+      0,
+      0,
+      0,
+      2,
+      2,
+      2,
+      2,
+      0,
+      0
+    ],
+    "hazard": 0.03125,
+    "historyAccuracy": 0.125,
+    "trial": "Compare expected net before death and reproduction on 192 signed events. Start state0 with equal paying signs. Hidden sign may switch before every signed event with probability 1/32 independent of blank hazard. Fair signed offer, independent 1/8 error. Pause after each except last with probability 1/5 uniformly 1 to 5. Each blank flips good sign independently at probability h=0, 1/32,1/8,1/4,1/2, plus sweep [0,1/2] steps of 1/256; otherwise all prices and transitions same. Compare changing only the strong state blank as in HOLD.md. Hypothesize positive at 0, negative at .5 for both, quantify crossover and any nonmonotone response. Controls remove all pauses, and allow no signal error on signed events. Neither controller sees the hidden state. Additional comparison keep probability of change across each pause fixed irrespective of its duration or match average switch frequency. Keep post-commit analysis separate."
+  },
+  "finite": {
+    "utc": "2026-12-29T15:47:32.299Z",
+    "plan": "Boundary above omits death. Independently compute expected outcome with lethal threshold at zero and terminal overshoot included, as in HOLD.md. 192 scheduled offers. Verify infinite-budget version, no-gap and short exact controls. Predict energetic benefit at zero and cost by 1/32 blank volatility for both. Prespecify compare sign of survival difference at zero; expect lower survival here, based on the finite Monte Carlo observation but not independently sampled. Compare boundary approximate with monotone bracket [0,1/8]. For averaged hazard intervention compute signed rule hazard such that total expected probability that underlying signed opportunities differ equals 1/32 in both settings where that signed hazard is nonnegative. Report whether result holds."
+  }
+}

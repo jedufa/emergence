@@ -1,0 +1,30 @@
+{
+  "assignments": {
+    "level": {
+      "assigned": 256,
+      "eligible": 18620,
+      "ineligible": 0,
+      "lost": 186,
+      "tested": 70
+    },
+    "order": {
+      "assigned": 256,
+      "eligible": 15595,
+      "ineligible": 0,
+      "lost": 198,
+      "tested": 58
+    }
+  },
+  "audit_sha256": "68397875f6eb58c863907c625eb8f9629f0dfe2a529bd65bed30084792d4909d",
+  "fits_sha256": "02792f27e37801e636898a5d7477a47045f646b2b4e6720fea255d646028b34a",
+  "members": 34215,
+  "plan_sha256": "75a5e26680a50fcba183762d2feda30ed486bb9a3e5a2aff8d6e01b7105be900",
+  "predictions": {
+    "fewer_nearest": true,
+    "no_all160": true,
+    "some_new": true,
+    "some_seen_only": false
+  },
+  "scores_sha256": "2188f0545be8e4c7a4c434cf3e57e57531bb90b389b0eef63cc50b6693b4b22d",
+  "tree_sha256": "0b4f64cfe72709cebc0ef20707f6d3de2e6fbe8bd48c2e7153bc88ca309725a2"
+}

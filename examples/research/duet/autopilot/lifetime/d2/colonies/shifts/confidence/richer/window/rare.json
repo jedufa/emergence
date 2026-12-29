@@ -1,0 +1,25 @@
+{
+  "arenas": 8192,
+  "assignments": 16384,
+  "child": {
+    "censored": 1,
+    "empty": 0,
+    "established": 549,
+    "lost": 7642
+  },
+  "decisions": 1992751508,
+  "parent": {
+    "censored": 2,
+    "empty": 0,
+    "established": 518,
+    "lost": 7672
+  },
+  "sha256": "665ad1754517198766fd95693e3145ae7819a1f62ba73fda1679922c524cc516",
+  "sign": {
+    "losses": 393,
+    "net": 31,
+    "p": 0.2939122429258376,
+    "ties": 7375,
+    "wins": 424
+  }
+}

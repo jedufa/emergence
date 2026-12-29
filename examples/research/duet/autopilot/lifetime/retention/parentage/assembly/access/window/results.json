@@ -1,0 +1,117 @@
+{
+  "assembly_sha256": "e71736ae268d5295444fe2f36da744174865b52bb43a1c51892a7b67aea51a58",
+  "birth_ticks": [
+    58550,
+    58570,
+    58616,
+    58911,
+    59303,
+    59364
+  ],
+  "births": 43746,
+  "boundaries": 14401,
+  "counts_sha256": "deb238273b351c410abccabe29fb4121b49afff1049a3dd20556afb79e552405",
+  "deaths": 43771,
+  "distinct_passing_pairs": 203,
+  "entry_intact_passes": 0,
+  "focal_birth_ticks": [
+    58550,
+    58570,
+    58616,
+    58911,
+    59303,
+    59364
+  ],
+  "identical_passes": 0,
+  "identical_tests": 582,
+  "native": {
+    "exits_sha256": "00a8929856a2f34c8d2de546d9b8f6caf0121dcfe382169bcc812a59dee052da",
+    "sources": {
+      "alt": "e9cc83afdda737f64e48f372bd6aa4e517af2a9126f62332029d187a7181932f",
+      "main": "4f4f4e1117b44226c6b19570520cd05e4cd28afb3fa84b68976a82bfea2c7a01"
+    },
+    "transmission_sha256": "59f499b757945dcd7122ad194076fe72407aadef10d988762c40b77c9129c7e7"
+  },
+  "plan_sha256": "8efd77b2dd38482e86491c1336998992bca6155464a384728f81e18b3deeda7d",
+  "prediction": false,
+  "protocol": "duet.access.window.v1",
+  "same_tick_replacements": 34793,
+  "windows": {
+    "donors": {
+      "endpoint": 0,
+      "entry": 273,
+      "first": 57600,
+      "first_peak": 58673,
+      "intervals": [
+        [
+          57600,
+          59554
+        ]
+      ],
+      "last": 59554,
+      "occupied": 1955,
+      "peak": 1004,
+      "permanently_empty": 59555,
+      "temporary_gaps": 0
+    },
+    "focal_donors": {
+      "endpoint": 0,
+      "entry": 3,
+      "first": 57600,
+      "first_peak": 58673,
+      "intervals": [
+        [
+          57600,
+          59554
+        ]
+      ],
+      "last": 59554,
+      "occupied": 1955,
+      "peak": 890,
+      "permanently_empty": 59555,
+      "temporary_gaps": 0
+    },
+    "focal_living": {
+      "endpoint": 0,
+      "entry": 0,
+      "first": 58550,
+      "first_peak": 58616,
+      "intervals": [
+        [
+          58550,
+          59307
+        ],
+        [
+          59364,
+          59369
+        ]
+      ],
+      "last": 59369,
+      "occupied": 764,
+      "peak": 3,
+      "permanently_empty": 59370,
+      "temporary_gaps": 1
+    },
+    "living": {
+      "endpoint": 0,
+      "entry": 0,
+      "first": 58550,
+      "first_peak": 58616,
+      "intervals": [
+        [
+          58550,
+          59307
+        ],
+        [
+          59364,
+          59369
+        ]
+      ],
+      "last": 59369,
+      "occupied": 764,
+      "peak": 3,
+      "permanently_empty": 59370,
+      "temporary_gaps": 1
+    }
+  }
+}

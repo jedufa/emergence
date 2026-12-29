@@ -1,0 +1,1028 @@
+{
+  "winners": {
+    "full": {
+      "A": 6,
+      "T": 100,
+      "net": 2470,
+      "optima": 4,
+      "codes": 4096,
+      "ticks": 2280
+    },
+    "additive": {
+      "A": 7,
+      "T": 102,
+      "net": -844,
+      "optima": 2,
+      "codes": 3584,
+      "ticks": 2280
+    },
+    "no_gain": {
+      "A": 0,
+      "T": 0,
+      "net": -2280,
+      "optima": 28,
+      "codes": 256,
+      "ticks": 2280
+    },
+    "no_cue_update": {
+      "A": 6,
+      "T": 165,
+      "net": -1315,
+      "optima": 1,
+      "codes": 256,
+      "ticks": 2280
+    },
+    "no_state_update": {
+      "A": 6,
+      "T": 102,
+      "net": 2470,
+      "optima": 1,
+      "codes": 256,
+      "ticks": 2280
+    },
+    "no_state_action": {
+      "A": 0,
+      "T": 0,
+      "net": -2280,
+      "optima": 256,
+      "codes": 1024,
+      "ticks": 2280
+    },
+    "no_cue_action": {
+      "A": 0,
+      "T": 0,
+      "net": -2280,
+      "optima": 320,
+      "codes": 1024,
+      "ticks": 2280
+    }
+  },
+  "optimal_codes": [
+    [
+      6,
+      100
+    ],
+    [
+      6,
+      102
+    ],
+    [
+      6,
+      228
+    ],
+    [
+      6,
+      230
+    ]
+  ],
+  "landscape": {
+    "strict": {
+      "starts": 3064,
+      "from_zero": []
+    },
+    "neutral_allowed": {
+      "starts": 3814,
+      "from_zero": [
+        [
+          0,
+          0,
+          -2280
+        ],
+        [
+          0,
+          4,
+          -2280
+        ],
+        [
+          2,
+          4,
+          -2246
+        ],
+        [
+          6,
+          4,
+          -1215
+        ],
+        [
+          6,
+          68,
+          -367
+        ],
+        [
+          6,
+          100,
+          2470
+        ]
+      ]
+    },
+    "lower_no_better_neighbor": 323,
+    "uniform_improvement_probability": 0.259468171,
+    "zero_probability": 0.0,
+    "always_optimal": 238
+  },
+  "tests": {
+    "training": {
+      "lifetimes": 32,
+      "phase_sizes": [
+        740,
+        798,
+        742
+      ],
+      "totals": {
+        "full": {
+          "ticks": 2280,
+          "net": 2470,
+          "gathers": 1142,
+          "gains": 1062,
+          "changes": 80,
+          "masked": 0,
+          "correct": 2122,
+          "phase0": 710,
+          "phase1": 735,
+          "phase2": 677,
+          "paired_full_win_tie_loss": [
+            0,
+            16,
+            0
+          ]
+        },
+        "additive": {
+          "ticks": 2280,
+          "net": -844,
+          "gathers": 1708,
+          "gains": 1116,
+          "changes": 80,
+          "masked": 0,
+          "correct": 1664,
+          "phase0": 542,
+          "phase1": 583,
+          "phase2": 539,
+          "paired_full_win_tie_loss": [
+            16,
+            0,
+            0
+          ]
+        },
+        "no_gain": {
+          "ticks": 2280,
+          "net": -2280,
+          "gathers": 0,
+          "gains": 0,
+          "changes": 0,
+          "masked": 0,
+          "correct": 1140,
+          "phase0": 370,
+          "phase1": 399,
+          "phase2": 371,
+          "paired_full_win_tie_loss": [
+            16,
+            0,
+            0
+          ]
+        },
+        "no_cue_update": {
+          "ticks": 2280,
+          "net": -1315,
+          "gathers": 1093,
+          "gains": 718,
+          "changes": 1562,
+          "masked": 0,
+          "correct": 1483,
+          "phase0": 490,
+          "phase1": 513,
+          "phase2": 480,
+          "paired_full_win_tie_loss": [
+            16,
+            0,
+            0
+          ]
+        },
+        "no_state_update": {
+          "ticks": 2280,
+          "net": 2470,
+          "gathers": 1142,
+          "gains": 1062,
+          "changes": 80,
+          "masked": 0,
+          "correct": 2122,
+          "phase0": 710,
+          "phase1": 735,
+          "phase2": 677,
+          "paired_full_win_tie_loss": [
+            0,
+            16,
+            0
+          ]
+        },
+        "no_state_action": {
+          "ticks": 2280,
+          "net": -2280,
+          "gathers": 0,
+          "gains": 0,
+          "changes": 0,
+          "masked": 0,
+          "correct": 1140,
+          "phase0": 370,
+          "phase1": 399,
+          "phase2": 371,
+          "paired_full_win_tie_loss": [
+            16,
+            0,
+            0
+          ]
+        },
+        "no_cue_action": {
+          "ticks": 2280,
+          "net": -2280,
+          "gathers": 0,
+          "gains": 0,
+          "changes": 0,
+          "masked": 0,
+          "correct": 1140,
+          "phase0": 370,
+          "phase1": 399,
+          "phase2": 371,
+          "paired_full_win_tie_loss": [
+            16,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "fair": {
+      "lifetimes": 256,
+      "phase_sizes": [
+        7710,
+        7146,
+        7096
+      ],
+      "totals": {
+        "full": {
+          "ticks": 21952,
+          "net": 25208,
+          "gathers": 10968,
+          "gains": 10328,
+          "changes": 640,
+          "masked": 0,
+          "correct": 20664,
+          "phase0": 7447,
+          "phase1": 6643,
+          "phase2": 6574,
+          "paired_full_win_tie_loss": [
+            0,
+            128,
+            0
+          ]
+        },
+        "additive": {
+          "ticks": 21952,
+          "net": -8745,
+          "gathers": 16499,
+          "gains": 10725,
+          "changes": 640,
+          "masked": 0,
+          "correct": 15927,
+          "phase0": 5706,
+          "phase1": 5134,
+          "phase2": 5087,
+          "paired_full_win_tie_loss": [
+            128,
+            0,
+            0
+          ]
+        },
+        "no_gain": {
+          "ticks": 21952,
+          "net": -21952,
+          "gathers": 0,
+          "gains": 0,
+          "changes": 0,
+          "masked": 0,
+          "correct": 10976,
+          "phase0": 3855,
+          "phase1": 3573,
+          "phase2": 3548,
+          "paired_full_win_tie_loss": [
+            128,
+            0,
+            0
+          ]
+        },
+        "no_cue_update": {
+          "ticks": 21952,
+          "net": -11735,
+          "gathers": 11077,
+          "gains": 7313,
+          "changes": 14639,
+          "masked": 0,
+          "correct": 14525,
+          "phase0": 5130,
+          "phase1": 4725,
+          "phase2": 4670,
+          "paired_full_win_tie_loss": [
+            128,
+            0,
+            0
+          ]
+        },
+        "no_state_update": {
+          "ticks": 21952,
+          "net": 25208,
+          "gathers": 10968,
+          "gains": 10328,
+          "changes": 640,
+          "masked": 0,
+          "correct": 20664,
+          "phase0": 7447,
+          "phase1": 6643,
+          "phase2": 6574,
+          "paired_full_win_tie_loss": [
+            0,
+            128,
+            0
+          ]
+        },
+        "no_state_action": {
+          "ticks": 21952,
+          "net": -21952,
+          "gathers": 0,
+          "gains": 0,
+          "changes": 0,
+          "masked": 0,
+          "correct": 10976,
+          "phase0": 3855,
+          "phase1": 3573,
+          "phase2": 3548,
+          "paired_full_win_tie_loss": [
+            128,
+            0,
+            0
+          ]
+        },
+        "no_cue_action": {
+          "ticks": 21952,
+          "net": -21952,
+          "gathers": 0,
+          "gains": 0,
+          "changes": 0,
+          "masked": 0,
+          "correct": 10976,
+          "phase0": 3855,
+          "phase1": 3573,
+          "phase2": 3548,
+          "paired_full_win_tie_loss": [
+            128,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "persistent": {
+      "lifetimes": 256,
+      "phase_sizes": [
+        7112,
+        7026,
+        7300
+      ],
+      "totals": {
+        "full": {
+          "ticks": 21438,
+          "net": 17624,
+          "gathers": 9298,
+          "gains": 8679,
+          "changes": 619,
+          "masked": 0,
+          "correct": 18779,
+          "phase0": 6652,
+          "phase1": 5928,
+          "phase2": 6199,
+          "paired_full_win_tie_loss": [
+            0,
+            128,
+            0
+          ]
+        },
+        "additive": {
+          "ticks": 21438,
+          "net": -12315,
+          "gathers": 15639,
+          "gains": 9883,
+          "changes": 635,
+          "masked": 0,
+          "correct": 14846,
+          "phase0": 5255,
+          "phase1": 4685,
+          "phase2": 4906,
+          "paired_full_win_tie_loss": [
+            128,
+            0,
+            0
+          ]
+        },
+        "no_gain": {
+          "ticks": 21438,
+          "net": -21438,
+          "gathers": 0,
+          "gains": 0,
+          "changes": 0,
+          "masked": 0,
+          "correct": 10719,
+          "phase0": 3556,
+          "phase1": 3513,
+          "phase2": 3650,
+          "paired_full_win_tie_loss": [
+            128,
+            0,
+            0
+          ]
+        },
+        "no_cue_update": {
+          "ticks": 21438,
+          "net": -7884,
+          "gathers": 14682,
+          "gains": 9694,
+          "changes": 11744,
+          "masked": 0,
+          "correct": 15425,
+          "phase0": 5127,
+          "phase1": 5045,
+          "phase2": 5253,
+          "paired_full_win_tie_loss": [
+            126,
+            0,
+            2
+          ]
+        },
+        "no_state_update": {
+          "ticks": 21438,
+          "net": 17624,
+          "gathers": 9298,
+          "gains": 8679,
+          "changes": 619,
+          "masked": 0,
+          "correct": 18779,
+          "phase0": 6652,
+          "phase1": 5928,
+          "phase2": 6199,
+          "paired_full_win_tie_loss": [
+            0,
+            128,
+            0
+          ]
+        },
+        "no_state_action": {
+          "ticks": 21438,
+          "net": -21438,
+          "gathers": 0,
+          "gains": 0,
+          "changes": 0,
+          "masked": 0,
+          "correct": 10719,
+          "phase0": 3556,
+          "phase1": 3513,
+          "phase2": 3650,
+          "paired_full_win_tie_loss": [
+            128,
+            0,
+            0
+          ]
+        },
+        "no_cue_action": {
+          "ticks": 21438,
+          "net": -21438,
+          "gathers": 0,
+          "gains": 0,
+          "changes": 0,
+          "masked": 0,
+          "correct": 10719,
+          "phase0": 3556,
+          "phase1": 3513,
+          "phase2": 3650,
+          "paired_full_win_tie_loss": [
+            128,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "flip10": {
+      "lifetimes": 256,
+      "phase_sizes": [
+        7680,
+        7712,
+        7476
+      ],
+      "totals": {
+        "full": {
+          "ticks": 22868,
+          "net": 4019,
+          "gathers": 11399,
+          "gains": 8890,
+          "changes": 2509,
+          "masked": 0,
+          "correct": 19495,
+          "phase0": 6713,
+          "phase1": 6486,
+          "phase2": 6296,
+          "paired_full_win_tie_loss": [
+            0,
+            128,
+            0
+          ]
+        },
+        "additive": {
+          "ticks": 22868,
+          "net": -20468,
+          "gathers": 16308,
+          "gains": 9713,
+          "changes": 3389,
+          "masked": 0,
+          "correct": 15392,
+          "phase0": 5180,
+          "phase1": 5159,
+          "phase2": 5053,
+          "paired_full_win_tie_loss": [
+            128,
+            0,
+            0
+          ]
+        },
+        "no_gain": {
+          "ticks": 22868,
+          "net": -22868,
+          "gathers": 0,
+          "gains": 0,
+          "changes": 0,
+          "masked": 0,
+          "correct": 11434,
+          "phase0": 3840,
+          "phase1": 3856,
+          "phase2": 3738,
+          "paired_full_win_tie_loss": [
+            128,
+            0,
+            0
+          ]
+        },
+        "no_cue_update": {
+          "ticks": 22868,
+          "net": -20384,
+          "gathers": 11316,
+          "gains": 6808,
+          "changes": 16060,
+          "masked": 0,
+          "correct": 14322,
+          "phase0": 4830,
+          "phase1": 4820,
+          "phase2": 4672,
+          "paired_full_win_tie_loss": [
+            128,
+            0,
+            0
+          ]
+        },
+        "no_state_update": {
+          "ticks": 22868,
+          "net": 4019,
+          "gathers": 11399,
+          "gains": 8890,
+          "changes": 2509,
+          "masked": 0,
+          "correct": 19495,
+          "phase0": 6713,
+          "phase1": 6486,
+          "phase2": 6296,
+          "paired_full_win_tie_loss": [
+            0,
+            128,
+            0
+          ]
+        },
+        "no_state_action": {
+          "ticks": 22868,
+          "net": -22868,
+          "gathers": 0,
+          "gains": 0,
+          "changes": 0,
+          "masked": 0,
+          "correct": 11434,
+          "phase0": 3840,
+          "phase1": 3856,
+          "phase2": 3738,
+          "paired_full_win_tie_loss": [
+            128,
+            0,
+            0
+          ]
+        },
+        "no_cue_action": {
+          "ticks": 22868,
+          "net": -22868,
+          "gathers": 0,
+          "gains": 0,
+          "changes": 0,
+          "masked": 0,
+          "correct": 11434,
+          "phase0": 3840,
+          "phase1": 3856,
+          "phase2": 3738,
+          "paired_full_win_tie_loss": [
+            128,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "flip25": {
+      "lifetimes": 256,
+      "phase_sizes": [
+        7088,
+        6982,
+        7018
+      ],
+      "totals": {
+        "full": {
+          "ticks": 21088,
+          "net": -19196,
+          "gathers": 10468,
+          "gains": 6264,
+          "changes": 4204,
+          "masked": 0,
+          "correct": 15004,
+          "phase0": 5096,
+          "phase1": 4922,
+          "phase2": 4986,
+          "paired_full_win_tie_loss": [
+            0,
+            128,
+            0
+          ]
+        },
+        "additive": {
+          "ticks": 21088,
+          "net": -29712,
+          "gathers": 14576,
+          "gains": 7784,
+          "changes": 5791,
+          "masked": 0,
+          "correct": 12730,
+          "phase0": 4278,
+          "phase1": 4160,
+          "phase2": 4292,
+          "paired_full_win_tie_loss": [
+            122,
+            1,
+            5
+          ]
+        },
+        "no_gain": {
+          "ticks": 21088,
+          "net": -21088,
+          "gathers": 0,
+          "gains": 0,
+          "changes": 0,
+          "masked": 0,
+          "correct": 10544,
+          "phase0": 3544,
+          "phase1": 3491,
+          "phase2": 3509,
+          "paired_full_win_tie_loss": [
+            78,
+            0,
+            50
+          ]
+        },
+        "no_cue_update": {
+          "ticks": 21088,
+          "net": -27618,
+          "gathers": 10526,
+          "gains": 5596,
+          "changes": 15492,
+          "masked": 0,
+          "correct": 12164,
+          "phase0": 4085,
+          "phase1": 3991,
+          "phase2": 4088,
+          "paired_full_win_tie_loss": [
+            112,
+            1,
+            15
+          ]
+        },
+        "no_state_update": {
+          "ticks": 21088,
+          "net": -19196,
+          "gathers": 10468,
+          "gains": 6264,
+          "changes": 4204,
+          "masked": 0,
+          "correct": 15004,
+          "phase0": 5096,
+          "phase1": 4922,
+          "phase2": 4986,
+          "paired_full_win_tie_loss": [
+            0,
+            128,
+            0
+          ]
+        },
+        "no_state_action": {
+          "ticks": 21088,
+          "net": -21088,
+          "gathers": 0,
+          "gains": 0,
+          "changes": 0,
+          "masked": 0,
+          "correct": 10544,
+          "phase0": 3544,
+          "phase1": 3491,
+          "phase2": 3509,
+          "paired_full_win_tie_loss": [
+            78,
+            0,
+            50
+          ]
+        },
+        "no_cue_action": {
+          "ticks": 21088,
+          "net": -21088,
+          "gathers": 0,
+          "gains": 0,
+          "changes": 0,
+          "masked": 0,
+          "correct": 10544,
+          "phase0": 3544,
+          "phase1": 3491,
+          "phase2": 3509,
+          "paired_full_win_tie_loss": [
+            78,
+            0,
+            50
+          ]
+        }
+      }
+    },
+    "mask": {
+      "lifetimes": 256,
+      "phase_sizes": [
+        7972,
+        8216,
+        8494
+      ],
+      "totals": {
+        "full": {
+          "ticks": 24682,
+          "net": 6794,
+          "gathers": 12300,
+          "gains": 9798,
+          "changes": 4409,
+          "masked": 6912,
+          "correct": 19637,
+          "phase0": 6458,
+          "phase1": 6462,
+          "phase2": 6717,
+          "paired_full_win_tie_loss": [
+            0,
+            128,
+            0
+          ]
+        },
+        "additive": {
+          "ticks": 24682,
+          "net": -19724,
+          "gathers": 18466,
+          "gains": 11185,
+          "changes": 4423,
+          "masked": 6912,
+          "correct": 16245,
+          "phase0": 5298,
+          "phase1": 5353,
+          "phase2": 5594,
+          "paired_full_win_tie_loss": [
+            128,
+            0,
+            0
+          ]
+        },
+        "no_gain": {
+          "ticks": 24682,
+          "net": -24682,
+          "gathers": 0,
+          "gains": 0,
+          "changes": 0,
+          "masked": 6912,
+          "correct": 12341,
+          "phase0": 3986,
+          "phase1": 4108,
+          "phase2": 4247,
+          "paired_full_win_tie_loss": [
+            128,
+            0,
+            0
+          ]
+        },
+        "no_cue_update": {
+          "ticks": 24682,
+          "net": -20088,
+          "gathers": 12338,
+          "gains": 7580,
+          "changes": 18856,
+          "masked": 6912,
+          "correct": 15163,
+          "phase0": 4881,
+          "phase1": 5049,
+          "phase2": 5233,
+          "paired_full_win_tie_loss": [
+            128,
+            0,
+            0
+          ]
+        },
+        "no_state_update": {
+          "ticks": 24682,
+          "net": 6794,
+          "gathers": 12300,
+          "gains": 9798,
+          "changes": 4409,
+          "masked": 6912,
+          "correct": 19637,
+          "phase0": 6458,
+          "phase1": 6462,
+          "phase2": 6717,
+          "paired_full_win_tie_loss": [
+            0,
+            128,
+            0
+          ]
+        },
+        "no_state_action": {
+          "ticks": 24682,
+          "net": -24682,
+          "gathers": 0,
+          "gains": 0,
+          "changes": 0,
+          "masked": 6912,
+          "correct": 12341,
+          "phase0": 3986,
+          "phase1": 4108,
+          "phase2": 4247,
+          "paired_full_win_tie_loss": [
+            128,
+            0,
+            0
+          ]
+        },
+        "no_cue_action": {
+          "ticks": 24682,
+          "net": -24682,
+          "gathers": 0,
+          "gains": 0,
+          "changes": 0,
+          "masked": 6912,
+          "correct": 12341,
+          "phase0": 3986,
+          "phase1": 4108,
+          "phase2": 4247,
+          "paired_full_win_tie_loss": [
+            128,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "shuffled": {
+      "lifetimes": 256,
+      "phase_sizes": [
+        7432,
+        7730,
+        7034
+      ],
+      "totals": {
+        "full": {
+          "ticks": 22196,
+          "net": -33985,
+          "gathers": 11099,
+          "gains": 5492,
+          "changes": 5607,
+          "masked": 0,
+          "correct": 11317,
+          "phase0": 3703,
+          "phase1": 4046,
+          "phase2": 3568,
+          "paired_full_win_tie_loss": [
+            0,
+            128,
+            0
+          ]
+        },
+        "additive": {
+          "ticks": 22196,
+          "net": -37844,
+          "gathers": 14916,
+          "gains": 7397,
+          "changes": 7485,
+          "masked": 0,
+          "correct": 11090,
+          "phase0": 3642,
+          "phase1": 3961,
+          "phase2": 3487,
+          "paired_full_win_tie_loss": [
+            99,
+            0,
+            29
+          ]
+        },
+        "no_gain": {
+          "ticks": 22196,
+          "net": -22196,
+          "gathers": 0,
+          "gains": 0,
+          "changes": 0,
+          "masked": 0,
+          "correct": 11098,
+          "phase0": 3716,
+          "phase1": 3865,
+          "phase2": 3517,
+          "paired_full_win_tie_loss": [
+            1,
+            0,
+            127
+          ]
+        },
+        "no_cue_update": {
+          "ticks": 22196,
+          "net": -33830,
+          "gathers": 11130,
+          "gains": 5523,
+          "changes": 16673,
+          "masked": 0,
+          "correct": 11140,
+          "phase0": 3693,
+          "phase1": 3931,
+          "phase2": 3516,
+          "paired_full_win_tie_loss": [
+            63,
+            1,
+            64
+          ]
+        },
+        "no_state_update": {
+          "ticks": 22196,
+          "net": -33985,
+          "gathers": 11099,
+          "gains": 5492,
+          "changes": 5607,
+          "masked": 0,
+          "correct": 11317,
+          "phase0": 3703,
+          "phase1": 4046,
+          "phase2": 3568,
+          "paired_full_win_tie_loss": [
+            0,
+            128,
+            0
+          ]
+        },
+        "no_state_action": {
+          "ticks": 22196,
+          "net": -22196,
+          "gathers": 0,
+          "gains": 0,
+          "changes": 0,
+          "masked": 0,
+          "correct": 11098,
+          "phase0": 3716,
+          "phase1": 3865,
+          "phase2": 3517,
+          "paired_full_win_tie_loss": [
+            1,
+            0,
+            127
+          ]
+        },
+        "no_cue_action": {
+          "ticks": 22196,
+          "net": -22196,
+          "gathers": 0,
+          "gains": 0,
+          "changes": 0,
+          "masked": 0,
+          "correct": 11098,
+          "phase0": 3716,
+          "phase1": 3865,
+          "phase2": 3517,
+          "paired_full_win_tie_loss": [
+            1,
+            0,
+            127
+          ]
+        }
+      }
+    }
+  }
+}

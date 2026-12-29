@@ -1,0 +1,73 @@
+{
+  "all": {
+    "draw_order": {
+      "both": 1,
+      "exposed": 20,
+      "losses": 6,
+      "net": 13,
+      "p": 0.01463329792022705,
+      "reliable": 7,
+      "ties": 487,
+      "wins": 19
+    },
+    "n": 512,
+    "occupied": {
+      "both": 427,
+      "exposed": 427,
+      "losses": 19,
+      "net": -19,
+      "p": 3.814697265625e-06,
+      "reliable": 446,
+      "ties": 493,
+      "wins": 0
+    },
+    "pool_gradient": {
+      "both": 0,
+      "exposed": 12,
+      "losses": 1,
+      "net": 11,
+      "p": 0.00341796875,
+      "reliable": 1,
+      "ties": 499,
+      "wins": 12
+    }
+  },
+  "assigned": 512,
+  "bodies": 114175,
+  "census_sha256": "ecfbe9be3b9b743e5e561615f74170b5ca464ab9c0912a394cf4bbd2eb9d323c",
+  "distinct": 51626,
+  "mutual": {
+    "draw_order": {
+      "both": 1,
+      "exposed": 20,
+      "losses": 6,
+      "net": 13,
+      "p": 0.01463329792022705,
+      "reliable": 7,
+      "ties": 402,
+      "wins": 19
+    },
+    "n": 427,
+    "occupied": {
+      "both": 427,
+      "exposed": 427,
+      "losses": 0,
+      "net": 0,
+      "p": 1.0,
+      "reliable": 427,
+      "ties": 427,
+      "wins": 0
+    },
+    "pool_gradient": {
+      "both": 0,
+      "exposed": 12,
+      "losses": 1,
+      "net": 11,
+      "p": 0.00341796875,
+      "reliable": 1,
+      "ties": 414,
+      "wins": 12
+    }
+  },
+  "warm_sha256": "72ac0d152283057ab2dffc6f7276661126b1ac3623a7ae10f96d86f6782c363c"
+}

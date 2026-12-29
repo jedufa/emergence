@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>After the pause · Emergence</title>
+<style>
+*{box-sizing:border-box}body{background:#f7f6f1;color:#102e36;margin:auto;padding:28px 5%;max-width:980px;font:17px/1.5 system-ui,sans-serif}
+header,.row,.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header,.k,small{font:650 12px/1.5 system-ui;letter-spacing:1px;text-transform:uppercase;color:#46636a}
+header{border-bottom:1px solid #b6c8c8;padding-bottom:12px}h1{font:500 clamp(36px,6.6vw,63px)/1.07 Georgia,serif;letter-spacing:-1px;margin:26px 0 14px}
+p{margin:8px 0 18px;max-width:75ch}strong{font-weight:680}
+section{padding:21px 24px;margin:18px 0;background:#fff;border:1px solid #d6e0df;border-radius:14px}
+h2{font-size:21px;line-height:1.24;margin:6px 0 12px}b{color:#006d65}svg{display:block;width:100%;margin-top:16px;cursor:crosshair}
+button,input{cursor:pointer;accent-color:#057b73}input{width:100%;margin:16px 0}
+button{color:#123d47;background:#fff;border:1px solid #9db7b9;border-radius:7px;padding:8px 12px;font:600 15px system-ui}
+button:hover,button[aria-pressed=true]{color:white;background:#143d47}
+#returns{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 15px}#returns button{min-width:36px;padding:7px}
+#returns [data-miss=true]{border:2px solid #bb4f25}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:#425761}.legend span::before{content:'';display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:2px;background:var(--c)}
+#detail{background:#eef6f4;border-left:4px solid #09867b;padding:15px 16px;min-height:130px}
+#detail p{margin:4px 0 0}.foot{border-top:1px solid #bed3d1;padding:13px 0;font-size:13px}
+aside{font-size:15px;color:#37565a}a{color:#006c68}
+@media(max-width:600px){body{padding:20px 4%;font-size:16px}section{padding:14px}#returns button{min-width:28px;padding:6px}#returns{gap:4px}.row{gap:6px}button{font-size:14px}}
+</style>
+<header><span>Emergence / Lifetime learning</span><span>29 Dec 2026</span></header>
+<h1>What happened after the pause?</h1>
+<p>One digital cell lived through nine returns of food. It chose correctly <strong>eight times</strong>. When we replayed those decisions with the preference it had before each pause, it chose correctly <strong>once</strong>.</p>
+<section>
+<div class="row"><strong>82 observed ticks</strong><small>Pool 5000345 · Generation 916</small></div>
+<svg id="plot" viewBox="0 0 820 174" role="img" aria-label="Energy over 82 recorded ticks. Pale bars show interruptions."></svg>
+<div class="legend"><span style="--c:#0b756c">Energy after choice</span><span style="--c:#d4e4e6">No food</span><span style="--c:#b14425">Harmful gather</span></div>
+<input type="range" min="0" max="81" value="10" id="cursor" aria-label="Observed tick">
+<div class="row"><button id="prev">← Back</button><strong id="tick"></strong><button id="next">Next →</button></div>
+<p class="k" style="margin:22px 0 5px">Jump to a return of food</p>
+<div id="returns"></div>
+<div id="detail" aria-live="polite"></div>
+</section>
+<h2>How did it work?</h2>
+<p>The cell could remember a preferred scent and whether it had already switched during a pause. A harmful meal changed its preference. The first empty tick also changed it. More empty ticks left it alone. Its descendants would inherit the rule and start with a fresh memory.</p>
+<p>The world usually switched which food paid during a pause. Occasionally it switched again before the next meal. Select the orange outlined return to see the mistake.</p>
+<h2>What did the comparison prove?</h2>
+<p>Each replay changes just one decision. It starts at the same tick, with the same energy and offer. It does not roll forward into an invented second life. The cell was alive at the cutoff with 37 energy and no offspring yet.</p>
+<p>We chose this lineage for inspection after it passed a demanding test. In the mixed-length experiment, 7 of 512 populations contained the rule at the end. One randomly sampled survivor per occupied population found it once. These observations describe a simplified environment with two food cues and four possible memory states.</p>
+<div class="foot"><span>Source · Recorded decisions from the ancestry audit</span><span>Offline research viewer</span></div>
+<script>
+const data=D2_DATA_HERE;
+const by=id=>document.getElementById(id),tone=x=>x===1?'B':'A',what=x=>x?'gather':'rest';
+const returns=data.map((v,i)=>v[7]===null?-1:i).filter(i=>i>=0);
+const points=data.map((d,i)=>(10*i+5)+','+(159-3*(d[3]+d[6]))).join(' ');
+const chart=data.map(([t,c,h,b,s,e,n],i)=>!c?'<rect x="'+(10*i)+'" width="10" height="164" fill="#d4e4e6"/>':e&&n<0?'<circle r="5" cx="'+(10*i+5)+'" cy="'+(159-3*(b+n))+'" fill="#b14425"/>':'').join('');
+by('plot').innerHTML=chart+'<polyline fill="none" stroke="#0b756c" stroke-width="2.5" points="'+points+'"/><path id="marker" stroke="#0a2737" stroke-width="2"/><circle id="point" r="6" stroke="white" stroke-width="2" fill="#0a2737"/>';
+const buttons=returns.map((i,k)=>{let b=document.createElement('button');b.textContent=k+1;b.onclick=()=>show(i);by('returns').appendChild(b);let d=data[i];b.dataset.miss=(Boolean(d[5])!==(d[1]===d[2]));return b});
+function show(i){
+ i=Math.min(81,Math.max(0,i));by('cursor').value=i;
+ const [tick,cue,h,b,s,e,n,shadow]=data[i], x=10*i+5;
+ by('marker').setAttribute('d','M'+x+' 0v164');by('point').setAttribute('cx',x);by('point').setAttribute('cy',159-3*(b+n));
+ by('tick').textContent='Tick '+tick.toLocaleString('en-US')+' · '+(i+1)+'/82';
+ buttons.forEach((v,k)=>v.setAttribute('aria-pressed',String(i===returns[k])));
+ let right=Boolean(e)===(cue===h),title=cue?'Scent '+tone(cue)+' · '+what(e)+' · '+(right?'correct':'mistake'):'No food · rest';
+ let text=cue?'It preferred '+tone(s%2?1:-1)+'. Only scent '+tone(h)+' paid on this tick.':'The preference '+(i&&data[i-1][1]?'switches now':'stays unchanged')+'.';
+ text+=' Energy went from '+b+' to '+(b+n)+'.';
+ if(shadow!==null){const diff=shadow?(cue===h?6:-10):-1;text+=' Keeping its earlier preference would make it '+what(shadow)+' and finish this tick with '+(b+diff)+' energy.'}
+ by('detail').innerHTML='<strong>'+title+'</strong><p>'+text+'</p>';
+}
+by('cursor').oninput=e=>show(+e.target.value);by('prev').onclick=()=>show(+by('cursor').value-1);by('next').onclick=()=>show(+by('cursor').value+1);
+by('plot').onclick=e=>show(Math.floor((e.clientX-by('plot').getBoundingClientRect().left)*82/by('plot').getBoundingClientRect().width));show(returns[0]);
+</script></html>

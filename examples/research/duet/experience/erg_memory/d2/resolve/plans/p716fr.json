@@ -1,0 +1,40 @@
+{
+  "alternative": "The net loss concentrates in one group.",
+  "analysis_id": "duet.matched_survival.v1",
+  "arms": [
+    {
+      "arm_id": "fresh",
+      "intervention": 0,
+      "law": 0,
+      "mode": 2
+    },
+    {
+      "arm_id": "p716fr",
+      "intervention": 2,
+      "law": 0,
+      "mode": 2
+    }
+  ],
+  "budget": {
+    "max_artifact_bytes": 4294967296,
+    "max_elapsed_seconds": 1200,
+    "max_gpu_seconds": 900,
+    "max_logical_world_ticks": 103104000
+  },
+  "challenge_ticks": 14400,
+  "control_arm": "fresh",
+  "design_role": "exploratory",
+  "engine_sha256": "134232be2ef8b2263668a2ec01992acc9f1bfad4fc58f1644ffa36100cc4ef51",
+  "falsifier": "Two or fewer positive groups for a comparison reject that prediction.",
+  "fields_per_founder": 1,
+  "founders": 716,
+  "hypothesis": "Substitution shortens challenge duration in several disjoint groups.",
+  "max_batch_width": 128,
+  "parent_job_id": null,
+  "parent_snapshot_id": null,
+  "prediction": "Ordinary and row-three withdrawal each exceed substitution in three or more of four sets.",
+  "prefix_ticks": 57600,
+  "question": "Do older readings support failed challenge populations across groups? Historical cut 716, pair fr.",
+  "question_id": "d2-resolve-p716fr",
+  "template": "duet.vector4.panel.v1"
+}

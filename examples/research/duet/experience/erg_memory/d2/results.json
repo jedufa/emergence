@@ -1,0 +1,877 @@
+{
+  "breakdown": {
+    "0_38": {
+      "assigned": 38,
+      "modes": {
+        "B": {
+          "both": 0,
+          "bounded_ticks": [
+            -86394,
+            100793
+          ],
+          "entered": 7,
+          "failed_both": 6,
+          "feasible_ticks": [
+            -86394,
+            100793
+          ],
+          "ordinary": 1,
+          "substituted": 0,
+          "ticks": null
+        },
+        "C": {
+          "both": 0,
+          "bounded_ticks": [
+            -57596,
+            100793
+          ],
+          "entered": 7,
+          "failed_both": 4,
+          "feasible_ticks": [
+            -57596,
+            100793
+          ],
+          "ordinary": 3,
+          "substituted": 0,
+          "ticks": null
+        },
+        "F": {
+          "both": 0,
+          "bounded_ticks": [
+            -100793,
+            100793
+          ],
+          "entered": 7,
+          "failed_both": 7,
+          "feasible_ticks": [
+            -100793,
+            100793
+          ],
+          "ordinary": 0,
+          "substituted": 0,
+          "ticks": null
+        }
+      },
+      "work": {}
+    },
+    "0_792": {
+      "assigned": 792,
+      "modes": {
+        "B": {
+          "both": 0,
+          "entered": 161,
+          "failed_both": 152,
+          "joint_failure_ticks_bounds": [
+            -3243,
+            126348
+          ],
+          "left_only_survivors": 9,
+          "minimum_joint_failures_favoring_left": 0,
+          "minimum_joint_failures_favoring_right": 0,
+          "ordinary": 9,
+          "per_assigned": 159.53030303030303,
+          "per_entrant": 784.7701863354038,
+          "right_only_survivors": 0,
+          "substituted": 0,
+          "ticks": 126348
+        },
+        "C": {
+          "both": 0,
+          "entered": 161,
+          "failed_both": 138,
+          "joint_failure_ticks_bounds": [
+            -16807,
+            314370
+          ],
+          "left_only_survivors": 23,
+          "minimum_joint_failures_favoring_left": 0,
+          "minimum_joint_failures_favoring_right": 0,
+          "ordinary": 23,
+          "per_assigned": 396.9318181818182,
+          "per_entrant": 1952.608695652174,
+          "right_only_survivors": 0,
+          "substituted": 0,
+          "ticks": 314370
+        },
+        "F": {
+          "both": 0,
+          "entered": 159,
+          "failed_both": 151,
+          "joint_failure_ticks_bounds": [
+            12535,
+            127727
+          ],
+          "left_only_survivors": 8,
+          "minimum_joint_failures_favoring_left": 1,
+          "minimum_joint_failures_favoring_right": 0,
+          "ordinary": 8,
+          "per_assigned": 161.27146464646464,
+          "per_entrant": 803.3144654088051,
+          "right_only_survivors": 0,
+          "substituted": 0,
+          "ticks": 127727
+        }
+      },
+      "work": {
+        "B": 10135989,
+        "C": 10340838,
+        "F": 10032486,
+        "LB": 10009641,
+        "LC": 10026468,
+        "LF": 9904759
+      }
+    },
+    "1024_2048": {
+      "assigned": 1024,
+      "modes": {
+        "B": {
+          "both": 0,
+          "entered": 241,
+          "failed_both": 223,
+          "joint_failure_ticks_bounds": [
+            -1291,
+            257891
+          ],
+          "left_only_survivors": 18,
+          "minimum_joint_failures_favoring_left": 0,
+          "minimum_joint_failures_favoring_right": 0,
+          "ordinary": 18,
+          "per_assigned": 251.8466796875,
+          "per_entrant": 1070.0871369294605,
+          "right_only_survivors": 0,
+          "substituted": 0,
+          "ticks": 257891
+        },
+        "C": {
+          "both": 0,
+          "entered": 241,
+          "failed_both": 218,
+          "joint_failure_ticks_bounds": [
+            -8938,
+            322239
+          ],
+          "left_only_survivors": 23,
+          "minimum_joint_failures_favoring_left": 0,
+          "minimum_joint_failures_favoring_right": 0,
+          "ordinary": 23,
+          "per_assigned": 314.6865234375,
+          "per_entrant": 1337.091286307054,
+          "right_only_survivors": 0,
+          "substituted": 0,
+          "ticks": 322239
+        },
+        "F": {
+          "both": 0,
+          "entered": 241,
+          "failed_both": 221,
+          "joint_failure_ticks_bounds": [
+            -12385,
+            275595
+          ],
+          "left_only_survivors": 20,
+          "minimum_joint_failures_favoring_left": 0,
+          "minimum_joint_failures_favoring_right": 0,
+          "ordinary": 20,
+          "per_assigned": 269.1357421875,
+          "per_entrant": 1143.5477178423237,
+          "right_only_survivors": 0,
+          "substituted": 0,
+          "ticks": 275595
+        }
+      },
+      "work": {
+        "B": 15081061,
+        "C": 15148157,
+        "F": 15098320,
+        "LB": 14823170,
+        "LC": 14825918,
+        "LF": 14822725
+      }
+    },
+    "2048_4096": {
+      "assigned": 2048,
+      "modes": {
+        "B": {
+          "both": 0,
+          "entered": 463,
+          "failed_both": 437,
+          "joint_failure_ticks_bounds": [
+            -21383,
+            352991
+          ],
+          "left_only_survivors": 26,
+          "minimum_joint_failures_favoring_left": 0,
+          "minimum_joint_failures_favoring_right": 0,
+          "ordinary": 26,
+          "per_assigned": 172.35888671875,
+          "per_entrant": 762.3995680345572,
+          "right_only_survivors": 0,
+          "substituted": 0,
+          "ticks": 352991
+        },
+        "C": {
+          "both": 0,
+          "entered": 458,
+          "failed_both": 425,
+          "joint_failure_ticks_bounds": [
+            -2891,
+            472276
+          ],
+          "left_only_survivors": 33,
+          "minimum_joint_failures_favoring_left": 0,
+          "minimum_joint_failures_favoring_right": 0,
+          "ordinary": 33,
+          "per_assigned": 230.603515625,
+          "per_entrant": 1031.1703056768558,
+          "right_only_survivors": 0,
+          "substituted": 0,
+          "ticks": 472276
+        },
+        "F": {
+          "both": 0,
+          "entered": 461,
+          "failed_both": 429,
+          "joint_failure_ticks_bounds": [
+            -22871,
+            437897
+          ],
+          "left_only_survivors": 32,
+          "minimum_joint_failures_favoring_left": 0,
+          "minimum_joint_failures_favoring_right": 0,
+          "ordinary": 32,
+          "per_assigned": 213.81689453125,
+          "per_entrant": 949.8850325379609,
+          "right_only_survivors": 0,
+          "substituted": 0,
+          "ticks": 437897
+        }
+      },
+      "work": {
+        "B": 28862685,
+        "C": 28704526,
+        "F": 28835545,
+        "LB": 28509694,
+        "LC": 28232250,
+        "LF": 28397648
+      }
+    },
+    "38_792": {
+      "assigned": 754,
+      "modes": {
+        "B": {
+          "both": 0,
+          "bounded_ticks": [
+            25555,
+            212742
+          ],
+          "entered": 154,
+          "failed_both": 146,
+          "feasible_ticks": [
+            -2102254,
+            2217446
+          ],
+          "ordinary": 8,
+          "substituted": 0,
+          "ticks": null
+        },
+        "C": {
+          "both": 0,
+          "bounded_ticks": [
+            213577,
+            371966
+          ],
+          "entered": 154,
+          "failed_both": 134,
+          "feasible_ticks": [
+            -1929466,
+            2217446
+          ],
+          "ordinary": 20,
+          "substituted": 0,
+          "ticks": null
+        },
+        "F": {
+          "both": 0,
+          "bounded_ticks": [
+            26934,
+            228520
+          ],
+          "entered": 152,
+          "failed_both": 144,
+          "feasible_ticks": [
+            -2073456,
+            2188648
+          ],
+          "ordinary": 8,
+          "substituted": 0,
+          "ticks": null
+        }
+      },
+      "work": {}
+    },
+    "4096_6144": {
+      "assigned": 2048,
+      "modes": {
+        "B": {
+          "both": 0,
+          "entered": 460,
+          "failed_both": 431,
+          "joint_failure_ticks_bounds": [
+            -14131,
+            403440
+          ],
+          "left_only_survivors": 29,
+          "minimum_joint_failures_favoring_left": 0,
+          "minimum_joint_failures_favoring_right": 0,
+          "ordinary": 29,
+          "per_assigned": 196.9921875,
+          "per_entrant": 877.0434782608696,
+          "right_only_survivors": 0,
+          "substituted": 0,
+          "ticks": 403440
+        },
+        "C": {
+          "both": 0,
+          "entered": 459,
+          "failed_both": 414,
+          "joint_failure_ticks_bounds": [
+            -26322,
+            621633
+          ],
+          "left_only_survivors": 45,
+          "minimum_joint_failures_favoring_left": 0,
+          "minimum_joint_failures_favoring_right": 0,
+          "ordinary": 45,
+          "per_assigned": 303.53173828125,
+          "per_entrant": 1354.3202614379086,
+          "right_only_survivors": 0,
+          "substituted": 0,
+          "ticks": 621633
+        },
+        "F": {
+          "both": 0,
+          "entered": 458,
+          "failed_both": 433,
+          "joint_failure_ticks_bounds": [
+            -4425,
+            355550
+          ],
+          "left_only_survivors": 25,
+          "minimum_joint_failures_favoring_left": 0,
+          "minimum_joint_failures_favoring_right": 0,
+          "ordinary": 25,
+          "per_assigned": 173.6083984375,
+          "per_entrant": 776.3100436681223,
+          "right_only_survivors": 0,
+          "substituted": 0,
+          "ticks": 355550
+        }
+      },
+      "work": {
+        "B": 28735336,
+        "C": 28903911,
+        "F": 28578080,
+        "LB": 28331896,
+        "LC": 28282278,
+        "LF": 28222530
+      }
+    },
+    "6144_8192": {
+      "assigned": 2048,
+      "modes": {
+        "B": {
+          "both": 1,
+          "entered": 471,
+          "failed_both": 433,
+          "joint_failure_ticks_bounds": [
+            -15333,
+            517430
+          ],
+          "left_only_survivors": 37,
+          "minimum_joint_failures_favoring_left": 0,
+          "minimum_joint_failures_favoring_right": 0,
+          "ordinary": 38,
+          "per_assigned": 252.6513671875,
+          "per_entrant": 1098.5774946921445,
+          "right_only_survivors": 0,
+          "substituted": 1,
+          "ticks": 517430
+        },
+        "C": {
+          "both": 0,
+          "entered": 476,
+          "failed_both": 438,
+          "joint_failure_ticks_bounds": [
+            -26330,
+            520832
+          ],
+          "left_only_survivors": 38,
+          "minimum_joint_failures_favoring_left": 0,
+          "minimum_joint_failures_favoring_right": 0,
+          "ordinary": 38,
+          "per_assigned": 254.3125,
+          "per_entrant": 1094.18487394958,
+          "right_only_survivors": 0,
+          "substituted": 0,
+          "ticks": 520832
+        },
+        "F": {
+          "both": 0,
+          "entered": 474,
+          "failed_both": 441,
+          "joint_failure_ticks_bounds": [
+            -13826,
+            461341
+          ],
+          "left_only_survivors": 33,
+          "minimum_joint_failures_favoring_left": 0,
+          "minimum_joint_failures_favoring_right": 0,
+          "ordinary": 33,
+          "per_assigned": 225.26416015625,
+          "per_entrant": 973.2932489451476,
+          "right_only_survivors": 0,
+          "substituted": 0,
+          "ticks": 461341
+        }
+      },
+      "work": {
+        "B": 29551053,
+        "C": 29809772,
+        "F": 29643290,
+        "LB": 29033623,
+        "LC": 29288940,
+        "LF": 29181949
+      }
+    },
+    "792_1024": {
+      "assigned": 232,
+      "modes": {
+        "B": {
+          "both": 0,
+          "entered": 46,
+          "failed_both": 45,
+          "joint_failure_ticks_bounds": [
+            400,
+            14799
+          ],
+          "left_only_survivors": 1,
+          "minimum_joint_failures_favoring_left": 1,
+          "minimum_joint_failures_favoring_right": 0,
+          "ordinary": 1,
+          "per_assigned": 63.78879310344828,
+          "per_entrant": 321.7173913043478,
+          "right_only_survivors": 0,
+          "substituted": 0,
+          "ticks": 14799
+        },
+        "C": {
+          "both": 0,
+          "entered": 46,
+          "failed_both": 44,
+          "joint_failure_ticks_bounds": [
+            -1869,
+            26929
+          ],
+          "left_only_survivors": 2,
+          "minimum_joint_failures_favoring_left": 0,
+          "minimum_joint_failures_favoring_right": 0,
+          "ordinary": 2,
+          "per_assigned": 116.07327586206897,
+          "per_entrant": 585.4130434782609,
+          "right_only_survivors": 0,
+          "substituted": 0,
+          "ticks": 26929
+        },
+        "F": {
+          "both": 0,
+          "entered": 46,
+          "failed_both": 43,
+          "joint_failure_ticks_bounds": [
+            -2431,
+            40766
+          ],
+          "left_only_survivors": 3,
+          "minimum_joint_failures_favoring_left": 0,
+          "minimum_joint_failures_favoring_right": 0,
+          "ordinary": 3,
+          "per_assigned": 175.7155172413793,
+          "per_entrant": 886.2173913043479,
+          "right_only_survivors": 0,
+          "substituted": 0,
+          "ticks": 40766
+        }
+      },
+      "work": {
+        "B": 2866028,
+        "C": 2878059,
+        "F": 2891971,
+        "LB": 2851229,
+        "LC": 2851130,
+        "LF": 2851205
+      }
+    }
+  },
+  "main": {
+    "0_2048": {
+      "assigned": 2048,
+      "modes": {
+        "B": {
+          "both": 0,
+          "entered": 448,
+          "failed_both": 420,
+          "joint_failure_ticks_bounds": [
+            -4134,
+            399038
+          ],
+          "left_only_survivors": 28,
+          "minimum_joint_failures_favoring_left": 0,
+          "minimum_joint_failures_favoring_right": 0,
+          "ordinary": 28,
+          "per_assigned": 194.8427734375,
+          "per_entrant": 890.7098214285714,
+          "right_only_survivors": 0,
+          "substituted": 0,
+          "ticks": 399038
+        },
+        "C": {
+          "both": 0,
+          "entered": 448,
+          "failed_both": 400,
+          "joint_failure_ticks_bounds": [
+            -27614,
+            663538
+          ],
+          "left_only_survivors": 48,
+          "minimum_joint_failures_favoring_left": 0,
+          "minimum_joint_failures_favoring_right": 0,
+          "ordinary": 48,
+          "per_assigned": 323.9931640625,
+          "per_entrant": 1481.111607142857,
+          "right_only_survivors": 0,
+          "substituted": 0,
+          "ticks": 663538
+        },
+        "F": {
+          "both": 0,
+          "entered": 446,
+          "failed_both": 415,
+          "joint_failure_ticks_bounds": [
+            -2281,
+            444088
+          ],
+          "left_only_survivors": 31,
+          "minimum_joint_failures_favoring_left": 0,
+          "minimum_joint_failures_favoring_right": 0,
+          "ordinary": 31,
+          "per_assigned": 216.83984375,
+          "per_entrant": 995.713004484305,
+          "right_only_survivors": 0,
+          "substituted": 0,
+          "ticks": 444088
+        }
+      },
+      "work": {
+        "B": 28083078,
+        "C": 28367054,
+        "F": 28022777,
+        "LB": 27684040,
+        "LC": 27703516,
+        "LF": 27578689
+      }
+    },
+    "2048_4096": {
+      "assigned": 2048,
+      "modes": {
+        "B": {
+          "both": 0,
+          "entered": 463,
+          "failed_both": 437,
+          "joint_failure_ticks_bounds": [
+            -21383,
+            352991
+          ],
+          "left_only_survivors": 26,
+          "minimum_joint_failures_favoring_left": 0,
+          "minimum_joint_failures_favoring_right": 0,
+          "ordinary": 26,
+          "per_assigned": 172.35888671875,
+          "per_entrant": 762.3995680345572,
+          "right_only_survivors": 0,
+          "substituted": 0,
+          "ticks": 352991
+        },
+        "C": {
+          "both": 0,
+          "entered": 458,
+          "failed_both": 425,
+          "joint_failure_ticks_bounds": [
+            -2891,
+            472276
+          ],
+          "left_only_survivors": 33,
+          "minimum_joint_failures_favoring_left": 0,
+          "minimum_joint_failures_favoring_right": 0,
+          "ordinary": 33,
+          "per_assigned": 230.603515625,
+          "per_entrant": 1031.1703056768558,
+          "right_only_survivors": 0,
+          "substituted": 0,
+          "ticks": 472276
+        },
+        "F": {
+          "both": 0,
+          "entered": 461,
+          "failed_both": 429,
+          "joint_failure_ticks_bounds": [
+            -22871,
+            437897
+          ],
+          "left_only_survivors": 32,
+          "minimum_joint_failures_favoring_left": 0,
+          "minimum_joint_failures_favoring_right": 0,
+          "ordinary": 32,
+          "per_assigned": 213.81689453125,
+          "per_entrant": 949.8850325379609,
+          "right_only_survivors": 0,
+          "substituted": 0,
+          "ticks": 437897
+        }
+      },
+      "work": {
+        "B": 28862685,
+        "C": 28704526,
+        "F": 28835545,
+        "LB": 28509694,
+        "LC": 28232250,
+        "LF": 28397648
+      }
+    },
+    "4096_6144": {
+      "assigned": 2048,
+      "modes": {
+        "B": {
+          "both": 0,
+          "entered": 460,
+          "failed_both": 431,
+          "joint_failure_ticks_bounds": [
+            -14131,
+            403440
+          ],
+          "left_only_survivors": 29,
+          "minimum_joint_failures_favoring_left": 0,
+          "minimum_joint_failures_favoring_right": 0,
+          "ordinary": 29,
+          "per_assigned": 196.9921875,
+          "per_entrant": 877.0434782608696,
+          "right_only_survivors": 0,
+          "substituted": 0,
+          "ticks": 403440
+        },
+        "C": {
+          "both": 0,
+          "entered": 459,
+          "failed_both": 414,
+          "joint_failure_ticks_bounds": [
+            -26322,
+            621633
+          ],
+          "left_only_survivors": 45,
+          "minimum_joint_failures_favoring_left": 0,
+          "minimum_joint_failures_favoring_right": 0,
+          "ordinary": 45,
+          "per_assigned": 303.53173828125,
+          "per_entrant": 1354.3202614379086,
+          "right_only_survivors": 0,
+          "substituted": 0,
+          "ticks": 621633
+        },
+        "F": {
+          "both": 0,
+          "entered": 458,
+          "failed_both": 433,
+          "joint_failure_ticks_bounds": [
+            -4425,
+            355550
+          ],
+          "left_only_survivors": 25,
+          "minimum_joint_failures_favoring_left": 0,
+          "minimum_joint_failures_favoring_right": 0,
+          "ordinary": 25,
+          "per_assigned": 173.6083984375,
+          "per_entrant": 776.3100436681223,
+          "right_only_survivors": 0,
+          "substituted": 0,
+          "ticks": 355550
+        }
+      },
+      "work": {
+        "B": 28735336,
+        "C": 28903911,
+        "F": 28578080,
+        "LB": 28331896,
+        "LC": 28282278,
+        "LF": 28222530
+      }
+    },
+    "6144_8192": {
+      "assigned": 2048,
+      "modes": {
+        "B": {
+          "both": 1,
+          "entered": 471,
+          "failed_both": 433,
+          "joint_failure_ticks_bounds": [
+            -15333,
+            517430
+          ],
+          "left_only_survivors": 37,
+          "minimum_joint_failures_favoring_left": 0,
+          "minimum_joint_failures_favoring_right": 0,
+          "ordinary": 38,
+          "per_assigned": 252.6513671875,
+          "per_entrant": 1098.5774946921445,
+          "right_only_survivors": 0,
+          "substituted": 1,
+          "ticks": 517430
+        },
+        "C": {
+          "both": 0,
+          "entered": 476,
+          "failed_both": 438,
+          "joint_failure_ticks_bounds": [
+            -26330,
+            520832
+          ],
+          "left_only_survivors": 38,
+          "minimum_joint_failures_favoring_left": 0,
+          "minimum_joint_failures_favoring_right": 0,
+          "ordinary": 38,
+          "per_assigned": 254.3125,
+          "per_entrant": 1094.18487394958,
+          "right_only_survivors": 0,
+          "substituted": 0,
+          "ticks": 520832
+        },
+        "F": {
+          "both": 0,
+          "entered": 474,
+          "failed_both": 441,
+          "joint_failure_ticks_bounds": [
+            -13826,
+            461341
+          ],
+          "left_only_survivors": 33,
+          "minimum_joint_failures_favoring_left": 0,
+          "minimum_joint_failures_favoring_right": 0,
+          "ordinary": 33,
+          "per_assigned": 225.26416015625,
+          "per_entrant": 973.2932489451476,
+          "right_only_survivors": 0,
+          "substituted": 0,
+          "ticks": 461341
+        }
+      },
+      "work": {
+        "B": 29551053,
+        "C": 29809772,
+        "F": 29643290,
+        "LB": 29033623,
+        "LC": 29288940,
+        "LF": 29181949
+      }
+    }
+  },
+  "missing": [],
+  "prediction_one": "supported",
+  "prediction_two": "open",
+  "prefixes": [
+    38,
+    792,
+    1024,
+    2048,
+    4096,
+    6144,
+    8192
+  ],
+  "total": {
+    "assigned": 8192,
+    "modes": {
+      "B": {
+        "both": 1,
+        "entered": 1842,
+        "failed_both": 1721,
+        "joint_failure_ticks_bounds": [
+          -54981,
+          1672899
+        ],
+        "left_only_survivors": 120,
+        "minimum_joint_failures_favoring_left": 0,
+        "minimum_joint_failures_favoring_right": 0,
+        "ordinary": 121,
+        "per_assigned": 204.2113037109375,
+        "per_entrant": 908.1970684039088,
+        "right_only_survivors": 0,
+        "substituted": 1,
+        "ticks": 1672899
+      },
+      "C": {
+        "both": 0,
+        "entered": 1841,
+        "failed_both": 1677,
+        "joint_failure_ticks_bounds": [
+          -83157,
+          2278279
+        ],
+        "left_only_survivors": 164,
+        "minimum_joint_failures_favoring_left": 0,
+        "minimum_joint_failures_favoring_right": 0,
+        "ordinary": 164,
+        "per_assigned": 278.1102294921875,
+        "per_entrant": 1237.5225420966865,
+        "right_only_survivors": 0,
+        "substituted": 0,
+        "ticks": 2278279
+      },
+      "F": {
+        "both": 0,
+        "entered": 1839,
+        "failed_both": 1718,
+        "joint_failure_ticks_bounds": [
+          -43403,
+          1698876
+        ],
+        "left_only_survivors": 121,
+        "minimum_joint_failures_favoring_left": 0,
+        "minimum_joint_failures_favoring_right": 0,
+        "ordinary": 121,
+        "per_assigned": 207.38232421875,
+        "per_entrant": 923.8042414355629,
+        "right_only_survivors": 0,
+        "substituted": 0,
+        "ticks": 1698876
+      }
+    },
+    "work": {
+      "B": 115232152,
+      "C": 115785263,
+      "F": 115079692,
+      "LB": 113559253,
+      "LC": 113506984,
+      "LF": 113380816
+    }
+  },
+  "usage": {
+    "active_seconds": 2921.8984,
+    "assignments": 135168,
+    "batches": 1056,
+    "failed_attempts": 0,
+    "logical": 1860884894,
+    "panels": 18,
+    "physical": 1408034819,
+    "physical_fraction": 0.756648,
+    "physical_per_active_second": 481890.4,
+    "physical_per_reported_second": 372693.2,
+    "reported_seconds": 3778,
+    "revisions": 1
+  }
+}

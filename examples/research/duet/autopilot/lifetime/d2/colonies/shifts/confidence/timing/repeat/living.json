@@ -1,0 +1,277 @@
+{
+  "pools": {
+    "14000006": {
+      "births": 132,
+      "code": "14144600320507133631020721343501061446556562653127317230",
+      "early": {
+        "actual": 9,
+        "gather": 9,
+        "good": 1,
+        "opposite": -1,
+        "refuse": -1,
+        "signed": 1,
+        "stay": 9,
+        "switch": -1
+      },
+      "exposures": 1,
+      "late": {},
+      "sign": -1
+    },
+    "14000051": {
+      "births": 23,
+      "code": "71411061210512717410252072453374310424124360031372217473",
+      "early": {},
+      "exposures": 0,
+      "late": {},
+      "sign": -1
+    },
+    "14000101": {
+      "births": 69,
+      "code": "11463047101501201412252516077226634745355504652322753732",
+      "early": {},
+      "exposures": 0,
+      "late": {},
+      "sign": -1
+    },
+    "14000133": {
+      "births": 2,
+      "code": "40416311070732655020210402033335370355700342773445654444",
+      "early": {},
+      "exposures": 0,
+      "late": {},
+      "sign": 1
+    },
+    "14000152": {
+      "births": 1,
+      "code": "14616116160303170131311354160106771371172020360362412417",
+      "early": {},
+      "exposures": 0,
+      "late": {},
+      "sign": -1
+    },
+    "14000173": {
+      "births": 76,
+      "code": "14311701140203171701134234206050040047603331117512301034",
+      "early": {},
+      "exposures": 0,
+      "late": {},
+      "sign": -1
+    },
+    "14000207": {
+      "births": 6,
+      "code": "74133614122021101721162025213232270130020300262466767533",
+      "early": {},
+      "exposures": 0,
+      "late": {},
+      "sign": -1
+    },
+    "14000212": {
+      "births": 2,
+      "code": "14164177120606151401020423001055066736345164013432774257",
+      "early": {},
+      "exposures": 0,
+      "late": {},
+      "sign": -1
+    },
+    "14000226": {
+      "births": 4,
+      "code": "44314706040631410304327330033135410601343135215433273762",
+      "early": {},
+      "exposures": 0,
+      "late": {},
+      "sign": 1
+    },
+    "14000256": {
+      "births": 2,
+      "code": "44414141020254471650513314535034410364035350127454662546",
+      "early": {},
+      "exposures": 0,
+      "late": {},
+      "sign": 1
+    },
+    "14000290": {
+      "births": 20,
+      "code": "41416033030232314623240502033335232430723404430124712352",
+      "early": {},
+      "exposures": 0,
+      "late": {},
+      "sign": 1
+    },
+    "14000338": {
+      "births": 207,
+      "code": "10641636340002324420464030333303040743056044605106474135",
+      "early": {},
+      "exposures": 0,
+      "late": {},
+      "sign": -1
+    },
+    "14000350": {
+      "births": 2,
+      "code": "41147014003630362326361226323720431600552666652260430132",
+      "early": {},
+      "exposures": 0,
+      "late": {},
+      "sign": 1
+    },
+    "14000396": {
+      "births": 18,
+      "code": "74116011121321151621162326462606310444747741262460314541",
+      "early": {},
+      "exposures": 0,
+      "late": {},
+      "sign": -1
+    },
+    "14000416": {
+      "births": 258,
+      "code": "40174667070624127343022324671376400304014301603517161312",
+      "early": {},
+      "exposures": 0,
+      "late": {},
+      "sign": 1
+    },
+    "14000484": {
+      "births": 5,
+      "code": "61414647364716313516236562613435625050066404676632426226",
+      "early": {},
+      "exposures": 0,
+      "late": {},
+      "sign": 1
+    }
+  },
+  "summary": {
+    "all": {
+      "actual": 9,
+      "contrasts": {
+        "gather": {
+          "equal_pool": 0.0,
+          "negative": 0,
+          "observed": 1,
+          "per_offer": 0.0,
+          "positive": 0
+        },
+        "opposite": {
+          "equal_pool": 10.0,
+          "negative": 0,
+          "observed": 1,
+          "per_offer": 10.0,
+          "positive": 1
+        },
+        "refuse": {
+          "equal_pool": 10.0,
+          "negative": 0,
+          "observed": 1,
+          "per_offer": 10.0,
+          "positive": 1
+        },
+        "stay": {
+          "equal_pool": 0.0,
+          "negative": 0,
+          "observed": 1,
+          "per_offer": 0.0,
+          "positive": 0
+        },
+        "switch": {
+          "equal_pool": 10.0,
+          "negative": 0,
+          "observed": 1,
+          "per_offer": 10.0,
+          "positive": 1
+        }
+      },
+      "gather": 9,
+      "good": 1,
+      "opposite": -1,
+      "refuse": -1,
+      "signed": 1,
+      "stay": 9,
+      "switch": -1
+    },
+    "both": 0,
+    "early": {
+      "actual": 9,
+      "contrasts": {
+        "gather": {
+          "equal_pool": 0.0,
+          "negative": 0,
+          "observed": 1,
+          "per_offer": 0.0,
+          "positive": 0
+        },
+        "opposite": {
+          "equal_pool": 10.0,
+          "negative": 0,
+          "observed": 1,
+          "per_offer": 10.0,
+          "positive": 1
+        },
+        "refuse": {
+          "equal_pool": 10.0,
+          "negative": 0,
+          "observed": 1,
+          "per_offer": 10.0,
+          "positive": 1
+        },
+        "stay": {
+          "equal_pool": 0.0,
+          "negative": 0,
+          "observed": 1,
+          "per_offer": 0.0,
+          "positive": 0
+        },
+        "switch": {
+          "equal_pool": 10.0,
+          "negative": 0,
+          "observed": 1,
+          "per_offer": 10.0,
+          "positive": 1
+        }
+      },
+      "gather": 9,
+      "good": 1,
+      "opposite": -1,
+      "refuse": -1,
+      "signed": 1,
+      "stay": 9,
+      "switch": -1
+    },
+    "late": {
+      "contrasts": {
+        "gather": {
+          "equal_pool": null,
+          "negative": 0,
+          "observed": 0,
+          "per_offer": null,
+          "positive": 0
+        },
+        "opposite": {
+          "equal_pool": null,
+          "negative": 0,
+          "observed": 0,
+          "per_offer": null,
+          "positive": 0
+        },
+        "refuse": {
+          "equal_pool": null,
+          "negative": 0,
+          "observed": 0,
+          "per_offer": null,
+          "positive": 0
+        },
+        "stay": {
+          "equal_pool": null,
+          "negative": 0,
+          "observed": 0,
+          "per_offer": null,
+          "positive": 0
+        },
+        "switch": {
+          "equal_pool": null,
+          "negative": 0,
+          "observed": 0,
+          "per_offer": null,
+          "positive": 0
+        }
+      }
+    }
+  }
+}

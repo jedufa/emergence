@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>When should a bad harvest change a mind? · Emergence D2</title>
+<style>
+:root{--ink:#172e33;--muted:#506269;--paper:#fbfaf6;--teal:#08655c;--rust:#a44425;--hair:#d1d9d4;--mist:#eaf1ed;--amber:#f6c381;--surface:#fff}
+*{box-sizing:border-box}html{font:17px/1.58 system-ui,sans-serif;background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums}body{margin:0}header{background:#123a3c;color:#f5f6ec}main,header>div,footer{max-width:980px;padding:0 clamp(17px,5vw,62px);margin:auto}header>div{padding-top:2rem;padding-bottom:2.4rem}
+h1,h2,.big{font-family:Georgia,serif;letter-spacing:-.03em;line-height:1.08;font-weight:500;text-wrap:balance}h1{font-size:clamp(2.55rem,6.8vw,5.25rem);max-width:16ch;margin:.4em 0 .33em}h2{font-size:clamp(1.95rem,4.2vw,3rem);margin:.35em 0 .52em}h3{margin:1.6em 0 .4em;font-size:1.08rem}p{max-width:69ch;margin:.68em 0 1em}header p{font-size:1.13rem;color:#d9ebe4;max-width:60ch}.flag{font-size:.77rem;letter-spacing:.13em;text-transform:uppercase;font-weight:750;color:var(--teal)}header .flag{color:var(--amber)}
+nav{display:flex;flex-wrap:wrap;gap:.45rem 1.4rem;padding:1rem 0 .8rem;font-size:.88rem}a{color:var(--teal);text-underline-offset:.2em}section{border-top:1px solid var(--hair);padding:2.45rem 0 1.9rem}figure{margin:1.4rem 0}figcaption,.note,small,footer{color:var(--muted);font-size:.88rem}.note{margin-top:1rem}strong,b{font-weight:710}aside{padding:1.15rem 1.3rem;background:var(--mist);border-left:4px solid var(--teal);margin:1.5rem 0}
+.paired{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1.6rem 0}.paired>div{border-top:3px solid var(--teal);padding:.7rem 0}.paired>div+div{border-color:var(--rust)}.big{font-size:clamp(2.1rem,5vw,3rem);display:block;margin:.2rem 0}
+.panel{padding:1.2rem;background:var(--surface);border:1px solid var(--hair);border-radius:.7rem;margin:1.4rem 0}.panel h3{margin:.05em 0 .55em}label{display:flex;flex-direction:column;gap:.3rem;font-size:.84rem;font-weight:650}select,button{font:inherit;min-height:44px;background:white;color:var(--ink);border:1px solid #718a87;border-radius:6px;padding:.4rem .65rem}button{cursor:pointer}select:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #bb6724;outline-offset:3px}.controls{display:flex;gap:.65rem;flex-wrap:wrap;align-items:end}.controls label{flex:1;min-width:9rem}.controls button{font-size:.85rem}.choice{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin-bottom:.6rem}button[aria-pressed=true]{background:var(--teal);color:white;border-color:var(--teal)}.answer{font-weight:650;color:var(--teal);margin:.7rem 0 0}.callout{font-family:Georgia,serif;font-size:1.3rem;line-height:1.35;max-width:55ch;margin:.8rem 0 1.25rem}
+table{width:100%;border-collapse:collapse;font-size:.91rem;margin:1rem 0 1.35rem;line-height:1.4}caption{text-align:left;color:var(--muted);font-size:.88rem;padding:.1rem 0 .55rem}td,th{border-bottom:1px solid var(--hair);padding:.62rem .32rem;text-align:right}td:first-child,th:first-child{text-align:left;padding-left:0}th{font-size:.86em;vertical-align:bottom}td:not(:first-child){white-space:nowrap}td:last-child,th:last-child{padding-right:0}.pos{color:var(--teal)}.neg{color:var(--rust)}.winner{font-weight:720;color:var(--teal)}.bars{margin:1rem 0}.bar{display:grid;grid-template-columns:7.8rem minmax(0,1fr) 4.7rem;align-items:center;gap:.6rem;font-size:.9rem;margin:.5rem 0}.bar b{text-align:right}.track{height:.85rem;background:#edf0ec;position:relative}.track i{height:100%;position:absolute;background:var(--teal)}.track i.down{background:var(--rust)}.track em{position:absolute;height:140%;top:-20%;width:1px;background:#546866}.cells{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;margin:.4rem 0 .8rem}.cells i{aspect-ratio:1;border-radius:3px;background:var(--teal)}.cells .miss{background:#b95433}.cells .unseen{background:transparent;border:1px dashed #7e8e8d}.between{display:flex;justify-content:space-between;font-size:.9rem;gap:.35rem}.between span{color:var(--muted)}
+details{font-size:.93rem;margin:1rem 0}summary{cursor:pointer;font-weight:680;color:var(--teal)}code{font-size:.84em;overflow-wrap:anywhere}footer{padding-top:1.4rem;padding-bottom:3rem;border-top:1px solid var(--hair)}
+@media(max-width:600px){html{font-size:16px}.panel{padding:.8rem}.bar{grid-template-columns:5.9rem minmax(0,1fr) 3.9rem;font-size:.82rem;gap:.4rem}table{font-size:.79rem}td,th{padding:.53rem .19rem}.controls label{min-width:7rem}.controls label select{width:100%}.paired{gap:.7rem}.cells{grid-template-columns:repeat(12,1fr)}section{padding:1.8rem 0 1.4rem}.choice button{font-size:.86rem}header>div{padding-top:1.6rem}aside{padding:.9rem}.paired small{font-size:.83rem}}
+@media print{html{font:10.5pt/1.4 sans-serif;background:#fff}header{background:white;color:var(--ink)}header p,header .flag{color:var(--ink)}header>div{padding-top:0;padding-bottom:0}h1{font-size:2.8rem}h2{font-size:1.85rem}section{padding:1.2rem 0}nav,button,details{display:none}.panel,table,figure,aside,.paired{break-inside:avoid}*{print-color-adjust:exact}}
+</style></head>
+<body><header><div>
+<div class="flag">Emergence &nbsp; / &nbsp; D2 &nbsp; / &nbsp; 29 December 2026</div>
+<h1>When should a bad harvest change a mind?</h1>
+<p>After a successful harvest, one experimental controller tolerates a single loss. Another changes its mind immediately. How often conditions change and whether bad harvests come in pairs can reverse which strategy pays.</p>
+</div></header>
+<main>
+<nav aria-label="Report"><a href="#past">Old controllers</a><a href="#pause">Retention</a><a href="#noise">Noise</a><a href="#pair">Clustering</a><a href="#retry">Retry timing</a><a href="#access">Evolution</a><a href="#erg">GPU</a></nav>
+<noscript><p>Interactive controls require JavaScript. The written findings and fixed tables remain available offline.</p></noscript>
+<section id="past">
+<div class="flag">01 &nbsp; / &nbsp; Evidence from the archive</div>
+<h2>Memory sometimes changed the action. Did it help?</h2>
+<p>We replayed earlier lives with the same current inputs and substituted private state from the opposite food history. A changed action tells us the controller used that state. Its consequences tell us whether the state was useful.</p>
+<div class="paired"><div><span class="big">11 of 126</span><small>archived individuals changed at least one choice under the switched mapping</small></div><div><span class="big">+5</span><small>extra correct choices with original state in 58,380 directed comparisons</small></div></div>
+<p>Of 337 changed choices, the original was better 107 times, worse 102 times and no better or worse 128 times. The first reversal window showed six more correct choices. The second showed seven fewer. These are repeated comparisons in a selected archive.</p>
+<aside><strong>Current verdict</strong><br>We have evidence that acquired information can improve decisions in supplied controllers. The archived populations have yet to demonstrate useful learning across two reversals under the D2 criteria.</aside>
+<h3>One bad meal is a poor screening test</h3>
+<p>In a separate D4 ecology, 342 individuals faced a choice after a harmful gather. Removing older readings throughout the trial changed 30 of their action histories. Asking what would happen if the last harmful intake had been equally positive changed an immediate choice in just <b>three of those 30</b>. All three also responded to removing older readings only after harm. None finished with more energy intact than with either intervention.</p>
+<p class="note">These two interventions answer different questions. Another 25 individuals changed paths without encountering the immediate test. The 624 D4 subjects represent 41 founders. The sign of the pooled energy difference can reverse if a single founder is left out.</p>
+<details><summary>Where the existing computation fails</summary>
+<p>At fixed physiology, adding a private offset can change a winner. It cannot change which scent raises the gather score relative to rest when the two weights are fixed. In a separate test, every one of 34,215 archived controllers gave identical final hidden signs to questions requiring opposite answers.</p>
+<p>The full hidden values avoided these collisions in 279 ordered-cue cases and one repeated-level case. No single linear readout solved all 16 questions. Two designed six-row examples did solve their respective families with the cue presented through the recurrent input. The level example passed only two of 41 tested delays, exactly those used to construct it.</p></details>
+</section>
+<section id="pause">
+<div class="flag">02 &nbsp; / &nbsp; Native CPU replay</div>
+<h2>Clear one bit and the advantage disappears</h2>
+<p>Four archived bodies received a new controller in isolated evaluation copies. It could observe a scent and whether its energy rose after a decision. A blank interval interrupted its experience. We cleared a single bit immediately before the next cue. A sham operation wrote the original value back.</p>
+<figure class="panel">
+<h3>First choice after a pause</h3>
+<div id="cells"></div>
+<figcaption>Each square is one scheduled opportunity, grouped by outcome. Teal means correct, orange means incorrect. Outlines mark two offers the body never reached in each treatment.</figcaption>
+</figure>
+<p>The intact rule got <b>46 of 46 reached choices</b> right. Clearing the bit cut that to 23. The sham matched the intact rule. The first interruption alone gave 16 of 16 against 8 of 16, before any earlier intervention could change the body.</p>
+<p>Net energy across the two schedules was +1,394 with retention and +1,163 after clearing. A separate price test preserved the advantage in every matched pair at one extra unit per 16 live ticks. Faster charging could erase it. No hardware cost was measured.</p>
+<p class="note">Each body faced both starting signs at both pause lengths. The 48 scheduled offers are related. Over complete 16-choice reversal windows, retention added just 5–8 correct choices per 128 opportunities against the one-step rule, below ten percentage points. The one-step rule itself uses recent experience. A formal test still needs the strongest prespecified non-learning alternative.</p>
+</section>
+<section id="noise">
+<div class="flag">03 &nbsp; / &nbsp; Exact expectations</div>
+<h2>Memory trades speed for stability</h2>
+<p>We searched every update table in three small families. One strength per sign means immediately switching after a bad gather. Two strengths let a gain reinforce the current sign. Two consecutive losses on sampled food then reverse it. Three strengths permit more complicated responses.</p>
+<div class="panel">
+<h3>Change the environment</h3>
+<div class="controls">
+<label>Offers per phase<select id="age"><option>8</option><option>16</option><option>20</option><option selected>32</option><option>64</option></select></label>
+<label>Misleading outcomes<select id="flip"><option value="0">None</option><option value="1/16">1 in 16</option><option value="1/8" selected>1 in 8</option><option value="1/4">1 in 4</option><option value="1/2">1 in 2</option></select></label>
+<button id="reset">Training case</button></div>
+<div class="bars" id="energy" aria-label="Expected total net energy"></div>
+<div id="energyNote" class="answer" aria-live="polite"></div>
+<table><caption>Accuracy against the underlying relationship</caption><thead><tr><th>Rule</th><th>Overall</th><th>Switch 1</th><th>Switch 2</th></tr></thead><tbody id="accuracy"></tbody></table>
+<small>Three phases. Switch columns use the first 16 choices, or the whole phase if shorter. Each offer costs one unit. Gathering costs one more and gives +6 or −6. These calculations have no mortality. All controls replay fixed rules selected at 32 offers and one error in eight.</small>
+</div>
+<p>At training, the best unrestricted two-state rule earned +1.13. The four-state rule earned +14.81 and matched a simple saturating counter. Its early reversal accuracy fell from 78.1% to 69.2%. With only 20 offers per phase the faster switcher earned more.</p>
+<h3>What if reversals are unpredictable?</h3>
+<table><caption>Expected net over 96 offers with fixed independent errors of 1 in 8 and a constant chance of switching after each offer</caption><thead><tr><th>Chance</th><th>One</th><th>Two</th><th>Three</th><th>All evidence</th></tr></thead>
+<tbody><tr><td>1/8</td><td class="winner">−48.42</td><td>−66.11</td><td>−62.98</td><td>−48.42</td></tr>
+<tr><td>1/32</td><td>−3.86</td><td>+8.90</td><td class="winner">+9.01</td><td>+10.48</td></tr>
+<tr><td>1/128</td><td>+9.79</td><td class="winner">+42.78</td><td>+39.61</td><td>+43.78</td></tr></tbody></table>
+<p class="note">The benchmark uses known noise and reversal probabilities and all past evidence. All rules must designate exactly one sign to gather before seeing the cue. At the fastest rate, one strength is optimal under that restriction. The other two benchmarks are rigorous intervals whose endpoints round to the values shown.</p>
+</section>
+<section id="pair">
+<div class="flag">04 &nbsp; / &nbsp; Native observations and counterfactuals</div>
+<h2>Even a misleading harvest can predict the next one</h2>
+<p>Imagine the preferred scent usually pays. For two offers in a row the usual relationship flips. A disappointing gather on the first reveals the sign that will pay on the second. The fast switcher can act on that knowledge immediately. The patient one may ignore it.</p>
+<div class="panel">
+<h3>The same eight errors, placed differently</h3>
+<div class="choice"><button id="loose" aria-pressed="true">Eight positions</button><button id="together" aria-pressed="false">Four pairs</button></div>
+<div class="bars" id="clusters"></div><div class="answer" id="clusterNote" aria-live="polite"></div>
+<p class="note">Expected change in energy per life through death or offer 60. All 2,558,620,845 choices of eight positions or 27,405 choices of four whole pairs contribute. The reconstruction keeps the same cues, bodies, costs and initial signs.</p>
+</div>
+<table><caption>Two strengths minus one, in energy units per scheduled life</caption><thead><tr><th>Error process</th><th>Native sample</th><th>All placements</th></tr></thead><tbody>
+<tr><td>1/8 per offer</td><td>+0.875</td><td>−2.271</td></tr><tr><td>1/8 per pair</td><td>−20.172</td><td>−19.971</td></tr></tbody></table>
+<p>Both predictions held on the native sample. Yet the small positive result disappeared when we averaged over placements. Under independent errors the slower switcher earned less in expectation but also died less often, 1.00% versus 1.56%.</p>
+<details><summary>What the comparison controls</summary>
+<p>The sample covered 64 matched cases per error process, using eight balanced cue orders, both starting signs and four historical bodies. The observed schedules had 68 and 66 misleading offers out of 480. The exact follow-up uses the archived starting balances, constant site and common upkeep and health histories. It weights every possible error placement, including events after death, and never gives credit for an unreached decision. The fixed eight-error comparison was added after the native results.</p>
+</details>
+</section>
+<section id="retry">
+<div class="flag">05 &nbsp; / &nbsp; What an individual learned earlier</div>
+<h2>The same loss, two different waits</h2>
+<p>In a separate experiment the scent never changed. Only trying the resource could reveal whether it paid. The best of 3,981,312 rules waited 16 offers after losing if it had never succeeded. After one gain it waited just six. The clock and one bit of experience were supplied.</p>
+<table><caption>One historical body, slow schedule 0, initially bad</caption><thead><tr><th>Offer</th><th>History intact</th><th>History cleared</th></tr></thead><tbody>
+<tr><td>1</td><td>Lose 7</td><td>Lose 7</td></tr><tr><td>18</td><td>Gain 5</td><td>Gain 5</td></tr><tr><td>26</td><td>Lose 7</td><td>Lose 7</td></tr><tr><td>33</td><td>Retry, lose 7</td><td>Still waiting</td></tr><tr><td>63</td><td>Finish at +74</td><td>Finish at +108</td></tr></tbody></table>
+<p>The two copies had the same physical history through offer 32. Clearing the bit delayed the retry until offer 43, when it paid. In this example acquired information changed a later action and hurt the individual. Across 136 native cases, 127 pairs reached the matched loss and 126 lived to act differently.</p>
+<div class="panel">
+<h3>How often does the world stay the same?</h3>
+<label>Share of stationary cases<select id="mix"><option value="96">One third · original mix</option></select></label>
+<div class="bars" id="clock"></div>
+<p id="clockNote" class="answer" aria-live="polite"></p>
+<small>Expected net for a separate 96-offer model. Slow and fast changes split the remaining share equally. The age rule is reoptimized for each mix. The other rules stay frozen. A stationary world never switches during the lifetime.</small>
+</div>
+<p>With equal weights in the idealized model, history beat the best single age switch by 5.40 units. In living copies it beat the fixed rule only after equal weighting. A simpler rule using recent feedback scored higher under the registered comparison. Counting only through the earlier death of each pair reversed that ordering. The four leading rules each had 67 survivors in 136 cases.</p>
+</section>
+<section id="access">
+<div class="flag">06 &nbsp; / &nbsp; Evolutionary accessibility</div>
+<h2>A first improvement can lead to a dead end</h2>
+<p>We duplicated the quick switcher's response in the finite table model. Only one of 12 single-entry changes immediately improved expected energy. It led to a local optimum of +10.49. Every route to +14.81 using only single changes and accepting no losses had to begin with a neutral step.</p>
+<table><caption>Chance of reaching the most profitable rule by 192 proposals after a free duplicate already exists</caption>
+<thead><tr><th>Neutral changes accepted</th><th>Chance</th></tr></thead>
+<tbody><tr><td>None</td><td>0%</td></tr><tr><td>One in eight</td><td>22.96%</td></tr><tr><td>All</td><td>48.81%</td></tr></tbody></table>
+<p>The same rule can be reached by changing two entries together and then making one improvement. Charging the full storage cost at duplication blocks entry in this no-loss model. These are exact calculations on artificial tables. They do not measure W32 mutation rates.</p>
+</section>
+<section id="erg">
+<div class="flag">07 &nbsp; / &nbsp; Shared GPU</div>
+<h2>How much time did the older reading buy?</h2>
+<p>The ERG experiment kept each population’s development fixed. During the challenge it replaced the third most recent energy reading with the second most recent one. Positive values mean the ordinary ordering gave a population more time on average. These are population durations. They cannot tell us whether an individual learned.</p>
+<div id="gpu"><p>Population aggregate pending. No incomplete panel contributes a result.</p></div>
+<p class="note">The panels revisit one schedule of 8,192 origins. Earlier prefix totals and the new cuts reconstruct four disjoint quarters. Assignment counts include repeated origins and multiple conditions. Two older incomplete jobs remain excluded.</p>
+</section>
+<section>
+<div class="flag">08 &nbsp; / &nbsp; Decision</div>
+<h2>What would change the verdict?</h2>
+<p>Test whether normal variation can connect a cue and the consequence of a gather to the same inherited computation. Let the individual start without an acquired preference. Compare equal-cost active and inactive connections. Vary how long relationships last independently of how errors cluster.</p>
+<p>Track the same individual through two unannounced reversals. In each 16-choice window require at least ten percentage points over both the strongest prespecified non-learning alternative and matched uninformative feedback. Require above-chance performance in the final eight choices. Use undisturbed branches to check age effects. Check delayed retention, physical benefit and transfer to an unfamiliar relationship across fresh origins.</p>
+<aside><strong>Why start here?</strong><br>The existing rows can express some of these responses when given the right inputs. More memory can also protect a stale belief. The next experiment should test how experience reaches a decision before increasing network size.</aside>
+</section>
+</main>
+<footer><strong>Emergence · D2 research record · 29 December 2026</strong>
+<p>Offline report. All controls read stored calculations. No remote services or credentials are required. The CPU studies, plans, controls, tests and readers are under <code>examples/research/duet/autopilot/lifetime/d2/</code>. GPU evidence is under <code>examples/research/duet/experience/erg_memory/d2/</code>.</p>
+<p>Detailed CPU observers ran in evaluation copies. No release controller, mutation rule or ecology changed. The new controllers were selected by direct calculation or deliberately constructed.</p></footer>
+<script type="application/json" id="d2">__D2_EVIDENCE__</script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const D=JSON.parse(el('d2').textContent);
+function fmt(x,n=2){return (x<0?'−':x>0?'+':'')+Math.abs(x).toFixed(n)}
+function pct(x){return (x*100).toFixed(1)+'%'}
+function tag(name,txt,cls=''){const e=document.createElement(name);e.textContent=txt;e.className=cls;return e}
+function bars(id,names,a){
+ const parent=el(id),lo=Math.min(...a,0),hi=Math.max(...a,0),width=hi-lo||1;
+ parent.replaceChildren();
+ a.forEach((v,i)=>{
+  const row=tag('div','','bar'),strip=tag('div','','track'),fill=tag('i','',v<0?'down':''),zero=tag('em','');
+  fill.style.left=100*(Math.min(v,0)-lo)/width+'%';fill.style.width=100*Math.abs(v)/width+'%';zero.style.left=-100*lo/width+'%';
+  strip.append(fill,zero);row.append(tag('span',names[i]),strip,tag('b',fmt(v)));parent.append(row);
+ });
+}
+for(const [arm,title] of [['full','Intact'],['reset','Cleared']]){
+ const a=D.pause[arm],label=tag('div','','between'),box=tag('div','','cells');
+ label.append(tag('b',title),tag('span',a.post_correct+' correct · '+a.post_reached+' reached'));
+ for(let i=0;i<a.post_reached+a.post_missed;i++)box.append(tag('i','',i<a.post_correct?'':i<a.post_reached?'miss':'unseen'));
+ el('cells').append(label,box);
+}
+const names=['One level','Two levels','Three levels'];
+function grid(){
+ const age=el('age').value,rate=el('flip').value,records=D.noise.grid[age+'x3'][rate],a=records.map(r=>r[0]);
+ bars('energy',names,a);el('accuracy').replaceChildren();
+ const diff=a[1]-a[0];
+ el('energyNote').textContent='Two levels minus one over '+3*Number(age)+' offers = '+fmt(diff)+' energy units.';
+ records.forEach((r,i)=>{
+  const row=tag('tr','');row.append(tag('td',names[i]));
+  r.slice(1).forEach(v=>row.append(tag('td',pct(v))));el('accuracy').append(row);
+ });
+}
+el('age').onchange=el('flip').onchange=grid;
+el('reset').onclick=()=>{el('age').value='32';el('flip').value='1/8';grid()};grid();
+function pair(flag){
+ const a=D.noise.expectation[flag?'four_pairs':'eight'];bars('clusters',names.slice(0,2),a);
+ el('clusterNote').textContent='Immediate switching earns '+(a[0]-a[1]).toFixed(2)+' more units per life.';
+ el('loose').setAttribute('aria-pressed',String(!flag));el('together').setAttribute('aria-pressed',String(flag));
+}
+el('loose').onclick=()=>pair(false);el('together').onclick=()=>pair(true);pair(false);
+for(let i=0;i<=100;i+=10)el('mix').add(new Option(i+'% stationary','stationary_'+i));
+function mix(){
+ const a=D.sampling.mix[el('mix').value];
+ bars('clock',['History','Last sample','Age switch','Fixed wait'],a);
+ el('clockNote').textContent='History minus the best age switch = '+fmt(a[0]-a[2])+' units per life.';
+}
+el('mix').onchange=mix;mix();
+if(D.gpu){
+ const g=D.gpu,u=g.usage,table=tag('table',''),head=tag('tr','');
+ table.append(tag('caption','Mean additional ticks per assigned origin'));
+ for(const label of ['Growth','Q1','Q2','Q3','Q4','All'])head.append(tag('th',label));
+ table.append(head);
+ g.modes.forEach((m,i)=>{
+  const row=tag('tr','');row.append(tag('td',['Blank','Copy','Fresh'][i]));
+  for(const a of [...m.quarters,m.mean])row.append(tag('td',fmt(a,0),a>0?'pos':'neg'));table.append(row);
+ });
+ const totals=tag('p',u.panels+' verified main panels · '+u.assignments.toLocaleString('en-US')+' assignments · '+u.physical.toLocaleString('en-US')+' physical ticks.');
+ const summary=tag('p',g.predictions[0]==='supported'?'All twelve duration comparisons favored the ordinary reading order.':'At least one quarter did not favor the ordinary order.');
+ const failures=tag('p',g.predictions[1]==='supported'?'In at least one quarter and growth mode the advantage extended to origins where both versions failed.':'The aggregate counts did not establish a positive gain for origins where both versions failed in any main comparison.');
+ el('gpu').replaceChildren(totals,table,summary,failures);
+ if(g.pilot){
+  const x=g.pilot,a=x.lower;
+  el('gpu').append(tag('p','One additional 228-assignment panel isolated the first 38 pilot origins. With fresh signs, the ordinary reading order contributed '+fmt(x.ticks,0)+' ticks there. In the next 754 origins, the net contribution among populations failing both ways was bounded below by '+fmt(a,0)+' ticks.'+(a>0?' The lower bound stayed positive outside the pilot.':' That bound leaves the direction open.')));
+ }
+}
+</script>
+</body></html>

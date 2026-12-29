@@ -1,0 +1,546 @@
+{
+  "all_births": {
+    "births": 43746,
+    "entry": 5653,
+    "new": 38093,
+    "new_pair": 39293,
+    "options": [
+      {
+        "entry": 2596,
+        "new": 0,
+        "ways": 0
+      },
+      {
+        "entry": 113,
+        "new": 35,
+        "ways": 1
+      },
+      {
+        "entry": 2021,
+        "new": 2071,
+        "ways": 2
+      },
+      {
+        "entry": 923,
+        "new": 2749,
+        "ways": 3
+      },
+      {
+        "entry": 0,
+        "new": 33238,
+        "ways": 4
+      }
+    ]
+  },
+  "any_width": {
+    "children_512": {
+      "difference": "-28537/318640",
+      "entry": {
+        "total": 3539,
+        "zero": 890
+      },
+      "new": {
+        "total": 4346,
+        "zero": 1138
+      },
+      "new_mean": "2173/1138",
+      "strata": {
+        "negative": 486,
+        "positive": 511,
+        "zero": 172
+      },
+      "weighted_entry_mean": "636977/318640"
+    },
+    "eligible": {
+      "births": 42164,
+      "entry": 5339,
+      "new": 36825,
+      "new_pair": 38025,
+      "options": [
+        {
+          "entry": 2430,
+          "new": 0,
+          "ways": 0
+        },
+        {
+          "entry": 113,
+          "new": 35,
+          "ways": 1
+        },
+        {
+          "entry": 1914,
+          "new": 1963,
+          "ways": 2
+        },
+        {
+          "entry": 882,
+          "new": 2645,
+          "ways": 3
+        },
+        {
+          "entry": 0,
+          "new": 32182,
+          "ways": 4
+        }
+      ]
+    },
+    "entry": 1810,
+    "entry_responses": 79,
+    "families": 1169,
+    "new": 2276,
+    "new_responses": 194,
+    "order": {
+      "entry_first": {
+        "mean": "-457/1771",
+        "pairs": 1771,
+        "signs": {
+          "negative": 666,
+          "positive": 605,
+          "zero": 500
+        },
+        "sum_difference": -457,
+        "weight": "156937/140",
+        "weighted_mean": "-14005/42801"
+      },
+      "new_first": {
+        "mean": "132/613",
+        "pairs": 1839,
+        "signs": {
+          "negative": 605,
+          "positive": 669,
+          "zero": 565
+        },
+        "sum_difference": 396,
+        "weight": "161703/140",
+        "weighted_mean": "68444/485109"
+      },
+      "same_tick": {
+        "mean": null,
+        "pairs": 0,
+        "signs": {
+          "negative": 0,
+          "positive": 0,
+          "zero": 0
+        },
+        "sum_difference": 0,
+        "weight": "0",
+        "weighted_mean": null
+      }
+    },
+    "strata": 1169
+  },
+  "birth_clock_sha256": "97e21dc5977fc0735dff339aecafe1ab3155c5919d0ef1f7e19993a8429eb71a",
+  "both_pairs_new": {
+    "children_512": {
+      "difference": "-7151/40320",
+      "entry": {
+        "total": 832,
+        "zero": 175
+      },
+      "new": {
+        "total": 894,
+        "zero": 240
+      },
+      "new_mean": "149/80",
+      "strata": {
+        "negative": 122,
+        "positive": 113,
+        "zero": 31
+      },
+      "weighted_entry_mean": "82247/40320"
+    },
+    "eligible": {
+      "births": 38025,
+      "entry": 1200,
+      "new": 36825,
+      "new_pair": 38025,
+      "options": [
+        {
+          "entry": 422,
+          "new": 0,
+          "ways": 0
+        },
+        {
+          "entry": 55,
+          "new": 35,
+          "ways": 1
+        },
+        {
+          "entry": 436,
+          "new": 1963,
+          "ways": 2
+        },
+        {
+          "entry": 287,
+          "new": 2645,
+          "ways": 3
+        },
+        {
+          "entry": 0,
+          "new": 32182,
+          "ways": 4
+        }
+      ]
+    },
+    "entry": 398,
+    "entry_responses": 34,
+    "families": 266,
+    "new": 480,
+    "new_responses": 76,
+    "order": {
+      "entry_first": {
+        "mean": "-61/348",
+        "pairs": 348,
+        "signs": {
+          "negative": 140,
+          "positive": 117,
+          "zero": 91
+        },
+        "sum_difference": -61,
+        "weight": "10001/42",
+        "weighted_mean": "-2046/10001"
+      },
+      "new_first": {
+        "mean": "-31/388",
+        "pairs": 388,
+        "signs": {
+          "negative": 131,
+          "positive": 130,
+          "zero": 127
+        },
+        "sum_difference": -31,
+        "weight": "10159/42",
+        "weighted_mean": "-3059/20318"
+      },
+      "same_tick": {
+        "mean": null,
+        "pairs": 0,
+        "signs": {
+          "negative": 0,
+          "positive": 0,
+          "zero": 0
+        },
+        "sum_difference": 0,
+        "weight": "0",
+        "weighted_mean": null
+      }
+    },
+    "strata": 266
+  },
+  "cutoff": 71488,
+  "late": {
+    "births": 1582,
+    "entry": 314,
+    "new": 1268,
+    "new_pair": 1268,
+    "options": [
+      {
+        "entry": 166,
+        "new": 0,
+        "ways": 0
+      },
+      {
+        "entry": 0,
+        "new": 0,
+        "ways": 1
+      },
+      {
+        "entry": 107,
+        "new": 108,
+        "ways": 2
+      },
+      {
+        "entry": 41,
+        "new": 104,
+        "ways": 3
+      },
+      {
+        "entry": 0,
+        "new": 1056,
+        "ways": 4
+      }
+    ]
+  },
+  "plan_sha256": "9975a80c0fbdfe7e54408aee0d1a8ad738a79ce7c4cda8ab29a2bcd9fef39a61",
+  "primary": {
+    "alive_128": {
+      "difference": "11/3618",
+      "entry": {
+        "total": 461,
+        "zero": 1061
+      },
+      "new": {
+        "total": 569,
+        "zero": 1240
+      },
+      "new_mean": "569/1809",
+      "strata": {
+        "negative": 276,
+        "positive": 310,
+        "zero": 400
+      },
+      "weighted_entry_mean": "1127/3618"
+    },
+    "alive_256": {
+      "difference": "52/9045",
+      "entry": {
+        "total": 382,
+        "zero": 1140
+      },
+      "new": {
+        "total": 482,
+        "zero": 1327
+      },
+      "new_mean": "482/1809",
+      "strata": {
+        "negative": 261,
+        "positive": 297,
+        "zero": 428
+      },
+      "weighted_entry_mean": "262/1005"
+    },
+    "children_128": {
+      "difference": "2192/189945",
+      "entry": {
+        "total": 1505,
+        "zero": 878
+      },
+      "new": {
+        "total": 1729,
+        "zero": 1039
+      },
+      "new_mean": "1729/1809",
+      "strata": {
+        "negative": 363,
+        "positive": 387,
+        "zero": 236
+      },
+      "weighted_entry_mean": "179353/189945"
+    },
+    "children_256": {
+      "difference": "985/151956",
+      "entry": {
+        "total": 2224,
+        "zero": 782
+      },
+      "new": {
+        "total": 2617,
+        "zero": 920
+      },
+      "new_mean": "2617/1809",
+      "strata": {
+        "negative": 404,
+        "positive": 401,
+        "zero": 181
+      },
+      "weighted_entry_mean": "218843/151956"
+    },
+    "children_512": {
+      "difference": "-4927/189945",
+      "entry": {
+        "total": 2999,
+        "zero": 738
+      },
+      "new": {
+        "total": 3588,
+        "zero": 871
+      },
+      "new_mean": "1196/603",
+      "strata": {
+        "negative": 409,
+        "positive": 429,
+        "zero": 148
+      },
+      "weighted_entry_mean": "381667/189945"
+    },
+    "eligible": {
+      "births": 42164,
+      "entry": 5339,
+      "new": 36825,
+      "new_pair": 38025,
+      "options": [
+        {
+          "entry": 2430,
+          "new": 0,
+          "ways": 0
+        },
+        {
+          "entry": 113,
+          "new": 35,
+          "ways": 1
+        },
+        {
+          "entry": 1914,
+          "new": 1963,
+          "ways": 2
+        },
+        {
+          "entry": 882,
+          "new": 2645,
+          "ways": 3
+        },
+        {
+          "entry": 0,
+          "new": 32182,
+          "ways": 4
+        }
+      ]
+    },
+    "entry": 1522,
+    "entry_responses": 63,
+    "equal_family": "8299/414120",
+    "families": 986,
+    "family_signs": {
+      "negative": 409,
+      "positive": 429,
+      "zero": 148
+    },
+    "new": 1809,
+    "new_responses": 131,
+    "omit_family": {
+      "empty": 0,
+      "maximum": "529/94605",
+      "minimum": "-3881/94815",
+      "remaining": {
+        "entry": [
+          1515,
+          1521
+        ],
+        "new": [
+          1799,
+          1808
+        ],
+        "strata": [
+          985,
+          985
+        ]
+      },
+      "removed": 986,
+      "signs": {
+        "negative": 985,
+        "positive": 1,
+        "zero": 0
+      }
+    },
+    "omit_response": {
+      "empty": 0,
+      "maximum": "26177/737940",
+      "minimum": "-46931/672840",
+      "remaining": {
+        "entry": [
+          1124,
+          1522
+        ],
+        "new": [
+          1342,
+          1808
+        ],
+        "strata": [
+          728,
+          986
+        ]
+      },
+      "removed": 131,
+      "signs": {
+        "negative": 129,
+        "positive": 2,
+        "zero": 0
+      }
+    },
+    "order": {
+      "entry_first": {
+        "mean": "-356/1407",
+        "pairs": 1407,
+        "signs": {
+          "negative": 536,
+          "positive": 497,
+          "zero": 374
+        },
+        "sum_difference": -356,
+        "weight": "24839/28",
+        "weighted_mean": "-111839/372585"
+      },
+      "new_first": {
+        "mean": "488/1483",
+        "pairs": 1483,
+        "signs": {
+          "negative": 470,
+          "positive": 555,
+          "zero": 458
+        },
+        "sum_difference": 488,
+        "weight": "25813/28",
+        "weighted_mean": "92131/387195"
+      },
+      "same_tick": {
+        "mean": null,
+        "pairs": 0,
+        "signs": {
+          "negative": 0,
+          "positive": 0,
+          "zero": 0
+        },
+        "sum_difference": 0,
+        "weight": "0",
+        "weighted_mean": null
+      }
+    },
+    "parent_128": {
+      "difference": "1903/189945",
+      "entry": {
+        "total": 644,
+        "zero": 878
+      },
+      "new": {
+        "total": 770,
+        "zero": 1039
+      },
+      "new_mean": "770/1809",
+      "strata": {
+        "negative": 317,
+        "positive": 341,
+        "zero": 328
+      },
+      "weighted_entry_mean": "78947/189945"
+    },
+    "parent_256": {
+      "difference": "169/75978",
+      "entry": {
+        "total": 740,
+        "zero": 782
+      },
+      "new": {
+        "total": 889,
+        "zero": 920
+      },
+      "new_mean": "889/1809",
+      "strata": {
+        "negative": 341,
+        "positive": 340,
+        "zero": 305
+      },
+      "weighted_entry_mean": "37169/75978"
+    },
+    "parent_512": {
+      "difference": "-211/189945",
+      "entry": {
+        "total": 784,
+        "zero": 738
+      },
+      "new": {
+        "total": 938,
+        "zero": 871
+      },
+      "new_mean": "14/27",
+      "strata": {
+        "negative": 340,
+        "positive": 337,
+        "zero": 309
+      },
+      "weighted_entry_mean": "98701/189945"
+    },
+    "prediction": false,
+    "strata": 986
+  },
+  "window_sha256": "af76cb2d0611d2c975fb000e1c3a8fe0d4a862767299e918b840d9caa28fecb1"
+}

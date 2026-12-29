@@ -1,0 +1,51 @@
+{
+  "new_ticks": 2721148,
+  "old_ticks": 2730735,
+  "pilot": {
+    "assigned": 38,
+    "entered": 7,
+    "failures": 7,
+    "joint_failure_ticks_bounds": [
+      9587,
+      9587
+    ],
+    "left_only_survivors": 0,
+    "minimum_joint_failures_favoring_left": 1,
+    "minimum_joint_failures_favoring_right": 0,
+    "per_assigned": 252.28947368421052,
+    "per_entrant": 1369.5714285714287,
+    "right_only_survivors": 0,
+    "ticks": 9587
+  },
+  "positive_lower": true,
+  "remainder": {
+    "assigned": 754,
+    "entered": 152,
+    "failures": 144,
+    "joint_failure_ticks_bounds": [
+      2948,
+      118140
+    ],
+    "left_only_survivors": 8,
+    "minimum_joint_failures_favoring_left": 1,
+    "minimum_joint_failures_favoring_right": 0,
+    "per_assigned": 156.684350132626,
+    "per_entrant": 777.2368421052631,
+    "right_only_survivors": 0,
+    "ticks": 118140
+  },
+  "usage": {
+    "active_seconds": 5.1844,
+    "assignments": 228,
+    "batches": 2,
+    "failed_attempts": 0,
+    "logical": 2721148,
+    "panels": 1,
+    "physical": 1476757,
+    "physical_fraction": 0.542696,
+    "physical_per_active_second": 284844.7,
+    "physical_per_reported_second": 24209.1,
+    "reported_seconds": 61,
+    "revisions": 1
+  }
+}

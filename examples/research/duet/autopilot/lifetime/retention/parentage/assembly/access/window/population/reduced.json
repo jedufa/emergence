@@ -1,0 +1,91 @@
+{
+  "alphabet": [
+    1,
+    2,
+    12,
+    48,
+    84,
+    127,
+    256,
+    511,
+    1023
+  ],
+  "any_certified": true,
+  "any_separated": true,
+  "candidate_comparisons": 13,
+  "equal_after_reduction": 8,
+  "events": {
+    "absent_at_entry": {
+      "certified": 2,
+      "open": 1,
+      "separated": 2
+    },
+    "all": {
+      "certified": 6,
+      "open": 1,
+      "separated": 2
+    },
+    "present_at_entry": {
+      "certified": 4,
+      "open": 0,
+      "separated": 0
+    }
+  },
+  "maximum_length": 5,
+  "plan_sha256": "ca822d982f4c03d835a5d135ba139e2dd784a76ce9e163d8ea6c174d31b590f3",
+  "richer_sha256": "194db7628db7d6d1436df8d8e8eb4e1eea599eb50bb9f34c879464894d4791fd",
+  "searched": 5,
+  "witnesses": [
+    {
+      "comparisons": 2,
+      "prior": [
+        -960,
+        -672,
+        -1152,
+        -1536,
+        -1344,
+        -576
+      ],
+      "readings": [
+        2,
+        2,
+        1,
+        1
+      ],
+      "returning": [
+        -1344,
+        -480,
+        -1152,
+        -1536,
+        -1344,
+        -384
+      ]
+    },
+    {
+      "comparisons": 2,
+      "prior": [
+        -1344,
+        -576,
+        -1152,
+        -1536,
+        -1344,
+        -384
+      ],
+      "readings": [
+        2,
+        2,
+        1,
+        1
+      ],
+      "returning": [
+        -960,
+        -768,
+        -1152,
+        -1536,
+        -1344,
+        -576
+      ]
+    }
+  ],
+  "words": 72949
+}

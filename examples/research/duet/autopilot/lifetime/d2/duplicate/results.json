@@ -1,0 +1,1117 @@
+{
+  "phase_lengths": {
+    "20": {
+      "duplication": {
+        "confidence_optimal": false,
+        "neutral_first_edits": [
+          [
+            -2,
+            1,
+            -1,
+            1
+          ],
+          [
+            -1,
+            2,
+            -1,
+            1
+          ],
+          [
+            -1,
+            1,
+            -2,
+            1
+          ],
+          [
+            -1,
+            1,
+            1,
+            1
+          ],
+          [
+            -1,
+            1,
+            2,
+            1
+          ],
+          [
+            -1,
+            1,
+            -1,
+            -2
+          ],
+          [
+            -1,
+            1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            1,
+            -1,
+            2
+          ]
+        ],
+        "one_step": {
+          "better": [],
+          "equal": 8,
+          "worse": 4
+        },
+        "optima": 28,
+        "optimum": -6.249974251,
+        "paths": {
+          "allow_ties": {
+            "best": -6.249974251,
+            "best_count": 28,
+            "best_steps": 0,
+            "first": [],
+            "first_gain_to_target": [],
+            "improving_pairs_to_target": [],
+            "reachable": 28,
+            "shortest_first": [],
+            "shortest_paths": 0,
+            "target_steps": null
+          },
+          "strict": {
+            "best": -6.249974251,
+            "best_count": 1,
+            "best_steps": 0,
+            "first": [],
+            "first_gain_to_target": [],
+            "improving_pairs_to_target": [],
+            "reachable": 1,
+            "shortest_first": [],
+            "shortest_paths": 0,
+            "target_steps": null
+          }
+        },
+        "start": -6.249974251,
+        "target": -9.363014082,
+        "two_entry": {
+          "better": [],
+          "equal": 14,
+          "worse": 40
+        }
+      },
+      "free": {
+        "confidence_optimal": false,
+        "neutral_first_edits": [
+          [
+            -2,
+            1,
+            -1,
+            1
+          ],
+          [
+            -1,
+            2,
+            -1,
+            1
+          ],
+          [
+            -1,
+            1,
+            -2,
+            1
+          ],
+          [
+            -1,
+            1,
+            1,
+            1
+          ],
+          [
+            -1,
+            1,
+            2,
+            1
+          ],
+          [
+            -1,
+            1,
+            -1,
+            -2
+          ],
+          [
+            -1,
+            1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            1,
+            -1,
+            2
+          ]
+        ],
+        "one_step": {
+          "better": [],
+          "equal": 8,
+          "worse": 4
+        },
+        "optima": 28,
+        "optimum": -5.624974251,
+        "paths": {
+          "allow_ties": {
+            "best": -5.624974251,
+            "best_count": 28,
+            "best_steps": 0,
+            "first": [],
+            "first_gain_to_target": [],
+            "improving_pairs_to_target": [],
+            "reachable": 28,
+            "shortest_first": [],
+            "shortest_paths": 0,
+            "target_steps": null
+          },
+          "strict": {
+            "best": -5.624974251,
+            "best_count": 1,
+            "best_steps": 0,
+            "first": [],
+            "first_gain_to_target": [],
+            "improving_pairs_to_target": [],
+            "reachable": 1,
+            "shortest_first": [],
+            "shortest_paths": 0,
+            "target_steps": null
+          }
+        },
+        "start": -5.624974251,
+        "target": -8.738014082,
+        "two_entry": {
+          "better": [],
+          "equal": 14,
+          "worse": 40
+        }
+      },
+      "parent": -5.624974251,
+      "reachable": {
+        "confidence_optimal": false,
+        "neutral_first_edits": [
+          [
+            -1,
+            1,
+            -2,
+            1
+          ],
+          [
+            -1,
+            1,
+            1,
+            1
+          ],
+          [
+            -1,
+            1,
+            2,
+            1
+          ],
+          [
+            -1,
+            1,
+            -1,
+            -2
+          ],
+          [
+            -1,
+            1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            1,
+            -1,
+            2
+          ]
+        ],
+        "one_step": {
+          "better": [],
+          "equal": 6,
+          "worse": 6
+        },
+        "optima": 16,
+        "optimum": -5.624974251,
+        "paths": {
+          "allow_ties": {
+            "best": -5.624974251,
+            "best_count": 16,
+            "best_steps": 0,
+            "first": [],
+            "first_gain_to_target": [],
+            "improving_pairs_to_target": [],
+            "reachable": 16,
+            "shortest_first": [],
+            "shortest_paths": 0,
+            "target_steps": null
+          },
+          "strict": {
+            "best": -5.624974251,
+            "best_count": 1,
+            "best_steps": 0,
+            "first": [],
+            "first_gain_to_target": [],
+            "improving_pairs_to_target": [],
+            "reachable": 1,
+            "shortest_first": [],
+            "shortest_paths": 0,
+            "target_steps": null
+          }
+        },
+        "start": -5.624974251,
+        "target": -9.363014082,
+        "two_entry": {
+          "better": [],
+          "equal": 9,
+          "worse": 45
+        }
+      }
+    },
+    "32": {
+      "duplication": {
+        "confidence_optimal": true,
+        "neutral_first_edits": [
+          [
+            -2,
+            1,
+            -1,
+            1
+          ],
+          [
+            -1,
+            2,
+            -1,
+            1
+          ],
+          [
+            -1,
+            1,
+            -2,
+            1
+          ],
+          [
+            -1,
+            1,
+            1,
+            1
+          ],
+          [
+            -1,
+            1,
+            2,
+            1
+          ],
+          [
+            -1,
+            1,
+            -1,
+            -2
+          ],
+          [
+            -1,
+            1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            1,
+            -1,
+            2
+          ]
+        ],
+        "one_step": {
+          "better": [
+            {
+              "energy": 9.376660919,
+              "table": [
+                2,
+                1,
+                -1,
+                1
+              ]
+            }
+          ],
+          "equal": 8,
+          "worse": 3
+        },
+        "optima": 1,
+        "optimum": 13.808547154,
+        "paths": {
+          "allow_ties": {
+            "best": 13.808547154,
+            "best_count": 1,
+            "best_steps": 3,
+            "first": [
+              [
+                -2,
+                1,
+                -1,
+                1
+              ],
+              [
+                -1,
+                2,
+                -1,
+                1
+              ],
+              [
+                -1,
+                1,
+                -2,
+                1
+              ],
+              [
+                -1,
+                1,
+                1,
+                1
+              ],
+              [
+                -1,
+                1,
+                2,
+                1
+              ],
+              [
+                -1,
+                1,
+                -1,
+                -2
+              ],
+              [
+                -1,
+                1,
+                -1,
+                -1
+              ],
+              [
+                -1,
+                1,
+                -1,
+                2
+              ]
+            ],
+            "first_gain_to_target": [
+              [
+                [
+                  -1,
+                  2,
+                  -1,
+                  1
+                ],
+                [
+                  -1,
+                  2,
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  -1,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  -1,
+                  2,
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  -1,
+                  2,
+                  -2,
+                  1
+                ],
+                [
+                  -1,
+                  2,
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  -1,
+                  2,
+                  -1,
+                  2
+                ],
+                [
+                  -1,
+                  2,
+                  1,
+                  2
+                ]
+              ],
+              [
+                [
+                  -1,
+                  1,
+                  1,
+                  2
+                ],
+                [
+                  -1,
+                  2,
+                  1,
+                  2
+                ]
+              ],
+              [
+                [
+                  -2,
+                  2,
+                  -1,
+                  2
+                ],
+                [
+                  -2,
+                  2,
+                  1,
+                  2
+                ]
+              ],
+              [
+                [
+                  -1,
+                  2,
+                  -2,
+                  2
+                ],
+                [
+                  -1,
+                  2,
+                  1,
+                  2
+                ]
+              ],
+              [
+                [
+                  -2,
+                  2,
+                  -2,
+                  2
+                ],
+                [
+                  -2,
+                  2,
+                  1,
+                  2
+                ]
+              ]
+            ],
+            "improving_pairs_to_target": [
+              [
+                -1,
+                2,
+                1,
+                1
+              ]
+            ],
+            "reachable": 34,
+            "shortest_first": [
+              [
+                -1,
+                2,
+                -1,
+                1
+              ],
+              [
+                -1,
+                1,
+                1,
+                1
+              ],
+              [
+                -1,
+                1,
+                -1,
+                2
+              ]
+            ],
+            "shortest_paths": 6,
+            "target_steps": 3
+          },
+          "strict": {
+            "best": 9.489503752,
+            "best_count": 1,
+            "best_steps": 2,
+            "first": [],
+            "first_gain_to_target": [],
+            "improving_pairs_to_target": [
+              [
+                -1,
+                2,
+                1,
+                1
+              ]
+            ],
+            "reachable": 3,
+            "shortest_first": [],
+            "shortest_paths": 0,
+            "target_steps": null
+          }
+        },
+        "start": 0.125000006,
+        "target": 13.808547154,
+        "two_entry": {
+          "better": [
+            {
+              "energy": 6.645548599,
+              "table": [
+                -1,
+                2,
+                1,
+                1
+              ]
+            },
+            {
+              "energy": 9.489503752,
+              "table": [
+                2,
+                1,
+                -2,
+                1
+              ]
+            }
+          ],
+          "equal": 14,
+          "worse": 38
+        }
+      },
+      "free": {
+        "confidence_optimal": true,
+        "neutral_first_edits": [
+          [
+            -2,
+            1,
+            -1,
+            1
+          ],
+          [
+            -1,
+            2,
+            -1,
+            1
+          ],
+          [
+            -1,
+            1,
+            -2,
+            1
+          ],
+          [
+            -1,
+            1,
+            1,
+            1
+          ],
+          [
+            -1,
+            1,
+            2,
+            1
+          ],
+          [
+            -1,
+            1,
+            -1,
+            -2
+          ],
+          [
+            -1,
+            1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            1,
+            -1,
+            2
+          ]
+        ],
+        "one_step": {
+          "better": [
+            {
+              "energy": 10.376660919,
+              "table": [
+                2,
+                1,
+                -1,
+                1
+              ]
+            }
+          ],
+          "equal": 8,
+          "worse": 3
+        },
+        "optima": 1,
+        "optimum": 14.808547154,
+        "paths": {
+          "allow_ties": {
+            "best": 14.808547154,
+            "best_count": 1,
+            "best_steps": 3,
+            "first": [
+              [
+                -2,
+                1,
+                -1,
+                1
+              ],
+              [
+                -1,
+                2,
+                -1,
+                1
+              ],
+              [
+                -1,
+                1,
+                -2,
+                1
+              ],
+              [
+                -1,
+                1,
+                1,
+                1
+              ],
+              [
+                -1,
+                1,
+                2,
+                1
+              ],
+              [
+                -1,
+                1,
+                -1,
+                -2
+              ],
+              [
+                -1,
+                1,
+                -1,
+                -1
+              ],
+              [
+                -1,
+                1,
+                -1,
+                2
+              ]
+            ],
+            "first_gain_to_target": [
+              [
+                [
+                  -1,
+                  2,
+                  -1,
+                  1
+                ],
+                [
+                  -1,
+                  2,
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  -1,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  -1,
+                  2,
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  -1,
+                  2,
+                  -2,
+                  1
+                ],
+                [
+                  -1,
+                  2,
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  -1,
+                  2,
+                  -1,
+                  2
+                ],
+                [
+                  -1,
+                  2,
+                  1,
+                  2
+                ]
+              ],
+              [
+                [
+                  -1,
+                  1,
+                  1,
+                  2
+                ],
+                [
+                  -1,
+                  2,
+                  1,
+                  2
+                ]
+              ],
+              [
+                [
+                  -2,
+                  2,
+                  -1,
+                  2
+                ],
+                [
+                  -2,
+                  2,
+                  1,
+                  2
+                ]
+              ],
+              [
+                [
+                  -1,
+                  2,
+                  -2,
+                  2
+                ],
+                [
+                  -1,
+                  2,
+                  1,
+                  2
+                ]
+              ],
+              [
+                [
+                  -2,
+                  2,
+                  -2,
+                  2
+                ],
+                [
+                  -2,
+                  2,
+                  1,
+                  2
+                ]
+              ]
+            ],
+            "improving_pairs_to_target": [
+              [
+                -1,
+                2,
+                1,
+                1
+              ]
+            ],
+            "reachable": 34,
+            "shortest_first": [
+              [
+                -1,
+                2,
+                -1,
+                1
+              ],
+              [
+                -1,
+                1,
+                1,
+                1
+              ],
+              [
+                -1,
+                1,
+                -1,
+                2
+              ]
+            ],
+            "shortest_paths": 6,
+            "target_steps": 3
+          },
+          "strict": {
+            "best": 10.489503752,
+            "best_count": 1,
+            "best_steps": 2,
+            "first": [],
+            "first_gain_to_target": [],
+            "improving_pairs_to_target": [
+              [
+                -1,
+                2,
+                1,
+                1
+              ]
+            ],
+            "reachable": 3,
+            "shortest_first": [],
+            "shortest_paths": 0,
+            "target_steps": null
+          }
+        },
+        "start": 1.125000006,
+        "target": 14.808547154,
+        "two_entry": {
+          "better": [
+            {
+              "energy": 7.645548599,
+              "table": [
+                -1,
+                2,
+                1,
+                1
+              ]
+            },
+            {
+              "energy": 10.489503752,
+              "table": [
+                2,
+                1,
+                -2,
+                1
+              ]
+            }
+          ],
+          "equal": 14,
+          "worse": 38
+        }
+      },
+      "parent": 1.125000006,
+      "reachable": {
+        "confidence_optimal": true,
+        "neutral_first_edits": [
+          [
+            -1,
+            1,
+            -2,
+            1
+          ],
+          [
+            -1,
+            1,
+            1,
+            1
+          ],
+          [
+            -1,
+            1,
+            2,
+            1
+          ],
+          [
+            -1,
+            1,
+            -1,
+            -2
+          ],
+          [
+            -1,
+            1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            1,
+            -1,
+            2
+          ]
+        ],
+        "one_step": {
+          "better": [
+            {
+              "energy": 9.376660919,
+              "table": [
+                2,
+                1,
+                -1,
+                1
+              ]
+            }
+          ],
+          "equal": 6,
+          "worse": 5
+        },
+        "optima": 1,
+        "optimum": 13.808547154,
+        "paths": {
+          "allow_ties": {
+            "best": 13.808547154,
+            "best_count": 1,
+            "best_steps": 3,
+            "first": [
+              [
+                -1,
+                1,
+                -2,
+                1
+              ],
+              [
+                -1,
+                1,
+                1,
+                1
+              ],
+              [
+                -1,
+                1,
+                2,
+                1
+              ],
+              [
+                -1,
+                1,
+                -1,
+                -2
+              ],
+              [
+                -1,
+                1,
+                -1,
+                -1
+              ],
+              [
+                -1,
+                1,
+                -1,
+                2
+              ]
+            ],
+            "first_gain_to_target": [
+              [
+                [
+                  -1,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  -1,
+                  2,
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  -1,
+                  1,
+                  1,
+                  2
+                ],
+                [
+                  -1,
+                  2,
+                  1,
+                  2
+                ]
+              ]
+            ],
+            "improving_pairs_to_target": [
+              [
+                -1,
+                2,
+                1,
+                1
+              ]
+            ],
+            "reachable": 20,
+            "shortest_first": [
+              [
+                -1,
+                1,
+                1,
+                1
+              ],
+              [
+                -1,
+                1,
+                -1,
+                2
+              ]
+            ],
+            "shortest_paths": 3,
+            "target_steps": 3
+          },
+          "strict": {
+            "best": 9.489503752,
+            "best_count": 1,
+            "best_steps": 2,
+            "first": [],
+            "first_gain_to_target": [],
+            "improving_pairs_to_target": [
+              [
+                -1,
+                2,
+                1,
+                1
+              ]
+            ],
+            "reachable": 3,
+            "shortest_first": [],
+            "shortest_paths": 0,
+            "target_steps": null
+          }
+        },
+        "start": 1.125000006,
+        "target": 13.808547154,
+        "two_entry": {
+          "better": [
+            {
+              "energy": 6.645548599,
+              "table": [
+                -1,
+                2,
+                1,
+                1
+              ]
+            },
+            {
+              "energy": 9.489503752,
+              "table": [
+                2,
+                1,
+                -2,
+                1
+              ]
+            }
+          ],
+          "equal": 9,
+          "worse": 43
+        }
+      }
+    }
+  },
+  "plan_sha256": "172def1c5f23e2ea325dfd27fe735d5a86c360775ce035ed72ecfc9b7afce0a2",
+  "post_selection": true,
+  "probabilities_sha256": "3e874972d6cea5456657ed8d1cadefe1c9efd6dd681b93f50540ca0a0ec1464f"
+}

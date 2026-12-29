@@ -39,7 +39,11 @@ class Totals(unittest.TestCase):
         data=t.a.v.verify()
         frozen={k:v for k,v in data.items() if k in t.PRIMARY or v[0]['founders']!=8192}
         self.assertEqual(t.recover(frozen),t.a.v.read(path))
-        self.assertEqual(t.recover(data)['arms'],t.a.v.read(path)['arms'])
+        observed=t.recover(data)
+        self.assertEqual(observed['arms'],t.a.v.read(path)['arms'])
+        full=t.HERE/'expanded.json'
+        if full.exists():
+            self.assertEqual(observed,t.a.v.read(full))
 
 
 if __name__=='__main__':

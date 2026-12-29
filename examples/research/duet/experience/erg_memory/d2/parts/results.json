@@ -1,0 +1,88 @@
+{
+  "all_positive": true,
+  "blocks": [
+    {
+      "entered": 23,
+      "first": 39,
+      "joint_failure_ticks_bounds": [
+        633,
+        15032
+      ],
+      "last": 128,
+      "left_only_survivors": 1,
+      "minimum_joint_failures_favoring_left": 1,
+      "minimum_joint_failures_favoring_right": 0,
+      "paired_failures": 22,
+      "per_assigned": 167.0222222222222,
+      "per_entrant": 653.5652173913044,
+      "right_only_survivors": 0,
+      "ticks": 15032
+    },
+    {
+      "entered": 52,
+      "first": 129,
+      "joint_failure_ticks_bounds": [
+        -2278,
+        40919
+      ],
+      "last": 384,
+      "left_only_survivors": 3,
+      "minimum_joint_failures_favoring_left": 0,
+      "minimum_joint_failures_favoring_right": 0,
+      "paired_failures": 49,
+      "per_assigned": 159.83984375,
+      "per_entrant": 786.9038461538462,
+      "right_only_survivors": 0,
+      "ticks": 40919
+    },
+    {
+      "entered": 48,
+      "first": 385,
+      "joint_failure_ticks_bounds": [
+        -2458,
+        55138
+      ],
+      "last": 640,
+      "left_only_survivors": 4,
+      "minimum_joint_failures_favoring_left": 0,
+      "minimum_joint_failures_favoring_right": 0,
+      "paired_failures": 44,
+      "per_assigned": 215.3828125,
+      "per_entrant": 1148.7083333333333,
+      "right_only_survivors": 0,
+      "ticks": 55138
+    },
+    {
+      "entered": 29,
+      "first": 641,
+      "joint_failure_ticks_bounds": [
+        7051,
+        7051
+      ],
+      "last": 792,
+      "left_only_survivors": 0,
+      "minimum_joint_failures_favoring_left": 1,
+      "minimum_joint_failures_favoring_right": 0,
+      "paired_failures": 29,
+      "per_assigned": 46.38815789473684,
+      "per_entrant": 243.13793103448276,
+      "right_only_survivors": 0,
+      "ticks": 7051
+    }
+  ],
+  "positive_lower_count": 2,
+  "usage": {
+    "active_seconds": 105.679,
+    "assignments": 4608,
+    "batches": 36,
+    "failed_attempts": 0,
+    "logical": 60972663,
+    "panels": 6,
+    "physical": 60972663,
+    "physical_fraction": 1.0,
+    "physical_per_active_second": 576960.9,
+    "physical_per_reported_second": 155940.3,
+    "reported_seconds": 391,
+    "revisions": 1
+  }
+}

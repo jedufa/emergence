@@ -1,0 +1,42 @@
+{
+  "256": {
+    "parent": {
+      "losses": 110,
+      "mean": 39.671875,
+      "n": 256,
+      "paired_se": 12.223445,
+      "ties": 1,
+      "total": 10156,
+      "wins": 145
+    },
+    "removed": {
+      "losses": 104,
+      "mean": 45.09765625,
+      "n": 256,
+      "paired_se": 12.169345,
+      "ties": 0,
+      "total": 11545,
+      "wins": 152
+    }
+  },
+  "512": {
+    "parent": {
+      "losses": 251,
+      "mean": 7.599609375,
+      "n": 512,
+      "paired_se": 8.115132,
+      "ties": 0,
+      "total": 3891,
+      "wins": 261
+    },
+    "removed": {
+      "losses": 232,
+      "mean": 18.06640625,
+      "n": 512,
+      "paired_se": 7.77266,
+      "ties": 0,
+      "total": 9250,
+      "wins": 280
+    }
+  }
+}

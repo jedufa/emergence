@@ -1,0 +1,81 @@
+{
+  "eligible": 96,
+  "errors_64": 9,
+  "finite": {
+    "child": {
+      "child_minus": {
+        "losses": 0,
+        "mean": 0.0,
+        "n": 4096,
+        "paired_se": 0.0,
+        "ties": 4096,
+        "total": 0,
+        "wins": 0
+      },
+      "net": 207935,
+      "survived": 2721
+    },
+    "counter": {
+      "child_minus": {
+        "losses": 1275,
+        "mean": 31.72607421875,
+        "n": 4096,
+        "paired_se": 1.278719,
+        "ties": 302,
+        "total": 129950,
+        "wins": 2519
+      },
+      "net": 77985,
+      "survived": 2210
+    },
+    "fixed": {
+      "child_minus": {
+        "losses": 1173,
+        "mean": 42.77783203125,
+        "n": 4096,
+        "paired_se": 1.378101,
+        "ties": 248,
+        "total": 175218,
+        "wins": 2675
+      },
+      "net": 32717,
+      "survived": 1971
+    },
+    "parent": {
+      "child_minus": {
+        "losses": 1126,
+        "mean": 1.51123046875,
+        "n": 4096,
+        "paired_se": 0.481912,
+        "ties": 1610,
+        "total": 6190,
+        "wins": 1360
+      },
+      "net": 201745,
+      "survived": 2694
+    },
+    "removed": {
+      "child_minus": {
+        "losses": 1295,
+        "mean": 0.04248046875,
+        "n": 4096,
+        "paired_se": 0.470892,
+        "ties": 1524,
+        "total": 174,
+        "wins": 1277
+      },
+      "net": 207761,
+      "survived": 2728
+    }
+  },
+  "margin": 0.0032866763,
+  "positive": 3,
+  "rates": {
+    "child": 0.3325994347,
+    "counter": 0.1498586669,
+    "fixed": 0.0940775354,
+    "parent": 0.3293127584,
+    "removed": 0.3289550781
+  },
+  "switch_512": 48
+}

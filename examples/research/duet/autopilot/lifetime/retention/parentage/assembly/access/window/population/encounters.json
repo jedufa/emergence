@@ -1,0 +1,399 @@
+{
+  "before_first": {
+    "births": 18057,
+    "contacts": 0,
+    "living": {
+      "expected": 576.477244,
+      "observed_less": true,
+      "tenfold": true
+    },
+    "parents": {
+      "expected": 490.476665,
+      "observed_less": true,
+      "tenfold": true
+    },
+    "sides": {
+      "expected": 424.034921,
+      "observed_less": true,
+      "tenfold": true
+    },
+    "single_contacts": 0,
+    "single_ticks": 785,
+    "ticks": 5571,
+    "with_intact": 0
+  },
+  "complete": {
+    "births": 43746,
+    "contacts": 290,
+    "living": {
+      "expected": 2067.030712,
+      "observed_less": true,
+      "tenfold": false
+    },
+    "parents": {
+      "expected": 1761.232705,
+      "observed_less": true,
+      "tenfold": false
+    },
+    "sides": {
+      "expected": 1556.550794,
+      "observed_less": true,
+      "tenfold": false
+    },
+    "single_contacts": 15,
+    "single_ticks": 2057,
+    "ticks": 13706,
+    "with_intact": 3641
+  },
+  "plan_sha256": "8e72c14759b81ae2f6ffec907c6f43990e9735d548a15440f1be87d9be726ecd",
+  "primary": {
+    "births": 23625,
+    "contacts": 4,
+    "living": {
+      "expected": 1005.90311,
+      "observed_less": true,
+      "tenfold": true
+    },
+    "parents": {
+      "expected": 853.217663,
+      "observed_less": true,
+      "tenfold": true
+    },
+    "sides": {
+      "expected": 734.34127,
+      "observed_less": true,
+      "tenfold": true
+    },
+    "single_contacts": 0,
+    "single_ticks": 1058,
+    "ticks": 7344,
+    "with_intact": 0
+  },
+  "ranges": {
+    "1": {
+      "deficit_counts": {
+        "living": 228,
+        "parents": 227,
+        "sides": 225
+      },
+      "gaps": 436,
+      "pooled": {
+        "births": 445474,
+        "contacts": 1008,
+        "living": {
+          "expected": 9116.593242,
+          "observed_less": true,
+          "tenfold": false
+        },
+        "parents": {
+          "expected": 7540.96273,
+          "observed_less": true,
+          "tenfold": false
+        },
+        "sides": {
+          "expected": 6658.36133,
+          "observed_less": true,
+          "tenfold": false
+        },
+        "single_contacts": 56,
+        "single_ticks": 20714,
+        "ticks": 138959,
+        "with_intact": 0
+      }
+    },
+    "305": {
+      "deficit_counts": {
+        "living": 99,
+        "parents": 97,
+        "sides": 96
+      },
+      "gaps": 115,
+      "pooled": {
+        "births": 352880,
+        "contacts": 374,
+        "living": {
+          "expected": 7456.760201,
+          "observed_less": true,
+          "tenfold": true
+        },
+        "parents": {
+          "expected": 6052.146108,
+          "observed_less": true,
+          "tenfold": true
+        },
+        "sides": {
+          "expected": 5286.010995,
+          "observed_less": true,
+          "tenfold": true
+        },
+        "single_contacts": 13,
+        "single_ticks": 16025,
+        "ticks": 109517,
+        "with_intact": 0
+      }
+    },
+    "56": {
+      "deficit_counts": {
+        "living": 198,
+        "parents": 196,
+        "sides": 193
+      },
+      "gaps": 304,
+      "pooled": {
+        "births": 436579,
+        "contacts": 815,
+        "living": {
+          "expected": 8956.414258,
+          "observed_less": true,
+          "tenfold": true
+        },
+        "parents": {
+          "expected": 7357.088368,
+          "observed_less": true,
+          "tenfold": false
+        },
+        "sides": {
+          "expected": 6469.191489,
+          "observed_less": true,
+          "tenfold": false
+        },
+        "single_contacts": 39,
+        "single_ticks": 20240,
+        "ticks": 136128,
+        "with_intact": 0
+      }
+    }
+  },
+  "tenths": [
+    {
+      "births": 4151,
+      "contacts": 0,
+      "living": {
+        "expected": 4.171387,
+        "observed_less": true,
+        "tenfold": true
+      },
+      "parents": {
+        "expected": 4.155524,
+        "observed_less": true,
+        "tenfold": true
+      },
+      "sides": {
+        "expected": 3.819048,
+        "observed_less": true,
+        "tenfold": true
+      },
+      "single_contacts": 0,
+      "single_ticks": 234,
+      "ticks": 1348,
+      "with_intact": 0
+    },
+    {
+      "births": 4495,
+      "contacts": 5,
+      "living": {
+        "expected": 23.64805,
+        "observed_less": true,
+        "tenfold": false
+      },
+      "parents": {
+        "expected": 21.458338,
+        "observed_less": true,
+        "tenfold": false
+      },
+      "sides": {
+        "expected": 18.832937,
+        "observed_less": true,
+        "tenfold": false
+      },
+      "single_contacts": 2,
+      "single_ticks": 187,
+      "ticks": 1367,
+      "with_intact": 93
+    },
+    {
+      "births": 4428,
+      "contacts": 0,
+      "living": {
+        "expected": 62.251996,
+        "observed_less": true,
+        "tenfold": true
+      },
+      "parents": {
+        "expected": 50.772413,
+        "observed_less": true,
+        "tenfold": true
+      },
+      "sides": {
+        "expected": 44.119841,
+        "observed_less": true,
+        "tenfold": true
+      },
+      "single_contacts": 0,
+      "single_ticks": 208,
+      "ticks": 1367,
+      "with_intact": 0
+    },
+    {
+      "births": 4493,
+      "contacts": 0,
+      "living": {
+        "expected": 100.678748,
+        "observed_less": true,
+        "tenfold": true
+      },
+      "parents": {
+        "expected": 84.548936,
+        "observed_less": true,
+        "tenfold": true
+      },
+      "sides": {
+        "expected": 74.472222,
+        "observed_less": true,
+        "tenfold": true
+      },
+      "single_contacts": 0,
+      "single_ticks": 197,
+      "ticks": 1384,
+      "with_intact": 0
+    },
+    {
+      "births": 4440,
+      "contacts": 0,
+      "living": {
+        "expected": 213.721396,
+        "observed_less": true,
+        "tenfold": true
+      },
+      "parents": {
+        "expected": 184.050171,
+        "observed_less": true,
+        "tenfold": true
+      },
+      "sides": {
+        "expected": 159.371429,
+        "observed_less": true,
+        "tenfold": true
+      },
+      "single_contacts": 0,
+      "single_ticks": 193,
+      "ticks": 1376,
+      "with_intact": 0
+    },
+    {
+      "births": 4363,
+      "contacts": 2,
+      "living": {
+        "expected": 263.566991,
+        "observed_less": true,
+        "tenfold": true
+      },
+      "parents": {
+        "expected": 222.646215,
+        "observed_less": true,
+        "tenfold": true
+      },
+      "sides": {
+        "expected": 190.525,
+        "observed_less": true,
+        "tenfold": true
+      },
+      "single_contacts": 0,
+      "single_ticks": 195,
+      "ticks": 1384,
+      "with_intact": 0
+    },
+    {
+      "births": 4335,
+      "contacts": 6,
+      "living": {
+        "expected": 364.163871,
+        "observed_less": true,
+        "tenfold": true
+      },
+      "parents": {
+        "expected": 306.827199,
+        "observed_less": true,
+        "tenfold": true
+      },
+      "sides": {
+        "expected": 263.30754,
+        "observed_less": true,
+        "tenfold": true
+      },
+      "single_contacts": 0,
+      "single_ticks": 212,
+      "ticks": 1370,
+      "with_intact": 70
+    },
+    {
+      "births": 4335,
+      "contacts": 80,
+      "living": {
+        "expected": 316.598328,
+        "observed_less": true,
+        "tenfold": false
+      },
+      "parents": {
+        "expected": 260.095927,
+        "observed_less": true,
+        "tenfold": false
+      },
+      "sides": {
+        "expected": 236.79881,
+        "observed_less": true,
+        "tenfold": false
+      },
+      "single_contacts": 3,
+      "single_ticks": 234,
+      "ticks": 1381,
+      "with_intact": 1124
+    },
+    {
+      "births": 4317,
+      "contacts": 137,
+      "living": {
+        "expected": 414.593203,
+        "observed_less": true,
+        "tenfold": false
+      },
+      "parents": {
+        "expected": 351.613166,
+        "observed_less": true,
+        "tenfold": false
+      },
+      "sides": {
+        "expected": 318.36746,
+        "observed_less": true,
+        "tenfold": false
+      },
+      "single_contacts": 8,
+      "single_ticks": 215,
+      "ticks": 1369,
+      "with_intact": 1257
+    },
+    {
+      "births": 4389,
+      "contacts": 60,
+      "living": {
+        "expected": 303.636742,
+        "observed_less": true,
+        "tenfold": false
+      },
+      "parents": {
+        "expected": 275.064815,
+        "observed_less": true,
+        "tenfold": false
+      },
+      "sides": {
+        "expected": 246.936508,
+        "observed_less": true,
+        "tenfold": false
+      },
+      "single_contacts": 2,
+      "single_ticks": 182,
+      "ticks": 1360,
+      "with_intact": 1097
+    }
+  ]
+}

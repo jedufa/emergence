@@ -1,0 +1,186 @@
+{
+  "12000095": {
+    "bit_changes": 1,
+    "code": "11141431340007052370020527373343320445177763502331704570",
+    "exposed": {
+      "no_pause_differences": 0,
+      "reset_alive": 3686,
+      "retain_alive": 3651,
+      "retain_minus_reset": {
+        "losses": 1556,
+        "mean": 5.206298828125,
+        "n": 4096,
+        "paired_se": 0.775526,
+        "ties": 571,
+        "total": 21325,
+        "wins": 1969
+      }
+    },
+    "matched": {
+      "no_pause_differences": 0,
+      "reset_alive": 2543,
+      "retain_alive": 2124,
+      "retain_minus_reset": {
+        "losses": 2571,
+        "mean": -24.31201171875,
+        "n": 4096,
+        "paired_se": 0.712653,
+        "ties": 683,
+        "total": -99582,
+        "wins": 842
+      }
+    },
+    "site": 22,
+    "slow": {
+      "no_pause_differences": 0,
+      "reset_alive": 4096,
+      "retain_alive": 4093,
+      "retain_minus_reset": {
+        "losses": 3371,
+        "mean": -25.876953125,
+        "n": 4096,
+        "paired_se": 0.432154,
+        "ties": 616,
+        "total": -105992,
+        "wins": 109
+      }
+    },
+    "witness": {
+      "actions": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      "cues": [
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        -1,
+        -1
+      ],
+      "energy": 86,
+      "p_strong": {
+        "loss": 0.6759925729535502,
+        "pre": 0.840961235070501,
+        "reward": 0.8468192162446658,
+        "second_loss": 0.34772133349600653
+      },
+      "p_weak": {
+        "loss": 0.4436386976871536,
+        "pre": 0.7513533637680143,
+        "reward": 0.8322775125597766
+      },
+      "sign": -1,
+      "start": 0,
+      "states": [
+        2,
+        4
+      ],
+      "strong": "GGL....GG",
+      "ticks": 9,
+      "weak": "GGG....LG"
+    }
+  },
+  "12100096": {
+    "bit_changes": 2,
+    "code": "14616613130207151101127764160630743355262723066164607500",
+    "exposed": {
+      "no_pause_differences": 0,
+      "reset_alive": 3697,
+      "retain_alive": 3687,
+      "retain_minus_reset": {
+        "losses": 1419,
+        "mean": 7.062744140625,
+        "n": 4096,
+        "paired_se": 0.667648,
+        "ties": 702,
+        "total": 28929,
+        "wins": 1975
+      }
+    },
+    "matched": {
+      "no_pause_differences": 0,
+      "reset_alive": 2674,
+      "retain_alive": 2390,
+      "retain_minus_reset": {
+        "losses": 2468,
+        "mean": -19.580078125,
+        "n": 4096,
+        "paired_se": 0.613709,
+        "ties": 866,
+        "total": -80200,
+        "wins": 762
+      }
+    },
+    "site": 46,
+    "slow": {
+      "no_pause_differences": 0,
+      "reset_alive": 4096,
+      "retain_alive": 4095,
+      "retain_minus_reset": {
+        "losses": 3303,
+        "mean": -24.287353515625,
+        "n": 4096,
+        "paired_se": 0.395223,
+        "ties": 684,
+        "total": -99481,
+        "wins": 109
+      }
+    },
+    "witness": {
+      "actions": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      "cues": [
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        -1,
+        -1
+      ],
+      "energy": 86,
+      "p_strong": {
+        "loss": 0.6759925729535502,
+        "pre": 0.840961235070501,
+        "reward": 0.8468192162446658,
+        "second_loss": 0.34772133349600653
+      },
+      "p_weak": {
+        "loss": 0.4436386976871536,
+        "pre": 0.7513533637680143,
+        "reward": 0.8322775125597766
+      },
+      "sign": -1,
+      "start": 0,
+      "states": [
+        6,
+        3
+      ],
+      "strong": "GGL....GG",
+      "ticks": 9,
+      "weak": "GGG....LG"
+    }
+  }
+}

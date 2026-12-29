@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>When the rule changes · Emergence</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172e32;--muted:#506464;--line:#cad7cf;--paper:#f5f4ed;--white:#fffffb;--teal:#086854;--rust:#ae4027;--mono:ui-monospace,'Cascadia Mono',monospace}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.53 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{width:min(980px,94%);margin:0 auto 3rem}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 0 16px;border-bottom:1px solid var(--ink);font:600 12px var(--mono);letter-spacing:.1em}
+header b{font:bold 20px/1 Georgia,serif;letter-spacing:-.03em}header b i{display:inline-block;width:11px;height:11px;margin-right:8px;transform:rotate(45deg);background:var(--teal)}
+h1,h2,h3,p{margin:0}h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.04;letter-spacing:-.04em}
+h1{font-size:clamp(2.4rem,6.6vw,4.7rem);margin:24px 0 14px}h2{font-size:clamp(1.7rem,4vw,2.4rem)}
+.intro{font-size:clamp(1rem,2.3vw,1.22rem);max-width:780px}
+button,input{font:inherit;cursor:pointer}button{background:var(--white);border:1px solid #aebfb7;color:var(--ink);border-radius:8px;padding:10px 12px;min-height:44px;font-size:15px;font-weight:600;line-height:1.18}
+button:focus-visible,input:focus-visible{outline:3px solid #3383b7;outline-offset:3px}
+button:hover{border-color:var(--ink)}button:disabled{opacity:.42;cursor:auto}
+button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+nav,.choices,.navline,.heading,.legend{display:flex;align-items:center;gap:8px}
+nav{margin:26px 0 12px}nav button{flex:1}
+.panel{padding:clamp(14px,3vw,30px);background:var(--white);border:1px solid var(--line);border-radius:16px}
+.heading{justify-content:space-between;align-items:start;gap:12px}
+.tag,#tick{font:600 12px/1.4 var(--mono);letter-spacing:.05em;text-transform:uppercase}
+.tag{color:var(--teal);margin-bottom:6px}
+#tick{color:var(--ink);text-align:right}
+#explain{margin:8px 0 18px;font-size:16px;color:var(--muted);max-width:790px}
+.choices{display:grid;grid-template-columns:repeat(4,1fr);margin:10px 0 14px;gap:7px}
+.choices button{padding:9px 5px}
+#detail{border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr 1fr 1fr;margin-top:8px}
+.readout{padding:16px 0}.readout span{display:block;color:var(--muted);font-size:14px}.readout b{font:normal clamp(1.3rem,3vw,2rem)/1.2 Georgia,serif;display:block;margin:4px 0}
+#finding{padding:16px;background:#e6f4eb;border-radius:10px;color:#0b5749;margin:15px 0}
+#finding[data-tone=bad]{background:#fcece4;color:#8d311e}
+#finding[data-tone=neutral]{background:#ecefe9;color:var(--ink)}
+#finding h3{font-size:1.14rem;margin-bottom:3px}#finding p{font-size:16px}
+.navline{margin:12px 0;gap:12px}.navline button{padding:8px 12px;white-space:nowrap}
+input{width:100%;min-width:50px;accent-color:var(--teal);height:34px}
+.choices.test{grid-template-columns:repeat(12,1fr)}
+.choices.test button{padding:6px 0;border-bottom:4px solid var(--teal)}
+.choices.test button[data-miss=true]{border-bottom-color:#da6544}
+#chart{display:block;width:100%;height:88px;margin:9px 0 0;background:#f4f7f2;border-radius:6px}
+.legend{justify-content:space-between;color:var(--muted);font:12px/1.5 var(--mono);padding-top:2px}
+#source,footer{font-size:14px;color:var(--muted)}#source{padding-top:8px}
+details{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}summary{cursor:pointer;color:var(--teal);font-weight:bold;font-size:16px}
+#raw{padding-top:8px;font-size:15px;line-height:1.7}
+#scope{margin-top:34px}
+.numbers{margin:18px 0;display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.numbers section{padding-top:12px;border-top:1px solid #799388}
+.numbers strong{font:normal 2.4rem/1.2 Georgia,serif;color:var(--teal)}
+.numbers p{font-size:16px;margin-top:7px}
+footer{padding-top:18px;border-top:1px solid var(--line);line-height:1.65}
+@media(max-width:620px){
+body{font-size:16px}main{width:93%}header{font-size:10px;padding:15px 0}header b{font-size:18px}
+nav{gap:6px;margin:20px 0 9px}nav button{font-size:14px;padding:8px 4px}
+#detail{grid-template-columns:1fr 1fr;gap:0 10px;padding:5px 0}
+.readout{padding:7px 0}.readout b{font-size:1.45rem}.readout span{font-size:13px}
+.choices{grid-template-columns:repeat(2,1fr)}.choices button{font-size:14px}
+.choices.test{grid-template-columns:repeat(6,1fr)}
+#explain,#finding p{font-size:15px}.numbers{grid-template-columns:1fr;gap:18px}
+.navline{gap:6px}.navline button{font-size:14px;padding:7px 10px}
+#tick{font-size:11px}.tag{font-size:11px}.legend{font-size:11px}
+}
+#items{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:6px 0 10px}
+#items button{font-size:14px;padding:8px 4px;border-bottom:3px solid var(--teal)}
+#items button[data-miss=true]{border-bottom-color:#da6544}
+#decision{background:#ecefe9;border-radius:8px;padding:10px;font-size:15px}
+@media(max-width:620px){#items{grid-template-columns:repeat(2,1fr)}}
+</style></head>
+<body><main>
+<header><b><i></i>Emergence</b><span>FIELD NOTES &nbsp; / &nbsp; 29 DEC 2026</span></header>
+<h1>When the rule changes</h1>
+<p class="intro">One scent pays. The other costs energy. Sometimes a pause switches which one pays. Can the same individual discover that the meaning of a pause has changed, then change its mind again?</p>
+<nav aria-label="Recorded life">
+<button id="live">In the colony</button><button id="native0">Stay first</button><button id="native1">Switch first</button>
+</nav>
+<article class="panel">
+<div class="heading"><div><div class="tag" id="tag"></div><h2 id="story"></h2></div><div id="tick"></div></div>
+<p id="explain"></p>
+<div id="choices" class="choices" role="group" aria-label="Jump to an event"></div>
+<div aria-live="polite" aria-atomic="true">
+<div id="detail"></div>
+<div id="finding"><h3 id="why"></h3><p id="account"></p></div>
+</div>
+<div class="navline"><button id="prev" aria-label="Previous tick">‹ Back</button>
+<input type="range" min="0" aria-label="Tick within this life" id="time" value="0">
+<button id="next" aria-label="Next tick">Next ›</button></div>
+<div class="legend"><span>Stored energy</span><span id="meter"></span></div>
+<svg id="chart" role="img" aria-label="Energy after each tick with current tick marked" viewBox="0 0 900 100" preserveAspectRatio="none"></svg>
+<div class="legend"><span id="begin"></span><span id="end"></span></div>
+<p id="source"></p>
+<details><summary>What could the individual sense?</summary><div id="raw"></div></details>
+</article>
+<section id="scope"><h2>How often did this happen?</h2>
+<div class="numbers">
+<section><strong id="repeated"></strong><p id="repeatnote"></p></section>
+<section><strong id="draws"></strong><p id="drawnote"></p></section>
+</div></section>
+<section class="panel" style="margin:22px 0 28px">
+<div class="tag">Paired colony replays</div>
+<h2>Did the correction help it reproduce?</h2>
+<p style="margin:12px 0">At the first qualifying correction in each colony, researchers copied the entire population. One copy kept the new prediction. The other restored the old prediction for that one individual, leaving its corrected food preference alone.</p>
+<div id="births"></div>
+<p style="font-size:15px;margin-top:12px">These counts cover 32 possible futures per eligible colony. Each lasted 128 ticks. With a random rule after every pause, the advantage disappeared. When the rule always changed, keeping the correction cost offspring.</p>
+</section>
+<section id="countercase" class="panel" style="margin:22px 0 28px">
+<div class="tag">Another evolved strategy · three scents</div>
+<h2>How long should it wait before trying again?</h2>
+<p style="margin-top:12px">In this separate experiment, the middle scent can be food. Its value changes without warning. The cell in this test skips the next three middle offers after a bad meal, then tries the fourth. Low and high scents leave the count alone.</p>
+<div class="choices" id="batches" aria-label="Choose eight offers" style="grid-template-columns:repeat(auto-fit,minmax(54px,1fr))"></div>
+<div class="legend"><span>Eight offers in order</span><span id="packettruth"></span></div>
+<div id="items" role="group" aria-label="See a decision"></div>
+<div id="decision" aria-live="polite"></div>
+<p style="margin-top:12px;font-size:15px">This rule got 87.5% of middle choices right on the original test. Moving just one offer across each hidden change cut that score to about 83% in the changed phases and removed its lead over the best two-state rival on the harder phase.</p>
+<p style="margin-top:12px;font-size:14px;color:var(--muted)">Recorded trial · pool 10,000,094 · first T1 schedule, initially harmful. The numbered groups help us read the record. The cell had no clock or group marker.</p>
+</section>
+<footer>These are simulations. The colony evolved under energy costs, reproduction and crowding. The two controlled tests put a different, selected controller into a historical W32 body. A simple adaptive rule explains the exact behavior. The evidence covers a two-scent task and leaves broader intelligence open. All displayed choices and payments come from recorded runs. A comparison changes just one prediction for a single decision.</footer>
+</main>
+<script>
+'use strict';
+const data=/*EVIDENCE*/null;
+const el=id=>document.getElementById(id);
+const fmt=x=>x.toLocaleString('en-US');
+const food=x=>x===-1?'Scent A':x===1?'Scent B':'Pause';
+const word=x=>x?'Switch':'Stay';
+const action=x=>x==='gather'?'Gather':'Rest';
+const signed=x=>x>0?'+'+x:String(x).replace('-','−');
+const ids=['live','native0','native1'];
+let current,index,steps,picks;
+function select(which){
+ current=which;
+ ids.forEach((id,i)=>el(id).setAttribute('aria-pressed',String(i===current)));
+ const live=!which;
+ steps=live?data.wild.steps:data.native.runs[which-1].steps;
+ el('time').max=steps.length-1;
+ el('tag').textContent=live?'Evolving population':'Controlled transfer';
+ el('story').textContent=live?'One life, four corrections':'Twelve returns of food';
+ el('explain').textContent=live?'Follow two hidden changes in one cell’s 316 recorded ticks. Each time, compare the mistake with the next return.':'Choose a return. A green line marks a correct first action. Orange marks a mistake. The rule changed without warning before returns 5 and 9.';
+ const events=data.wild.episodes.slice(0,2);
+ picks=live?events.flatMap((e,j)=>[[e.wrong,'Mistake '+(j+1)],[e.return_tick,'Next return '+(j+1)]]):
+   steps.filter(r=>r.offset===0&&r.gap>0).map(r=>[r.tick,String(r.gap)]);
+ el('choices').className=live?'choices':'choices test';
+ el('choices').replaceChildren();
+ picks.forEach(([tick,label])=>{
+  const btn=document.createElement('button');
+  btn.textContent=label;
+  const n=steps.findIndex(r=>r.tick===tick);
+  btn.dataset.miss=String(steps[n].correct===false);
+  btn.setAttribute('aria-label',(live?'':'Return ')+label+(steps[n].correct?' · correct':' · mistake'));
+  btn.onclick=()=>show(n);
+  el('choices').append(btn);
+ });
+ el('begin').textContent='Tick '+fmt(steps[0].tick);
+ el('end').textContent='Tick '+fmt(steps.at(-1).tick);
+ el('source').textContent=live?'Pool '+fmt(data.wild.pool)+' · individual '+fmt(data.wild.serial)+'. Chosen as the first to correct both ways in the first qualifying pool by number. Sharp drops also occur when a parent gives 64 energy to a newborn.':'Body 2 · fixed schedule · start with scent A paying. The first rule was '+word(which-1).toLowerCase()+'. Each comparison uses a separate copy. Its choice never affects the next tick here.';
+ show(steps.findIndex(r=>r.tick===picks[live?0:4][0]));
+}
+function show(n){
+ index=n;
+ const r=steps[n],live=current===0,prior=steps[n-1];
+ const evt=live?data.wild.episodes.find(e=>e.return_tick===r.tick):null;
+ const edit=evt?{action:evt.old_action,delta:evt.old_delta}:r.edit;
+ const changed=!!(prior && r.mode!==prior.mode);
+ el('tick').textContent='Tick '+fmt(r.tick);
+ el('time').value=n;el('prev').disabled=n===0;el('next').disabled=n===steps.length-1;
+ [...el('choices').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(picks[j][0]===r.tick)));
+ const facts=[['Offer',food(r.cue),'Pays now · '+food(r.paying).slice(-1)],
+  ['Rule in memory',word(r.belief),'True rule · '+word(r.mode).toLowerCase()],
+  ['Preference',food(r.preference),'After · '+food(r.preference_after).slice(-1)],
+  ['Action',action(r.action),signed(r.delta)+' energy']];
+ el('detail').innerHTML=facts.map(([k,a,b])=>'<div class="readout"><span>'+k+'</span><b>'+a+'</b><span>'+b+'</span></div>').join('');
+ let title,body;
+ if(!r.cue){
+  title=changed?'The rule changed in secret.':'No scent during this pause.';
+  body='The cell expects the paying scent to '+word(r.belief).toLowerCase()+'. It now prefers '+food(r.preference_after).replace('Scent','scent')+'. The cell cannot see which scent will pay.';
+ }else if(r.action==='gather'&&!r.correct){
+  title='A costly mistake changes two things.';
+  body='The cell lost '+Math.abs(r.delta)+' energy. It now prefers '+food(r.preference_after).replace('Scent','scent')+' and expects the paying scent to '+word(r.belief_after).toLowerCase()+' at the next pause.';
+ }else if(!r.correct){
+  title='A missed meal gives no clue.';
+  body='The cell rested while food would have paid. Resting gives it no evidence about the food it passed up. Its prediction stays the same.';
+ }else{
+  title=r.action==='rest'?'It avoided harmful food.':'It gathered the paying food.';
+  body=evt?'It used the prediction acquired at tick '+fmt(evt.learned)+'.':'Its current preference led to the right choice. The prediction stays the same.';
+ }
+ if(edit){
+  const diff=r.delta-edit.delta;
+  body+=' With '+(live?'its old':'the opposite')+' rule in memory, the same cell would '+edit.action+' ('+signed(edit.delta)+'). The recorded choice was '+Math.abs(diff)+' energy '+(diff>0?'better.':'worse.');
+ }
+ if(r.divided)body+=' It also passed 64 energy to a newborn.';
+ if(r.alive===false)body+=' The body died on this tick.';
+ el('why').textContent=title;el('account').textContent=body;
+ el('finding').dataset.tone=!r.cue?'neutral':r.correct?'good':'bad';
+ el('meter').textContent=fmt(r.energy)+' after this tick';
+ const high=Math.max(...steps.map(z=>z.energy),1),low=Math.min(0,...steps.map(z=>z.energy));
+ const x=i=>4+892*i/(steps.length-1),y=i=>92-84*(steps[i].energy-low)/(high-low);
+ const path=steps.map((z,i)=>x(i).toFixed(2)+','+y(i).toFixed(2)).join(' ');
+ el('chart').innerHTML='<polyline points="'+path+'" stroke="#096651" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/><line x1="'+x(n)+'" y1="0" x2="'+x(n)+'" y2="100" stroke="#ae4027" stroke-width="2.5" vector-effect="non-scaling-stroke"/><rect x="'+(x(n)-4)+'" y="'+(y(n)-4)+'" width="8" height="8" fill="#ae4027"/>';
+ el('raw').textContent='It sees scent A, scent B or a pause and receives a signal when its energy rises. Only the observer can see the rule, the paying sign and the tick count. The prediction shown here is a description of its private state. After this tick it predicts '+word(r.belief_after).toLowerCase()+'. '+(live?'Private state before action · '+r.state+'. The colony clock starts at zero.':'The physical body also had health '+r.health+' after this tick. The controller had no access to that number.');
+}
+el('time').oninput=e=>show(Number(e.target.value));
+el('next').onclick=()=>show(index+1);
+el('prev').onclick=()=>show(index-1);
+ids.forEach((id,i)=>el(id).onclick=()=>select(i));
+el('repeated').textContent=fmt(data.repeated)+' of '+fmt(data.count);
+el('repeatnote').textContent='In this many evolving populations, at least one individual corrected its prediction in both directions. The '+fmt(data.cells)+' individuals include many relatives.';
+el('draws').textContent=data.draws.join('  /  ');
+el('drawnote').textContent='Exact trackers drawn at the end of 1,024 populations in each setting. In order, the rule was fixed, changed slowly, or was unpredictable. Each occupied population supplied one random draw.';
+el('births').innerHTML=data.kept.map((n,i)=>{
+ const pct=(100*(n/data.old[i]-1)).toFixed(1);
+ return '<p style="padding:10px 0;border-top:1px solid #cad7cf"><b style="color:#086854">+'+pct+'% offspring</b> · '+(i?'80 colonies with unrestricted founders':'265 colonies with duplicated founders')+'<br>'+fmt(n)+' births with the correction and '+fmt(data.old[i])+' with the old prediction.</p>';
+}).join('');
+function packet(k,selected){
+ const rows=data.counter.steps.slice(8*k,8*k+8);
+ const salt=rows.find(x=>x.cue===0).good;
+ el('packettruth').textContent='Middle · '+(salt?'pays':'harmful');
+ [...el('batches').children].forEach((x,i)=>x.setAttribute('aria-pressed',String(i===k)));
+ el('items').replaceChildren();
+ rows.forEach((r,i)=>{
+  const btn=document.createElement('button');
+  const label=['Low','Middle','High'][1+r.cue],word=r.take?'Gather':'Rest';
+  btn.textContent=label+' · '+word;
+  btn.setAttribute('aria-pressed',String(i===selected));
+  btn.dataset.miss=String(r.good!==r.take);
+  btn.onclick=()=>packet(k,i);
+  el('items').append(btn);
+ });
+ const r=rows[selected];
+ const remaining=q=>[0,2,1,3][q];
+ const description=q=>remaining(q)?'skip '+remaining(q):'sample';
+ el('decision').textContent='Offer '+(r.tick+1)+' · '+signed(r.delta)+' energy. Plan for middle offers before this choice, '+description(r.state)+'. After this choice, '+description(r.after)+'.';
+}
+for(let k=0;k<data.counter.steps.length/8;k++){
+ const btn=document.createElement('button');
+ btn.textContent=k+1;
+ btn.setAttribute('aria-label','Offers '+(8*k+1)+' to '+(8*k+8));
+ btn.onclick=()=>packet(k,data.counter.steps.slice(8*k,8*k+8).findIndex(r=>r.cue===0));
+ el('batches').append(btn);
+}
+packet(0,1);
+select(0);
+</script></body></html>

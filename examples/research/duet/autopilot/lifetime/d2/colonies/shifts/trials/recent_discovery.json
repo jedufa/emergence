@@ -1,0 +1,112 @@
+{
+  "altered_tables": 9897,
+  "groups": {
+    "0_0": {
+      "added": [],
+      "assigned": 512,
+      "drawn": 512,
+      "paired_added": [],
+      "paired_removed": [],
+      "primary_hits": 0,
+      "removed": [],
+      "revised_hits": 0
+    },
+    "0_1": {
+      "added": [],
+      "assigned": 512,
+      "drawn": 512,
+      "paired_added": [],
+      "paired_removed": [],
+      "primary_hits": 153,
+      "removed": [],
+      "revised_hits": 153
+    },
+    "1_0": {
+      "added": [],
+      "assigned": 512,
+      "drawn": 455,
+      "paired_added": [],
+      "paired_removed": [],
+      "primary_hits": 0,
+      "removed": [],
+      "revised_hits": 0
+    },
+    "1_1": {
+      "added": [],
+      "assigned": 512,
+      "drawn": 455,
+      "paired_added": [],
+      "paired_removed": [],
+      "primary_hits": 246,
+      "removed": [],
+      "revised_hits": 246
+    },
+    "8_0": {
+      "added": [],
+      "assigned": 512,
+      "drawn": 204,
+      "paired_added": [],
+      "paired_removed": [],
+      "primary_hits": 0,
+      "removed": [],
+      "revised_hits": 0
+    },
+    "8_1": {
+      "added": [],
+      "assigned": 512,
+      "drawn": 205,
+      "paired_added": [],
+      "paired_removed": [],
+      "primary_hits": 0,
+      "removed": [],
+      "revised_hits": 0
+    }
+  },
+  "lost_types": 0,
+  "new_types": 0,
+  "primary_hits": 7089,
+  "primary_sha256": "99195903d487f3dc0c0b28063a0a3a651e1a49c4ede4c1949cfa5290abcdf452",
+  "revised_hits": 7089,
+  "schedules": {
+    "balanced": {
+      "changed": 7094,
+      "energy": 7094,
+      "gate": 0,
+      "max_return_hits": {
+        "clear": 512,
+        "false": 381,
+        "recent": 512
+      },
+      "recent_caps": {
+        "hit0": 512,
+        "hit1": 512,
+        "hit2": 512,
+        "late0": 256,
+        "late1": 256,
+        "late2": 256
+      },
+      "scored_returns": 5426
+    },
+    "independent": {
+      "changed": 7126,
+      "energy": 7125,
+      "gate": 0,
+      "max_return_hits": {
+        "clear": 512,
+        "false": 386,
+        "recent": 566
+      },
+      "recent_caps": {
+        "hit0": 609,
+        "hit1": 586,
+        "hit2": 594,
+        "late0": 313,
+        "late1": 295,
+        "late2": 303
+      },
+      "scored_returns": 7120
+    }
+  },
+  "sensitivity_sha256": "6c9ae0b275495fb96f2068a839755cdbf041cc47caa918ae10ef424820730ce8",
+  "types": 9903
+}
