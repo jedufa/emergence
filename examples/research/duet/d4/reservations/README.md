@@ -51,3 +51,7 @@ for cohort in pilot discovery replication; do
     diff -r "$PLANS/$cohort" "$REGISTRY/d4-$cohort"
 done
 ```
+
+Before opening a new panel, include the [additional control
+fields](CONTROL_FIELDS.md) alongside the assigned founder and field
+keys. The combined export also includes the two witness panels.
