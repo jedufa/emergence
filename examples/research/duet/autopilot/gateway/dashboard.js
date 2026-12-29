@@ -131,6 +131,7 @@ async function compose(row) {
   if (!routes.length) throw Error("No authorized templates available");
   replacing=row?await api("pipeline/items/"+row.id):null;
   el("experiment").reset();
+  el("template").disabled=replacing?.entry.proposal.design_role==="replication";
   el("invalid").textContent="";
   el("editorTitle").textContent=row?"Replace experiment":"Add experiment";
   el("template").replaceChildren(...routes.map(r=>node("option",r.title)));
@@ -148,6 +149,8 @@ async function compose(row) {
     el("review").checked=e.review_after;
     el("independent").checked=!!e.independent;
     el("scope").textContent += e.depends_on?" · Keeps dependency "+e.depends_on:"";
+    if (e.proposal.design_role==="replication")
+      el("scope").textContent += " · Matched replication of "+e.proposal.parent_job_id;
   }
   el("composer").showModal();
 }
@@ -164,8 +167,10 @@ el("experiment").onsubmit=async event=>{
     for (const id in fields) proposal[id]=el(id).value;
     if (r.execution_kind==="gpu") {
       const p=proposal.parameters;
-      Object.assign(proposal,{analysis_id:"duet.matched_survival.v1",design_role:"exploratory",
-        parent_job_id:null,parent_snapshot_id:null,question_id:replacing?.entry.proposal.question_id||null});
+      const original=replacing?.entry.proposal;
+      Object.assign(proposal,{analysis_id:original?.analysis_id??"duet.matched_survival.v1",
+        design_role:original?.design_role??"exploratory",parent_job_id:original?.parent_job_id??null,
+        parent_snapshot_id:original?.parent_snapshot_id??null,question_id:original?.question_id??null});
       Object.assign(proposal.budget,{max_gpu_seconds:seconds,max_logical_world_ticks:p.founders*p.arms.length*72000,
         max_artifact_bytes:4294967296});
     }

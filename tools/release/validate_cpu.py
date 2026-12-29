@@ -17,6 +17,8 @@ TARGETS = (
     "examples/research/duet/autopilot/gateway/test_pipeline.py",
     "examples/research/duet/autopilot/gateway/test_forecast.py",
     "examples/research/duet/autopilot/gateway/test_pipeline_native.py",
+    "examples/research/duet/autopilot/gateway/test_endurance_https.py",
+    "examples/research/duet/autopilot/gateway/test_replication_policy.py",
     "tests/assist",
     "tests/modular_contracts", "tests/packaging", "tests/release", "tests/security",
     "tests/test_eiel_runtime_roots.py", "tests/test_eiel_evidence_root_portability.py",
