@@ -1,0 +1,50 @@
+{
+  "gain-transition": {
+    "benefit": 31671,
+    "cost": 24918,
+    "different": 9396,
+    "gather_less": 0,
+    "gather_more": 9249,
+    "gather_rest": 8975,
+    "gather_rest_bad": 3285,
+    "gather_rest_good": 5690,
+    "observations": 13434,
+    "scored": 11779
+  },
+  "gain-within": {
+    "benefit": 350765,
+    "cost": 129,
+    "different": 65267,
+    "gather_less": 6,
+    "gather_more": 64420,
+    "gather_rest": 62703,
+    "gather_rest_bad": 0,
+    "gather_rest_good": 62699,
+    "observations": 89115,
+    "scored": 77983
+  },
+  "loss-transition": {
+    "benefit": 11,
+    "cost": 0,
+    "different": 2,
+    "gather_less": 0,
+    "gather_more": 2,
+    "gather_rest": 2,
+    "gather_rest_bad": 0,
+    "gather_rest_good": 2,
+    "observations": 3035,
+    "scored": 20
+  },
+  "loss-within": {
+    "benefit": 8,
+    "cost": 27,
+    "different": 12,
+    "gather_less": 1,
+    "gather_more": 5,
+    "gather_rest": 5,
+    "gather_rest_bad": 4,
+    "gather_rest_good": 0,
+    "observations": 21821,
+    "scored": 204
+  }
+}

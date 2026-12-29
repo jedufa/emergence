@@ -7,7 +7,7 @@ import sys
 import tempfile
 import unittest
 
-from . import audit, calibration, comparisons, describe, exceptions, feedback
+from . import audit, calibration, comparator, comparisons, describe, exceptions, feedback, meals
 from . import garden_verify, structure, transplant, run as r
 
 DATA = r.HERE/'data'
@@ -93,6 +93,29 @@ class D4Evidence(unittest.TestCase):
         for task, file in [('feedback', 'main-receipt.json'), ('structure', 'alt-receipt.json')]:
             folder = DATA/'discovery'/task
             self.assertEqual(json.loads((folder/file).read_text())['results'], r.digest(folder/(task+'.csv')))
+
+    def test_feedback_mechanism(self):
+        for cohort in r.COHORTS:
+            parent = DATA/cohort
+            self.assertEqual(meals.check(parent, cohort, parent/'meals'),
+                             json.loads((parent/'meals/audit.json').read_text()))
+        folder = DATA/'comparator'
+        result = comparator.check(DATA/'discovery', folder)
+        self.assertEqual(result, json.loads((folder/'audit.json').read_text()))
+        self.assertEqual(result['row_without_gain'], [0,0])
+        self.assertEqual(result['only_row'], [512,512])
+        # Perturb the actual second-row self link, edge and motor orientation.
+        case = json.loads((folder/'carrier.json').read_text())
+        b = case['inputs']
+        n = len(case['pre'])
+        self.assertEqual(comparator.circuit(b,n), 2)
+        for k, value, expected in [(21,1,0), (19,0,0), (17,b[12],1)]:
+            changed = b.copy()
+            changed[k] = value
+            self.assertEqual(comparator.circuit(changed,n), expected)
+        for key in ('factual','omitted'):
+            row = case[key]
+            self.assertEqual(row['state'][1], row['reading']-case['previous'])
 
     def test_inherited_survivors(self):
         for cohort, total, paid, stationary, risk in (

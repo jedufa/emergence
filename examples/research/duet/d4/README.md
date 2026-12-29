@@ -1,5 +1,12 @@
 # D4 · Food quality, memory and ecological transfer
 
+**[One population evolved an energy comparison that mattered for survival.](data/comparator/README.md)**
+It began without private rows. By the challenge, 317 of 512 organisms
+carried a two-row circuit favoring another harvest after an energy gain.
+Silencing that row's direct output led to extinction in both placements.
+This is one selected origin. Independent replication and lifetime
+learning remain open.
+
 **Where and when food stays safe changed what evolution could sustain.**
 In the first 64 paired founders, 26 populations persisted when safe sites
 were stable and clustered, with slow recovery. Keeping the same food
@@ -42,6 +49,12 @@ Additional schedules are isolated diagnostics. CUDA qualification remains open.
 | Is private history necessary? | All 53 persistent entrants survived without private output on static maps. Moving maps produced gains and losses. | [Challenge branches](data/discovery/challenge/README.md) and [624 individuals](data/discovery/individuals/README.md) reveal some choice sensitivity. There is no demonstrated lifetime learning. |
 | Does a changing upbringing help? | On three transfer tests, 6 fixed, 12 ordered and 11 permuted populations passed all three out of 64. | [Population transfer](data/discovery/histories/README.md) improved in discovery. The pilot went the other way. |
 | Did individuals become generalists? | Of 208 sampled carriers per history, 19, 17 and 18 gained energy across all rules at two or more sites. | [Clean individual tests](data/discovery/garden/README.md) found more one-site successes after moving conditions. The signal did not extend to multiple sites. |
+
+[Reciprocal transplants](data/discovery/transplant/README.md) suggest
+that transfer to repeated remapping mostly followed the population.
+[The strongest exception](data/discovery/feedback/README.md) used recent
+feedback in a harsher regime. Its response was profitable when a site
+stayed safe and could misfire when [the quality changed](data/discovery/meals/README.md).
 
 ## How to read the evidence
 

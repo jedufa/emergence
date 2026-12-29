@@ -101,12 +101,19 @@ for cohort in pilot discovery; do
     mkdir "$parent/exceptions"
     cp "$WORK/$cohort-exceptions/"*.csv "$WORK/$cohort-exceptions/receipt.json" "$parent/exceptions/"
     python3 -BS -m "$P.feedback" "$parent" "$cohort" "$WORK/$cohort-feedback" --jobs 5
-    for study in garden transplant structure exceptions feedback; do
+    mkdir "$parent/feedback"
+    cp "$WORK/$cohort-feedback/"*.csv "$WORK/$cohort-feedback/receipt.json" "$parent/feedback/"
+    python3 -BS -m "$P.meals" "$parent" "$cohort" "$WORK/$cohort-meals" --jobs 5
+    for study in garden transplant structure exceptions feedback meals; do
         source="$WORK/$cohort-$study"
         if [ "$study" = structure ]; then source="$parent/structure"; fi
         cmp "$source/$study.csv" "$D/data/$cohort/$study/$study.csv"
     done
     python3 -BS -m "$P.comparisons" "$cohort"
+done
+python3 -BS -m "$P.comparator" "$WORK/pilot/structure" "$WORK/discovery/structure" "$WORK/comparator"
+for name in carrier.json development.csv discovery.csv pilot.csv interventions.csv audit.json; do
+    cmp "$WORK/comparator/$name" "$D/data/comparator/$name"
 done
 ```
 
