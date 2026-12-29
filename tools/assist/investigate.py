@@ -303,9 +303,10 @@ def archive(args):
 
 
 def register(subparsers):
-    from . import inheritance, reversal
-    p = subparsers.add_parser("investigate", help="audit scientific evidence or explicitly run CPU birth follow-ups")
+    from . import inheritance, lifetime, reversal
+    p = subparsers.add_parser("investigate", help="audit evidence or explicitly run CPU investigations")
     modes = p.add_subparsers(dest="study", required=True)
+    lifetime.register(modes)
     reversal.register(modes)
     inheritance.register(modes)
     for study, help_text in (("routes","audit the stored entry-score contrasts"),

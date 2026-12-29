@@ -2147,6 +2147,18 @@ include examples/research/duet/autopilot/lifetime/rosters/run.py
 include examples/research/duet/autopilot/lifetime/rosters/screen.py
 include examples/research/duet/autopilot/lifetime/rosters/test_rosters.py
 include examples/research/duet/autopilot/lifetime/test_assay.py
+include examples/research/duet/autopilot/lifetime/threshold/README.md
+include examples/research/duet/autopilot/lifetime/threshold/__init__.py
+include examples/research/duet/autopilot/lifetime/threshold/archive.py
+include examples/research/duet/autopilot/lifetime/threshold/findings.py
+include examples/research/duet/autopilot/lifetime/threshold/investigator.py
+include examples/research/duet/autopilot/lifetime/threshold/native.py
+include examples/research/duet/autopilot/lifetime/threshold/probe.cpp
+include examples/research/duet/autopilot/lifetime/threshold/protocol.py
+include examples/research/duet/autopilot/lifetime/threshold/review.py
+include examples/research/duet/autopilot/lifetime/threshold/scoring.py
+include examples/research/duet/autopilot/lifetime/threshold/test_archive.py
+include examples/research/duet/autopilot/lifetime/threshold/test_review.py
 include examples/research/duet/autopilot/lifetime/transmission/PLAN.md
 include examples/research/duet/autopilot/lifetime/transmission/README.md
 include examples/research/duet/autopilot/lifetime/transmission/__init__.py
@@ -4563,6 +4575,7 @@ include tests/assist/test_engineering.py
 include tests/assist/test_evaluation.py
 include tests/assist/test_inheritance.py
 include tests/assist/test_investigate.py
+include tests/assist/test_lifetime.py
 include tests/assist/test_memory.py
 include tests/assist/test_metrics.py
 include tests/assist/test_navigate.py
@@ -6043,6 +6056,7 @@ include tools/assist/evaluation.py
 include tools/assist/inheritance.py
 include tools/assist/investigate.py
 include tools/assist/knowledge.json
+include tools/assist/lifetime.py
 include tools/assist/memory.py
 include tools/assist/metrics.py
 include tools/assist/navigate.py
