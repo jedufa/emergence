@@ -1,0 +1,27 @@
+{
+  "block": "b10",
+  "build": {
+    "alt": {
+      "binary": "66a3943da58c4cb3e0f870e1a46e390fbc254cc5b047c65a8070ae131f53ed8d",
+      "sources": "9e06d2644d19ef46da2356fe6a09dc6c767ab4c98b08487471d718e7da102cfa"
+    },
+    "main": {
+      "binary": "6e684bf9a0949aa5b233b38fb3635b2a5615c846bbf0cd4317796b4262e71a9b",
+      "sources": "1252610cef086067db335fa6ce6c8c3b3002ca2025902028542673622d7032e9"
+    },
+    "protocol": {
+      "parents.cpp": "79df13f1524597c52951d73237518ce5eb6d2f1a89e9d2ae74883ff158dfb417",
+      "parents.md": "520d2f0ed70b3bf456a2fcdafb3831c9f3eccfc416d6a6543e9191023494a1d6",
+      "parents.py": "ecaf80886d6047e9871d1f1ed70bea286209ac0fc473c2434c45c72e97772f0f",
+      "portability.py": "04c165c72ccf762c292f44b8170f86ec3963ad557aed0526852b2e1e2ca64e35",
+      "readout.hpp": "b8b46b3074f9b82a71daba6cebaf63afb497b65277b0af0e814a24b2c89e5123",
+      "second_panel.py": "51d59cf7211449d4c376ea19b5e31b7ef7dee413ec8ead31ce84b1c47084e145",
+      "world.cpp": "6152e589d41702be16faf1b444afe41bbe06f2ef443a282a64492d207e9d5bad"
+    }
+  },
+  "entrants": 28,
+  "model": "447ea8aa7a3b62ec29bb24296bbe8ac8b97c993906acbc661c02e09827ff6728",
+  "paired_tapes": "a72f3c18b5a174a9c04ae617434e5ed32b5b32f776e11c2c35e1f9a8c6169987",
+  "parent": "b4419a8eb88c18578c170863436b236805242b8d38e6cc7f04ed1ff320576bf9",
+  "rows": "ece64cb1cce30c8979140bdba7185561ffa42ccd49adafc0a632d955da4e23e5"
+}

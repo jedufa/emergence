@@ -1,0 +1,122 @@
+{
+  "assigned": 1024,
+  "contrasts": {
+    "288": {
+      "also_energy": 13,
+      "assigned": 161,
+      "losses": 17,
+      "mean": 0.223602,
+      "median": 0,
+      "sign_balance_pp": 2.484472,
+      "ties": 123,
+      "total": 36,
+      "wins": 21
+    },
+    "384": {
+      "adjusted": "0.754171174950",
+      "also_energy": 14,
+      "assigned": 161,
+      "losses": 13,
+      "mean": 0.136646,
+      "median": 0,
+      "p": "0.377085587475",
+      "sign_balance_pp": 3.726708,
+      "ties": 129,
+      "total": 22,
+      "wins": 19
+    },
+    "interaction": {
+      "adjusted": "1",
+      "assigned": 161,
+      "losses": 22,
+      "mean": -0.086957,
+      "median": 0,
+      "p": "0.635828002629",
+      "sign_balance_pp": -2.484472,
+      "ties": 121,
+      "total": -14,
+      "wins": 18
+    }
+  },
+  "energy_gains": 52,
+  "entrants": 161,
+  "example": {
+    "288": 16,
+    "384": 13
+  },
+  "subjects": 2576,
+  "totals": {
+    "288": {
+      "intact": {
+        "altered": 0,
+        "births_down": 0,
+        "births_up": 0,
+        "changed": 0,
+        "children": 4366,
+        "diverged": 0,
+        "earned": 238791,
+        "exposed": 0,
+        "gathers": 57675,
+        "longer": 0,
+        "lost": 87714,
+        "paid": 5444,
+        "seen": 0,
+        "shorter": 0,
+        "ticks": 365352
+      },
+      "latest": {
+        "altered": 29868,
+        "births_down": 25,
+        "births_up": 39,
+        "changed": 274,
+        "children": 4330,
+        "diverged": 192,
+        "earned": 238533,
+        "exposed": 2083,
+        "gathers": 58164,
+        "longer": 19,
+        "lost": 87990,
+        "paid": 5417,
+        "seen": 295742,
+        "shorter": 16,
+        "ticks": 365148
+      }
+    },
+    "384": {
+      "intact": {
+        "altered": 0,
+        "births_down": 0,
+        "births_up": 0,
+        "changed": 0,
+        "children": 2843,
+        "diverged": 0,
+        "earned": 210130,
+        "exposed": 0,
+        "gathers": 57958,
+        "longer": 0,
+        "lost": 118633,
+        "paid": 5216,
+        "seen": 0,
+        "shorter": 0,
+        "ticks": 349278
+      },
+      "latest": {
+        "altered": 29754,
+        "births_down": 21,
+        "births_up": 30,
+        "changed": 282,
+        "children": 2821,
+        "diverged": 198,
+        "earned": 209135,
+        "exposed": 2083,
+        "gathers": 58379,
+        "longer": 29,
+        "lost": 119358,
+        "paid": 5193,
+        "seen": 282502,
+        "shorter": 22,
+        "ticks": 348853
+      }
+    }
+  }
+}

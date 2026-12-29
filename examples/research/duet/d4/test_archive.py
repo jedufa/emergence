@@ -86,6 +86,22 @@ class Archive(unittest.TestCase):
                 else:
                     self.assertEqual(x,y)
 
+    def test_late_panel_births_and_isolation(self):
+        from . import exposure, parents, second_panel
+        base=self.path.parent
+        extra=second_panel.verify(self.root,base/'second_panel')
+        self.assertEqual(extra,r.assist.load(base/'second_panel/audit.json'))
+        self.assertEqual((extra['entrants'],extra['trials'],extra['decisions']),(161,206080,23009190))
+        self.assertEqual(len(extra['all_four']),22)
+        result=parents.verify(self.root,base/'parents',base/'second_panel')
+        self.assertEqual(result,r.assist.load(base/'parents/audit.json'))
+        split=exposure.summarize(self.root,base)
+        self.assertEqual(split,r.assist.load(base/'parents/by_status.json'))
+        self.assertEqual(split['all']['high'],result['contrasts']['384']['total'])
+        self.assertEqual(split['all']['energy'],extra['contrasts']['living']['grouped']['total'])
+        self.assertEqual(split['lost']['high'],0)
+        self.assertEqual(split['lost_narrow']['high'],14)
+
     def test_matched_schedule_transfers(self):
         from . import predictability as p
         folder=self.path.parent/'predictability'

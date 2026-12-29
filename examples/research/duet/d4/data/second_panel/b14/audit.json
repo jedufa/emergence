@@ -1,0 +1,420 @@
+{
+  "panel": {
+    "1185077410": {
+      "grouped": {
+        "alive": 1,
+        "living": 108
+      },
+      "interleaved": {
+        "alive": 0,
+        "living": 94
+      }
+    },
+    "1185167308": {
+      "grouped": {
+        "alive": 0,
+        "living": 0
+      },
+      "interleaved": {
+        "alive": 0,
+        "living": -97
+      }
+    },
+    "1185197274": {
+      "grouped": {
+        "alive": 0,
+        "living": -49
+      },
+      "interleaved": {
+        "alive": 2,
+        "living": 56
+      }
+    },
+    "1185287172": {
+      "grouped": {
+        "alive": 1,
+        "living": 89
+      },
+      "interleaved": {
+        "alive": -2,
+        "living": -304
+      }
+    },
+    "1185437002": {
+      "grouped": {
+        "alive": 0,
+        "living": 0
+      },
+      "interleaved": {
+        "alive": 0,
+        "living": 0
+      }
+    },
+    "1185676730": {
+      "grouped": {
+        "alive": 3,
+        "living": -58
+      },
+      "interleaved": {
+        "alive": -6,
+        "living": -445
+      }
+    },
+    "1185691713": {
+      "grouped": {
+        "alive": 0,
+        "living": 0
+      },
+      "interleaved": {
+        "alive": 0,
+        "living": 0
+      }
+    },
+    "1185841543": {
+      "grouped": {
+        "alive": 0,
+        "living": 0
+      },
+      "interleaved": {
+        "alive": 0,
+        "living": 0
+      }
+    },
+    "1185871509": {
+      "grouped": {
+        "alive": 0,
+        "living": 0
+      },
+      "interleaved": {
+        "alive": 0,
+        "living": 0
+      }
+    },
+    "1185946424": {
+      "grouped": {
+        "alive": 0,
+        "living": -192
+      },
+      "interleaved": {
+        "alive": 1,
+        "living": -99
+      }
+    },
+    "1186246084": {
+      "grouped": {
+        "alive": 1,
+        "living": 295
+      },
+      "interleaved": {
+        "alive": 0,
+        "living": 374
+      }
+    },
+    "1186320999": {
+      "grouped": {
+        "alive": 0,
+        "living": 0
+      },
+      "interleaved": {
+        "alive": 4,
+        "living": 416
+      }
+    },
+    "1186455846": {
+      "grouped": {
+        "alive": 0,
+        "living": 0
+      },
+      "interleaved": {
+        "alive": 0,
+        "living": 0
+      }
+    },
+    "1186545744": {
+      "grouped": {
+        "alive": 0,
+        "living": 0
+      },
+      "interleaved": {
+        "alive": 0,
+        "living": 0
+      }
+    },
+    "1186830421": {
+      "grouped": {
+        "alive": 3,
+        "living": 337
+      },
+      "interleaved": {
+        "alive": 1,
+        "living": 59
+      }
+    }
+  },
+  "totals": {
+    "grouped": {
+      "intact": {
+        "alive": 626,
+        "alive_down": 0,
+        "alive_up": 0,
+        "altered": 0,
+        "attacks": 5358,
+        "avoid": 12,
+        "bad": 24787,
+        "diverged": 0,
+        "earned": 272077,
+        "eligible": 66277,
+        "energy": 79178,
+        "favor": 65,
+        "gathers": 70483,
+        "good": 45696,
+        "living": 77715,
+        "living_down": 0,
+        "living_up": 0,
+        "lost": 147975,
+        "moves": 6359,
+        "paid": 1791,
+        "risk": 58930,
+        "switched": 112,
+        "ticks": 165685,
+        "travel": 24892
+      },
+      "latest": {
+        "alive": 617,
+        "alive_down": 2,
+        "alive_up": 11,
+        "altered": 7172,
+        "attacks": 5424,
+        "avoid": 0,
+        "bad": 24576,
+        "diverged": 88,
+        "earned": 269403,
+        "eligible": 0,
+        "energy": 78606,
+        "favor": 0,
+        "gathers": 69832,
+        "good": 45256,
+        "living": 77185,
+        "living_down": 15,
+        "living_up": 25,
+        "lost": 146686,
+        "moves": 6305,
+        "paid": 1768,
+        "risk": 58545,
+        "switched": 0,
+        "ticks": 164730,
+        "travel": 24687
+      },
+      "opposite": {
+        "alive": 629,
+        "alive_down": 4,
+        "alive_up": 1,
+        "altered": 877,
+        "attacks": 5415,
+        "avoid": 17,
+        "bad": 24780,
+        "diverged": 33,
+        "earned": 272981,
+        "eligible": 66406,
+        "energy": 79685,
+        "favor": 65,
+        "gathers": 70613,
+        "good": 45833,
+        "living": 78234,
+        "living_down": 10,
+        "living_up": 3,
+        "lost": 147945,
+        "moves": 6411,
+        "paid": 1793,
+        "risk": 58902,
+        "switched": 117,
+        "ticks": 165809,
+        "travel": 25130
+      },
+      "silent": {
+        "alive": 632,
+        "alive_down": 35,
+        "alive_up": 29,
+        "altered": 30775,
+        "attacks": 5545,
+        "avoid": 0,
+        "bad": 24226,
+        "diverged": 228,
+        "earned": 265800,
+        "eligible": 0,
+        "energy": 79155,
+        "favor": 0,
+        "gathers": 68952,
+        "good": 44726,
+        "living": 77605,
+        "living_down": 60,
+        "living_up": 66,
+        "lost": 144487,
+        "moves": 6014,
+        "paid": 1827,
+        "risk": 58903,
+        "switched": 0,
+        "ticks": 166140,
+        "travel": 23434
+      },
+      "two": {
+        "alive": 634,
+        "alive_down": 10,
+        "alive_up": 2,
+        "altered": 4908,
+        "attacks": 5754,
+        "avoid": 0,
+        "bad": 24664,
+        "diverged": 59,
+        "earned": 272981,
+        "eligible": 0,
+        "energy": 80327,
+        "favor": 0,
+        "gathers": 70502,
+        "good": 45838,
+        "living": 79093,
+        "living_down": 19,
+        "living_up": 9,
+        "lost": 147223,
+        "moves": 6389,
+        "paid": 1810,
+        "risk": 59103,
+        "switched": 0,
+        "ticks": 166365,
+        "travel": 24965
+      }
+    },
+    "interleaved": {
+      "intact": {
+        "alive": 993,
+        "alive_down": 0,
+        "alive_up": 0,
+        "altered": 0,
+        "attacks": 6894,
+        "avoid": 15,
+        "bad": 37075,
+        "diverged": 0,
+        "earned": 407529,
+        "eligible": 101047,
+        "energy": 92720,
+        "favor": 107,
+        "gathers": 104971,
+        "good": 67896,
+        "living": 88302,
+        "living_down": 0,
+        "living_up": 0,
+        "lost": 222733,
+        "moves": 8965,
+        "paid": 2734,
+        "risk": 87944,
+        "switched": 201,
+        "ticks": 250991,
+        "travel": 35077
+      },
+      "latest": {
+        "alive": 993,
+        "alive_down": 17,
+        "alive_up": 17,
+        "altered": 12287,
+        "attacks": 7228,
+        "avoid": 0,
+        "bad": 36849,
+        "diverged": 117,
+        "earned": 405548,
+        "eligible": 0,
+        "energy": 92515,
+        "favor": 0,
+        "gathers": 104365,
+        "good": 67516,
+        "living": 88248,
+        "living_down": 34,
+        "living_up": 38,
+        "lost": 221534,
+        "moves": 8854,
+        "paid": 2725,
+        "risk": 87867,
+        "switched": 0,
+        "ticks": 250637,
+        "travel": 34781
+      },
+      "opposite": {
+        "alive": 997,
+        "alive_down": 7,
+        "alive_up": 3,
+        "altered": 1819,
+        "attacks": 7357,
+        "avoid": 16,
+        "bad": 37125,
+        "diverged": 42,
+        "earned": 408996,
+        "eligible": 101316,
+        "energy": 93007,
+        "favor": 134,
+        "gathers": 105236,
+        "good": 68111,
+        "living": 88725,
+        "living_down": 14,
+        "living_up": 7,
+        "lost": 223066,
+        "moves": 8993,
+        "paid": 2755,
+        "risk": 88195,
+        "switched": 261,
+        "ticks": 251958,
+        "travel": 35175
+      },
+      "silent": {
+        "alive": 1011,
+        "alive_down": 62,
+        "alive_up": 44,
+        "altered": 51676,
+        "attacks": 6941,
+        "avoid": 0,
+        "bad": 37153,
+        "diverged": 302,
+        "earned": 407945,
+        "eligible": 0,
+        "energy": 93704,
+        "favor": 0,
+        "gathers": 105308,
+        "good": 68155,
+        "living": 89423,
+        "living_down": 119,
+        "living_up": 102,
+        "lost": 222509,
+        "moves": 8755,
+        "paid": 2844,
+        "risk": 89361,
+        "switched": 0,
+        "ticks": 254994,
+        "travel": 34239
+      },
+      "two": {
+        "alive": 996,
+        "alive_down": 12,
+        "alive_up": 9,
+        "altered": 6146,
+        "attacks": 6913,
+        "avoid": 0,
+        "bad": 36762,
+        "diverged": 72,
+        "earned": 404267,
+        "eligible": 0,
+        "energy": 92714,
+        "favor": 0,
+        "gathers": 104107,
+        "good": 67345,
+        "living": 88356,
+        "living_down": 20,
+        "living_up": 21,
+        "lost": 220833,
+        "moves": 8825,
+        "paid": 2723,
+        "risk": 87867,
+        "switched": 0,
+        "ticks": 250814,
+        "travel": 34577
+      }
+    }
+  }
+}
