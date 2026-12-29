@@ -91,3 +91,16 @@ affected some actions and some moving populations. The founder contrast
 is inconclusive. [Separate time from geometry](STRUCTURE.md) before
 spending the reserved replication panel. These are exploratory diagnostics
 on reused origins. [Replay guide](REPLAY.md).
+
+## Development and transfer
+
+[Histories](data/discovery/histories/README.md) reversed the pilot sign.
+Six fixed, twelve ordered and eleven permuted populations survived all
+transfers out of 64 assigned. The physical pattern moved west. The
+[geometry comparison](data/discovery/structure/README.md) in the design
+at `f7ff920` identifies a strong joint effect of contiguous patches and
+persistence. Two unusual successes motivate transfer controls. The
+[transplant](TRANSPLANT.md) will cross physical landscapes and populations.
+[Clean individual tests](GARDEN.md) are separate. The original history
+code is preserved at `baf6a8f`. The current harness shares the same
+schedule and development code with the transplant test.
