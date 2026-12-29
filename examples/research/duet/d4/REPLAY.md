@@ -1,0 +1,116 @@
+# Reproduce the D4 CPU evidence
+
+Run from the [repository root](../../../../README.md) with Python 3.14
+and GCC 14.2 or a compatible C++20 compiler on a little-endian 64-bit
+host. Native builds use the established W32 serial CPU path. They copy
+sources into new private work directories. No CUDA runtime, external
+service, private founder registry or reference genome is needed to
+replay an assigned world. For fresh work, check the
+[reservation procedure](reservations/README.md) first.
+
+## Review and verification
+
+```sh
+export WORK="$(mktemp -d)"
+P=examples.research.duet.d4
+D=examples/research/duet/d4
+python3 -BS -m tools.eiel assist regress --suite d4
+python3 -BS -m "$P.verify" "$WORK/verification"
+python3 -BS -m "$P.calibration" "$WORK/calibration" --jobs 6
+cmp "$WORK/calibration/main.csv" "$D/data/calibration/trials.csv"
+python3 -BS -m "$P.witness" "$WORK/witness-0" --panel 0
+python3 -BS -m "$P.witness" "$WORK/witness-1" --panel 1
+```
+
+See [witness replay](data/witness/README.md) for conditional history
+interruptions. The isolated reference binaries never run inside the
+evolutionary executable. The portable checks reconstruct the reference
+prefix, both historic entry and terminal archives, and the added
+checkpoint payload independently of the files in the authors' work area.
+
+## Original evolutionary assignments
+
+```sh
+for cohort in pilot discovery; do
+    python3 -BS -m "$P.run" "$WORK/$cohort" "$cohort" --jobs 6
+    python3 -BS -m "$P.run" "$WORK/$cohort-alt" "$cohort" --mode alt --jobs 6
+    cmp "$WORK/$cohort/results.csv" "$WORK/$cohort-alt/results.csv"
+    sed '1s/,emit,/,attack_attempts,/' "$D/data/$cohort/results.csv" |
+        cmp - "$WORK/$cohort/results.csv"
+    python3 -BS -m "$P.describe" "$cohort"
+done
+```
+
+The v1 action-6 header has been corrected for new runs. Normalization
+above touches only that label. For the unmodified v1 bytes use source
+`fe5710f`. Each work directory includes the actual transformed-source
+manifest, executable hash, receipt, exact native frames, full endpoint
+counters, per-assignment errors, sealed living saves, review and timing.
+The release checksum list binds the published files. Reruns use new
+directories and never silently overwrite earlier evidence. Do not mix
+the alternate build's images with a primary executable.
+
+Use [run.simulate](run.py) with a new destination, the original executable,
+seed, arm, field and period. Pass the original private assignment directory
+as `parent` and stage 1 for tick 4,800 or 3 for tick 57,600. Only surviving
+worlds can supply the corresponding save. A normal continuation checks
+its loaded state, counters and endpoints against the uninterrupted parent.
+[verify.py](verify.py) exercises these calls and the failure controls.
+The final reporting frame is not a request for open-ended continuation.
+
+## Follow-ups
+
+```sh
+for cohort in pilot discovery; do
+    parent="$WORK/$cohort"
+    python3 -BS -m "$P.follow" "$parent" "$WORK/$cohort-challenge" "$cohort" --jobs 6
+    python3 -BS -m "$P.subjects" "$parent" "$WORK/$cohort-individuals" "$cohort" --jobs 4
+    python3 -BS -m "$P.subjects_audit" "$parent" "$WORK/$cohort-individuals" "$cohort"
+    python3 -BS -m "$P.histories" "$parent" "$WORK/$cohort-histories" "$cohort" --jobs 5
+    for test in challenge individuals histories; do
+        python3 -BS -m "$P.audit" "$parent" "$cohort" "$WORK/$cohort-$test" "$test"
+    done
+done
+python3 -BS -m "$P.placement" "$WORK/pilot" "$WORK/discovery" "$WORK/placement"
+```
+
+The cohort names here refer to replay of existing evidence. The
+64 additional replication founders have never been opened by this route.
+Tests across histories and interventions are dependent within a founder.
+The [preliminary control error](data/pilot/challenge/README.md) has its
+own superseded rows. Do not concatenate those with corrected outputs.
+
+## Model boundaries and fields
+
+- [Configuration and schedule](ecology.hpp) hold the independent
+  switches. The disposable [build adapter](build.py) inserts renewal
+  before the capacity cap. [Environment](native.hpp) preserves the
+  original sensor channels. The native interleaved hazards use the
+  founder key. The additional `field` key drives only D4 geography.
+  A worker owns one world at a time. Calls are not thread-safe within
+  one process. Python parallelism launches separate native processes.
+- The [observer](observe.hpp) never chooses an action. Counts cover
+  all phases unless specified. `paid` counts processing charges. `risk`
+  is the number of decisions on a harmful site before movement. `good`
+  and `bad` count nonempty harvests, `empty` counts unproductive gathers.
+  `earned` and `lost` sum the signed intake magnitudes separately.
+  `relocated` requires a successful move and surviving the tick.
+  `sites` counts distinct harvested cells, pooled across inhabitants.
+- A revisit matches that UID's previous nonempty harvest site. A return
+  also requires a departure between those harvests. Intervening harvest
+  elsewhere starts a new pair. Rates after good and bad food require a
+  next decision by the same individual. `max_depth` tracks the longest
+  observed parental path, adding one to the greater parental depth.
+- The established developmental assay samples ticks congruent to 7
+  modulo 19. `different`, `favors`, `avoids` use the private lag-three
+  balance probe after eligibility checks. Other readings and current
+  observations are fixed. `memory_changes` compares the actual action
+  to scoring with zero private contribution. `immediate_gain` and
+  `immediate_loss` consider only gather/rest changes before mating.
+  None of these scores affect populations. Challenge `altered` counts
+  changed score vectors, including cases with unchanged winners.
+- The historic rule includes implicit delayed costs of consumption
+  through pending impact and waste. Movement and failed sampling already
+  consume time and energy. These facts motivate the initial focus on
+  renewal and quality. Separate organs, a new observation action, a
+  second physiological currency and cooperation incentives are absent.

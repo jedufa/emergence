@@ -81,3 +81,13 @@ were pinned before starting this extension. Reference entrants retain
 their own initial risks, calendar, policy, reproductive rules and costs.
 There is no new founding allocation. [Audit](audit.py) keeps parent
 identity and challenge coverage separate from unselected population rates.
+
+## Replication of the observations
+
+The history protocol and offline audits are in `baf6a8f`. Alternate
+execution reproduced all discovery rows. See [moving quality](data/discovery/challenge/README.md)
+and [individual probes](data/discovery/individuals/README.md). History
+affected some actions and some moving populations. The founder contrast
+is inconclusive. [Separate time from geometry](STRUCTURE.md) before
+spending the reserved replication panel. These are exploratory diagnostics
+on reused origins. [Replay guide](REPLAY.md).

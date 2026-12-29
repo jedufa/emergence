@@ -73,3 +73,12 @@ The v1 raw header `emit` is a labeling error. It counts action 6
 The [kernel](../../../../../../engine/perf/cuda_full_evolution_v2/native/full_evolution_v2.cu)
 adds scent to occupied sites independently. Attack counts are neither
 successful hits nor voluntary communication.
+
+The [alternate build](alt-receipt.json) repeated all 256 worlds under
+shared load. The complete rows including all state hashes and the
+separate review agreed byte for byte. Execution and audit took
+[886.97 seconds](alt-elapsed.json). This is a reproducibility check,
+not a performance comparison.
+
+[655 challenge branches](challenge/README.md) ·
+[624 individuals](individuals/README.md)

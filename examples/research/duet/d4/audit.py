@@ -7,13 +7,18 @@ from statistics import median
 
 from . import run as r
 from .follow import read, NAMES
-from .histories import HISTORIES, TESTS
+from .histories import HISTORIES, TESTS, COLS
 from .subjects import TRIALS
 
 
 def rows(path):
     with path.open() as src:
-        return list(csv.DictReader(src, strict=True))
+        reader = csv.DictReader(src, strict=True)
+        names = reader.fieldnames or []
+        r.require(names and len(set(names)) == len(names), 'missing or repeated columns')
+        records = list(reader)
+        r.require(all(None not in x and None not in x.values() for x in records), 'ragged row')
+        return records
 
 
 def bits(xs, k='active'):
@@ -104,28 +109,69 @@ def individuals(parent, folder):
     return result
 
 
+def check_history(x, root):
+    """The native prior frame stores one UID and age per living agent, even at age zero."""
+    develop = x['test'] == 'development'
+    early = not int(root['at4800'])
+    r.require(x['status'] == ('lost_before_fork' if early else 'observed'), 'history status')
+    if early:
+        r.require(develop and all(x[k] == root[k] for k in COLS)
+                  and (x['sha256'], x['prior']) == (root['entry_sha256'], root['entry_prior_sha256']),
+                  'copied early loss')
+    end = 57600 if develop else 14400
+    counts = [int(x[k]) for k in COLS]
+    ticks, active, decisions, births, risk, gathers, earned, lost, paid = counts
+    r.require(min(counts) >= 0 and 0 < ticks <= end and active <= 512
+              and (not active or ticks == end) and (not develop or (ticks <= 4800) == early)
+              and ticks <= decisions <= 512*ticks and 2*births <= decisions and paid <= decisions
+              and risk <= decisions and gathers <= decisions and earned+lost <= 7*gathers
+              and lost <= 7*risk and earned <= 7*(decisions-risk), 'history counters')
+    for digest in (x['sha256'], x['prior']):
+        r.require(len(digest) == 64 and all(c in '0123456789abcdef' for c in digest), 'frame digest')
+    r.require((x['prior'] == r.sha256(b'').hexdigest()) == (active == 0), 'prior frame occupancy')
+
+
+def check_reference(xs, root):
+    for test, frame, occupancy in [('development', 'entry', 'entry_active'), ('return', 'normal', 'active')]:
+        if test in xs:
+            x = xs[test]
+            r.require((x['sha256'], x['prior'], x['active']) ==
+                      (root[frame+'_sha256'], root[frame+'_prior_sha256'], root[occupancy]),
+                      'stationary replay')
+    after = xs.get('return', {})
+    for k in ('ticks', 'births'):
+        r.require(int(after.get(k, 0)) == int(root['challenge_'+k]), 'return phase counters')
+    for k in COLS:
+        if k != 'active':
+            r.require(int(xs['development'][k])+int(after.get(k, 0)) == int(root[k]),
+                      'stationary accounting '+k)
+
+
 def histories(parent, folder):
     records = rows(folder/'histories.csv')
     roots = {x['seed']: x for x in parent if x['arm'] == 'combined'}
     groups = {h: {} for h in HISTORIES}
     for x in records:
         seed, h, k = x['seed'], x['history'], x['test']
-        r.require(x['field'] == roots[seed]['field'] and k in TESTS.values(), 'history identity')
+        r.require(seed in roots and h in groups and x['field'] == roots[seed]['field']
+                  and k in TESTS.values(), 'history identity')
+        check_history(x, roots[seed])
         cases = groups[h].setdefault(seed, {})
         r.require(k not in cases, 'duplicate history')
         cases[k] = x
+    receipt = json.loads((folder/'receipt.json').read_text())
+    r.require(receipt['design'] == r.digest(r.HERE/'HISTORIES.md'), 'history protocol')
+    for col, key in [('ticks', 'physical_ticks'), ('decisions', 'decisions')]:
+        r.require(sum(int(x[col]) for x in records if x['status'] == 'observed') == receipt[key],
+                  'executed '+key)
     for h, group in groups.items():
         r.require(group.keys() == roots.keys(), 'lost origin')
         for s, xs in group.items():
-            d = xs['development']
-            r.require(list(xs) == (list(TESTS.values()) if int(d['active']) else ['development']),
+            r.require('development' in xs and list(xs) ==
+                      (list(TESTS.values()) if int(xs['development']['active']) else ['development']),
                       'transfer coverage')
-            r.require((d['status']=='lost_before_fork') == (int(roots[s]['at4800']) == 0),
-                      'mistaken establishment')
             if h == 'fixed':
-                r.require(d['sha256'] == roots[s]['entry_sha256'], 'development replay')
-                if 'return' in xs:
-                    r.require(xs['return']['sha256'] == roots[s]['normal_sha256'], 'return replay')
+                check_reference(xs, roots[s])
     def passed(xs, key):
         if key == 'all':
             return len(xs) == 4 and bits(xs.values()) == 4
