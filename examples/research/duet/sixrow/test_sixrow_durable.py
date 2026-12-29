@@ -117,6 +117,13 @@ def test_request_schema_and_arm_segregation():
         sample_horizons=[0, 64],
         sample_size=2,
     )
+    assert req["self_connections"] is False
+    assert req["input_mode"] == "native_energy"
+    assert req["growth_mode"] == "blank"
+    assert cp.input_mode_metadata("native_energy")["externally_supplied_computation"] is False
+    assert cp.input_mode_metadata("native_energy")["native_sensors_unchanged"] is True
+    assert cp.input_mode_metadata("external_signed_evidence")["externally_supplied_computation"] is True
+    assert cp.input_mode_metadata("external_signed_evidence")["native_sensors_unchanged"] is False
     assert semantic_sha256(req) == semantic_sha256(req_alt)
     assert execution_sha256(req) != execution_sha256(req_alt)
 
@@ -125,6 +132,9 @@ def test_request_schema_and_arm_segregation():
     assert semantic_sha256(req) != semantic_sha256(_base_req(rows=5))
     assert semantic_sha256(req) != semantic_sha256(_base_req(field_seed=300013))
     assert semantic_sha256(req) != semantic_sha256(_base_req(schedule_seed=400039))
+    assert semantic_sha256(req) != semantic_sha256(_base_req(self_connections=True))
+    assert semantic_sha256(req) != semantic_sha256(_base_req(input_mode="external_signed_evidence"))
+    assert semantic_sha256(req) != semantic_sha256(_base_req(growth_mode="silent_copy"))
 
     # Fail-closed validation rejections.
     bad_cases = [
@@ -138,6 +148,9 @@ def test_request_schema_and_arm_segregation():
         dict(chunk_ticks=65),
         dict(resume_cursor=65),
         dict(sample_horizons=[32, 16]),
+        dict(self_connections=1),
+        dict(input_mode="bad_mode"),
+        dict(growth_mode="bad_growth"),
     ]
     for bad in bad_cases:
         with pytest.raises(ValueError):
@@ -158,7 +171,7 @@ def test_v2_schedule_leakage_audit_all_modes():
     modes = ["irregular", "blanks_no_reversal", "reversals_no_blank", "steady", "unseen_irregular"]
     n_seeds = 48
     n_ticks = 160
-    with sr._compiled_session(False) as (lib, _sha):
+    with sr._compiled_session(False) as (lib, _sha, _tmp):
         pol = (ct.c_int32 * n_ticks)()
         blank = (ct.c_uint8 * n_ticks)()
         switched = (ct.c_uint8 * n_ticks)()
@@ -262,29 +275,93 @@ def test_cross_process_uninterrupted_vs_chunked_resume_exact():
 
 
 @pytest.mark.skipif(not CUDA_OK, reason="CUDA/nvcc not available")
-def test_cpu_cuda_exact_parity_and_bidirectional_exchange():
-    req_cpu = _base_req(backend="cpu", workers=2, batch_width=4, dispatch_ticks=11)
-    req_cuda = _base_req(backend="cuda", workers=1, batch_width=4, dispatch_ticks=11)
+@pytest.mark.parametrize(
+    "self_conn,growth_mode",
+    [(False, "blank"), (False, "silent_copy"), (True, "blank"), (True, "silent_copy")],
+)
+def test_native_energy_self_connections_parity_exchange_and_isolation(self_conn, growth_mode):
+    """Exact CPU==CUDA parity & bidirectional exchange under isolated native_energy mode."""
+    kw = dict(
+        origins=[910001, 910002],
+        horizon_ticks=96,
+        arms=list(ALL_ARMS),
+        rows=6,
+        init_rows=2,
+        self_connections=self_conn,
+        input_mode="native_energy",
+        growth_mode=growth_mode,
+        ecology=dict(
+            p_bad=0.10,
+            uptake_base=8,
+            carrying_base=96,
+            carrying_variation=15,
+            growth_base=4,
+            growth_variation=2,
+            controller_cost=1,
+            mutation_prob_per_1024=64,
+            resize_prob_per_1024=96,
+        ),
+        chunk_ticks=96,
+        dispatch_ticks=11,
+        batch_width=4,
+        sample_horizons=[1, 96],
+        sample_size=16,
+    )
+    req_cpu = _base_req(backend="cpu", workers=2, **kw)
+    req_cuda = _base_req(backend="cuda", workers=1, **kw)
 
     res_cpu = run_sixrow_campaign(req_cpu)
     res_cuda = run_sixrow_campaign(req_cuda)
+    assert res_cpu["externally_supplied_computation"] is False
+    assert res_cpu["native_sensors_unchanged"] is True
+    assert res_cpu["scientific_sha256"] == res_cuda["scientific_sha256"]
+    assert res_cpu["execution_metadata_sha256"] != res_cuda["execution_metadata_sha256"]
+
     for wa, wb in zip(res_cpu["worlds"], res_cuda["worlds"], strict=True):
-        assert wa["digest"] == wb["digest"], f"CPU vs CUDA digest mismatch for {wa['origin']}/{wa['arm']}"
-        assert wa["snapshots"] == wb["snapshots"], f"CPU vs CUDA snapshot mismatch for {wa['origin']}/{wa['arm']}"
+        assert wa["digest"] == wb["digest"], f"CPU vs CUDA mismatch {wa['origin']}/{wa['arm']}"
+        assert wa["snapshots"] == wb["snapshots"], f"snapshot mismatch {wa['origin']}/{wa['arm']}"
+        # At tick 1 (decision at tick 0), native scent is 0 so features[8] MUST be -16 regardless of cue.
+        t1_snap = wa["snapshots"][0]
+        assert t1_snap["tick"] == 1 and t1_snap["samples"]
+        for agent in t1_snap["samples"]:
+            fl = agent["features_and_logits"]
+            assert fl is not None
+            assert fl["features"][8] == -16
+        if wa["arm"] in ("active", "uninformative", "masked", "inactive"):
+            assert wa["lag7_probes"] > 0
+            if not self_conn:
+                assert wa["diag_nonzero_agents"] == 0
+                assert wa["diag_copies"] == 0
+                assert wa["lag7_hidden_delta"] == 0
+                assert wa["lag7_score_delta"] == 0
+                assert wa["lag7_action_delta"] == 0
+            else:
+                assert wa["diag_nonzero_agents"] > 0
+                assert wa["lag7_hidden_delta"] > 0
+
+    if growth_mode == "silent_copy":
+        assert any(w["growth_eligible"] > 0 for w in res_cpu["worlds"])
+        if self_conn:
+            assert any(w["diag_copies"] > 0 for w in res_cpu["worlds"])
+        else:
+            assert all(w["diag_copies"] == 0 for w in res_cpu["worlds"])
 
     # Bidirectional cross-backend checkpoint exchange at mid-horizon tick 29.
     mid = 29
     leg1_cpu = run_sixrow_campaign(req_cpu, stop_at_tick=mid, return_checkpoints=True)
     leg1_cuda = run_sixrow_campaign(req_cuda, stop_at_tick=mid, return_checkpoints=True)
-
     cpu_to_cuda = resume_from_checkpoint(req_cuda, leg1_cpu["checkpoint_blobs"])
     cuda_to_cpu = resume_from_checkpoint(req_cpu, leg1_cuda["checkpoint_blobs"])
-
-    for ref, c2g, g2c in zip(res_cpu["worlds"], cpu_to_cuda["worlds"], cuda_to_cpu["worlds"], strict=True):
-        assert c2g["digest"] == ref["digest"], f"CPU->CUDA mismatch {ref['origin']}/{ref['arm']}"
-        assert g2c["digest"] == ref["digest"], f"CUDA->CPU mismatch {ref['origin']}/{ref['arm']}"
-        assert c2g["mutations_total"] == ref["mutations_total"]
-        assert g2c["births"] == ref["births"] and g2c["deaths"] == ref["deaths"]
+    assert cpu_to_cuda["scientific_sha256"] == cuda_to_cpu["scientific_sha256"]
+    for ref, l1, c2g, g2c in zip(
+        res_cpu["worlds"], leg1_cpu["worlds"], cpu_to_cuda["worlds"], cuda_to_cpu["worlds"], strict=True
+    ):
+        assert c2g["digest"] == ref["digest"]
+        assert g2c["digest"] == ref["digest"]
+        assert c2g["lag7_hidden_delta"] == ref["lag7_hidden_delta"]
+        assert g2c["lag7_action_delta"] == ref["lag7_action_delta"]
+        assert l1["snapshots"] + c2g["snapshots"] == ref["snapshots"]
+        assert l1["snapshots"] + g2c["snapshots"] == ref["snapshots"]
 
 
 @pytest.mark.skipif(not CUDA_OK, reason="CUDA/nvcc not available")
@@ -296,6 +373,8 @@ def test_uncertainty_modes_and_uninformative_omitted_parity():
                 arms=["active", "uninformative", "masked", "baseline"],
                 horizon_ticks=32,
                 chunk_ticks=32,
+                input_mode="external_signed_evidence",
+                sample_horizons=[1, 32],
                 ecology=dict(
                     p_bad=0.60,
                     cue_reliability=0.80,
@@ -312,8 +391,154 @@ def test_uncertainty_modes_and_uninformative_omitted_parity():
             )
             r_cpu = run_sixrow_campaign(_base_req(backend="cpu", workers=1, **kw))
             r_cuda = run_sixrow_campaign(_base_req(backend="cuda", workers=1, **kw))
+            assert r_cpu["externally_supplied_computation"] is True
+            assert r_cpu["native_sensors_unchanged"] is False
+            assert r_cpu["scientific_sha256"] == r_cuda["scientific_sha256"]
             for a, b in zip(r_cpu["worlds"], r_cuda["worlds"], strict=True):
                 assert a["digest"] == b["digest"], f"parity fail {umode}/{inf_mode}/{a['arm']}"
+            # Verify legacy external_signed_evidence still overrides features[8] = 16 * cue.
+            for agent in r_cpu["worlds"][0]["snapshots"][0]["samples"]:
+                fl = agent["features_and_logits"]
+                assert fl["features"][8] == 16 * fl["cue"]
+
+
+def test_positive_controls_representability_and_native_execution():
+    diff_ctrl = cp.native_energy_diff_2row_control()
+    loop_ctrl = cp.native_energy_selfloop_1row_control()
+
+    # Valid pairings pass.
+    rep_diff = cp.validate_positive_control(diff_ctrl, self_connections=False, input_mode="native_energy")
+    assert rep_diff["representable"] is True and rep_diff["has_self_connections"] is False
+    rep_loop = cp.validate_positive_control(loop_ctrl, self_connections=True, input_mode="native_energy")
+    assert rep_loop["representable"] is True and rep_loop["has_self_connections"] is True
+
+    # Invalid pairings fail closed.
+    with pytest.raises(ValueError, match="self-connections"):
+        cp.validate_positive_control(loop_ctrl, self_connections=False, input_mode="native_energy")
+    with pytest.raises(ValueError, match="input_mode"):
+        cp.validate_positive_control(diff_ctrl, self_connections=False, input_mode="external_signed_evidence")
+    for bad_patch in (
+        {"rows": 7},
+        {"externally_supplied_computation": True},
+        {"native_sensors_unchanged": False},
+        {"uses_external_cue_product": True},
+        {"uses_external_tables": True},
+        {"uses_native_controller_action": False},
+        {"self_connections_required": False},
+    ):
+        forged = dict(loop_ctrl)
+        forged.update(bad_patch)
+        with pytest.raises(ValueError):
+            cp.validate_positive_control(forged, self_connections=True, input_mode="native_energy")
+
+    # 1. Native 2-row energy-difference comparator (j < i, native_energy, zero lag-7 sensitivity).
+    rising = sr.evaluate_native_positive_control(
+        diff_ctrl,
+        self_connections=False,
+        input_mode="native_energy",
+        readings=diff_ctrl["rising_readings"],
+        prefix_h=diff_ctrl["prefix_h"],
+        native_scores=[0] * 7,
+    )
+    falling = sr.evaluate_native_positive_control(
+        diff_ctrl,
+        self_connections=False,
+        input_mode="native_energy",
+        readings=diff_ctrl["falling_readings"],
+        prefix_h=diff_ctrl["prefix_h"],
+        native_scores=[0] * 7,
+    )
+    assert rising["diag"] == [0, 0] and rising["factual_h"] == [25, 3]
+    assert rising["factual_action"] == 5 and falling["factual_h"] == [22, -3]
+    assert falling["factual_action"] == 0
+    diff_lag7 = sr.evaluate_native_positive_control(
+        diff_ctrl,
+        self_connections=False,
+        input_mode="native_energy",
+        readings=diff_ctrl["lag7_readings"],
+        prefix_h=diff_ctrl["lag7_prefix_h"],
+        replace_lag=7,
+        replacement=diff_ctrl["lag7_readings"][1],
+        origin=2936007318,
+    )
+    assert diff_lag7["used_native_controller_action"] is True
+    assert diff_lag7["native_features"][8] == -16  # native scent=0 -> -16, untouched
+    assert diff_lag7["hidden_delta"] is False
+    assert diff_lag7["factual_scores"] == diff_lag7["altered_scores"]
+    assert diff_lag7["factual_action"] == diff_lag7["altered_action"]
+
+    # 2. Native 1-row diagonal-loop lag-7 witness (exact duplication/recurrence witnesses.csv row 1).
+    wit = sr.evaluate_native_positive_control(
+        loop_ctrl,
+        self_connections=True,
+        input_mode="native_energy",
+        readings=loop_ctrl["lag7_readings"],
+        prefix_h=loop_ctrl["prefix_h"],
+        replace_lag=7,
+        replacement=loop_ctrl["lag7_readings"][1],
+        native_scores=loop_ctrl["captured_native_scores"],
+    )
+    assert wit["diag"] == [-1]
+    assert wit["factual_h"] == [-2] and wit["altered_h"] == [4]
+    assert wit["hidden_delta"] is True
+    assert wit["factual_adjustments"] == [-96, 0, 96, 0, 0, 0, 0]
+    assert wit["altered_adjustments"] == [96, 0, -96, 0, 0, 0, 0]
+    assert wit["factual_scores"] == [-45, 40, 117, -48, 24, 123, -202]
+    assert wit["altered_scores"] == [147, 40, -75, -48, 24, 123, -202]
+    assert wit["factual_action"] == 5 and wit["altered_action"] == 0
+
+    # Also execute on real W32 make_row + controller_action (native_scores=None).
+    wit_native = sr.evaluate_native_positive_control(
+        loop_ctrl,
+        self_connections=True,
+        input_mode="native_energy",
+        readings=loop_ctrl["lag7_readings"],
+        prefix_h=loop_ctrl["prefix_h"],
+        replace_lag=7,
+        replacement=loop_ctrl["lag7_readings"][1],
+        origin=2936007318,
+    )
+    assert wit_native["used_native_controller_action"] is True
+    assert wit_native["native_features"][8] == -16
+    assert wit_native["hidden_delta"] is True and wit_native["factual_h"] == [-2] and wit_native["altered_h"] == [4]
+
+    # Verify raw C++ kernel gives strictly ZERO lag-7 delta on the exact same strands when self_connections=0.
+    with sr._compiled_session(False) as (lib, _sha, _tmp):
+        sa = (ct.c_int8 * len(loop_ctrl["strand_a"]))(*loop_ctrl["strand_a"])
+        sb = (ct.c_int8 * len(loop_ctrl["strand_b"]))(*loop_ctrl["strand_b"])
+        pref = (ct.c_int * cp.MAX_ROWS)(23, 0, 0, 0, 0, 0)
+        reads = (ct.c_int * 7)(*loop_ctrl["lag7_readings"])
+        ns = (ct.c_int * 7)(*loop_ctrl["captured_native_scores"])
+        diag_out, fh, ah = (ct.c_int * 6)(), (ct.c_int * 6)(), (ct.c_int * 6)()
+        fa, aa, fs, alts = (ct.c_int * 7)(), (ct.c_int * 7)(), (ct.c_int * 7)(), (ct.c_int * 7)()
+        acts, feats = (ct.c_int * 2)(), (ct.c_int8 * 16)()
+        rc = lib.eval_native_control(
+            sa, 1, sb, 1, 0, pref, reads, 7, 7, loop_ctrl["lag7_readings"][1], ns, 1,
+            diag_out, fh, ah, fa, aa, fs, alts, acts, feats,
+        )
+        assert rc == 0
+        assert diag_out[0] == 0
+        assert fh[0] == 23 and ah[0] == 23
+        assert list(fs) == list(alts) and acts[0] == acts[1]
+
+
+def test_scientific_sha256_deterministic_and_separate_from_execution_metadata():
+    req = _base_req(origins=[910001], arms=["active", "masked"], horizon_ticks=24, chunk_ticks=24, sample_horizons=[0, 24])
+    r1 = run_sixrow_campaign(req)
+    r2 = run_sixrow_campaign(req)
+    assert r1["scientific_sha256"] == r2["scientific_sha256"]
+    assert r1["execution_metadata"]["temp_build_dir"] != r2["execution_metadata"]["temp_build_dir"]
+    assert r1["execution_metadata"]["seconds"] != r2["execution_metadata"]["seconds"]
+    assert r1["execution_metadata_sha256"] != r2["execution_metadata_sha256"]
+    for forbidden in ("seconds", "build_sha256", "temp_build_dir", "execution_metadata"):
+        assert forbidden not in json.dumps(r1["worlds"])
+    # Toggling self_connections must change scientific_sha256.
+    req_sc = _base_req(
+        origins=[910001], arms=["active", "masked"], horizon_ticks=24, chunk_ticks=24,
+        sample_horizons=[0, 24], self_connections=True,
+    )
+    r_sc = run_sixrow_campaign(req_sc)
+    assert r_sc["scientific_sha256"] != r1["scientific_sha256"]
 
 
 def test_batch_width_and_dispatch_invariance():
@@ -386,6 +611,7 @@ def test_births_slot_reuse_mutations_and_descendant_export_logits():
         init_rows=2,
         horizon_ticks=160,
         chunk_ticks=160,
+        input_mode="external_signed_evidence",
         ecology=dict(
             p_bad=0.0,
             uptake_base=8,
@@ -493,3 +719,27 @@ def test_corrupt_and_incompatible_checkpoint_rejection():
     struct.pack_into("<I", forged_rows, cfg_off + 4 * 4, 7)
     with pytest.raises(ValueError):
         cp.verify_state_invariants(bytes(forged_rows))
+    # Forged header topology/input flags (re-signed so checksum passes) must be rejected.
+    mut_flags = bytearray(blob)
+    flags_off = len(cp.CKPT_MAGIC) + struct.calcsize("<IQQ32s32s32sII")
+    struct.pack_into("<I", mut_flags, flags_off, cp.CKPT_FLAG_SELF_CONNECTIONS)
+    mut_flags[-32:] = __import__("hashlib").sha256(mut_flags[:-32]).digest()
+    expect_reject(bytes(mut_flags))
+    # Cross self_connections / input_mode / growth_mode rejection.
+    for alt_kw in (
+        dict(self_connections=True),
+        dict(input_mode="external_signed_evidence"),
+        dict(growth_mode="silent_copy"),
+    ):
+        alt_req = _base_req(origins=[444001], arms=["active"], horizon_ticks=16, chunk_ticks=16, **alt_kw)
+        expect_reject(blob, assignment_digest=assignment_sha256(alt_req, 444001, "active"),
+                      config_bytes=cp.pack_config(alt_req, 444001, "active"))
+    # Forged nonzero diag or lag7_hidden_delta under self_connections=False must be rejected.
+    forged_diag = bytearray(state)
+    forged_diag[cp.OVERLAY_LAYOUT["diag"][0]] = 1
+    with pytest.raises(ValueError, match="nonzero diag"):
+        cp.verify_state_invariants(bytes(forged_diag))
+    forged_lag7 = bytearray(state)
+    struct.pack_into("<I", forged_lag7, cp.OVERLAY_LAYOUT["lag7_hidden_delta"][0], 1)
+    with pytest.raises(ValueError, match="lag7_hidden_delta"):
+        cp.verify_state_invariants(bytes(forged_lag7))

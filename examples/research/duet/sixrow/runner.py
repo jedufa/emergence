@@ -126,6 +126,16 @@ def _splice_w32(work: Path) -> None:
         "                    row, slot, (slot_plan[slot] >> 16) & 0xff,\n"
         "                    capability_mask, science_world_control, false, world_events,",
     )
+    splice(
+        "        if (header[kStatus] != 0u) {\n            return;\n        }\n        finalize_tick(row);",
+        None,
+        "        if (header[kStatus] != 0u) {\n            return;\n        }\n"
+        "#ifdef EIEL_W32_DUET\n"
+        "        for (int slot = 0; slot < kCapacity; ++slot)\n"
+        "            duet::remember(*study, row, slot);\n"
+        "#endif\n"
+        "        finalize_tick(row);",
+    )
     # 4. Specialize advance_optimized_kernel cleanly without shared bill pool.
     splice("    __shared__ int bills[kWarpsPerBlock];\n", None, "")
     splice(
@@ -145,12 +155,7 @@ def _splice_w32(work: Path) -> None:
         "        for (int site = static_cast<int>(threadIdx.x); site < kSites; site += kThreads) {",
         "        __syncthreads();\n",
     )
-    splice(
-        "#ifdef EIEL_W32_DUET\n        for (int slot = threadIdx.x; slot < kCapacity; slot += kThreads)\n"
-        "            duet::remember",
-        "        finalize_tick_parallel(row, warp_summary_counts);",
-        "",
-    )
+    # Note: keep duet::remember(*study, row, slot) in advance_optimized_kernel verbatim for native_energy!
     (work / "full_evolution_v2.cu").write_text(source, encoding="utf-8")
     (work / "serial_host_v1.hpp").write_bytes((cp.NATIVE_DIR / "serial_host_v1.hpp").read_bytes())
 
@@ -193,6 +198,11 @@ def _load_lib(path: Path, cuda: bool) -> ct.CDLL:
     lib.serial.restype = num
     lib.preview_schedule.argtypes = [ptr, num, ptr, ptr, ptr, ptr]
     lib.preview_schedule.restype = num
+    lib.eval_native_control.argtypes = [
+        ptr, num, ptr, num, num, ptr, ptr, num, num, num, ptr, ct.c_uint32,
+        ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr,
+    ]
+    lib.eval_native_control.restype = num
     lib.abi_overlay_bytes.argtypes = []
     lib.abi_overlay_bytes.restype = ct.c_uint64
     lib.abi_config_bytes.argtypes = []
@@ -233,7 +243,7 @@ def _device_ctx(lib: ct.CDLL, n: int, cuda: bool):
 def _compiled_session(cuda: bool, timeout: float = 180.0):
     with tempfile.TemporaryDirectory(prefix="eiel_sixrow_build_", dir="/tmp") as tmp:
         so = build_library(Path(tmp), cuda, timeout=timeout)
-        yield _load_lib(so, cuda), sha256(so.read_bytes()).hexdigest()
+        yield _load_lib(so, cuda), sha256(so.read_bytes()).hexdigest(), str(tmp)
 
 
 class _BatchBuffers:
@@ -325,6 +335,8 @@ def _decode_agent(state: bytes, slot: int, stratum: str) -> dict[str, Any]:
     n_off = cp.OVERLAY_LAYOUT["net"][0] + slot * cp.NET_BYTES
     h_vals = list(struct.unpack_from("<6i", state, n_off))
     private_state = h_vals[:rows]
+    d_off = cp.OVERLAY_LAYOUT["diag"][0] + slot * cp.MAX_ROWS
+    diag_vals = list(struct.unpack_from("<6b", state, d_off))[:rows]
 
     obs_off = cp.OVERLAY_LAYOUT["last"][0] + slot * cp.OBS_BYTES
     obs_raw = struct.unpack_from(cp.OBS_FMT, state, obs_off)
@@ -375,6 +387,8 @@ def _decode_agent(state: bytes, slot: int, stratum: str) -> dict[str, Any]:
             "summed_genes": summed,
             "marks_a": tags_a,
             "marks_b": tags_b,
+            "diag": diag_vals,
+            "self_connections": bool(cfg_map["self_connections"]),
             "zero_external_tables": True,
             "zero_hidden_layers": True,
         },
@@ -523,12 +537,17 @@ def _summarize_world(state: bytes, req: dict[str, Any], origin: int, arm: str,
     f_off = cp.OVERLAY_LAYOUT["fb_bits"][0]
     p_off = cp.OVERLAY_LAYOUT["pol_bits"][0]
     g_off = cp.OVERLAY_LAYOUT["gen_depth"][0]
+    d_off = cp.OVERLAY_LAYOUT["diag"][0]
+    n_off = cp.OVERLAY_LAYOUT["net"][0]
     alive_words = struct.unpack_from("<16I", state, cp.W32_ALIVE_OFFSET)
     both_markers = 0
     both_fb = 0
     multi_pol = 0
     max_depth = 0
     living_desc = 0
+    diag_nonzero_agents = 0
+    diag_pos_edges = 0
+    diag_neg_edges = 0
     for slot in range(cp.CAPACITY):
         if state[m_off + slot] == 3:
             both_markers += 1
@@ -542,6 +561,18 @@ def _summarize_world(state: bytes, req: dict[str, Any], origin: int, arm: str,
                 max_depth = d
             if d > 0:
                 living_desc += 1
+            width = state[n_off + slot * cp.NET_BYTES + 87]
+            d_vals = struct.unpack_from("<6b", state, d_off + slot * cp.MAX_ROWS)
+            agent_has_diag = False
+            for i in range(width):
+                if d_vals[i] > 0:
+                    diag_pos_edges += 1
+                    agent_has_diag = True
+                elif d_vals[i] < 0:
+                    diag_neg_edges += 1
+                    agent_has_diag = True
+            if agent_has_diag:
+                diag_nonzero_agents += 1
 
     ctrl_muts = _sum_u32("mutations")
     meta = cp.arm_metadata(arm)
@@ -550,6 +581,9 @@ def _summarize_world(state: bytes, req: dict[str, Any], origin: int, arm: str,
         "arm": arm,
         "diagnostic_only": meta["diagnostic_only"],
         "inside_evolving_population": meta["inside_evolving_population"],
+        "self_connections": req["self_connections"],
+        "input_mode": req["input_mode"],
+        "growth_mode": req["growth_mode"],
         "horizon_ticks": req["horizon_ticks"],
         "physical_ticks": int(h[1]),
         "extinct": (int(h[3]) == 0),
@@ -564,6 +598,15 @@ def _summarize_world(state: bytes, req: dict[str, Any], origin: int, arm: str,
         "point_changes": _sum_u32("point_changes"),
         "additions": _sum_u32("additions"),
         "deletions": _sum_u32("deletions"),
+        "growth_eligible": _sum_u32("growth_eligible"),
+        "diag_copies": _sum_u32("diag_copies"),
+        "diag_nonzero_agents": diag_nonzero_agents,
+        "diag_pos_edges": diag_pos_edges,
+        "diag_neg_edges": diag_neg_edges,
+        "lag7_probes": _sum_u32("lag7_probes"),
+        "lag7_hidden_delta": _sum_u32("lag7_hidden_delta"),
+        "lag7_score_delta": _sum_u32("lag7_score_delta"),
+        "lag7_action_delta": _sum_u32("lag7_action_delta"),
         "decisions": _sum_u32("decisions"),
         "gathers": _sum_u32("gathers"),
         "good_gathers": _sum_u32("good_gathers"),
@@ -756,6 +799,91 @@ def _run_assignments(
     return out_worlds, final_ckpts
 
 
+def _build_result_envelope(
+    *,
+    req: dict[str, Any],
+    source: str,
+    sem_sha: str,
+    exec_sha: str,
+    build_sha: str,
+    temp_build_dir: str,
+    stopped_tick: int,
+    logical_ticks: int,
+    phys_ticks: int,
+    timing: dict[str, float],
+    worlds: list[dict[str, Any]],
+    include_throughput: bool,
+    ckpts: dict[tuple[int, str], bytes] | None = None,
+) -> dict[str, Any]:
+    in_meta = cp.input_mode_metadata(req["input_mode"])
+    scientific_payload = {
+        "schema_version": cp.SCHEMA_REQUEST,
+        "experimental_status": "unqualified",
+        "erg_commissioned": False,
+        "source_sha256": source,
+        "semantic_sha256": sem_sha,
+        "self_connections": req["self_connections"],
+        "input_mode": req["input_mode"],
+        "growth_mode": req["growth_mode"],
+        "externally_supplied_computation": in_meta["externally_supplied_computation"],
+        "native_sensors_unchanged": in_meta["native_sensors_unchanged"],
+        "horizon_ticks": req["horizon_ticks"],
+        "stopped_at_tick": stopped_tick,
+        "logical_world_ticks": logical_ticks,
+        "physical_world_ticks": phys_ticks,
+        "worlds": worlds,
+    }
+    sci_sha = cp.canonical_digest(scientific_payload)
+    exec_meta: dict[str, Any] = {
+        "backend": req["backend"],
+        "workers": req["workers"],
+        "batch_width": req["batch_width"],
+        "dispatch_ticks": req["dispatch_ticks"],
+        "chunk_ticks": req["chunk_ticks"],
+        "resume_cursor": req["resume_cursor"],
+        "execution_sha256": exec_sha,
+        "build_sha256": build_sha,
+        "temp_build_dir": temp_build_dir,
+        "seconds": dict(timing),
+    }
+    exec_tps = (phys_ticks / timing["execution"]) if timing["execution"] > 0 else 0.0
+    wall_tps = (phys_ticks / timing["wall"]) if timing["wall"] > 0 else 0.0
+    if include_throughput:
+        exec_meta["world_ticks_per_second"] = exec_tps
+        exec_meta["wall_world_ticks_per_second"] = wall_tps
+    exec_meta_sha = cp.canonical_digest(exec_meta)
+    result: dict[str, Any] = {
+        "schema_version": cp.SCHEMA_REQUEST,
+        "experimental_status": "unqualified",
+        "erg_commissioned": False,
+        "backend": req["backend"],
+        "self_connections": req["self_connections"],
+        "input_mode": req["input_mode"],
+        "growth_mode": req["growth_mode"],
+        "externally_supplied_computation": in_meta["externally_supplied_computation"],
+        "native_sensors_unchanged": in_meta["native_sensors_unchanged"],
+        "source_sha256": source,
+        "semantic_sha256": sem_sha,
+        "execution_sha256": exec_sha,
+        "scientific_sha256": sci_sha,
+        "execution_metadata": exec_meta,
+        "execution_metadata_sha256": exec_meta_sha,
+        "build_sha256": build_sha,
+        "horizon_ticks": req["horizon_ticks"],
+        "stopped_at_tick": stopped_tick,
+        "logical_world_ticks": logical_ticks,
+        "physical_world_ticks": phys_ticks,
+        "seconds": timing,
+        "worlds": worlds,
+    }
+    if include_throughput:
+        result["world_ticks_per_second"] = exec_tps
+        result["wall_world_ticks_per_second"] = wall_tps
+    if ckpts is not None:
+        result["checkpoint_blobs"] = ckpts
+    return result
+
+
 def run_sixrow_campaign(
     request: dict[str, Any],
     *,
@@ -775,7 +903,7 @@ def run_sixrow_campaign(
     cuda = req["backend"] == "cuda"
     timing = dict(compilation=0.0, setup=0.0, upload=0.0, execution=0.0,
                   download=0.0, sampling=0.0, verification=0.0)
-    with _compiled_session(cuda, timeout=float(req["wall_seconds"])) as (lib, build_sha):
+    with _compiled_session(cuda, timeout=float(req["wall_seconds"])) as (lib, build_sha, temp_build_dir):
         timing["compilation"] = CLOCK() - t_start
         worlds, ckpts = _run_assignments(
             lib, req, assignments, source,
@@ -786,29 +914,24 @@ def run_sixrow_campaign(
     if cp.source_sha256() != source:
         raise ValueError("sixrow source drift during execution")
     timing["wall"] = CLOCK() - t_start
-    logical_ticks = (req["horizon_ticks"] if stop_at_tick is None else stop_at_tick) * len(worlds)
+    stopped_tick = req["horizon_ticks"] if stop_at_tick is None else stop_at_tick
+    logical_ticks = stopped_tick * len(worlds)
     phys_ticks = sum(w["physical_ticks"] for w in worlds)
-    result: dict[str, Any] = {
-        "schema_version": cp.SCHEMA_REQUEST,
-        "experimental_status": "unqualified",
-        "erg_commissioned": False,
-        "backend": req["backend"],
-        "source_sha256": source,
-        "semantic_sha256": sem_sha,
-        "execution_sha256": exec_sha,
-        "build_sha256": build_sha,
-        "horizon_ticks": req["horizon_ticks"],
-        "stopped_at_tick": req["horizon_ticks"] if stop_at_tick is None else stop_at_tick,
-        "logical_world_ticks": logical_ticks,
-        "physical_world_ticks": phys_ticks,
-        "seconds": timing,
-        "world_ticks_per_second": (phys_ticks / timing["execution"]) if timing["execution"] > 0 else 0.0,
-        "wall_world_ticks_per_second": (phys_ticks / timing["wall"]) if timing["wall"] > 0 else 0.0,
-        "worlds": worlds,
-    }
-    if return_checkpoints:
-        result["checkpoint_blobs"] = ckpts
-    return result
+    return _build_result_envelope(
+        req=req,
+        source=source,
+        sem_sha=sem_sha,
+        exec_sha=exec_sha,
+        build_sha=build_sha,
+        temp_build_dir=temp_build_dir,
+        stopped_tick=stopped_tick,
+        logical_ticks=logical_ticks,
+        phys_ticks=phys_ticks,
+        timing=timing,
+        worlds=worlds,
+        include_throughput=True,
+        ckpts=ckpts if return_checkpoints else None,
+    )
 
 
 def resume_from_checkpoint(
@@ -832,7 +955,7 @@ def resume_from_checkpoint(
     cuda = req["backend"] == "cuda"
     timing = dict(compilation=0.0, setup=0.0, upload=0.0, execution=0.0,
                   download=0.0, sampling=0.0, verification=0.0)
-    with _compiled_session(cuda, timeout=float(req["wall_seconds"])) as (lib, build_sha):
+    with _compiled_session(cuda, timeout=float(req["wall_seconds"])) as (lib, build_sha, temp_build_dir):
         timing["compilation"] = CLOCK() - t_start
         worlds, ckpts = _run_assignments(
             lib, req, assignments, source,
@@ -844,25 +967,101 @@ def resume_from_checkpoint(
     if cp.source_sha256() != source:
         raise ValueError("sixrow source drift during resume")
     timing["wall"] = CLOCK() - t_start
+    stopped_tick = req["horizon_ticks"] if stop_at_tick is None else stop_at_tick
+    logical_ticks = stopped_tick * len(worlds)
     phys_ticks = sum(w["physical_ticks"] for w in worlds)
-    result: dict[str, Any] = {
-        "schema_version": cp.SCHEMA_REQUEST,
-        "experimental_status": "unqualified",
-        "erg_commissioned": False,
-        "backend": req["backend"],
-        "source_sha256": source,
-        "semantic_sha256": sem_sha,
-        "execution_sha256": exec_sha,
-        "build_sha256": build_sha,
-        "horizon_ticks": req["horizon_ticks"],
-        "stopped_at_tick": req["horizon_ticks"] if stop_at_tick is None else stop_at_tick,
-        "physical_world_ticks": phys_ticks,
-        "seconds": timing,
-        "worlds": worlds,
+    return _build_result_envelope(
+        req=req,
+        source=source,
+        sem_sha=sem_sha,
+        exec_sha=exec_sha,
+        build_sha=build_sha,
+        temp_build_dir=temp_build_dir,
+        stopped_tick=stopped_tick,
+        logical_ticks=logical_ticks,
+        phys_ticks=phys_ticks,
+        timing=timing,
+        worlds=worlds,
+        include_throughput=False,
+        ckpts=ckpts if return_checkpoints else None,
+    )
+
+
+def evaluate_native_positive_control(
+    control: dict[str, Any],
+    *,
+    self_connections: bool,
+    input_mode: str = "native_energy",
+    readings: list[int],
+    prefix_h: list[int] | None = None,
+    replace_lag: int = 0,
+    replacement: int = 0,
+    native_scores: list[int] | None = None,
+    origin: int = 1,
+    max_rows: int = cp.MAX_ROWS,
+    wall_seconds: int = 120,
+) -> dict[str, Any]:
+    """Validate representability and execute a positive control in native C++."""
+    rep = cp.validate_positive_control(
+        control,
+        self_connections=self_connections,
+        input_mode=input_mode,
+        max_rows=max_rows,
+    )
+    sa_list = control["strand_a"]
+    sb_list = control["strand_b"]
+    sa_arr = (ct.c_int8 * max(1, len(sa_list)))(*sa_list) if sa_list else (ct.c_int8 * 1)()
+    sb_arr = (ct.c_int8 * max(1, len(sb_list)))(*sb_list) if sb_list else (ct.c_int8 * 1)()
+    rows = rep["rows"]
+    pref = list(control.get("prefix_h", [0] * rows) if prefix_h is None else prefix_h)
+    pref_padded = (pref + [0] * cp.MAX_ROWS)[:cp.MAX_ROWS]
+    pref_arr = (ct.c_int * cp.MAX_ROWS)(*pref_padded)
+    read_arr = (ct.c_int * max(1, len(readings)))(*readings) if readings else (ct.c_int * 1)()
+    ns_arr = None
+    if native_scores is not None:
+        if len(native_scores) != cp.ACTIONS:
+            raise ValueError(f"native_scores must have length {cp.ACTIONS}")
+        ns_arr = (ct.c_int * cp.ACTIONS)(*native_scores)
+    diag_out = (ct.c_int * cp.MAX_ROWS)()
+    fact_h = (ct.c_int * cp.MAX_ROWS)()
+    alt_h = (ct.c_int * cp.MAX_ROWS)()
+    fact_adj = (ct.c_int * cp.ACTIONS)()
+    alt_adj = (ct.c_int * cp.ACTIONS)()
+    fact_sc = (ct.c_int * cp.ACTIONS)()
+    alt_sc = (ct.c_int * cp.ACTIONS)()
+    acts = (ct.c_int * 2)()
+    feats = (ct.c_int8 * cp.FEATURES)()
+    with _compiled_session(False, timeout=float(wall_seconds)) as (lib, _sha, _tmp):
+        rc = lib.eval_native_control(
+            sa_arr, control["strand_a_size"],
+            sb_arr, control["strand_b_size"],
+            1 if self_connections else 0,
+            pref_arr,
+            read_arr, len(readings),
+            replace_lag, replacement,
+            ns_arr,
+            origin,
+            diag_out, fact_h, alt_h, fact_adj, alt_adj, fact_sc, alt_sc, acts, feats,
+        )
+        if rc != 0:
+            raise RuntimeError(f"eval_native_control failed (rc={rc})")
+    fh = list(fact_h)[:rows]
+    ah = list(alt_h)[:rows]
+    return {
+        "representability": rep,
+        "diag": list(diag_out)[:rows],
+        "factual_h": fh,
+        "altered_h": ah,
+        "hidden_delta": (fh != ah),
+        "factual_adjustments": list(fact_adj),
+        "altered_adjustments": list(alt_adj),
+        "factual_scores": list(fact_sc),
+        "altered_scores": list(alt_sc),
+        "factual_action": int(acts[0]),
+        "altered_action": int(acts[1]),
+        "native_features": list(feats),
+        "used_native_controller_action": (native_scores is None),
     }
-    if return_checkpoints:
-        result["checkpoint_blobs"] = ckpts
-    return result
 
 
 def preview_schedule(request: dict[str, Any], ticks: int | None = None) -> dict[str, Any]:
@@ -876,7 +1075,7 @@ def preview_schedule(request: dict[str, Any], ticks: int | None = None) -> dict[
     blank = (ct.c_uint8 * max(1, n_ticks))()
     switched = (ct.c_uint8 * max(1, n_ticks))()
     cue = (ct.c_int32 * max(1, n_ticks))()
-    with _compiled_session(False, timeout=float(req["wall_seconds"])) as (lib, _sha):
+    with _compiled_session(False, timeout=float(req["wall_seconds"])) as (lib, _sha, _tmp):
         rc = lib.preview_schedule(cfg, n_ticks, pol, blank, switched, cue)
         if rc != 0:
             raise RuntimeError(f"preview_schedule rejected config (rc={rc})")

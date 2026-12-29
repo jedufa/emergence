@@ -59,6 +59,11 @@ extern "C" const char* advance(
             if (!duet::validate_config(overlays[i].config)) {
                 return "invalid sixrow config on CUDA upload";
             }
+            if (overlays[i].config.self_connections > 1u ||
+                overlays[i].config.input_mode > duet::input_external_signed_evidence ||
+                overlays[i].config.growth_mode > duet::growth_silent_copy) {
+                return "invalid sixrow topology/input/growth config on CUDA upload";
+            }
             const auto* h = reinterpret_cast<const std::uint64_t*>(
                 rows + static_cast<std::size_t>(i) * row_bytes + kHeaderOffset
             );
