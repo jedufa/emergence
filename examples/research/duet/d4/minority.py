@@ -67,7 +67,9 @@ def check(parent,folder):
     r.require(rec['parent']==hashes and rec['design']==r.digest(DESIGN)
               and rec['primary']==r.digest(folder/'copies.csv') and
               rec['alternate']==r.digest(folder/'replay.csv') and
-              rec['main']['binary']!=rec['alt']['binary'], 'design or replay')
+              rec['main']['binary']!=rec['alt']['binary'] and
+              rec['native']==r.digest(r.HERE/'minority.cpp') and rec['driver']==r.digest(Path(__file__)),
+              'design or replay')
     data=audit.rows(folder/'copies.csv')
     r.require([x for x in data if int(x['offset']) in KNOWN]==audit.rows(folder/'replay.csv'),
               'alternate builds')
@@ -126,7 +128,8 @@ def run(parent,work,jobs):
     hashes,start,_=inputs(parent)
     r.require(not work.is_relative_to(r.REPO),'external only')
     work.mkdir(parents=True)
-    rec=dict(parent=hashes,design=r.digest(DESIGN),driver=r.digest(Path(__file__)),jobs=jobs)
+    rec=dict(parent=hashes,design=r.digest(DESIGN),driver=r.digest(Path(__file__)),jobs=jobs,
+             native=r.digest(r.HERE/'minority.cpp'))
     for mode in ('main','alt'):
         dst=work/mode
         t0=time.monotonic()

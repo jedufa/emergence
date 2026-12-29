@@ -3,18 +3,18 @@
 #include "readout.hpp"
 
 namespace {
-enum Treatment { full, minus_extra, narrow, wide, originals, descendants, gather_rest, other_actions, treatments };
+enum class Treatment { full, minus_extra, narrow, wide, originals, descendants, gather_rest, other_actions, treatments };
 constexpr int entry_tick=blocks*span;
 unsigned extras(const Arena& z,int j) { return identify(z,j,true).rows&~2u; }
 
 struct ExtraRows : Rescore {
-    int arm;
+    Treatment arm;
     std::uint64_t next;
     long early{},late{},born{},first_birth{-1},early_changes{},late_changes{};
     bool changed_original{};
 
-    ExtraRows(const Census& src,int treatment,std::uint64_t first_new)
-        :Rescore(src,treatment==full || treatment==narrow ? replay : one),
+    ExtraRows(const Census& src,Treatment treatment,std::uint64_t first_new)
+        :Rescore(src,treatment==Treatment::full || treatment==Treatment::narrow ? replay : one),
          arm(treatment),next(first_new) {}
 
     void birth(Arena& z,int j,const LifecycleEventRow& e,uint2 key) {
@@ -39,20 +39,23 @@ struct ExtraRows : Rescore {
             if (target&~2u) ++(original ? early : late);
             int base[6]{},addition[6]{};
             for (int k=0;k<net.size();++k) {
-                if (arm<narrow || (k==1 && target&2u)) base[k]=net.h[k];
+                if (arm<Treatment::narrow || (k==1 && target&2u)) base[k]=net.h[k];
                 if (k!=1 && (target&(1u<<k))) addition[k]=net.h[k];
             }
             int more[kActions]{};
             net.scores(addition,z.env.gain,more);
             net.scores(base,z.env.gain,reference[j]);
             int* dest=scores+j*kActions;
-            if (arm<narrow) assert(std::equal(dest,dest+kActions,reference[j]));
+            if (arm<Treatment::narrow) assert(std::equal(dest,dest+kActions,reference[j]));
             for (int k=0;k<kActions;++k) {
                 const bool special=k==5 || k==0;
-                const bool add=arm==wide || (arm==originals && original) ||
-                               (arm==descendants && !original) ||
-                               (arm==gather_rest && special) || (arm==other_actions && !special);
-                dest[k]=reference[j][k]+(add ? 1 : arm==minus_extra ? -1 : 0)*more[k];
+                const bool add=arm==Treatment::wide || (arm==Treatment::originals && original) ||
+                               (arm==Treatment::descendants && !original) ||
+                               (arm==Treatment::gather_rest && special) || (arm==Treatment::other_actions && !special);
+                dest[k]=reference[j][k]+(add ? 1 : arm==Treatment::minus_extra ? -1 : 0)*more[k];
+                // Both partitions must reconstruct the wide score on their actions.
+                if (arm==Treatment::gather_rest || arm==Treatment::other_actions)
+                    assert(dest[k]-reference[j][k]==((special==(arm==Treatment::gather_rest)) ? more[k] : 0));
                 different[j]|=dest[k]!=reference[j][k];
             }
             if (different[j]) {
@@ -72,7 +75,7 @@ struct ExtraRows : Rescore {
 void examine(Arena& source,const Census& meter,const Layout& env,
              int offset,int arm,const std::string& path) {
     auto z=std::make_unique<Arena>(source);
-    auto w=std::make_unique<ExtraRows>(meter,arm,source.w.header()[kNextAgentId]);
+    auto w=std::make_unique<ExtraRows>(meter,static_cast<Treatment>(arm),source.w.header()[kNextAgentId]);
     const auto mutation=z->w.header()[kMutationCount];
     const auto c=play(*z,env,challenge,384,false,Test{},*w);
     assert(z->w.header()[kMutationCount]==mutation && !c.changes.point_changes &&
@@ -121,7 +124,7 @@ int main(int argc,char** argv) {
         assert(offset>=0 && offset<32);
         auto copy=env;
         for (int j=0;j<kSites;++j) copy.sites[j]=env.sites[(j&~31)|((j+offset)%32)];
-        for (int arm=0;arm<treatments;++arm) {
+        for (int arm=0;arm<int(Treatment::treatments);++arm) {
             gate::stats=original;
             examine(*model,*meter,copy,offset,arm,root);
         }

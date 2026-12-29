@@ -2469,6 +2469,15 @@ include examples/research/duet/d4/data/layout-cost/alt/trials.csv
 include examples/research/duet/d4/data/layout-cost/main/receipt.json
 include examples/research/duet/d4/data/layout-cost/main/summary.json
 include examples/research/duet/d4/data/layout-cost/main/trials.csv
+include examples/research/duet/d4/data/minority/README.md
+include examples/research/duet/d4/data/minority/audit.json
+include examples/research/duet/d4/data/minority/copies.csv
+include examples/research/duet/d4/data/minority/invalid/audit.json
+include examples/research/duet/d4/data/minority/invalid/copies.csv
+include examples/research/duet/d4/data/minority/invalid/receipt.json
+include examples/research/duet/d4/data/minority/invalid/replay.csv
+include examples/research/duet/d4/data/minority/receipt.json
+include examples/research/duet/d4/data/minority/replay.csv
 include examples/research/duet/d4/data/performance/README.md
 include examples/research/duet/d4/data/performance/bench_sites.csv
 include examples/research/duet/d4/data/performance/bench_world.csv

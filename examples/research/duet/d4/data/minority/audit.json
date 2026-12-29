@@ -1,0 +1,436 @@
+{
+  "cases": 256,
+  "known": {
+    "descendants": {
+      "alive": [
+        0,
+        16
+      ],
+      "loss": [],
+      "no_action_change": 1,
+      "no_score_change": 1,
+      "original_first": 0,
+      "rescue": []
+    },
+    "gather_rest": {
+      "alive": [
+        0,
+        16
+      ],
+      "loss": [],
+      "no_action_change": 0,
+      "no_score_change": 0,
+      "original_first": 1,
+      "rescue": []
+    },
+    "intact": {
+      "alive": [
+        0,
+        16
+      ],
+      "loss": [],
+      "no_action_change": 2,
+      "no_score_change": 2,
+      "original_first": 0,
+      "rescue": []
+    },
+    "minus_extra": {
+      "alive": [
+        0,
+        16
+      ],
+      "loss": [],
+      "no_action_change": 0,
+      "no_score_change": 0,
+      "original_first": 2,
+      "rescue": []
+    },
+    "narrow": {
+      "alive": [
+        0,
+        16
+      ],
+      "loss": [],
+      "no_action_change": 2,
+      "no_score_change": 2,
+      "original_first": 0,
+      "rescue": []
+    },
+    "originals": {
+      "alive": [
+        0,
+        16
+      ],
+      "loss": [],
+      "no_action_change": 0,
+      "no_score_change": 0,
+      "original_first": 2,
+      "rescue": []
+    },
+    "other": {
+      "alive": [
+        0
+      ],
+      "loss": [
+        16
+      ],
+      "no_action_change": 0,
+      "no_score_change": 0,
+      "original_first": 1,
+      "rescue": []
+    },
+    "wide": {
+      "alive": [],
+      "loss": [
+        0,
+        16
+      ],
+      "no_action_change": 0,
+      "no_score_change": 0,
+      "original_first": 2,
+      "rescue": []
+    }
+  },
+  "other": {
+    "descendants": {
+      "alive": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        7,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        17,
+        18,
+        19,
+        20,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        29,
+        30,
+        31
+      ],
+      "loss": [
+        8,
+        21,
+        28
+      ],
+      "no_action_change": 8,
+      "no_score_change": 5,
+      "original_first": 0,
+      "rescue": [
+        12,
+        19,
+        29,
+        31
+      ]
+    },
+    "gather_rest": {
+      "alive": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        17,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "loss": [
+        15,
+        18
+      ],
+      "no_action_change": 0,
+      "no_score_change": 0,
+      "original_first": 25,
+      "rescue": [
+        5,
+        12,
+        19,
+        29,
+        31
+      ]
+    },
+    "intact": {
+      "alive": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "loss": [],
+      "no_action_change": 30,
+      "no_score_change": 30,
+      "original_first": 0,
+      "rescue": []
+    },
+    "minus_extra": {
+      "alive": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        28,
+        29,
+        30,
+        31
+      ],
+      "loss": [
+        27
+      ],
+      "no_action_change": 0,
+      "no_score_change": 0,
+      "original_first": 30,
+      "rescue": []
+    },
+    "narrow": {
+      "alive": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        13,
+        14,
+        15,
+        17,
+        18,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        30
+      ],
+      "loss": [],
+      "no_action_change": 30,
+      "no_score_change": 30,
+      "original_first": 0,
+      "rescue": []
+    },
+    "originals": {
+      "alive": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        17,
+        18,
+        19,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "loss": [
+        6,
+        20
+      ],
+      "no_action_change": 0,
+      "no_score_change": 0,
+      "original_first": 30,
+      "rescue": [
+        5,
+        12,
+        19,
+        29,
+        31
+      ]
+    },
+    "other": {
+      "alive": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "loss": [
+        17
+      ],
+      "no_action_change": 1,
+      "no_score_change": 0,
+      "original_first": 17,
+      "rescue": [
+        5,
+        12,
+        19,
+        29,
+        31
+      ]
+    },
+    "wide": {
+      "alive": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        17,
+        18,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "loss": [
+        6
+      ],
+      "no_action_change": 0,
+      "no_score_change": 0,
+      "original_first": 28,
+      "rescue": [
+        5,
+        12,
+        29,
+        31
+      ]
+    }
+  },
+  "seed": "1169510073"
+}

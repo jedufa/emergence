@@ -64,6 +64,28 @@ class Archive(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'decision divergence'):
             parse()
 
+    def test_extra_outputs_and_corrected_partition(self):
+        from . import minority
+        folder=self.path.parent/'minority'
+        data=minority.check(self.root,folder)
+        self.assertEqual(data,r.assist.load(folder/'audit.json'))
+        self.assertEqual(data['known']['wide']['alive'],[])
+        self.assertEqual(len(data['other']['wide']['rescue']),4)
+        self.assertEqual(len(data['other']['wide']['loss']),1)
+        old=folder/'invalid'
+        rec=r.assist.load(old/'receipt.json')
+        for f,key in (('copies.csv','primary'),('replay.csv','alternate')):
+            self.assertEqual(rec[key],r.digest(old/f))
+            earlier=audit.rows(old/f)
+            later=audit.rows(folder/f)
+            for x,y in zip(earlier,later,strict=True):
+                if y['trial']=='gather_rest':
+                    self.assertEqual(x['altered'],'0')
+                    self.assertGreater(int(y['altered']),0)
+                    self.assertGreaterEqual(int(y['first']),0)
+                else:
+                    self.assertEqual(x,y)
+
     def test_matched_schedule_transfers(self):
         from . import predictability as p
         folder=self.path.parent/'predictability'
