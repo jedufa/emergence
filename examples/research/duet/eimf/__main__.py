@@ -3,9 +3,9 @@ import argparse
 from contextlib import nullcontext
 import sys
 
-from . import (attribution, captures, characterize, diagnostics, evidence, lab, observation,
-               profile, protocol, report, stream)
-from .records import encode, load, seal, require
+from . import (attribution, captures, characterize, diagnostics, evidence, explore, lab, observation,
+               profile, protocol, report, stream, study, yield_bounds)
+from .records import encode, load, loads, seal, require
 
 
 def parser():
@@ -18,14 +18,20 @@ def parser():
         return p
 
     reader("report", "combined historical scientific report")
+    commands.add_parser("explore", help="write the standalone interactive HTML report to stdout")
     reader("profile", "time-specific 28-capability registry").add_argument(
         "file", nargs="?", help="sealed profile input, default to the archived W32 sample")
     reader("diagnose", "twelve stages and evidence-specific follow-ups")
     commands.add_parser("assess", help="reduce registered, sealed origin-level evidence"
-                        ).add_argument("file", help="eimf.evidence-input.v1 JSON")
+                        ).add_argument("file", help="eimf.evidence-input.v1 JSON file or - for stdin")
     p = commands.add_parser("power", help="plan a fixed-horizon bounded-contrast study")
     p.add_argument("--endpoints", required=True, type=int)
     p.add_argument("--gap", required=True, type=float, help="advantage above the practical threshold")
+    p = commands.add_parser("yield-bounds", help="binary yield under independent origin sampling")
+    p.add_argument("--successes", required=True, type=int)
+    p.add_argument("--assigned", required=True, type=int)
+    p.add_argument("--missing", type=int, default=0)
+    p.add_argument("--endpoints", type=int, default=1)
     reader("characterize", "matched detached T1 and T2, two stocks and exposure modes"
            ).add_argument("--repeats", type=int, default=8, help="1 to 8, paired within one origin")
     reader("subject", "an archived individual by founding key").add_argument("origin", type=int)
@@ -33,9 +39,12 @@ def parser():
         p = reader(name, module.__doc__.splitlines()[0])
         if name == "threshold":
             p.add_argument("--pairs", action="store_true", help="include all pairs with --json")
-    for name, module in (("lab", lab), ("attribute", attribution)):
-        p = reader(name, module.__doc__.splitlines()[0])
-        p.add_argument("--origin", type=int, help="restrict to one archived entrant")
+    for name, module in (("lab", lab), ("attribute", attribution), ("lab-study", study)):
+        if name == "lab-study":
+            p = commands.add_parser(name, help=module.__doc__)
+        else:
+            p = reader(name, module.__doc__.splitlines()[0])
+            p.add_argument("--origin", type=int, help="restrict to one archived entrant")
         p.add_argument("--task", choices=protocol.TASKS, default="T1" if name == "lab" else "T2")
         p.add_argument("--mode", choices=protocol.MODES, default="autonomous")
         p.add_argument("--stock", choices=protocol.STOCKS, default="32")
@@ -65,11 +74,22 @@ def emit(data):
 def main():
     args = parser().parse_args()
     command = args.command
+    if command == "explore":
+        print(explore.render())
+        return
     if command == "assess":
-        emit(seal(command, evidence.assess(load(args.file))))
+        data = loads(sys.stdin.read()) if args.file == "-" else load(args.file)
+        emit(seal(command, evidence.assess(data)))
+        return
+    if command == "lab-study":
+        emit(study.build(task=args.task, stock=args.stock, mode=args.mode, repeats=args.repeats))
         return
     if command == "power":
         emit(seal(command, evidence.plan(args.endpoints, args.gap)))
+        return
+    if command == "yield-bounds":
+        emit(seal(command, yield_bounds.interval(args.successes, args.assigned, args.missing,
+                                                 args.endpoints)))
         return
     processors = {"stream": stream.read, "captures": captures.read, "review": captures.investigate}
     if command in processors:

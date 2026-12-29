@@ -1,14 +1,14 @@
 """Descriptive diagnoses. Each row has its own claim, scope and evidence."""
 from collections import Counter
 
-from . import (accessibility, compensation, gpu, history, inheritance, investigate, observation,
-               readout, realized, selection, threshold)
+from . import (accessibility, compensation, discovery, gpu, history, inheritance, investigate,
+               observation, readout, realized, selection, threshold)
 from .records import digest, require
 
 READERS = {"history": history, "threshold": threshold, "realized": realized, "compensation": compensation,
            "readout": readout, "accessibility": accessibility, "selection": selection,
-           "observation": observation,
-           "investigate": investigate, "inheritance": inheritance, "gpu": gpu}
+           "observation": observation, "investigate": investigate, "discovery": discovery,
+           "inheritance": inheritance, "gpu": gpu}
 
 
 def collect():

@@ -6,6 +6,10 @@ The W32 assessment found 32 direct switches at the middle scent among 13,860 pai
 
 Private motor scores move in steps of 96. For 117 of 126 entrants, the full scent contrast is at most that step. Allowing for the motor weights and persistent row signs excludes this private threshold shift for 126/126 entrants, even beyond the five observed stock settings. This bound assumes identical current inputs, fixed weights, no resets and positive energy at every surviving update.
 
+Reading magnitude in place of sign increased score differences from 590 to 1,035. Fewer winners changed (44 versus 206). In a separate four-subject pilot, 82 of 469 later pairs after opposing harvests differed in private state and 0 differed in its contribution to action scores.
+
+The [detached experiments](CHARACTERIZATION.md) compare informative feedback with controls. The [assay notes](LAB.md) separate first-probe performance from differences in the opportunity to answer.
+
 Learning and repeated adaptation remain unresolved. No campaign, qualification, fresh-origin replication or change in reproductive selection is implied.
 
 ## Computational and evolutionary diagnoses
@@ -237,6 +241,28 @@ An unchanged state round-trip reproduced both arms at every recorded gap. Shared
 
 History steps count from 1 through 7. Winner indices start at zero and refer to gap 64. Compare within each pair to detect sensitivity to the older reading. Both winners can move together under a different readout or silence.
 
+## Repeated action sequences
+
+Four selected CPU subjects. Copies, overlapping windows and stock settings share origins. Exposure depends on survival. No inference of learning or utility.
+
+Compare the switched and steady copies over their shared decisions in the changed interval. Each pair needs six shared decisions. A repeat requires two disjoint occurrences in a single trace.
+
+| Origin | Supported pairs | Changed pairs | Different actions | Different triplets | Shared patterns / union | Repeated patterns |
+|---:|---:|---:|---:|---:|---:|---|
+| 1728100371 | 10/10 | 2 | 8/236 | 16/216 | 19/19 | 000, 002, 005, 022, 050, 052, 200, 220, 255, 500, 505, 555 |
+| 1728220235 | 1/10 | 0 | 0/6 | 0/4 | 2/2 | none |
+| 1728295150 | 4/10 | 0 | 0/59 | 0/51 | 8/8 | 000, 005, 050, 500, 555 |
+| 1728310133 | 10/10 | 2 | 10/316 | 22/296 | 13/13 | 000, 111, 155, 515, 551, 555 |
+
+Each digit is one action ID. Repeated patterns include either arm. A change at one decision can affect three overlapping windows.
+
+- Origin 1728100371 at stock 32 exchanges the two action sequences exactly across opposite starting polarities for 21 shared decisions.
+- Origin 1728310133 at stock 64 exchanges the two action sequences exactly across opposite starting polarities for 32 shared decisions.
+
+Pooling opposite polarities and stocks gives identical triplet counts in 4 origins. Patterns repeating in at least two origins include 000, 005, 050, 500, 555. Compare current physiology and observation histories before proposing a mechanism.
+
+The mixed review draw contains 94 windows, including ordinary shared patterns.
+
 ## Controller transmission and immediate cost
 
 Of 17 CPU histories selected for recovery coverage, 16 reached tick 57,600 and 1 reached tick 72,000. Across 48,838 births during the mutation freeze, 15 subsequently extinct worlds also produced a motor response absent at entry.
@@ -262,15 +288,16 @@ Learning remains unassessed. Missing evidence includes subject UID across decisi
 
 ## Reproduction
 
-Historical development source `52e419e26791536ec307ab60bc8e47c72093d0b7`. From a checkout containing these readers, run `python3 -BS -m examples.research.duet.eimf report`. Use `report --json` for the evidence and exact case identities. Only the historical data shipped with the source tree is required.
+Historical development source `52e419e26791536ec307ab60bc8e47c72093d0b7`. From a checkout containing these readers, run `python3 -BS -m examples.research.duet.eimf report`. Use `report --json` for the evidence and exact case identities and `explore` for an interactive HTML view. Only the historical data shipped with the source tree is required.
 
-Reader set SHA-256 `7af859c971b389bd0235f3c43688c0929bd381a8590915d5465341cb819633e9`.
+Reader set SHA-256 `d6f4bcdf036c5f96988e219fcacd2b14f7d15c8e10b4ee20ae08692ffc9b27b0`.
 Full threshold grid SHA-256 `480e1c78645adf3859eebd80b907810b1d0513a337fef24075f25e3fb78cf555`.
 
 | Section | SHA-256 of canonical payload |
 |---|---|
 | accessibility | `62423f2e62981515b2b210abb143678701d344f181c7557a8bff6285d20ea141` |
 | compensation | `9488371ac849b8c2e04ff5e6f066660c84a8df2de756fcc024a080da9ec42e38` |
+| discovery | `99dad6184f92b0fe975dd426f197c39bf57fd9f0914c826da44642b2fc714d4f` |
 | gpu | `b7d2aeed542ca7ec13d37eaae3265d323c2ccdda69fee99d6f503131af2435ad` |
 | history | `19a4bcda8f6ebcf58f5270040240f022ae2c2fac1ccc6c119916e6d89c7fdbbb` |
 | inheritance | `39f34dd6b018515bbf3791c3afc79f8a040dc8225ed9cbf4ffc674f231cf683b` |

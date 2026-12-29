@@ -22,6 +22,15 @@ python3 -BS -m examples.research.duet.eimf subject 1783272768
 python3 -BS -m examples.research.duet.eimf investigate
 ```
 
+For an interactive version, write the self-contained HTML to a new
+local file outside the source checkout. Open it in a browser to compare
+the five readouts, inspect any entrant, change the mutation budget or
+expand a diagnostic stage. The viewer has no network access.
+
+```sh
+python3 -BS -m examples.research.duet.eimf explore > ../eimf-panel.html
+```
+
 ### Three results worth investigating
 
 * **Where behavior stops changing.** Among 126 CPU entrants, the private
@@ -55,9 +64,9 @@ detects changes relative to a trusted digest. It grants no authority.
 | Could we relieve a constraint? | `readout`, `compensation` | [Magnitude](READOUT.md) and [direct interventions](COMPENSATION.md) |
 | Could evolution get there? | `accessibility`, `selection` | [Construction and edits](ACCESSIBILITY.md), [conditional discovery](SELECTION.md) |
 | Did informative feedback help? | `schedule ORIGIN`, `lab`, `attribute`, `characterize` | [Controlled and autonomous T1 and T2](LAB.md) |
-| What deserves a second look? | `observation`, `investigate` | [Repeated observations](OBSERVATION.md), [review of the mixed draw](INVESTIGATE.md) |
+| What deserves a second look? | `observation`, `investigate`, `discovery` | [Repeated observations](OBSERVATION.md), [review of the mixed draw](INVESTIGATE.md), [unexpected action sequences](DISCOVERY.md) |
 | Can I use new evidence? | `captures FILE`, `stream FILE`, `review FILE` | [Raw W32 captures](CAPTURES.md) and [normalized waves](OBSERVATION.md) |
-| How strong is a scoped finding? | `power --endpoints 20 --gap 0.1`, `assess FILE` | [Study design, missing outcomes and verdicts](EVIDENCE.md) |
+| How strong is a scoped finding? | `power --endpoints 20 --gap 0.1`, `lab-study`, `assess FILE`, `yield-bounds` | [Study design, missing outcomes and verdicts](EVIDENCE.md), [binary yields](YIELD.md) |
 | How did the evidence change? | `profile`, `profile FILE` | [Time-specific capability registry](PROFILE.md) |
 
 A minimal observation pipeline consumes checked-in evidence in chronological

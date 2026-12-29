@@ -21,6 +21,8 @@ def markdown(result):
     t, c = sections["threshold"], sections["compensation"]
     n, m = t["native"], t["population"]
     panel = sections["realized"]["panel"]
+    traces = sections["realized"]["opposite"]
+    magnitude = next(x["counts"] for x in sections["readout"]["methods"] if x["method"] == "magnitude")
     blocked = m["entered"] - panel["bounds"].get("unresolved", 0)
     lines = [f"# Emergence Intelligence Measurement Framework {VERSION}", "",
              "## What the archive establishes", "",
@@ -35,6 +37,17 @@ def markdown(result):
              "observed stock settings. This bound assumes identical current inputs, fixed "
              "weights, no resets and positive energy at every surviving update.",
              "",
+             f"Reading magnitude in place of sign increased score differences from "
+             f"{n['score_changed']:,} to {magnitude['score_changed']:,}. Fewer winners changed "
+             f"({magnitude['winner_changed']} versus {n['winner_changed']}). "
+             f"In a separate four-subject pilot, {traces['later_private_difference']} of "
+             f"{traces['later_choice']} later pairs after opposing harvests differed in private "
+             f"state and {traces['later_motor_difference']} differed in its contribution to action scores.",
+             "",
+             "The [detached experiments](CHARACTERIZATION.md) compare informative feedback with "
+             "controls. The [assay notes](LAB.md) separate first-probe performance from differences "
+             "in the opportunity to answer.",
+             "",
              "Learning and repeated adaptation remain unresolved. No campaign, qualification, "
              "fresh-origin replication or change in reproductive selection is implied.", "",
              diagnostics.markdown(diagnosis)]
@@ -43,7 +56,8 @@ def markdown(result):
     lines.extend(["", "## Reproduction", "",
                   f"Historical development source `{BASELINE}`. From a checkout containing these "
                   "readers, run `python3 -BS -m examples.research.duet.eimf report`. "
-                  "Use `report --json` for the evidence and exact case identities. "
+                  "Use `report --json` for the evidence and exact case identities and `explore` "
+                  "for an interactive HTML view. "
                   "Only the historical data shipped with the source tree is required.", "",
                   f"Reader set SHA-256 `{digest(result['reader_sha256'])}`.",
                   f"Full threshold grid SHA-256 `{c['source_pairs_sha256']}`.", "",

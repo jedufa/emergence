@@ -2308,6 +2308,7 @@ include examples/research/duet/eimf/CAPTURES.md
 include examples/research/duet/eimf/CHARACTERIZATION.md
 include examples/research/duet/eimf/COMPENSATION.md
 include examples/research/duet/eimf/DESIGN.md
+include examples/research/duet/eimf/DISCOVERY.md
 include examples/research/duet/eimf/EVIDENCE.md
 include examples/research/duet/eimf/GPU.md
 include examples/research/duet/eimf/HISTORY.md
@@ -2322,6 +2323,7 @@ include examples/research/duet/eimf/REALIZED.md
 include examples/research/duet/eimf/REPORT.md
 include examples/research/duet/eimf/SELECTION.md
 include examples/research/duet/eimf/THRESHOLD.md
+include examples/research/duet/eimf/YIELD.md
 include examples/research/duet/eimf/__init__.py
 include examples/research/duet/eimf/__main__.py
 include examples/research/duet/eimf/accessibility.py
@@ -2330,7 +2332,9 @@ include examples/research/duet/eimf/captures.py
 include examples/research/duet/eimf/characterize.py
 include examples/research/duet/eimf/compensation.py
 include examples/research/duet/eimf/diagnostics.py
+include examples/research/duet/eimf/discovery.py
 include examples/research/duet/eimf/evidence.py
+include examples/research/duet/eimf/explore.py
 include examples/research/duet/eimf/gpu.py
 include examples/research/duet/eimf/history.py
 include examples/research/duet/eimf/inheritance.py
@@ -2345,7 +2349,10 @@ include examples/research/duet/eimf/records.py
 include examples/research/duet/eimf/report.py
 include examples/research/duet/eimf/selection.py
 include examples/research/duet/eimf/stream.py
+include examples/research/duet/eimf/study.py
 include examples/research/duet/eimf/threshold.py
+include examples/research/duet/eimf/viewer.html
+include examples/research/duet/eimf/yield_bounds.py
 include examples/research/duet/establish.py
 include examples/research/duet/exact.hpp
 include examples/research/duet/experience/CONTINUATION_AUDIT.md

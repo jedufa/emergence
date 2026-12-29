@@ -31,6 +31,38 @@ the registered weighting rule. Put shared ancestry or shared environments in
 one independent cluster. Use stable IDs across studies and devices. A replay
 of a CPU panel on GPU has the same origins and schedules.
 
+## Reduce a real development panel
+
+The [lab adapter](study.py) exports a complete assessment input with a
+sealed plan, assignment and study. The CLI can pass it directly to the
+assessor without persisting a new raw file.
+
+```sh
+python3 -BS -m examples.research.duet.eimf lab-study --task T1 --stock abundant |
+  python3 -BS -m examples.research.duet.eimf assess -
+```
+
+By default the lab adapter uses T2, stock 32, autonomous sampling and
+eight pairs per entrant. Each of 126 entrants contributes two values,
+one per switch. Each is the first-probe accuracy difference between
+informative and unrelated histories, averaging both polarities and all
+schedules. Unavailable answers score zero. The origin keys are the
+archived assignments conditional on entry. The protocol digest binds the
+archived inputs, method sources, condition and repeat count. Identical
+schedule draws retain the same identity across conditions.
+
+The 0.10 thresholds and design gaps describe a retrospective comparison.
+The adapter marks logical checks separately from missing scientific
+support. No admissible adaptive controller or externally reviewed sample
+independence is established. The exposure flag also requires surviving
+feedback before another middle opportunity in both arms of every window.
+Both numerical estimates remain visible even with insufficient evidence.
+Any intervals in this limited receipt are conditional calculations.
+Never use this preexamined sample for confirmation.
+
+For binary outcomes on independently assigned origins use
+[the yield interval](YIELD.md) separately.
+
 ## A synthetic discovery input
 
 The example demonstrates the input format. The arbitrary checks and fixture
