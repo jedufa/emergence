@@ -15,7 +15,7 @@ The original stable 2×2 arrangement reproduced every reference frame.
 Counts are occupied populations out of 64. Exposure is the median
 world fraction of decisions made on harmful sites, including early
 losses. It is an outcome of movement, births and deaths. Scattering
-redistributes complete cell histories. Rotation changes quality every
+redistributes complete cell histories. Rotation changes the assigned rank every
 eight ticks using a ring that covers every rank once every 2,048 ticks.
 
 Scattering stable qualities erased 26 original successes but added one
@@ -41,3 +41,9 @@ why these paths survived.
 
 [Design](../../../STRUCTURE.md) · [Unselected outcomes](structure.csv) ·
 [Matched audit](audit.json) · [Build and cost](receipt.json)
+
+The [alternate build](alt-receipt.json) matched all 256 geometry records,
+including the independent map totals, five frame hashes and all aggregate
+comparisons. A change of rank can leave the binary hazard unchanged.
+[Both exceptions](../exceptions/README.md) were tested alongside every
+other entrant in their three comparison arms.

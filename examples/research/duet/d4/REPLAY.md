@@ -98,7 +98,10 @@ for cohort in pilot discovery; do
     python3 -BS -m "$P.transplant" "$parent" "$cohort" "$history" "$WORK/$cohort-transplant" --jobs 5
     python3 -BS -m "$P.structure" "$parent" "$parent/structure" "$cohort" --jobs 5
     python3 -BS -m "$P.exceptions" "$parent" "$cohort" "$WORK/$cohort-exceptions" --jobs 3
-    for study in garden transplant structure exceptions; do
+    mkdir "$parent/exceptions"
+    cp "$WORK/$cohort-exceptions/"*.csv "$WORK/$cohort-exceptions/receipt.json" "$parent/exceptions/"
+    python3 -BS -m "$P.feedback" "$parent" "$cohort" "$WORK/$cohort-feedback" --jobs 5
+    for study in garden transplant structure exceptions feedback; do
         source="$WORK/$cohort-$study"
         if [ "$study" = structure ]; then source="$parent/structure"; fi
         cmp "$source/$study.csv" "$D/data/$cohort/$study/$study.csv"
@@ -158,3 +161,9 @@ for a sealed normal save.
   consume time and energy. These facts motivate the initial focus on
   renewal and quality. Separate organs, a new observation action, a
   second physiological currency and cooperation incentives are absent.
+
+For the second build of the fast-rotation readout test, repeat
+`feedback` in a new directory with `--mode main`. Its default build is
+`alt` to cross-check the intact and latest-only paths previously run by
+the primary comparison executable. The other comparison drivers default
+to `main`. Both versions of the garden run in one invocation.

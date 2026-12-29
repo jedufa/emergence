@@ -51,3 +51,16 @@ specialists, different bodies, reserves, density or environmental traces.
 
 [All history records](histories.csv) · [Paired counts](audit.json) ·
 [Build and execution](receipt.json) · [Frozen source at baf6a8f](https://github.com/jedufa/emergence/blob/baf6a8f76ee712282d7df24b82afcec720846887/examples/research/duet/d4/histories.cpp)
+
+The best observed gain on the joint endpoint is 6/64 or **9.375
+percentage points** over fixed, and 1/64 over the other moving order.
+There was no loss on return. The [roadmap](../../../../../../../ROADMAP.md#d4-a-world-in-which-richer-behavior-can-pay)
+uses ten points as a provisional target. These results fall short even
+against the fixed comparison. The two unseen schedules both change food
+quality. Broader rule families remain untested. The existing delayed
+impact and paid observation opportunities were retained. No full removal
+of all information channels was included.
+
+[Alternate pilot replay](../../pilot/histories/alt-receipt.json) verified the
+shared driver after extraction. [Reciprocal transplants](../transplant/README.md)
+and [individual tests](../garden/README.md) separate some contributors.

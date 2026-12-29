@@ -114,3 +114,15 @@ sample. Older readings were dispensable for the aggregate pattern. The
 set of places where at least one carrier could do this scarcely changed.
 The environment swap and [exception controls](EXCEPTIONS.md) test the
 same ambiguity in whole populations.
+
+## Selected case and population controls
+
+The [garden](data/discovery/garden/README.md) is in `56f9421`.
+[Crossing populations with donor landscapes](data/discovery/transplant/README.md)
+shifted the interpretation of remapping toward the recipient population.
+Time and location remain confounded with body state and genetics. The
+[feedback study](data/discovery/feedback/README.md) identified one
+population that tolerated two readings and failed with one. Both
+placements also failed when the most recent positive intake term was
+removed. The other six entrants died across these tests. Do not select
+the one exceptional case as representative evidence.

@@ -7,7 +7,8 @@ import sys
 import tempfile
 import unittest
 
-from . import audit, calibration, comparisons, describe, garden_verify, structure, run as r
+from . import audit, calibration, comparisons, describe, exceptions, feedback
+from . import garden_verify, structure, transplant, run as r
 
 DATA = r.HERE/'data'
 
@@ -72,6 +73,26 @@ class D4Evidence(unittest.TestCase):
                              json.loads((parent/'structure/audit.json').read_text()))
             self.assertEqual(comparisons.compare(parent),
                              json.loads((parent/'comparisons.json').read_text()))
+
+    def test_reciprocal_landscapes(self):
+        for cohort in r.COHORTS:
+            parent = DATA/cohort
+            folder = parent/'transplant'
+            self.assertEqual(transplant.check(parent, cohort, parent/'histories', folder),
+                             json.loads((folder/'audit.json').read_text()))
+            folder = parent/'exceptions'
+            self.assertEqual(exceptions.check(parent, cohort, folder),
+                             json.loads((folder/'audit.json').read_text()))
+
+    def test_feedback_controls(self):
+        for cohort in r.COHORTS:
+            parent = DATA/cohort
+            folder = parent/'feedback'
+            self.assertEqual(feedback.check(parent, cohort, folder),
+                             json.loads((folder/'audit.json').read_text()))
+        for task, file in [('feedback', 'main-receipt.json'), ('structure', 'alt-receipt.json')]:
+            folder = DATA/'discovery'/task
+            self.assertEqual(json.loads((folder/file).read_text())['results'], r.digest(folder/(task+'.csv')))
 
     def test_inherited_survivors(self):
         for cohort, total, paid, stationary, risk in (
