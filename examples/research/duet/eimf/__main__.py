@@ -12,6 +12,9 @@ def parser():
     cli = argparse.ArgumentParser(description="EIMF 1.1 • archived evidence and offline diagnostics")
     commands = cli.add_subparsers(dest="command", required=True)
 
+    from . import retrospect
+    retrospect.configure(commands.add_parser("retrospect", help="find and explain historical action rules"))
+
     def reader(name, description):
         p = commands.add_parser(name, help=description)
         p.add_argument("--json", action="store_true", help="emit a canonical envelope with SHA-256")
@@ -74,6 +77,14 @@ def emit(data):
 def main():
     args = parser().parse_args()
     command = args.command
+    if command == "retrospect":
+        result = args.handler(args)
+        if args.reader == "explain" and not args.json and not args.verify:
+            from .retrospect.explain import markdown
+            print(markdown(result["payload"]))
+        else:
+            emit(result)
+        return
     if command == "explore":
         print(explore.render())
         return

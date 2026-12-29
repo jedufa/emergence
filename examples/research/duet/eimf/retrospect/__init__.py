@@ -1,0 +1,80 @@
+"""Historical discovery and explanation, isolated from the reference worlds."""
+from pathlib import Path
+import subprocess
+
+from ..records import encode, load, require, seal, unseal
+
+
+def configure(parser):
+    from .d2 import cli
+    from .suffix import DEPTH, BUDGET
+    commands = parser.add_subparsers(dest='reader', required=True)
+    parser.add_argument('--verify', type=Path, help='recompute and compare with a saved JSON result')
+    p = commands.add_parser('explain', help='explain the original Investigator draw using shared inputs')
+    p.add_argument('--depth', type=int, default=DEPTH)
+    p.add_argument('--budget', type=int, default=BUDGET)
+    p.add_argument('--json', action='store_true', help='emit the sealed result instead of a brief')
+    p = commands.add_parser('w32', help='rescan both W32 rosters and derive action formulas on CPU')
+    p.add_argument('--catalog', action='store_true', help='include every witness and formula')
+    p.add_argument('--native', action='store_true', help='also cross-check each probe step in a staged CPU actor')
+    p = commands.add_parser('find', help='search a rebuilt W32 catalog without another compilation')
+    p.add_argument('file', type=Path)
+    p.add_argument('--case', nargs=2, type=int, metavar=('ORIGIN', 'UID'))
+    p.add_argument('--formula', help='complete formula digest')
+    p.add_argument('--dimension', type=int, choices=range(1, 5))
+    p.add_argument('--residual', action='store_true', help='the 215 outside the original scalar template')
+    p.add_argument('--limit', type=int, default=5)
+    p = commands.add_parser('eight', help='replay the eight-row study and search all 68 reference rules')
+    p.add_argument('--pool', type=int, default=9300249)
+    p.add_argument('--include-gains', action='store_true', help='include all gains and retained carriers')
+    commands.add_parser('fork', help='reconstruct displacement, parent-copy and memory-swap controls')
+    p = commands.add_parser('sweep', help='rank action graphs across a contiguous four-row cohort')
+    p.add_argument('--start', type=int, required=True)
+    p.add_argument('--count', type=int, required=True)
+    p.add_argument('--rule', help='optional tracker, taster, specific start or decimal word')
+    p.add_argument('--domain', choices=('free', 'block'), default='free')
+    p.add_argument('--limit', type=int, default=5, help='maximum ranked formulas to display')
+    cli.configure(commands.add_parser('d2', help='find, compare and trace four-row rules from birth'))
+    parser.set_defaults(handler=run)
+
+
+def _compute(args):
+    if args.reader == 'explain':
+        from . import explain
+        return explain.build(args.depth, args.budget)
+    if args.reader == 'd2':
+        from .d2 import cli
+        return cli.dispatch(args)
+    if args.reader == 'sweep':
+        from .d2 import sweep
+        return sweep.build(args.start, args.count, args.rule, args.domain, args.limit)
+    if args.reader == 'fork':
+        from .d2 import fork
+        return fork.build()
+    if args.reader == 'eight':
+        from . import eight
+        return eight.build(args.pool, include_gains=args.include_gains)
+    from .w32 import discover
+    if args.reader == 'find':
+        source = unseal(load(args.file), 'retrospect.w32')
+        return discover.find(source, args.case, args.formula, args.dimension, args.residual, args.limit)
+    return discover.build('native' if args.native else 'dense', args.catalog)
+
+
+def run(args):
+    kind = 'retrospect.' + args.reader
+    if args.reader == 'd2':
+        kind += '.' + args.d2_action
+    # Only explicit CLI arguments can cause work. A saved file never specifies
+    # what to run, which paths to open, or how much CPU to consume.
+    previous = unseal(load(args.verify), kind) if args.verify is not None else None
+    try:
+        payload = _compute(args)
+    except subprocess.SubprocessError as exc:
+        raise ValueError('historical CPU helper failed, check staging and compiler') from exc
+    result = seal(kind, payload)
+    if args.verify is not None:
+        require(encode(payload) == encode(previous), 'historical replay mismatch')
+        require(payload.get('status', payload.get('verdict')) != 'UNKNOWN', 'incomplete replay')
+        return seal('retrospect.verified', dict(schema=result['schema'], replayed=result['sha256']))
+    return result
