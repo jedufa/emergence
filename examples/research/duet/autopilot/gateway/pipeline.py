@@ -489,8 +489,13 @@ def read(service, owner, policy, query, now):
             try:
                 _require_writer(policy, owner, now)
                 grant = _check(service, policy, owner, entry, now)
-                if start is not None and start >= deadline(grant["expires_at"]):
-                    holds.append("expires_before_start")
+                if start is not None:
+                    expires = deadline(grant["expires_at"])
+                    if start >= expires:
+                        holds.append("expires_before_start")
+                    elif is_cpu and start + proposal["budget"]["max_elapsed_seconds"] > expires:
+                        # CPU admission requires the full allowance, even for a shorter forecast.
+                        holds.append("grant_expiring")
             except wire.Error as error:
                 holds.append(error.code)
         if running:

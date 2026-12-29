@@ -2,8 +2,10 @@
 import pytest
 
 from . import cpu_science as cpu, panel, wire
+from .coordinator import Coordinator
+from .policy import Policy
 from .test_pipeline import lab, entry, edit, post, read
-from .test_gateway import NOW, REVISION
+from .test_gateway import NOW, REVISION, http, owner_policy
 
 
 def configure(service):
@@ -101,3 +103,72 @@ def test_followup_cannot_bypass_parent_review(lab):
     child = dict(item, depends_on=parent, independent=True)
     status, _ = client.call("edit_pipeline", body=edit(1, entries=[child]))
     assert status == 422 and read(client)["waiting"] == 1
+
+
+@pytest.mark.parametrize("expires, admitted", [(419, False), (420, True)])
+def test_cpu_forecast_checks_full_cap_at_projected_start(lab, monkeypatch, expires, admitted):
+    service, client, _ = lab
+    item = configure(service)
+    policy = service.policy.load()
+    policy["science_cpu"]["expires_at"] = panel.utc(NOW + expires)
+    service.policy.path.write_bytes(wire.encode(policy))
+    now = NOW
+    service.clock = lambda: now
+    monkeypatch.setattr(cpu, "storage_ready", lambda: True)
+    monkeypatch.setattr(cpu, "poll", lambda *args: dict(audit_state="verified_complete", result={}))
+    first, second, third = post(client, 0, entries=[item, item, item])
+    service.tick()
+    now += 110
+    service.tick()
+    view = read(client)
+    assert view["recent"][0]["id"] == first and view["active_cpu_item_id"] == second
+    running, waiting = view["items"]
+    assert running["estimated_finish_at"] == panel.utc(NOW + 220)
+    # Measured work would fit in both cases. Admission requires all 200 seconds.
+    assert waiting["estimate"]["seconds"] == 110
+    assert waiting["holds"] == ([] if admitted else ["grant_expiring"])
+    expected = panel.utc(NOW + 330) if admitted else None
+    assert waiting["estimated_finish_at"] == view["estimated_finish_at"] == expected
+    now += 110
+    service.tick()
+    view = read(client)
+    assert view["active_cpu_item_id"] == (third if admitted else None)
+    assert view["pause_reason"] == (None if admitted else "grant_expiring")
+    assert view["waiting"] == (0 if admitted else 1)
+
+
+def test_review_survives_three_day_gap_and_rechecks_cpu_grant(tmp_path, monkeypatch):
+    cfg = tmp_path / "policy"
+    rules = owner_policy(cfg)
+    now = NOW
+    days = 3 * 86400
+    rules["principals"]["researcher"]["expires_at"] = panel.utc(NOW + days + 900)
+    cfg.write_bytes(wire.encode(dict(rules, pipeline_enabled=True)))
+    monkeypatch.setattr(cpu, "poll", lambda *args: dict(audit_state="verified_complete", result={}))
+
+    def reopen():
+        return Coordinator(tmp_path / "store", Policy(cfg), clock=lambda: now, revision=REVISION)
+
+    with reopen() as service, http(service) as (client, _):
+        item = configure(service)
+        first, second = post(client, 0, entries=[dict(item, review_after=True), item])
+        service.tick()
+        now += 20
+        service.tick()
+        before = read(client)
+        assert before["pause_reason"] == "review_requested"
+    now += days
+    with reopen() as service, http(service) as (client, _):
+        assert not read(client)["worker_fresh"]
+        service.tick()
+        view = read(client)
+        assert view["worker_fresh"] and view["revision"] == before["revision"]
+        assert view["pause_reason"] == "review_requested"
+        assert view["recent"][0]["id"] == first and view["items"][0]["id"] == second
+        assert view["items"][0]["holds"] == ["invalid_grant"]
+        assert view["estimated_finish_at"] is None
+        post(client, view["revision"], "resume")
+        service.tick()
+        blocked = read(client)
+        assert blocked["pause_reason"] == "invalid_grant" and blocked["waiting"] == 1
+        assert service.db.execute("SELECT COUNT(*) FROM pipeline_cpu").fetchone()[0] == 1

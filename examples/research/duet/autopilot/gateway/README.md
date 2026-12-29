@@ -15,6 +15,10 @@ The feature is off by default. The public checkout supports synthetic tests.
 A workstation with the separately commissioned native adapter can admit
 eligible vector4 panels under its existing owner policy and grants.
 
+See [matched replication and endurance checks](REPLICATION.md) for the
+optional workstation extension and the two bounded test procedures.
+Publishing the extension does not activate it on a running gateway.
+
 ## Run locally
 
 Run from the root of a pinned checkout. Store the gateway database, owner
