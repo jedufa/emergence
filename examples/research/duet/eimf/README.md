@@ -18,6 +18,11 @@ Start with `python3 -BS -m examples.research.duet.eimf retrospect explain`.
 For the full historical CPU replays, see the [compiler requirements and
 search commands](retrospect/README.md#reconstruct-history).
 
+The [latest historical findings](retrospect/FINDINGS.md) compare a tracker
+with a frequently rediscovered rule that always vanished by the final census.
+The [full CPU workflow](retrospect/BATCH.md) checks 13 records, including
+a separate prospective test in new populations.
+
 ## Start here
 
 Use Python 3.10 or later with the standard library from the repository root.

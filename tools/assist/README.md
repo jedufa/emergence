@@ -34,6 +34,11 @@ emergence_assist investigate retrospect explain
 emergence_assist investigate retrospect d2 discover --pool 7000984 --rule tracker --condition birth
 ```
 
+The [full CPU study](../../examples/research/duet/eimf/retrospect/BATCH.md)
+runs with `emergence_assist investigate retrospect batch DIRECTORY --jobs 4`.
+Use a directory outside the checkout. Add `--check` for saved records only
+or `--resume` to reuse completed steps.
+
 Check the scope, denominators and payload status. Sealed results have no
 execution authority. Run `emergence_assist regress --suite retrospect`
 for the focused historical tests.

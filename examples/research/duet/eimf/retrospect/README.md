@@ -10,6 +10,25 @@ or grant permission to run a campaign.
 [Interactive examples](Lost_Lineages.html) · [EIMF](../README.md) ·
 [Roadmap](../../../../../ROADMAP.md#start-here)
 
+## Completed studies
+
+Start with the [plain-language findings](FINDINGS.md). The [batch command](BATCH.md)
+rebuilds 13 sealed records or checks a saved collection offline. This includes
+new populations and intentionally modified copies in addition to the untouched
+historical replays.
+
+- [Minimum W32 formulas](w32/MINIMUM.md) settle the last 29 cases in the
+  specified coordinate family. The original catalog keeps its earlier bounds.
+- [Complete four-row census](d2/CENSUS.md) includes all 1,536 selected
+  populations. [First choices](d2/EXPRESSION.md) separate changes that the
+  world can never expose from changes that organisms actually used.
+- [Eight-row opportunities](eight/OPPORTUNITIES.md) cover 512 paired origins
+  and all 1,723 first entrants into the 68 reference languages.
+- [Timing and placement](timing/README.md) include all legal destinations
+  for four later births that erased a first tracker. [Fresh introductions](timing/FRESH.md)
+  test the advantage over longer horizons. [Lost rules](timing/VANISHED.md)
+  test a behavior selected by rank from the historical scan.
+
 ## Start with one decision
 
 Run from the repository root with Python 3.10 or later. These two examples

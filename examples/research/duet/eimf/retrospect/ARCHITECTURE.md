@@ -2,6 +2,11 @@
 
 **Emergence • historical investigation and interpretability • 29 December 2026**
 
+**Implementation update.** [The completed studies](FINDINGS.md) exercise
+the path from a formula through archived births to new paired introductions.
+[Batch reproduction](BATCH.md) binds the source-specific readers and checks
+overlapping results. The design below also includes future work.
+
 ## The decision
 
 EIMF includes a [read-only historical analysis path](README.md) alongside Investigator. Given a decision, it should produce the smallest explanation we can check, search for the same behavior in earlier worlds and test the consequences of changing one event. Give it a second entry point for a proposed behavior with no known survivor. The CPU readers work from a retained capture or a replayable origin with original census checks. Keep the simulator, grant system, reference evolution, remote submission and fitness unchanged.
@@ -91,6 +96,24 @@ Avoid a permanent tick-by-tick trace of every organism. These two four-state coh
 **Next adapters.** D4 and the device runner need separate input and state contracts, observation-on/off comparisons, source receipts and a differential replay before interpreting their choices. The remote mixed-study summary strips individual cases. Keep that contract intact. An eventual bounded read operation can return counts, short explanations and explicit references to authorized captures. Reuse the existing pipeline and grant controls. Missing checkpoints remain missing.
 
 **What to defer.** Generic symbolic regression, automatic genome edits, a centralized event warehouse and any composite intelligence leaderboard have no role in this first release. The main scientific question is where an existing mechanism fails to become useful or established.
+
+### A second identity for the same behavior
+
+A canonical action graph suffices to find behaviorally equivalent arrivals
+on its declared input domain. It cannot replace the genome in a mutation
+experiment. The [two arrivals in 6000154](timing/README.md) still behaved
+identically after every corresponding legal single edit. Two edits exposed
+a formerly silent difference. Store both identities and the mapping back
+to the birth. A replay key needs the source and simulator revision, origin,
+arm, proposal serial, parent, exact genome, birth phase and branch, plus
+the random stream position or a reproducible way to reconstruct it.
+
+The study [index](receipts.sha256) binds a fixed historical analysis and
+a separate prospective sample. Recomputing a 13-record batch compares
+origin identities, two independent rule searches, two histories of the
+same rule, and frozen placement and timing assignments. Checking previously
+saved receipts verifies content only. Both operations are read-only with
+respect to reference worlds.
 
 ## 7. Research decisions after the first implementation
 

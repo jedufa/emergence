@@ -30,6 +30,10 @@ the table can express. The count of exposed entrants asks a separate question.
 Did the original carrier personally lose on B immediately after a pause when
 either result would have left it ready to gather another B?
 
+The [completed panel](OPPORTUNITIES.md) replays every paired origin
+and compares each first entrant to a newborn copy of its immediate parent.
+Run the separate `retrospect opportunities` command for this expansion.
+
 ## Two selected historical checks
 
 - In 9300249 the unreliable arm had 164 gains. Five uninterrupted families

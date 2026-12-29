@@ -58,6 +58,52 @@ state. It did not receive labels saying what the sign meant. The physical
 interpretation follows from the actual recurrence. This does not imply the
 organism explicitly represented a payment as a concept.
 
+### Why a change can take fourteen more offers to show up
+
+The [single-scent audit](payment.py) checks a shorter equation for this
+individual only. It also recovers the sixth row as $p$. Let $x$ be the
+scent repeated in the two cue readings and let $C$ clip to $[-1023,1023]$.
+**Choose action 5 exactly when the scent exceeds the previous payment and
+row 4 is positive. Otherwise choose 0.** For the new earned payment $P$,
+the complete update is
+
+$$
+u=c+p-x,\qquad f=C(u-C(u-e)),\qquad
+(c',e')=(x-P,C(p-P-f)).
+$$
+
+To see why, substitute the reconstructed rows into the two cue updates.
+The three rows voting in the reduced table become $p-x$, $p$, and $f$.
+The middle one is positive. Since $|u|<1023$, the sign of $f$ is the sign
+of $e$. The original sign table then reduces to the two comparisons above.
+The audit checks all 18,200 transitions against the six-row controller and
+the separately derived minimum rule.
+
+The three distinct start keys have $p=48$. Only one of the three responds
+immediately to different scents. The other 2,272 reachable keys follow
+payments of 12 or 84, outside the scent range of 24 through 72. At these
+keys the current scent cannot change the immediate choice. It can still
+change the value left in memory by clipping.
+
+For example, start at $(28,-1023)$, reached by history `01111111132`.
+Change scent 24 to 40 and hold target 0 fixed. Both copies choose 0
+and earn 84. The inner clip in $f$ turns 1,039 into 1,023 in the first
+copy and leaves 1,023 unchanged in the second. Their new states are
+$(-60,935)$ and $(-44,951)$. Now use scent 24 and alternate targets
+5 and 0, starting with 5. The first thirteen further choices agree.
+Their states are then $(12,1)$ and $(12,-15)$. On the fourteenth common
+offer the first chooses 5 and the second chooses 0.
+
+The audit compares each post-payment key under both targets and all six
+unordered pairs of different scents. It partitions successor states by
+the actions available on the next offer, then refines by all eight
+successor classes until stable. Each refinement tests one more common
+offer. The fixed point has 30 classes on the full graph. Of **27,264
+contrasts**, 26,876 cannot diverge on any common future. For the other
+388, the shortest separating future requires 14 offers in 20 contrasts,
+15 in 40 and 16 in 328. These counts give equal weight to keys and edits.
+They measure neither their natural frequency nor the value of the delay.
+
 ## Example 2 — Ten units of memory reverse the winner
 
 For individual 170474 from origin 1793392748, histories `003521` and
@@ -107,7 +153,10 @@ retrospect() { python3 -BS -m examples.research.duet.eimf retrospect "$@"; }
 retrospect w32 --catalog > "$work/catalog.json"
 retrospect minimum "$work/catalog.json" > "$work/minimum.json"
 retrospect --verify "$work/minimum.json" minimum "$work/catalog.json"
+retrospect payment "$work/catalog.json" > "$work/payment.json"
+retrospect --verify "$work/payment.json" payment "$work/catalog.json"
 python3 -BS -m unittest examples.research.duet.eimf.retrospect.w32.test_minimum
+python3 -BS -m unittest examples.research.duet.eimf.retrospect.w32.test_payment
 ```
 
 The optional Python call

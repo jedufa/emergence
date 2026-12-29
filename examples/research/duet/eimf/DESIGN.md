@@ -36,6 +36,12 @@ ancestry and intervention timing. Freeze any candidate rule before testing
 it on independent prospective origins. The historical analysis leaves
 Investigator's draw and the evidence grades unchanged.
 
+The [first complete study](retrospect/FINDINGS.md) adds two checks to
+this workflow. First, test whether the world can supply any sequence that
+separates the tables. Second, preserve the original genomes when two
+action graphs agree. Their descendants may differ under matched mutations.
+The [reproduction guide](retrospect/BATCH.md) covers the study boundaries.
+
 ### Preserve freedom to evolve
 
 The only interface from a reference experiment to EIMF is a copy of

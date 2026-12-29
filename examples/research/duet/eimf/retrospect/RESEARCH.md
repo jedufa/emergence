@@ -5,6 +5,9 @@ to recognize a behaviour across different genomes and histories. Three
 questions remain separate. Was it possible? Was it actually used? Did it
 help the family survive? The answer to any one can differ from the others.
 
+The [completed studies](FINDINGS.md) extend the initial work below.
+See the [reproduction guide](BATCH.md) for all 13 full-study receipts.
+
 ## A mutation that never had its first turn
 
 The [four-row replay](d2/README.md) includes every birth in population
@@ -43,7 +46,9 @@ The second pass covers the other 215 with 65 one-value, 115 two-value,
 31 three-value and four four-value descriptions. A one-coordinate
 explanation from the tested family is impossible for 150, demonstrated
 by trajectories that agree on the proposed coordinate and later diverge.
-The minimum width is still open for 29. A clever encoding or a different
+The [third pass](w32/MINIMUM.md) closed the 29 open widths. The final
+counts are 674 one-coordinate, 137 two-coordinate and 13 three-coordinate
+minima. A clever encoding or a different
 observation clock would change the question.
 
 The [Investigator explanation](EXPLAIN.md) asks a different question on a
@@ -79,25 +84,17 @@ pass. The following are **earlier results**, outside the new two-origin sweep.
   rule and genealogy analysis for individual paired populations. It does
   not repeat the prior fresh-future intervention campaigns.
 
-The integrated release includes replay inputs and per-origin digests for
-1,536 four-row and 512 eight-row populations. Source census hashes were
-checked across both inventories. Only selected D2 populations were rerun
-during integration. The W32 full-roster reconstruction is a separate
-experiment. No GPU measurements are inferred from the CPU results.
+The full [four-row](d2/CENSUS.md) and [eight-row](eight/OPPORTUNITIES.md)
+panels now have separate reconstructions. The [matched timing work](timing/README.md)
+and [prospective follow-up](timing/FRESH.md) distinguish opportunity from
+benefit. The W32 full-roster reconstruction is a separate experiment.
+No GPU measurements are inferred from the CPU results.
 
-## What would resolve the remaining questions?
+## What remains open?
 
-1. For 29 W32 cases, search pairs of coordinates for a closed update
-   and winner proof or find counterexamples requiring more coordinates.
-   Give a new projection family a separate name and test it on held-out
-   controllers. Do not redefine the current lower bound after seeing data.
-2. Find every opportunity for a candidate rule on fresh independent origins.
-   Preserve pre-placement state, parent, timing, competitors, environmental
-   inputs and the random streams. Check the original trajectory first.
-3. Compare the observed edit, a parent copy, an identity intervention and
-   matched alternative timings. Keep physical opportunity, voluntary
-   sampling and family persistence separate. Report the proportion of
-   all assigned origins with an opportunity as well as conditional effects.
-4. Extend to D4 and GPU only with a validated controller-specific adapter
-   and evidence of the decision sequence. A finalized summary that omits
-   earlier births cannot establish their absence.
+The new tests establish which distinctions the historical world could expose
+and how specific tables performed when given a place. They leave open how an
+organism acquires and uses informative feedback under voluntary sampling.
+[Next experiment](FINDINGS.md#what-to-do-next). Extending the same questions
+to D4 or GPU execution needs validated controller and trajectory adapters.
+A finalized summary omitting earlier births cannot establish their absence.

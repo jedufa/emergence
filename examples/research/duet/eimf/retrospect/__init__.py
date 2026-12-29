@@ -24,6 +24,18 @@ def configure(parser):
     p.add_argument('--dimension', type=int, choices=range(1, 5))
     p.add_argument('--residual', action='store_true', help='the 215 outside the original scalar template')
     p.add_argument('--limit', type=int, default=5)
+    p = commands.add_parser('batch', help='reproduce the full CPU study or check saved receipts')
+    p.add_argument('directory', type=Path)
+    p.add_argument('--jobs', type=int, default=1)
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument('--check', action='store_true', help='check existing records without rebuilding')
+    mode.add_argument('--resume', action='store_true', help='reuse completed, verified records')
+    p = commands.add_parser('lineage', help='withhold descendant edits in the 245 paired introductions')
+    p.add_argument('file', type=Path, help='sealed detailed fresh study')
+    p.add_argument('--jobs', type=int, default=1)
+    p.add_argument('--details', action='store_true')
+    p = commands.add_parser('payment', help='audit delayed memory effects for W32 individual 168477')
+    p.add_argument('file', type=Path, help='sealed catalog from w32 --catalog')
     p = commands.add_parser('minimum', help='bound or prove the minimum width of W32 formulas')
     p.add_argument('file', type=Path, help='sealed catalog from w32 --catalog')
     p = commands.add_parser('census', help='reconstruct first appearances in the four-row archive')
@@ -38,7 +50,23 @@ def configure(parser):
     p.add_argument('--jobs', type=int, default=1)
     p.add_argument('--details', action='store_true')
     commands.add_parser('reentry', help='audit two appearances of the same tracker in 6000154')
+    p = commands.add_parser('transplant', help='compare both tracker versions in both backgrounds')
+    p.add_argument('--details', action='store_true')
+    p = commands.add_parser('displacement', help='enumerate later placements after same-tick losses')
+    p.add_argument('--details', action='store_true')
+    p = commands.add_parser('fresh', help='test persistence on 1,024 new pairs of four-row origins')
+    p.add_argument('--jobs', type=int, default=1)
+    p.add_argument('--details', action='store_true')
     commands.add_parser('lost', help='derive and check the leading recurrent lost formula')
+    p = commands.add_parser('vanished', help='test the recurrent lost rule under new futures')
+    p.add_argument('--jobs', type=int, default=1)
+    p.add_argument('--details', action='store_true')
+    p = commands.add_parser('timing', help='match tracker births across placement and arrival times')
+    group = p.add_mutually_exclusive_group()
+    group.add_argument('--panel', choices=('primary', 'repeat'))
+    group.add_argument('--donor', type=int)
+    p.add_argument('--workers', type=int, choices=(1, 2), default=1)
+    p.add_argument('--details', action='store_true')
     p = commands.add_parser('opportunities', help='check the first different choice of eight-row gains')
     p.add_argument('--pool', type=int, help='one paired origin, default is both complete cohorts')
     p.add_argument('--jobs', type=int, default=1)
@@ -70,6 +98,14 @@ def _compute(args):
     if args.reader == 'fork':
         from .d2 import fork
         return fork.build()
+    if args.reader == 'batch':
+        from . import batch
+        require(not args.verify or not (args.check or args.resume),
+                '--verify requires independent recomputation')
+        return batch.build(args.directory, args.jobs, check=args.check, resume=args.resume)
+    if args.reader == 'payment':
+        from .w32 import payment
+        return payment.build(args.file)
     if args.reader == 'minimum':
         from .w32 import minimum
         return minimum.build(args.file)
@@ -82,9 +118,27 @@ def _compute(args):
     if args.reader == 'reentry':
         from .d2 import census_audit
         return census_audit.case()
+    if args.reader == 'transplant':
+        from .timing import transplant
+        return transplant.build(details=args.details)
+    if args.reader == 'displacement':
+        from .timing import displacement
+        return displacement.build(details=args.details)
+    if args.reader == 'lineage':
+        from .timing import lineage
+        return lineage.build(args.file, jobs=args.jobs, details=args.details)
+    if args.reader == 'fresh':
+        from .timing import fresh
+        return fresh.build(jobs=args.jobs, details=args.details)
     if args.reader == 'lost':
         from .d2 import lost_rule
         return lost_rule.build()
+    if args.reader == 'vanished':
+        from .timing import vanished
+        return vanished.build(jobs=args.jobs, details=args.details)
+    if args.reader == 'timing':
+        from . import timing
+        return timing.build(panel=args.panel, donor=args.donor, workers=args.workers, details=args.details)
     if args.reader == 'opportunities':
         from .eight import opportunity
         return opportunity.build(args.pool, jobs=args.jobs, events=args.events)

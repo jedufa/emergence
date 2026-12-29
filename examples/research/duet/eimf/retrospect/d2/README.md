@@ -27,6 +27,10 @@ birth proposal order. A bare `tracker` or `taster` pools the named rule's
 starting guesses into one family. A suffix such as `tracker:1` selects one.
 Use `--domain block` to reproduce the original broad taster criterion.
 
+For the complete panels see the [census and checkpoint guide](CENSUS.md),
+[expression analysis](EXPRESSION.md), [three-state lost rule](LOST_RULE.md)
+and [placement experiments](../timing/README.md).
+
 ## Formula and interpretation
 
 A 60-bit word stores four rows. For state s, offered sign c (−1 for A,

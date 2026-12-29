@@ -355,6 +355,20 @@
       "rule": "private_host_url",
       "sha256": "216e2c53edbd0b4e561374216bab0bdc2503cbd36816d932d35b7a2e757ce7a4",
       "reason": "Logical JSON Schema identifier; reviewed as an inert identifier, not a private network endpoint"
+    },
+    {
+      "path": "inbox/20261229-emergence-cpu-gpu-research-integration/Emergence_CPU_GPU_Research_Integration_20261229.zip",
+      "line": 0,
+      "rule": "unreviewed_binary_or_large_file",
+      "sha256": "d3886128480c738beed6c9e95113ec3eaff711b420c15ab9da7096887373b2b9",
+      "reason": "Historical inbox-only archive from b12de64b0ce1875a081cbf2ecf491532ca3269a3; reviewed 2026-12-29. Exact 8520-byte ZIP contains only README.md and CODEX_PROMPT.md, identical byte-for-byte to the two individually tracked text files in the same commit. Both unpacked files pass content scanning; complete ZIP structure checked with no extra fields, comments, encryption or unaccounted bytes. Retain the already-public history without admitting the archive into the current source tree or authorizing other archive bytes."
+    },
+    {
+      "path": "inbox/20261229-emergence-cpu-gpu-research-integration/Emergence_CPU_GPU_Research_Integration_20261229.zip",
+      "line": 0,
+      "rule": "non_utf8",
+      "sha256": "d3886128480c738beed6c9e95113ec3eaff711b420c15ab9da7096887373b2b9",
+      "reason": "Historical inbox-only archive from b12de64b0ce1875a081cbf2ecf491532ca3269a3; reviewed 2026-12-29. Exact 8520-byte ZIP contains only README.md and CODEX_PROMPT.md, identical byte-for-byte to the two individually tracked text files in the same commit. Both unpacked files pass content scanning; complete ZIP structure checked with no extra fields, comments, encryption or unaccounted bytes. Retain the already-public history without admitting the archive into the current source tree or authorizing other archive bytes."
     }
   ]
 }
