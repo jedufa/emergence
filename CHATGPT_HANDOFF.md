@@ -1,5 +1,7 @@
 # Resume the Emergence investigation
 
+**D2 new-thread starting point:** [Continuation prompt, 29 December 2026](docs/research/D2_CONTINUATION_PROMPT_20261229.md).
+
 For live work use the [Science Pipeline operating guide](examples/research/duet/autopilot/gateway/CHATGPT.md).
 Use the authorized connection to call `research_resume`, `get_pipeline` and
 `list_capabilities`. Read the item evidence before deciding what to run next.
