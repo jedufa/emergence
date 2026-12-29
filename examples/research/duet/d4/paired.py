@@ -30,12 +30,18 @@ def physical(row):
     t, d, peak = x["ticks"], x["decisions"], x["max_active"]
     # One processing fee at most per decision, including pooled billing.
     # Each birth needs a disjoint mutual pair among at most 512 actors.
+    # All 256 founders act on tick zero. The native lifespan ceiling is
+    # 511, so even the fatal tick gives at most 512 decisions per life.
+    # No founder can reach 2,400 and no entrant can reach 72,000.
+    developmental_births = x["births"] - x["challenge_births"]
     require(all(x[k] >= 0 for k in COUNTS if k not in SIGNED)
-            and 1 <= t <= 72000 and t <= d <= peak*t and x["paid"] <= d
+            and 1 <= t <= 72000 and t+255 <= d <= min(peak*t, 512*(256+x["births"]))
+            and x["paid"] <= d
             and 256 <= peak <= min(512, 256+x["births"])
-            and all(x[k] <= peak and bool(x[k]) == (t > tick) for k, tick in STAGES.items()
+            and all(x[k] <= min(peak, developmental_births) and bool(x[k]) == (t > tick)
+                    for k, tick in STAGES.items()
                     if k != "active")
-            and x["active"] <= peak and (not x["active"] or t == 72000)
+            and x["active"] <= min(peak, x["challenge_births"]) and (not x["active"] or t == 72000)
             and x["challenge_births"] <= min(x["births"], 256*x["challenge_ticks"])
             and x["max_depth"] <= x["births"] <= d//2, "population or phase counters")
     require(x["good"] <= x["earned"] <= 7*x["good"]

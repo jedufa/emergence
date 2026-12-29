@@ -17,6 +17,7 @@ def row(seed, arm, ticks=700, active=0):
     x.update(seed=seed, arm=arm, field=seed+100, ticks=ticks, decisions=ticks+255, rest=ticks+255,
              max_active=256, active=active, at2400=int(ticks > 2400), at4800=int(ticks > 4800),
              entry_active=int(ticks > 57600), challenge_ticks=max(ticks-57600, 0),
+             births=(ticks-1)//512, challenge_births=max(ticks-57601, 0)//512,
              sampled=(min(ticks, 57600)+11)//19,
              entry_prior_sha256=alive if ticks > 57600 else empty,
              normal_prior_sha256=alive if active else empty,
@@ -92,6 +93,20 @@ class PairedTests(unittest.TestCase):
             message = "private effects" if key == "lag7_changes" else "population or phase"
             with self.subTest(key=key), self.assertRaisesRegex(ValueError, message):
                 self.read([{**x, key: limit+1}, *self.rows[1:]])
+
+    def test_population_turnover_and_lifespan(self):
+        x = row(1, p.STATIC, 72000, 1)
+        p.physical(x)
+        development = x['births']-x['challenge_births']
+        for change in (dict(challenge_births=0), dict(entry_active=development+1),
+                       dict(at2400=development+1), dict(at4800=development+1),
+                       dict(decisions=72000+254, rest=72000+254)):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, 'population or phase'):
+                p.physical(dict(x, **change))
+        # A founder can act on its fatal tick but never on a 513th tick.
+        y = dict(row(1, p.STATIC, 513), births=0)
+        with self.assertRaisesRegex(ValueError, 'population or phase'):
+            p.physical(dict(y, decisions=512*256+1, rest=512*256+1))
 
     def test_both_signed_tails_and_early_deaths(self):
         for i, y in enumerate((4, -3)):
