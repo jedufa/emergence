@@ -1,0 +1,579 @@
+{
+  "assignments": {
+    "level": {
+      "assigned": 256,
+      "eligible": 18620,
+      "ineligible": 0,
+      "lost": 186,
+      "tested": 70
+    },
+    "order": {
+      "assigned": 256,
+      "eligible": 15595,
+      "ineligible": 0,
+      "lost": 198,
+      "tested": 58
+    }
+  },
+  "conditions": {
+    "level": {
+      "collision_free": {
+        "all_tests": {
+          "members": 0,
+          "origins": 0
+        },
+        "amplitude_6": {
+          "members": 0,
+          "origins": 0
+        },
+        "amplitude_7": {
+          "members": 0,
+          "origins": 0
+        },
+        "both_amplitudes": {
+          "members": 0,
+          "origins": 0
+        },
+        "both_gaps": {
+          "members": 1,
+          "origins": 1
+        },
+        "gap_5": {
+          "members": 1,
+          "origins": 1
+        },
+        "gap_8": {
+          "members": 1,
+          "origins": 1
+        }
+      },
+      "methods": {
+        "fallback": {
+          "correct": 14,
+          "fit": {
+            "members": 1,
+            "origins": 1
+          },
+          "questions": 32,
+          "transfer": {
+            "all_tests": {
+              "members": 0,
+              "origins": 0
+            },
+            "amplitude_6": {
+              "members": 0,
+              "origins": 0
+            },
+            "amplitude_7": {
+              "members": 0,
+              "origins": 0
+            },
+            "both_amplitudes": {
+              "members": 0,
+              "origins": 0
+            },
+            "both_gaps": {
+              "members": 0,
+              "origins": 0
+            },
+            "gap_5": {
+              "members": 0,
+              "origins": 0
+            },
+            "gap_8": {
+              "members": 0,
+              "origins": 0
+            }
+          }
+        },
+        "nearest": {
+          "correct": 13,
+          "fit": {
+            "members": 1,
+            "origins": 1
+          },
+          "questions": 32,
+          "transfer": {
+            "all_tests": {
+              "members": 0,
+              "origins": 0
+            },
+            "amplitude_6": {
+              "members": 0,
+              "origins": 0
+            },
+            "amplitude_7": {
+              "members": 0,
+              "origins": 0
+            },
+            "both_amplitudes": {
+              "members": 0,
+              "origins": 0
+            },
+            "both_gaps": {
+              "members": 0,
+              "origins": 0
+            },
+            "gap_5": {
+              "members": 0,
+              "origins": 0
+            },
+            "gap_8": {
+              "members": 0,
+              "origins": 0
+            }
+          }
+        },
+        "quadratic": {
+          "correct": 0,
+          "fit": {
+            "members": 0,
+            "origins": 0
+          },
+          "questions": 0,
+          "transfer": {
+            "all_tests": {
+              "members": 0,
+              "origins": 0
+            },
+            "amplitude_6": {
+              "members": 0,
+              "origins": 0
+            },
+            "amplitude_7": {
+              "members": 0,
+              "origins": 0
+            },
+            "both_amplitudes": {
+              "members": 0,
+              "origins": 0
+            },
+            "both_gaps": {
+              "members": 0,
+              "origins": 0
+            },
+            "gap_5": {
+              "members": 0,
+              "origins": 0
+            },
+            "gap_8": {
+              "members": 0,
+              "origins": 0
+            }
+          }
+        },
+        "shallow": {
+          "correct": 0,
+          "fit": {
+            "members": 0,
+            "origins": 0
+          },
+          "questions": 0,
+          "transfer": {
+            "all_tests": {
+              "members": 0,
+              "origins": 0
+            },
+            "amplitude_6": {
+              "members": 0,
+              "origins": 0
+            },
+            "amplitude_7": {
+              "members": 0,
+              "origins": 0
+            },
+            "both_amplitudes": {
+              "members": 0,
+              "origins": 0
+            },
+            "both_gaps": {
+              "members": 0,
+              "origins": 0
+            },
+            "gap_5": {
+              "members": 0,
+              "origins": 0
+            },
+            "gap_8": {
+              "members": 0,
+              "origins": 0
+            }
+          }
+        },
+        "tree": {
+          "correct": 14,
+          "fit": {
+            "members": 1,
+            "origins": 1
+          },
+          "questions": 32,
+          "transfer": {
+            "all_tests": {
+              "members": 0,
+              "origins": 0
+            },
+            "amplitude_6": {
+              "members": 0,
+              "origins": 0
+            },
+            "amplitude_7": {
+              "members": 0,
+              "origins": 0
+            },
+            "both_amplitudes": {
+              "members": 0,
+              "origins": 0
+            },
+            "both_gaps": {
+              "members": 0,
+              "origins": 0
+            },
+            "gap_5": {
+              "members": 0,
+              "origins": 0
+            },
+            "gap_8": {
+              "members": 0,
+              "origins": 0
+            }
+          }
+        }
+      },
+      "quadratic_impossible": {
+        "members": 1,
+        "origins": 1
+      },
+      "tree_sizes": [
+        {
+          "depth": 4,
+          "leaves": 8,
+          "members": 1,
+          "origins": 1
+        }
+      ]
+    },
+    "order": {
+      "collision_free": {
+        "all_tests": {
+          "members": 264,
+          "origins": 50
+        },
+        "amplitude_6": {
+          "members": 267,
+          "origins": 50
+        },
+        "amplitude_7": {
+          "members": 265,
+          "origins": 50
+        },
+        "both_amplitudes": {
+          "members": 264,
+          "origins": 50
+        },
+        "both_gaps": {
+          "members": 271,
+          "origins": 50
+        },
+        "gap_5": {
+          "members": 279,
+          "origins": 51
+        },
+        "gap_8": {
+          "members": 271,
+          "origins": 50
+        }
+      },
+      "methods": {
+        "fallback": {
+          "correct": 8142,
+          "fit": {
+            "members": 277,
+            "origins": 50
+          },
+          "questions": 8864,
+          "transfer": {
+            "all_tests": {
+              "members": 156,
+              "origins": 40
+            },
+            "amplitude_6": {
+              "members": 167,
+              "origins": 41
+            },
+            "amplitude_7": {
+              "members": 163,
+              "origins": 41
+            },
+            "both_amplitudes": {
+              "members": 160,
+              "origins": 40
+            },
+            "both_gaps": {
+              "members": 211,
+              "origins": 47
+            },
+            "gap_5": {
+              "members": 229,
+              "origins": 49
+            },
+            "gap_8": {
+              "members": 222,
+              "origins": 47
+            }
+          }
+        },
+        "nearest": {
+          "correct": 8606,
+          "fit": {
+            "members": 279,
+            "origins": 51
+          },
+          "questions": 8928,
+          "transfer": {
+            "all_tests": {
+              "members": 207,
+              "origins": 45
+            },
+            "amplitude_6": {
+              "members": 220,
+              "origins": 48
+            },
+            "amplitude_7": {
+              "members": 215,
+              "origins": 45
+            },
+            "both_amplitudes": {
+              "members": 212,
+              "origins": 45
+            },
+            "both_gaps": {
+              "members": 253,
+              "origins": 49
+            },
+            "gap_5": {
+              "members": 269,
+              "origins": 51
+            },
+            "gap_8": {
+              "members": 259,
+              "origins": 49
+            }
+          }
+        },
+        "quadratic": {
+          "correct": 83,
+          "fit": {
+            "members": 3,
+            "origins": 1
+          },
+          "questions": 96,
+          "transfer": {
+            "all_tests": {
+              "members": 0,
+              "origins": 0
+            },
+            "amplitude_6": {
+              "members": 2,
+              "origins": 1
+            },
+            "amplitude_7": {
+              "members": 0,
+              "origins": 0
+            },
+            "both_amplitudes": {
+              "members": 0,
+              "origins": 0
+            },
+            "both_gaps": {
+              "members": 0,
+              "origins": 0
+            },
+            "gap_5": {
+              "members": 1,
+              "origins": 1
+            },
+            "gap_8": {
+              "members": 2,
+              "origins": 1
+            }
+          }
+        },
+        "shallow": {
+          "correct": 56,
+          "fit": {
+            "members": 2,
+            "origins": 2
+          },
+          "questions": 64,
+          "transfer": {
+            "all_tests": {
+              "members": 0,
+              "origins": 0
+            },
+            "amplitude_6": {
+              "members": 0,
+              "origins": 0
+            },
+            "amplitude_7": {
+              "members": 0,
+              "origins": 0
+            },
+            "both_amplitudes": {
+              "members": 0,
+              "origins": 0
+            },
+            "both_gaps": {
+              "members": 2,
+              "origins": 2
+            },
+            "gap_5": {
+              "members": 2,
+              "origins": 2
+            },
+            "gap_8": {
+              "members": 2,
+              "origins": 2
+            }
+          }
+        },
+        "tree": {
+          "correct": 8198,
+          "fit": {
+            "members": 279,
+            "origins": 51
+          },
+          "questions": 8928,
+          "transfer": {
+            "all_tests": {
+              "members": 156,
+              "origins": 40
+            },
+            "amplitude_6": {
+              "members": 167,
+              "origins": 41
+            },
+            "amplitude_7": {
+              "members": 163,
+              "origins": 41
+            },
+            "both_amplitudes": {
+              "members": 160,
+              "origins": 40
+            },
+            "both_gaps": {
+              "members": 213,
+              "origins": 48
+            },
+            "gap_5": {
+              "members": 231,
+              "origins": 50
+            },
+            "gap_8": {
+              "members": 224,
+              "origins": 48
+            }
+          }
+        }
+      },
+      "quadratic_impossible": {
+        "members": 276,
+        "origins": 51
+      },
+      "tree_sizes": [
+        {
+          "depth": 2,
+          "leaves": 4,
+          "members": 2,
+          "origins": 2
+        },
+        {
+          "depth": 3,
+          "leaves": 6,
+          "members": 36,
+          "origins": 16
+        },
+        {
+          "depth": 4,
+          "leaves": 8,
+          "members": 1,
+          "origins": 1
+        },
+        {
+          "depth": 4,
+          "leaves": 9,
+          "members": 1,
+          "origins": 1
+        },
+        {
+          "depth": 5,
+          "leaves": 6,
+          "members": 8,
+          "origins": 8
+        },
+        {
+          "depth": 5,
+          "leaves": 8,
+          "members": 7,
+          "origins": 6
+        },
+        {
+          "depth": 5,
+          "leaves": 10,
+          "members": 170,
+          "origins": 42
+        },
+        {
+          "depth": 5,
+          "leaves": 12,
+          "members": 1,
+          "origins": 1
+        },
+        {
+          "depth": 6,
+          "leaves": 7,
+          "members": 6,
+          "origins": 5
+        },
+        {
+          "depth": 6,
+          "leaves": 8,
+          "members": 38,
+          "origins": 21
+        },
+        {
+          "depth": 6,
+          "leaves": 9,
+          "members": 2,
+          "origins": 2
+        },
+        {
+          "depth": 7,
+          "leaves": 8,
+          "members": 1,
+          "origins": 1
+        },
+        {
+          "depth": 7,
+          "leaves": 9,
+          "members": 5,
+          "origins": 4
+        },
+        {
+          "depth": 7,
+          "leaves": 11,
+          "members": 1,
+          "origins": 1
+        }
+      ]
+    }
+  },
+  "fits_sha256": "02792f27e37801e636898a5d7477a47045f646b2b4e6720fea255d646028b34a",
+  "magnitude_sha256": "9529b20312dfb0b2c372efb7825261c4fd7320c8be1ca66fb7382d3f7697082a",
+  "members": 34215,
+  "plan_sha256": "a5468aa78450f35f8287887501c026bea8a97239c5b359a0dc5c82cc59a7e55b",
+  "predictions": {
+    "depth_two": true,
+    "none_transfer_all": false,
+    "quadratic": true
+  }
+}

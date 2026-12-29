@@ -1,0 +1,34 @@
+{
+  "founders": 415,
+  "arms": [
+    {
+      "arm_id": "copy",
+      "mode": 1,
+      "law": 0,
+      "intervention": 0
+    },
+    {
+      "arm_id": "copy_exchange",
+      "mode": 1,
+      "law": 2,
+      "intervention": 0
+    }
+  ],
+  "control_arm": "copy",
+  "question": "Where is the earliest exchange rescue of ordinary copy in the first 792 positions and how long did its ordinary branch last?",
+  "hypothesis": "Exchanged transmission sustains one otherwise failing case, despite ordinary copy reaching the challenge.",
+  "alternative": "The early pairing counts do not replicate or another branch succeeds at that position.",
+  "prediction": "At the first such gain, all modes entered and the ordinary copy branch ended before halfway through the challenge.",
+  "falsifier": "No gain, a second successful condition at the chosen position, a developmental loss or ordinary copy reaching the halfway mark rejects the respective claim.",
+  "template": "duet.vector4.panel.v1",
+  "design_role": "exploratory",
+  "prefix_ticks": 57600,
+  "challenge_ticks": 14400,
+  "max_batch_width": 128,
+  "engine_sha256": "134232be2ef8b2263668a2ec01992acc9f1bfad4fc58f1644ffa36100cc4ef51",
+  "budget": {
+    "max_gpu_seconds": 240,
+    "max_elapsed_seconds": 420,
+    "max_artifact_bytes": 8589934592
+  }
+}

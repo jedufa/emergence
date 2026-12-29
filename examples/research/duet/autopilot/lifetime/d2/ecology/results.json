@@ -1,0 +1,1844 @@
+{
+  "sha256": "7616d621a2c0a8fa73fd0f5a066e9b28e36fe7b6617509046204619d37b74104",
+  "source": {
+    "audit.json": "a689939114d56a971eeddd4bf0ed6ba0f4c2e52288a08c3f1db427c262e42286",
+    "signed.csv": "89f84f9a166ccbf0541366fbb31b7a590de7bf749016a81aa430a9d9e1c133c7",
+    "subjects.csv": "4b130d7d0920324bb30b82ef7bfbe5a31d4969fe99b6ba8990e9e1fdc125ef71"
+  },
+  "total": {
+    "subjects": 624,
+    "origins": 41,
+    "opportunities": 3201,
+    "private_choice": 3,
+    "current_choice": 7,
+    "joint_choice": 10,
+    "latest": 55,
+    "harm": 11,
+    "both_paths": 11,
+    "latest_no_probe_hit": 52,
+    "latest_alive": {
+      "gain": 2,
+      "loss": 2,
+      "tied": 620,
+      "total": 0
+    },
+    "latest_energy": {
+      "gain": 9,
+      "loss": 12,
+      "tied": 603,
+      "total": 70
+    },
+    "harm_no_probe_hit": 8,
+    "harm_alive": {
+      "gain": 1,
+      "loss": 1,
+      "tied": 622,
+      "total": 0
+    },
+    "harm_energy": {
+      "gain": 2,
+      "loss": 4,
+      "tied": 618,
+      "total": 3
+    }
+  },
+  "observed": {
+    "subjects": 342,
+    "origins": 41,
+    "opportunities": 3201,
+    "private_choice": 3,
+    "current_choice": 7,
+    "joint_choice": 10,
+    "latest": 30,
+    "harm": 11,
+    "both_paths": 11,
+    "latest_no_probe_hit": 27,
+    "latest_alive": {
+      "gain": 1,
+      "loss": 2,
+      "tied": 339,
+      "total": -1
+    },
+    "latest_energy": {
+      "gain": 4,
+      "loss": 6,
+      "tied": 332,
+      "total": -82
+    },
+    "harm_no_probe_hit": 8,
+    "harm_alive": {
+      "gain": 1,
+      "loss": 1,
+      "tied": 340,
+      "total": 0
+    },
+    "harm_energy": {
+      "gain": 2,
+      "loss": 4,
+      "tied": 336,
+      "total": 3
+    }
+  },
+  "stages": {
+    "unexposed": {
+      "subjects": 282,
+      "origins": 39,
+      "opportunities": 0,
+      "private_choice": 0,
+      "current_choice": 0,
+      "joint_choice": 0,
+      "latest": 25,
+      "harm": 0,
+      "both_paths": 0,
+      "latest_no_probe_hit": 25,
+      "latest_alive": {
+        "gain": 1,
+        "loss": 0,
+        "tied": 281,
+        "total": 1
+      },
+      "latest_energy": {
+        "gain": 5,
+        "loss": 6,
+        "tied": 271,
+        "total": 152
+      },
+      "harm_no_probe_hit": 0,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 282,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 282,
+        "total": 0
+      }
+    },
+    "no_value": {
+      "subjects": 237,
+      "origins": 40,
+      "opportunities": 2187,
+      "private_choice": 0,
+      "current_choice": 6,
+      "joint_choice": 6,
+      "latest": 3,
+      "harm": 1,
+      "both_paths": 1,
+      "latest_no_probe_hit": 3,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 237,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 0,
+        "loss": 1,
+        "tied": 236,
+        "total": -29
+      },
+      "harm_no_probe_hit": 1,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 237,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 1,
+        "tied": 236,
+        "total": -24
+      }
+    },
+    "value_only": {
+      "subjects": 87,
+      "origins": 34,
+      "opportunities": 808,
+      "private_choice": 0,
+      "current_choice": 1,
+      "joint_choice": 1,
+      "latest": 16,
+      "harm": 6,
+      "both_paths": 6,
+      "latest_no_probe_hit": 16,
+      "latest_alive": {
+        "gain": 1,
+        "loss": 1,
+        "tied": 85,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 3,
+        "loss": 3,
+        "tied": 81,
+        "total": 56
+      },
+      "harm_no_probe_hit": 6,
+      "harm_alive": {
+        "gain": 1,
+        "loss": 1,
+        "tied": 85,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 2,
+        "loss": 2,
+        "tied": 83,
+        "total": 32
+      }
+    },
+    "sign_only": {
+      "subjects": 1,
+      "origins": 1,
+      "opportunities": 9,
+      "private_choice": 0,
+      "current_choice": 0,
+      "joint_choice": 0,
+      "latest": 0,
+      "harm": 0,
+      "both_paths": 0,
+      "latest_no_probe_hit": 0,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 1,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 1,
+        "total": 0
+      },
+      "harm_no_probe_hit": 0,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 1,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 1,
+        "total": 0
+      }
+    },
+    "score_only": {
+      "subjects": 14,
+      "origins": 12,
+      "opportunities": 156,
+      "private_choice": 0,
+      "current_choice": 0,
+      "joint_choice": 0,
+      "latest": 8,
+      "harm": 1,
+      "both_paths": 1,
+      "latest_no_probe_hit": 8,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 1,
+        "tied": 13,
+        "total": -1
+      },
+      "latest_energy": {
+        "gain": 1,
+        "loss": 1,
+        "tied": 12,
+        "total": -29
+      },
+      "harm_no_probe_hit": 1,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 14,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 14,
+        "total": 0
+      }
+    },
+    "action": {
+      "subjects": 3,
+      "origins": 3,
+      "opportunities": 41,
+      "private_choice": 3,
+      "current_choice": 0,
+      "joint_choice": 3,
+      "latest": 3,
+      "harm": 3,
+      "both_paths": 3,
+      "latest_no_probe_hit": 0,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 3,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 0,
+        "loss": 1,
+        "tied": 2,
+        "total": -80
+      },
+      "harm_no_probe_hit": 0,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 3,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 1,
+        "tied": 2,
+        "total": -5
+      }
+    }
+  },
+  "origins": [
+    {
+      "subjects": 24,
+      "origins": 1,
+      "opportunities": 164,
+      "private_choice": 0,
+      "current_choice": 2,
+      "joint_choice": 2,
+      "latest": 1,
+      "harm": 0,
+      "both_paths": 0,
+      "latest_no_probe_hit": 1,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 24,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 24,
+        "total": 0
+      },
+      "harm_no_probe_hit": 0,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 24,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 24,
+        "total": 0
+      }
+    },
+    {
+      "subjects": 32,
+      "origins": 1,
+      "opportunities": 157,
+      "private_choice": 0,
+      "current_choice": 0,
+      "joint_choice": 0,
+      "latest": 5,
+      "harm": 0,
+      "both_paths": 0,
+      "latest_no_probe_hit": 5,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 32,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 32,
+        "total": 0
+      },
+      "harm_no_probe_hit": 0,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 32,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 32,
+        "total": 0
+      }
+    },
+    {
+      "subjects": 16,
+      "origins": 1,
+      "opportunities": 90,
+      "private_choice": 0,
+      "current_choice": 0,
+      "joint_choice": 0,
+      "latest": 1,
+      "harm": 0,
+      "both_paths": 0,
+      "latest_no_probe_hit": 1,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      },
+      "harm_no_probe_hit": 0,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      }
+    },
+    {
+      "subjects": 8,
+      "origins": 1,
+      "opportunities": 35,
+      "private_choice": 0,
+      "current_choice": 0,
+      "joint_choice": 0,
+      "latest": 0,
+      "harm": 0,
+      "both_paths": 0,
+      "latest_no_probe_hit": 0,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "harm_no_probe_hit": 0,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      }
+    },
+    {
+      "subjects": 16,
+      "origins": 1,
+      "opportunities": 64,
+      "private_choice": 0,
+      "current_choice": 0,
+      "joint_choice": 0,
+      "latest": 0,
+      "harm": 0,
+      "both_paths": 0,
+      "latest_no_probe_hit": 0,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      },
+      "harm_no_probe_hit": 0,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      }
+    },
+    {
+      "subjects": 16,
+      "origins": 1,
+      "opportunities": 62,
+      "private_choice": 1,
+      "current_choice": 0,
+      "joint_choice": 1,
+      "latest": 3,
+      "harm": 1,
+      "both_paths": 1,
+      "latest_no_probe_hit": 2,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 0,
+        "loss": 1,
+        "tied": 15,
+        "total": -46
+      },
+      "harm_no_probe_hit": 0,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      }
+    },
+    {
+      "subjects": 24,
+      "origins": 1,
+      "opportunities": 161,
+      "private_choice": 0,
+      "current_choice": 0,
+      "joint_choice": 0,
+      "latest": 1,
+      "harm": 0,
+      "both_paths": 0,
+      "latest_no_probe_hit": 1,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 24,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 1,
+        "loss": 0,
+        "tied": 23,
+        "total": 12
+      },
+      "harm_no_probe_hit": 0,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 24,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 24,
+        "total": 0
+      }
+    },
+    {
+      "subjects": 8,
+      "origins": 1,
+      "opportunities": 21,
+      "private_choice": 0,
+      "current_choice": 0,
+      "joint_choice": 0,
+      "latest": 1,
+      "harm": 1,
+      "both_paths": 1,
+      "latest_no_probe_hit": 1,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "harm_no_probe_hit": 1,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      }
+    },
+    {
+      "subjects": 16,
+      "origins": 1,
+      "opportunities": 51,
+      "private_choice": 0,
+      "current_choice": 0,
+      "joint_choice": 0,
+      "latest": 1,
+      "harm": 0,
+      "both_paths": 0,
+      "latest_no_probe_hit": 1,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 1,
+        "loss": 0,
+        "tied": 15,
+        "total": 3
+      },
+      "harm_no_probe_hit": 0,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      }
+    },
+    {
+      "subjects": 8,
+      "origins": 1,
+      "opportunities": 25,
+      "private_choice": 0,
+      "current_choice": 0,
+      "joint_choice": 0,
+      "latest": 0,
+      "harm": 0,
+      "both_paths": 0,
+      "latest_no_probe_hit": 0,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "harm_no_probe_hit": 0,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      }
+    },
+    {
+      "subjects": 8,
+      "origins": 1,
+      "opportunities": 17,
+      "private_choice": 0,
+      "current_choice": 0,
+      "joint_choice": 0,
+      "latest": 0,
+      "harm": 0,
+      "both_paths": 0,
+      "latest_no_probe_hit": 0,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "harm_no_probe_hit": 0,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      }
+    },
+    {
+      "subjects": 8,
+      "origins": 1,
+      "opportunities": 52,
+      "private_choice": 0,
+      "current_choice": 0,
+      "joint_choice": 0,
+      "latest": 0,
+      "harm": 0,
+      "both_paths": 0,
+      "latest_no_probe_hit": 0,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "harm_no_probe_hit": 0,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      }
+    },
+    {
+      "subjects": 16,
+      "origins": 1,
+      "opportunities": 84,
+      "private_choice": 0,
+      "current_choice": 0,
+      "joint_choice": 0,
+      "latest": 0,
+      "harm": 0,
+      "both_paths": 0,
+      "latest_no_probe_hit": 0,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      },
+      "harm_no_probe_hit": 0,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      }
+    },
+    {
+      "subjects": 24,
+      "origins": 1,
+      "opportunities": 148,
+      "private_choice": 0,
+      "current_choice": 1,
+      "joint_choice": 1,
+      "latest": 1,
+      "harm": 0,
+      "both_paths": 0,
+      "latest_no_probe_hit": 1,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 24,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 1,
+        "loss": 0,
+        "tied": 23,
+        "total": 14
+      },
+      "harm_no_probe_hit": 0,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 24,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 24,
+        "total": 0
+      }
+    },
+    {
+      "subjects": 16,
+      "origins": 1,
+      "opportunities": 91,
+      "private_choice": 1,
+      "current_choice": 0,
+      "joint_choice": 1,
+      "latest": 3,
+      "harm": 1,
+      "both_paths": 1,
+      "latest_no_probe_hit": 2,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      },
+      "harm_no_probe_hit": 0,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      }
+    },
+    {
+      "subjects": 24,
+      "origins": 1,
+      "opportunities": 100,
+      "private_choice": 0,
+      "current_choice": 0,
+      "joint_choice": 0,
+      "latest": 3,
+      "harm": 0,
+      "both_paths": 0,
+      "latest_no_probe_hit": 3,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 24,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 2,
+        "loss": 0,
+        "tied": 22,
+        "total": 36
+      },
+      "harm_no_probe_hit": 0,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 24,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 24,
+        "total": 0
+      }
+    },
+    {
+      "subjects": 16,
+      "origins": 1,
+      "opportunities": 94,
+      "private_choice": 0,
+      "current_choice": 0,
+      "joint_choice": 0,
+      "latest": 0,
+      "harm": 0,
+      "both_paths": 0,
+      "latest_no_probe_hit": 0,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      },
+      "harm_no_probe_hit": 0,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      }
+    },
+    {
+      "subjects": 24,
+      "origins": 1,
+      "opportunities": 100,
+      "private_choice": 0,
+      "current_choice": 0,
+      "joint_choice": 0,
+      "latest": 4,
+      "harm": 0,
+      "both_paths": 0,
+      "latest_no_probe_hit": 4,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 24,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 0,
+        "loss": 1,
+        "tied": 23,
+        "total": -5
+      },
+      "harm_no_probe_hit": 0,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 24,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 24,
+        "total": 0
+      }
+    },
+    {
+      "subjects": 8,
+      "origins": 1,
+      "opportunities": 48,
+      "private_choice": 0,
+      "current_choice": 0,
+      "joint_choice": 0,
+      "latest": 4,
+      "harm": 0,
+      "both_paths": 0,
+      "latest_no_probe_hit": 4,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 0,
+        "loss": 1,
+        "tied": 7,
+        "total": -63
+      },
+      "harm_no_probe_hit": 0,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      }
+    },
+    {
+      "subjects": 8,
+      "origins": 1,
+      "opportunities": 43,
+      "private_choice": 0,
+      "current_choice": 0,
+      "joint_choice": 0,
+      "latest": 1,
+      "harm": 0,
+      "both_paths": 0,
+      "latest_no_probe_hit": 1,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "harm_no_probe_hit": 0,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      }
+    },
+    {
+      "subjects": 16,
+      "origins": 1,
+      "opportunities": 44,
+      "private_choice": 0,
+      "current_choice": 0,
+      "joint_choice": 0,
+      "latest": 4,
+      "harm": 0,
+      "both_paths": 0,
+      "latest_no_probe_hit": 4,
+      "latest_alive": {
+        "gain": 1,
+        "loss": 0,
+        "tied": 15,
+        "total": 1
+      },
+      "latest_energy": {
+        "gain": 1,
+        "loss": 1,
+        "tied": 14,
+        "total": 227
+      },
+      "harm_no_probe_hit": 0,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      }
+    },
+    {
+      "subjects": 24,
+      "origins": 1,
+      "opportunities": 127,
+      "private_choice": 0,
+      "current_choice": 0,
+      "joint_choice": 0,
+      "latest": 0,
+      "harm": 0,
+      "both_paths": 0,
+      "latest_no_probe_hit": 0,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 24,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 24,
+        "total": 0
+      },
+      "harm_no_probe_hit": 0,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 24,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 24,
+        "total": 0
+      }
+    },
+    {
+      "subjects": 8,
+      "origins": 1,
+      "opportunities": 40,
+      "private_choice": 0,
+      "current_choice": 0,
+      "joint_choice": 0,
+      "latest": 2,
+      "harm": 2,
+      "both_paths": 2,
+      "latest_no_probe_hit": 2,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 1,
+        "tied": 7,
+        "total": -1
+      },
+      "latest_energy": {
+        "gain": 0,
+        "loss": 2,
+        "tied": 6,
+        "total": -109
+      },
+      "harm_no_probe_hit": 2,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 1,
+        "tied": 7,
+        "total": -1
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 2,
+        "tied": 6,
+        "total": -92
+      }
+    },
+    {
+      "subjects": 8,
+      "origins": 1,
+      "opportunities": 7,
+      "private_choice": 0,
+      "current_choice": 0,
+      "joint_choice": 0,
+      "latest": 0,
+      "harm": 0,
+      "both_paths": 0,
+      "latest_no_probe_hit": 0,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "harm_no_probe_hit": 0,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      }
+    },
+    {
+      "subjects": 8,
+      "origins": 1,
+      "opportunities": 9,
+      "private_choice": 0,
+      "current_choice": 0,
+      "joint_choice": 0,
+      "latest": 0,
+      "harm": 0,
+      "both_paths": 0,
+      "latest_no_probe_hit": 0,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "harm_no_probe_hit": 0,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      }
+    },
+    {
+      "subjects": 8,
+      "origins": 1,
+      "opportunities": 76,
+      "private_choice": 1,
+      "current_choice": 1,
+      "joint_choice": 2,
+      "latest": 3,
+      "harm": 3,
+      "both_paths": 3,
+      "latest_no_probe_hit": 2,
+      "latest_alive": {
+        "gain": 1,
+        "loss": 0,
+        "tied": 7,
+        "total": 1
+      },
+      "latest_energy": {
+        "gain": 1,
+        "loss": 2,
+        "tied": 5,
+        "total": 13
+      },
+      "harm_no_probe_hit": 2,
+      "harm_alive": {
+        "gain": 1,
+        "loss": 0,
+        "tied": 7,
+        "total": 1
+      },
+      "harm_energy": {
+        "gain": 1,
+        "loss": 2,
+        "tied": 5,
+        "total": 89
+      }
+    },
+    {
+      "subjects": 8,
+      "origins": 1,
+      "opportunities": 26,
+      "private_choice": 0,
+      "current_choice": 0,
+      "joint_choice": 0,
+      "latest": 0,
+      "harm": 0,
+      "both_paths": 0,
+      "latest_no_probe_hit": 0,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "harm_no_probe_hit": 0,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      }
+    },
+    {
+      "subjects": 16,
+      "origins": 1,
+      "opportunities": 104,
+      "private_choice": 0,
+      "current_choice": 0,
+      "joint_choice": 0,
+      "latest": 2,
+      "harm": 1,
+      "both_paths": 1,
+      "latest_no_probe_hit": 2,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      },
+      "harm_no_probe_hit": 1,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      }
+    },
+    {
+      "subjects": 16,
+      "origins": 1,
+      "opportunities": 58,
+      "private_choice": 0,
+      "current_choice": 0,
+      "joint_choice": 0,
+      "latest": 2,
+      "harm": 0,
+      "both_paths": 0,
+      "latest_no_probe_hit": 2,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      },
+      "harm_no_probe_hit": 0,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      }
+    },
+    {
+      "subjects": 24,
+      "origins": 1,
+      "opportunities": 100,
+      "private_choice": 0,
+      "current_choice": 0,
+      "joint_choice": 0,
+      "latest": 2,
+      "harm": 1,
+      "both_paths": 1,
+      "latest_no_probe_hit": 2,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 24,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 0,
+        "loss": 1,
+        "tied": 23,
+        "total": -6
+      },
+      "harm_no_probe_hit": 1,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 24,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 24,
+        "total": 0
+      }
+    },
+    {
+      "subjects": 16,
+      "origins": 1,
+      "opportunities": 76,
+      "private_choice": 0,
+      "current_choice": 1,
+      "joint_choice": 1,
+      "latest": 2,
+      "harm": 0,
+      "both_paths": 0,
+      "latest_no_probe_hit": 2,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 1,
+        "loss": 0,
+        "tied": 15,
+        "total": 5
+      },
+      "harm_no_probe_hit": 0,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      }
+    },
+    {
+      "subjects": 8,
+      "origins": 1,
+      "opportunities": 52,
+      "private_choice": 0,
+      "current_choice": 0,
+      "joint_choice": 0,
+      "latest": 1,
+      "harm": 0,
+      "both_paths": 0,
+      "latest_no_probe_hit": 1,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "harm_no_probe_hit": 0,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      }
+    },
+    {
+      "subjects": 8,
+      "origins": 1,
+      "opportunities": 32,
+      "private_choice": 0,
+      "current_choice": 0,
+      "joint_choice": 0,
+      "latest": 0,
+      "harm": 0,
+      "both_paths": 0,
+      "latest_no_probe_hit": 0,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "harm_no_probe_hit": 0,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      }
+    },
+    {
+      "subjects": 16,
+      "origins": 1,
+      "opportunities": 69,
+      "private_choice": 0,
+      "current_choice": 0,
+      "joint_choice": 0,
+      "latest": 5,
+      "harm": 0,
+      "both_paths": 0,
+      "latest_no_probe_hit": 5,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 1,
+        "tied": 15,
+        "total": -1
+      },
+      "latest_energy": {
+        "gain": 0,
+        "loss": 2,
+        "tied": 14,
+        "total": -66
+      },
+      "harm_no_probe_hit": 0,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      }
+    },
+    {
+      "subjects": 16,
+      "origins": 1,
+      "opportunities": 131,
+      "private_choice": 0,
+      "current_choice": 0,
+      "joint_choice": 0,
+      "latest": 0,
+      "harm": 0,
+      "both_paths": 0,
+      "latest_no_probe_hit": 0,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      },
+      "harm_no_probe_hit": 0,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      }
+    },
+    {
+      "subjects": 16,
+      "origins": 1,
+      "opportunities": 99,
+      "private_choice": 0,
+      "current_choice": 0,
+      "joint_choice": 0,
+      "latest": 0,
+      "harm": 0,
+      "both_paths": 0,
+      "latest_no_probe_hit": 0,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      },
+      "harm_no_probe_hit": 0,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      }
+    },
+    {
+      "subjects": 32,
+      "origins": 1,
+      "opportunities": 229,
+      "private_choice": 0,
+      "current_choice": 1,
+      "joint_choice": 1,
+      "latest": 1,
+      "harm": 0,
+      "both_paths": 0,
+      "latest_no_probe_hit": 1,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 32,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 0,
+        "loss": 1,
+        "tied": 31,
+        "total": -19
+      },
+      "harm_no_probe_hit": 0,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 32,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 32,
+        "total": 0
+      }
+    },
+    {
+      "subjects": 16,
+      "origins": 1,
+      "opportunities": 79,
+      "private_choice": 0,
+      "current_choice": 0,
+      "joint_choice": 0,
+      "latest": 0,
+      "harm": 0,
+      "both_paths": 0,
+      "latest_no_probe_hit": 0,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      },
+      "harm_no_probe_hit": 0,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 16,
+        "total": 0
+      }
+    },
+    {
+      "subjects": 8,
+      "origins": 1,
+      "opportunities": 66,
+      "private_choice": 0,
+      "current_choice": 1,
+      "joint_choice": 1,
+      "latest": 0,
+      "harm": 0,
+      "both_paths": 0,
+      "latest_no_probe_hit": 0,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "harm_no_probe_hit": 0,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      }
+    },
+    {
+      "subjects": 8,
+      "origins": 1,
+      "opportunities": 15,
+      "private_choice": 0,
+      "current_choice": 0,
+      "joint_choice": 0,
+      "latest": 0,
+      "harm": 0,
+      "both_paths": 0,
+      "latest_no_probe_hit": 0,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "harm_no_probe_hit": 0,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 8,
+        "total": 0
+      }
+    },
+    {
+      "subjects": 24,
+      "origins": 1,
+      "opportunities": 155,
+      "private_choice": 0,
+      "current_choice": 0,
+      "joint_choice": 0,
+      "latest": 2,
+      "harm": 1,
+      "both_paths": 1,
+      "latest_no_probe_hit": 2,
+      "latest_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 24,
+        "total": 0
+      },
+      "latest_energy": {
+        "gain": 1,
+        "loss": 0,
+        "tied": 23,
+        "total": 74
+      },
+      "harm_no_probe_hit": 1,
+      "harm_alive": {
+        "gain": 0,
+        "loss": 0,
+        "tied": 24,
+        "total": 0
+      },
+      "harm_energy": {
+        "gain": 1,
+        "loss": 0,
+        "tied": 23,
+        "total": 6
+      }
+    }
+  ],
+  "omission": {
+    "latest_energy": [
+      -157,
+      179
+    ],
+    "harm_energy": [
+      -86,
+      95
+    ],
+    "latest_alive": [
+      -1,
+      1
+    ],
+    "harm_alive": [
+      -1,
+      1
+    ]
+  },
+  "majority": true
+}

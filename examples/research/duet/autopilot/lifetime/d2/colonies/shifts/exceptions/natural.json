@@ -1,0 +1,219 @@
+{
+  "9300204": {
+    "after_either_payment": 0,
+    "both_losses": 3,
+    "both_opportunities": 3,
+    "code": "41414141035670216611202112260534050073215415016100077273",
+    "complete_replay": true,
+    "events": {
+      "change": {
+        "actual_net": -27,
+        "death": 0,
+        "difference": -67,
+        "displaced": 0,
+        "end": 0,
+        "gathers": 2,
+        "individuals": 8,
+        "individuals_with_opportunity": 8,
+        "losses": 9,
+        "new_pause": 0,
+        "opportunities": 9,
+        "switch_net": 40
+      },
+      "exception": {
+        "actual_net": 31,
+        "death": 0,
+        "difference": 87,
+        "displaced": 1,
+        "end": 0,
+        "gathers": 6,
+        "individuals": 14,
+        "individuals_with_opportunity": 10,
+        "losses": 15,
+        "new_pause": 3,
+        "opportunities": 11,
+        "switch_net": -56
+      }
+    },
+    "first_examples": {
+      "change": {
+        "loss": {
+          "birth_tick": 261325,
+          "blanks": 4,
+          "cue": 1,
+          "destination": 0,
+          "energy": 83,
+          "gather": 1,
+          "life": 532513,
+          "net": -10,
+          "previous_rule": 1,
+          "previous_sign": -1,
+          "rule": 0,
+          "shock": 0,
+          "sign": -1,
+          "slot": 224,
+          "state": 6,
+          "tick": 261419
+        },
+        "next_action": {
+          "cue": -1,
+          "destination": 0,
+          "energy": 73,
+          "gather": 0,
+          "net": -1,
+          "state": 0,
+          "switch_net": 6,
+          "tick": 261420
+        }
+      },
+      "exception": {
+        "loss": {
+          "birth_tick": 261325,
+          "blanks": 3,
+          "cue": 1,
+          "destination": 0,
+          "energy": 89,
+          "gather": 1,
+          "life": 532513,
+          "net": -10,
+          "previous_rule": 1,
+          "previous_sign": -1,
+          "rule": 1,
+          "shock": 1,
+          "sign": 1,
+          "slot": 224,
+          "state": 6,
+          "tick": 261374
+        },
+        "next_action": {
+          "cue": -1,
+          "destination": 0,
+          "energy": 79,
+          "gather": 0,
+          "net": -1,
+          "state": 0,
+          "switch_net": -10,
+          "tick": 261375
+        }
+      }
+    },
+    "genotype": {
+      "births": 70,
+      "choices": 7825,
+      "deaths": 0,
+      "displaced": 60,
+      "final": 10,
+      "first_returns": 936,
+      "harmful_at_state": 28,
+      "harmful_returns": 102,
+      "initial": 0,
+      "offspring": 81,
+      "started": 70
+    },
+    "state": 6
+  },
+  "9300249": {
+    "after_either_payment": 3,
+    "both_losses": 0,
+    "both_opportunities": 0,
+    "code": "14146114300707141061162021332603673671454123167765347433",
+    "complete_replay": true,
+    "events": {
+      "change": {
+        "actual_net": -12,
+        "death": 0,
+        "difference": -23,
+        "displaced": 0,
+        "end": 0,
+        "gathers": 1,
+        "individuals": 1,
+        "individuals_with_opportunity": 1,
+        "losses": 3,
+        "new_pause": 0,
+        "opportunities": 3,
+        "switch_net": 11
+      },
+      "exception": {
+        "actual_net": 0,
+        "death": 0,
+        "difference": 0,
+        "displaced": 0,
+        "end": 0,
+        "gathers": 0,
+        "individuals": 2,
+        "individuals_with_opportunity": 0,
+        "losses": 2,
+        "new_pause": 2,
+        "opportunities": 0,
+        "switch_net": 0
+      }
+    },
+    "first_examples": {
+      "change": {
+        "loss": {
+          "birth_tick": 261339,
+          "blanks": 3,
+          "cue": 1,
+          "destination": 3,
+          "energy": 106,
+          "gather": 1,
+          "life": 532373,
+          "net": -10,
+          "previous_rule": 1,
+          "previous_sign": -1,
+          "rule": 0,
+          "shock": 0,
+          "sign": -1,
+          "slot": 241,
+          "state": 7,
+          "tick": 261688
+        },
+        "next_action": {
+          "cue": -1,
+          "destination": 3,
+          "energy": 96,
+          "gather": 0,
+          "net": -1,
+          "state": 3,
+          "switch_net": 6,
+          "tick": 261689
+        }
+      },
+      "exception": {
+        "loss": {
+          "birth_tick": 262051,
+          "blanks": 2,
+          "cue": 1,
+          "destination": 3,
+          "energy": 63,
+          "gather": 1,
+          "life": 534012,
+          "net": -10,
+          "previous_rule": 1,
+          "previous_sign": -1,
+          "rule": 1,
+          "shock": 1,
+          "sign": 1,
+          "slot": 9,
+          "state": 7,
+          "tick": 262117
+        },
+        "reason": "new_pause"
+      }
+    },
+    "genotype": {
+      "births": 28,
+      "choices": 3235,
+      "deaths": 1,
+      "displaced": 22,
+      "final": 5,
+      "first_returns": 403,
+      "harmful_at_state": 6,
+      "harmful_returns": 50,
+      "initial": 0,
+      "offspring": 37,
+      "started": 28
+    },
+    "state": 7
+  }
+}

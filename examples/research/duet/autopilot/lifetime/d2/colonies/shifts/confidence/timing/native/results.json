@@ -1,0 +1,297 @@
+{
+  "cpu": {
+    "attempts_failed": 0,
+    "jobs": 1,
+    "logical": 2048,
+    "physical": 2048,
+    "rows": 16,
+    "seconds": 3
+  },
+  "cuda": {
+    "attempts_failed": 0,
+    "jobs": 16,
+    "logical": 11798528,
+    "physical": 6911946,
+    "rows": 5776,
+    "seconds": 188
+  },
+  "deficit": true,
+  "invariant": {
+    "baseline": true,
+    "inactive": true
+  },
+  "panels": {
+    "a1155": {
+      "active_minus_uninformative": 1,
+      "active_only": 0,
+      "alive": {
+        "active": 2,
+        "adaptive": 64,
+        "baseline": 9,
+        "inactive": 9,
+        "masked": 46,
+        "uninformative": 1
+      },
+      "margin": -44,
+      "masked_only": 44
+    },
+    "a1515": {
+      "active_minus_uninformative": -5,
+      "active_only": 1,
+      "alive": {
+        "active": 3,
+        "adaptive": 63,
+        "baseline": 11,
+        "inactive": 11,
+        "masked": 54,
+        "uninformative": 8
+      },
+      "margin": -51,
+      "masked_only": 52
+    },
+    "a3333": {
+      "active_minus_uninformative": 2,
+      "active_only": 1,
+      "alive": {
+        "active": 3,
+        "adaptive": 63,
+        "baseline": 9,
+        "inactive": 9,
+        "masked": 46,
+        "uninformative": 1
+      },
+      "margin": -43,
+      "masked_only": 44
+    },
+    "a5151": {
+      "active_minus_uninformative": 0,
+      "active_only": 0,
+      "alive": {
+        "active": 4,
+        "adaptive": 63,
+        "baseline": 17,
+        "inactive": 17,
+        "masked": 53,
+        "uninformative": 4
+      },
+      "margin": -49,
+      "masked_only": 49
+    },
+    "a5511": {
+      "active_minus_uninformative": 0,
+      "active_only": 0,
+      "alive": {
+        "active": 2,
+        "adaptive": 63,
+        "baseline": 8,
+        "inactive": 8,
+        "masked": 44,
+        "uninformative": 2
+      },
+      "margin": -42,
+      "masked_only": 42
+    },
+    "b1155": {
+      "active_minus_uninformative": 0,
+      "active_only": 0,
+      "alive": {
+        "active": 6,
+        "adaptive": 64,
+        "baseline": 19,
+        "inactive": 19,
+        "masked": 52,
+        "uninformative": 6
+      },
+      "margin": -46,
+      "masked_only": 46
+    },
+    "b1515": {
+      "active_minus_uninformative": -6,
+      "active_only": 0,
+      "alive": {
+        "active": 3,
+        "adaptive": 62,
+        "baseline": 23,
+        "inactive": 23,
+        "masked": 58,
+        "uninformative": 9
+      },
+      "margin": -55,
+      "masked_only": 55
+    },
+    "b3333": {
+      "active_minus_uninformative": 3,
+      "active_only": 1,
+      "alive": {
+        "active": 7,
+        "adaptive": 63,
+        "baseline": 21,
+        "inactive": 21,
+        "masked": 55,
+        "uninformative": 4
+      },
+      "margin": -48,
+      "masked_only": 49
+    },
+    "b5151": {
+      "active_minus_uninformative": 3,
+      "active_only": 2,
+      "alive": {
+        "active": 15,
+        "adaptive": 59,
+        "baseline": 21,
+        "inactive": 21,
+        "masked": 60,
+        "uninformative": 12
+      },
+      "margin": -45,
+      "masked_only": 47
+    },
+    "b5511": {
+      "active_minus_uninformative": 1,
+      "active_only": 0,
+      "alive": {
+        "active": 4,
+        "adaptive": 63,
+        "baseline": 18,
+        "inactive": 18,
+        "masked": 58,
+        "uninformative": 3
+      },
+      "margin": -54,
+      "masked_only": 54
+    },
+    "pcpu": {
+      "active_minus_uninformative": 0,
+      "active_only": 0,
+      "alive": {
+        "active": 4,
+        "inactive": 4,
+        "masked": 4,
+        "uninformative": 4
+      },
+      "margin": 0,
+      "masked_only": 0
+    },
+    "pcuda": {
+      "active_minus_uninformative": 0,
+      "active_only": 0,
+      "alive": {
+        "active": 4,
+        "inactive": 4,
+        "masked": 4,
+        "uninformative": 4
+      },
+      "margin": 0,
+      "masked_only": 0
+    },
+    "x1155": {
+      "active_minus_uninformative": -2,
+      "active_only": 0,
+      "alive": {
+        "active": 2,
+        "adaptive": 56,
+        "baseline": 17,
+        "inactive": 17,
+        "masked": 53,
+        "uninformative": 4
+      },
+      "margin": -51,
+      "masked_only": 51
+    },
+    "x1515": {
+      "active_minus_uninformative": 1,
+      "active_only": 1,
+      "alive": {
+        "active": 2,
+        "adaptive": 60,
+        "baseline": 17,
+        "inactive": 17,
+        "masked": 49,
+        "uninformative": 1
+      },
+      "margin": -47,
+      "masked_only": 48
+    },
+    "x3333": {
+      "active_minus_uninformative": -1,
+      "active_only": 0,
+      "alive": {
+        "active": 1,
+        "adaptive": 55,
+        "baseline": 17,
+        "inactive": 17,
+        "masked": 49,
+        "uninformative": 2
+      },
+      "margin": -48,
+      "masked_only": 48
+    },
+    "x5151": {
+      "active_minus_uninformative": 0,
+      "active_only": 0,
+      "alive": {
+        "active": 1,
+        "adaptive": 59,
+        "baseline": 17,
+        "inactive": 17,
+        "masked": 49,
+        "uninformative": 1
+      },
+      "margin": -48,
+      "masked_only": 48
+    },
+    "x5511": {
+      "active_minus_uninformative": -3,
+      "active_only": 0,
+      "alive": {
+        "active": 0,
+        "adaptive": 60,
+        "baseline": 17,
+        "inactive": 17,
+        "masked": 54,
+        "uninformative": 3
+      },
+      "margin": -54,
+      "masked_only": 54
+    }
+  },
+  "parity_fields": [
+    "semantic_sha256",
+    "checkpoints_sha256",
+    "outcomes_sha256",
+    "source_sha256",
+    "births",
+    "deaths",
+    "mutations",
+    "extinctions",
+    "logical_world_ticks",
+    "physical_world_ticks"
+  ],
+  "phase_range": {
+    "a": {
+      "active": 2,
+      "adaptive": 1,
+      "baseline": 9,
+      "inactive": 9,
+      "masked": 10,
+      "uninformative": 7
+    },
+    "b": {
+      "active": 12,
+      "adaptive": 5,
+      "baseline": 5,
+      "inactive": 5,
+      "masked": 8,
+      "uninformative": 9
+    },
+    "x": {
+      "active": 2,
+      "adaptive": 5,
+      "baseline": 0,
+      "inactive": 0,
+      "masked": 5,
+      "uninformative": 3
+    }
+  }
+}

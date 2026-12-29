@@ -1,0 +1,40 @@
+{
+  "alternative": "Survivor changes alone could account for every local gain.",
+  "analysis_id": "duet.matched_survival.v1",
+  "arms": [
+    {
+      "arm_id": "fresh",
+      "intervention": 0,
+      "law": 0,
+      "mode": 2
+    },
+    {
+      "arm_id": "fresh_all",
+      "intervention": 1,
+      "law": 0,
+      "mode": 2
+    }
+  ],
+  "budget": {
+    "max_artifact_bytes": 4294967296,
+    "max_elapsed_seconds": 1200,
+    "max_gpu_seconds": 900,
+    "max_logical_world_ticks": 147456000
+  },
+  "challenge_ticks": 14400,
+  "control_arm": "fresh",
+  "design_role": "exploratory",
+  "engine_sha256": "134232be2ef8b2263668a2ec01992acc9f1bfad4fc58f1644ffa36100cc4ef51",
+  "falsifier": "Neither local advantage exceeds 14399 times withdrawal-only survival.",
+  "fields_per_founder": 1,
+  "founders": 1024,
+  "hypothesis": "Removal sometimes buys challenge time even where neither branch survives.",
+  "max_batch_width": 128,
+  "parent_job_id": null,
+  "parent_snapshot_id": null,
+  "prediction": "At least one disjoint group gains more ticks than possible from the extra surviving branches alone.",
+  "prefix_ticks": 57600,
+  "question": "Does withdrawing all marked wiring in fresh growth help locally at the historical 1024 cut?",
+  "question_id": "d2-local-fresh-all",
+  "template": "duet.vector4.panel.v1"
+}

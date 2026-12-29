@@ -1,0 +1,926 @@
+{
+  "families": {
+    "double": {
+      "arms": {
+        "additive": {
+          "activity": 377,
+          "both0": 4,
+          "both1": 6,
+          "both2": 5,
+          "charged": -263,
+          "complete": 6,
+          "complete0": 8,
+          "complete1": 8,
+          "complete2": 6,
+          "copies": 8,
+          "correct0": 93,
+          "correct1": 86,
+          "correct2": 85,
+          "deaths": 2,
+          "energy_deaths": 0,
+          "entry_loss": 0,
+          "exposed0": 128,
+          "exposed1": 128,
+          "exposed2": 126,
+          "gained": 1446,
+          "health_deaths": 2,
+          "last0": 48,
+          "last1": 48,
+          "last2": 46,
+          "live": 510,
+          "lost": 816,
+          "net": 247,
+          "survived": 6,
+          "upkeep": 6
+        },
+        "frozen": {
+          "activity": 143,
+          "both0": 5,
+          "both1": 5,
+          "both2": 2,
+          "charged": -618,
+          "complete": 2,
+          "complete0": 5,
+          "complete1": 5,
+          "complete2": 2,
+          "copies": 8,
+          "correct0": 64,
+          "correct1": 16,
+          "correct2": 16,
+          "deaths": 6,
+          "energy_deaths": 6,
+          "entry_loss": 0,
+          "exposed0": 119,
+          "exposed1": 80,
+          "exposed2": 32,
+          "gained": 336,
+          "health_deaths": 0,
+          "last0": 32,
+          "last1": 8,
+          "last2": 8,
+          "live": 285,
+          "lost": 522,
+          "net": -333,
+          "survived": 2,
+          "upkeep": 4
+        },
+        "full": {
+          "activity": 251,
+          "both0": 8,
+          "both1": 8,
+          "both2": 6,
+          "charged": 499,
+          "complete": 6,
+          "complete0": 8,
+          "complete1": 8,
+          "complete2": 6,
+          "copies": 8,
+          "correct0": 122,
+          "correct1": 106,
+          "correct2": 110,
+          "deaths": 2,
+          "energy_deaths": 0,
+          "entry_loss": 0,
+          "exposed0": 128,
+          "exposed1": 128,
+          "exposed2": 126,
+          "gained": 1386,
+          "health_deaths": 2,
+          "last0": 64,
+          "last1": 64,
+          "last2": 62,
+          "live": 510,
+          "lost": 120,
+          "net": 1009,
+          "survived": 6,
+          "upkeep": 6
+        },
+        "inverted": {
+          "activity": 257,
+          "both0": 8,
+          "both1": 8,
+          "both2": 6,
+          "charged": 721,
+          "complete": 6,
+          "complete0": 8,
+          "complete1": 8,
+          "complete2": 6,
+          "copies": 8,
+          "correct0": 122,
+          "correct1": 128,
+          "correct2": 126,
+          "deaths": 2,
+          "energy_deaths": 0,
+          "entry_loss": 0,
+          "exposed0": 128,
+          "exposed1": 128,
+          "exposed2": 126,
+          "gained": 1518,
+          "health_deaths": 2,
+          "last0": 64,
+          "last1": 64,
+          "last2": 62,
+          "live": 510,
+          "lost": 24,
+          "net": 1231,
+          "survived": 6,
+          "upkeep": 6
+        },
+        "nonpositive": {
+          "activity": 174,
+          "both0": 8,
+          "both1": 8,
+          "both2": 6,
+          "charged": -690,
+          "complete": 6,
+          "complete0": 8,
+          "complete1": 8,
+          "complete2": 6,
+          "copies": 8,
+          "correct0": 64,
+          "correct1": 64,
+          "correct2": 63,
+          "deaths": 2,
+          "energy_deaths": 0,
+          "entry_loss": 0,
+          "exposed0": 128,
+          "exposed1": 128,
+          "exposed2": 126,
+          "gained": 522,
+          "health_deaths": 2,
+          "last0": 32,
+          "last1": 32,
+          "last2": 31,
+          "live": 510,
+          "lost": 522,
+          "net": -180,
+          "survived": 6,
+          "upkeep": 6
+        },
+        "scrambled": {
+          "activity": 219,
+          "both0": 8,
+          "both1": 8,
+          "both2": 5,
+          "charged": -584,
+          "complete": 5,
+          "complete0": 8,
+          "complete1": 8,
+          "complete2": 5,
+          "copies": 8,
+          "correct0": 72,
+          "correct1": 67,
+          "correct2": 68,
+          "deaths": 3,
+          "energy_deaths": 1,
+          "entry_loss": 0,
+          "exposed0": 128,
+          "exposed1": 128,
+          "exposed2": 113,
+          "gained": 726,
+          "health_deaths": 2,
+          "last0": 36,
+          "last1": 35,
+          "last2": 32,
+          "live": 497,
+          "lost": 588,
+          "net": -87,
+          "survived": 5,
+          "upkeep": 6
+        }
+      },
+      "final_eight": true,
+      "paired": {
+        "additive": {
+          "by_body": {
+            "correct1": [
+              4,
+              0,
+              0
+            ],
+            "correct2": [
+              4,
+              0,
+              0
+            ],
+            "net": [
+              4,
+              0,
+              0
+            ]
+          },
+          "by_copy": {
+            "correct1": [
+              4,
+              2,
+              2
+            ],
+            "correct2": [
+              4,
+              3,
+              1
+            ],
+            "net": [
+              8,
+              0,
+              0
+            ]
+          },
+          "delta": {
+            "charged": 762,
+            "complete": 0,
+            "correct0": 29,
+            "correct1": 20,
+            "correct2": 25,
+            "deaths": 0,
+            "full_charge_only": 252,
+            "last0": 16,
+            "last1": 16,
+            "last2": 16,
+            "live": 0,
+            "net": 762,
+            "survived": 0
+          }
+        },
+        "frozen": {
+          "by_body": {
+            "correct1": [
+              4,
+              0,
+              0
+            ],
+            "correct2": [
+              4,
+              0,
+              0
+            ],
+            "net": [
+              4,
+              0,
+              0
+            ]
+          },
+          "by_copy": {
+            "correct1": [
+              7,
+              0,
+              1
+            ],
+            "correct2": [
+              7,
+              0,
+              1
+            ],
+            "net": [
+              8,
+              0,
+              0
+            ]
+          },
+          "delta": {
+            "charged": 1117,
+            "complete": 4,
+            "correct0": 58,
+            "correct1": 90,
+            "correct2": 94,
+            "deaths": -4,
+            "full_charge_only": 832,
+            "last0": 32,
+            "last1": 56,
+            "last2": 54,
+            "live": 225,
+            "net": 1342,
+            "survived": 4
+          }
+        },
+        "inverted": {
+          "by_body": {
+            "correct1": [
+              0,
+              0,
+              4
+            ],
+            "correct2": [
+              0,
+              0,
+              4
+            ],
+            "net": [
+              0,
+              0,
+              4
+            ]
+          },
+          "by_copy": {
+            "correct1": [
+              0,
+              0,
+              8
+            ],
+            "correct2": [
+              0,
+              0,
+              8
+            ],
+            "net": [
+              0,
+              0,
+              8
+            ]
+          },
+          "delta": {
+            "charged": -222,
+            "complete": 0,
+            "correct0": 0,
+            "correct1": -22,
+            "correct2": -16,
+            "deaths": 0,
+            "full_charge_only": -732,
+            "last0": 0,
+            "last1": 0,
+            "last2": 0,
+            "live": 0,
+            "net": -222,
+            "survived": 0
+          }
+        },
+        "nonpositive": {
+          "by_body": {
+            "correct1": [
+              4,
+              0,
+              0
+            ],
+            "correct2": [
+              4,
+              0,
+              0
+            ],
+            "net": [
+              4,
+              0,
+              0
+            ]
+          },
+          "by_copy": {
+            "correct1": [
+              8,
+              0,
+              0
+            ],
+            "correct2": [
+              8,
+              0,
+              0
+            ],
+            "net": [
+              8,
+              0,
+              0
+            ]
+          },
+          "delta": {
+            "charged": 1189,
+            "complete": 0,
+            "correct0": 58,
+            "correct1": 42,
+            "correct2": 47,
+            "deaths": 0,
+            "full_charge_only": 679,
+            "last0": 32,
+            "last1": 32,
+            "last2": 31,
+            "live": 0,
+            "net": 1189,
+            "survived": 0
+          }
+        },
+        "scrambled": {
+          "by_body": {
+            "correct1": [
+              4,
+              0,
+              0
+            ],
+            "correct2": [
+              4,
+              0,
+              0
+            ],
+            "net": [
+              4,
+              0,
+              0
+            ]
+          },
+          "by_copy": {
+            "correct1": [
+              8,
+              0,
+              0
+            ],
+            "correct2": [
+              8,
+              0,
+              0
+            ],
+            "net": [
+              8,
+              0,
+              0
+            ]
+          },
+          "delta": {
+            "charged": 1083,
+            "complete": 1,
+            "correct0": 50,
+            "correct1": 39,
+            "correct2": 42,
+            "deaths": -1,
+            "full_charge_only": 586,
+            "last0": 28,
+            "last1": 29,
+            "last2": 30,
+            "live": 13,
+            "net": 1096,
+            "survived": 1
+          }
+        }
+      },
+      "prediction": true,
+      "ten_points": true
+    },
+    "single": {
+      "arms": {
+        "additive": {
+          "activity": 382,
+          "both0": 4,
+          "both1": 7,
+          "both2": 4,
+          "charged": -190,
+          "complete": 6,
+          "complete0": 8,
+          "complete1": 8,
+          "complete2": 6,
+          "copies": 8,
+          "correct0": 96,
+          "correct1": 89,
+          "correct2": 92,
+          "deaths": 2,
+          "energy_deaths": 0,
+          "entry_loss": 0,
+          "exposed0": 128,
+          "exposed1": 128,
+          "exposed2": 126,
+          "gained": 1500,
+          "health_deaths": 2,
+          "last0": 48,
+          "last1": 48,
+          "last2": 46,
+          "live": 510,
+          "lost": 792,
+          "net": 320,
+          "survived": 6,
+          "upkeep": 6
+        },
+        "frozen": {
+          "activity": 153,
+          "both0": 5,
+          "both1": 5,
+          "both2": 2,
+          "charged": -636,
+          "complete": 2,
+          "complete0": 5,
+          "complete1": 5,
+          "complete2": 2,
+          "copies": 8,
+          "correct0": 64,
+          "correct1": 16,
+          "correct2": 16,
+          "deaths": 6,
+          "energy_deaths": 6,
+          "entry_loss": 0,
+          "exposed0": 118,
+          "exposed1": 80,
+          "exposed2": 32,
+          "gained": 372,
+          "health_deaths": 0,
+          "last0": 32,
+          "last1": 8,
+          "last2": 8,
+          "live": 304,
+          "lost": 546,
+          "net": -332,
+          "survived": 2,
+          "upkeep": 5
+        },
+        "full": {
+          "activity": 259,
+          "both0": 8,
+          "both1": 8,
+          "both2": 6,
+          "charged": 539,
+          "complete": 6,
+          "complete0": 8,
+          "complete1": 8,
+          "complete2": 6,
+          "copies": 8,
+          "correct0": 119,
+          "correct1": 114,
+          "correct2": 113,
+          "deaths": 2,
+          "energy_deaths": 0,
+          "entry_loss": 0,
+          "exposed0": 128,
+          "exposed1": 128,
+          "exposed2": 126,
+          "gained": 1434,
+          "health_deaths": 2,
+          "last0": 64,
+          "last1": 64,
+          "last2": 62,
+          "live": 510,
+          "lost": 120,
+          "net": 1049,
+          "survived": 6,
+          "upkeep": 6
+        },
+        "inverted": {
+          "activity": 254,
+          "both0": 8,
+          "both1": 8,
+          "both2": 6,
+          "charged": 706,
+          "complete": 6,
+          "complete0": 8,
+          "complete1": 8,
+          "complete2": 6,
+          "copies": 8,
+          "correct0": 119,
+          "correct1": 128,
+          "correct2": 126,
+          "deaths": 2,
+          "energy_deaths": 0,
+          "entry_loss": 0,
+          "exposed0": 128,
+          "exposed1": 128,
+          "exposed2": 126,
+          "gained": 1500,
+          "health_deaths": 2,
+          "last0": 64,
+          "last1": 64,
+          "last2": 62,
+          "live": 510,
+          "lost": 24,
+          "net": 1216,
+          "survived": 6,
+          "upkeep": 6
+        },
+        "nonpositive": {
+          "activity": 304,
+          "both0": 8,
+          "both1": 8,
+          "both2": 3,
+          "charged": -791,
+          "complete": 3,
+          "complete0": 8,
+          "complete1": 8,
+          "complete2": 3,
+          "copies": 8,
+          "correct0": 64,
+          "correct1": 64,
+          "correct2": 41,
+          "deaths": 5,
+          "energy_deaths": 4,
+          "entry_loss": 0,
+          "exposed0": 128,
+          "exposed1": 128,
+          "exposed2": 85,
+          "gained": 906,
+          "health_deaths": 1,
+          "last0": 32,
+          "last1": 32,
+          "last2": 17,
+          "live": 469,
+          "lost": 918,
+          "net": -322,
+          "survived": 3,
+          "upkeep": 6
+        },
+        "scrambled": {
+          "activity": 194,
+          "both0": 8,
+          "both1": 3,
+          "both2": 1,
+          "charged": -795,
+          "complete": 1,
+          "complete0": 8,
+          "complete1": 3,
+          "complete2": 1,
+          "copies": 8,
+          "correct0": 48,
+          "correct1": 35,
+          "correct2": 10,
+          "deaths": 7,
+          "energy_deaths": 7,
+          "entry_loss": 0,
+          "exposed0": 128,
+          "exposed1": 91,
+          "exposed2": 27,
+          "gained": 438,
+          "health_deaths": 0,
+          "last0": 21,
+          "last1": 13,
+          "last2": 5,
+          "live": 309,
+          "lost": 726,
+          "net": -486,
+          "survived": 1,
+          "upkeep": 4
+        }
+      },
+      "final_eight": true,
+      "paired": {
+        "additive": {
+          "by_body": {
+            "correct1": [
+              4,
+              0,
+              0
+            ],
+            "correct2": [
+              4,
+              0,
+              0
+            ],
+            "net": [
+              4,
+              0,
+              0
+            ]
+          },
+          "by_copy": {
+            "correct1": [
+              4,
+              3,
+              1
+            ],
+            "correct2": [
+              4,
+              1,
+              3
+            ],
+            "net": [
+              8,
+              0,
+              0
+            ]
+          },
+          "delta": {
+            "charged": 729,
+            "complete": 0,
+            "correct0": 23,
+            "correct1": 25,
+            "correct2": 21,
+            "deaths": 0,
+            "full_charge_only": 219,
+            "last0": 16,
+            "last1": 16,
+            "last2": 16,
+            "live": 0,
+            "net": 729,
+            "survived": 0
+          }
+        },
+        "frozen": {
+          "by_body": {
+            "correct1": [
+              4,
+              0,
+              0
+            ],
+            "correct2": [
+              4,
+              0,
+              0
+            ],
+            "net": [
+              4,
+              0,
+              0
+            ]
+          },
+          "by_copy": {
+            "correct1": [
+              7,
+              0,
+              1
+            ],
+            "correct2": [
+              7,
+              0,
+              1
+            ],
+            "net": [
+              8,
+              0,
+              0
+            ]
+          },
+          "delta": {
+            "charged": 1175,
+            "complete": 4,
+            "correct0": 55,
+            "correct1": 98,
+            "correct2": 97,
+            "deaths": -4,
+            "full_charge_only": 871,
+            "last0": 32,
+            "last1": 56,
+            "last2": 54,
+            "live": 206,
+            "net": 1381,
+            "survived": 4
+          }
+        },
+        "inverted": {
+          "by_body": {
+            "correct1": [
+              0,
+              0,
+              4
+            ],
+            "correct2": [
+              0,
+              0,
+              4
+            ],
+            "net": [
+              0,
+              0,
+              4
+            ]
+          },
+          "by_copy": {
+            "correct1": [
+              0,
+              0,
+              8
+            ],
+            "correct2": [
+              0,
+              0,
+              8
+            ],
+            "net": [
+              0,
+              0,
+              8
+            ]
+          },
+          "delta": {
+            "charged": -167,
+            "complete": 0,
+            "correct0": 0,
+            "correct1": -14,
+            "correct2": -13,
+            "deaths": 0,
+            "full_charge_only": -677,
+            "last0": 0,
+            "last1": 0,
+            "last2": 0,
+            "live": 0,
+            "net": -167,
+            "survived": 0
+          }
+        },
+        "nonpositive": {
+          "by_body": {
+            "correct1": [
+              4,
+              0,
+              0
+            ],
+            "correct2": [
+              4,
+              0,
+              0
+            ],
+            "net": [
+              4,
+              0,
+              0
+            ]
+          },
+          "by_copy": {
+            "correct1": [
+              8,
+              0,
+              0
+            ],
+            "correct2": [
+              8,
+              0,
+              0
+            ],
+            "net": [
+              8,
+              0,
+              0
+            ]
+          },
+          "delta": {
+            "charged": 1330,
+            "complete": 3,
+            "correct0": 55,
+            "correct1": 50,
+            "correct2": 72,
+            "deaths": -3,
+            "full_charge_only": 861,
+            "last0": 32,
+            "last1": 32,
+            "last2": 45,
+            "live": 41,
+            "net": 1371,
+            "survived": 3
+          }
+        },
+        "scrambled": {
+          "by_body": {
+            "correct1": [
+              4,
+              0,
+              0
+            ],
+            "correct2": [
+              4,
+              0,
+              0
+            ],
+            "net": [
+              4,
+              0,
+              0
+            ]
+          },
+          "by_copy": {
+            "correct1": [
+              8,
+              0,
+              0
+            ],
+            "correct2": [
+              8,
+              0,
+              0
+            ],
+            "net": [
+              8,
+              0,
+              0
+            ]
+          },
+          "delta": {
+            "charged": 1334,
+            "complete": 5,
+            "correct0": 71,
+            "correct1": 79,
+            "correct2": 103,
+            "deaths": -5,
+            "full_charge_only": 1025,
+            "last0": 43,
+            "last1": 51,
+            "last2": 57,
+            "live": 201,
+            "net": 1535,
+            "survived": 5
+          }
+        }
+      },
+      "prediction": true,
+      "ten_points": true
+    }
+  },
+  "native": {
+    "plan_sha256": "858dac45a809906aadd69b34fa6ce35bdf8f78f25a5ebee454671e210552962e",
+    "readout_sha256": "877df22e982f7b4b06539e35cdafea194a7d13b072d6ae9859a3a41256d3490e",
+    "reference_sha256": "a1e86449a1d7161a12e65505095c92a383155bfb20a09e1a67345233b0c3203d",
+    "schedules_sha256": "814bb8cfdbcad8073f272c89e279a8b2819f40d4cc8e000f69a7c860319848b4",
+    "selection_sha256": "df50b6d6b8b699a7b717cb70596c9eda65f11c729616eaf269f1bd0a3bd19867",
+    "sources": {
+      "alt": "02e8f3ff2ce2d65dd48c9ad9cd5713b30ff12044dcaf8361eac6e6578453f3ae",
+      "main": "7936dc0f42bce9ff5391b63654f45bf3e8330e9e16133471580b00e2fd9f61a4"
+    },
+    "transcript_sha256": "d2ecda7fca3cc0e2b21139058a3ae317d0f7dcd004e60ea26369a90671344055"
+  },
+  "selection": {
+    "additive": {
+      "A": 7,
+      "T": 102
+    },
+    "full": {
+      "A": 6,
+      "T": 100
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "12000009": {
+    "birth": 262068,
+    "code": "41410147210712011215060016450732134371336045232526061044",
+    "decisions": 76,
+    "end": "live",
+    "example": null,
+    "genotype_births": 1,
+    "last": 262144,
+    "life": 608023,
+    "losses_after_high": 0,
+    "offspring": 0
+  },
+  "12000095": {
+    "birth": 261238,
+    "code": "11141431340007052370020527373343320445177763502331704570",
+    "decisions": 661,
+    "end": "out",
+    "example": {
+      "more": {
+        "after": 0,
+        "alternative": -10,
+        "before": 65,
+        "birth": 261238,
+        "counterfactual_state": 3,
+        "cue": -1,
+        "gather": 0,
+        "life": 596708,
+        "net": -1,
+        "next_cue": 1,
+        "next_hidden": 1,
+        "next_paid": -1,
+        "paid": 1,
+        "slot": 159,
+        "state": 2,
+        "streak": 4,
+        "table": 1,
+        "tick": 261512,
+        "underlying": 1
+      },
+      "one": {
+        "after": 3,
+        "alternative": 9,
+        "before": 77,
+        "birth": 261238,
+        "counterfactual_state": 0,
+        "cue": -1,
+        "gather": 0,
+        "life": 596708,
+        "net": -1,
+        "next_cue": -1,
+        "next_hidden": -1,
+        "next_paid": -1,
+        "paid": 1,
+        "slot": 159,
+        "state": 4,
+        "streak": 1,
+        "table": 1,
+        "tick": 261282,
+        "underlying": -1
+      }
+    },
+    "genotype_births": 46,
+    "last": 261899,
+    "life": 596708,
+    "losses_after_high": null,
+    "offspring": 7
+  }
+}

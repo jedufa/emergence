@@ -1,0 +1,571 @@
+{
+  "before_first": {
+    "adjacent": 224,
+    "anywhere": {
+      "deficit": true,
+      "mean": 91421.607038,
+      "tenfold": true
+    },
+    "awarded": 0,
+    "births": 18057,
+    "eligible": 3,
+    "exact": 0,
+    "first": {
+      "adjacent": 59925,
+      "eligible": 59935,
+      "opposite": 59925,
+      "ready": 59925
+    },
+    "mutual": 0,
+    "occupied": 3760485,
+    "occupied_sites": {
+      "deficit": true,
+      "mean": 122246.10552,
+      "tenfold": true
+    },
+    "opposite": 149,
+    "possible": 23381076,
+    "ready": 36,
+    "space": 0,
+    "ticks": 5828
+  },
+  "bins": [
+    {
+      "adjacent": 0,
+      "anywhere": {
+        "deficit": true,
+        "mean": 571.812317,
+        "tenfold": true
+      },
+      "awarded": 0,
+      "births": 4151,
+      "eligible": 0,
+      "exact": 0,
+      "first": {},
+      "mutual": 0,
+      "occupied": 803119,
+      "occupied_sites": {
+        "deficit": true,
+        "mean": 808.155825,
+        "tenfold": true
+      },
+      "opposite": 0,
+      "possible": 146241,
+      "ready": 0,
+      "space": 0,
+      "ticks": 1440
+    },
+    {
+      "adjacent": 565,
+      "anywhere": {
+        "deficit": true,
+        "mean": 3506.744868,
+        "tenfold": false
+      },
+      "awarded": 5,
+      "births": 4495,
+      "eligible": 27,
+      "exact": 1,
+      "first": {
+        "adjacent": 59801,
+        "awarded": 59812,
+        "eligible": 59812,
+        "exact": 59824,
+        "mutual": 59812,
+        "opposite": 59801,
+        "ready": 59812,
+        "space": 59812
+      },
+      "mutual": 8,
+      "occupied": 910341,
+      "occupied_sites": {
+        "deficit": true,
+        "mean": 4761.545441,
+        "tenfold": false
+      },
+      "opposite": 316,
+      "possible": 896850,
+      "ready": 88,
+      "space": 8,
+      "ticks": 1440
+    },
+    {
+      "adjacent": 0,
+      "anywhere": {
+        "deficit": true,
+        "mean": 9252.54741,
+        "tenfold": true
+      },
+      "awarded": 0,
+      "births": 4428,
+      "eligible": 0,
+      "exact": 0,
+      "first": {},
+      "mutual": 0,
+      "occupied": 895583,
+      "occupied_sites": {
+        "deficit": true,
+        "mean": 12604.53145,
+        "tenfold": true
+      },
+      "opposite": 0,
+      "possible": 2366339,
+      "ready": 0,
+      "space": 0,
+      "ticks": 1440
+    },
+    {
+      "adjacent": 0,
+      "anywhere": {
+        "deficit": true,
+        "mean": 15684.742913,
+        "tenfold": true
+      },
+      "awarded": 0,
+      "births": 4493,
+      "eligible": 0,
+      "exact": 0,
+      "first": {},
+      "mutual": 0,
+      "occupied": 925961,
+      "occupied_sites": {
+        "deficit": true,
+        "mean": 20810.473463,
+        "tenfold": true
+      },
+      "opposite": 0,
+      "possible": 4011373,
+      "ready": 0,
+      "space": 0,
+      "ticks": 1440
+    },
+    {
+      "adjacent": 68,
+      "anywhere": {
+        "deficit": true,
+        "mean": 34166.494624,
+        "tenfold": true
+      },
+      "awarded": 0,
+      "births": 4440,
+      "eligible": 0,
+      "exact": 0,
+      "first": {
+        "adjacent": 64474,
+        "opposite": 64474
+      },
+      "mutual": 0,
+      "occupied": 953208,
+      "occupied_sites": {
+        "deficit": true,
+        "mean": 45865.114674,
+        "tenfold": true
+      },
+      "opposite": 68,
+      "possible": 8738081,
+      "ready": 0,
+      "space": 0,
+      "ticks": 1440
+    },
+    {
+      "adjacent": 190,
+      "anywhere": {
+        "deficit": true,
+        "mean": 42798.103617,
+        "tenfold": true
+      },
+      "awarded": 2,
+      "births": 4363,
+      "eligible": 13,
+      "exact": 0,
+      "first": {
+        "adjacent": 65742,
+        "awarded": 65753,
+        "eligible": 65753,
+        "mutual": 65753,
+        "opposite": 65742,
+        "ready": 65753,
+        "space": 65753
+      },
+      "mutual": 13,
+      "occupied": 944472,
+      "occupied_sites": {
+        "deficit": true,
+        "mean": 57104.228622,
+        "tenfold": true
+      },
+      "opposite": 186,
+      "possible": 10945615,
+      "ready": 13,
+      "space": 2,
+      "ticks": 1440
+    },
+    {
+      "adjacent": 3117,
+      "anywhere": {
+        "deficit": true,
+        "mean": 61096.160313,
+        "tenfold": true
+      },
+      "awarded": 6,
+      "births": 4335,
+      "eligible": 246,
+      "exact": 4,
+      "first": {
+        "adjacent": 66241,
+        "awarded": 67568,
+        "eligible": 66634,
+        "exact": 67610,
+        "mutual": 67509,
+        "opposite": 66241,
+        "ready": 66558,
+        "space": 67509
+      },
+      "mutual": 123,
+      "occupied": 984903,
+      "occupied_sites": {
+        "deficit": true,
+        "mean": 82692.526229,
+        "tenfold": true
+      },
+      "opposite": 1306,
+      "possible": 15625343,
+      "ready": 699,
+      "space": 72,
+      "ticks": 1440
+    },
+    {
+      "adjacent": 14135,
+      "anywhere": {
+        "deficit": true,
+        "mean": 52799.718475,
+        "tenfold": false
+      },
+      "awarded": 80,
+      "births": 4335,
+      "eligible": 743,
+      "exact": 31,
+      "first": {
+        "adjacent": 67681,
+        "awarded": 67682,
+        "eligible": 67682,
+        "exact": 67682,
+        "mutual": 67682,
+        "opposite": 67681,
+        "ready": 67682,
+        "space": 67682
+      },
+      "mutual": 507,
+      "occupied": 946419,
+      "occupied_sites": {
+        "deficit": true,
+        "mean": 69108.329069,
+        "tenfold": false
+      },
+      "opposite": 7573,
+      "possible": 13503528,
+      "ready": 2028,
+      "space": 306,
+      "ticks": 1440
+    },
+    {
+      "adjacent": 34934,
+      "anywhere": {
+        "deficit": true,
+        "mean": 69414.373412,
+        "tenfold": false
+      },
+      "awarded": 137,
+      "births": 4317,
+      "eligible": 1691,
+      "exact": 47,
+      "first": {
+        "adjacent": 69121,
+        "awarded": 69157,
+        "eligible": 69122,
+        "exact": 69193,
+        "mutual": 69123,
+        "opposite": 69121,
+        "ready": 69122,
+        "space": 69156
+      },
+      "mutual": 951,
+      "occupied": 959957,
+      "occupied_sites": {
+        "deficit": true,
+        "mean": 92176.527832,
+        "tenfold": false
+      },
+      "opposite": 15415,
+      "possible": 17752726,
+      "ready": 6814,
+      "space": 412,
+      "ticks": 1440
+    },
+    {
+      "adjacent": 12082,
+      "anywhere": {
+        "deficit": true,
+        "mean": 49559.163245,
+        "tenfold": false
+      },
+      "awarded": 60,
+      "births": 4389,
+      "eligible": 479,
+      "exact": 24,
+      "first": {
+        "adjacent": 70561,
+        "awarded": 70564,
+        "eligible": 70561,
+        "exact": 70606,
+        "mutual": 70561,
+        "opposite": 70561,
+        "ready": 70561,
+        "space": 70564
+      },
+      "mutual": 338,
+      "occupied": 954825,
+      "occupied_sites": {
+        "deficit": true,
+        "mean": 66146.199138,
+        "tenfold": false
+      },
+      "opposite": 5171,
+      "possible": 12674756,
+      "ready": 2337,
+      "space": 198,
+      "ticks": 1440
+    }
+  ],
+  "complete": {
+    "adjacent": 65091,
+    "anywhere": {
+      "deficit": true,
+      "mean": 338849.861193,
+      "tenfold": false
+    },
+    "awarded": 290,
+    "births": 43746,
+    "eligible": 3199,
+    "exact": 107,
+    "first": {
+      "adjacent": 59801,
+      "awarded": 59812,
+      "eligible": 59812,
+      "exact": 59824,
+      "mutual": 59812,
+      "opposite": 59801,
+      "ready": 59812,
+      "space": 59812
+    },
+    "mutual": 1940,
+    "occupied": 9278788,
+    "occupied_sites": {
+      "deficit": true,
+      "mean": 452077.631742,
+      "tenfold": false
+    },
+    "opposite": 30035,
+    "possible": 86660852,
+    "ready": 11979,
+    "space": 998,
+    "ticks": 14400
+  },
+  "groups": {
+    "1": {
+      "all": {
+        "deficit": 262,
+        "events": 436,
+        "tenfold": 108,
+        "totals": {
+          "adjacent": 173478,
+          "anywhere": {
+            "deficit": true,
+            "mean": 1443203.569892,
+            "tenfold": false
+          },
+          "births": 445474,
+          "first": {},
+          "occupied": 92668222,
+          "occupied_sites": {
+            "deficit": true,
+            "mean": 1938998.755958,
+            "tenfold": true
+          },
+          "possible": 369099313,
+          "ticks": 145761
+        }
+      },
+      "without_longest": {
+        "deficit": 261,
+        "events": 435,
+        "tenfold": 107,
+        "totals": {
+          "adjacent": 171177,
+          "anywhere": {
+            "deficit": true,
+            "mean": 1280201.73607,
+            "tenfold": false
+          },
+          "births": 421849,
+          "first": {},
+          "occupied": 87654215,
+          "occupied_sites": {
+            "deficit": true,
+            "mean": 1719975.038,
+            "tenfold": true
+          },
+          "possible": 327411594,
+          "ticks": 138075
+        }
+      }
+    },
+    "305": {
+      "all": {
+        "deficit": 98,
+        "events": 115,
+        "tenfold": 57,
+        "totals": {
+          "adjacent": 92928,
+          "anywhere": {
+            "deficit": true,
+            "mean": 1179374.819159,
+            "tenfold": true
+          },
+          "births": 352880,
+          "first": {},
+          "occupied": 73563717,
+          "occupied_sites": {
+            "deficit": true,
+            "mean": 1584891.50064,
+            "tenfold": true
+          },
+          "possible": 301625110,
+          "ticks": 114742
+        }
+      },
+      "without_longest": {
+        "deficit": 97,
+        "events": 114,
+        "tenfold": 56,
+        "totals": {
+          "adjacent": 90627,
+          "anywhere": {
+            "deficit": true,
+            "mean": 1016372.985337,
+            "tenfold": true
+          },
+          "births": 329255,
+          "first": {},
+          "occupied": 68549710,
+          "occupied_sites": {
+            "deficit": true,
+            "mean": 1365867.782683,
+            "tenfold": true
+          },
+          "possible": 259937391,
+          "ticks": 107056
+        }
+      }
+    },
+    "56": {
+      "all": {
+        "deficit": 206,
+        "events": 304,
+        "tenfold": 94,
+        "totals": {
+          "adjacent": 162380,
+          "anywhere": {
+            "deficit": true,
+            "mean": 1418215.092864,
+            "tenfold": false
+          },
+          "births": 436579,
+          "first": {},
+          "occupied": 90887733,
+          "occupied_sites": {
+            "deficit": true,
+            "mean": 1905853.655888,
+            "tenfold": true
+          },
+          "possible": 362708510,
+          "ticks": 142747
+        }
+      },
+      "without_longest": {
+        "deficit": 205,
+        "events": 303,
+        "tenfold": 93,
+        "totals": {
+          "adjacent": 160079,
+          "anywhere": {
+            "deficit": true,
+            "mean": 1255213.259042,
+            "tenfold": false
+          },
+          "births": 412954,
+          "first": {},
+          "occupied": 85873726,
+          "occupied_sites": {
+            "deficit": true,
+            "mean": 1686829.937931,
+            "tenfold": true
+          },
+          "possible": 321020791,
+          "ticks": 135061
+        }
+      }
+    }
+  },
+  "native": {
+    "actors": 7107573,
+    "births": 43746,
+    "frames": 14400,
+    "observer_sha256": "ac65e21d85f3211c528e0d3627304946ea4708ecbf92ad9099bd1e1d05753787",
+    "plan_sha256": "b258b1f2eec58b8783312dda90d21472550b733101f52e1e052bf1eb31762e98",
+    "records": {
+      "births.bin": "79c2b271a59999d7710e7365af2644f5d16be0727852a573d65339470fdde273",
+      "mating.bin": "642ea215e25fc4b51e26d81c013eaddf09fa14608b8cbf62fb855e170331fe29"
+    },
+    "sources": {
+      "alt": "2a0be1284cb72d0710f9a7a74be1244b3ee5c61c18e6ba03c3061f7bf561cede",
+      "main": "c68cfc45a12b379d34cae496ff02c879213d71a33af97d761e0e5dc03a704167"
+    },
+    "ticks_without_births": 694,
+    "transmission_sha256": "59f499b757945dcd7122ad194076fe72407aadef10d988762c40b77c9129c7e7"
+  },
+  "primary": {
+    "adjacent": 2301,
+    "anywhere": {
+      "deficit": true,
+      "mean": 163001.833822,
+      "tenfold": true
+    },
+    "awarded": 4,
+    "births": 23625,
+    "eligible": 112,
+    "exact": 1,
+    "first": {
+      "adjacent": 59925,
+      "awarded": 65753,
+      "eligible": 59935,
+      "exact": 67610,
+      "mutual": 65753,
+      "opposite": 59925,
+      "ready": 59925,
+      "space": 65753
+    },
+    "mutual": 90,
+    "occupied": 5014007,
+    "occupied_sites": {
+      "deficit": true,
+      "mean": 219023.717957,
+      "tenfold": true
+    },
+    "opposite": 909,
+    "possible": 41687719,
+    "ready": 520,
+    "space": 65,
+    "ticks": 7686
+  }
+}

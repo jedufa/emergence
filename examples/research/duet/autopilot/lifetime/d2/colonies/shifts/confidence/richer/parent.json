@@ -1,0 +1,98 @@
+{
+  "exposed": {
+    "against": {
+      "ablate": {
+        "losses": 881,
+        "mean": 8.600341796875,
+        "n": 4096,
+        "paired_se": 0.551616,
+        "ties": 1400,
+        "total": 35227,
+        "wins": 1815
+      },
+      "parent": {
+        "losses": 1459,
+        "mean": -4.238525390625,
+        "n": 4096,
+        "paired_se": 0.506999,
+        "ties": 1624,
+        "total": -17361,
+        "wins": 1013
+      }
+    },
+    "alive": {
+      "ablate": 3659,
+      "intact": 3688,
+      "parent": 3699
+    },
+    "net": {
+      "ablate": 726346,
+      "intact": 761573,
+      "parent": 778934
+    }
+  },
+  "matched": {
+    "against": {
+      "ablate": {
+        "losses": 1983,
+        "mean": -10.16064453125,
+        "n": 4096,
+        "paired_se": 0.472571,
+        "ties": 1405,
+        "total": -41618,
+        "wins": 708
+      },
+      "parent": {
+        "losses": 711,
+        "mean": 9.10107421875,
+        "n": 4096,
+        "paired_se": 0.478433,
+        "ties": 1522,
+        "total": 37278,
+        "wins": 1863
+      }
+    },
+    "alive": {
+      "ablate": 2900,
+      "intact": 2770,
+      "parent": 2613
+    },
+    "net": {
+      "ablate": 217056,
+      "intact": 175438,
+      "parent": 138160
+    }
+  },
+  "slow": {
+    "against": {
+      "ablate": {
+        "losses": 1213,
+        "mean": -5.98681640625,
+        "n": 4096,
+        "paired_se": 0.211526,
+        "ties": 2836,
+        "total": -24522,
+        "wins": 47
+      },
+      "parent": {
+        "losses": 21,
+        "mean": 3.642333984375,
+        "n": 4096,
+        "paired_se": 0.159751,
+        "ties": 3301,
+        "total": 14919,
+        "wins": 774
+      }
+    },
+    "alive": {
+      "ablate": 4096,
+      "intact": 4096,
+      "parent": 4096
+    },
+    "net": {
+      "ablate": 2215244,
+      "intact": 2190722,
+      "parent": 2175803
+    }
+  }
+}

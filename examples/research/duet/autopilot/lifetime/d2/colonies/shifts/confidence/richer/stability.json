@@ -1,0 +1,269 @@
+{
+  "scores": {
+    "exposed": {
+      "against": {
+        "cycle": {
+          "losses": 941,
+          "mean": 5.390380859375,
+          "n": 4096,
+          "paired_se": 0.479702,
+          "ties": 1585,
+          "total": 22079,
+          "wins": 1570
+        },
+        "reverted": {
+          "losses": 941,
+          "mean": 5.390380859375,
+          "n": 4096,
+          "paired_se": 0.479702,
+          "ties": 1585,
+          "total": 22079,
+          "wins": 1570
+        },
+        "stable": {
+          "losses": 0,
+          "mean": 0.0,
+          "n": 4096,
+          "paired_se": 0.0,
+          "ties": 4096,
+          "total": 0,
+          "wins": 0
+        }
+      },
+      "alive": {
+        "cycle": 3627,
+        "intact": 3629,
+        "reverted": 3627,
+        "stable": 3629
+      },
+      "net": {
+        "cycle": 726036,
+        "intact": 748115,
+        "reverted": 726036,
+        "stable": 748115
+      }
+    },
+    "matched": {
+      "against": {
+        "cycle": {
+          "losses": 1906,
+          "mean": -9.92724609375,
+          "n": 4096,
+          "paired_se": 0.482473,
+          "ties": 1441,
+          "total": -40662,
+          "wins": 749
+        },
+        "reverted": {
+          "losses": 1906,
+          "mean": -9.92724609375,
+          "n": 4096,
+          "paired_se": 0.482473,
+          "ties": 1441,
+          "total": -40662,
+          "wins": 749
+        },
+        "stable": {
+          "losses": 0,
+          "mean": 0.0,
+          "n": 4096,
+          "paired_se": 0.0,
+          "ties": 4096,
+          "total": 0,
+          "wins": 0
+        }
+      },
+      "alive": {
+        "cycle": 2702,
+        "intact": 2559,
+        "reverted": 2702,
+        "stable": 2559
+      },
+      "net": {
+        "cycle": 154438,
+        "intact": 113776,
+        "reverted": 154438,
+        "stable": 113776
+      }
+    },
+    "slow": {
+      "against": {
+        "cycle": {
+          "losses": 1607,
+          "mean": -8.483154296875,
+          "n": 4096,
+          "paired_se": 0.247785,
+          "ties": 2428,
+          "total": -34747,
+          "wins": 61
+        },
+        "reverted": {
+          "losses": 1607,
+          "mean": -8.483154296875,
+          "n": 4096,
+          "paired_se": 0.247785,
+          "ties": 2428,
+          "total": -34747,
+          "wins": 61
+        },
+        "stable": {
+          "losses": 0,
+          "mean": 0.0,
+          "n": 4096,
+          "paired_se": 0.0,
+          "ties": 4096,
+          "total": 0,
+          "wins": 0
+        }
+      },
+      "alive": {
+        "cycle": 4096,
+        "intact": 4096,
+        "reverted": 4096,
+        "stable": 4096
+      },
+      "net": {
+        "cycle": 2179614,
+        "intact": 2144867,
+        "reverted": 2179614,
+        "stable": 2144867
+      }
+    }
+  },
+  "variants": {
+    "actual": {
+      "code": "11141431340007052370020527373343320445177763502331704570",
+      "controlled": {
+        "strong": {
+          "energy": 86,
+          "response": "tolerate",
+          "states": [
+            4,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            4,
+            2
+          ]
+        },
+        "weak": {
+          "energy": 86,
+          "response": "switch",
+          "states": [
+            4,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            0,
+            4
+          ]
+        }
+      },
+      "ladder": [
+        "switch",
+        "tolerate",
+        "tolerate",
+        "tolerate",
+        "tolerate",
+        "tolerate"
+      ],
+      "natural": {
+        "more": {
+          "decision": 0,
+          "net": -1,
+          "states": [
+            0,
+            4,
+            2,
+            2,
+            2,
+            0
+          ]
+        },
+        "one": {
+          "decision": 0,
+          "net": -1,
+          "states": [
+            0,
+            4,
+            3
+          ]
+        }
+      }
+    },
+    "reverted": {
+      "code": "11141431340007052370000527373343320445177763502331704570",
+      "controlled": {
+        "strong": {
+          "energy": 86,
+          "response": "tolerate",
+          "states": [
+            4,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            4,
+            2
+          ]
+        },
+        "weak": {
+          "actual": 0,
+          "energy": 77,
+          "expected": 1,
+          "first_difference": 9,
+          "response": "different_action",
+          "states": [
+            4,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3
+          ]
+        }
+      },
+      "ladder": [
+        "switch",
+        "tolerate",
+        "switch",
+        "switch",
+        "tolerate",
+        "switch"
+      ],
+      "natural": {
+        "more": {
+          "decision": 1,
+          "net": -10,
+          "states": [
+            0,
+            4,
+            2,
+            0,
+            4,
+            3
+          ]
+        },
+        "one": {
+          "decision": 0,
+          "net": -1,
+          "states": [
+            0,
+            4,
+            3
+          ]
+        }
+      }
+    }
+  }
+}

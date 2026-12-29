@@ -1,0 +1,886 @@
+{
+  "unrestricted": {
+    "digest": {
+      "capture": "08c5757db2e8850b8bd38578a2071643d8c130804ed52f610822b66f8a9b27a6",
+      "all": "567d16529c2f874cd91ea72d1dafb151710057fb9bea087b96af98909165a5a1",
+      "control": "024a3d73fa5f280b7b85ae034d4b1e79926df9180a472fd32e3427745947f746"
+    },
+    "assigned": 1024,
+    "not_run": [],
+    "matched_lines": 3072,
+    "entrants": 84,
+    "extinct": 591,
+    "extinct_with_entry": 0,
+    "immediate_losses": 1,
+    "coexisting_switches": 0,
+    "parents_by_class": {
+      "0": 72,
+      "1": 12
+    },
+    "by_bit": {
+      "4": 1,
+      "7": 1,
+      "12": 2,
+      "13": 5,
+      "15": 3,
+      "16": 1,
+      "20": 5,
+      "21": 2,
+      "22": 1,
+      "23": 1,
+      "24": 2,
+      "25": 6,
+      "27": 1,
+      "28": 1,
+      "29": 2,
+      "32": 4,
+      "33": 3,
+      "35": 1,
+      "36": 3,
+      "37": 5,
+      "38": 2,
+      "39": 1,
+      "40": 3,
+      "41": 4,
+      "44": 2,
+      "45": 7,
+      "47": 1,
+      "48": 3,
+      "49": 2,
+      "50": 1,
+      "53": 1,
+      "56": 4,
+      "57": 2,
+      "58": 1
+    },
+    "tapes": 8,
+    "horizon": 128,
+    "resamples": 8192,
+    "primary": {
+      "means": {
+        "1": {
+          "pools": 84,
+          "pairs": 2688,
+          "wins": 352,
+          "losses": 35,
+          "ties": 2301,
+          "exact_births": 1.1264881,
+          "copy_births": 0.968378,
+          "exact_any_birth": 0.5643601,
+          "copy_any_birth": 0.5111607,
+          "exact_death": 0.0,
+          "copy_death": 0.0070685,
+          "exact_displaced": 0.8318452,
+          "copy_displaced": 0.8299851,
+          "exact_alive": 0.1681548,
+          "copy_alive": 0.1629464,
+          "exact_family": 1.1841518,
+          "copy_family": 0.9776786,
+          "exact_turns": 61.5137649,
+          "copy_turns": 61.249256
+        },
+        "8": {
+          "pools": 84,
+          "pairs": 2688,
+          "wins": 179,
+          "losses": 142,
+          "ties": 2367,
+          "exact_births": 0.5018601,
+          "copy_births": 0.484747,
+          "exact_any_birth": 0.3690476,
+          "copy_any_birth": 0.3552827,
+          "exact_death": 0.0085565,
+          "copy_death": 0.0230655,
+          "exact_displaced": 0.8262649,
+          "copy_displaced": 0.8147321,
+          "exact_alive": 0.1651786,
+          "copy_alive": 0.1622024,
+          "exact_family": 0.6056548,
+          "copy_family": 0.5948661,
+          "exact_turns": 61.0595238,
+          "copy_turns": 60.5204613
+        }
+      },
+      "contrasts": {
+        "1_births": {
+          "n": 84,
+          "estimate": 0.1581101,
+          "low": 0.1313244,
+          "high": 0.1856399,
+          "positive": 74,
+          "zero": 7,
+          "negative": 3
+        },
+        "1_any_birth": {
+          "n": 84,
+          "estimate": 0.0531994,
+          "low": 0.0416667,
+          "high": 0.0651042,
+          "positive": 60,
+          "zero": 21,
+          "negative": 3
+        },
+        "1_death": {
+          "n": 84,
+          "estimate": -0.0070685,
+          "low": -0.0115327,
+          "high": -0.0029762,
+          "positive": 0,
+          "zero": 73,
+          "negative": 11
+        },
+        "1_displaced": {
+          "n": 84,
+          "estimate": 0.0018601,
+          "low": -0.0022321,
+          "high": 0.0059524,
+          "positive": 14,
+          "zero": 60,
+          "negative": 10
+        },
+        "1_alive": {
+          "n": 84,
+          "estimate": 0.0052083,
+          "low": 0.0018601,
+          "high": 0.0085565,
+          "positive": 17,
+          "zero": 63,
+          "negative": 4
+        },
+        "1_family": {
+          "n": 84,
+          "estimate": 0.2064732,
+          "low": 0.1577381,
+          "high": 0.2570685,
+          "positive": 65,
+          "zero": 4,
+          "negative": 15
+        },
+        "1_turns": {
+          "n": 84,
+          "estimate": 0.2645089,
+          "low": 0.0766369,
+          "high": 0.4873512,
+          "positive": 21,
+          "zero": 56,
+          "negative": 7
+        },
+        "8_births": {
+          "n": 84,
+          "estimate": 0.0171131,
+          "low": -0.0011161,
+          "high": 0.0360863,
+          "positive": 37,
+          "zero": 18,
+          "negative": 29
+        },
+        "8_any_birth": {
+          "n": 84,
+          "estimate": 0.0137649,
+          "low": 0.0026042,
+          "high": 0.0260417,
+          "positive": 34,
+          "zero": 29,
+          "negative": 21
+        },
+        "8_death": {
+          "n": 84,
+          "estimate": -0.0145089,
+          "low": -0.0290179,
+          "high": -0.0029762,
+          "positive": 9,
+          "zero": 57,
+          "negative": 18
+        },
+        "8_displaced": {
+          "n": 84,
+          "estimate": 0.0115327,
+          "low": 0.0014881,
+          "high": 0.0249256,
+          "positive": 17,
+          "zero": 57,
+          "negative": 10
+        },
+        "8_alive": {
+          "n": 84,
+          "estimate": 0.0029762,
+          "low": -0.0011161,
+          "high": 0.0078125,
+          "positive": 10,
+          "zero": 67,
+          "negative": 7
+        },
+        "8_family": {
+          "n": 84,
+          "estimate": 0.0107887,
+          "low": -0.0204613,
+          "high": 0.0420387,
+          "positive": 44,
+          "zero": 5,
+          "negative": 35
+        },
+        "8_turns": {
+          "n": 84,
+          "estimate": 0.5390625,
+          "low": 0.1190476,
+          "high": 1.0539435,
+          "positive": 25,
+          "zero": 45,
+          "negative": 14
+        },
+        "1_minus_8_births": {
+          "n": 84,
+          "estimate": 0.140997,
+          "low": 0.1108631,
+          "high": 0.172247,
+          "positive": 67,
+          "zero": 8,
+          "negative": 9
+        },
+        "1_minus_8_any_birth": {
+          "n": 84,
+          "estimate": 0.0394345,
+          "low": 0.0245536,
+          "high": 0.0546875,
+          "positive": 52,
+          "zero": 20,
+          "negative": 12
+        },
+        "1_minus_8_death": {
+          "n": 84,
+          "estimate": 0.0074405,
+          "low": -0.0033482,
+          "high": 0.0212054,
+          "positive": 13,
+          "zero": 58,
+          "negative": 13
+        },
+        "1_minus_8_displaced": {
+          "n": 84,
+          "estimate": -0.0096726,
+          "low": -0.0215774,
+          "high": -0.000372,
+          "positive": 13,
+          "zero": 53,
+          "negative": 18
+        },
+        "1_minus_8_alive": {
+          "n": 84,
+          "estimate": 0.0022321,
+          "low": -0.0026042,
+          "high": 0.0066964,
+          "positive": 16,
+          "zero": 60,
+          "negative": 8
+        },
+        "1_minus_8_family": {
+          "n": 84,
+          "estimate": 0.1956845,
+          "low": 0.1462054,
+          "high": 0.2451637,
+          "positive": 62,
+          "zero": 6,
+          "negative": 16
+        },
+        "1_minus_8_turns": {
+          "n": 84,
+          "estimate": -0.2745536,
+          "low": -0.7942708,
+          "high": 0.1651786,
+          "positive": 20,
+          "zero": 41,
+          "negative": 23
+        }
+      }
+    },
+    "availability": {
+      "births": {
+        "n": 1024,
+        "estimate": 0.01297,
+        "low": 0.0096436,
+        "high": 0.0165405,
+        "positive": 74,
+        "zero": 947,
+        "negative": 3
+      }
+    },
+    "observed_start": {
+      "means": {
+        "1": {
+          "pools": 84,
+          "pairs": 672,
+          "wins": 90,
+          "losses": 3,
+          "ties": 579,
+          "exact_births": 1.1517857,
+          "copy_births": 0.9761905,
+          "exact_family": 1.2306548,
+          "copy_family": 0.9791667
+        },
+        "8": {
+          "pools": 84,
+          "pairs": 672,
+          "wins": 38,
+          "losses": 25,
+          "ties": 609,
+          "exact_births": 0.5044643,
+          "copy_births": 0.4791667,
+          "exact_family": 0.6130952,
+          "copy_family": 0.5952381
+        }
+      },
+      "contrasts": {
+        "1_births": {
+          "n": 84,
+          "estimate": 0.1755952,
+          "low": 0.1190476,
+          "high": 0.2366071,
+          "positive": 39,
+          "zero": 45,
+          "negative": 0
+        },
+        "1_family": {
+          "n": 84,
+          "estimate": 0.2514881,
+          "low": 0.172619,
+          "high": 0.3348214,
+          "positive": 51,
+          "zero": 24,
+          "negative": 9
+        },
+        "8_births": {
+          "n": 84,
+          "estimate": 0.0252976,
+          "low": -0.0014881,
+          "high": 0.0535714,
+          "positive": 28,
+          "zero": 41,
+          "negative": 15
+        },
+        "8_family": {
+          "n": 84,
+          "estimate": 0.0178571,
+          "low": -0.0416667,
+          "high": 0.078869,
+          "positive": 33,
+          "zero": 20,
+          "negative": 31
+        },
+        "1_minus_8_births": {
+          "n": 84,
+          "estimate": 0.1502976,
+          "low": 0.0877976,
+          "high": 0.21875,
+          "positive": 41,
+          "zero": 26,
+          "negative": 17
+        },
+        "1_minus_8_family": {
+          "n": 84,
+          "estimate": 0.233631,
+          "low": 0.1369048,
+          "high": 0.3318452,
+          "positive": 52,
+          "zero": 11,
+          "negative": 21
+        }
+      }
+    },
+    "parent_groups": {
+      "0": {
+        "means": {
+          "1": {
+            "pools": 72,
+            "pairs": 2304,
+            "wins": 332,
+            "losses": 35,
+            "ties": 1937,
+            "exact_births": 1.1319444,
+            "copy_births": 0.9600694,
+            "exact_family": 1.2022569,
+            "copy_family": 0.9765625
+          },
+          "8": {
+            "pools": 72,
+            "pairs": 2304,
+            "wins": 158,
+            "losses": 128,
+            "ties": 2018,
+            "exact_births": 0.5082465,
+            "copy_births": 0.4917535,
+            "exact_family": 0.6158854,
+            "copy_family": 0.6037326
+          }
+        },
+        "contrasts": {
+          "1_births": {
+            "n": 72,
+            "estimate": 0.171875,
+            "low": 0.1423611,
+            "high": 0.2018229,
+            "positive": 66,
+            "zero": 3,
+            "negative": 3
+          },
+          "1_family": {
+            "n": 72,
+            "estimate": 0.2256944,
+            "low": 0.1710069,
+            "high": 0.281684,
+            "positive": 57,
+            "zero": 3,
+            "negative": 12
+          },
+          "8_births": {
+            "n": 72,
+            "estimate": 0.0164931,
+            "low": -0.0043403,
+            "high": 0.0381944,
+            "positive": 31,
+            "zero": 14,
+            "negative": 27
+          },
+          "8_family": {
+            "n": 72,
+            "estimate": 0.0121528,
+            "low": -0.0243056,
+            "high": 0.046441,
+            "positive": 39,
+            "zero": 3,
+            "negative": 30
+          },
+          "1_minus_8_births": {
+            "n": 72,
+            "estimate": 0.1553819,
+            "low": 0.1215278,
+            "high": 0.1896701,
+            "positive": 60,
+            "zero": 5,
+            "negative": 7
+          },
+          "1_minus_8_family": {
+            "n": 72,
+            "estimate": 0.2135417,
+            "low": 0.15625,
+            "high": 0.2699653,
+            "positive": 54,
+            "zero": 4,
+            "negative": 14
+          }
+        }
+      },
+      "1": {
+        "means": {
+          "1": {
+            "pools": 12,
+            "pairs": 384,
+            "wins": 20,
+            "losses": 0,
+            "ties": 364,
+            "exact_births": 1.09375,
+            "copy_births": 1.0182292,
+            "exact_family": 1.0755208,
+            "copy_family": 0.984375
+          },
+          "8": {
+            "pools": 12,
+            "pairs": 384,
+            "wins": 21,
+            "losses": 14,
+            "ties": 349,
+            "exact_births": 0.4635417,
+            "copy_births": 0.4427083,
+            "exact_family": 0.5442708,
+            "copy_family": 0.5416667
+          }
+        },
+        "contrasts": {
+          "1_births": {
+            "n": 12,
+            "estimate": 0.0755208,
+            "low": 0.0338542,
+            "high": 0.1197917,
+            "positive": 8,
+            "zero": 4,
+            "negative": 0
+          },
+          "1_family": {
+            "n": 12,
+            "estimate": 0.0911458,
+            "low": 0.0260417,
+            "high": 0.15625,
+            "positive": 8,
+            "zero": 1,
+            "negative": 3
+          },
+          "8_births": {
+            "n": 12,
+            "estimate": 0.0208333,
+            "low": -0.0026042,
+            "high": 0.0442708,
+            "positive": 6,
+            "zero": 4,
+            "negative": 2
+          },
+          "8_family": {
+            "n": 12,
+            "estimate": 0.0026042,
+            "low": -0.046875,
+            "high": 0.0494792,
+            "positive": 5,
+            "zero": 2,
+            "negative": 5
+          },
+          "1_minus_8_births": {
+            "n": 12,
+            "estimate": 0.0546875,
+            "low": 0.0130208,
+            "high": 0.0989583,
+            "positive": 7,
+            "zero": 3,
+            "negative": 2
+          },
+          "1_minus_8_family": {
+            "n": 12,
+            "estimate": 0.0885417,
+            "low": 0.0208333,
+            "high": 0.1588542,
+            "positive": 8,
+            "zero": 2,
+            "negative": 2
+          }
+        }
+      }
+    },
+    "historical": {
+      "missing": 41,
+      "available": 43,
+      "censored": 0,
+      "complete": {
+        "n": 43,
+        "entrant_births": 45,
+        "sibling_births": 40,
+        "difference": {
+          "n": 43,
+          "estimate": 0.1162791,
+          "low": -0.3023256,
+          "high": 0.5581395,
+          "positive": 16,
+          "zero": 12,
+          "negative": 15
+        }
+      },
+      "full_scheduled_window": {
+        "n": 43,
+        "entrant_births": 45,
+        "sibling_births": 40,
+        "difference": {
+          "n": 43,
+          "estimate": 0.1162791,
+          "low": -0.3023256,
+          "high": 0.5581395,
+          "positive": 16,
+          "zero": 12,
+          "negative": 15
+        }
+      }
+    }
+  },
+  "duplicated_digest": {
+    "capture": "29922ac3958b947f8dc55e8440f8d1819eacd258f75a805f59245d9c196e27a7",
+    "all": "e380bf07849541a5f356559527ffa52421278afdd66374f563c1657a6485c9a0",
+    "control": "9e15913451406a2dafec3ff97db730b35750496190ae45899220dd5384f74bca"
+  },
+  "duplicated_controls": {
+    "entries": 289,
+    "fixed_parents": 40,
+    "observer_disagreement": 0,
+    "signed_disagreement": 4,
+    "pairs": 1280,
+    "control_pairs": 1280,
+    "unequal": 44,
+    "control_unequal": 0,
+    "unequal_births": 0,
+    "control_unequal_births": 0,
+    "unequal_family": 44,
+    "control_unequal_family": 0,
+    "unequal_turns": 0,
+    "control_unequal_turns": 0,
+    "exact_births": 1527,
+    "control_exact_births": 1527,
+    "copy_births": 1527,
+    "control_copy_births": 1527,
+    "exact_family": 1541,
+    "control_exact_family": 1511,
+    "copy_family": 1511,
+    "control_copy_family": 1511,
+    "fixed_clean": {
+      "births": {
+        "n": 40,
+        "estimate": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "positive": 0,
+        "zero": 40,
+        "negative": 0
+      }
+    },
+    "fixed_all": {
+      "births": {
+        "n": 289,
+        "estimate": 0.1483564,
+        "low": 0.1317042,
+        "high": 0.1651168,
+        "positive": 201,
+        "zero": 82,
+        "negative": 6
+      }
+    },
+    "by_edit_1": {
+      "within": {
+        "n": 50,
+        "estimate": 0.150625,
+        "low": 0.118125,
+        "high": 0.185,
+        "positive": 48,
+        "zero": 2,
+        "negative": 0
+      },
+      "gap": {
+        "n": 239,
+        "estimate": 0.1459205,
+        "low": 0.1304916,
+        "high": 0.1622646,
+        "positive": 197,
+        "zero": 34,
+        "negative": 8
+      },
+      "difference": {
+        "estimate": 0.0047045,
+        "low": -0.031046,
+        "high": 0.0425523
+      }
+    },
+    "by_signed_behavior_1": {
+      "within": {
+        "n": 46,
+        "estimate": 0.1358696,
+        "low": 0.1046196,
+        "high": 0.1691576,
+        "positive": 44,
+        "zero": 2,
+        "negative": 0
+      },
+      "gap": {
+        "n": 243,
+        "estimate": 0.1487912,
+        "low": 0.1333591,
+        "high": 0.1653807,
+        "positive": 201,
+        "zero": 34,
+        "negative": 8
+      },
+      "difference": {
+        "estimate": -0.0129216,
+        "low": -0.0471378,
+        "high": 0.0249094
+      }
+    },
+    "by_edit_8": {
+      "within": {
+        "n": 50,
+        "estimate": 0.115,
+        "low": 0.090625,
+        "high": 0.140625,
+        "positive": 44,
+        "zero": 4,
+        "negative": 2
+      },
+      "gap": {
+        "n": 239,
+        "estimate": 0.0065377,
+        "low": -0.0014383,
+        "high": 0.0142521,
+        "positive": 101,
+        "zero": 55,
+        "negative": 83
+      },
+      "difference": {
+        "estimate": 0.1084623,
+        "low": 0.0834048,
+        "high": 0.1356538
+      }
+    },
+    "by_signed_behavior_8": {
+      "within": {
+        "n": 46,
+        "estimate": 0.1039402,
+        "low": 0.0815217,
+        "high": 0.127038,
+        "positive": 40,
+        "zero": 4,
+        "negative": 2
+      },
+      "gap": {
+        "n": 243,
+        "estimate": 0.0104167,
+        "low": 0.0018004,
+        "high": 0.0195473,
+        "positive": 105,
+        "zero": 55,
+        "negative": 83
+      },
+      "difference": {
+        "estimate": 0.0935236,
+        "low": 0.068698,
+        "high": 0.1187014
+      }
+    }
+  },
+  "unrestricted_controls": {
+    "entries": 84,
+    "fixed_parents": 12,
+    "observer_disagreement": 0,
+    "signed_disagreement": 2,
+    "pairs": 384,
+    "control_pairs": 384,
+    "unequal": 14,
+    "control_unequal": 0,
+    "unequal_births": 0,
+    "control_unequal_births": 0,
+    "unequal_family": 13,
+    "control_unequal_family": 0,
+    "unequal_turns": 1,
+    "control_unequal_turns": 0,
+    "exact_births": 488,
+    "control_exact_births": 488,
+    "copy_births": 488,
+    "control_copy_births": 488,
+    "exact_family": 440,
+    "control_exact_family": 428,
+    "copy_family": 428,
+    "control_copy_family": 428,
+    "fixed_clean": {
+      "births": {
+        "n": 12,
+        "estimate": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "positive": 0,
+        "zero": 12,
+        "negative": 0
+      }
+    },
+    "fixed_all": {
+      "births": {
+        "n": 84,
+        "estimate": 0.1573661,
+        "low": 0.125744,
+        "high": 0.1889881,
+        "positive": 58,
+        "zero": 25,
+        "negative": 1
+      }
+    },
+    "by_edit_1": {
+      "within": {
+        "n": 15,
+        "estimate": 0.1354167,
+        "low": 0.0729167,
+        "high": 0.20625,
+        "positive": 12,
+        "zero": 3,
+        "negative": 0
+      },
+      "gap": {
+        "n": 69,
+        "estimate": 0.1630435,
+        "low": 0.134058,
+        "high": 0.1929348,
+        "positive": 62,
+        "zero": 4,
+        "negative": 3
+      },
+      "difference": {
+        "estimate": -0.0276268,
+        "low": -0.0972826,
+        "high": 0.0474638
+      }
+    },
+    "by_signed_behavior_1": {
+      "within": {
+        "n": 13,
+        "estimate": 0.1274038,
+        "low": 0.0576923,
+        "high": 0.2043269,
+        "positive": 10,
+        "zero": 3,
+        "negative": 0
+      },
+      "gap": {
+        "n": 71,
+        "estimate": 0.1637324,
+        "low": 0.1364437,
+        "high": 0.1919014,
+        "positive": 64,
+        "zero": 4,
+        "negative": 3
+      },
+      "difference": {
+        "estimate": -0.0363285,
+        "low": -0.1136918,
+        "high": 0.0464856
+      }
+    },
+    "by_edit_8": {
+      "within": {
+        "n": 15,
+        "estimate": 0.125,
+        "low": 0.08125,
+        "high": 0.1708333,
+        "positive": 13,
+        "zero": 2,
+        "negative": 0
+      },
+      "gap": {
+        "n": 69,
+        "estimate": -0.0063406,
+        "low": -0.0217391,
+        "high": 0.009058,
+        "positive": 24,
+        "zero": 16,
+        "negative": 29
+      },
+      "difference": {
+        "estimate": 0.1313406,
+        "low": 0.0844203,
+        "high": 0.1821558
+      }
+    },
+    "by_signed_behavior_8": {
+      "within": {
+        "n": 13,
+        "estimate": 0.1129808,
+        "low": 0.0697115,
+        "high": 0.1586538,
+        "positive": 11,
+        "zero": 2,
+        "negative": 0
+      },
+      "gap": {
+        "n": 71,
+        "estimate": -0.0004401,
+        "low": -0.0180458,
+        "high": 0.0180458,
+        "positive": 26,
+        "zero": 16,
+        "negative": 29
+      },
+      "difference": {
+        "estimate": 0.1134209,
+        "low": 0.066766,
+        "high": 0.1625813
+      }
+    }
+  }
+}

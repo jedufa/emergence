@@ -1,0 +1,180 @@
+{
+  "16384": {
+    "active": {
+      "carriers_present": 28,
+      "draws": {
+        "4000137": 406484282816922380,
+        "4000162": 242122371815064332,
+        "4000239": 82215989283193612,
+        "4000263": 512339225631195916,
+        "4000308": 136259182663893772,
+        "4000479": 946907149145096972
+      },
+      "occupied": 57,
+      "total": {
+        "births": 3580163,
+        "carriers": 892,
+        "decisions": 231642661,
+        "live": 14592,
+        "transfer": 0,
+        "using_high": 50995057
+      },
+      "transferable_draws": [],
+      "transferable_present": 0
+    },
+    "births": {
+      "losses": 0,
+      "net": 1003805,
+      "ties": 455,
+      "wins": 57
+    },
+    "live": {
+      "losses": 0,
+      "net": 11,
+      "ties": 505,
+      "wins": 7
+    },
+    "masked": {
+      "carriers_present": 0,
+      "draws": {},
+      "occupied": 57,
+      "total": {
+        "births": 2576358,
+        "carriers": 0,
+        "decisions": 231661228,
+        "live": 14581,
+        "transfer": 0,
+        "using_high": 0
+      },
+      "transferable_draws": [],
+      "transferable_present": 0
+    },
+    "occupancy": {
+      "active_only": 0,
+      "masked_only": 0
+    },
+    "ticks": {
+      "losses": 0,
+      "net": 0,
+      "ties": 512,
+      "wins": 0
+    }
+  },
+  "4096": {
+    "active": {
+      "carriers_present": 5,
+      "draws": {
+        "4000240": 315536833411684449,
+        "4000436": 334681529806887009
+      },
+      "occupied": 57,
+      "total": {
+        "births": 616910,
+        "carriers": 250,
+        "decisions": 52351054,
+        "live": 14586,
+        "transfer": 0,
+        "using_high": 4000141
+      },
+      "transferable_draws": [],
+      "transferable_present": 0
+    },
+    "births": {
+      "losses": 11,
+      "net": 51903,
+      "ties": 455,
+      "wins": 46
+    },
+    "live": {
+      "losses": 5,
+      "net": -3,
+      "ties": 505,
+      "wins": 2
+    },
+    "masked": {
+      "carriers_present": 0,
+      "draws": {},
+      "occupied": 57,
+      "total": {
+        "births": 565007,
+        "carriers": 0,
+        "decisions": 52438852,
+        "live": 14589,
+        "transfer": 0,
+        "using_high": 0
+      },
+      "transferable_draws": [],
+      "transferable_present": 0
+    },
+    "occupancy": {
+      "active_only": 0,
+      "masked_only": 0
+    },
+    "ticks": {
+      "losses": 0,
+      "net": 0,
+      "ties": 512,
+      "wins": 0
+    }
+  },
+  "65536": {
+    "active": {
+      "carriers_present": 29,
+      "draws": {
+        "4000262": 946912393032221452,
+        "4000270": 299853400303802465,
+        "4000436": 316675930746132577,
+        "4000479": 100231212695159564
+      },
+      "occupied": 57,
+      "total": {
+        "births": 16353451,
+        "carriers": 961,
+        "decisions": 948841508,
+        "live": 14592,
+        "transfer": 0,
+        "using_high": 274340276
+      },
+      "transferable_draws": [],
+      "transferable_present": 0
+    },
+    "births": {
+      "losses": 0,
+      "net": 5725570,
+      "ties": 455,
+      "wins": 57
+    },
+    "live": {
+      "losses": 0,
+      "net": 7,
+      "ties": 508,
+      "wins": 4
+    },
+    "masked": {
+      "carriers_present": 0,
+      "draws": {},
+      "occupied": 57,
+      "total": {
+        "births": 10627881,
+        "carriers": 0,
+        "decisions": 948552902,
+        "live": 14585,
+        "transfer": 0,
+        "using_high": 0
+      },
+      "transferable_draws": [],
+      "transferable_present": 0
+    },
+    "occupancy": {
+      "active_only": 0,
+      "masked_only": 0
+    },
+    "ticks": {
+      "losses": 0,
+      "net": 0,
+      "ties": 512,
+      "wins": 0
+    }
+  },
+  "ledger_sha256": "6021aa3c4aaa8dc56d8803cd6cb25a0b2e216eaa3dfaff45f37c9f44603f36a6"
+}

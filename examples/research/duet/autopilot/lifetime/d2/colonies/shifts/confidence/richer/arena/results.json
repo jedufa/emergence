@@ -1,0 +1,544 @@
+{
+  "assignments": 2304,
+  "cells": {
+    "exposed": {
+      "identical": {
+        "endpoints": {
+          "empty": 0,
+          "focal_fixed": 11,
+          "mixed": 233,
+          "rival_fixed": 12
+        },
+        "focal_minus_rival": {
+          "losses": 135,
+          "mean": -4.84765625,
+          "n": 256,
+          "paired_se": 9.347719,
+          "ties": 1,
+          "total": -1241,
+          "wins": 120
+        },
+        "totals": {
+          "bad": 42987202,
+          "births": 4988978,
+          "choices": 536803552,
+          "deaths": 473887,
+          "displaced": 4515092,
+          "dropped": 338081020,
+          "energy": 4895937,
+          "excess": 1264073,
+          "flips": 10570576,
+          "focal": 32147,
+          "focal_births": 2466767,
+          "focal_deaths": 233845,
+          "focal_displaced": 2233543,
+          "focal_energy": 2399713,
+          "gaps": 198586092,
+          "other": 33388,
+          "shocks": 42280876,
+          "takes": 169107897,
+          "ticks": 2097152
+        }
+      },
+      "parent": {
+        "endpoints": {
+          "empty": 0,
+          "focal_fixed": 4,
+          "mixed": 211,
+          "rival_fixed": 41
+        },
+        "focal_minus_rival": {
+          "losses": 205,
+          "mean": -110.921875,
+          "n": 256,
+          "paired_se": 8.440556,
+          "ties": 1,
+          "total": -28396,
+          "wins": 50
+        },
+        "totals": {
+          "bad": 42788585,
+          "births": 5028227,
+          "choices": 536806857,
+          "deaths": 466760,
+          "displaced": 4561477,
+          "dropped": 342032138,
+          "energy": 4916207,
+          "excess": 1240873,
+          "flips": 10571173,
+          "focal": 18565,
+          "focal_births": 1922232,
+          "focal_deaths": 182288,
+          "focal_displaced": 1754147,
+          "focal_energy": 1388137,
+          "gaps": 198570503,
+          "other": 46961,
+          "shocks": 42283250,
+          "takes": 169130314,
+          "ticks": 2097152
+        }
+      },
+      "second_removed": {
+        "endpoints": {
+          "empty": 0,
+          "focal_fixed": 102,
+          "mixed": 154,
+          "rival_fixed": 0
+        },
+        "focal_minus_rival": {
+          "losses": 16,
+          "mean": 191.64453125,
+          "n": 256,
+          "paired_se": 5.770321,
+          "ties": 0,
+          "total": 49061,
+          "wins": 240
+        },
+        "totals": {
+          "bad": 43177753,
+          "births": 4949678,
+          "choices": 536800905,
+          "deaths": 480816,
+          "displaced": 4468871,
+          "dropped": 334128691,
+          "energy": 4892955,
+          "excess": 1278944,
+          "flips": 10569771,
+          "focal": 57294,
+          "focal_births": 3626122,
+          "focal_deaths": 345552,
+          "focal_displaced": 3256044,
+          "focal_energy": 4281221,
+          "gaps": 198609188,
+          "other": 8233,
+          "shocks": 42277654,
+          "takes": 169072661,
+          "ticks": 2097152
+        }
+      }
+    },
+    "matched": {
+      "identical": {
+        "endpoints": {
+          "empty": 0,
+          "focal_fixed": 0,
+          "mixed": 253,
+          "rival_fixed": 3
+        },
+        "focal_minus_rival": {
+          "losses": 139,
+          "mean": -14.05859375,
+          "n": 256,
+          "paired_se": 7.965493,
+          "ties": 0,
+          "total": -3599,
+          "wins": 117
+        },
+        "totals": {
+          "bad": 55355638,
+          "births": 2505170,
+          "choices": 535700470,
+          "deaths": 1091932,
+          "displaced": 1413367,
+          "dropped": 95914158,
+          "energy": 4436220,
+          "excess": 2843366,
+          "flips": 79442518,
+          "focal": 30904,
+          "focal_births": 1208083,
+          "focal_deaths": 527841,
+          "focal_displaced": 682106,
+          "focal_energy": 2100494,
+          "gaps": 199580098,
+          "other": 34503,
+          "shocks": 0,
+          "takes": 168077030,
+          "ticks": 2097152
+        }
+      },
+      "parent": {
+        "endpoints": {
+          "empty": 0,
+          "focal_fixed": 136,
+          "mixed": 120,
+          "rival_fixed": 0
+        },
+        "focal_minus_rival": {
+          "losses": 0,
+          "mean": 239.52734375,
+          "n": 256,
+          "paired_se": 1.613552,
+          "ties": 0,
+          "total": 61319,
+          "wins": 256
+        },
+        "totals": {
+          "bad": 55507887,
+          "births": 2486315,
+          "choices": 535625719,
+          "deaths": 1116368,
+          "displaced": 1370104,
+          "dropped": 92696274,
+          "energy": 4431884,
+          "excess": 2904206,
+          "flips": 79428222,
+          "focal": 63349,
+          "focal_births": 2042404,
+          "focal_deaths": 889058,
+          "focal_displaced": 1122765,
+          "focal_energy": 4294607,
+          "gaps": 199566177,
+          "other": 2030,
+          "shocks": 0,
+          "takes": 168030522,
+          "ticks": 2097152
+        }
+      },
+      "second_removed": {
+        "endpoints": {
+          "empty": 0,
+          "focal_fixed": 0,
+          "mixed": 114,
+          "rival_fixed": 142
+        },
+        "focal_minus_rival": {
+          "losses": 256,
+          "mean": -243.4375,
+          "n": 256,
+          "paired_se": 1.289564,
+          "ties": 0,
+          "total": -62320,
+          "wins": 0
+        },
+        "totals": {
+          "bad": 54522481,
+          "births": 2635621,
+          "choices": 535990076,
+          "deaths": 1000554,
+          "displaced": 1635169,
+          "dropped": 112110744,
+          "energy": 4496215,
+          "excess": 2591100,
+          "flips": 79503383,
+          "focal": 1557,
+          "focal_births": 448598,
+          "focal_deaths": 194170,
+          "focal_displaced": 285639,
+          "focal_energy": 104526,
+          "gaps": 199611524,
+          "other": 63877,
+          "shocks": 0,
+          "takes": 168173877,
+          "ticks": 2097152
+        }
+      }
+    },
+    "slow": {
+      "identical": {
+        "endpoints": {
+          "empty": 0,
+          "focal_fixed": 43,
+          "mixed": 169,
+          "rival_fixed": 44
+        },
+        "focal_minus_rival": {
+          "losses": 123,
+          "mean": -1.5078125,
+          "n": 256,
+          "paired_se": 11.676463,
+          "ties": 0,
+          "total": -386,
+          "wins": 133
+        },
+        "totals": {
+          "bad": 14753577,
+          "births": 10416999,
+          "choices": 536870909,
+          "deaths": 626,
+          "displaced": 10416373,
+          "dropped": 887813160,
+          "energy": 5566389,
+          "excess": 997,
+          "flips": 10664407,
+          "focal": 32575,
+          "focal_births": 5102316,
+          "focal_deaths": 295,
+          "focal_displaced": 5102214,
+          "focal_energy": 2769659,
+          "gaps": 195655634,
+          "other": 32961,
+          "shocks": 0,
+          "takes": 170637312,
+          "ticks": 2097152
+        }
+      },
+      "parent": {
+        "endpoints": {
+          "empty": 0,
+          "focal_fixed": 68,
+          "mixed": 164,
+          "rival_fixed": 24
+        },
+        "focal_minus_rival": {
+          "losses": 79,
+          "mean": 75.3046875,
+          "n": 256,
+          "paired_se": 11.050442,
+          "ties": 1,
+          "total": 19278,
+          "wins": 176
+        },
+        "totals": {
+          "bad": 14868096,
+          "births": 10389752,
+          "choices": 536870906,
+          "deaths": 714,
+          "displaced": 10389038,
+          "dropped": 885291712,
+          "energy": 5583636,
+          "excess": 1134,
+          "flips": 10663937,
+          "focal": 42407,
+          "focal_births": 6076343,
+          "focal_deaths": 400,
+          "focal_displaced": 6066304,
+          "focal_energy": 3614539,
+          "gaps": 195670612,
+          "other": 23129,
+          "shocks": 0,
+          "takes": 170604464,
+          "ticks": 2097152
+        }
+      },
+      "second_removed": {
+        "endpoints": {
+          "empty": 0,
+          "focal_fixed": 12,
+          "mixed": 159,
+          "rival_fixed": 85
+        },
+        "focal_minus_rival": {
+          "losses": 199,
+          "mean": -118.265625,
+          "n": 256,
+          "paired_se": 9.625052,
+          "ties": 1,
+          "total": -30276,
+          "wins": 56
+        },
+        "totals": {
+          "bad": 14445426,
+          "births": 10473571,
+          "choices": 536870910,
+          "deaths": 623,
+          "displaced": 10472948,
+          "dropped": 893526235,
+          "energy": 5582057,
+          "excess": 902,
+          "flips": 10665464,
+          "focal": 17630,
+          "focal_births": 3767942,
+          "focal_deaths": 250,
+          "focal_displaced": 3782830,
+          "focal_energy": 1502228,
+          "gaps": 195621751,
+          "other": 47906,
+          "shocks": 0,
+          "takes": 170624709,
+          "ticks": 2097152
+        }
+      }
+    }
+  },
+  "first": 49120294,
+  "last": 49120549,
+  "matched_ids": 256,
+  "paired_by_regime": {
+    "identical": {
+      "exposed_minus_slow": {
+        "losses": 125,
+        "mean": -3.33984375,
+        "n": 256,
+        "paired_se": 14.258009,
+        "ties": 3,
+        "total": -855,
+        "wins": 128
+      },
+      "matched_minus_exposed": {
+        "losses": 127,
+        "mean": -9.2109375,
+        "n": 256,
+        "paired_se": 11.644343,
+        "ties": 1,
+        "total": -2358,
+        "wins": 128
+      },
+      "matched_minus_slow": {
+        "losses": 135,
+        "mean": -12.55078125,
+        "n": 256,
+        "paired_se": 14.620987,
+        "ties": 0,
+        "total": -3213,
+        "wins": 121
+      }
+    },
+    "parent": {
+      "exposed_minus_slow": {
+        "losses": 200,
+        "mean": -186.2265625,
+        "n": 256,
+        "paired_se": 14.141463,
+        "ties": 1,
+        "total": -47674,
+        "wins": 55
+      },
+      "matched_minus_exposed": {
+        "losses": 2,
+        "mean": 350.44921875,
+        "n": 256,
+        "paired_se": 8.526443,
+        "ties": 2,
+        "total": 89715,
+        "wins": 252
+      },
+      "matched_minus_slow": {
+        "losses": 48,
+        "mean": 164.22265625,
+        "n": 256,
+        "paired_se": 11.084679,
+        "ties": 30,
+        "total": 42041,
+        "wins": 178
+      }
+    },
+    "second_removed": {
+      "exposed_minus_slow": {
+        "losses": 14,
+        "mean": 309.91015625,
+        "n": 256,
+        "paired_se": 10.923063,
+        "ties": 4,
+        "total": 79337,
+        "wins": 238
+      },
+      "matched_minus_exposed": {
+        "losses": 256,
+        "mean": -435.08203125,
+        "n": 256,
+        "paired_se": 5.890126,
+        "ties": 0,
+        "total": -111381,
+        "wins": 0
+      },
+      "matched_minus_slow": {
+        "losses": 167,
+        "mean": -125.171875,
+        "n": 256,
+        "paired_se": 9.719605,
+        "ties": 31,
+        "total": -32044,
+        "wins": 58
+      }
+    }
+  },
+  "paired_by_rival": {
+    "exposed": {
+      "parent_minus_identical": {
+        "losses": 179,
+        "mean": -106.07421875,
+        "n": 256,
+        "paired_se": 12.426073,
+        "ties": 2,
+        "total": -27155,
+        "wins": 75
+      },
+      "parent_minus_second_removed": {
+        "losses": 240,
+        "mean": -302.56640625,
+        "n": 256,
+        "paired_se": 10.339987,
+        "ties": 2,
+        "total": -77457,
+        "wins": 14
+      },
+      "second_removed_minus_identical": {
+        "losses": 33,
+        "mean": 196.4921875,
+        "n": 256,
+        "paired_se": 10.823513,
+        "ties": 1,
+        "total": 50302,
+        "wins": 222
+      }
+    },
+    "matched": {
+      "parent_minus_identical": {
+        "losses": 2,
+        "mean": 253.5859375,
+        "n": 256,
+        "paired_se": 8.051666,
+        "ties": 0,
+        "total": 64918,
+        "wins": 254
+      },
+      "parent_minus_second_removed": {
+        "losses": 0,
+        "mean": 482.96484375,
+        "n": 256,
+        "paired_se": 2.117572,
+        "ties": 0,
+        "total": 123639,
+        "wins": 256
+      },
+      "second_removed_minus_identical": {
+        "losses": 250,
+        "mean": -229.37890625,
+        "n": 256,
+        "paired_se": 8.015081,
+        "ties": 1,
+        "total": -58721,
+        "wins": 5
+      }
+    },
+    "slow": {
+      "parent_minus_identical": {
+        "losses": 83,
+        "mean": 76.8125,
+        "n": 256,
+        "paired_se": 16.713704,
+        "ties": 15,
+        "total": 19664,
+        "wins": 158
+      },
+      "parent_minus_second_removed": {
+        "losses": 49,
+        "mean": 193.5703125,
+        "n": 256,
+        "paired_se": 15.254418,
+        "ties": 9,
+        "total": 49554,
+        "wins": 198
+      },
+      "second_removed_minus_identical": {
+        "losses": 168,
+        "mean": -116.7578125,
+        "n": 256,
+        "paired_se": 15.235955,
+        "ties": 15,
+        "total": -29890,
+        "wins": 73
+      }
+    }
+  },
+  "source_sha256": {
+    "O2_SPLIT_EARLY": "fb62f2de326ab4376798f4cdc576c81245e8ac116884a75c1c763edf37bbee89",
+    "O3": "76662e0dd951c2ef380785b4f976b0d5a6a5cba7179ef6cb1eb7a2986c3fdc07"
+  },
+  "table_codes": {
+    "identical": "41410147210712011215060016450732134371336045232526061044",
+    "parent": "41410147210716011215060016450732134371336045232526061044",
+    "second_removed": "41410147210712011215060012450732134371336045232526061044"
+  },
+  "terminal_sha256": "41ae6aa0d4e94a3dc6575cbeb76826fe90ba689c42418f2b60f27c84f1b0299c"
+}

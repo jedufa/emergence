@@ -1,0 +1,86 @@
+{
+  "archive_sha256": "a1e0eae637db05c84303d6e08c8528e65dce485091c9e5511dabd80ab8cface0",
+  "before_entry": 1,
+  "births": 5092,
+  "boundaries": 13359,
+  "challenge_ticks": 13344,
+  "deaths": 12772,
+  "entry": 7680,
+  "evidence_sha256": "a2ae0c599299009adb66d6ffb297e87a173fe75447672df211d73933daaefec9",
+  "full_survivor": 1,
+  "last": 15,
+  "longest": 1216,
+  "new_overlap": {
+    "both": 12,
+    "neither": 0,
+    "pairs_only": 3,
+    "panel_only": 0
+  },
+  "pairs": {
+    "entry": {
+      "events": 133,
+      "events_305": 4,
+      "events_56": 67,
+      "max_gap": 457,
+      "returning": 125,
+      "types": 4027,
+      "types_305": 4,
+      "types_56": 67,
+      "worlds_305": 4,
+      "worlds_56": 15,
+      "worlds_returning": 15,
+      "worlds_without_types": 0
+    },
+    "new": {
+      "events": 100,
+      "events_305": 0,
+      "events_56": 32,
+      "max_gap": 249,
+      "returning": 96,
+      "types": 1057,
+      "types_305": 0,
+      "types_56": 32,
+      "worlds_305": 0,
+      "worlds_56": 14,
+      "worlds_returning": 15,
+      "worlds_without_types": 0
+    }
+  },
+  "panel": {
+    "entry": {
+      "events": 47,
+      "events_305": 1,
+      "events_56": 26,
+      "max_gap": 320,
+      "returning": 42,
+      "types": 1383,
+      "types_305": 1,
+      "types_56": 26,
+      "worlds_305": 1,
+      "worlds_56": 12,
+      "worlds_returning": 13,
+      "worlds_without_types": 0
+    },
+    "new": {
+      "events": 34,
+      "events_305": 0,
+      "events_56": 13,
+      "max_gap": 173,
+      "returning": 31,
+      "types": 268,
+      "types_305": 0,
+      "types_56": 13,
+      "worlds_305": 0,
+      "worlds_56": 9,
+      "worlds_returning": 12,
+      "worlds_without_types": 0
+    }
+  },
+  "plan_sha256": "1a09a809ee1ae09a047fbef75da538f5b790a2d868a236d00c27c16534e4fbd1",
+  "predictions": {
+    "pairs": true,
+    "panel": true
+  },
+  "shortest": 680,
+  "worlds": 15
+}

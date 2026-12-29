@@ -1,0 +1,115 @@
+{
+  "confirmation": {
+    "caps": {
+      "balanced": {
+        "hit0": 512,
+        "hit1": 512,
+        "hit2": 512,
+        "late0": 256,
+        "late1": 256,
+        "late2": 256
+      },
+      "independent": {
+        "hit0": 577,
+        "hit1": 598,
+        "hit2": 607,
+        "late0": 289,
+        "late1": 301,
+        "late2": 296
+      }
+    },
+    "groups": {
+      "1_1": {
+        "above_bound": 482,
+        "above_by_10pp": 202,
+        "assigned": 1024,
+        "drawn": 909,
+        "least_margin": 18,
+        "qualified": 482
+      },
+      "1_2": {
+        "above_bound": 204,
+        "above_by_10pp": 62,
+        "assigned": 1024,
+        "drawn": 433,
+        "least_margin": 17,
+        "qualified": 204
+      }
+    }
+  },
+  "discovery": {
+    "caps": {
+      "balanced": {
+        "hit0": 512,
+        "hit1": 512,
+        "hit2": 512,
+        "late0": 256,
+        "late1": 256,
+        "late2": 256
+      },
+      "independent": {
+        "hit0": 609,
+        "hit1": 586,
+        "hit2": 594,
+        "late0": 313,
+        "late1": 295,
+        "late2": 303
+      }
+    },
+    "groups": {
+      "0_0": {
+        "above_bound": 0,
+        "above_by_10pp": 0,
+        "assigned": 512,
+        "drawn": 512,
+        "least_margin": null,
+        "qualified": 0
+      },
+      "0_1": {
+        "above_bound": 153,
+        "above_by_10pp": 85,
+        "assigned": 512,
+        "drawn": 512,
+        "least_margin": 18,
+        "qualified": 153
+      },
+      "1_0": {
+        "above_bound": 0,
+        "above_by_10pp": 0,
+        "assigned": 512,
+        "drawn": 455,
+        "least_margin": null,
+        "qualified": 0
+      },
+      "1_1": {
+        "above_bound": 246,
+        "above_by_10pp": 159,
+        "assigned": 512,
+        "drawn": 455,
+        "least_margin": 19,
+        "qualified": 246
+      },
+      "8_0": {
+        "above_bound": 0,
+        "above_by_10pp": 0,
+        "assigned": 512,
+        "drawn": 204,
+        "least_margin": null,
+        "qualified": 0
+      },
+      "8_1": {
+        "above_bound": 0,
+        "above_by_10pp": 0,
+        "assigned": 512,
+        "drawn": 205,
+        "least_margin": null,
+        "qualified": 0
+      }
+    }
+  },
+  "local_optima": {
+    "first2": 340,
+    "later2": 274,
+    "later3": 66
+  }
+}

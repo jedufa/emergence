@@ -1,0 +1,53 @@
+{
+  "accepted": 160,
+  "arm": "after",
+  "base": "14141403520705035222420025355643502127525603454002542076",
+  "counts": {
+    "other": 29,
+    "rejected": 8,
+    "removed_order": 1,
+    "removed_timing": 1,
+    "retained_both": 129
+  },
+  "first": {
+    "removed_order": {
+      "bit": 100,
+      "code": "14141403520705035222420025355643522127525603454002542076",
+      "digit": 33,
+      "new": 2,
+      "old": 0,
+      "older_order": "keep_both",
+      "placement": "target"
+    },
+    "removed_timing": {
+      "bit": 67,
+      "code": "14141403520705035222422025355643502127525603454002542076",
+      "digit": 22,
+      "new": 2,
+      "old": 0,
+      "older_order": "target",
+      "placement": "keep_both"
+    }
+  },
+  "food": "A",
+  "older_order": "target",
+  "outcomes": {
+    "keep_both_keep_both": 2,
+    "keep_both_target": 1,
+    "mixed_target": 1,
+    "mixed_unavailable": 2,
+    "nonselective_nonselective": 1,
+    "nonselective_unavailable": 2,
+    "rejected_rejected": 8,
+    "reward_unavailable": 1,
+    "switch_both_unavailable": 2,
+    "target_keep_both": 1,
+    "target_target": 129,
+    "target_unavailable": 9,
+    "unavailable_unavailable": 9
+  },
+  "placement": "target",
+  "pool": 13000136,
+  "proposed": 168,
+  "strict": true
+}

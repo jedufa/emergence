@@ -1,0 +1,229 @@
+{
+  "both_paths": false,
+  "clock_sha256": "af76cb2d0611d2c975fb000e1c3a8fe0d4a862767299e918b840d9caa28fecb1",
+  "gap_carriers": [
+    {
+      "first": 59308,
+      "holders": [
+        177524,
+        178253
+      ],
+      "last": 59363
+    }
+  ],
+  "matches": [
+    {
+      "birth": 58550,
+      "child": 176011,
+      "death": 58944,
+      "labelled_choices": 2,
+      "later_matches_by_side": [
+        [
+          176236,
+          177123,
+          178280,
+          178431
+        ],
+        [
+          176068
+        ]
+      ],
+      "lifetime": 394,
+      "links_to_entry": [
+        7,
+        11
+      ],
+      "onward": [
+        4,
+        4
+      ],
+      "parent_graph_prior_matches": [],
+      "parents": [
+        175831,
+        175923
+      ],
+      "physical_prior_matches": [
+        [],
+        []
+      ]
+    },
+    {
+      "birth": 58570,
+      "child": 176068,
+      "death": 58667,
+      "labelled_choices": 2,
+      "later_matches_by_side": [
+        [],
+        []
+      ],
+      "lifetime": 97,
+      "links_to_entry": [
+        8,
+        12
+      ],
+      "onward": [
+        0,
+        0
+      ],
+      "parent_graph_prior_matches": [
+        176011
+      ],
+      "parents": [
+        175930,
+        176011
+      ],
+      "physical_prior_matches": [
+        [],
+        [
+          176011
+        ]
+      ]
+    },
+    {
+      "birth": 58616,
+      "child": 176236,
+      "death": 59010,
+      "labelled_choices": 2,
+      "later_matches_by_side": [
+        [],
+        [
+          177123,
+          178280
+        ]
+      ],
+      "lifetime": 394,
+      "links_to_entry": [
+        11,
+        8
+      ],
+      "onward": [
+        1,
+        1
+      ],
+      "parent_graph_prior_matches": [
+        176011
+      ],
+      "parents": [
+        175923,
+        176011
+      ],
+      "physical_prior_matches": [
+        [],
+        [
+          176011
+        ]
+      ]
+    },
+    {
+      "birth": 58911,
+      "child": 177123,
+      "death": 59305,
+      "labelled_choices": 2,
+      "later_matches_by_side": [
+        [
+          178280
+        ],
+        []
+      ],
+      "lifetime": 394,
+      "links_to_entry": [
+        9,
+        9
+      ],
+      "onward": [
+        1,
+        2
+      ],
+      "parent_graph_prior_matches": [
+        176011,
+        176236
+      ],
+      "parents": [
+        176236,
+        177045
+      ],
+      "physical_prior_matches": [
+        [
+          176011,
+          176236
+        ],
+        []
+      ]
+    },
+    {
+      "birth": 59303,
+      "child": 178280,
+      "death": 59308,
+      "labelled_choices": 2,
+      "later_matches_by_side": [
+        [],
+        []
+      ],
+      "lifetime": 5,
+      "links_to_entry": [
+        10,
+        11
+      ],
+      "onward": [
+        0,
+        0
+      ],
+      "parent_graph_prior_matches": [
+        176011,
+        176236,
+        177123
+      ],
+      "parents": [
+        177123,
+        177315
+      ],
+      "physical_prior_matches": [
+        [
+          176011,
+          176236,
+          177123
+        ],
+        []
+      ]
+    },
+    {
+      "birth": 59364,
+      "child": 178431,
+      "death": 59370,
+      "labelled_choices": 1,
+      "later_matches_by_side": [
+        [],
+        []
+      ],
+      "lifetime": 6,
+      "links_to_entry": [
+        13,
+        10
+      ],
+      "onward": [
+        0,
+        0
+      ],
+      "parent_graph_prior_matches": [
+        176011
+      ],
+      "parents": [
+        177524,
+        178253
+      ],
+      "physical_prior_matches": [
+        [],
+        [
+          176011
+        ]
+      ]
+    }
+  ],
+  "one_path": true,
+  "plan_sha256": "9ca6f5798178a11f60d257d62270fa941279e3d7b50671c5b2809c54da3b141b",
+  "possible_305": 3,
+  "reproduced": 3,
+  "same_prior_match": false,
+  "whole_pair_offers_at_return_tick": 1,
+  "whole_pair_offers_inside_gap": 2
+}

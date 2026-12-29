@@ -1,0 +1,513 @@
+{
+  "all_sharp": true,
+  "blocks": {
+    "0_792": {
+      "all_sharp": true,
+      "copy_only": 21,
+      "duration": {
+        "all_positive": true,
+        "entrants": {
+          "B": 161,
+          "C": 161,
+          "F": 159
+        },
+        "intact": {
+          "B": {
+            "joint_failure_ticks_bounds": [
+              -3243,
+              126348
+            ],
+            "left_only_survivors": 9,
+            "minimum_joint_failures_favoring_left": 0,
+            "minimum_joint_failures_favoring_right": 0,
+            "per_assigned": 159.53030303030303,
+            "per_entrant": 784.7701863354038,
+            "right_only_survivors": 0,
+            "ticks": 126348
+          },
+          "C": {
+            "joint_failure_ticks_bounds": [
+              -16807,
+              314370
+            ],
+            "left_only_survivors": 23,
+            "minimum_joint_failures_favoring_left": 0,
+            "minimum_joint_failures_favoring_right": 0,
+            "per_assigned": 396.9318181818182,
+            "per_entrant": 1952.608695652174,
+            "right_only_survivors": 0,
+            "ticks": 314370
+          },
+          "F": {
+            "joint_failure_ticks_bounds": [
+              12535,
+              127727
+            ],
+            "left_only_survivors": 8,
+            "minimum_joint_failures_favoring_left": 1,
+            "minimum_joint_failures_favoring_right": 0,
+            "per_assigned": 161.27146464646464,
+            "per_entrant": 803.3144654088051,
+            "right_only_survivors": 0,
+            "ticks": 127727
+          }
+        },
+        "work": {
+          "B": 10135989,
+          "C": 10340838,
+          "F": 10032486,
+          "LB": 10009641,
+          "LC": 10026468,
+          "LF": 9904759,
+          "RC": 10311196,
+          "RF": 10012412,
+          "WC": 10254697,
+          "WF": 10002417,
+          "XB": 10134078,
+          "XC": 10348133,
+          "XF": 10052690
+        }
+      },
+      "majority_copy": "yes",
+      "more_copy": "yes",
+      "origins": 792,
+      "overlap": {
+        "C_RX": [
+          0,
+          3
+        ],
+        "C_WR": [
+          2,
+          2
+        ],
+        "C_WX": [
+          1,
+          3
+        ],
+        "F_RX": [
+          1,
+          5
+        ],
+        "F_WR": [
+          1,
+          1
+        ],
+        "F_WX": [
+          2,
+          5
+        ]
+      },
+      "robust": {
+        "C_X_without_WR": [
+          4,
+          4
+        ],
+        "F_X_without_WR": [
+          3,
+          3
+        ],
+        "all_ten": [
+          0,
+          0
+        ],
+        "any_success": [
+          39,
+          40
+        ],
+        "robust_C": [
+          14,
+          14
+        ],
+        "robust_C_minus_F": [
+          9,
+          10
+        ],
+        "robust_C_minus_F_no_blank": [
+          7,
+          9
+        ],
+        "robust_C_no_blank": [
+          12,
+          13
+        ],
+        "robust_F": [
+          4,
+          5
+        ],
+        "robust_F_no_blank": [
+          4,
+          5
+        ]
+      },
+      "signed": {
+        "R": 0,
+        "W": 0,
+        "X": 0
+      }
+    },
+    "2048_8192": {
+      "all_sharp": true,
+      "copy_only": 100,
+      "duration": {
+        "all_positive": true,
+        "entrants": {
+          "B": 1394,
+          "C": 1393,
+          "F": 1393
+        },
+        "intact": {
+          "B": {
+            "joint_failure_ticks_bounds": [
+              -50847,
+              1273861
+            ],
+            "left_only_survivors": 92,
+            "minimum_joint_failures_favoring_left": 0,
+            "minimum_joint_failures_favoring_right": 0,
+            "per_assigned": 207.33414713541666,
+            "per_entrant": 913.8170731707318,
+            "right_only_survivors": 0,
+            "ticks": 1273861
+          },
+          "C": {
+            "joint_failure_ticks_bounds": [
+              -55543,
+              1614741
+            ],
+            "left_only_survivors": 116,
+            "minimum_joint_failures_favoring_left": 0,
+            "minimum_joint_failures_favoring_right": 0,
+            "per_assigned": 262.81591796875,
+            "per_entrant": 1159.1823402727925,
+            "right_only_survivors": 0,
+            "ticks": 1614741
+          },
+          "F": {
+            "joint_failure_ticks_bounds": [
+              -41122,
+              1254788
+            ],
+            "left_only_survivors": 90,
+            "minimum_joint_failures_favoring_left": 0,
+            "minimum_joint_failures_favoring_right": 0,
+            "per_assigned": 204.22981770833334,
+            "per_entrant": 900.781048097631,
+            "right_only_survivors": 0,
+            "ticks": 1254788
+          }
+        },
+        "work": {
+          "B": 87149074,
+          "C": 87418209,
+          "F": 87056915,
+          "LB": 85875213,
+          "LC": 85803468,
+          "LF": 85802127,
+          "RC": 87366778,
+          "RF": 86930480,
+          "WC": 87277046,
+          "WF": 86839739,
+          "XB": 87114767,
+          "XC": 87456822,
+          "XF": 87013673
+        }
+      },
+      "majority_copy": "yes",
+      "more_copy": "open",
+      "origins": 6144,
+      "overlap": {
+        "C_RX": [
+          4,
+          17
+        ],
+        "C_WR": [
+          6,
+          12
+        ],
+        "C_WX": [
+          6,
+          17
+        ],
+        "F_RX": [
+          3,
+          9
+        ],
+        "F_WR": [
+          14,
+          17
+        ],
+        "F_WX": [
+          5,
+          9
+        ]
+      },
+      "robust": {
+        "C_X_without_WR": [
+          7,
+          13
+        ],
+        "F_X_without_WR": [
+          8,
+          13
+        ],
+        "all_ten": [
+          0,
+          10
+        ],
+        "any_success": [
+          254,
+          296
+        ],
+        "robust_C": [
+          62,
+          90
+        ],
+        "robust_C_minus_F": [
+          -2,
+          55
+        ],
+        "robust_C_minus_F_no_blank": [
+          -10,
+          56
+        ],
+        "robust_C_no_blank": [
+          44,
+          85
+        ],
+        "robust_F": [
+          35,
+          64
+        ],
+        "robust_F_no_blank": [
+          20,
+          63
+        ]
+      },
+      "signed": {
+        "R": 0,
+        "W": 1,
+        "X": 0
+      }
+    },
+    "792_2048": {
+      "all_sharp": true,
+      "copy_only": 20,
+      "duration": {
+        "all_positive": true,
+        "entrants": {
+          "B": 287,
+          "C": 287,
+          "F": 287
+        },
+        "intact": {
+          "B": {
+            "joint_failure_ticks_bounds": [
+              -891,
+              272690
+            ],
+            "left_only_survivors": 19,
+            "minimum_joint_failures_favoring_left": 0,
+            "minimum_joint_failures_favoring_right": 0,
+            "per_assigned": 217.10987261146497,
+            "per_entrant": 950.1393728222996,
+            "right_only_survivors": 0,
+            "ticks": 272690
+          },
+          "C": {
+            "joint_failure_ticks_bounds": [
+              -10807,
+              349168
+            ],
+            "left_only_survivors": 25,
+            "minimum_joint_failures_favoring_left": 0,
+            "minimum_joint_failures_favoring_right": 0,
+            "per_assigned": 278.0,
+            "per_entrant": 1216.6132404181185,
+            "right_only_survivors": 0,
+            "ticks": 349168
+          },
+          "F": {
+            "joint_failure_ticks_bounds": [
+              -14816,
+              316361
+            ],
+            "left_only_survivors": 23,
+            "minimum_joint_failures_favoring_left": 0,
+            "minimum_joint_failures_favoring_right": 0,
+            "per_assigned": 251.87977707006368,
+            "per_entrant": 1102.3031358885016,
+            "right_only_survivors": 0,
+            "ticks": 316361
+          }
+        },
+        "work": {
+          "B": 17947089,
+          "C": 18026216,
+          "F": 17990291,
+          "LB": 17674399,
+          "LC": 17677048,
+          "LF": 17673930,
+          "RC": 18032215,
+          "RF": 17997588,
+          "WC": 17936155,
+          "WF": 18005486,
+          "XB": 17924196,
+          "XC": 17996940,
+          "XF": 17974839
+        }
+      },
+      "majority_copy": "open",
+      "more_copy": "open",
+      "origins": 1256,
+      "overlap": {
+        "C_RX": [
+          1,
+          6
+        ],
+        "C_WR": [
+          1,
+          3
+        ],
+        "C_WX": [
+          4,
+          6
+        ],
+        "F_RX": [
+          1,
+          5
+        ],
+        "F_WR": [
+          0,
+          4
+        ],
+        "F_WX": [
+          0,
+          5
+        ]
+      },
+      "robust": {
+        "C_X_without_WR": [
+          1,
+          2
+        ],
+        "F_X_without_WR": [
+          1,
+          2
+        ],
+        "all_ten": [
+          0,
+          0
+        ],
+        "any_success": [
+          59,
+          66
+        ],
+        "robust_C": [
+          10,
+          15
+        ],
+        "robust_C_minus_F": [
+          -6,
+          7
+        ],
+        "robust_C_minus_F_no_blank": [
+          -9,
+          4
+        ],
+        "robust_C_no_blank": [
+          6,
+          11
+        ],
+        "robust_F": [
+          8,
+          16
+        ],
+        "robust_F_no_blank": [
+          7,
+          15
+        ]
+      },
+      "signed": {
+        "R": 0,
+        "W": 0,
+        "X": 0
+      }
+    }
+  },
+  "combined": {
+    "C_X_without_WR": [
+      12,
+      19
+    ],
+    "F_X_without_WR": [
+      12,
+      18
+    ],
+    "all_ten": [
+      0,
+      10
+    ],
+    "any_success": [
+      352,
+      402
+    ],
+    "robust_C": [
+      86,
+      119
+    ],
+    "robust_C_minus_F": [
+      1,
+      72
+    ],
+    "robust_C_minus_F_no_blank": [
+      -12,
+      69
+    ],
+    "robust_C_no_blank": [
+      62,
+      109
+    ],
+    "robust_F": [
+      47,
+      85
+    ],
+    "robust_F_no_blank": [
+      31,
+      83
+    ]
+  },
+  "tightened": [
+    "F_RX_gains",
+    "F_RX_losses",
+    "F_WR_gains",
+    "F_WR_losses",
+    "F_WX_gains",
+    "F_WX_losses",
+    "F_X_without_WR",
+    "R_C_gains_F_loses",
+    "R_both",
+    "R_gains",
+    "R_losses",
+    "R_opposite",
+    "R_same",
+    "W_C_loses_F_gains",
+    "W_both",
+    "W_losses",
+    "W_opposite",
+    "W_same",
+    "X_C_gains_F_loses",
+    "X_C_loses_F_gains",
+    "X_both",
+    "X_gains",
+    "X_losses",
+    "X_opposite",
+    "X_same",
+    "any_success",
+    "robust_C",
+    "robust_C_minus_F",
+    "robust_C_minus_F_no_blank",
+    "robust_C_no_blank",
+    "robust_F",
+    "robust_F_no_blank"
+  ]
+}

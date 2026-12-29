@@ -1,0 +1,104 @@
+[
+  {
+    "assay": {
+      "tallies": "8002a3c1ce4c9358ff97d9517923f13e11c48c004cf01d1fb6ec7132e7bb95c9",
+      "tapes": "a3ff743b71eca906fd3ae8ca7d5f80d4b7627e6bf73ba0e8b32d15f492419834"
+    },
+    "first_losses": {
+      "even": {
+        "died": 0,
+        "eligible": 308,
+        "first": 200,
+        "minus7": 66,
+        "minus9": 58,
+        "no_gap": 0,
+        "plus7": 34,
+        "plus9": 42
+      },
+      "fed": {
+        "died": 0,
+        "eligible": 1004,
+        "first": 240,
+        "minus7": 16,
+        "minus9": 12,
+        "no_gap": 0,
+        "plus7": 98,
+        "plus9": 114
+      },
+      "initial": {
+        "died": 0,
+        "eligible": 128,
+        "first": 128,
+        "minus7": 32,
+        "minus9": 32,
+        "no_gap": 0,
+        "plus7": 32,
+        "plus9": 32
+      },
+      "odd": {
+        "died": 0,
+        "eligible": 1652,
+        "first": 256,
+        "minus7": 28,
+        "minus9": 44,
+        "no_gap": 0,
+        "plus7": 94,
+        "plus9": 90
+      }
+    },
+    "matched_pending_per_fee": 256,
+    "seed": 290611790,
+    "trial": "2c5441504526b571db9f3f0edafdb50ec59a02c432ef9c255ce588b269855032"
+  },
+  {
+    "assay": {
+      "tallies": "5ec8bacacc8bc9ca637c0a6b6578b6eaf72205aadfc25180fb33564e341de9be",
+      "tapes": "5a2ccf839e41d85a3fe7d33a35fb190053ddc97090ea5db3b5bea281727cb77b"
+    },
+    "first_losses": {
+      "even": {
+        "died": 0,
+        "eligible": 274,
+        "first": 158,
+        "minus7": 42,
+        "minus9": 46,
+        "no_gap": 4,
+        "plus7": 32,
+        "plus9": 34
+      },
+      "fed": {
+        "died": 0,
+        "eligible": 1069,
+        "first": 248,
+        "minus7": 30,
+        "minus9": 52,
+        "no_gap": 0,
+        "plus7": 86,
+        "plus9": 80
+      },
+      "initial": {
+        "died": 0,
+        "eligible": 124,
+        "first": 124,
+        "minus7": 31,
+        "minus9": 31,
+        "no_gap": 0,
+        "plus7": 31,
+        "plus9": 31
+      },
+      "odd": {
+        "died": 0,
+        "eligible": 1959,
+        "first": 256,
+        "minus7": 48,
+        "minus9": 46,
+        "no_gap": 0,
+        "plus7": 87,
+        "plus9": 75
+      }
+    },
+    "matched_pending_per_fee": 256,
+    "seed": 290612790,
+    "trial": "cf4611b2cb412b0bfd31da88c8da5bc34b7dc0d08c235d13c7f4b8d7f7017b3e"
+  }
+]

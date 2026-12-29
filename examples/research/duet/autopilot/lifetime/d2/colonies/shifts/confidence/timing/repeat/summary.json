@@ -1,0 +1,89 @@
+{
+  "arms": {
+    "after": {
+      "born": 272411393,
+      "choices": 28983412113,
+      "delayed": 3522418671,
+      "died": 33727906,
+      "direct": 14466038008,
+      "early": 0,
+      "edits": 64856980,
+      "first": 271268232,
+      "flips": 558858460,
+      "gaps": 10723687202,
+      "gradient": 7,
+      "gradient_draws": 1,
+      "gradient_occupants": 161,
+      "late": 550382618,
+      "live": 110571,
+      "order": 4,
+      "order_draws": 1,
+      "order_occupants": 153,
+      "replaced": 238688882,
+      "retained": 1,
+      "retained_draws": 0,
+      "retained_occupants": 12,
+      "shocks": 2282460883,
+      "survived": 432
+    },
+    "between": {
+      "born": 259708179,
+      "choices": 28782576645,
+      "delayed": 3502039117,
+      "died": 33583861,
+      "direct": 14366668404,
+      "early": 561202995,
+      "edits": 61831124,
+      "first": 258674243,
+      "flips": 569286702,
+      "gaps": 10655194881,
+      "gradient": 19,
+      "gradient_draws": 4,
+      "gradient_occupants": 1223,
+      "late": 0,
+      "live": 109800,
+      "order": 15,
+      "order_draws": 2,
+      "order_occupants": 848,
+      "replaced": 226130484,
+      "retained": 10,
+      "retained_draws": 2,
+      "retained_occupants": 383,
+      "shocks": 2265914771,
+      "survived": 429
+    }
+  },
+  "assigned": 512,
+  "both_survived": 428,
+  "retained_among_both": [
+    10,
+    1
+  ],
+  "sha256": "7bd60e8eb03c9f49816c80e0e63f1e4feef3b537aa4cdf466f5436688565a45e",
+  "tests": {
+    "gradient": {
+      "losses": 7,
+      "p": 0.028959274291992188,
+      "ties": 486,
+      "wins": 19
+    },
+    "order": {
+      "losses": 4,
+      "p": 0.0192108154296875,
+      "ties": 493,
+      "wins": 15
+    },
+    "retained": {
+      "losses": 1,
+      "p": 0.01171875,
+      "ties": 501,
+      "wins": 10
+    },
+    "survived": {
+      "losses": 4,
+      "p": 0.375,
+      "ties": 507,
+      "wins": 1
+    }
+  }
+}

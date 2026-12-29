@@ -1,0 +1,137 @@
+{
+  "all": {
+    "behaviors": {
+      "eight": 9185,
+      "four": 6661,
+      "losses": 173,
+      "net": 2524,
+      "p": 0.0011380759993342131,
+      "ties": 99,
+      "wins": 240
+    },
+    "carriers": {
+      "eight": 108,
+      "four": 1275,
+      "losses": 14,
+      "net": -1167,
+      "p": 0.6900379657745361,
+      "ties": 487,
+      "wins": 11
+    },
+    "full": {
+      "eight": 12,
+      "four": 14,
+      "losses": 13,
+      "net": -2,
+      "p": 0.8388197422027588,
+      "ties": 488,
+      "wins": 11
+    },
+    "genotypes": {
+      "eight": 46555,
+      "four": 47766,
+      "losses": 253,
+      "net": -1211,
+      "p": 4.2115589342848885e-06,
+      "ties": 100,
+      "wins": 159
+    },
+    "live": {
+      "eight": 109291,
+      "four": 109296,
+      "losses": 18,
+      "net": -5,
+      "p": 0.5966148958541453,
+      "ties": 480,
+      "wins": 14
+    },
+    "n": 512,
+    "occupied": {
+      "eight": 427,
+      "four": 427,
+      "losses": 0,
+      "net": 0,
+      "p": 1.0,
+      "ties": 512,
+      "wins": 0
+    },
+    "order": {
+      "eight": 20,
+      "four": 18,
+      "losses": 16,
+      "net": 2,
+      "p": 0.8641662404406816,
+      "ties": 478,
+      "wins": 18
+    }
+  },
+  "assigned": 512,
+  "census_sha256": "c5bed000c6011aeaaa81357ef0a37afee6bd0280a468e2e2d2117676d78891ac",
+  "mutual": {
+    "behaviors": {
+      "eight": 9185,
+      "four": 6661,
+      "losses": 173,
+      "net": 2524,
+      "p": 0.0011380759993342131,
+      "ties": 14,
+      "wins": 240
+    },
+    "carriers": {
+      "eight": 108,
+      "four": 1275,
+      "losses": 14,
+      "net": -1167,
+      "p": 0.6900379657745361,
+      "ties": 402,
+      "wins": 11
+    },
+    "full": {
+      "eight": 12,
+      "four": 14,
+      "losses": 13,
+      "net": -2,
+      "p": 0.8388197422027588,
+      "ties": 403,
+      "wins": 11
+    },
+    "genotypes": {
+      "eight": 46555,
+      "four": 47766,
+      "losses": 253,
+      "net": -1211,
+      "p": 4.2115589342848885e-06,
+      "ties": 15,
+      "wins": 159
+    },
+    "live": {
+      "eight": 109291,
+      "four": 109296,
+      "losses": 18,
+      "net": -5,
+      "p": 0.5966148958541453,
+      "ties": 395,
+      "wins": 14
+    },
+    "n": 427,
+    "occupied": {
+      "eight": 427,
+      "four": 427,
+      "losses": 0,
+      "net": 0,
+      "p": 1.0,
+      "ties": 427,
+      "wins": 0
+    },
+    "order": {
+      "eight": 20,
+      "four": 18,
+      "losses": 16,
+      "net": 2,
+      "p": 0.8641662404406816,
+      "ties": 393,
+      "wins": 18
+    }
+  },
+  "warm_sha256": "72ac0d152283057ab2dffc6f7276661126b1ac3623a7ae10f96d86f6782c363c"
+}

@@ -1,0 +1,229 @@
+{
+  "adaptive_and_simple": {
+    "fixed_1_-1": [
+      -4060,
+      2
+    ],
+    "fixed_1_1": [
+      -3696,
+      4
+    ],
+    "immediate_1_-1": [
+      -1018,
+      29
+    ],
+    "immediate_1_1": [
+      -913,
+      32
+    ],
+    "refuse": [
+      -4096,
+      0
+    ],
+    "strength_2_-1": [
+      596,
+      39
+    ],
+    "strength_2_1": [
+      596,
+      39
+    ],
+    "strength_3_-1": [
+      554,
+      41
+    ],
+    "strength_3_1": [
+      434,
+      39
+    ],
+    "strength_4_-1": [
+      288,
+      40
+    ],
+    "strength_4_1": [
+      241,
+      37
+    ],
+    "take_signed": [
+      -4319,
+      0
+    ],
+    "two_losses_2_-1": [
+      55,
+      36
+    ],
+    "two_losses_2_1": [
+      -228,
+      33
+    ]
+  },
+  "best": 596,
+  "exposed": {
+    "advantage": {
+      "best": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 0,
+        "wins": 0
+      },
+      "masked": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 0,
+        "wins": 0
+      },
+      "recent": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 0,
+        "wins": 0
+      },
+      "sham": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 0,
+        "wins": 0
+      },
+      "silent": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 0,
+        "wins": 0
+      },
+      "unrelated": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 0,
+        "wins": 0
+      }
+    },
+    "occupied": 0,
+    "totals": {
+      "best": 0,
+      "full": 0,
+      "masked": 0,
+      "recent": 0,
+      "sham": 0,
+      "silent": 0,
+      "unrelated": 0
+    }
+  },
+  "matched": {
+    "advantage": {
+      "best": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 0,
+        "wins": 0
+      },
+      "masked": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 0,
+        "wins": 0
+      },
+      "recent": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 0,
+        "wins": 0
+      },
+      "sham": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 0,
+        "wins": 0
+      },
+      "silent": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 0,
+        "wins": 0
+      },
+      "unrelated": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 0,
+        "wins": 0
+      }
+    },
+    "occupied": 0,
+    "totals": {
+      "best": 0,
+      "full": 0,
+      "masked": 0,
+      "recent": 0,
+      "sham": 0,
+      "silent": 0,
+      "unrelated": 0
+    }
+  },
+  "slow": {
+    "advantage": {
+      "best": {
+        "losses": 432,
+        "net": -744367,
+        "p": 1.8033161362862765e-130,
+        "ties": 0,
+        "wins": 0
+      },
+      "masked": {
+        "losses": 6,
+        "net": 1238781,
+        "p": 1.5945155532781103e-117,
+        "ties": 0,
+        "wins": 426
+      },
+      "recent": {
+        "losses": 7,
+        "net": 1211958,
+        "p": 9.727191010203129e-116,
+        "ties": 0,
+        "wins": 425
+      },
+      "sham": {
+        "losses": 0,
+        "net": 0,
+        "p": 1.0,
+        "ties": 432,
+        "wins": 0
+      },
+      "silent": {
+        "losses": 4,
+        "net": 1349151,
+        "p": 2.604990331273581e-121,
+        "ties": 0,
+        "wins": 428
+      },
+      "unrelated": {
+        "losses": 2,
+        "net": 1373808,
+        "p": 3.3576664467968697e-125,
+        "ties": 1,
+        "wins": 429
+      }
+    },
+    "occupied": 432,
+    "totals": {
+      "best": 257472,
+      "full": -486895,
+      "masked": -1725676,
+      "recent": -1698853,
+      "sham": -486895,
+      "silent": -1836046,
+      "unrelated": -1860703
+    }
+  }
+}

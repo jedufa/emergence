@@ -1,0 +1,66 @@
+{
+  "completed": {
+    "half_b": "2026-12-29T04:05:52Z",
+    "half_c": "2026-12-29T04:35:09Z",
+    "half_xb": "2026-12-29T04:21:23Z",
+    "half_xc": "2026-12-29T04:47:52Z",
+    "withdrawal": "2026-12-29T03:48:59Z"
+  },
+  "earlier_completed": 48,
+  "incidents": {
+    "half_wc": {
+      "charged_seconds": 565,
+      "observed": "2026-12-29T04:58:31Z",
+      "reason": "native_execution_failed",
+      "rows": {
+        "assigned_rows": 30720,
+        "committed_batches": 231,
+        "committed_rows": 29568,
+        "in_flight_rows": 128
+      }
+    },
+    "seek_415": {
+      "charged_seconds": 1,
+      "observed": "2026-12-29T05:02:04Z",
+      "reason": "native_execution_failed",
+      "rows": {
+        "assigned_rows": 830,
+        "committed_batches": 0,
+        "committed_rows": 0,
+        "in_flight_rows": 0
+      }
+    }
+  },
+  "intersections": {
+    "RC": 1,
+    "RF": 0,
+    "WC": 1,
+    "WF": 0
+  },
+  "search": {
+    "bracket": [
+      38,
+      792
+    ],
+    "steps": [],
+    "unreconciled": [
+      "seek_415"
+    ]
+  },
+  "structural_pairs_at_5120": 30,
+  "verified": {
+    "active_seconds": 3833.0507,
+    "assignments": 215040,
+    "batches": 1680,
+    "charged_seconds": 4108,
+    "failed_attempts": 0,
+    "logical": 3004737032,
+    "panels": 5,
+    "physical": 1128217799,
+    "physical_fraction": 0.37548,
+    "physical_per_active_second": 294339.4,
+    "physical_per_reported_second": 274639.2,
+    "reported_seconds": 4108,
+    "revisions": 1
+  }
+}

@@ -1,0 +1,183 @@
+{
+  "assembly_sha256": "e71736ae268d5295444fe2f36da744174865b52bb43a1c51892a7b67aea51a58",
+  "distinct_parent_controllers": 1986,
+  "encounters": {
+    "ordinary": {
+      "accessible": 14,
+      "accessible_exact": 13,
+      "accessible_other": 1,
+      "at_first_tick": 1,
+      "at_focal_tick": 1,
+      "before_focal": 0,
+      "before_focal_tick_count": 0,
+      "births_at_first_tick": 4,
+      "contacts": 43746,
+      "different_passing": 1,
+      "distinct_parent_controllers_passing": 6,
+      "distinct_parent_ids": 19899,
+      "distinct_passing": 2,
+      "earlier_ticks": 0,
+      "exact_mass": [
+        11,
+        2
+      ],
+      "first_child": 176011,
+      "first_tick": 58550,
+      "mass": [
+        23,
+        4
+      ],
+      "other_mass": [
+        1,
+        4
+      ],
+      "successful_masks": 23,
+      "total_masks": 174984,
+      "unique_parents": 9
+    },
+    "rows": {
+      "accessible": 25,
+      "accessible_exact": 13,
+      "accessible_other": 25,
+      "at_first_tick": 1,
+      "at_focal_tick": 1,
+      "before_focal": 11,
+      "before_focal_tick_count": 11,
+      "births_at_first_tick": 2,
+      "contacts": 43746,
+      "different_passing": 151,
+      "distinct_parent_controllers_passing": 12,
+      "distinct_parent_ids": 19899,
+      "distinct_passing": 152,
+      "earlier_ticks": 11,
+      "exact_mass": [
+        545,
+        512
+      ],
+      "first_child": 174459,
+      "first_tick": 58056,
+      "mass": [
+        417,
+        128
+      ],
+      "other_mass": [
+        1123,
+        512
+      ],
+      "successful_masks": 1632,
+      "total_masks": 15505908,
+      "unique_parents": 16
+    }
+  },
+  "entry": {
+    "accessible": 273,
+    "different_pairs": 202,
+    "exact_masks": 3,
+    "exact_pairs": 3,
+    "focal_accessible": true,
+    "masks": 523264,
+    "pairs": 130816,
+    "participants": 46,
+    "successful_masks": 322
+  },
+  "new_first": [
+    174459,
+    58056
+  ],
+  "new_mass": [
+    29,
+    32
+  ],
+  "newly_accessible": 11,
+  "old_contact_mass": [
+    301,
+    128
+  ],
+  "plan_sha256": "56ce0ffe9bd770fc035c8f7378e3b4e201b771c305d8db21e8c56b48aa14c739",
+  "recorded": [
+    {
+      "child": 176011,
+      "ordinary": {
+        "exact": 2,
+        "match": 2,
+        "total": 4
+      },
+      "rows": {
+        "exact": 8,
+        "match": 64,
+        "total": 512
+      },
+      "tick": 58550
+    },
+    {
+      "child": 176068,
+      "ordinary": {
+        "exact": 2,
+        "match": 2,
+        "total": 4
+      },
+      "rows": {
+        "exact": 64,
+        "match": 128,
+        "total": 512
+      },
+      "tick": 58570
+    },
+    {
+      "child": 176236,
+      "ordinary": {
+        "exact": 2,
+        "match": 2,
+        "total": 4
+      },
+      "rows": {
+        "exact": 8,
+        "match": 16,
+        "total": 64
+      },
+      "tick": 58616
+    },
+    {
+      "child": 177123,
+      "ordinary": {
+        "exact": 2,
+        "match": 2,
+        "total": 4
+      },
+      "rows": {
+        "exact": 8,
+        "match": 16,
+        "total": 64
+      },
+      "tick": 58911
+    },
+    {
+      "child": 178280,
+      "ordinary": {
+        "exact": 2,
+        "match": 2,
+        "total": 4
+      },
+      "rows": {
+        "exact": 8,
+        "match": 16,
+        "total": 64
+      },
+      "tick": 59303
+    },
+    {
+      "child": 178431,
+      "ordinary": {
+        "exact": 1,
+        "match": 1,
+        "total": 4
+      },
+      "rows": {
+        "exact": 1,
+        "match": 4,
+        "total": 64
+      },
+      "tick": 59364
+    }
+  ]
+}

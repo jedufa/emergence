@@ -1,0 +1,70 @@
+{
+  "arms": {
+    "00": {
+      "absent": 307,
+      "other": 180,
+      "retain": 25
+    },
+    "01": {
+      "absent": 337,
+      "new_retain": 125,
+      "other": 32,
+      "retain": 143
+    },
+    "10": {
+      "absent": 408,
+      "other": 81,
+      "toggle": 23
+    },
+    "11": {
+      "absent": 409,
+      "new_toggle": 71,
+      "other": 13,
+      "toggle": 90
+    },
+    "20": {
+      "absent": 260,
+      "other": 208,
+      "retain": 23,
+      "toggle": 21
+    },
+    "21": {
+      "absent": 285,
+      "new_retain": 81,
+      "new_toggle": 66,
+      "other": 48,
+      "retain": 97,
+      "toggle": 82
+    },
+    "30": {
+      "absent": 449,
+      "other": 63
+    },
+    "31": {
+      "absent": 449,
+      "other": 63
+    }
+  },
+  "retain_01_11": {
+    "adjusted_p": 5.3809861030072976e-43,
+    "losses": 0,
+    "paired_p": 1.793662034335766e-43,
+    "ties": 369,
+    "wins": 143
+  },
+  "toggle_11_01": {
+    "adjusted_p": 4.8467614016778965e-27,
+    "losses": 0,
+    "paired_p": 1.6155871338926322e-27,
+    "ties": 422,
+    "wins": 90
+  },
+  "toggle_11_31": {
+    "adjusted_p": 4.8467614016778965e-27,
+    "losses": 0,
+    "paired_p": 1.6155871338926322e-27,
+    "ties": 422,
+    "wins": 90
+  },
+  "total_decisions": 1010896682
+}

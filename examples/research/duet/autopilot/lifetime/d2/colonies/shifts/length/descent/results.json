@@ -1,0 +1,730 @@
+[
+  {
+    "pool": 9000263,
+    "ledger_sha256": "ec4e3a2a4c4a80cb9001ef95e7ec0227cc0aff3e3cfa7a4e2f614ab0786708aa",
+    "branch_births": 575850,
+    "entries": 36,
+    "carriers": 2188,
+    "with_turn": 2176,
+    "exits": 320,
+    "episodes": [
+      [
+        205445,
+        205561
+      ],
+      [
+        207646,
+        208017
+      ],
+      [
+        208303,
+        208633
+      ],
+      [
+        208915,
+        208994
+      ],
+      [
+        209363,
+        210079
+      ],
+      [
+        210722,
+        210984
+      ],
+      [
+        211632,
+        211640
+      ],
+      [
+        212605,
+        212609
+      ],
+      [
+        229067,
+        229149
+      ],
+      [
+        238591,
+        239259
+      ],
+      [
+        240882,
+        240886
+      ],
+      [
+        241473,
+        241531
+      ],
+      [
+        242256,
+        242615
+      ],
+      [
+        244319,
+        244366
+      ],
+      [
+        244934,
+        244989
+      ],
+      [
+        245020,
+        247705
+      ],
+      [
+        247775,
+        249003
+      ],
+      [
+        250074,
+        null
+      ]
+    ],
+    "peak": 50,
+    "terminal": 13,
+    "first": 428782,
+    "first_tick": 205445,
+    "new_on_path": 35,
+    "restore_word": 1,
+    "repeated_required": 1,
+    "short_parent": 1,
+    "entry_lives": {
+      "individuals": 36,
+      "with_turn": 36,
+      "used": 5,
+      "diverged": 5,
+      "positive": 5,
+      "negative": 0,
+      "before_any_repeat": 0,
+      "compressed_same": 5,
+      "compressed_positive": 5,
+      "first": {
+        "id": 438979,
+        "root": 438979,
+        "first": 209524,
+        "advantage": 9,
+        "at_return": 1,
+        "length": 1,
+        "repeated_seen": 1,
+        "compressed": "preserved"
+      },
+      "first_positive": {
+        "id": 438979,
+        "root": 438979,
+        "first": 209524,
+        "advantage": 9,
+        "at_return": 1,
+        "length": 1,
+        "repeated_seen": 1,
+        "compressed": "preserved"
+      }
+    },
+    "paths": [
+      {
+        "id": 428782,
+        "initial_slot": 226,
+        "generation": 1281,
+        "first_short": 205445,
+        "first_full": 205445,
+        "entries": [
+          428782
+        ],
+        "terminal_descendants": 0,
+        "first_once": 108151,
+        "continuous_once": 147508,
+        "once_id": 285291,
+        "once_bit": 139,
+        "once_single": "",
+        "once_any": "-.A...?-",
+        "previous_repeat": "-.A...?-"
+      },
+      {
+        "id": 544685,
+        "initial_slot": 226,
+        "generation": 1612,
+        "first_short": 250074,
+        "first_full": 250074,
+        "entries": [
+          544685
+        ],
+        "terminal_descendants": 13,
+        "first_once": 108151,
+        "continuous_once": 237834,
+        "once_id": 512791,
+        "once_bit": 146,
+        "once_single": "-.A.b?-",
+        "once_any": "-.A.b?-",
+        "previous_repeat": "-.A.b..?-"
+      }
+    ],
+    "descendants": {
+      "rows": 117,
+      "excluded": [],
+      "unmutated": {
+        "individuals": 7,
+        "with_turn": 7,
+        "used": 1,
+        "diverged": 1,
+        "positive": 0,
+        "negative": 1,
+        "before_any_repeat": 0,
+        "compressed_same": 1,
+        "compressed_positive": 0,
+        "first": {
+          "id": 544803,
+          "root": 544685,
+          "first": 250172,
+          "advantage": -7,
+          "at_return": 1,
+          "length": 5,
+          "repeated_seen": 1,
+          "compressed": "preserved"
+        },
+        "first_positive": null
+      },
+      "path": {
+        "individuals": 111,
+        "with_turn": 111,
+        "used": 30,
+        "diverged": 28,
+        "positive": 25,
+        "negative": 3,
+        "before_any_repeat": 0,
+        "compressed_same": 28,
+        "compressed_positive": 25,
+        "first": {
+          "id": 544803,
+          "root": 544685,
+          "first": 250172,
+          "advantage": -7,
+          "at_return": 1,
+          "length": 5,
+          "repeated_seen": 1,
+          "compressed": "preserved"
+        },
+        "first_positive": {
+          "id": 545279,
+          "root": 544685,
+          "first": 250442,
+          "advantage": 7,
+          "at_return": 1,
+          "length": 1,
+          "repeated_seen": 1,
+          "compressed": "preserved"
+        }
+      },
+      "both": 1,
+      "before_child": 15,
+      "before_earliest": 15,
+      "positive_before_child": 13,
+      "continuing": 103
+    }
+  },
+  {
+    "pool": 9000409,
+    "ledger_sha256": "64e50082d06e714942353092ae3faf3d31a1907ac71a755a5928588bc8bcadea",
+    "branch_births": 684289,
+    "entries": 216,
+    "carriers": 60202,
+    "with_turn": 59907,
+    "exits": 8492,
+    "episodes": [
+      [
+        15562,
+        17513
+      ],
+      [
+        18493,
+        18578
+      ],
+      [
+        18656,
+        18743
+      ],
+      [
+        18939,
+        18954
+      ],
+      [
+        19603,
+        19634
+      ],
+      [
+        21546,
+        22255
+      ],
+      [
+        22681,
+        48107
+      ],
+      [
+        55502,
+        55598
+      ],
+      [
+        56465,
+        56843
+      ],
+      [
+        57333,
+        57438
+      ],
+      [
+        63862,
+        63881
+      ],
+      [
+        71276,
+        76251
+      ],
+      [
+        77289,
+        77323
+      ],
+      [
+        77564,
+        78463
+      ],
+      [
+        78591,
+        80377
+      ],
+      [
+        81067,
+        81103
+      ],
+      [
+        81715,
+        81782
+      ],
+      [
+        84246,
+        84319
+      ],
+      [
+        84432,
+        84484
+      ],
+      [
+        84767,
+        84827
+      ],
+      [
+        85509,
+        85599
+      ],
+      [
+        86207,
+        86231
+      ],
+      [
+        87212,
+        87569
+      ],
+      [
+        89974,
+        94838
+      ],
+      [
+        95446,
+        95568
+      ],
+      [
+        95947,
+        96946
+      ],
+      [
+        96968,
+        97006
+      ],
+      [
+        97583,
+        97604
+      ],
+      [
+        99860,
+        99912
+      ],
+      [
+        100898,
+        101076
+      ],
+      [
+        103293,
+        103303
+      ],
+      [
+        104453,
+        104914
+      ],
+      [
+        108755,
+        109531
+      ],
+      [
+        110592,
+        110599
+      ],
+      [
+        112077,
+        112373
+      ],
+      [
+        113263,
+        113284
+      ],
+      [
+        115438,
+        115503
+      ],
+      [
+        115888,
+        116620
+      ],
+      [
+        118281,
+        118292
+      ],
+      [
+        118846,
+        118873
+      ],
+      [
+        119295,
+        119994
+      ],
+      [
+        120140,
+        120174
+      ],
+      [
+        120986,
+        121092
+      ],
+      [
+        121194,
+        121208
+      ],
+      [
+        121356,
+        121362
+      ],
+      [
+        121630,
+        121864
+      ],
+      [
+        123573,
+        123615
+      ],
+      [
+        123932,
+        124489
+      ],
+      [
+        128014,
+        131984
+      ],
+      [
+        137332,
+        137363
+      ],
+      [
+        151886,
+        152022
+      ],
+      [
+        152295,
+        152414
+      ],
+      [
+        152603,
+        152618
+      ],
+      [
+        152940,
+        153504
+      ],
+      [
+        153638,
+        153711
+      ],
+      [
+        153891,
+        153937
+      ],
+      [
+        172659,
+        173073
+      ],
+      [
+        173610,
+        173655
+      ],
+      [
+        177199,
+        237133
+      ],
+      [
+        237840,
+        237852
+      ],
+      [
+        238321,
+        238598
+      ],
+      [
+        238956,
+        238963
+      ],
+      [
+        240717,
+        240839
+      ],
+      [
+        241496,
+        241884
+      ],
+      [
+        242244,
+        243424
+      ],
+      [
+        243824,
+        243867
+      ],
+      [
+        245109,
+        245720
+      ],
+      [
+        246038,
+        246198
+      ],
+      [
+        247276,
+        247431
+      ],
+      [
+        249032,
+        249908
+      ],
+      [
+        252000,
+        252174
+      ],
+      [
+        254143,
+        null
+      ]
+    ],
+    "peak": 169,
+    "terminal": 55,
+    "first": 32709,
+    "first_tick": 15562,
+    "new_on_path": 16,
+    "restore_word": 42,
+    "repeated_required": 4,
+    "short_parent": 4,
+    "entry_lives": {
+      "individuals": 216,
+      "with_turn": 216,
+      "used": 40,
+      "diverged": 29,
+      "positive": 25,
+      "negative": 4,
+      "before_any_repeat": 4,
+      "compressed_same": 27,
+      "compressed_positive": 23,
+      "first": {
+        "id": 37015,
+        "root": 37015,
+        "first": 17219,
+        "advantage": 7,
+        "at_return": 1,
+        "length": 1,
+        "repeated_seen": 0,
+        "compressed": "preserved"
+      },
+      "first_positive": {
+        "id": 37015,
+        "root": 37015,
+        "first": 17219,
+        "advantage": 7,
+        "at_return": 1,
+        "length": 1,
+        "repeated_seen": 0,
+        "compressed": "preserved"
+      }
+    },
+    "paths": [
+      {
+        "id": 32709,
+        "initial_slot": 136,
+        "generation": 118,
+        "first_short": 2355,
+        "first_full": 15562,
+        "entries": [
+          32709
+        ],
+        "terminal_descendants": 0,
+        "first_once": 12313,
+        "continuous_once": 12313,
+        "once_id": 25181,
+        "once_bit": 158,
+        "once_single": "",
+        "once_any": "a.A...?-",
+        "previous_repeat": "a.A...?-"
+      },
+      {
+        "id": 51345,
+        "initial_slot": 136,
+        "generation": 179,
+        "first_short": 2355,
+        "first_full": 22681,
+        "entries": [
+          51345
+        ],
+        "terminal_descendants": 55,
+        "first_once": 12313,
+        "continuous_once": 12313,
+        "once_id": 25181,
+        "once_bit": 158,
+        "once_single": "",
+        "once_any": "a.A...?-",
+        "previous_repeat": "a.A...?-"
+      },
+      {
+        "id": 458042,
+        "initial_slot": 136,
+        "generation": 1297,
+        "first_short": 2355,
+        "first_full": 22681,
+        "entries": [
+          51345,
+          458042
+        ],
+        "terminal_descendants": 55,
+        "first_once": 12313,
+        "continuous_once": 141685,
+        "once_id": 364772,
+        "once_bit": 16,
+        "once_single": "a.A.b?.",
+        "once_any": "a.A.b?.",
+        "previous_repeat": "a.A.b?."
+      },
+      {
+        "id": 663508,
+        "initial_slot": 136,
+        "generation": 1893,
+        "first_short": 2355,
+        "first_full": 22681,
+        "entries": [
+          51345,
+          458042,
+          663508
+        ],
+        "terminal_descendants": 50,
+        "first_once": 12313,
+        "continuous_once": 141685,
+        "once_id": 364772,
+        "once_bit": 16,
+        "once_single": "a.A.b?.",
+        "once_any": "a.A.b?.",
+        "previous_repeat": "a.A.b?."
+      },
+      {
+        "id": 680776,
+        "initial_slot": 136,
+        "generation": 1929,
+        "first_short": 2355,
+        "first_full": 22681,
+        "entries": [
+          51345,
+          458042,
+          680776
+        ],
+        "terminal_descendants": 5,
+        "first_once": 12313,
+        "continuous_once": 141685,
+        "once_id": 364772,
+        "once_bit": 16,
+        "once_single": "a.A.b?.",
+        "once_any": "a.A.b?.",
+        "previous_repeat": "a.A.b?."
+      }
+    ],
+    "descendants": {
+      "rows": 1654,
+      "excluded": [],
+      "unmutated": {
+        "individuals": 1006,
+        "with_turn": 999,
+        "used": 121,
+        "diverged": 88,
+        "positive": 85,
+        "negative": 3,
+        "before_any_repeat": 0,
+        "compressed_same": 88,
+        "compressed_positive": 85,
+        "first": {
+          "id": 33162,
+          "root": 32709,
+          "first": 15764,
+          "advantage": 9,
+          "at_return": 1,
+          "length": 2,
+          "repeated_seen": 1,
+          "compressed": "preserved"
+        },
+        "first_positive": {
+          "id": 33162,
+          "root": 32709,
+          "first": 15764,
+          "advantage": 9,
+          "at_return": 1,
+          "length": 2,
+          "repeated_seen": 1,
+          "compressed": "preserved"
+        }
+      },
+      "path": {
+        "individuals": 685,
+        "with_turn": 684,
+        "used": 155,
+        "diverged": 105,
+        "positive": 98,
+        "negative": 7,
+        "before_any_repeat": 1,
+        "compressed_same": 105,
+        "compressed_positive": 98,
+        "first": {
+          "id": 52066,
+          "root": 51345,
+          "first": 23389,
+          "advantage": 9,
+          "at_return": 1,
+          "length": 1,
+          "repeated_seen": 1,
+          "compressed": "preserved"
+        },
+        "first_positive": {
+          "id": 52066,
+          "root": 51345,
+          "first": 23389,
+          "advantage": 9,
+          "at_return": 1,
+          "length": 1,
+          "repeated_seen": 1,
+          "compressed": "preserved"
+        }
+      },
+      "both": 37,
+      "before_child": 57,
+      "before_earliest": 55,
+      "positive_before_child": 54,
+      "continuing": 650
+    }
+  }
+]

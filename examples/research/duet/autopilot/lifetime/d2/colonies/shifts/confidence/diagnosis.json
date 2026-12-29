@@ -1,0 +1,119 @@
+[
+  {
+    "assigned": 512,
+    "exposed": {
+      "latest": 7068,
+      "median": 1501.5,
+      "occupied": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "matched": {
+      "latest": 1492,
+      "median": 521.0,
+      "occupied": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "positive": [],
+    "slow": {
+      "latest": 524288,
+      "median": 524288.0,
+      "occupied": [
+        432,
+        432,
+        432,
+        432
+      ]
+    },
+    "warm_alive": 448
+  },
+  {
+    "assigned": 512,
+    "exposed": {
+      "latest": 6717,
+      "median": 1613.0,
+      "occupied": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "matched": {
+      "latest": 1152,
+      "median": 521.0,
+      "occupied": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "positive": [
+      {
+        "arm": "slow",
+        "cases": 1152,
+        "grade": [
+          "switch",
+          "switch",
+          "switch",
+          "switch",
+          "switch",
+          "switch",
+          "switch",
+          "switch",
+          "switch"
+        ],
+        "histories": {
+          "GGGGLG": {
+            "answer": "switch",
+            "energy": 72,
+            "state": 4
+          },
+          "GGGLGG": {
+            "answer": "tolerate",
+            "energy": 72,
+            "state": 6
+          },
+          "GGGLLG": {
+            "answer": "switch",
+            "energy": 38,
+            "state": 7
+          },
+          "GLLGGG": {
+            "answer": "tolerate",
+            "energy": 38,
+            "state": 6
+          }
+        },
+        "occupants": 3,
+        "pool": 12100160,
+        "test": [
+          -4093,
+          3,
+          1283,
+          782,
+          6036
+        ]
+      }
+    ],
+    "slow": {
+      "latest": 524288,
+      "median": 524288.0,
+      "occupied": [
+        441,
+        441,
+        441,
+        441
+      ]
+    },
+    "warm_alive": 456
+  }
+]

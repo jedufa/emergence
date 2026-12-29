@@ -1,0 +1,217 @@
+{
+  "cells": {
+    "RC": {
+      "1025-2048": {
+        "assigned": 1024,
+        "beyond_survivors": false,
+        "both": 22,
+        "double_death_bounds": [
+          -22536,
+          6262
+        ],
+        "early": 783,
+        "entered": 241,
+        "neither": 217,
+        "ordinary_only": 1,
+        "reading_cost": 322239,
+        "removal_only": 1,
+        "removal_ticks": -8137
+      },
+      "793-1024": {
+        "assigned": 232,
+        "beyond_survivors": false,
+        "both": 2,
+        "double_death_bounds": [
+          -263,
+          14136
+        ],
+        "early": 186,
+        "entered": 46,
+        "neither": 43,
+        "ordinary_only": 0,
+        "reading_cost": 26929,
+        "removal_only": 1,
+        "removal_ticks": 14136
+      },
+      "combined": {
+        "assigned": 1256,
+        "beyond_survivors": false,
+        "both": 24,
+        "double_death_bounds": [
+          -22799,
+          20398
+        ],
+        "early": 969,
+        "entered": 287,
+        "neither": 260,
+        "ordinary_only": 1,
+        "reading_cost": 349168,
+        "removal_only": 2,
+        "removal_ticks": 5999
+      }
+    },
+    "RF": {
+      "1025-2048": {
+        "assigned": 1024,
+        "beyond_survivors": false,
+        "both": 18,
+        "double_death_bounds": [
+          -26541,
+          31055
+        ],
+        "early": 783,
+        "entered": 241,
+        "neither": 219,
+        "ordinary_only": 2,
+        "reading_cost": 275595,
+        "removal_only": 2,
+        "removal_ticks": 2257
+      },
+      "793-1024": {
+        "assigned": 232,
+        "beyond_survivors": true,
+        "both": 3,
+        "double_death_bounds": [
+          5040,
+          5040
+        ],
+        "early": 186,
+        "entered": 46,
+        "neither": 43,
+        "ordinary_only": 0,
+        "reading_cost": 40766,
+        "removal_only": 0,
+        "removal_ticks": 5040
+      },
+      "combined": {
+        "assigned": 1256,
+        "beyond_survivors": false,
+        "both": 21,
+        "double_death_bounds": [
+          -21501,
+          36095
+        ],
+        "early": 969,
+        "entered": 287,
+        "neither": 262,
+        "ordinary_only": 2,
+        "reading_cost": 316361,
+        "removal_only": 2,
+        "removal_ticks": 7297
+      }
+    },
+    "WC": {
+      "1025-2048": {
+        "assigned": 1024,
+        "beyond_survivors": false,
+        "both": 15,
+        "double_death_bounds": [
+          -109932,
+          19659
+        ],
+        "early": 783,
+        "entered": 241,
+        "neither": 217,
+        "ordinary_only": 8,
+        "reading_cost": 322239,
+        "removal_only": 1,
+        "removal_ticks": -95533
+      },
+      "793-1024": {
+        "assigned": 232,
+        "beyond_survivors": true,
+        "both": 2,
+        "double_death_bounds": [
+          5472,
+          5472
+        ],
+        "early": 186,
+        "entered": 46,
+        "neither": 44,
+        "ordinary_only": 0,
+        "reading_cost": 26929,
+        "removal_only": 0,
+        "removal_ticks": 5472
+      },
+      "combined": {
+        "assigned": 1256,
+        "beyond_survivors": false,
+        "both": 17,
+        "double_death_bounds": [
+          -104460,
+          25131
+        ],
+        "early": 969,
+        "entered": 287,
+        "neither": 261,
+        "ordinary_only": 8,
+        "reading_cost": 349168,
+        "removal_only": 1,
+        "removal_ticks": -90061
+      }
+    },
+    "WF": {
+      "1025-2048": {
+        "assigned": 1024,
+        "beyond_survivors": false,
+        "both": 19,
+        "double_death_bounds": [
+          -11196,
+          17602
+        ],
+        "early": 783,
+        "entered": 241,
+        "neither": 220,
+        "ordinary_only": 1,
+        "reading_cost": 275595,
+        "removal_only": 1,
+        "removal_ticks": 3203
+      },
+      "793-1024": {
+        "assigned": 232,
+        "beyond_survivors": false,
+        "both": 2,
+        "double_death_bounds": [
+          -2407,
+          26391
+        ],
+        "early": 186,
+        "entered": 46,
+        "neither": 42,
+        "ordinary_only": 1,
+        "reading_cost": 40766,
+        "removal_only": 1,
+        "removal_ticks": 11992
+      },
+      "combined": {
+        "assigned": 1256,
+        "beyond_survivors": false,
+        "both": 21,
+        "double_death_bounds": [
+          -13603,
+          43993
+        ],
+        "early": 969,
+        "entered": 287,
+        "neither": 262,
+        "ordinary_only": 2,
+        "reading_cost": 316361,
+        "removal_only": 2,
+        "removal_ticks": 15195
+      }
+    }
+  },
+  "history": {
+    "stock-16": "INCONCLUSIVE",
+    "stock-32": "INCONCLUSIVE",
+    "stock-64": "INCONCLUSIVE",
+    "stock-abundant": "INCONCLUSIVE"
+  },
+  "performance": {
+    "active_batch_seconds": 133.4920628439868,
+    "elapsed_seconds": 257.0,
+    "failed_attempts": 0,
+    "logical_world_ticks": 104444130,
+    "physical_world_ticks": 53922218
+  }
+}

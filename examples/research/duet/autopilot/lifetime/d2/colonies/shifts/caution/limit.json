@@ -1,0 +1,128 @@
+{
+  "p0_q0": {
+    "break_even": "0",
+    "parity": {
+      "energy": "23/12",
+      "mode": "1",
+      "returns": "1",
+      "signed": "1"
+    },
+    "pending": {
+      "energy": "23/12",
+      "mode": "1",
+      "returns": "1",
+      "signed": "1"
+    },
+    "switch": {
+      "energy": "23/12",
+      "mode": "1",
+      "returns": "1",
+      "signed": "1"
+    }
+  },
+  "p0_q1": {
+    "break_even": "0",
+    "parity": {
+      "energy": "110438341/63484644",
+      "mode": "36867/37654",
+      "returns": "4868866/5290387",
+      "signed": "5149880/5290387"
+    },
+    "pending": {
+      "energy": "863/492",
+      "mode": "81/82",
+      "returns": "38/41",
+      "signed": "40/41"
+    },
+    "switch": {
+      "energy": "863/492",
+      "mode": "81/82",
+      "returns": "38/41",
+      "signed": "40/41"
+    }
+  },
+  "p0_q8": {
+    "break_even": "0",
+    "parity": {
+      "energy": "29/36",
+      "mode": "11/12",
+      "returns": "1/2",
+      "signed": "5/6"
+    },
+    "pending": {
+      "energy": "29/36",
+      "mode": "11/12",
+      "returns": "1/2",
+      "signed": "5/6"
+    },
+    "switch": {
+      "energy": "29/36",
+      "mode": "11/12",
+      "returns": "1/2",
+      "signed": "5/6"
+    }
+  },
+  "p1_q0": {
+    "break_even": "15360/123469",
+    "parity": {
+      "energy": "2585623/1834572",
+      "mode": "727/782",
+      "returns": "135638/152881",
+      "signed": "141248/152881"
+    },
+    "pending": {
+      "energy": "28877/20868",
+      "mode": "3179/3478",
+      "returns": "1522/1739",
+      "signed": "1600/1739"
+    },
+    "switch": {
+      "energy": "1073/852",
+      "mode": "119/142",
+      "returns": "58/71",
+      "signed": "64/71"
+    }
+  },
+  "p1_q1": {
+    "break_even": "860160/8177821",
+    "parity": {
+      "energy": "10117948309/7911978276",
+      "mode": "383363/420358",
+      "returns": "544612154/659331523",
+      "signed": "596248064/659331523"
+    },
+    "pending": {
+      "energy": "216139/170076",
+      "mode": "25693/28346",
+      "returns": "11654/14173",
+      "signed": "12800/14173"
+    },
+    "switch": {
+      "energy": "8071/6924",
+      "mode": "961/1154",
+      "returns": "446/577",
+      "signed": "512/577"
+    }
+  },
+  "p1_q8": {
+    "break_even": "0",
+    "parity": {
+      "energy": "7/12",
+      "mode": "43/50",
+      "returns": "1/2",
+      "signed": "4/5"
+    },
+    "pending": {
+      "energy": "7/12",
+      "mode": "43/50",
+      "returns": "1/2",
+      "signed": "4/5"
+    },
+    "switch": {
+      "energy": "7/12",
+      "mode": "4/5",
+      "returns": "1/2",
+      "signed": "4/5"
+    }
+  }
+}

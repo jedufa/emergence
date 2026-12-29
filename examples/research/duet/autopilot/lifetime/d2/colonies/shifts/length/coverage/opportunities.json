@@ -1,0 +1,305 @@
+{
+  "answers_per_length": 50176,
+  "assigned": 256,
+  "history_pairs_per_length": 12544,
+  "ledgers": [
+    "dae8551224d76d1e142296d58eb84c05b36012362d3101d012f2c5725e39f853",
+    "91063191204e72e55ce302bfa753c4b36768e562d733de02ede4551ad7a71492"
+  ],
+  "outcomes": {
+    "all": {
+      "change": {
+        "adjusted_p": 1.260919129745644e-07,
+        "losses": 69,
+        "net": 38216,
+        "p": 6.30459564872822e-08,
+        "ties": 38,
+        "wins": 149
+      },
+      "coverage": 434558,
+      "original": 396342
+    },
+    "answers1": {
+      "change": {
+        "adjusted_p": 0.9368415557055387,
+        "losses": 72,
+        "net": 601,
+        "p": 0.46842077785276937,
+        "ties": 102,
+        "wins": 82
+      },
+      "coverage": 34130,
+      "original": 33529
+    },
+    "answers3": {
+      "change": {
+        "adjusted_p": 2.5996337932726503e-14,
+        "losses": 33,
+        "net": 5721,
+        "p": 1.2998168966363252e-14,
+        "ties": 94,
+        "wins": 129
+      },
+      "coverage": 34052,
+      "original": 28331
+    },
+    "answers6": {
+      "change": {
+        "adjusted_p": 1.7383303465455247e-08,
+        "losses": 35,
+        "net": 3392,
+        "p": 8.691651732727623e-09,
+        "ties": 119,
+        "wins": 102
+      },
+      "coverage": 31292,
+      "original": 27900
+    },
+    "answers9": {
+      "change": {
+        "adjusted_p": 1.625693488828387e-14,
+        "losses": 33,
+        "net": 5739,
+        "p": 8.128467444141935e-15,
+        "ties": 93,
+        "wins": 130
+      },
+      "coverage": 34070,
+      "original": 28331
+    },
+    "fixed6_all": {
+      "change": {
+        "adjusted_p": 0.0009988529728355068,
+        "losses": 75,
+        "net": 27888,
+        "p": 0.0004994264864177534,
+        "ties": 56,
+        "wins": 125
+      },
+      "coverage": 422726,
+      "original": 394838
+    },
+    "fixed6_prefix": {
+      "change": {
+        "adjusted_p": 0.0001410278906453224,
+        "losses": 72,
+        "net": 50667,
+        "p": 7.05139453226612e-05,
+        "ties": 55,
+        "wins": 129
+      },
+      "coverage": 242147,
+      "original": 191480
+    },
+    "fixed6_reached": {
+      "change": {
+        "adjusted_p": 5.284765102066952e-06,
+        "losses": 67,
+        "net": 51611,
+        "p": 2.642382551033476e-06,
+        "ties": 55,
+        "wins": 134
+      },
+      "coverage": 371187,
+      "original": 319576
+    },
+    "fixed9_all": {
+      "change": {
+        "adjusted_p": 1.93571283435151e-09,
+        "losses": 64,
+        "net": 55727,
+        "p": 9.67856417175755e-10,
+        "ties": 38,
+        "wins": 154
+      },
+      "coverage": 455165,
+      "original": 399438
+    },
+    "fixed9_prefix": {
+      "change": {
+        "adjusted_p": 7.808699041482797e-09,
+        "losses": 66,
+        "net": 53786,
+        "p": 3.904349520741399e-09,
+        "ties": 37,
+        "wins": 153
+      },
+      "coverage": 196879,
+      "original": 143093
+    },
+    "fixed9_reached": {
+      "change": {
+        "adjusted_p": 1.93571283435151e-09,
+        "losses": 64,
+        "net": 50116,
+        "p": 9.67856417175755e-10,
+        "ties": 38,
+        "wins": 154
+      },
+      "coverage": 268536,
+      "original": 218420
+    },
+    "full3": {
+      "change": {
+        "adjusted_p": 3.517599280175325e-08,
+        "losses": 67,
+        "net": 15494,
+        "p": 1.7587996400876623e-08,
+        "ties": 39,
+        "wins": 150
+      },
+      "coverage": 148592,
+      "original": 133098
+    },
+    "full6": {
+      "change": {
+        "adjusted_p": 0.01031303443281618,
+        "losses": 87,
+        "net": 8530,
+        "p": 0.00515651721640809,
+        "ties": 40,
+        "wins": 129
+      },
+      "coverage": 140259,
+      "original": 131729
+    },
+    "full9": {
+      "change": {
+        "adjusted_p": 1.0961565321100647e-08,
+        "losses": 66,
+        "net": 14192,
+        "p": 5.480782660550324e-09,
+        "ties": 38,
+        "wins": 152
+      },
+      "coverage": 145707,
+      "original": 131515
+    },
+    "paired1": {
+      "change": {
+        "adjusted_p": 1.0,
+        "losses": 72,
+        "net": 264,
+        "p": 0.5703330633303957,
+        "ties": 104,
+        "wins": 80
+      },
+      "coverage": 4351,
+      "original": 4087
+    },
+    "paired3": {
+      "change": {
+        "adjusted_p": 1.734853315375771e-14,
+        "losses": 31,
+        "net": 2718,
+        "p": 8.674266576878856e-15,
+        "ties": 99,
+        "wins": 126
+      },
+      "coverage": 4267,
+      "original": 1549
+    },
+    "paired6": {
+      "change": {
+        "adjusted_p": 1.6997759293026198e-08,
+        "losses": 32,
+        "net": 1622,
+        "p": 8.498879646513099e-09,
+        "ties": 127,
+        "wins": 97
+      },
+      "coverage": 2947,
+      "original": 1325
+    },
+    "paired9": {
+      "change": {
+        "adjusted_p": 1.734853315375771e-14,
+        "losses": 31,
+        "net": 2718,
+        "p": 8.674266576878856e-15,
+        "ties": 99,
+        "wins": 126
+      },
+      "coverage": 4267,
+      "original": 1549
+    },
+    "ready1": {
+      "change": {
+        "adjusted_p": 1.0,
+        "losses": 23,
+        "net": -132,
+        "p": 0.7607916425613439,
+        "ties": 213,
+        "wins": 20
+      },
+      "coverage": 11754,
+      "original": 11886
+    },
+    "ready3": {
+      "change": {
+        "adjusted_p": 1.0,
+        "losses": 25,
+        "net": -176,
+        "p": 0.5514843298025198,
+        "ties": 211,
+        "wins": 20
+      },
+      "coverage": 11684,
+      "original": 11860
+    },
+    "ready6": {
+      "change": {
+        "adjusted_p": 1.0,
+        "losses": 25,
+        "net": -176,
+        "p": 0.5514843298025198,
+        "ties": 211,
+        "wins": 20
+      },
+      "coverage": 11684,
+      "original": 11860
+    },
+    "ready9": {
+      "change": {
+        "adjusted_p": 1.0,
+        "losses": 25,
+        "net": -176,
+        "p": 0.5514843298025198,
+        "ties": 211,
+        "wins": 20
+      },
+      "coverage": 11684,
+      "original": 11860
+    },
+    "strict": {
+      "change": {
+        "adjusted_p": 1.0,
+        "losses": 1,
+        "net": -1,
+        "p": 1.0,
+        "ties": 255,
+        "wins": 0
+      },
+      "coverage": 0,
+      "original": 1
+    }
+  },
+  "overlap": {
+    "among_present": {
+      "adjusted_p": 1.3616615509476995e-09,
+      "losses": 64,
+      "net": 16469,
+      "p": 6.808307754738497e-10,
+      "ties": 5,
+      "wins": 155
+    },
+    "coverage": 179442,
+    "only_coverage": 83489,
+    "only_original": 31141,
+    "original": 162973,
+    "shared": 274656
+  },
+  "present": 224,
+  "returns": 688128,
+  "returns_per_length": 229376
+}

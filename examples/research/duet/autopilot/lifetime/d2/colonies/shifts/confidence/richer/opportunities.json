@@ -1,0 +1,554 @@
+{
+  "by_pool": {
+    "12000009": {
+      "cells": {
+        "born": 1,
+        "death": 0,
+        "decisions": 76,
+        "displaced": 0,
+        "live": 1
+      },
+      "dual_lives": 0,
+      "episodes": {
+        "more": {},
+        "one": {
+          "actual": -1,
+          "difference": 9,
+          "favors_actual": 1,
+          "inversions": 0,
+          "losses": 1,
+          "opposite": -10,
+          "retained_food": 0,
+          "retained_payment": 0,
+          "signed": 1
+        }
+      },
+      "example": null,
+      "ledger_sha256": "e9dc5a83415a9a215957acb684a16529cd5edbd41ab743d05b20298ce36ddda9",
+      "observer_sha256": "356b1cd063b63d20eb512ec54c2a85da800e1520c426c2a0a1eb87c950d67b76"
+    },
+    "12000014": {
+      "cells": {
+        "born": 10,
+        "death": 0,
+        "decisions": 1209,
+        "displaced": 9,
+        "live": 1
+      },
+      "dual_lives": 0,
+      "episodes": {
+        "more": {},
+        "one": {}
+      },
+      "example": null,
+      "ledger_sha256": "a61bbac66074b901666589a496de97182a63cab8e297458dde919024e4c7665c",
+      "observer_sha256": "89c53651eea38fddf99254a7063793b493067870f0e93d037c2e7a2cf8e2b6cb"
+    },
+    "12000095": {
+      "cells": {
+        "born": 46,
+        "death": 3,
+        "decisions": 5666,
+        "displaced": 38,
+        "live": 5
+      },
+      "dual_lives": 3,
+      "episodes": {
+        "more": {
+          "actual": 48,
+          "blank": 2,
+          "difference": 114,
+          "favors_actual": 12,
+          "inversions": 12,
+          "losses": 14,
+          "opposite": -66,
+          "retained_food": 10,
+          "retained_payment": 12,
+          "signed": 12
+        },
+        "one": {
+          "actual": -47,
+          "blank": 6,
+          "difference": -84,
+          "favors_actual": 2,
+          "inversions": 14,
+          "losses": 19,
+          "opposite": 37,
+          "retained_food": 11,
+          "retained_payment": 11,
+          "signed": 13
+        }
+      },
+      "example": {
+        "more": {
+          "after": 0,
+          "alternative": -10,
+          "before": 65,
+          "birth": 261238,
+          "counterfactual_state": 3,
+          "cue": -1,
+          "gather": 0,
+          "life": 596708,
+          "net": -1,
+          "next_cue": 1,
+          "next_hidden": 1,
+          "next_paid": -1,
+          "paid": 1,
+          "slot": 159,
+          "state": 2,
+          "streak": 4,
+          "table": 1,
+          "tick": 261512,
+          "underlying": 1
+        },
+        "one": {
+          "after": 3,
+          "alternative": 9,
+          "before": 77,
+          "birth": 261238,
+          "counterfactual_state": 0,
+          "cue": -1,
+          "gather": 0,
+          "life": 596708,
+          "net": -1,
+          "next_cue": -1,
+          "next_hidden": -1,
+          "next_paid": -1,
+          "paid": 1,
+          "slot": 159,
+          "state": 4,
+          "streak": 1,
+          "table": 1,
+          "tick": 261282,
+          "underlying": -1
+        }
+      },
+      "ledger_sha256": "ba6cf52a7cfa5b6dce4b6b81b3c0bbb0a509677a9b4f31d7d2c71de32d1f86bd",
+      "observer_sha256": "ecf55fd2b4ad4a7afa31261096bdf26fb884ed3a6b60de41cffd7d5f460145cd"
+    },
+    "12000233": {
+      "cells": {
+        "born": 1,
+        "death": 0,
+        "decisions": 11,
+        "displaced": 0,
+        "live": 1
+      },
+      "dual_lives": 0,
+      "episodes": {
+        "more": {},
+        "one": {
+          "actual": -1,
+          "difference": 9,
+          "favors_actual": 1,
+          "inversions": 0,
+          "losses": 1,
+          "opposite": -10,
+          "retained_food": 0,
+          "retained_payment": 0,
+          "signed": 1
+        }
+      },
+      "example": null,
+      "ledger_sha256": "84a6eae074a6494c7ce61bb84340f0f31163f3a28c308053758b82dbb4d749e6",
+      "observer_sha256": "d944ab17791a7a726a0cf51134534eda1f62347630032abf78cad9ca3afcdd87"
+    },
+    "12000312": {
+      "cells": {
+        "born": 1,
+        "death": 0,
+        "decisions": 80,
+        "displaced": 0,
+        "live": 1
+      },
+      "dual_lives": 0,
+      "episodes": {
+        "more": {},
+        "one": {}
+      },
+      "example": null,
+      "ledger_sha256": "553b7bc12b1195ef54d4e1a7f99c0c858da4fc8a22b0308cbd31e1a8f6561a8b",
+      "observer_sha256": "c39163ae6754955685bd9225ff5ddd1ef1262b9f445c5ce7abb6a9210a69404f"
+    },
+    "12000316": {
+      "cells": {
+        "born": 4,
+        "death": 0,
+        "decisions": 380,
+        "displaced": 2,
+        "live": 2
+      },
+      "dual_lives": 0,
+      "episodes": {
+        "more": {},
+        "one": {}
+      },
+      "example": null,
+      "ledger_sha256": "5f849aeda003d693dafaee2dcf488b46aad5d45a0628db6c3975706cdfc0eb6e",
+      "observer_sha256": "5b47e0d716eda3d756e0b7bb19c96395d9a35c13b725a8b25d1a44d27df6d912"
+    },
+    "12000331": {
+      "cells": {
+        "born": 9,
+        "death": 0,
+        "decisions": 1059,
+        "displaced": 2,
+        "live": 7
+      },
+      "dual_lives": 1,
+      "episodes": {
+        "more": {
+          "actual": -1,
+          "blank": 1,
+          "difference": 9,
+          "favors_actual": 1,
+          "inversions": 2,
+          "losses": 2,
+          "opposite": -10,
+          "retained_food": 1,
+          "retained_payment": 1,
+          "signed": 1
+        },
+        "one": {
+          "actual": 9,
+          "blank": 2,
+          "difference": 10,
+          "favors_actual": 1,
+          "inversions": 2,
+          "losses": 3,
+          "opposite": -1,
+          "retained_food": 1,
+          "retained_payment": 0,
+          "signed": 1
+        }
+      },
+      "example": {
+        "more": {
+          "after": 0,
+          "alternative": -10,
+          "before": 97,
+          "birth": 261644,
+          "counterfactual_state": 1,
+          "cue": -1,
+          "gather": 0,
+          "life": 624037,
+          "net": -1,
+          "next_cue": 1,
+          "next_hidden": -1,
+          "next_paid": -1,
+          "paid": 1,
+          "slot": 52,
+          "state": 6,
+          "streak": 4,
+          "table": 1,
+          "tick": 261960,
+          "underlying": -1
+        },
+        "one": {
+          "after": 1,
+          "alternative": -1,
+          "before": 54,
+          "birth": 261644,
+          "counterfactual_state": 0,
+          "cue": -1,
+          "gather": 1,
+          "life": 624037,
+          "net": 9,
+          "next_cue": 1,
+          "next_hidden": -1,
+          "next_paid": 1,
+          "paid": 1,
+          "slot": 52,
+          "state": 2,
+          "streak": 1,
+          "table": 1,
+          "tick": 262053,
+          "underlying": -1
+        }
+      },
+      "ledger_sha256": "c00c0933903bac470b1b424d8d4a6184e800815805f10bbb689c9cc02d489d56",
+      "observer_sha256": "a53646170f92411c66622091ff14e508748ea706ceafb96d01ba35e33edaa0bb"
+    },
+    "12000342": {
+      "cells": {
+        "born": 5,
+        "death": 0,
+        "decisions": 379,
+        "displaced": 2,
+        "live": 3
+      },
+      "dual_lives": 0,
+      "episodes": {
+        "more": {},
+        "one": {
+          "actual": -1,
+          "difference": -10,
+          "favors_actual": 0,
+          "inversions": 1,
+          "losses": 1,
+          "opposite": 9,
+          "retained_food": 1,
+          "retained_payment": 1,
+          "signed": 1
+        }
+      },
+      "example": null,
+      "ledger_sha256": "26ebd8299ba331852054dabc04ffdf1faaeff5320e0761645659efe9fb492aa2",
+      "observer_sha256": "3c19d5a6ae5941947f6109a5c80877ced55f437af7f9b06ab2c589e4528cd944"
+    },
+    "12000375": {
+      "cells": {
+        "born": 8,
+        "death": 1,
+        "decisions": 895,
+        "displaced": 4,
+        "live": 3
+      },
+      "dual_lives": 0,
+      "episodes": {
+        "more": {},
+        "one": {
+          "actual": -3,
+          "difference": -11,
+          "favors_actual": 1,
+          "inversions": 2,
+          "losses": 3,
+          "opposite": 8,
+          "retained_food": 2,
+          "retained_payment": 2,
+          "signed": 3
+        }
+      },
+      "example": null,
+      "ledger_sha256": "8b24a60850e62e39ccf5471cda26e550a3468df8f433db734e17c694bc0b9ce9",
+      "observer_sha256": "c0833617e72943ce5c52fee09031452eca2241ab3b4aa3b18f75072ffe71f4e9"
+    },
+    "12000378": {
+      "cells": {
+        "born": 87,
+        "death": 2,
+        "decisions": 8991,
+        "displaced": 74,
+        "live": 11
+      },
+      "dual_lives": 1,
+      "episodes": {
+        "more": {
+          "actual": -2,
+          "difference": -9,
+          "favors_actual": 1,
+          "inversions": 2,
+          "losses": 3,
+          "opposite": 7,
+          "retained_food": 2,
+          "retained_payment": 1,
+          "signed": 3
+        },
+        "one": {
+          "actual": -25,
+          "blank": 1,
+          "difference": -38,
+          "favors_actual": 2,
+          "inversions": 7,
+          "losses": 9,
+          "opposite": 13,
+          "retained_food": 6,
+          "retained_payment": 6,
+          "signed": 8
+        }
+      },
+      "example": {
+        "more": {
+          "after": 0,
+          "alternative": -1,
+          "before": 90,
+          "birth": 262042,
+          "counterfactual_state": 1,
+          "cue": -1,
+          "gather": 1,
+          "life": 610537,
+          "net": 9,
+          "next_cue": -1,
+          "next_hidden": -1,
+          "next_paid": -1,
+          "paid": 1,
+          "slot": 223,
+          "state": 4,
+          "streak": 2,
+          "table": 1,
+          "tick": 262081,
+          "underlying": -1
+        },
+        "one": {
+          "after": 1,
+          "alternative": 9,
+          "before": 73,
+          "birth": 262042,
+          "counterfactual_state": 0,
+          "cue": -1,
+          "gather": 0,
+          "life": 610537,
+          "net": -1,
+          "next_cue": -1,
+          "next_hidden": -1,
+          "next_paid": -1,
+          "paid": 1,
+          "slot": 223,
+          "state": 2,
+          "streak": 1,
+          "table": 1,
+          "tick": 262044,
+          "underlying": -1
+        }
+      },
+      "ledger_sha256": "f735cd4b6279d2556317393166b58a2012eacc6038acb060415e91148b97ee70",
+      "observer_sha256": "c58f6ec8b97190cd54989a1233a45b99f7659798eb605bede7d74bc460914f58"
+    },
+    "12000409": {
+      "cells": {
+        "born": 4,
+        "death": 0,
+        "decisions": 495,
+        "displaced": 2,
+        "live": 2
+      },
+      "dual_lives": 1,
+      "episodes": {
+        "more": {
+          "actual": -1,
+          "difference": -10,
+          "favors_actual": 0,
+          "inversions": 0,
+          "losses": 1,
+          "opposite": 9,
+          "retained_food": 0,
+          "retained_payment": 0,
+          "signed": 1
+        },
+        "one": {
+          "actual": -1,
+          "difference": 9,
+          "favors_actual": 1,
+          "inversions": 0,
+          "losses": 1,
+          "opposite": -10,
+          "retained_food": 0,
+          "retained_payment": 0,
+          "signed": 1
+        }
+      },
+      "example": {
+        "more": {
+          "after": 0,
+          "alternative": 9,
+          "before": 127,
+          "birth": 261768,
+          "counterfactual_state": 4,
+          "cue": 1,
+          "gather": 0,
+          "life": 617213,
+          "net": -1,
+          "next_cue": -1,
+          "next_hidden": -1,
+          "next_paid": -1,
+          "paid": -1,
+          "slot": 63,
+          "state": 1,
+          "streak": 3,
+          "table": 1,
+          "tick": 261872,
+          "underlying": -1
+        },
+        "one": {
+          "after": 4,
+          "alternative": -10,
+          "before": 83,
+          "birth": 261768,
+          "counterfactual_state": 0,
+          "cue": 1,
+          "gather": 0,
+          "life": 617213,
+          "net": -1,
+          "next_cue": 1,
+          "next_hidden": -1,
+          "next_paid": -1,
+          "paid": -1,
+          "slot": 63,
+          "state": 5,
+          "streak": 1,
+          "table": 1,
+          "tick": 262135,
+          "underlying": -1
+        }
+      },
+      "ledger_sha256": "c5c04d4cea9b12348f88082af3fdd4cc39337940f32d45227f9441435159d0e9",
+      "observer_sha256": "a5c561f55393c32ba6e51b5b0eaca1b0e4ec995e6b95e0977df148d8069d090f"
+    },
+    "12000460": {
+      "cells": {
+        "born": 520,
+        "death": 29,
+        "decisions": 54681,
+        "displaced": 420,
+        "live": 71
+      },
+      "dual_lives": 0,
+      "episodes": {
+        "more": {
+          "actual": 14,
+          "blank": 2,
+          "difference": 37,
+          "favors_actual": 5,
+          "inversions": 5,
+          "losses": 8,
+          "opposite": -23,
+          "retained_food": 5,
+          "retained_payment": 5,
+          "signed": 6
+        },
+        "one": {
+          "actual": -7,
+          "blank": 4,
+          "difference": 55,
+          "favors_actual": 7,
+          "inversions": 6,
+          "losses": 12,
+          "opposite": -62,
+          "retained_food": 3,
+          "retained_payment": 1,
+          "signed": 8
+        }
+      },
+      "example": null,
+      "ledger_sha256": "504624276eb64fe9ad015b8d56212488b1dade1c0067a2a5502b49907d5c6952",
+      "observer_sha256": "e3228a831fe0e5a68d6a9deb74432c4fb97d1388c966868f55014aa93c21962d"
+    }
+  },
+  "dual_lives": 6,
+  "episodes": {
+    "more": {
+      "actual": 58,
+      "blank": 5,
+      "difference": 141,
+      "favors_actual": 19,
+      "inversions": 21,
+      "losses": 28,
+      "opposite": -83,
+      "retained_food": 18,
+      "retained_payment": 19,
+      "signed": 23
+    },
+    "one": {
+      "actual": -77,
+      "blank": 13,
+      "difference": -51,
+      "favors_actual": 16,
+      "inversions": 32,
+      "losses": 50,
+      "opposite": -26,
+      "retained_food": 24,
+      "retained_payment": 21,
+      "signed": 37
+    }
+  }
+}

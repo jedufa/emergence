@@ -1,0 +1,139 @@
+{
+  "both_pass": true,
+  "pools": {
+    "12000095": {
+      "arms": {
+        "reset": {
+          "fraction": 0.15234375,
+          "mean_peak": 7.806640625,
+          "mean_terminal": 3.04150390625,
+          "mutations": 19495,
+          "present": 312
+        },
+        "retain": {
+          "fraction": 0.17919921875,
+          "mean_peak": 8.82470703125,
+          "mean_terminal": 3.92919921875,
+          "mutations": 23883,
+          "present": 367
+        }
+      },
+      "baseline": {
+        "bits": 1,
+        "copies": 5,
+        "ledger_sha256": "ba6cf52a7cfa5b6dce4b6b81b3c0bbb0a509677a9b4f31d7d2c71de32d1f86bd",
+        "live": 256,
+        "natural": "reset",
+        "resident": {
+          "code": "11141431340007052370020527373343320445177763502331704570",
+          "energy": 126,
+          "first": 0,
+          "gap": 0,
+          "pool": 12000095,
+          "rule": 0,
+          "sign": -1,
+          "slot": 84,
+          "state": 2,
+          "tagged": 1
+        },
+        "site": 22,
+        "strong": 2
+      },
+      "descriptive": {
+        "peak": {
+          "higher": 588,
+          "lower": 542,
+          "mean_difference": 1.01806640625,
+          "tied": 918
+        },
+        "terminal": {
+          "higher": 309,
+          "lower": 256,
+          "mean_difference": 0.8876953125,
+          "tied": 1483
+        }
+      },
+      "pairs": 2048,
+      "presence": {
+        "both": 112,
+        "difference": 0.02685546875,
+        "losses": 200,
+        "neither": 1481,
+        "net": 55,
+        "p": 0.011274332316134233,
+        "passes": true,
+        "ties": 1593,
+        "wins": 255
+      }
+    },
+    "12100096": {
+      "arms": {
+        "reset": {
+          "fraction": 0.06201171875,
+          "mean_peak": 3.88818359375,
+          "mean_terminal": 0.64013671875,
+          "mutations": 7135,
+          "present": 127
+        },
+        "retain": {
+          "fraction": 0.0810546875,
+          "mean_peak": 4.5810546875,
+          "mean_terminal": 1.220703125,
+          "mutations": 9733,
+          "present": 166
+        }
+      },
+      "baseline": {
+        "bits": 2,
+        "copies": 15,
+        "ledger_sha256": "fcf9ff62f3cd28d2c8d148ca6c62a1227d57363eabb0a7d00ebff4624e5e0be4",
+        "live": 256,
+        "natural": "retain",
+        "resident": {
+          "code": "14616613130207151101127764160630743355262723066164607500",
+          "energy": 63,
+          "first": 0,
+          "gap": 0,
+          "pool": 12100096,
+          "rule": 0,
+          "sign": -1,
+          "slot": 14,
+          "state": 6,
+          "tagged": 1
+        },
+        "site": 46,
+        "strong": 6
+      },
+      "descriptive": {
+        "peak": {
+          "higher": 443,
+          "lower": 367,
+          "mean_difference": 0.69287109375,
+          "tied": 1238
+        },
+        "terminal": {
+          "higher": 154,
+          "lower": 107,
+          "mean_difference": 0.58056640625,
+          "tied": 1787
+        }
+      },
+      "pairs": 2048,
+      "presence": {
+        "both": 31,
+        "difference": 0.01904296875,
+        "losses": 96,
+        "neither": 1786,
+        "net": 39,
+        "p": 0.012245256103375053,
+        "passes": true,
+        "ties": 1817,
+        "wins": 135
+      }
+    }
+  },
+  "sha256": {
+    "futures": "ae60bb7d93e33b7ee7c690befb9172dab8aa3af0d7e90d870bb7edc4672455bc",
+    "population": "09653c70f5c29dd192eed618db7da7a96a97bc53fbcd75ed20d81b1d42c8ddc9"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "native": {
+    "control_sha256": "65f341b06d17525b4d2832d870a7a8a02ccc71e20439fbe6133906728a665984",
+    "plan_sha256": "89cd00cade231dd34b56755e225ddfd88bb25495fd7a0e9eac78061bf7595633",
+    "sources": {
+      "alt": "c2dbc10ed225981dfe801ad5442cc55115f18caa30f30404d5b28dc0d5204f48",
+      "main": "47fa99fbd18248dc6862c0bd4c0d587086ac74ee3ecc6cc6d553f322a2cce624"
+    },
+    "transcript_sha256": "8ee1736737963582171f3d4feb897719c49dfbbd7d85732f9b13824683887b0c"
+  },
+  "predictions": {
+    "12": {
+      "equal": true,
+      "full_only_fast": true,
+      "full_only_slow": true
+    },
+    "4": {
+      "equal": true,
+      "full_only_fast": true,
+      "full_only_slow": true
+    }
+  },
+  "sha256": {
+    "pairs.csv": "94534508804866421c6bbba6bd7e335006277ec6b5ce8e253984dd5e87f6acb3",
+    "thresholds.csv": "dcffac6f3462181a7168a75cd93f029cffff101941cb9fcd3f5e6e3278e15881",
+    "totals.csv": "7d320b58903910ba6057bc626b33cda9bda13f3579897674508adbade9e84220"
+  }
+}

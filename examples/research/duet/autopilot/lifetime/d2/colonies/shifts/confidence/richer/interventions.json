@@ -1,0 +1,710 @@
+{
+  "exposed": {
+    "ablate": {
+      "alive": 3625,
+      "intact_minus": {
+        "losses": 866,
+        "mean": 8.243408203125,
+        "n": 4096,
+        "paired_se": 0.524271,
+        "ties": 1472,
+        "total": 33765,
+        "wins": 1758
+      },
+      "net": 712984
+    },
+    "fixed_1_-1": {
+      "alive": 499,
+      "intact_minus": {
+        "losses": 330,
+        "mean": 222.77783203125,
+        "n": 4096,
+        "paired_se": 2.278777,
+        "ties": 47,
+        "total": 912498,
+        "wins": 3719
+      },
+      "net": -165749
+    },
+    "fixed_1_1": {
+      "alive": 500,
+      "intact_minus": {
+        "losses": 288,
+        "mean": 223.04541015625,
+        "n": 4096,
+        "paired_se": 2.181038,
+        "ties": 69,
+        "total": 913594,
+        "wins": 3739
+      },
+      "net": -166845
+    },
+    "immediate_1_-1": {
+      "alive": 3642,
+      "intact_minus": {
+        "losses": 1636,
+        "mean": 7.367919921875,
+        "n": 4096,
+        "paired_se": 0.949785,
+        "ties": 278,
+        "total": 30179,
+        "wins": 2182
+      },
+      "net": 716570
+    },
+    "immediate_1_1": {
+      "alive": 3625,
+      "intact_minus": {
+        "losses": 866,
+        "mean": 8.243408203125,
+        "n": 4096,
+        "paired_se": 0.524271,
+        "ties": 1472,
+        "total": 33765,
+        "wins": 1758
+      },
+      "net": 712984
+    },
+    "intact": {
+      "alive": 3656,
+      "intact_minus": {
+        "losses": 0,
+        "mean": 0.0,
+        "n": 4096,
+        "paired_se": 0.0,
+        "ties": 4096,
+        "total": 0,
+        "wins": 0
+      },
+      "net": 746749
+    },
+    "loss_only": {
+      "alive": 3625,
+      "intact_minus": {
+        "losses": 866,
+        "mean": 8.243408203125,
+        "n": 4096,
+        "paired_se": 0.524271,
+        "ties": 1472,
+        "total": 33765,
+        "wins": 1758
+      },
+      "net": 712984
+    },
+    "refuse": {
+      "alive": 0,
+      "intact_minus": {
+        "losses": 275,
+        "mean": 246.311767578125,
+        "n": 4096,
+        "paired_se": 1.996008,
+        "ties": 165,
+        "total": 1008893,
+        "wins": 3656
+      },
+      "net": -262144
+    },
+    "sham": {
+      "alive": 3656,
+      "intact_minus": {
+        "losses": 0,
+        "mean": 0.0,
+        "n": 4096,
+        "paired_se": 0.0,
+        "ties": 4096,
+        "total": 0,
+        "wins": 0
+      },
+      "net": 746749
+    },
+    "strength_2_-1": {
+      "alive": 3776,
+      "intact_minus": {
+        "losses": 2698,
+        "mean": -37.36572265625,
+        "n": 4096,
+        "paired_se": 1.609576,
+        "ties": 75,
+        "total": -153050,
+        "wins": 1323
+      },
+      "net": 899799
+    },
+    "strength_2_1": {
+      "alive": 3773,
+      "intact_minus": {
+        "losses": 2720,
+        "mean": -36.646484375,
+        "n": 4096,
+        "paired_se": 1.494159,
+        "ties": 100,
+        "total": -150104,
+        "wins": 1276
+      },
+      "net": 896853
+    },
+    "strength_3_-1": {
+      "alive": 3764,
+      "intact_minus": {
+        "losses": 2757,
+        "mean": -35.744140625,
+        "n": 4096,
+        "paired_se": 1.395467,
+        "ties": 97,
+        "total": -146408,
+        "wins": 1242
+      },
+      "net": 893157
+    },
+    "strength_3_1": {
+      "alive": 3758,
+      "intact_minus": {
+        "losses": 2785,
+        "mean": -35.17333984375,
+        "n": 4096,
+        "paired_se": 1.270373,
+        "ties": 149,
+        "total": -144070,
+        "wins": 1162
+      },
+      "net": 890819
+    },
+    "strength_4_-1": {
+      "alive": 3732,
+      "intact_minus": {
+        "losses": 2658,
+        "mean": -27.94482421875,
+        "n": 4096,
+        "paired_se": 1.30898,
+        "ties": 116,
+        "total": -114462,
+        "wins": 1322
+      },
+      "net": 861211
+    },
+    "strength_4_1": {
+      "alive": 3725,
+      "intact_minus": {
+        "losses": 2644,
+        "mean": -27.69970703125,
+        "n": 4096,
+        "paired_se": 1.128282,
+        "ties": 220,
+        "total": -113458,
+        "wins": 1232
+      },
+      "net": 860207
+    },
+    "take_signed": {
+      "alive": 208,
+      "intact_minus": {
+        "losses": 144,
+        "mean": 244.685791015625,
+        "n": 4096,
+        "paired_se": 1.939278,
+        "ties": 64,
+        "total": 1002233,
+        "wins": 3888
+      },
+      "net": -255484
+    },
+    "two_losses_2_-1": {
+      "alive": 3636,
+      "intact_minus": {
+        "losses": 2387,
+        "mean": -18.223388671875,
+        "n": 4096,
+        "paired_se": 1.79013,
+        "ties": 60,
+        "total": -74643,
+        "wins": 1649
+      },
+      "net": 821392
+    },
+    "two_losses_2_1": {
+      "alive": 3614,
+      "intact_minus": {
+        "losses": 2388,
+        "mean": -16.154052734375,
+        "n": 4096,
+        "paired_se": 1.700782,
+        "ties": 84,
+        "total": -66167,
+        "wins": 1624
+      },
+      "net": 812916
+    }
+  },
+  "matched": {
+    "ablate": {
+      "alive": 2941,
+      "intact_minus": {
+        "losses": 1959,
+        "mean": -10.2509765625,
+        "n": 4096,
+        "paired_se": 0.473072,
+        "ties": 1427,
+        "total": -41988,
+        "wins": 710
+      },
+      "net": 228065
+    },
+    "fixed_1_-1": {
+      "alive": 123,
+      "intact_minus": {
+        "losses": 474,
+        "mean": 110.083740234375,
+        "n": 4096,
+        "paired_se": 1.533875,
+        "ties": 227,
+        "total": 450903,
+        "wins": 3395
+      },
+      "net": -264826
+    },
+    "fixed_1_1": {
+      "alive": 119,
+      "intact_minus": {
+        "losses": 451,
+        "mean": 110.02001953125,
+        "n": 4096,
+        "paired_se": 1.51773,
+        "ties": 224,
+        "total": 450642,
+        "wins": 3421
+      },
+      "net": -264565
+    },
+    "immediate_1_-1": {
+      "alive": 2936,
+      "intact_minus": {
+        "losses": 2334,
+        "mean": -10.646240234375,
+        "n": 4096,
+        "paired_se": 0.716172,
+        "ties": 399,
+        "total": -43607,
+        "wins": 1363
+      },
+      "net": 229684
+    },
+    "immediate_1_1": {
+      "alive": 2941,
+      "intact_minus": {
+        "losses": 1959,
+        "mean": -10.2509765625,
+        "n": 4096,
+        "paired_se": 0.473072,
+        "ties": 1427,
+        "total": -41988,
+        "wins": 710
+      },
+      "net": 228065
+    },
+    "intact": {
+      "alive": 2824,
+      "intact_minus": {
+        "losses": 0,
+        "mean": 0.0,
+        "n": 4096,
+        "paired_se": 0.0,
+        "ties": 4096,
+        "total": 0,
+        "wins": 0
+      },
+      "net": 186077
+    },
+    "loss_only": {
+      "alive": 2941,
+      "intact_minus": {
+        "losses": 1959,
+        "mean": -10.2509765625,
+        "n": 4096,
+        "paired_se": 0.473072,
+        "ties": 1427,
+        "total": -41988,
+        "wins": 710
+      },
+      "net": 228065
+    },
+    "refuse": {
+      "alive": 0,
+      "intact_minus": {
+        "losses": 764,
+        "mean": 109.428955078125,
+        "n": 4096,
+        "paired_se": 1.536773,
+        "ties": 508,
+        "total": 448221,
+        "wins": 2824
+      },
+      "net": -262144
+    },
+    "sham": {
+      "alive": 2824,
+      "intact_minus": {
+        "losses": 0,
+        "mean": 0.0,
+        "n": 4096,
+        "paired_se": 0.0,
+        "ties": 4096,
+        "total": 0,
+        "wins": 0
+      },
+      "net": 186077
+    },
+    "strength_2_-1": {
+      "alive": 1168,
+      "intact_minus": {
+        "losses": 615,
+        "mean": 79.436279296875,
+        "n": 4096,
+        "paired_se": 1.268324,
+        "ties": 277,
+        "total": 325371,
+        "wins": 3204
+      },
+      "net": -139294
+    },
+    "strength_2_1": {
+      "alive": 1164,
+      "intact_minus": {
+        "losses": 592,
+        "mean": 79.6220703125,
+        "n": 4096,
+        "paired_se": 1.249981,
+        "ties": 266,
+        "total": 326132,
+        "wins": 3238
+      },
+      "net": -140055
+    },
+    "strength_3_-1": {
+      "alive": 1802,
+      "intact_minus": {
+        "losses": 732,
+        "mean": 59.37451171875,
+        "n": 4096,
+        "paired_se": 1.125441,
+        "ties": 273,
+        "total": 243198,
+        "wins": 3091
+      },
+      "net": -57121
+    },
+    "strength_3_1": {
+      "alive": 1803,
+      "intact_minus": {
+        "losses": 662,
+        "mean": 59.07275390625,
+        "n": 4096,
+        "paired_se": 1.080829,
+        "ties": 346,
+        "total": 241962,
+        "wins": 3088
+      },
+      "net": -55885
+    },
+    "strength_4_-1": {
+      "alive": 2259,
+      "intact_minus": {
+        "losses": 914,
+        "mean": 40.73046875,
+        "n": 4096,
+        "paired_se": 1.000333,
+        "ties": 284,
+        "total": 166832,
+        "wins": 2898
+      },
+      "net": 19245
+    },
+    "strength_4_1": {
+      "alive": 2285,
+      "intact_minus": {
+        "losses": 795,
+        "mean": 40.138427734375,
+        "n": 4096,
+        "paired_se": 0.935682,
+        "ties": 440,
+        "total": 164407,
+        "wins": 2861
+      },
+      "net": 21670
+    },
+    "take_signed": {
+      "alive": 185,
+      "intact_minus": {
+        "losses": 430,
+        "mean": 108.467041015625,
+        "n": 4096,
+        "paired_se": 1.497877,
+        "ties": 165,
+        "total": 444281,
+        "wins": 3501
+      },
+      "net": -258204
+    },
+    "two_losses_2_-1": {
+      "alive": 815,
+      "intact_minus": {
+        "losses": 576,
+        "mean": 89.83203125,
+        "n": 4096,
+        "paired_se": 1.372259,
+        "ties": 242,
+        "total": 367952,
+        "wins": 3278
+      },
+      "net": -181875
+    },
+    "two_losses_2_1": {
+      "alive": 807,
+      "intact_minus": {
+        "losses": 556,
+        "mean": 90.19091796875,
+        "n": 4096,
+        "paired_se": 1.355988,
+        "ties": 243,
+        "total": 369422,
+        "wins": 3297
+      },
+      "net": -183345
+    }
+  },
+  "slow": {
+    "ablate": {
+      "alive": 4096,
+      "intact_minus": {
+        "losses": 1233,
+        "mean": -6.043701171875,
+        "n": 4096,
+        "paired_se": 0.204216,
+        "ties": 2820,
+        "total": -24755,
+        "wins": 43
+      },
+      "net": 2207903
+    },
+    "fixed_1_-1": {
+      "alive": 602,
+      "intact_minus": {
+        "losses": 22,
+        "mean": 555.71923828125,
+        "n": 4096,
+        "paired_se": 2.244439,
+        "ties": 0,
+        "total": 2276226,
+        "wins": 4074
+      },
+      "net": -93078
+    },
+    "fixed_1_1": {
+      "alive": 571,
+      "intact_minus": {
+        "losses": 8,
+        "mean": 556.54296875,
+        "n": 4096,
+        "paired_se": 2.141861,
+        "ties": 6,
+        "total": 2279600,
+        "wins": 4082
+      },
+      "net": -96452
+    },
+    "immediate_1_-1": {
+      "alive": 4096,
+      "intact_minus": {
+        "losses": 2356,
+        "mean": -6.306396484375,
+        "n": 4096,
+        "paired_se": 0.40523,
+        "ties": 181,
+        "total": -25831,
+        "wins": 1559
+      },
+      "net": 2208979
+    },
+    "immediate_1_1": {
+      "alive": 4096,
+      "intact_minus": {
+        "losses": 1233,
+        "mean": -6.043701171875,
+        "n": 4096,
+        "paired_se": 0.204216,
+        "ties": 2820,
+        "total": -24755,
+        "wins": 43
+      },
+      "net": 2207903
+    },
+    "intact": {
+      "alive": 4096,
+      "intact_minus": {
+        "losses": 0,
+        "mean": 0.0,
+        "n": 4096,
+        "paired_se": 0.0,
+        "ties": 4096,
+        "total": 0,
+        "wins": 0
+      },
+      "net": 2183148
+    },
+    "loss_only": {
+      "alive": 4096,
+      "intact_minus": {
+        "losses": 1233,
+        "mean": -6.043701171875,
+        "n": 4096,
+        "paired_se": 0.204216,
+        "ties": 2820,
+        "total": -24755,
+        "wins": 43
+      },
+      "net": 2207903
+    },
+    "refuse": {
+      "alive": 0,
+      "intact_minus": {
+        "losses": 0,
+        "mean": 596.9951171875,
+        "n": 4096,
+        "paired_se": 1.321073,
+        "ties": 0,
+        "total": 2445292,
+        "wins": 4096
+      },
+      "net": -262144
+    },
+    "sham": {
+      "alive": 4096,
+      "intact_minus": {
+        "losses": 0,
+        "mean": 0.0,
+        "n": 4096,
+        "paired_se": 0.0,
+        "ties": 4096,
+        "total": 0,
+        "wins": 0
+      },
+      "net": 2183148
+    },
+    "strength_2_-1": {
+      "alive": 4086,
+      "intact_minus": {
+        "losses": 195,
+        "mean": 76.05322265625,
+        "n": 4096,
+        "paired_se": 0.840059,
+        "ties": 28,
+        "total": 311514,
+        "wins": 3873
+      },
+      "net": 1871634
+    },
+    "strength_2_1": {
+      "alive": 4086,
+      "intact_minus": {
+        "losses": 50,
+        "mean": 76.356201171875,
+        "n": 4096,
+        "paired_se": 0.764718,
+        "ties": 36,
+        "total": 312755,
+        "wins": 4010
+      },
+      "net": 1870393
+    },
+    "strength_3_-1": {
+      "alive": 4094,
+      "intact_minus": {
+        "losses": 210,
+        "mean": 70.201416015625,
+        "n": 4096,
+        "paired_se": 0.745719,
+        "ties": 31,
+        "total": 287545,
+        "wins": 3855
+      },
+      "net": 1895603
+    },
+    "strength_3_1": {
+      "alive": 4095,
+      "intact_minus": {
+        "losses": 57,
+        "mean": 70.37109375,
+        "n": 4096,
+        "paired_se": 0.642842,
+        "ties": 41,
+        "total": 288240,
+        "wins": 3998
+      },
+      "net": 1894908
+    },
+    "strength_4_-1": {
+      "alive": 4096,
+      "intact_minus": {
+        "losses": 240,
+        "mean": 65.0673828125,
+        "n": 4096,
+        "paired_se": 0.70575,
+        "ties": 32,
+        "total": 266516,
+        "wins": 3824
+      },
+      "net": 1916632
+    },
+    "strength_4_1": {
+      "alive": 4096,
+      "intact_minus": {
+        "losses": 75,
+        "mean": 65.236328125,
+        "n": 4096,
+        "paired_se": 0.610859,
+        "ties": 45,
+        "total": 267208,
+        "wins": 3976
+      },
+      "net": 1915940
+    },
+    "take_signed": {
+      "alive": 198,
+      "intact_minus": {
+        "losses": 0,
+        "mean": 595.2626953125,
+        "n": 4096,
+        "paired_se": 1.244002,
+        "ties": 0,
+        "total": 2438196,
+        "wins": 4096
+      },
+      "net": -255048
+    },
+    "two_losses_2_-1": {
+      "alive": 4036,
+      "intact_minus": {
+        "losses": 180,
+        "mean": 93.360107421875,
+        "n": 4096,
+        "paired_se": 1.218054,
+        "ties": 25,
+        "total": 382403,
+        "wins": 3891
+      },
+      "net": 1800745
+    },
+    "two_losses_2_1": {
+      "alive": 4036,
+      "intact_minus": {
+        "losses": 34,
+        "mean": 94.062744140625,
+        "n": 4096,
+        "paired_se": 1.126198,
+        "ties": 15,
+        "total": 385281,
+        "wins": 4047
+      },
+      "net": 1797867
+    }
+  }
+}

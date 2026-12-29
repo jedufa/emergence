@@ -1,0 +1,1486 @@
+{
+  "csv_sha256": "d9d7678a4594f2a6f8871664dfff23d20e803789f5b3c4f84a31aa5da35b3e52",
+  "early_sha256": "ab1dc7e712ff7768d0f80658aee274bb547f0e2886413ecc8c6e3c46f384c0f0",
+  "inputs": {
+    "data/expansion/g3/worlds/circuits.csv": "7ceb803912b7e16954e659c0c4b3b9560218da61339cecdf2bd8895588525b3b",
+    "data/expansion/g3/worlds/results.csv": "841de9dac76a11de522bb556734b66233c4eb9fabd2064cc2cf7fb124328b910",
+    "data/expansion/g4/worlds/circuits.csv": "5765b9e7858943e7aa8a278b5d155875ed2fffe221da5e0603198b4cb46e3b45",
+    "data/expansion/g4/worlds/results.csv": "8ef6bb62d4542046bd270d76af6d200cc17b535e83f8cc369e1079aef9bfac9c",
+    "data/parents/b09/communities.csv": "e070856aea0cac784467cd3f188110bfa2d6a8087b06738da42a652c7dad7854",
+    "data/parents/b09/receipt.json": "54f60ffc60122eaede9f6a505b126eb47702ce47a54a985a63d5b627f72e32d2",
+    "data/parents/b10/communities.csv": "ece64cb1cce30c8979140bdba7185561ffa42ccd49adafc0a632d955da4e23e5",
+    "data/parents/b10/receipt.json": "c7f7ec9ea65ac7e96a38b16bea4eac975fbdbac4a61ee62b6f926dcd18d92bcb",
+    "data/parents/b11/communities.csv": "d63f12ffbe82e116128c70bbe887b997e90ea695e7d9c24c8f89fbba72e8fd88",
+    "data/parents/b11/receipt.json": "51db4c4455ef43a5157d8d9fbf370916454142c3e0fd49b529d73f4259b1ea20",
+    "data/parents/b12/communities.csv": "f88ee67635fb36f5ad40e9d87d60210d32634b19a8a1408f4419942697b6beda",
+    "data/parents/b12/receipt.json": "045fff2d7b55e31751364c4e4629711b22468dea81e2c754ff26945fd5cc06c9",
+    "data/parents/b13/communities.csv": "de6b5822b75007855ff66d33f8ab3f9f840ddd3e330e5b356cf3235497c75545",
+    "data/parents/b13/receipt.json": "d118c83543372484d189dbde29b146de59515d8b1ccd4622ec761b1bb7e7f736",
+    "data/parents/b14/communities.csv": "f423209ba046f540f3cf0910cfcc128cd74994aad3d48db6fc19582a605455c4",
+    "data/parents/b14/receipt.json": "3c7386e9d4244256e823d95f073b4bf4649a5f022a526b8fad9b9709a808529d",
+    "data/parents/b15/communities.csv": "6cc01287f30909896941a67f2ad369372245d67b1d8c7e89559ffa3d5a4d3947",
+    "data/parents/b15/receipt.json": "f85337b54510cc505ff198877db0cd9e2c416d2ed547159708a0cfee4d20b3e2",
+    "data/parents/b16/communities.csv": "35a29add1a9f053cc0993949b4e2a048f8c67af869e3e9dab5eaabf77ac80561",
+    "data/parents/b16/receipt.json": "7f1a8329a85f506425385ca1f457bb76eb64c8d2b9698fcef57eac72de28e58c",
+    "data/predictability/populations.csv": "e52a66e92ab1893411c355a9839266e28f69c5fd0e7ac47012cc51e10f9e4cad",
+    "data/predictability/receipt.json": "4ad915cd02044a6c21a964cc8e084c6e09a6ca400a5a2655d4cdf95ec8d75f94",
+    "data/second_panel/b09/populations.csv": "1c15de6a7a7f7975f21406f69870bdb4b52a8a10f012048edac2eeeb687c58e8",
+    "data/second_panel/b09/receipt.json": "d1d5679a00a74533519d1e14f2d074ed880037d18d7d1af9d31a5ad26a95aa15",
+    "data/second_panel/b10/populations.csv": "0869dd83f2cc3415d9b408187a3faeb2c5322467936dbf8873f5fbe6c0f576bc",
+    "data/second_panel/b10/receipt.json": "1015a628ff93967d88ec061ef42a2cd7fd86aae035b3b26479d54c76374750bf",
+    "data/second_panel/b11/populations.csv": "56383757cea5b8e532f0d485cfb8100bc568af4e13064390e058328b91d23179",
+    "data/second_panel/b11/receipt.json": "56db5fe2df26c9bf6c492ba76d00211de7d5ed896795fbee89f187d056fcce81",
+    "data/second_panel/b12/populations.csv": "861d5f645b951731c81cc464644d77b87d6d93652d436121b0812c4d582933c2",
+    "data/second_panel/b12/receipt.json": "cb46f6753091724b2f3e030551fb9ddf6664e4a80a3c885341bb88e84a0f796c",
+    "data/second_panel/b13/populations.csv": "2da1e88b152b10f678a0172c6b6185686387bc4b4411a58a34f0452c824ebed0",
+    "data/second_panel/b13/receipt.json": "349e487cc489ecf8d786bf5006fdc8451834435e8ac82e93f397129bb17dfd57",
+    "data/second_panel/b14/populations.csv": "be01476a7adf317001287e9025c3acbe4204c9eba7062246fdd59d2e9de7f022",
+    "data/second_panel/b14/receipt.json": "1dad8a523263ce43156c007545dfaa940abdba3df4df8a8393e75f8bff16ca8c",
+    "data/second_panel/b15/populations.csv": "4db501f6624d106e2158d298ab0c2c6a81436cd30122a67cf024d6d194227da2",
+    "data/second_panel/b15/receipt.json": "40d40d7275709fec713b60584ab0516f60c2cc929ca8ef0eaa2519ed510bf8a4",
+    "data/second_panel/b16/populations.csv": "761c9fed49be9d3742eea805d6d6492910d0cc14188e214ec655048a2bf765f9",
+    "data/second_panel/b16/receipt.json": "0bf81671090e7f9298e62c3b5ff580a11a4764c9d4be5a4818f6891b95018814",
+    "expansion/b09/assignments.csv": "36ace4c63cc12b24db32ae29c1ada7e283c0a2e86e22320f89d92d98f1a9b2b6",
+    "expansion/b10/assignments.csv": "613f812c65f7a8c026b993ec9ae22193da0724c2c6979fcfe13bc4d79d6c620a",
+    "expansion/b11/assignments.csv": "80a9fc54fd7ccb23d7240fbac09f797ee49f617d71191acbda4ed3b305dff575",
+    "expansion/b12/assignments.csv": "fb37c909de424d36982f25ed4f523aa2cca140ec4c397e75edffa44fcb98f3fc",
+    "expansion/b13/assignments.csv": "894145ebe3f7b112a6937b4c9d07a7d8ce5630f4512992e4fc1923780946b65c",
+    "expansion/b14/assignments.csv": "5535cd0e6076cfef42122c552d2ba199dd03fb82d56fcf51cbd51a79ff9df627",
+    "expansion/b15/assignments.csv": "67dc2a0272147a8637f97d764db5bc246d2aba6c847822305c67db123bb3232a",
+    "expansion/b16/assignments.csv": "60dbc050be9d021c61323130243c50362237c1637a3db0e003c7606323a86116"
+  },
+  "report": {
+    "activity": {
+      "actions": [
+        71,
+        0,
+        1,
+        2,
+        87
+      ],
+      "scores": [
+        66,
+        0,
+        0,
+        0,
+        95
+      ]
+    },
+    "alternative": {
+      "extra": {
+        "among_anchor": [
+          10,
+          4,
+          2,
+          3
+        ],
+        "any": 30,
+        "every": 0,
+        "origins": 161,
+        "successes": [
+          10,
+          10,
+          10,
+          12
+        ]
+      },
+      "joint": {
+        "among_anchor": [
+          10,
+          4,
+          1,
+          3
+        ],
+        "any": 23,
+        "every": 0,
+        "origins": 161,
+        "successes": [
+          10,
+          8,
+          8,
+          8
+        ]
+      },
+      "survival": {
+        "among_anchor": [
+          23,
+          7,
+          3,
+          9
+        ],
+        "any": 50,
+        "every": 1,
+        "origins": 161,
+        "successes": [
+          23,
+          13,
+          19,
+          24
+        ]
+      },
+      "without_paid": {
+        "among_anchor": [
+          27,
+          11,
+          9,
+          10
+        ],
+        "any": 60,
+        "every": 3,
+        "origins": 161,
+        "successes": [
+          27,
+          19,
+          26,
+          30
+        ]
+      }
+    },
+    "births": {
+      "births288": {
+        "anchor": [
+          5,
+          12,
+          6
+        ],
+        "other": [
+          16,
+          111,
+          11
+        ]
+      },
+      "births384": {
+        "anchor": [
+          6,
+          14,
+          3
+        ],
+        "other": [
+          13,
+          115,
+          10
+        ]
+      }
+    },
+    "blocks": {
+      "b09": {
+        "among_anchor": [
+          2,
+          1,
+          0,
+          1
+        ],
+        "any": 3,
+        "every": 0,
+        "origins": 13,
+        "successes": [
+          2,
+          2,
+          1,
+          2
+        ]
+      },
+      "b10": {
+        "among_anchor": [
+          6,
+          1,
+          3,
+          2
+        ],
+        "any": 13,
+        "every": 1,
+        "origins": 28,
+        "successes": [
+          6,
+          2,
+          7,
+          6
+        ]
+      },
+      "b11": {
+        "among_anchor": [
+          3,
+          1,
+          0,
+          1
+        ],
+        "any": 4,
+        "every": 0,
+        "origins": 19,
+        "successes": [
+          3,
+          1,
+          1,
+          2
+        ]
+      },
+      "b12": {
+        "among_anchor": [
+          3,
+          1,
+          0,
+          1
+        ],
+        "any": 9,
+        "every": 0,
+        "origins": 22,
+        "successes": [
+          3,
+          1,
+          4,
+          5
+        ]
+      },
+      "b13": {
+        "among_anchor": [
+          3,
+          1,
+          0,
+          2
+        ],
+        "any": 10,
+        "every": 0,
+        "origins": 21,
+        "successes": [
+          3,
+          2,
+          4,
+          6
+        ]
+      },
+      "b14": {
+        "among_anchor": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "any": 3,
+        "every": 0,
+        "origins": 15,
+        "successes": [
+          0,
+          2,
+          1,
+          1
+        ]
+      },
+      "b15": {
+        "among_anchor": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "any": 5,
+        "every": 0,
+        "origins": 16,
+        "successes": [
+          0,
+          1,
+          3,
+          3
+        ]
+      },
+      "b16": {
+        "among_anchor": [
+          6,
+          3,
+          2,
+          2
+        ],
+        "any": 10,
+        "every": 0,
+        "origins": 27,
+        "successes": [
+          6,
+          5,
+          3,
+          5
+        ]
+      }
+    },
+    "choice": {
+      "earlier": {
+        "anchor": {
+          "added": 2,
+          "better": 1,
+          "fails_hindsight": 0,
+          "hindsight": {
+            "fee_removed": -2046,
+            "living": -1911,
+            "omit": [
+              -2154,
+              -1414
+            ],
+            "signs": [
+              1,
+              9,
+              10
+            ],
+            "survival": -35
+          },
+          "intact": {
+            "fee_removed": 2658,
+            "living": 2576,
+            "omit": [
+              2033,
+              2756
+            ],
+            "signs": [
+              11,
+              4,
+              5
+            ],
+            "survival": 36
+          },
+          "opportunities": 20,
+          "original": {
+            "fee_removed": 180,
+            "living": 187,
+            "omit": [
+              -56,
+              243
+            ],
+            "signs": [
+              1,
+              18,
+              1
+            ],
+            "survival": 0
+          },
+          "silent": {
+            "fee_removed": -267,
+            "living": -149,
+            "omit": [
+              -791,
+              348
+            ],
+            "signs": [
+              5,
+              10,
+              5
+            ],
+            "survival": -25
+          },
+          "source": 237,
+          "worse": 1
+        },
+        "both": {
+          "added": 10,
+          "better": 3,
+          "fails_hindsight": 1,
+          "hindsight": {
+            "fee_removed": -30270,
+            "living": -29906,
+            "omit": [
+              -29906,
+              -20074
+            ],
+            "signs": [
+              0,
+              5,
+              15
+            ],
+            "survival": -99
+          },
+          "intact": {
+            "fee_removed": -7391,
+            "living": -7557,
+            "omit": [
+              -9406,
+              -996
+            ],
+            "signs": [
+              9,
+              1,
+              10
+            ],
+            "survival": 67
+          },
+          "opportunities": 80,
+          "original": {
+            "fee_removed": -110,
+            "interval": [
+              -0.5140873264618723,
+              0.2759283150795985
+            ],
+            "living": -110,
+            "net": -0.15,
+            "omit": [
+              -354,
+              154
+            ],
+            "p": 0.453125,
+            "signs": [
+              2,
+              13,
+              5
+            ],
+            "survival": -2
+          },
+          "silent": {
+            "fee_removed": -2653,
+            "living": -2416,
+            "omit": [
+              -3577,
+              -1068
+            ],
+            "signs": [
+              5,
+              5,
+              10
+            ],
+            "survival": -42
+          },
+          "source": 1525,
+          "worse": 7
+        },
+        "map": {
+          "added": 10,
+          "better": 6,
+          "fails_hindsight": 2,
+          "hindsight": {
+            "fee_removed": -3893,
+            "living": -3930,
+            "omit": [
+              -4400,
+              -3164
+            ],
+            "signs": [
+              1,
+              7,
+              12
+            ],
+            "survival": -14
+          },
+          "intact": {
+            "fee_removed": 18986,
+            "living": 18419,
+            "omit": [
+              15228,
+              18936
+            ],
+            "signs": [
+              14,
+              1,
+              5
+            ],
+            "survival": 152
+          },
+          "opportunities": 80,
+          "original": {
+            "fee_removed": 453,
+            "living": 438,
+            "omit": [
+              -32,
+              591
+            ],
+            "signs": [
+              4,
+              13,
+              3
+            ],
+            "survival": 0
+          },
+          "silent": {
+            "fee_removed": 23724,
+            "living": 23560,
+            "omit": [
+              14662,
+              23953
+            ],
+            "signs": [
+              9,
+              5,
+              6
+            ],
+            "survival": 43
+          },
+          "source": 1525,
+          "worse": 4
+        },
+        "order": {
+          "added": 10,
+          "better": 3,
+          "fails_hindsight": 1,
+          "hindsight": {
+            "fee_removed": -30611,
+            "living": -30212,
+            "omit": [
+              -30212,
+              -20819
+            ],
+            "signs": [
+              0,
+              6,
+              14
+            ],
+            "survival": -105
+          },
+          "intact": {
+            "fee_removed": -7732,
+            "living": -7863,
+            "omit": [
+              -9712,
+              -1343
+            ],
+            "signs": [
+              10,
+              1,
+              9
+            ],
+            "survival": 61
+          },
+          "opportunities": 80,
+          "original": {
+            "fee_removed": -207,
+            "living": -209,
+            "omit": [
+              -575,
+              185
+            ],
+            "signs": [
+              2,
+              13,
+              5
+            ],
+            "survival": -3
+          },
+          "silent": {
+            "fee_removed": -2994,
+            "living": -2722,
+            "omit": [
+              -4045,
+              -1374
+            ],
+            "signs": [
+              5,
+              5,
+              10
+            ],
+            "survival": -48
+          },
+          "source": 1525,
+          "worse": 7
+        }
+      },
+      "entrants": {
+        "anchor": {
+          "added": 16,
+          "better": 10,
+          "fails_hindsight": 3,
+          "hindsight": {
+            "fee_removed": -18845,
+            "living": -18356,
+            "omit": [
+              -18476,
+              -17304
+            ],
+            "signs": [
+              7,
+              74,
+              80
+            ],
+            "survival": -138
+          },
+          "intact": {
+            "fee_removed": 3877,
+            "living": 3525,
+            "omit": [
+              2830,
+              4339
+            ],
+            "signs": [
+              58,
+              55,
+              48
+            ],
+            "survival": 62
+          },
+          "opportunities": 161,
+          "original": {
+            "fee_removed": 1304,
+            "living": 1140,
+            "omit": [
+              501,
+              1700
+            ],
+            "signs": [
+              10,
+              145,
+              6
+            ],
+            "survival": 15
+          },
+          "silent": {
+            "fee_removed": -3334,
+            "living": -3021,
+            "omit": [
+              -3735,
+              -2213
+            ],
+            "signs": [
+              44,
+              79,
+              38
+            ],
+            "survival": -56
+          },
+          "source": 2508,
+          "worse": 6
+        },
+        "both": {
+          "added": 65,
+          "better": 36,
+          "fails_hindsight": 16,
+          "hindsight": {
+            "fee_removed": -91018,
+            "living": -89747,
+            "omit": [
+              -90255,
+              -86006
+            ],
+            "signs": [
+              4,
+              35,
+              122
+            ],
+            "survival": -425
+          },
+          "intact": {
+            "fee_removed": 11226,
+            "living": 10186,
+            "omit": [
+              7574,
+              13293
+            ],
+            "signs": [
+              72,
+              13,
+              76
+            ],
+            "survival": 277
+          },
+          "opportunities": 644,
+          "original": {
+            "fee_removed": 6396,
+            "interval": [
+              -0.09536666012008332,
+              0.14375179996993329
+            ],
+            "living": 6047,
+            "net": 0.024844720496894408,
+            "omit": [
+              4301,
+              7048
+            ],
+            "p": 0.6271025701571489,
+            "signs": [
+              21,
+              123,
+              17
+            ],
+            "survival": 28
+          },
+          "silent": {
+            "fee_removed": 4856,
+            "living": 5108,
+            "omit": [
+              1138,
+              6682
+            ],
+            "signs": [
+              57,
+              34,
+              70
+            ],
+            "survival": -47
+          },
+          "source": 8450,
+          "worse": 25
+        },
+        "map": {
+          "added": 65,
+          "better": 34,
+          "fails_hindsight": 12,
+          "hindsight": {
+            "fee_removed": -58585,
+            "living": -57867,
+            "omit": [
+              -58712,
+              -55400
+            ],
+            "signs": [
+              8,
+              42,
+              111
+            ],
+            "survival": -269
+          },
+          "intact": {
+            "fee_removed": 43659,
+            "living": 42066,
+            "omit": [
+              39167,
+              43776
+            ],
+            "signs": [
+              83,
+              14,
+              64
+            ],
+            "survival": 433
+          },
+          "opportunities": 644,
+          "original": {
+            "fee_removed": 4516,
+            "living": 4315,
+            "omit": [
+              2807,
+              4743
+            ],
+            "signs": [
+              20,
+              121,
+              20
+            ],
+            "survival": 32
+          },
+          "silent": {
+            "fee_removed": 37289,
+            "living": 36988,
+            "omit": [
+              32344,
+              38337
+            ],
+            "signs": [
+              67,
+              31,
+              63
+            ],
+            "survival": 109
+          },
+          "source": 8450,
+          "worse": 29
+        },
+        "order": {
+          "added": 65,
+          "better": 35,
+          "fails_hindsight": 15,
+          "hindsight": {
+            "fee_removed": -82110,
+            "living": -80827,
+            "omit": [
+              -81167,
+              -77086
+            ],
+            "signs": [
+              4,
+              38,
+              119
+            ],
+            "survival": -407
+          },
+          "intact": {
+            "fee_removed": 20134,
+            "living": 19106,
+            "omit": [
+              16919,
+              22214
+            ],
+            "signs": [
+              74,
+              12,
+              75
+            ],
+            "survival": 295
+          },
+          "opportunities": 644,
+          "original": {
+            "fee_removed": 3148,
+            "living": 2940,
+            "omit": [
+              971,
+              3941
+            ],
+            "signs": [
+              18,
+              126,
+              17
+            ],
+            "survival": 12
+          },
+          "silent": {
+            "fee_removed": 13764,
+            "living": 14028,
+            "omit": [
+              10782,
+              15095
+            ],
+            "signs": [
+              56,
+              34,
+              71
+            ],
+            "survival": -29
+          },
+          "source": 8450,
+          "worse": 23
+        }
+      }
+    },
+    "conditional": {
+      "consistency": {
+        "adjusted": 0.2919921875,
+        "interval": [
+          -0.07907146871783322,
+          0.2076479607612386
+        ],
+        "map_only": 9,
+        "net": 0.06896551724137931,
+        "p": 0.14599609375,
+        "schedule_only": 3,
+        "ties": 75
+      },
+      "forecast": {
+        "adjusted": 1.0,
+        "among_other": [
+          0.2123106653948205,
+          0.4339233570274814
+        ],
+        "among_success": [
+          0.22157622792477943,
+          0.5921447760861829
+        ],
+        "anchor_only": 14,
+        "both": 9,
+        "interval": [
+          -0.3155555720149068,
+          0.48857990926989436
+        ],
+        "neither": 44,
+        "net": 0.07880434782608697,
+        "p": 0.6070321772097724,
+        "target_only": 20
+      }
+    },
+    "coverage": {
+      "assigned": 1024,
+      "early_loss": 863,
+      "entrants": 161,
+      "isolated_trials": 206080,
+      "settings": [
+        "G0",
+        "G1",
+        "I0",
+        "I1"
+      ]
+    },
+    "patterns": {
+      "0000": 104,
+      "0001": 11,
+      "0010": 8,
+      "0011": 7,
+      "0100": 3,
+      "0101": 1,
+      "0110": 2,
+      "0111": 2,
+      "1000": 9,
+      "1001": 3,
+      "1010": 2,
+      "1011": 1,
+      "1100": 2,
+      "1101": 4,
+      "1110": 1,
+      "1111": 1
+    },
+    "primary": {
+      "consistency": {
+        "adjusted": 0.2919921875,
+        "interval": [
+          -0.044301730887730484,
+          0.11554972462295368
+        ],
+        "map_only": 9,
+        "net": 0.037267080745341616,
+        "p": 0.14599609375,
+        "schedule_only": 3,
+        "ties": 149
+      },
+      "forecast": {
+        "adjusted": 0.033234266916637514,
+        "among_other": [
+          0.10173687918594744,
+          0.2214511308770598
+        ],
+        "among_success": [
+          0.22157622792477943,
+          0.5921447760861829
+        ],
+        "anchor_only": 14,
+        "both": 9,
+        "interval": [
+          -0.08448209567433984,
+          0.5817112326067246
+        ],
+        "neither": 117,
+        "net": 0.2391304347826087,
+        "p": 0.016617133458318757,
+        "target_only": 21
+      }
+    },
+    "rates": {
+      "among_anchor": [
+        23,
+        8,
+        5,
+        9
+      ],
+      "any": 57,
+      "every": 1,
+      "origins": 161,
+      "successes": [
+        23,
+        16,
+        24,
+        30
+      ]
+    },
+    "sensitivity": {
+      "block": [
+        [
+          0.02877697841726619,
+          0.045112781954887216
+        ],
+        [
+          0.20833333333333331,
+          0.26521298174442187
+        ]
+      ],
+      "seed": [
+        [
+          0.03125,
+          0.04375
+        ],
+        [
+          0.21146245059288538,
+          0.25691699604743085
+        ]
+      ]
+    },
+    "settings": {
+      "G0": {
+        "among_anchor_wilson": null,
+        "anchor_signs": {
+          "latest": [
+            23,
+            0,
+            0
+          ],
+          "opposite": [
+            13,
+            4,
+            6
+          ],
+          "silent": [
+            16,
+            0,
+            7
+          ],
+          "two": [
+            23,
+            0,
+            0
+          ]
+        },
+        "eligible": 161,
+        "latest_stronger": 34,
+        "living_margin": -12130,
+        "opportunity": [
+          95,
+          87
+        ],
+        "overall_wilson": [
+          0.09711691266752459,
+          0.20524305901234896
+        ],
+        "planned": [
+          44912,
+          123648,
+          6811
+        ],
+        "realized": [
+          343468,
+          964210,
+          3961
+        ],
+        "remove_fees_gained": 4,
+        "remove_fees_lost": 0,
+        "switched": 80,
+        "terms": [
+          -16425,
+          4558,
+          59,
+          -322
+        ],
+        "winning_terms": [
+          5198,
+          -1377,
+          -121,
+          -248
+        ]
+      },
+      "G1": {
+        "among_anchor_wilson": [
+          0.18811275938797736,
+          0.55109664622737
+        ],
+        "anchor_signs": {
+          "latest": [
+            14,
+            3,
+            6
+          ],
+          "opposite": [
+            9,
+            7,
+            7
+          ],
+          "silent": [
+            13,
+            1,
+            9
+          ],
+          "two": [
+            11,
+            1,
+            11
+          ]
+        },
+        "eligible": 161,
+        "latest_stronger": 38,
+        "living_margin": -15986,
+        "opportunity": [
+          95,
+          89
+        ],
+        "overall_wilson": [
+          0.062100245264189606,
+          0.15532963601149466
+        ],
+        "planned": [
+          45616,
+          123648,
+          6941
+        ],
+        "realized": [
+          334051,
+          939574,
+          3768
+        ],
+        "remove_fees_gained": 3,
+        "remove_fees_lost": 0,
+        "switched": 77,
+        "terms": [
+          -23070,
+          7520,
+          42,
+          -478
+        ],
+        "winning_terms": [
+          5462,
+          -1693,
+          -106,
+          -173
+        ]
+      },
+      "I0": {
+        "among_anchor_wilson": [
+          0.09663978026586209,
+          0.41903483016264004
+        ],
+        "anchor_signs": {
+          "latest": [
+            7,
+            2,
+            14
+          ],
+          "opposite": [
+            13,
+            3,
+            7
+          ],
+          "silent": [
+            12,
+            0,
+            11
+          ],
+          "two": [
+            13,
+            2,
+            8
+          ]
+        },
+        "eligible": 161,
+        "latest_stronger": 62,
+        "living_margin": -9131,
+        "opportunity": [
+          95,
+          90
+        ],
+        "overall_wilson": [
+          0.10226535352240075,
+          0.21222748821521414
+        ],
+        "planned": [
+          44912,
+          123648,
+          56721
+        ],
+        "realized": [
+          471812,
+          1345552,
+          5439
+        ],
+        "remove_fees_gained": 2,
+        "remove_fees_lost": 0,
+        "switched": 84,
+        "terms": [
+          -14396,
+          4865,
+          276,
+          124
+        ],
+        "winning_terms": [
+          936,
+          1931,
+          -111,
+          -19
+        ]
+      },
+      "I1": {
+        "among_anchor_wilson": [
+          0.22157622792477943,
+          0.5921447760861829
+        ],
+        "anchor_signs": {
+          "latest": [
+            12,
+            0,
+            11
+          ],
+          "opposite": [
+            12,
+            3,
+            8
+          ],
+          "silent": [
+            11,
+            0,
+            12
+          ],
+          "two": [
+            11,
+            0,
+            12
+          ]
+        },
+        "eligible": 161,
+        "latest_stronger": 58,
+        "living_margin": -6850,
+        "opportunity": [
+          95,
+          90
+        ],
+        "overall_wilson": [
+          0.13375638905813314,
+          0.2535336730259297
+        ],
+        "planned": [
+          45616,
+          123648,
+          57649
+        ],
+        "realized": [
+          472913,
+          1349598,
+          5471
+        ],
+        "remove_fees_gained": 1,
+        "remove_fees_lost": 1,
+        "switched": 84,
+        "terms": [
+          -9837,
+          2363,
+          351,
+          273
+        ],
+        "winning_terms": [
+          7141,
+          -4310,
+          -55,
+          161
+        ]
+      }
+    },
+    "subsets": {
+      "all_private": {
+        "among_anchor": [
+          7,
+          3,
+          1,
+          2
+        ],
+        "any": 13,
+        "every": 0,
+        "origins": 21,
+        "successes": [
+          7,
+          5,
+          5,
+          6
+        ]
+      },
+      "anchor_both_path_changes": {
+        "among_anchor": [
+          23,
+          8,
+          5,
+          9
+        ],
+        "any": 54,
+        "every": 1,
+        "origins": 87,
+        "successes": [
+          23,
+          16,
+          22,
+          29
+        ]
+      },
+      "both_scores_no_both_paths": {
+        "among_anchor": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "any": 3,
+        "every": 0,
+        "origins": 8,
+        "successes": [
+          0,
+          0,
+          2,
+          1
+        ]
+      },
+      "exposure_higher": {
+        "among_anchor": [
+          17,
+          5,
+          4,
+          6
+        ],
+        "any": 33,
+        "every": 1,
+        "origins": 81,
+        "successes": [
+          17,
+          10,
+          14,
+          17
+        ]
+      },
+      "exposure_lower": {
+        "among_anchor": [
+          5,
+          2,
+          1,
+          2
+        ],
+        "any": 20,
+        "every": 0,
+        "origins": 69,
+        "successes": [
+          5,
+          5,
+          8,
+          10
+        ]
+      },
+      "exposure_same": {
+        "among_anchor": [
+          1,
+          1,
+          0,
+          1
+        ],
+        "any": 4,
+        "every": 0,
+        "origins": 11,
+        "successes": [
+          1,
+          1,
+          2,
+          3
+        ]
+      },
+      "narrow": {
+        "among_anchor": [
+          4,
+          3,
+          1,
+          2
+        ],
+        "any": 12,
+        "every": 0,
+        "origins": 15,
+        "successes": [
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      "no_private": {
+        "among_anchor": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "any": 0,
+        "every": 0,
+        "origins": 0,
+        "successes": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "none": {
+        "among_anchor": [
+          15,
+          3,
+          2,
+          5
+        ],
+        "any": 38,
+        "every": 0,
+        "origins": 138,
+        "successes": [
+          15,
+          9,
+          15,
+          19
+        ]
+      },
+      "not_both_scores": {
+        "among_anchor": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "any": 0,
+        "every": 0,
+        "origins": 66,
+        "successes": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "some_private": {
+        "among_anchor": [
+          16,
+          5,
+          4,
+          7
+        ],
+        "any": 44,
+        "every": 1,
+        "origins": 140,
+        "successes": [
+          16,
+          11,
+          19,
+          24
+        ]
+      },
+      "wide": {
+        "among_anchor": [
+          4,
+          2,
+          2,
+          2
+        ],
+        "any": 7,
+        "every": 1,
+        "origins": 8,
+        "successes": [
+          4,
+          2,
+          3,
+          4
+        ]
+      },
+      "without_original_survivors": {
+        "among_anchor": [
+          22,
+          7,
+          4,
+          9
+        ],
+        "any": 54,
+        "every": 1,
+        "origins": 158,
+        "successes": [
+          22,
+          13,
+          22,
+          29
+        ]
+      }
+    },
+    "without_original_survivors": {
+      "consistency": {
+        "adjusted": 0.2919921875,
+        "interval": [
+          -0.045106949892628534,
+          0.11766714944510324
+        ],
+        "map_only": 9,
+        "net": 0.0379746835443038,
+        "p": 0.14599609375,
+        "schedule_only": 3,
+        "ties": 146
+      },
+      "forecast": {
+        "adjusted": 0.013262686815129064,
+        "among_other": [
+          0.09725925047472689,
+          0.21624905521956655
+        ],
+        "among_success": [
+          0.23255816196471868,
+          0.6126518152368486
+        ],
+        "anchor_only": 13,
+        "both": 9,
+        "interval": [
+          -0.07101775627646112,
+          0.6078578053442749
+        ],
+        "neither": 116,
+        "net": 0.2620320855614974,
+        "p": 0.006631343407564532,
+        "target_only": 20
+      }
+    }
+  }
+}

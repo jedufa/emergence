@@ -1,0 +1,85 @@
+{
+  "all": {
+    "any_in_pool": [
+      20,
+      11,
+      11,
+      11,
+      11,
+      11
+    ],
+    "continuous": [
+      222,
+      179,
+      171,
+      171,
+      171,
+      171
+    ],
+    "exact": [
+      222,
+      179,
+      179,
+      184,
+      179,
+      184
+    ],
+    "first_failure": {
+      "0-no_witness": 60,
+      "1-gather_blank": 5,
+      "1-merged": 22,
+      "1-preference": 12,
+      "1-switch/switch": 3,
+      "1-tolerate/reward": 1,
+      "2-gather_blank": 1,
+      "2-switch/switch": 7,
+      "none": 171
+    },
+    "pools": 24,
+    "records": 282
+  },
+  "example": [
+    "pass",
+    "merged",
+    "merged",
+    "merged",
+    "merged",
+    "merged"
+  ],
+  "representatives": {
+    "any_in_pool": [
+      16,
+      7,
+      6,
+      6,
+      6,
+      6
+    ],
+    "continuous": [
+      16,
+      7,
+      6,
+      6,
+      6,
+      6
+    ],
+    "exact": [
+      16,
+      7,
+      7,
+      8,
+      7,
+      8
+    ],
+    "first_failure": {
+      "0-no_witness": 8,
+      "1-gather_blank": 4,
+      "1-merged": 4,
+      "1-preference": 1,
+      "2-switch/switch": 1,
+      "none": 6
+    },
+    "pools": 24,
+    "records": 24
+  }
+}

@@ -1,0 +1,3781 @@
+{
+  "packets": {
+    "tapes": 512,
+    "grouped_by": 4,
+    "best_fixed_retry": "retry3",
+    "rows": {
+      "local1": {
+        "ticks": 49152,
+        "net": -49152,
+        "gather": 0,
+        "correct": 24576,
+        "bad_gathers": 0,
+        "missed_good": 24576,
+        "recoveries": 0,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -156.0,
+        "same_actions": [
+          "rest"
+        ]
+      },
+      "pooled1": {
+        "ticks": 49152,
+        "net": -49152,
+        "gather": 0,
+        "correct": 24576,
+        "bad_gathers": 0,
+        "missed_good": 24576,
+        "recoveries": 0,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -156.0
+      },
+      "masked1": {
+        "ticks": 49152,
+        "net": -49152,
+        "gather": 0,
+        "correct": 24576,
+        "bad_gathers": 0,
+        "missed_good": 24576,
+        "recoveries": 0,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -156.0
+      },
+      "local2": {
+        "ticks": 49152,
+        "net": -22528,
+        "gather": 10240,
+        "correct": 30720,
+        "bad_gathers": 2048,
+        "missed_good": 16384,
+        "recoveries": 0,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -104.0,
+        "same_actions": [
+          "permanent"
+        ]
+      },
+      "pooled2": {
+        "ticks": 49152,
+        "net": -51046,
+        "gather": 850,
+        "correct": 24402,
+        "bad_gathers": 512,
+        "missed_good": 24238,
+        "recoveries": 0,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -159.69921875
+      },
+      "masked2": {
+        "ticks": 49152,
+        "net": -51200,
+        "gather": 2048,
+        "correct": 24576,
+        "bad_gathers": 1024,
+        "missed_good": 23552,
+        "recoveries": 0,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -160.0
+      },
+      "local3": {
+        "ticks": 49152,
+        "net": -11264,
+        "gather": 29696,
+        "correct": 35840,
+        "bad_gathers": 9216,
+        "missed_good": 4096,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 3072,
+        "delay_histogram": {
+          "1": 1024,
+          "2": 1024
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -82.0,
+        "same_actions": []
+      },
+      "pooled3": {
+        "ticks": 49152,
+        "net": -90244,
+        "gather": 22996,
+        "correct": 21560,
+        "bad_gathers": 13006,
+        "missed_good": 14586,
+        "recoveries": 2019,
+        "events": 2048,
+        "wait_total": 2564,
+        "delay_histogram": {
+          "0": 847,
+          "1": 515,
+          "2": 298,
+          "3": 153,
+          "4": 102,
+          "5": 57,
+          "6": 28,
+          "7": 19
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -236.2578125
+      },
+      "masked3": {
+        "ticks": 49152,
+        "net": -65536,
+        "gather": 16384,
+        "correct": 24576,
+        "bad_gathers": 8192,
+        "missed_good": 16384,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 2048,
+        "delay_histogram": {
+          "0": 1024,
+          "2": 1024
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -188.0
+      },
+      "local4": {
+        "ticks": 49152,
+        "net": 30720,
+        "gather": 30720,
+        "correct": 43008,
+        "bad_gathers": 6144,
+        "missed_good": 0,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {
+          "0": 2048
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          128,
+          0
+        ],
+        "mean_difference_per_tape": 0.0,
+        "same_actions": [
+          "retry3"
+        ]
+      },
+      "pooled4": {
+        "ticks": 49152,
+        "net": -84595,
+        "gather": 18241,
+        "correct": 21709,
+        "bad_gathers": 10554,
+        "missed_good": 16889,
+        "recoveries": 1957,
+        "events": 2048,
+        "wait_total": 3445,
+        "delay_histogram": {
+          "0": 635,
+          "1": 455,
+          "2": 322,
+          "3": 189,
+          "4": 146,
+          "5": 108,
+          "6": 59,
+          "7": 43
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -225.224609375
+      },
+      "masked4": {
+        "ticks": 49152,
+        "net": -61440,
+        "gather": 12288,
+        "correct": 24576,
+        "bad_gathers": 6144,
+        "missed_good": 18432,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {
+          "0": 2048
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -180.0
+      },
+      "local5": {
+        "ticks": 49152,
+        "net": 30720,
+        "gather": 30720,
+        "correct": 43008,
+        "bad_gathers": 6144,
+        "missed_good": 0,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {
+          "0": 2048
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          128,
+          0
+        ],
+        "mean_difference_per_tape": 0.0,
+        "same_actions": [
+          "retry3"
+        ]
+      },
+      "pooled5": {
+        "ticks": 49152,
+        "net": -84595,
+        "gather": 18241,
+        "correct": 21709,
+        "bad_gathers": 10554,
+        "missed_good": 16889,
+        "recoveries": 1957,
+        "events": 2048,
+        "wait_total": 3445,
+        "delay_histogram": {
+          "0": 635,
+          "1": 455,
+          "2": 322,
+          "3": 189,
+          "4": 146,
+          "5": 108,
+          "6": 59,
+          "7": 43
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -225.224609375
+      },
+      "masked5": {
+        "ticks": 49152,
+        "net": -61440,
+        "gather": 12288,
+        "correct": 24576,
+        "bad_gathers": 6144,
+        "missed_good": 18432,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {
+          "0": 2048
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -180.0
+      },
+      "rest": {
+        "ticks": 49152,
+        "net": -49152,
+        "gather": 0,
+        "correct": 24576,
+        "bad_gathers": 0,
+        "missed_good": 24576,
+        "recoveries": 0,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -156.0
+      },
+      "always": {
+        "ticks": 49152,
+        "net": -98304,
+        "gather": 49152,
+        "correct": 24576,
+        "bad_gathers": 24576,
+        "missed_good": 0,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {
+          "0": 2048
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -252.0
+      },
+      "permanent": {
+        "ticks": 49152,
+        "net": -22528,
+        "gather": 10240,
+        "correct": 30720,
+        "bad_gathers": 2048,
+        "missed_good": 16384,
+        "recoveries": 0,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -104.0
+      },
+      "retry1": {
+        "ticks": 49152,
+        "net": -12288,
+        "gather": 36864,
+        "correct": 36864,
+        "bad_gathers": 12288,
+        "missed_good": 0,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {
+          "0": 2048
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -84.0
+      },
+      "retry2": {
+        "ticks": 49152,
+        "net": -1024,
+        "gather": 31744,
+        "correct": 37888,
+        "bad_gathers": 9216,
+        "missed_good": 2048,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 2048,
+        "delay_histogram": {
+          "1": 2048
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -62.0
+      },
+      "retry3": {
+        "ticks": 49152,
+        "net": 30720,
+        "gather": 30720,
+        "correct": 43008,
+        "bad_gathers": 6144,
+        "missed_good": 0,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {
+          "0": 2048
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          128,
+          0
+        ],
+        "mean_difference_per_tape": 0.0
+      },
+      "retry4": {
+        "ticks": 49152,
+        "net": 10240,
+        "gather": 26624,
+        "correct": 38912,
+        "bad_gathers": 6144,
+        "missed_good": 4096,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 4096,
+        "delay_histogram": {
+          "2": 2048
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -40.0
+      }
+    }
+  },
+  "mixed": {
+    "tapes": 512,
+    "grouped_by": 4,
+    "best_fixed_retry": "retry4",
+    "rows": {
+      "local1": {
+        "ticks": 49152,
+        "net": -49152,
+        "gather": 0,
+        "correct": 24576,
+        "bad_gathers": 0,
+        "missed_good": 24576,
+        "recoveries": 0,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -114.4453125,
+        "same_actions": [
+          "rest"
+        ]
+      },
+      "pooled1": {
+        "ticks": 49152,
+        "net": -49152,
+        "gather": 0,
+        "correct": 24576,
+        "bad_gathers": 0,
+        "missed_good": 24576,
+        "recoveries": 0,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -114.4453125
+      },
+      "masked1": {
+        "ticks": 49152,
+        "net": -49152,
+        "gather": 0,
+        "correct": 24576,
+        "bad_gathers": 0,
+        "missed_good": 24576,
+        "recoveries": 0,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -114.4453125
+      },
+      "local2": {
+        "ticks": 49152,
+        "net": -23558,
+        "gather": 10034,
+        "correct": 30514,
+        "bad_gathers": 2048,
+        "missed_good": 16590,
+        "recoveries": 0,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -64.45703125,
+        "same_actions": [
+          "permanent"
+        ]
+      },
+      "pooled2": {
+        "ticks": 49152,
+        "net": -50146,
+        "gather": 1030,
+        "correct": 24582,
+        "bad_gathers": 512,
+        "missed_good": 24058,
+        "recoveries": 0,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -116.38671875
+      },
+      "masked2": {
+        "ticks": 49152,
+        "net": -51200,
+        "gather": 2048,
+        "correct": 24576,
+        "bad_gathers": 1024,
+        "missed_good": 23552,
+        "recoveries": 0,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -118.4453125
+      },
+      "local3": {
+        "ticks": 49152,
+        "net": -3132,
+        "gather": 30444,
+        "correct": 37320,
+        "bad_gathers": 8850,
+        "missed_good": 2982,
+        "recoveries": 2044,
+        "events": 2048,
+        "wait_total": 1952,
+        "delay_histogram": {
+          "0": 746,
+          "1": 644,
+          "2": 654
+        },
+        "win_tie_loss_vs_best_delay": [
+          8,
+          0,
+          120
+        ],
+        "mean_difference_per_tape": -24.5625,
+        "same_actions": []
+      },
+      "pooled3": {
+        "ticks": 49152,
+        "net": -74418,
+        "gather": 24450,
+        "correct": 24440,
+        "bad_gathers": 12293,
+        "missed_good": 12419,
+        "recoveries": 1997,
+        "events": 2048,
+        "wait_total": 2176,
+        "delay_histogram": {
+          "0": 887,
+          "1": 539,
+          "2": 279,
+          "3": 173,
+          "4": 61,
+          "5": 38,
+          "6": 14,
+          "7": 6
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -163.79296875
+      },
+      "masked3": {
+        "ticks": 49152,
+        "net": -65536,
+        "gather": 16384,
+        "correct": 24576,
+        "bad_gathers": 8192,
+        "missed_good": 16384,
+        "recoveries": 2044,
+        "events": 2048,
+        "wait_total": 1914,
+        "delay_histogram": {
+          "0": 748,
+          "1": 678,
+          "2": 618
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -146.4453125
+      },
+      "local4": {
+        "ticks": 49152,
+        "net": 7286,
+        "gather": 28798,
+        "correct": 38782,
+        "bad_gathers": 7296,
+        "missed_good": 3074,
+        "recoveries": 2038,
+        "events": 2048,
+        "wait_total": 3046,
+        "delay_histogram": {
+          "0": 496,
+          "1": 510,
+          "2": 560,
+          "3": 472
+        },
+        "win_tie_loss_vs_best_delay": [
+          53,
+          5,
+          70
+        ],
+        "mean_difference_per_tape": -4.21484375,
+        "same_actions": [
+          "retry3"
+        ]
+      },
+      "pooled4": {
+        "ticks": 49152,
+        "net": -69520,
+        "gather": 19840,
+        "correct": 24488,
+        "bad_gathers": 9964,
+        "missed_good": 14700,
+        "recoveries": 1940,
+        "events": 2048,
+        "wait_total": 2906,
+        "delay_histogram": {
+          "0": 722,
+          "1": 453,
+          "2": 328,
+          "3": 183,
+          "4": 136,
+          "5": 50,
+          "6": 38,
+          "7": 19,
+          "8": 7,
+          "9": 3,
+          "10": 1
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -154.2265625
+      },
+      "masked4": {
+        "ticks": 49152,
+        "net": -62188,
+        "gather": 13036,
+        "correct": 24576,
+        "bad_gathers": 6518,
+        "missed_good": 18058,
+        "recoveries": 2034,
+        "events": 2048,
+        "wait_total": 2942,
+        "delay_histogram": {
+          "0": 530,
+          "1": 528,
+          "2": 514,
+          "3": 462
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -139.90625
+      },
+      "local5": {
+        "ticks": 49152,
+        "net": 7286,
+        "gather": 28798,
+        "correct": 38782,
+        "bad_gathers": 7296,
+        "missed_good": 3074,
+        "recoveries": 2038,
+        "events": 2048,
+        "wait_total": 3046,
+        "delay_histogram": {
+          "0": 496,
+          "1": 510,
+          "2": 560,
+          "3": 472
+        },
+        "win_tie_loss_vs_best_delay": [
+          53,
+          5,
+          70
+        ],
+        "mean_difference_per_tape": -4.21484375,
+        "same_actions": [
+          "retry3"
+        ]
+      },
+      "pooled5": {
+        "ticks": 49152,
+        "net": -69520,
+        "gather": 19840,
+        "correct": 24488,
+        "bad_gathers": 9964,
+        "missed_good": 14700,
+        "recoveries": 1940,
+        "events": 2048,
+        "wait_total": 2906,
+        "delay_histogram": {
+          "0": 722,
+          "1": 453,
+          "2": 328,
+          "3": 183,
+          "4": 136,
+          "5": 50,
+          "6": 38,
+          "7": 19,
+          "8": 7,
+          "9": 3,
+          "10": 1
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -154.2265625
+      },
+      "masked5": {
+        "ticks": 49152,
+        "net": -62188,
+        "gather": 13036,
+        "correct": 24576,
+        "bad_gathers": 6518,
+        "missed_good": 18058,
+        "recoveries": 2034,
+        "events": 2048,
+        "wait_total": 2942,
+        "delay_histogram": {
+          "0": 530,
+          "1": 528,
+          "2": 514,
+          "3": 462
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -139.90625
+      },
+      "rest": {
+        "ticks": 49152,
+        "net": -49152,
+        "gather": 0,
+        "correct": 24576,
+        "bad_gathers": 0,
+        "missed_good": 24576,
+        "recoveries": 0,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -114.4453125
+      },
+      "always": {
+        "ticks": 49152,
+        "net": -98304,
+        "gather": 49152,
+        "correct": 24576,
+        "bad_gathers": 24576,
+        "missed_good": 0,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {
+          "0": 2048
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -210.4453125
+      },
+      "permanent": {
+        "ticks": 49152,
+        "net": -23558,
+        "gather": 10034,
+        "correct": 30514,
+        "bad_gathers": 2048,
+        "missed_good": 16590,
+        "recoveries": 0,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -64.45703125
+      },
+      "retry1": {
+        "ticks": 49152,
+        "net": -22460,
+        "gather": 36620,
+        "correct": 35128,
+        "bad_gathers": 13034,
+        "missed_good": 990,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 990,
+        "delay_histogram": {
+          "0": 1058,
+          "1": 990
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -62.3125
+      },
+      "retry2": {
+        "ticks": 49152,
+        "net": -1296,
+        "gather": 31728,
+        "correct": 37840,
+        "bad_gathers": 9232,
+        "missed_good": 2080,
+        "recoveries": 2042,
+        "events": 2048,
+        "wait_total": 2070,
+        "delay_histogram": {
+          "0": 690,
+          "1": 634,
+          "2": 718
+        },
+        "win_tie_loss_vs_best_delay": [
+          12,
+          2,
+          114
+        ],
+        "mean_difference_per_tape": -20.9765625
+      },
+      "retry3": {
+        "ticks": 49152,
+        "net": 7286,
+        "gather": 28798,
+        "correct": 38782,
+        "bad_gathers": 7296,
+        "missed_good": 3074,
+        "recoveries": 2038,
+        "events": 2048,
+        "wait_total": 3046,
+        "delay_histogram": {
+          "0": 496,
+          "1": 510,
+          "2": 560,
+          "3": 472
+        },
+        "win_tie_loss_vs_best_delay": [
+          53,
+          5,
+          70
+        ],
+        "mean_difference_per_tape": -4.21484375
+      },
+      "retry4": {
+        "ticks": 49152,
+        "net": 9444,
+        "gather": 26532,
+        "correct": 38764,
+        "bad_gathers": 6172,
+        "missed_good": 4216,
+        "recoveries": 2016,
+        "events": 2048,
+        "wait_total": 4118,
+        "delay_histogram": {
+          "0": 394,
+          "1": 398,
+          "2": 380,
+          "3": 416,
+          "4": 428
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          128,
+          0
+        ],
+        "mean_difference_per_tape": 0.0
+      }
+    }
+  },
+  "blocks": {
+    "tapes": 512,
+    "grouped_by": 4,
+    "best_fixed_retry": "retry3",
+    "rows": {
+      "local1": {
+        "ticks": 49152,
+        "net": -49152,
+        "gather": 0,
+        "correct": 24576,
+        "bad_gathers": 0,
+        "missed_good": 24576,
+        "recoveries": 0,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -156.0,
+        "same_actions": [
+          "rest"
+        ]
+      },
+      "pooled1": {
+        "ticks": 49152,
+        "net": -49152,
+        "gather": 0,
+        "correct": 24576,
+        "bad_gathers": 0,
+        "missed_good": 24576,
+        "recoveries": 0,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -156.0
+      },
+      "masked1": {
+        "ticks": 49152,
+        "net": -49152,
+        "gather": 0,
+        "correct": 24576,
+        "bad_gathers": 0,
+        "missed_good": 24576,
+        "recoveries": 0,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -156.0
+      },
+      "local2": {
+        "ticks": 49152,
+        "net": -22528,
+        "gather": 10240,
+        "correct": 30720,
+        "bad_gathers": 2048,
+        "missed_good": 16384,
+        "recoveries": 0,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -104.0,
+        "same_actions": [
+          "permanent"
+        ]
+      },
+      "pooled2": {
+        "ticks": 49152,
+        "net": -50676,
+        "gather": 924,
+        "correct": 24476,
+        "bad_gathers": 512,
+        "missed_good": 24164,
+        "recoveries": 0,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -158.9765625
+      },
+      "masked2": {
+        "ticks": 49152,
+        "net": -51200,
+        "gather": 2048,
+        "correct": 24576,
+        "bad_gathers": 1024,
+        "missed_good": 23552,
+        "recoveries": 0,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -160.0
+      },
+      "local3": {
+        "ticks": 49152,
+        "net": -11264,
+        "gather": 29696,
+        "correct": 35840,
+        "bad_gathers": 9216,
+        "missed_good": 4096,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 3072,
+        "delay_histogram": {
+          "1": 1024,
+          "2": 1024
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -82.0,
+        "same_actions": []
+      },
+      "pooled3": {
+        "ticks": 49152,
+        "net": -83105,
+        "gather": 23663,
+        "correct": 22861,
+        "bad_gathers": 12689,
+        "missed_good": 13602,
+        "recoveries": 2028,
+        "events": 2048,
+        "wait_total": 2674,
+        "delay_histogram": {
+          "0": 828,
+          "1": 509,
+          "2": 318,
+          "3": 166,
+          "4": 87,
+          "5": 60,
+          "6": 37,
+          "7": 23
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -222.314453125
+      },
+      "masked3": {
+        "ticks": 49152,
+        "net": -65536,
+        "gather": 16384,
+        "correct": 24576,
+        "bad_gathers": 8192,
+        "missed_good": 16384,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 2048,
+        "delay_histogram": {
+          "0": 1024,
+          "2": 1024
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -188.0
+      },
+      "local4": {
+        "ticks": 49152,
+        "net": 30720,
+        "gather": 30720,
+        "correct": 43008,
+        "bad_gathers": 6144,
+        "missed_good": 0,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {
+          "0": 2048
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          128,
+          0
+        ],
+        "mean_difference_per_tape": 0.0,
+        "same_actions": [
+          "retry3"
+        ]
+      },
+      "pooled4": {
+        "ticks": 49152,
+        "net": -77331,
+        "gather": 19017,
+        "correct": 23049,
+        "bad_gathers": 10272,
+        "missed_good": 15831,
+        "recoveries": 1955,
+        "events": 2048,
+        "wait_total": 3505,
+        "delay_histogram": {
+          "0": 575,
+          "1": 454,
+          "2": 361,
+          "3": 248,
+          "4": 135,
+          "5": 87,
+          "6": 55,
+          "7": 40
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -211.037109375
+      },
+      "masked4": {
+        "ticks": 49152,
+        "net": -61440,
+        "gather": 12288,
+        "correct": 24576,
+        "bad_gathers": 6144,
+        "missed_good": 18432,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {
+          "0": 2048
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -180.0
+      },
+      "local5": {
+        "ticks": 49152,
+        "net": 30720,
+        "gather": 30720,
+        "correct": 43008,
+        "bad_gathers": 6144,
+        "missed_good": 0,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {
+          "0": 2048
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          128,
+          0
+        ],
+        "mean_difference_per_tape": 0.0,
+        "same_actions": [
+          "retry3"
+        ]
+      },
+      "pooled5": {
+        "ticks": 49152,
+        "net": -77331,
+        "gather": 19017,
+        "correct": 23049,
+        "bad_gathers": 10272,
+        "missed_good": 15831,
+        "recoveries": 1955,
+        "events": 2048,
+        "wait_total": 3505,
+        "delay_histogram": {
+          "0": 575,
+          "1": 454,
+          "2": 361,
+          "3": 248,
+          "4": 135,
+          "5": 87,
+          "6": 55,
+          "7": 40
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -211.037109375
+      },
+      "masked5": {
+        "ticks": 49152,
+        "net": -61440,
+        "gather": 12288,
+        "correct": 24576,
+        "bad_gathers": 6144,
+        "missed_good": 18432,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {
+          "0": 2048
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -180.0
+      },
+      "rest": {
+        "ticks": 49152,
+        "net": -49152,
+        "gather": 0,
+        "correct": 24576,
+        "bad_gathers": 0,
+        "missed_good": 24576,
+        "recoveries": 0,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -156.0
+      },
+      "always": {
+        "ticks": 49152,
+        "net": -98304,
+        "gather": 49152,
+        "correct": 24576,
+        "bad_gathers": 24576,
+        "missed_good": 0,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {
+          "0": 2048
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -252.0
+      },
+      "permanent": {
+        "ticks": 49152,
+        "net": -22528,
+        "gather": 10240,
+        "correct": 30720,
+        "bad_gathers": 2048,
+        "missed_good": 16384,
+        "recoveries": 0,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -104.0
+      },
+      "retry1": {
+        "ticks": 49152,
+        "net": -12288,
+        "gather": 36864,
+        "correct": 36864,
+        "bad_gathers": 12288,
+        "missed_good": 0,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {
+          "0": 2048
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -84.0
+      },
+      "retry2": {
+        "ticks": 49152,
+        "net": -1024,
+        "gather": 31744,
+        "correct": 37888,
+        "bad_gathers": 9216,
+        "missed_good": 2048,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 2048,
+        "delay_histogram": {
+          "1": 2048
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -62.0
+      },
+      "retry3": {
+        "ticks": 49152,
+        "net": 30720,
+        "gather": 30720,
+        "correct": 43008,
+        "bad_gathers": 6144,
+        "missed_good": 0,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {
+          "0": 2048
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          128,
+          0
+        ],
+        "mean_difference_per_tape": 0.0
+      },
+      "retry4": {
+        "ticks": 49152,
+        "net": 10240,
+        "gather": 26624,
+        "correct": 38912,
+        "bad_gathers": 6144,
+        "missed_good": 4096,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 4096,
+        "delay_histogram": {
+          "2": 2048
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -40.0
+      }
+    }
+  },
+  "transposed": {
+    "tapes": 512,
+    "grouped_by": 4,
+    "best_fixed_retry": "retry3",
+    "rows": {
+      "local1": {
+        "ticks": 49152,
+        "net": -49152,
+        "gather": 0,
+        "correct": 24576,
+        "bad_gathers": 0,
+        "missed_good": 24576,
+        "recoveries": 0,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -156.0,
+        "same_actions": [
+          "rest"
+        ]
+      },
+      "pooled1": {
+        "ticks": 49152,
+        "net": -49152,
+        "gather": 0,
+        "correct": 24576,
+        "bad_gathers": 0,
+        "missed_good": 24576,
+        "recoveries": 0,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -156.0
+      },
+      "masked1": {
+        "ticks": 49152,
+        "net": -49152,
+        "gather": 0,
+        "correct": 24576,
+        "bad_gathers": 0,
+        "missed_good": 24576,
+        "recoveries": 0,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -156.0
+      },
+      "local2": {
+        "ticks": 49152,
+        "net": -22528,
+        "gather": 10240,
+        "correct": 30720,
+        "bad_gathers": 2048,
+        "missed_good": 16384,
+        "recoveries": 0,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -104.0,
+        "same_actions": [
+          "permanent"
+        ]
+      },
+      "pooled2": {
+        "ticks": 49152,
+        "net": -50986,
+        "gather": 862,
+        "correct": 24414,
+        "bad_gathers": 512,
+        "missed_good": 24226,
+        "recoveries": 0,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -159.58203125
+      },
+      "masked2": {
+        "ticks": 49152,
+        "net": -51200,
+        "gather": 2048,
+        "correct": 24576,
+        "bad_gathers": 1024,
+        "missed_good": 23552,
+        "recoveries": 0,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -160.0
+      },
+      "local3": {
+        "ticks": 49152,
+        "net": -11264,
+        "gather": 29696,
+        "correct": 35840,
+        "bad_gathers": 9216,
+        "missed_good": 4096,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 3072,
+        "delay_histogram": {
+          "1": 1024,
+          "2": 1024
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -82.0,
+        "same_actions": []
+      },
+      "pooled3": {
+        "ticks": 49152,
+        "net": -89892,
+        "gather": 23016,
+        "correct": 21622,
+        "bad_gathers": 12985,
+        "missed_good": 14545,
+        "recoveries": 2020,
+        "events": 2048,
+        "wait_total": 2702,
+        "delay_histogram": {
+          "0": 815,
+          "1": 517,
+          "2": 304,
+          "3": 162,
+          "4": 101,
+          "5": 61,
+          "6": 38,
+          "7": 22
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -235.5703125
+      },
+      "masked3": {
+        "ticks": 49152,
+        "net": -65536,
+        "gather": 16384,
+        "correct": 24576,
+        "bad_gathers": 8192,
+        "missed_good": 16384,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 2048,
+        "delay_histogram": {
+          "0": 1024,
+          "2": 1024
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -188.0
+      },
+      "local4": {
+        "ticks": 49152,
+        "net": 30720,
+        "gather": 30720,
+        "correct": 43008,
+        "bad_gathers": 6144,
+        "missed_good": 0,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {
+          "0": 2048
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          128,
+          0
+        ],
+        "mean_difference_per_tape": 0.0,
+        "same_actions": [
+          "retry3"
+        ]
+      },
+      "pooled4": {
+        "ticks": 49152,
+        "net": -83685,
+        "gather": 18327,
+        "correct": 21875,
+        "bad_gathers": 10514,
+        "missed_good": 16763,
+        "recoveries": 1960,
+        "events": 2048,
+        "wait_total": 3367,
+        "delay_histogram": {
+          "0": 664,
+          "1": 443,
+          "2": 297,
+          "3": 217,
+          "4": 146,
+          "5": 97,
+          "6": 62,
+          "7": 34
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -223.447265625
+      },
+      "masked4": {
+        "ticks": 49152,
+        "net": -61440,
+        "gather": 12288,
+        "correct": 24576,
+        "bad_gathers": 6144,
+        "missed_good": 18432,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {
+          "0": 2048
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -180.0
+      },
+      "local5": {
+        "ticks": 49152,
+        "net": 30720,
+        "gather": 30720,
+        "correct": 43008,
+        "bad_gathers": 6144,
+        "missed_good": 0,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {
+          "0": 2048
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          128,
+          0
+        ],
+        "mean_difference_per_tape": 0.0,
+        "same_actions": [
+          "retry3"
+        ]
+      },
+      "pooled5": {
+        "ticks": 49152,
+        "net": -83685,
+        "gather": 18327,
+        "correct": 21875,
+        "bad_gathers": 10514,
+        "missed_good": 16763,
+        "recoveries": 1960,
+        "events": 2048,
+        "wait_total": 3367,
+        "delay_histogram": {
+          "0": 664,
+          "1": 443,
+          "2": 297,
+          "3": 217,
+          "4": 146,
+          "5": 97,
+          "6": 62,
+          "7": 34
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -223.447265625
+      },
+      "masked5": {
+        "ticks": 49152,
+        "net": -61440,
+        "gather": 12288,
+        "correct": 24576,
+        "bad_gathers": 6144,
+        "missed_good": 18432,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {
+          "0": 2048
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -180.0
+      },
+      "rest": {
+        "ticks": 49152,
+        "net": -49152,
+        "gather": 0,
+        "correct": 24576,
+        "bad_gathers": 0,
+        "missed_good": 24576,
+        "recoveries": 0,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -156.0
+      },
+      "always": {
+        "ticks": 49152,
+        "net": -98304,
+        "gather": 49152,
+        "correct": 24576,
+        "bad_gathers": 24576,
+        "missed_good": 0,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {
+          "0": 2048
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -252.0
+      },
+      "permanent": {
+        "ticks": 49152,
+        "net": -22528,
+        "gather": 10240,
+        "correct": 30720,
+        "bad_gathers": 2048,
+        "missed_good": 16384,
+        "recoveries": 0,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -104.0
+      },
+      "retry1": {
+        "ticks": 49152,
+        "net": -12288,
+        "gather": 36864,
+        "correct": 36864,
+        "bad_gathers": 12288,
+        "missed_good": 0,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {
+          "0": 2048
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -84.0
+      },
+      "retry2": {
+        "ticks": 49152,
+        "net": -1024,
+        "gather": 31744,
+        "correct": 37888,
+        "bad_gathers": 9216,
+        "missed_good": 2048,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 2048,
+        "delay_histogram": {
+          "1": 2048
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -62.0
+      },
+      "retry3": {
+        "ticks": 49152,
+        "net": 30720,
+        "gather": 30720,
+        "correct": 43008,
+        "bad_gathers": 6144,
+        "missed_good": 0,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {
+          "0": 2048
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          128,
+          0
+        ],
+        "mean_difference_per_tape": 0.0
+      },
+      "retry4": {
+        "ticks": 49152,
+        "net": 10240,
+        "gather": 26624,
+        "correct": 38912,
+        "bad_gathers": 6144,
+        "missed_good": 4096,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 4096,
+        "delay_histogram": {
+          "2": 2048
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -40.0
+      }
+    }
+  },
+  "parity": {
+    "tapes": 512,
+    "grouped_by": 4,
+    "best_fixed_retry": "retry3",
+    "rows": {
+      "local1": {
+        "ticks": 49152,
+        "net": -49152,
+        "gather": 0,
+        "correct": 24576,
+        "bad_gathers": 0,
+        "missed_good": 24576,
+        "recoveries": 0,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -156.0,
+        "same_actions": [
+          "rest"
+        ]
+      },
+      "pooled1": {
+        "ticks": 49152,
+        "net": -49152,
+        "gather": 0,
+        "correct": 24576,
+        "bad_gathers": 0,
+        "missed_good": 24576,
+        "recoveries": 0,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -156.0
+      },
+      "masked1": {
+        "ticks": 49152,
+        "net": -49152,
+        "gather": 0,
+        "correct": 24576,
+        "bad_gathers": 0,
+        "missed_good": 24576,
+        "recoveries": 0,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -156.0
+      },
+      "local2": {
+        "ticks": 49152,
+        "net": -22528,
+        "gather": 10240,
+        "correct": 30720,
+        "bad_gathers": 2048,
+        "missed_good": 16384,
+        "recoveries": 0,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -104.0,
+        "same_actions": [
+          "permanent"
+        ]
+      },
+      "pooled2": {
+        "ticks": 49152,
+        "net": -51081,
+        "gather": 843,
+        "correct": 24395,
+        "bad_gathers": 512,
+        "missed_good": 24245,
+        "recoveries": 0,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -159.767578125
+      },
+      "masked2": {
+        "ticks": 49152,
+        "net": -51200,
+        "gather": 2048,
+        "correct": 24576,
+        "bad_gathers": 1024,
+        "missed_good": 23552,
+        "recoveries": 0,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -160.0
+      },
+      "local3": {
+        "ticks": 49152,
+        "net": -11264,
+        "gather": 29696,
+        "correct": 35840,
+        "bad_gathers": 9216,
+        "missed_good": 4096,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 3072,
+        "delay_histogram": {
+          "1": 1024,
+          "2": 1024
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -82.0,
+        "same_actions": []
+      },
+      "pooled3": {
+        "ticks": 49152,
+        "net": -88934,
+        "gather": 23102,
+        "correct": 21796,
+        "bad_gathers": 12941,
+        "missed_good": 14415,
+        "recoveries": 2027,
+        "events": 2048,
+        "wait_total": 2546,
+        "delay_histogram": {
+          "0": 909,
+          "1": 464,
+          "2": 274,
+          "3": 164,
+          "4": 109,
+          "5": 57,
+          "6": 29,
+          "7": 21
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -233.69921875
+      },
+      "masked3": {
+        "ticks": 49152,
+        "net": -65536,
+        "gather": 16384,
+        "correct": 24576,
+        "bad_gathers": 8192,
+        "missed_good": 16384,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 2048,
+        "delay_histogram": {
+          "0": 1024,
+          "2": 1024
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -188.0
+      },
+      "local4": {
+        "ticks": 49152,
+        "net": 30720,
+        "gather": 30720,
+        "correct": 43008,
+        "bad_gathers": 6144,
+        "missed_good": 0,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {
+          "0": 2048
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          128,
+          0
+        ],
+        "mean_difference_per_tape": 0.0,
+        "same_actions": [
+          "retry3"
+        ]
+      },
+      "pooled4": {
+        "ticks": 49152,
+        "net": -84959,
+        "gather": 18185,
+        "correct": 21639,
+        "bad_gathers": 10561,
+        "missed_good": 16952,
+        "recoveries": 1944,
+        "events": 2048,
+        "wait_total": 3526,
+        "delay_histogram": {
+          "0": 622,
+          "1": 443,
+          "2": 291,
+          "3": 219,
+          "4": 159,
+          "5": 98,
+          "6": 66,
+          "7": 46
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -225.935546875
+      },
+      "masked4": {
+        "ticks": 49152,
+        "net": -61440,
+        "gather": 12288,
+        "correct": 24576,
+        "bad_gathers": 6144,
+        "missed_good": 18432,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {
+          "0": 2048
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -180.0
+      },
+      "local5": {
+        "ticks": 49152,
+        "net": 30720,
+        "gather": 30720,
+        "correct": 43008,
+        "bad_gathers": 6144,
+        "missed_good": 0,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {
+          "0": 2048
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          128,
+          0
+        ],
+        "mean_difference_per_tape": 0.0,
+        "same_actions": [
+          "retry3"
+        ]
+      },
+      "pooled5": {
+        "ticks": 49152,
+        "net": -84959,
+        "gather": 18185,
+        "correct": 21639,
+        "bad_gathers": 10561,
+        "missed_good": 16952,
+        "recoveries": 1944,
+        "events": 2048,
+        "wait_total": 3526,
+        "delay_histogram": {
+          "0": 622,
+          "1": 443,
+          "2": 291,
+          "3": 219,
+          "4": 159,
+          "5": 98,
+          "6": 66,
+          "7": 46
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -225.935546875
+      },
+      "masked5": {
+        "ticks": 49152,
+        "net": -61440,
+        "gather": 12288,
+        "correct": 24576,
+        "bad_gathers": 6144,
+        "missed_good": 18432,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {
+          "0": 2048
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -180.0
+      },
+      "rest": {
+        "ticks": 49152,
+        "net": -49152,
+        "gather": 0,
+        "correct": 24576,
+        "bad_gathers": 0,
+        "missed_good": 24576,
+        "recoveries": 0,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -156.0
+      },
+      "always": {
+        "ticks": 49152,
+        "net": -98304,
+        "gather": 49152,
+        "correct": 24576,
+        "bad_gathers": 24576,
+        "missed_good": 0,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {
+          "0": 2048
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -252.0
+      },
+      "permanent": {
+        "ticks": 49152,
+        "net": -22528,
+        "gather": 10240,
+        "correct": 30720,
+        "bad_gathers": 2048,
+        "missed_good": 16384,
+        "recoveries": 0,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -104.0
+      },
+      "retry1": {
+        "ticks": 49152,
+        "net": -12288,
+        "gather": 36864,
+        "correct": 36864,
+        "bad_gathers": 12288,
+        "missed_good": 0,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {
+          "0": 2048
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -84.0
+      },
+      "retry2": {
+        "ticks": 49152,
+        "net": -1024,
+        "gather": 31744,
+        "correct": 37888,
+        "bad_gathers": 9216,
+        "missed_good": 2048,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 2048,
+        "delay_histogram": {
+          "1": 2048
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -62.0
+      },
+      "retry3": {
+        "ticks": 49152,
+        "net": 30720,
+        "gather": 30720,
+        "correct": 43008,
+        "bad_gathers": 6144,
+        "missed_good": 0,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 0,
+        "delay_histogram": {
+          "0": 2048
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          128,
+          0
+        ],
+        "mean_difference_per_tape": 0.0
+      },
+      "retry4": {
+        "ticks": 49152,
+        "net": 10240,
+        "gather": 26624,
+        "correct": 38912,
+        "bad_gathers": 6144,
+        "missed_good": 4096,
+        "recoveries": 2048,
+        "events": 2048,
+        "wait_total": 4096,
+        "delay_histogram": {
+          "2": 2048
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          128
+        ],
+        "mean_difference_per_tape": -40.0
+      }
+    }
+  },
+  "slow": {
+    "tapes": 1024,
+    "grouped_by": 16,
+    "best_fixed_retry": "retry4",
+    "rows": {
+      "local1": {
+        "ticks": 196608,
+        "net": -196608,
+        "gather": 0,
+        "correct": 98304,
+        "bad_gathers": 0,
+        "missed_good": 98304,
+        "recoveries": 0,
+        "events": 4096,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -288.7734375,
+        "same_actions": [
+          "rest"
+        ]
+      },
+      "pooled1": {
+        "ticks": 196608,
+        "net": -196608,
+        "gather": 0,
+        "correct": 98304,
+        "bad_gathers": 0,
+        "missed_good": 98304,
+        "recoveries": 0,
+        "events": 4096,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -288.7734375
+      },
+      "masked1": {
+        "ticks": 196608,
+        "net": -196608,
+        "gather": 0,
+        "correct": 98304,
+        "bad_gathers": 0,
+        "missed_good": 98304,
+        "recoveries": 0,
+        "events": 4096,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -288.7734375
+      },
+      "local2": {
+        "ticks": 196608,
+        "net": -67080,
+        "gather": 35736,
+        "correct": 125848,
+        "bad_gathers": 4096,
+        "missed_good": 66664,
+        "recoveries": 0,
+        "events": 4096,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -162.28125,
+        "same_actions": [
+          "permanent"
+        ]
+      },
+      "pooled2": {
+        "ticks": 196608,
+        "net": -183106,
+        "gather": 5158,
+        "correct": 101414,
+        "bad_gathers": 1024,
+        "missed_good": 94170,
+        "recoveries": 0,
+        "events": 4096,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -275.587890625
+      },
+      "masked2": {
+        "ticks": 196608,
+        "net": -200704,
+        "gather": 4096,
+        "correct": 98304,
+        "bad_gathers": 2048,
+        "missed_good": 96256,
+        "recoveries": 0,
+        "events": 4096,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -292.7734375
+      },
+      "local3": {
+        "ticks": 196608,
+        "net": 27136,
+        "gather": 126464,
+        "correct": 156672,
+        "bad_gathers": 34048,
+        "missed_good": 5888,
+        "recoveries": 4096,
+        "events": 4096,
+        "wait_total": 3840,
+        "delay_histogram": {
+          "0": 1568,
+          "1": 1216,
+          "2": 1312
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -70.2734375,
+        "same_actions": []
+      },
+      "pooled3": {
+        "ticks": 196608,
+        "net": -280735,
+        "gather": 99433,
+        "correct": 100855,
+        "bad_gathers": 48441,
+        "missed_good": 47312,
+        "recoveries": 4095,
+        "events": 4096,
+        "wait_total": 4314,
+        "delay_histogram": {
+          "0": 2031,
+          "1": 1001,
+          "2": 516,
+          "3": 263,
+          "4": 121,
+          "5": 78,
+          "6": 42,
+          "7": 16,
+          "8": 10,
+          "9": 5,
+          "10": 7,
+          "11": 1,
+          "12": 4
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -370.9287109375
+      },
+      "masked3": {
+        "ticks": 196608,
+        "net": -262144,
+        "gather": 65536,
+        "correct": 98304,
+        "bad_gathers": 32768,
+        "missed_good": 65536,
+        "recoveries": 4096,
+        "events": 4096,
+        "wait_total": 3792,
+        "delay_histogram": {
+          "0": 1480,
+          "1": 1440,
+          "2": 1176
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -352.7734375
+      },
+      "local4": {
+        "ticks": 196608,
+        "net": 75976,
+        "gather": 119048,
+        "correct": 163576,
+        "bad_gathers": 26888,
+        "missed_good": 6144,
+        "recoveries": 4096,
+        "events": 4096,
+        "wait_total": 6144,
+        "delay_histogram": {
+          "0": 1016,
+          "1": 1072,
+          "2": 952,
+          "3": 1056
+        },
+        "win_tie_loss_vs_best_delay": [
+          4,
+          0,
+          60
+        ],
+        "mean_difference_per_tape": -22.578125,
+        "same_actions": [
+          "retry3"
+        ]
+      },
+      "pooled4": {
+        "ticks": 196608,
+        "net": -258374,
+        "gather": 81074,
+        "correct": 101522,
+        "bad_gathers": 38928,
+        "missed_good": 56158,
+        "recoveries": 4088,
+        "events": 4096,
+        "wait_total": 6684,
+        "delay_histogram": {
+          "0": 1614,
+          "1": 929,
+          "2": 554,
+          "3": 365,
+          "4": 213,
+          "5": 164,
+          "6": 91,
+          "7": 61,
+          "8": 42,
+          "9": 19,
+          "10": 14,
+          "11": 12,
+          "12": 4,
+          "13": 4,
+          "14": 2
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -349.091796875
+      },
+      "masked4": {
+        "ticks": 196608,
+        "net": -245760,
+        "gather": 49152,
+        "correct": 98304,
+        "bad_gathers": 24576,
+        "missed_good": 73728,
+        "recoveries": 4096,
+        "events": 4096,
+        "wait_total": 6088,
+        "delay_histogram": {
+          "0": 1024,
+          "1": 1056,
+          "2": 1016,
+          "3": 1000
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -336.7734375
+      },
+      "local5": {
+        "ticks": 196608,
+        "net": 75976,
+        "gather": 119048,
+        "correct": 163576,
+        "bad_gathers": 26888,
+        "missed_good": 6144,
+        "recoveries": 4096,
+        "events": 4096,
+        "wait_total": 6144,
+        "delay_histogram": {
+          "0": 1016,
+          "1": 1072,
+          "2": 952,
+          "3": 1056
+        },
+        "win_tie_loss_vs_best_delay": [
+          4,
+          0,
+          60
+        ],
+        "mean_difference_per_tape": -22.578125,
+        "same_actions": [
+          "retry3"
+        ]
+      },
+      "pooled5": {
+        "ticks": 196608,
+        "net": -258374,
+        "gather": 81074,
+        "correct": 101522,
+        "bad_gathers": 38928,
+        "missed_good": 56158,
+        "recoveries": 4088,
+        "events": 4096,
+        "wait_total": 6684,
+        "delay_histogram": {
+          "0": 1614,
+          "1": 929,
+          "2": 554,
+          "3": 365,
+          "4": 213,
+          "5": 164,
+          "6": 91,
+          "7": 61,
+          "8": 42,
+          "9": 19,
+          "10": 14,
+          "11": 12,
+          "12": 4,
+          "13": 4,
+          "14": 2
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -349.091796875
+      },
+      "masked5": {
+        "ticks": 196608,
+        "net": -245760,
+        "gather": 49152,
+        "correct": 98304,
+        "bad_gathers": 24576,
+        "missed_good": 73728,
+        "recoveries": 4096,
+        "events": 4096,
+        "wait_total": 6088,
+        "delay_histogram": {
+          "0": 1024,
+          "1": 1056,
+          "2": 1016,
+          "3": 1000
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -336.7734375
+      },
+      "rest": {
+        "ticks": 196608,
+        "net": -196608,
+        "gather": 0,
+        "correct": 98304,
+        "bad_gathers": 0,
+        "missed_good": 98304,
+        "recoveries": 0,
+        "events": 4096,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -288.7734375
+      },
+      "always": {
+        "ticks": 196608,
+        "net": -393216,
+        "gather": 196608,
+        "correct": 98304,
+        "bad_gathers": 98304,
+        "missed_good": 0,
+        "recoveries": 4096,
+        "events": 4096,
+        "wait_total": 0,
+        "delay_histogram": {
+          "0": 4096
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -480.7734375
+      },
+      "permanent": {
+        "ticks": 196608,
+        "net": -67080,
+        "gather": 35736,
+        "correct": 125848,
+        "bad_gathers": 4096,
+        "missed_good": 66664,
+        "recoveries": 0,
+        "events": 4096,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -162.28125
+      },
+      "retry1": {
+        "ticks": 196608,
+        "net": -70880,
+        "gather": 146912,
+        "correct": 143744,
+        "bad_gathers": 50736,
+        "missed_good": 2128,
+        "recoveries": 4096,
+        "events": 4096,
+        "wait_total": 2128,
+        "delay_histogram": {
+          "0": 1968,
+          "1": 2128
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -165.9921875
+      },
+      "retry2": {
+        "ticks": 196608,
+        "net": 30192,
+        "gather": 128976,
+        "correct": 157600,
+        "bad_gathers": 34840,
+        "missed_good": 4168,
+        "recoveries": 4096,
+        "events": 4096,
+        "wait_total": 4168,
+        "delay_histogram": {
+          "0": 1536,
+          "1": 952,
+          "2": 1608
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -67.2890625
+      },
+      "retry3": {
+        "ticks": 196608,
+        "net": 75976,
+        "gather": 119048,
+        "correct": 163576,
+        "bad_gathers": 26888,
+        "missed_good": 6144,
+        "recoveries": 4096,
+        "events": 4096,
+        "wait_total": 6144,
+        "delay_histogram": {
+          "0": 1016,
+          "1": 1072,
+          "2": 952,
+          "3": 1056
+        },
+        "win_tie_loss_vs_best_delay": [
+          4,
+          0,
+          60
+        ],
+        "mean_difference_per_tape": -22.578125
+      },
+      "retry4": {
+        "ticks": 196608,
+        "net": 99096,
+        "gather": 112344,
+        "correct": 166312,
+        "bad_gathers": 22168,
+        "missed_good": 8128,
+        "recoveries": 4096,
+        "events": 4096,
+        "wait_total": 8128,
+        "delay_histogram": {
+          "0": 512,
+          "1": 1024,
+          "2": 1056,
+          "3": 1024,
+          "4": 480
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          64,
+          0
+        ],
+        "mean_difference_per_tape": 0.0
+      }
+    }
+  },
+  "fast": {
+    "tapes": 1024,
+    "grouped_by": 16,
+    "best_fixed_retry": "retry3",
+    "rows": {
+      "local1": {
+        "ticks": 196608,
+        "net": -196608,
+        "gather": 0,
+        "correct": 98304,
+        "bad_gathers": 0,
+        "missed_good": 98304,
+        "recoveries": 0,
+        "events": 18400,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -139.609375,
+        "same_actions": [
+          "rest"
+        ]
+      },
+      "pooled1": {
+        "ticks": 196608,
+        "net": -196608,
+        "gather": 0,
+        "correct": 98304,
+        "bad_gathers": 0,
+        "missed_good": 98304,
+        "recoveries": 0,
+        "events": 18400,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -139.609375
+      },
+      "masked1": {
+        "ticks": 196608,
+        "net": -196608,
+        "gather": 0,
+        "correct": 98304,
+        "bad_gathers": 0,
+        "missed_good": 98304,
+        "recoveries": 0,
+        "events": 18400,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -139.609375
+      },
+      "local2": {
+        "ticks": 196608,
+        "net": -174080,
+        "gather": 14336,
+        "correct": 104448,
+        "bad_gathers": 4096,
+        "missed_good": 88064,
+        "recoveries": 0,
+        "events": 18400,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -117.609375,
+        "same_actions": [
+          "permanent"
+        ]
+      },
+      "pooled2": {
+        "ticks": 196608,
+        "net": -195111,
+        "gather": 2757,
+        "correct": 99013,
+        "bad_gathers": 1024,
+        "missed_good": 96571,
+        "recoveries": 0,
+        "events": 18400,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -138.1474609375
+      },
+      "masked2": {
+        "ticks": 196608,
+        "net": -200704,
+        "gather": 4096,
+        "correct": 98304,
+        "bad_gathers": 2048,
+        "missed_good": 96256,
+        "recoveries": 0,
+        "events": 18400,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -143.609375
+      },
+      "local3": {
+        "ticks": 196608,
+        "net": -77056,
+        "gather": 117280,
+        "correct": 137776,
+        "bad_gathers": 38904,
+        "missed_good": 19928,
+        "recoveries": 17992,
+        "events": 18400,
+        "wait_total": 17392,
+        "delay_histogram": {
+          "0": 7360,
+          "1": 3872,
+          "2": 6760
+        },
+        "win_tie_loss_vs_best_delay": [
+          15,
+          0,
+          49
+        ],
+        "mean_difference_per_tape": -22.859375,
+        "same_actions": []
+      },
+      "pooled3": {
+        "ticks": 196608,
+        "net": -288286,
+        "gather": 98746,
+        "correct": 99482,
+        "bad_gathers": 48784,
+        "missed_good": 48342,
+        "recoveries": 17156,
+        "events": 18400,
+        "wait_total": 13914,
+        "delay_histogram": {
+          "0": 8940,
+          "1": 4584,
+          "2": 2238,
+          "3": 907,
+          "4": 332,
+          "5": 125,
+          "6": 30
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -229.138671875
+      },
+      "masked3": {
+        "ticks": 196608,
+        "net": -262144,
+        "gather": 65536,
+        "correct": 98304,
+        "bad_gathers": 32768,
+        "missed_good": 65536,
+        "recoveries": 17952,
+        "events": 18400,
+        "wait_total": 17488,
+        "delay_histogram": {
+          "0": 6200,
+          "1": 6016,
+          "2": 5736
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -203.609375
+      },
+      "local4": {
+        "ticks": 196608,
+        "net": -53648,
+        "gather": 105008,
+        "correct": 139632,
+        "bad_gathers": 31840,
+        "missed_good": 25136,
+        "recoveries": 17192,
+        "events": 18400,
+        "wait_total": 22352,
+        "delay_histogram": {
+          "0": 3808,
+          "1": 7112,
+          "2": 3576,
+          "3": 2696
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          64,
+          0
+        ],
+        "mean_difference_per_tape": 0.0,
+        "same_actions": [
+          "retry3"
+        ]
+      },
+      "pooled4": {
+        "ticks": 196608,
+        "net": -266842,
+        "gather": 80158,
+        "correct": 99958,
+        "bad_gathers": 39252,
+        "missed_good": 57398,
+        "recoveries": 16161,
+        "events": 18400,
+        "wait_total": 16994,
+        "delay_histogram": {
+          "0": 7166,
+          "1": 4357,
+          "2": 2462,
+          "3": 1314,
+          "4": 603,
+          "5": 195,
+          "6": 64
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -208.197265625
+      },
+      "masked4": {
+        "ticks": 196608,
+        "net": -245760,
+        "gather": 49152,
+        "correct": 98304,
+        "bad_gathers": 24576,
+        "missed_good": 73728,
+        "recoveries": 16488,
+        "events": 18400,
+        "wait_total": 23448,
+        "delay_histogram": {
+          "0": 4336,
+          "1": 4384,
+          "2": 4240,
+          "3": 3528
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -187.609375
+      },
+      "local5": {
+        "ticks": 196608,
+        "net": -53648,
+        "gather": 105008,
+        "correct": 139632,
+        "bad_gathers": 31840,
+        "missed_good": 25136,
+        "recoveries": 17192,
+        "events": 18400,
+        "wait_total": 22352,
+        "delay_histogram": {
+          "0": 3808,
+          "1": 7112,
+          "2": 3576,
+          "3": 2696
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          64,
+          0
+        ],
+        "mean_difference_per_tape": 0.0,
+        "same_actions": [
+          "retry3"
+        ]
+      },
+      "pooled5": {
+        "ticks": 196608,
+        "net": -266842,
+        "gather": 80158,
+        "correct": 99958,
+        "bad_gathers": 39252,
+        "missed_good": 57398,
+        "recoveries": 16161,
+        "events": 18400,
+        "wait_total": 16994,
+        "delay_histogram": {
+          "0": 7166,
+          "1": 4357,
+          "2": 2462,
+          "3": 1314,
+          "4": 603,
+          "5": 195,
+          "6": 64
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -208.197265625
+      },
+      "masked5": {
+        "ticks": 196608,
+        "net": -245760,
+        "gather": 49152,
+        "correct": 98304,
+        "bad_gathers": 24576,
+        "missed_good": 73728,
+        "recoveries": 16488,
+        "events": 18400,
+        "wait_total": 23448,
+        "delay_histogram": {
+          "0": 4336,
+          "1": 4384,
+          "2": 4240,
+          "3": 3528
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -187.609375
+      },
+      "rest": {
+        "ticks": 196608,
+        "net": -196608,
+        "gather": 0,
+        "correct": 98304,
+        "bad_gathers": 0,
+        "missed_good": 98304,
+        "recoveries": 0,
+        "events": 18400,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -139.609375
+      },
+      "always": {
+        "ticks": 196608,
+        "net": -393216,
+        "gather": 196608,
+        "correct": 98304,
+        "bad_gathers": 98304,
+        "missed_good": 0,
+        "recoveries": 18400,
+        "events": 18400,
+        "wait_total": 0,
+        "delay_histogram": {
+          "0": 18400
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -331.609375
+      },
+      "permanent": {
+        "ticks": 196608,
+        "net": -174080,
+        "gather": 14336,
+        "correct": 104448,
+        "bad_gathers": 4096,
+        "missed_good": 88064,
+        "recoveries": 0,
+        "events": 18400,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -117.609375
+      },
+      "retry1": {
+        "ticks": 196608,
+        "net": -145968,
+        "gather": 142608,
+        "correct": 130512,
+        "bad_gathers": 55200,
+        "missed_good": 10896,
+        "recoveries": 18088,
+        "events": 18400,
+        "wait_total": 10584,
+        "delay_histogram": {
+          "0": 7504,
+          "1": 10584
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -90.15625
+      },
+      "retry2": {
+        "ticks": 196608,
+        "net": -73120,
+        "gather": 119872,
+        "correct": 138864,
+        "bad_gathers": 39656,
+        "missed_good": 18088,
+        "recoveries": 17992,
+        "events": 18400,
+        "wait_total": 17600,
+        "delay_histogram": {
+          "0": 7456,
+          "1": 3472,
+          "2": 7064
+        },
+        "win_tie_loss_vs_best_delay": [
+          19,
+          0,
+          45
+        ],
+        "mean_difference_per_tape": -19.015625
+      },
+      "retry3": {
+        "ticks": 196608,
+        "net": -53648,
+        "gather": 105008,
+        "correct": 139632,
+        "bad_gathers": 31840,
+        "missed_good": 25136,
+        "recoveries": 17192,
+        "events": 18400,
+        "wait_total": 22352,
+        "delay_histogram": {
+          "0": 3808,
+          "1": 7112,
+          "2": 3576,
+          "3": 2696
+        },
+        "win_tie_loss_vs_best_delay": [
+          0,
+          64,
+          0
+        ],
+        "mean_difference_per_tape": 0.0
+      },
+      "retry4": {
+        "ticks": 196608,
+        "net": -77000,
+        "gather": 90776,
+        "correct": 133368,
+        "bad_gathers": 27856,
+        "missed_good": 35384,
+        "recoveries": 15704,
+        "events": 18400,
+        "wait_total": 27440,
+        "delay_histogram": {
+          "0": 3576,
+          "1": 3704,
+          "2": 3584,
+          "3": 2792,
+          "4": 2048
+        },
+        "win_tie_loss_vs_best_delay": [
+          17,
+          0,
+          47
+        ],
+        "mean_difference_per_tape": -22.8046875
+      }
+    }
+  },
+  "stationary": {
+    "tapes": 1024,
+    "grouped_by": 16,
+    "best_fixed_retry": "retry4",
+    "rows": {
+      "local1": {
+        "ticks": 196608,
+        "net": -196608,
+        "gather": 0,
+        "correct": 98304,
+        "bad_gathers": 0,
+        "missed_good": 98304,
+        "recoveries": 0,
+        "events": 0,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -340.0,
+        "same_actions": [
+          "rest"
+        ]
+      },
+      "pooled1": {
+        "ticks": 196608,
+        "net": -196608,
+        "gather": 0,
+        "correct": 98304,
+        "bad_gathers": 0,
+        "missed_good": 98304,
+        "recoveries": 0,
+        "events": 0,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -340.0
+      },
+      "masked1": {
+        "ticks": 196608,
+        "net": -196608,
+        "gather": 0,
+        "correct": 98304,
+        "bad_gathers": 0,
+        "missed_good": 98304,
+        "recoveries": 0,
+        "events": 0,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -340.0
+      },
+      "local2": {
+        "ticks": 196608,
+        "net": 280576,
+        "gather": 100352,
+        "correct": 194560,
+        "bad_gathers": 2048,
+        "missed_good": 0,
+        "recoveries": 0,
+        "events": 0,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          64,
+          0,
+          0
+        ],
+        "mean_difference_per_tape": 126.0,
+        "same_actions": [
+          "permanent"
+        ]
+      },
+      "pooled2": {
+        "ticks": 196608,
+        "net": -138368,
+        "gather": 13952,
+        "correct": 110336,
+        "bad_gathers": 960,
+        "missed_good": 85312,
+        "recoveries": 0,
+        "events": 0,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -283.125
+      },
+      "masked2": {
+        "ticks": 196608,
+        "net": -200704,
+        "gather": 4096,
+        "correct": 98304,
+        "bad_gathers": 2048,
+        "missed_good": 96256,
+        "recoveries": 0,
+        "events": 0,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -344.0
+      },
+      "local3": {
+        "ticks": 196608,
+        "net": 55296,
+        "gather": 129024,
+        "correct": 161792,
+        "bad_gathers": 32768,
+        "missed_good": 2048,
+        "recoveries": 0,
+        "events": 0,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -94.0,
+        "same_actions": []
+      },
+      "pooled3": {
+        "ticks": 196608,
+        "net": -277928,
+        "gather": 99692,
+        "correct": 101366,
+        "bad_gathers": 48315,
+        "missed_good": 46927,
+        "recoveries": 0,
+        "events": 0,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -419.4140625
+      },
+      "masked3": {
+        "ticks": 196608,
+        "net": -262144,
+        "gather": 65536,
+        "correct": 98304,
+        "bad_gathers": 32768,
+        "missed_good": 65536,
+        "recoveries": 0,
+        "events": 0,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -404.0
+      },
+      "local4": {
+        "ticks": 196608,
+        "net": 122880,
+        "gather": 122880,
+        "correct": 172032,
+        "bad_gathers": 24576,
+        "missed_good": 0,
+        "recoveries": 0,
+        "events": 0,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -28.0,
+        "same_actions": [
+          "retry3"
+        ]
+      },
+      "pooled4": {
+        "ticks": 196608,
+        "net": -257906,
+        "gather": 81122,
+        "correct": 101608,
+        "bad_gathers": 38909,
+        "missed_good": 56091,
+        "recoveries": 0,
+        "events": 0,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -399.861328125
+      },
+      "masked4": {
+        "ticks": 196608,
+        "net": -245760,
+        "gather": 49152,
+        "correct": 98304,
+        "bad_gathers": 24576,
+        "missed_good": 73728,
+        "recoveries": 0,
+        "events": 0,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -388.0
+      },
+      "local5": {
+        "ticks": 196608,
+        "net": 122880,
+        "gather": 122880,
+        "correct": 172032,
+        "bad_gathers": 24576,
+        "missed_good": 0,
+        "recoveries": 0,
+        "events": 0,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -28.0,
+        "same_actions": [
+          "retry3"
+        ]
+      },
+      "pooled5": {
+        "ticks": 196608,
+        "net": -257906,
+        "gather": 81122,
+        "correct": 101608,
+        "bad_gathers": 38909,
+        "missed_good": 56091,
+        "recoveries": 0,
+        "events": 0,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -399.861328125
+      },
+      "masked5": {
+        "ticks": 196608,
+        "net": -245760,
+        "gather": 49152,
+        "correct": 98304,
+        "bad_gathers": 24576,
+        "missed_good": 73728,
+        "recoveries": 0,
+        "events": 0,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -388.0
+      },
+      "rest": {
+        "ticks": 196608,
+        "net": -196608,
+        "gather": 0,
+        "correct": 98304,
+        "bad_gathers": 0,
+        "missed_good": 98304,
+        "recoveries": 0,
+        "events": 0,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -340.0
+      },
+      "always": {
+        "ticks": 196608,
+        "net": -393216,
+        "gather": 196608,
+        "correct": 98304,
+        "bad_gathers": 98304,
+        "missed_good": 0,
+        "recoveries": 0,
+        "events": 0,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -532.0
+      },
+      "permanent": {
+        "ticks": 196608,
+        "net": 280576,
+        "gather": 100352,
+        "correct": 194560,
+        "bad_gathers": 2048,
+        "missed_good": 0,
+        "recoveries": 0,
+        "events": 0,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          64,
+          0,
+          0
+        ],
+        "mean_difference_per_tape": 126.0
+      },
+      "retry1": {
+        "ticks": 196608,
+        "net": -49152,
+        "gather": 147456,
+        "correct": 147456,
+        "bad_gathers": 49152,
+        "missed_good": 0,
+        "recoveries": 0,
+        "events": 0,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -196.0
+      },
+      "retry2": {
+        "ticks": 196608,
+        "net": 65536,
+        "gather": 131072,
+        "correct": 163840,
+        "bad_gathers": 32768,
+        "missed_good": 0,
+        "recoveries": 0,
+        "events": 0,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -84.0
+      },
+      "retry3": {
+        "ticks": 196608,
+        "net": 122880,
+        "gather": 122880,
+        "correct": 172032,
+        "bad_gathers": 24576,
+        "missed_good": 0,
+        "recoveries": 0,
+        "events": 0,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          0,
+          64
+        ],
+        "mean_difference_per_tape": -28.0
+      },
+      "retry4": {
+        "ticks": 196608,
+        "net": 151552,
+        "gather": 118784,
+        "correct": 176128,
+        "bad_gathers": 20480,
+        "missed_good": 0,
+        "recoveries": 0,
+        "events": 0,
+        "wait_total": 0,
+        "delay_histogram": {},
+        "win_tie_loss_vs_best_delay": [
+          0,
+          64,
+          0
+        ],
+        "mean_difference_per_tape": 0.0
+      }
+    }
+  }
+}

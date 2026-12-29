@@ -1,0 +1,174 @@
+{
+  "all_new_with_no_richer_match": false,
+  "all_new_with_richer_match": true,
+  "groups": {
+    "absent_at_entry": {
+      "best_match": {
+        "panel_only": 5,
+        "same_coefficients": 14,
+        "same_pair": 474,
+        "separated": 0
+      },
+      "comparisons": {
+        "panel_only": 9,
+        "same_coefficients": 69,
+        "same_pair": 474,
+        "separated": 0
+      },
+      "comparisons_for_new": {
+        "panel_only": 7,
+        "same_coefficients": 16,
+        "same_pair": 0,
+        "separated": 0
+      },
+      "distinct_pair_arrivals": 493,
+      "event_counts": {
+        "coefficients": {
+          "all": 488,
+          "mixed": 0,
+          "none": 5
+        },
+        "coefficients_given_new": {
+          "all": 14,
+          "mixed": 0,
+          "none": 5
+        },
+        "pair": {
+          "all": 474,
+          "mixed": 0,
+          "none": 19
+        },
+        "panel": {
+          "all": 493,
+          "mixed": 0,
+          "none": 0
+        },
+        "panel_given_new": {
+          "all": 19,
+          "mixed": 0,
+          "none": 0
+        }
+      },
+      "events": 493,
+      "first_difference": {},
+      "first_difference_for_new": {},
+      "last_match_excluded_for_new": {},
+      "newborns": 495
+    },
+    "all": {
+      "best_match": {
+        "panel_only": 9,
+        "same_coefficients": 33,
+        "same_pair": 548,
+        "separated": 0
+      },
+      "comparisons": {
+        "panel_only": 29,
+        "same_coefficients": 128,
+        "same_pair": 548,
+        "separated": 1
+      },
+      "comparisons_for_new": {
+        "panel_only": 16,
+        "same_coefficients": 39,
+        "same_pair": 0,
+        "separated": 0
+      },
+      "distinct_pair_arrivals": 590,
+      "event_counts": {
+        "coefficients": {
+          "all": 581,
+          "mixed": 0,
+          "none": 9
+        },
+        "coefficients_given_new": {
+          "all": 33,
+          "mixed": 0,
+          "none": 9
+        },
+        "pair": {
+          "all": 548,
+          "mixed": 0,
+          "none": 42
+        },
+        "panel": {
+          "all": 590,
+          "mixed": 0,
+          "none": 0
+        },
+        "panel_given_new": {
+          "all": 42,
+          "mixed": 0,
+          "none": 0
+        }
+      },
+      "events": 590,
+      "first_difference": {
+        "5": 1
+      },
+      "first_difference_for_new": {},
+      "last_match_excluded_for_new": {},
+      "newborns": 593
+    },
+    "present_at_entry": {
+      "best_match": {
+        "panel_only": 4,
+        "same_coefficients": 19,
+        "same_pair": 74,
+        "separated": 0
+      },
+      "comparisons": {
+        "panel_only": 20,
+        "same_coefficients": 59,
+        "same_pair": 74,
+        "separated": 1
+      },
+      "comparisons_for_new": {
+        "panel_only": 9,
+        "same_coefficients": 23,
+        "same_pair": 0,
+        "separated": 0
+      },
+      "distinct_pair_arrivals": 97,
+      "event_counts": {
+        "coefficients": {
+          "all": 93,
+          "mixed": 0,
+          "none": 4
+        },
+        "coefficients_given_new": {
+          "all": 19,
+          "mixed": 0,
+          "none": 4
+        },
+        "pair": {
+          "all": 74,
+          "mixed": 0,
+          "none": 23
+        },
+        "panel": {
+          "all": 97,
+          "mixed": 0,
+          "none": 0
+        },
+        "panel_given_new": {
+          "all": 23,
+          "mixed": 0,
+          "none": 0
+        }
+      },
+      "events": 97,
+      "first_difference": {
+        "5": 1
+      },
+      "first_difference_for_new": {},
+      "last_match_excluded_for_new": {},
+      "newborns": 98
+    }
+  },
+  "histories": 510,
+  "new_panel_only": true,
+  "plan_sha256": "f0efbcbdd0124c0258dcc4576bc05282de89c631e6b1130f3327b496e8416ad2",
+  "short_response_types": 1000,
+  "tested_pairs": 351
+}

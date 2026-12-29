@@ -1,0 +1,459 @@
+{
+  "first": {
+    "choice": {
+      "all": {
+        "after": 162,
+        "between": 12,
+        "losses": 8,
+        "n": 512,
+        "p": 2.711909456947034e-37,
+        "ties": 346,
+        "wins": 158
+      },
+      "both": {
+        "after": 161,
+        "between": 12,
+        "losses": 8,
+        "n": 438,
+        "p": 5.164136475574589e-37,
+        "ties": 273,
+        "wins": 157
+      }
+    },
+    "early_keep": {
+      "all": {
+        "after": 162,
+        "between": 12,
+        "losses": 8,
+        "n": 512,
+        "p": 2.711909456947034e-37,
+        "ties": 346,
+        "wins": 158
+      },
+      "both": {
+        "after": 161,
+        "between": 12,
+        "losses": 8,
+        "n": 438,
+        "p": 5.164136475574589e-37,
+        "ties": 273,
+        "wins": 157
+      }
+    },
+    "four_early": {
+      "all": {
+        "after": 115,
+        "between": 8,
+        "losses": 6,
+        "n": 512,
+        "p": 1.101682234382426e-26,
+        "ties": 393,
+        "wins": 113
+      },
+      "both": {
+        "after": 114,
+        "between": 8,
+        "losses": 6,
+        "n": 438,
+        "p": 2.0932787880057794e-26,
+        "ties": 320,
+        "wins": 112
+      }
+    },
+    "four_late": {
+      "all": {
+        "after": 0,
+        "between": 2,
+        "losses": 2,
+        "n": 512,
+        "p": 0.5,
+        "ties": 510,
+        "wins": 0
+      },
+      "both": {
+        "after": 0,
+        "between": 2,
+        "losses": 2,
+        "n": 438,
+        "p": 0.5,
+        "ties": 436,
+        "wins": 0
+      }
+    },
+    "late_keep": {
+      "all": {
+        "after": 0,
+        "between": 1,
+        "losses": 1,
+        "n": 512,
+        "p": 1.0,
+        "ties": 511,
+        "wins": 0
+      },
+      "both": {
+        "after": 0,
+        "between": 1,
+        "losses": 1,
+        "n": 438,
+        "p": 1.0,
+        "ties": 437,
+        "wins": 0
+      }
+    },
+    "reward": {
+      "all": {
+        "after": 162,
+        "between": 12,
+        "losses": 8,
+        "n": 512,
+        "p": 2.711909456947034e-37,
+        "ties": 346,
+        "wins": 158
+      },
+      "both": {
+        "after": 161,
+        "between": 12,
+        "losses": 8,
+        "n": 438,
+        "p": 5.164136475574589e-37,
+        "ties": 273,
+        "wins": 157
+      }
+    },
+    "two_losses": {
+      "all": {
+        "after": 146,
+        "between": 12,
+        "losses": 9,
+        "n": 512,
+        "p": 3.5016635409431554e-32,
+        "ties": 360,
+        "wins": 143
+      },
+      "both": {
+        "after": 145,
+        "between": 12,
+        "losses": 9,
+        "n": 438,
+        "p": 6.591678161717244e-32,
+        "ties": 287,
+        "wins": 142
+      }
+    }
+  },
+  "pooled": {
+    "choice": {
+      "all": {
+        "after": 309,
+        "between": 31,
+        "losses": 20,
+        "n": 1024,
+        "p": 1.0020784607334885e-64,
+        "ties": 706,
+        "wins": 298
+      },
+      "both": {
+        "after": 308,
+        "between": 31,
+        "losses": 20,
+        "n": 866,
+        "p": 1.8785574581165627e-64,
+        "ties": 549,
+        "wins": 297
+      }
+    },
+    "early_keep": {
+      "all": {
+        "after": 309,
+        "between": 31,
+        "losses": 20,
+        "n": 1024,
+        "p": 1.0020784607334885e-64,
+        "ties": 706,
+        "wins": 298
+      },
+      "both": {
+        "after": 308,
+        "between": 31,
+        "losses": 20,
+        "n": 866,
+        "p": 1.8785574581165627e-64,
+        "ties": 549,
+        "wins": 297
+      }
+    },
+    "four_early": {
+      "all": {
+        "after": 224,
+        "between": 18,
+        "losses": 13,
+        "n": 1024,
+        "p": 1.9803476152465403e-49,
+        "ties": 792,
+        "wins": 219
+      },
+      "both": {
+        "after": 223,
+        "between": 18,
+        "losses": 13,
+        "n": 866,
+        "p": 3.739820466799915e-49,
+        "ties": 635,
+        "wins": 218
+      }
+    },
+    "four_late": {
+      "all": {
+        "after": 0,
+        "between": 2,
+        "losses": 2,
+        "n": 1024,
+        "p": 0.5,
+        "ties": 1022,
+        "wins": 0
+      },
+      "both": {
+        "after": 0,
+        "between": 2,
+        "losses": 2,
+        "n": 866,
+        "p": 0.5,
+        "ties": 864,
+        "wins": 0
+      }
+    },
+    "late_keep": {
+      "all": {
+        "after": 1,
+        "between": 3,
+        "losses": 3,
+        "n": 1024,
+        "p": 0.625,
+        "ties": 1020,
+        "wins": 1
+      },
+      "both": {
+        "after": 1,
+        "between": 3,
+        "losses": 3,
+        "n": 866,
+        "p": 0.625,
+        "ties": 862,
+        "wins": 1
+      }
+    },
+    "reward": {
+      "all": {
+        "after": 309,
+        "between": 31,
+        "losses": 20,
+        "n": 1024,
+        "p": 1.0020784607334885e-64,
+        "ties": 706,
+        "wins": 298
+      },
+      "both": {
+        "after": 308,
+        "between": 31,
+        "losses": 20,
+        "n": 866,
+        "p": 1.8785574581165627e-64,
+        "ties": 549,
+        "wins": 297
+      }
+    },
+    "two_losses": {
+      "all": {
+        "after": 279,
+        "between": 29,
+        "losses": 19,
+        "n": 1024,
+        "p": 1.0369016554893531e-57,
+        "ties": 736,
+        "wins": 269
+      },
+      "both": {
+        "after": 278,
+        "between": 29,
+        "losses": 19,
+        "n": 866,
+        "p": 1.937530063020248e-57,
+        "ties": 579,
+        "wins": 268
+      }
+    }
+  },
+  "prices": {
+    "after": {
+      "GGG": [
+        0.8701400501672241,
+        0.8536789297658863
+      ],
+      "GGL": [
+        0.693359375,
+        0.43316831683168316
+      ],
+      "GGLL": [
+        0.35668789808917195,
+        0.1929585152838428
+      ]
+    },
+    "between": {
+      "GGG": [
+        0.8397292918858001,
+        0.843138272739012
+      ],
+      "GGL": [
+        0.6387953066914498,
+        0.7390213012695312
+      ],
+      "GGLL": [
+        0.3182119130417303,
+        0.4254161703014003
+      ]
+    }
+  },
+  "repeat": {
+    "choice": {
+      "all": {
+        "after": 147,
+        "between": 19,
+        "losses": 12,
+        "n": 512,
+        "p": 7.781012281945311e-29,
+        "ties": 360,
+        "wins": 140
+      },
+      "both": {
+        "after": 147,
+        "between": 19,
+        "losses": 12,
+        "n": 428,
+        "p": 7.781012281945311e-29,
+        "ties": 276,
+        "wins": 140
+      }
+    },
+    "early_keep": {
+      "all": {
+        "after": 147,
+        "between": 19,
+        "losses": 12,
+        "n": 512,
+        "p": 7.781012281945311e-29,
+        "ties": 360,
+        "wins": 140
+      },
+      "both": {
+        "after": 147,
+        "between": 19,
+        "losses": 12,
+        "n": 428,
+        "p": 7.781012281945311e-29,
+        "ties": 276,
+        "wins": 140
+      }
+    },
+    "four_early": {
+      "all": {
+        "after": 109,
+        "between": 10,
+        "losses": 7,
+        "n": 512,
+        "p": 7.952916585291773e-24,
+        "ties": 399,
+        "wins": 106
+      },
+      "both": {
+        "after": 109,
+        "between": 10,
+        "losses": 7,
+        "n": 428,
+        "p": 7.952916585291773e-24,
+        "ties": 315,
+        "wins": 106
+      }
+    },
+    "four_late": {
+      "all": {
+        "after": 0,
+        "between": 0,
+        "losses": 0,
+        "n": 512,
+        "p": 1.0,
+        "ties": 512,
+        "wins": 0
+      },
+      "both": {
+        "after": 0,
+        "between": 0,
+        "losses": 0,
+        "n": 428,
+        "p": 1.0,
+        "ties": 428,
+        "wins": 0
+      }
+    },
+    "late_keep": {
+      "all": {
+        "after": 1,
+        "between": 2,
+        "losses": 2,
+        "n": 512,
+        "p": 1.0,
+        "ties": 509,
+        "wins": 1
+      },
+      "both": {
+        "after": 1,
+        "between": 2,
+        "losses": 2,
+        "n": 428,
+        "p": 1.0,
+        "ties": 425,
+        "wins": 1
+      }
+    },
+    "reward": {
+      "all": {
+        "after": 147,
+        "between": 19,
+        "losses": 12,
+        "n": 512,
+        "p": 7.781012281945311e-29,
+        "ties": 360,
+        "wins": 140
+      },
+      "both": {
+        "after": 147,
+        "between": 19,
+        "losses": 12,
+        "n": 428,
+        "p": 7.781012281945311e-29,
+        "ties": 276,
+        "wins": 140
+      }
+    },
+    "two_losses": {
+      "all": {
+        "after": 133,
+        "between": 17,
+        "losses": 10,
+        "n": 512,
+        "p": 1.0585075973100591e-26,
+        "ties": 376,
+        "wins": 126
+      },
+      "both": {
+        "after": 133,
+        "between": 17,
+        "losses": 10,
+        "n": 428,
+        "p": 1.0585075973100591e-26,
+        "ties": 292,
+        "wins": 126
+      }
+    }
+  },
+  "repeat_pass": true
+}

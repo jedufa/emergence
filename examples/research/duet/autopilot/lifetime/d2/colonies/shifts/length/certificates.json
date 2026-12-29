@@ -1,0 +1,515 @@
+{
+  "assay_seed": 52418813,
+  "carriers": [
+    {
+      "code": "41414140033310011412232652253551250303256251026110410706",
+      "copies": 1,
+      "draw": false,
+      "minimal": 6,
+      "outcomes": {
+        "correct": [
+          984,
+          952,
+          960
+        ],
+        "net": 9826,
+        "reached": [
+          1024,
+          1024,
+          1024
+        ],
+        "survived": 64
+      },
+      "pool": 9000263,
+      "preferred": 1,
+      "reachable": 6,
+      "reverse": true
+    },
+    {
+      "code": "41414140033310011412232752253551250303256251026110410706",
+      "copies": 11,
+      "draw": false,
+      "minimal": 6,
+      "outcomes": {
+        "correct": [
+          984,
+          952,
+          960
+        ],
+        "net": 9826,
+        "reached": [
+          1024,
+          1024,
+          1024
+        ],
+        "survived": 64
+      },
+      "pool": 9000263,
+      "preferred": 1,
+      "reachable": 6,
+      "reverse": true
+    },
+    {
+      "code": "41414144033310011412232752253551250303256251026110410706",
+      "copies": 1,
+      "draw": false,
+      "minimal": 6,
+      "outcomes": {
+        "correct": [
+          984,
+          952,
+          960
+        ],
+        "net": 9826,
+        "reached": [
+          1024,
+          1024,
+          1024
+        ],
+        "survived": 64
+      },
+      "pool": 9000263,
+      "preferred": 1,
+      "reachable": 6,
+      "reverse": true
+    },
+    {
+      "code": "14143314300006131621127020326503447154477620126122367503",
+      "copies": 4,
+      "draw": false,
+      "minimal": 6,
+      "outcomes": {
+        "correct": [
+          988,
+          952,
+          960
+        ],
+        "net": 10050,
+        "reached": [
+          1024,
+          1024,
+          1024
+        ],
+        "survived": 64
+      },
+      "pool": 9000409,
+      "preferred": -1,
+      "reachable": 6,
+      "reverse": false
+    },
+    {
+      "code": "14143314300006131621127020326503457154477220126122367503",
+      "copies": 1,
+      "draw": false,
+      "minimal": 6,
+      "outcomes": {
+        "correct": [
+          988,
+          952,
+          960
+        ],
+        "net": 10050,
+        "reached": [
+          1024,
+          1024,
+          1024
+        ],
+        "survived": 64
+      },
+      "pool": 9000409,
+      "preferred": -1,
+      "reachable": 6,
+      "reverse": false
+    },
+    {
+      "code": "14143314300006131621127024326503447154477620126122367503",
+      "copies": 1,
+      "draw": false,
+      "minimal": 6,
+      "outcomes": {
+        "correct": [
+          988,
+          952,
+          960
+        ],
+        "net": 10050,
+        "reached": [
+          1024,
+          1024,
+          1024
+        ],
+        "survived": 64
+      },
+      "pool": 9000409,
+      "preferred": -1,
+      "reachable": 6,
+      "reverse": false
+    },
+    {
+      "code": "14143314300202131421127024326503647154477620126126347503",
+      "copies": 1,
+      "draw": false,
+      "minimal": 6,
+      "outcomes": {
+        "correct": [
+          988,
+          952,
+          960
+        ],
+        "net": 10050,
+        "reached": [
+          1024,
+          1024,
+          1024
+        ],
+        "survived": 64
+      },
+      "pool": 9000409,
+      "preferred": -1,
+      "reachable": 6,
+      "reverse": false
+    },
+    {
+      "code": "14143314300206131021127024326503647154477620126126347503",
+      "copies": 2,
+      "draw": false,
+      "minimal": 6,
+      "outcomes": {
+        "correct": [
+          988,
+          952,
+          960
+        ],
+        "net": 10050,
+        "reached": [
+          1024,
+          1024,
+          1024
+        ],
+        "survived": 64
+      },
+      "pool": 9000409,
+      "preferred": -1,
+      "reachable": 6,
+      "reverse": false
+    },
+    {
+      "code": "14143314300206131421127024326103647154477620126126347503",
+      "copies": 1,
+      "draw": false,
+      "minimal": 6,
+      "outcomes": {
+        "correct": [
+          988,
+          952,
+          960
+        ],
+        "net": 10050,
+        "reached": [
+          1024,
+          1024,
+          1024
+        ],
+        "survived": 64
+      },
+      "pool": 9000409,
+      "preferred": -1,
+      "reachable": 6,
+      "reverse": false
+    },
+    {
+      "code": "14143314300206131421127024326503647154077620126126347503",
+      "copies": 1,
+      "draw": false,
+      "minimal": 6,
+      "outcomes": {
+        "correct": [
+          988,
+          952,
+          960
+        ],
+        "net": 10050,
+        "reached": [
+          1024,
+          1024,
+          1024
+        ],
+        "survived": 64
+      },
+      "pool": 9000409,
+      "preferred": -1,
+      "reachable": 6,
+      "reverse": false
+    },
+    {
+      "code": "14143314300206131421127024326503647154477620126126347503",
+      "copies": 23,
+      "draw": false,
+      "minimal": 6,
+      "outcomes": {
+        "correct": [
+          988,
+          952,
+          960
+        ],
+        "net": 10050,
+        "reached": [
+          1024,
+          1024,
+          1024
+        ],
+        "survived": 64
+      },
+      "pool": 9000409,
+      "preferred": -1,
+      "reachable": 6,
+      "reverse": false
+    },
+    {
+      "code": "14143314300206131421127124326503647154477620126126347503",
+      "copies": 1,
+      "draw": false,
+      "minimal": 6,
+      "outcomes": {
+        "correct": [
+          988,
+          952,
+          960
+        ],
+        "net": 10050,
+        "reached": [
+          1024,
+          1024,
+          1024
+        ],
+        "survived": 64
+      },
+      "pool": 9000409,
+      "preferred": -1,
+      "reachable": 6,
+      "reverse": false
+    },
+    {
+      "code": "14143314300206131621127020326503447154477620126122367503",
+      "copies": 2,
+      "draw": false,
+      "minimal": 6,
+      "outcomes": {
+        "correct": [
+          988,
+          952,
+          960
+        ],
+        "net": 10050,
+        "reached": [
+          1024,
+          1024,
+          1024
+        ],
+        "survived": 64
+      },
+      "pool": 9000409,
+      "preferred": -1,
+      "reachable": 6,
+      "reverse": false
+    },
+    {
+      "code": "14143314300206131621127020326503447154477720126122367503",
+      "copies": 1,
+      "draw": false,
+      "minimal": 6,
+      "outcomes": {
+        "correct": [
+          988,
+          952,
+          960
+        ],
+        "net": 10050,
+        "reached": [
+          1024,
+          1024,
+          1024
+        ],
+        "survived": 64
+      },
+      "pool": 9000409,
+      "preferred": -1,
+      "reachable": 6,
+      "reverse": false
+    },
+    {
+      "code": "14143314300206131621127024326503447154477620126126367503",
+      "copies": 3,
+      "draw": false,
+      "minimal": 6,
+      "outcomes": {
+        "correct": [
+          988,
+          952,
+          960
+        ],
+        "net": 10050,
+        "reached": [
+          1024,
+          1024,
+          1024
+        ],
+        "survived": 64
+      },
+      "pool": 9000409,
+      "preferred": -1,
+      "reachable": 6,
+      "reverse": false
+    },
+    {
+      "code": "14143314300206131621127024326503447154477620126127367503",
+      "copies": 3,
+      "draw": false,
+      "minimal": 6,
+      "outcomes": {
+        "correct": [
+          988,
+          952,
+          960
+        ],
+        "net": 10050,
+        "reached": [
+          1024,
+          1024,
+          1024
+        ],
+        "survived": 64
+      },
+      "pool": 9000409,
+      "preferred": -1,
+      "reachable": 6,
+      "reverse": false
+    },
+    {
+      "code": "14143314300606131621127022306503443154477620126122367503",
+      "copies": 2,
+      "draw": false,
+      "minimal": 6,
+      "outcomes": {
+        "correct": [
+          988,
+          952,
+          960
+        ],
+        "net": 10050,
+        "reached": [
+          1024,
+          1024,
+          1024
+        ],
+        "survived": 64
+      },
+      "pool": 9000409,
+      "preferred": -1,
+      "reachable": 6,
+      "reverse": false
+    },
+    {
+      "code": "14143314300606131621127022326503443154477620126122367503",
+      "copies": 4,
+      "draw": false,
+      "minimal": 6,
+      "outcomes": {
+        "correct": [
+          988,
+          952,
+          960
+        ],
+        "net": 10050,
+        "reached": [
+          1024,
+          1024,
+          1024
+        ],
+        "survived": 64
+      },
+      "pool": 9000409,
+      "preferred": -1,
+      "reachable": 6,
+      "reverse": false
+    },
+    {
+      "code": "14143714300602131621127022326503446244437721126022327503",
+      "copies": 2,
+      "draw": false,
+      "minimal": 6,
+      "outcomes": {
+        "correct": [
+          988,
+          952,
+          960
+        ],
+        "net": 10050,
+        "reached": [
+          1024,
+          1024,
+          1024
+        ],
+        "survived": 64
+      },
+      "pool": 9000409,
+      "preferred": -1,
+      "reachable": 6,
+      "reverse": false
+    },
+    {
+      "code": "14143714300602131621127022326503446244477721126022327503",
+      "copies": 1,
+      "draw": false,
+      "minimal": 6,
+      "outcomes": {
+        "correct": [
+          988,
+          952,
+          960
+        ],
+        "net": 10050,
+        "reached": [
+          1024,
+          1024,
+          1024
+        ],
+        "survived": 64
+      },
+      "pool": 9000409,
+      "preferred": -1,
+      "reachable": 6,
+      "reverse": false
+    },
+    {
+      "code": "14143714300602131621127022366503446244477721126022327503",
+      "copies": 2,
+      "draw": false,
+      "minimal": 6,
+      "outcomes": {
+        "correct": [
+          988,
+          952,
+          960
+        ],
+        "net": 10050,
+        "reached": [
+          1024,
+          1024,
+          1024
+        ],
+        "survived": 64
+      },
+      "pool": 9000409,
+      "preferred": -1,
+      "reachable": 6,
+      "reverse": false
+    }
+  ],
+  "inspected": 15928,
+  "ledger": "8bfacc3477e12ec28a8a9015eaf48c2900f77719e180f74028c88699e7d857d1",
+  "pools": 2,
+  "residents": 68,
+  "sample": "first",
+  "types_by_pool": 48077
+}

@@ -1,0 +1,58 @@
+{
+  "founders": 38,
+  "arms": [
+    {
+      "arm_id": "blank",
+      "mode": 0,
+      "law": 0,
+      "intervention": 0
+    },
+    {
+      "arm_id": "blank_exchange",
+      "mode": 0,
+      "law": 2,
+      "intervention": 0
+    },
+    {
+      "arm_id": "blank_lag3",
+      "mode": 0,
+      "law": 0,
+      "intervention": 4
+    },
+    {
+      "arm_id": "copy",
+      "mode": 1,
+      "law": 0,
+      "intervention": 0
+    },
+    {
+      "arm_id": "fresh_exchange",
+      "mode": 2,
+      "law": 2,
+      "intervention": 0
+    },
+    {
+      "arm_id": "fresh_lag3",
+      "mode": 2,
+      "law": 0,
+      "intervention": 4
+    }
+  ],
+  "control_arm": "blank",
+  "question": "How much fresh-sign duration comes from the 38 pilots?",
+  "hypothesis": "The first 792 fresh-sign failure margin extends beyond the pilot.",
+  "alternative": "The split leaves the sign of the remaining joint failures open.",
+  "prediction": "The lower bound excluding pilots stays positive.",
+  "falsifier": "A nonpositive lower bound in the next 754 assignments rejects the prediction.",
+  "template": "duet.vector4.panel.v1",
+  "design_role": "exploratory",
+  "prefix_ticks": 57600,
+  "challenge_ticks": 14400,
+  "max_batch_width": 128,
+  "engine_sha256": "134232be2ef8b2263668a2ec01992acc9f1bfad4fc58f1644ffa36100cc4ef51",
+  "budget": {
+    "max_gpu_seconds": 300,
+    "max_elapsed_seconds": 420,
+    "max_artifact_bytes": 4294967296
+  }
+}
