@@ -34,7 +34,7 @@ def _file(path, writing):
 def _check(event):
     if (not isinstance(event, dict) or set(event) != {"action", "mode", "exit", "us", "bytes", "status"}
             or not isinstance(event["action"], str)
-            or not re.fullmatch(r"[a-z]+(?:\.[a-z]+)?", event["action"])
+            or not re.fullmatch(r"d4|[a-z]+(?:\.[a-z]+)?", event["action"])
             or event["mode"] not in ("normal", "full", "brief", "delta", "follow")
             or event["status"] not in ("pass", "fail", "error", "interrupted", "observed")
             or any(type(event[k]) is not int or event[k] < 0 for k in ("bytes", "us", "exit"))):

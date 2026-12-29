@@ -2312,6 +2312,7 @@ include examples/research/duet/d4/benchmark.cpp
 include examples/research/duet/d4/build.py
 include examples/research/duet/d4/calibrate.cpp
 include examples/research/duet/d4/calibration.py
+include examples/research/duet/d4/campaign.py
 include examples/research/duet/d4/checks.cpp
 include examples/research/duet/d4/comparator.cpp
 include examples/research/duet/d4/comparator.py
@@ -2348,6 +2349,11 @@ include examples/research/duet/d4/data/discovery/feedback/audit.json
 include examples/research/duet/d4/data/discovery/feedback/feedback.csv
 include examples/research/duet/d4/data/discovery/feedback/main-receipt.json
 include examples/research/duet/d4/data/discovery/feedback/receipt.json
+include examples/research/duet/d4/data/discovery/functional/audit.json
+include examples/research/duet/d4/data/discovery/functional/endpoints.csv
+include examples/research/duet/d4/data/discovery/functional/examples.json
+include examples/research/duet/d4/data/discovery/functional/functional.csv
+include examples/research/duet/d4/data/discovery/functional/receipt.json
 include examples/research/duet/d4/data/discovery/garden/README.md
 include examples/research/duet/d4/data/discovery/garden/founders.csv
 include examples/research/duet/d4/data/discovery/garden/garden.csv
@@ -2430,7 +2436,12 @@ include examples/research/duet/d4/data/replication/elapsed.json
 include examples/research/duet/d4/data/replication/receipt.json
 include examples/research/duet/d4/data/replication/results.csv
 include examples/research/duet/d4/data/replication/review.json
+include examples/research/duet/d4/data/replication/structure/audit.json
+include examples/research/duet/d4/data/replication/structure/census.csv
+include examples/research/duet/d4/data/replication/structure/receipt.json
+include examples/research/duet/d4/data/replication/structure/structure.csv
 include examples/research/duet/d4/data/verification/README.md
+include examples/research/duet/d4/data/verification/recovery.json
 include examples/research/duet/d4/data/verification/verification.csv
 include examples/research/duet/d4/data/witness/README.md
 include examples/research/duet/d4/data/witness/development.csv
@@ -2494,7 +2505,9 @@ include examples/research/duet/d4/expansion/check.py
 include examples/research/duet/d4/feedback.cpp
 include examples/research/duet/d4/feedback.py
 include examples/research/duet/d4/follow.py
+include examples/research/duet/d4/functional.cpp
 include examples/research/duet/d4/functional.md
+include examples/research/duet/d4/functional.py
 include examples/research/duet/d4/garden.cpp
 include examples/research/duet/d4/garden.py
 include examples/research/duet/d4/garden_verify.py
@@ -4751,6 +4764,7 @@ include tests/README.md
 include tests/__init__.py
 include tests/assist/test_benchmark.py
 include tests/assist/test_brief.py
+include tests/assist/test_d4.py
 include tests/assist/test_diagnose.py
 include tests/assist/test_engineering.py
 include tests/assist/test_evaluation.py
@@ -6230,6 +6244,7 @@ include tools/assist/README.md
 include tools/assist/__init__.py
 include tools/assist/__main__.py
 include tools/assist/benchmark.py
+include tools/assist/d4.py
 include tools/assist/diagnose.py
 include tools/assist/engineering.py
 include tools/assist/evaluation.py

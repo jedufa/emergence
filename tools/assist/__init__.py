@@ -15,13 +15,13 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def parser():
-    from . import diagnose, navigate, research, engineering, benchmark, tracks, memory, metrics, investigate, evaluation, power
+    from . import diagnose, navigate, research, engineering, benchmark, tracks, memory, metrics, investigate, evaluation, power, d4
     cli = argparse.ArgumentParser(prog="eiel assist", description=__doc__)
     cli.add_argument("--full", action="store_true", help="expand optional detail where supported")
     cli.add_argument("--metrics-path", type=Path, default=os.environ.get(metrics.ENV) or None,
                      help="append command counters to a private absolute path outside the checkout")
     subs = cli.add_subparsers(dest="action", required=True)
-    for module in (navigate, research, diagnose, engineering, benchmark, tracks, memory, metrics, investigate, evaluation, power):
+    for module in (navigate, research, diagnose, engineering, benchmark, tracks, memory, metrics, investigate, evaluation, power, d4):
         module.register(subs)
     return cli
 

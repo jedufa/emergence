@@ -1,0 +1,146 @@
+"""One short published pilot replay. Other checks only read or corrupt local fixtures."""
+import csv
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from tools.assist import research as a
+from examples.research.duet.d4 import campaign as c
+
+
+BASE = dict(schema=c.SCHEMA, cohort='pilot')
+SMALL = dict(BASE, origins=[1130115396])
+
+
+class D4(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.request = self.root/'request.json'
+        self.request.write_bytes(a.encode(SMALL))
+        self.work = self.root/'study'
+
+    def cli(self, *args, status=0):
+        proc = subprocess.run([sys.executable, '-BS', '-m', 'tools.eiel', 'assist', *map(str, args)],
+                              capture_output=True, text=True, cwd=c.r.REPO, timeout=180)
+        self.assertEqual(proc.returncode, status, proc.stderr)
+        return json.loads(proc.stderr if status == 2 else proc.stdout)
+
+    def test_read_only(self):
+        before = set(self.root.iterdir())
+        self.assertEqual(self.cli('d4', 'validate', self.request)['assignments'], 4)
+        self.assertEqual(self.cli('d4', 'plan', 'b01')['schedule'][1]['geometry'], 3)
+        self.assertEqual(before, set(self.root.iterdir()))
+        ledger = self.root/'metrics'
+        self.cli('--metrics-path', ledger, 'd4', 'plan', self.request)
+        self.assertEqual(json.loads(ledger.read_text())['action'], 'd4')
+        self.request.write_text('{"schema":"duet.d4.cpu.v1","cohort":"pilot","cohort":"discovery"}')
+        self.cli('d4', 'run', self.request, self.work, status=2)
+        self.assertFalse(self.work.exists())
+
+    def test_configuration(self):
+        for cohort, count in (('pilot', 64), ('discovery', 256), ('replication', 256)):
+            p = c.plan(dict(BASE, cohort=cohort))
+            self.assertTrue(p['autopilot'])
+            self.assertEqual(len(p['tasks']), count)
+        p = c.plan(dict(SMALL, layout='rotating_scattered', rate=12, period=97))
+        self.assertEqual([x['geometry'] for x in p['tasks']], [0, 0, 3, 3])
+        self.assertEqual([x['period'] for x in p['tasks']], [97]*4)
+        self.assertEqual([x['rate'] for x in p['tasks']], [8, 8, 12, 12])
+        self.assertEqual(p['kind'], 'reused origins')
+        for change in (dict(period=True), dict(arms=[]), dict(origins=[True]), dict(origins=[2**32]),
+                       dict(mode='cuda'), dict(backend='cuda'), dict(period=72001), dict(seed=1),
+                       dict(layout='other'), dict(rate=1), dict(layout='rotating', rate=0),
+                       dict(layout='scattered', arms=['baseline']), dict(autopilot=True),
+                       dict(cohort='../pilot'), dict(cohort='b01'), dict(schema='duet.d4.cpu.v9')):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                c.plan(dict(SMALL, **change))
+        for change in (dict(period=1), dict(layout='scattered'), dict(arms=['combined'])):
+            with self.assertRaises(ValueError):
+                c.plan(dict(BASE, cohort='b16', **change))
+
+    def test_external_registry_plan_only(self):
+        registry = self.root/'registry'
+        registry.mkdir()
+        (registry/'.lock').touch()
+
+        def fixture(name, seed, field):
+            spec = dict(name=name, backend='cpu', first=seed, field_first=field, stride=2, founders=2,
+                        arms=['combined','hidden'], contrasts=[['combined','hidden']])
+            dest = registry/name
+            dest.mkdir()
+            for fn, raw in a.artifacts(spec).items():
+                (dest/fn).write_bytes(raw)
+            return dict(schema=c.SCHEMA, experiment=name)
+
+        request = fixture('example', 1700100031, 1800100031)
+        with patch.object(a, 'check_public') as check:
+            self.assertEqual(c.plan(request, registry)['kind'], 'registered experiment')
+            check.assert_called_once_with({1700100031,1700100033,1800100031,1800100033})
+        self.assertEqual(c.plan(BASE)['kind'], 'reference')
+        with self.assertRaises(ValueError):
+            c.plan(request)
+        ledger = self.root/'excluded'
+        ledger.write_text('1800100031\n')
+        with self.assertRaisesRegex(ValueError, 'external reservation'):
+            c.plan(request, registry, ledger)
+        for name, seed, field in (('pilotcopy', 1130100413, 100), ('fieldcopy', 200, 1335010511),
+                                  ('blockcopy', 1160100749, 300)):
+            with self.assertRaisesRegex(ValueError, 'reserved D4'):
+                c.plan(fixture(name, seed, field), registry)
+        fixture('overlap', 1700100033, 400)
+        with self.assertRaisesRegex(ValueError, 'reserved by'):
+            c.plan(request, registry)
+        ledger.write_text('1315010749\n')
+        with self.assertRaisesRegex(ValueError, 'external reservation'):
+            c.plan(BASE, reserved=ledger)
+
+    def test_highest_checkpoint_across_interruptions(self):
+        dirs = [self.root/str(i) for i in range(4)]
+        for d in dirs:
+            (d/'native').mkdir(parents=True)
+        for i in (0, 1, 2):
+            (dirs[i]/'native/state1.sealed').touch()
+        for i in (0, 1):
+            (dirs[i]/'native/state3.sealed').touch()
+        with patch.object(c.r, 'restore'):
+            self.assertEqual(c.recoverable(dirs, 1, ()), (3, dirs[1]/'native'))
+        with self.assertRaises(ValueError):
+            c.recoverable(dirs, 1, (bytes(32),bytes(32)))
+        (dirs[3]/'native/state3.sealed').symlink_to(dirs[0]/'native/state3.sealed')
+        with patch.object(c.r, 'restore'), self.assertRaisesRegex(ValueError, 'symlinked'):
+            c.recoverable(dirs, 1, ())
+
+    def test_pilot_pause_recover_and_audit(self):
+        x = self.cli('d4', 'run', self.request, self.work, '--limit', 2)
+        self.assertEqual((x['complete'], x['joined']), (2, False))
+        self.cli('d4', 'run', self.request, self.work, status=2)
+        self.assertTrue(self.cli('d4', 'stop', self.work)['stop_requested'])
+        self.assertFalse(self.cli('d4', 'audit', self.work, status=1)['ok'])
+        with c.lock(self.work, True):
+            self.cli('d4', 'resume', self.work, status=2)
+            self.assertEqual(self.cli('d4', 'status', self.work)['complete'], 2)
+        # The next attempt crashed before any sealed save was available.
+        interrupted = self.work/'attempts/000002/000000/native'
+        interrupted.mkdir(parents=True)
+        (interrupted/'state1').write_bytes(b'unfinished')
+        final = self.cli('d4', 'resume', self.work, '--jobs', 2)
+        self.assertTrue(interrupted.is_dir())
+        self.assertEqual(final['receipt']['ticks'], 1817)
+        self.assertEqual(final['receipt']['decisions'], 67719)
+        self.assertEqual(self.cli('d4', 'resume', self.work)['started'], 0)
+        self.assertEqual(self.cli('d4', 'audit', self.work)['receipt'], final['receipt'])
+        with (self.work/'join/results.csv').open() as f:
+            self.assertEqual([x['arm'] for x in csv.DictReader(f)], list(c.r.ARMS))
+        for name in ('main', 'main.sources', 'join/results.csv', 'plan.json', 'cases/000000/native/state4'):
+            path = self.work/name
+            original = path.read_bytes()
+            path.write_bytes(original+b'X')
+            with self.subTest(file=name):
+                self.cli('d4', 'resume', self.work, status=2)
+            path.write_bytes(original)

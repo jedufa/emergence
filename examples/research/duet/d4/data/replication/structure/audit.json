@@ -1,0 +1,122 @@
+{
+  "fixed": {
+    "assigned": 64,
+    "births": 4574655,
+    "decisions": 553413928,
+    "events": {
+      "active": {
+        "losses": 0,
+        "occupied": 16,
+        "wins": 0
+      },
+      "at2400": {
+        "losses": 0,
+        "occupied": 17,
+        "wins": 0
+      },
+      "at4800": {
+        "losses": 0,
+        "occupied": 16,
+        "wins": 0
+      },
+      "entry_active": {
+        "losses": 0,
+        "occupied": 16,
+        "wins": 0
+      }
+    },
+    "median_risk": 0.07645061966390562,
+    "median_ticks": 821.5,
+    "ticks": 1192562
+  },
+  "rotating": {
+    "assigned": 64,
+    "births": 2819697,
+    "decisions": 461620012,
+    "events": {
+      "active": {
+        "losses": 16,
+        "occupied": 0,
+        "wins": 0
+      },
+      "at2400": {
+        "losses": 11,
+        "occupied": 19,
+        "wins": 13
+      },
+      "at4800": {
+        "losses": 12,
+        "occupied": 16,
+        "wins": 12
+      },
+      "entry_active": {
+        "losses": 12,
+        "occupied": 16,
+        "wins": 12
+      }
+    },
+    "median_risk": 0.14443250369563465,
+    "median_ticks": 731.5,
+    "ticks": 977257
+  },
+  "rotating_scattered": {
+    "assigned": 64,
+    "births": 1441051,
+    "decisions": 238787328,
+    "events": {
+      "active": {
+        "losses": 16,
+        "occupied": 1,
+        "wins": 1
+      },
+      "at2400": {
+        "losses": 14,
+        "occupied": 11,
+        "wins": 8
+      },
+      "at4800": {
+        "losses": 13,
+        "occupied": 8,
+        "wins": 5
+      },
+      "entry_active": {
+        "losses": 13,
+        "occupied": 8,
+        "wins": 5
+      }
+    },
+    "median_risk": 0.14135835045982237,
+    "median_ticks": 704.5,
+    "ticks": 526953
+  },
+  "scattered": {
+    "assigned": 64,
+    "births": 1734814,
+    "decisions": 199721678,
+    "events": {
+      "active": {
+        "losses": 16,
+        "occupied": 0,
+        "wins": 0
+      },
+      "at2400": {
+        "losses": 15,
+        "occupied": 9,
+        "wins": 7
+      },
+      "at4800": {
+        "losses": 14,
+        "occupied": 7,
+        "wins": 5
+      },
+      "entry_active": {
+        "losses": 14,
+        "occupied": 7,
+        "wins": 5
+      }
+    },
+    "median_risk": 0.1000948046576076,
+    "median_ticks": 735.5,
+    "ticks": 478011
+  }
+}

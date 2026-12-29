@@ -1,0 +1,80 @@
+{
+  "assigned": 64,
+  "challenge": {
+    "both": 3,
+    "gain_origins": 3,
+    "loss_origins": 5,
+    "neither": 2,
+    "totals": {
+      "changed": 54035,
+      "different": 46463,
+      "eligible": 61992,
+      "gain": 45928,
+      "gain_other": 9,
+      "level_gain": 43347,
+      "level_loss": 8,
+      "levels": 58658,
+      "loss": 10,
+      "loss_other": 8,
+      "meals": 64562,
+      "move_gain": 448,
+      "move_loss": 1055,
+      "omitted_gain": 46450,
+      "omitted_loss": 18,
+      "silent": 7957,
+      "zero_width": 2124
+    }
+  },
+  "entrants": 7,
+  "entry": {
+    "both": 0,
+    "gain_origins": 1,
+    "loss_origins": 1,
+    "neither": 5,
+    "totals": {
+      "changed": 60,
+      "different": 46,
+      "eligible": 600,
+      "gain": 43,
+      "gain_other": 0,
+      "level_gain": 42,
+      "level_loss": 1,
+      "levels": 591,
+      "loss": 1,
+      "loss_other": 1,
+      "meals": 632,
+      "move_gain": 2,
+      "move_loss": 4,
+      "omitted_gain": 46,
+      "omitted_loss": 0,
+      "silent": 540,
+      "zero_width": 133
+    }
+  },
+  "examples": 99,
+  "shift": {
+    "both": 2,
+    "gain_origins": 3,
+    "loss_origins": 5,
+    "neither": 1,
+    "totals": {
+      "changed": 52236,
+      "different": 43940,
+      "eligible": 60944,
+      "gain": 43350,
+      "gain_other": 11,
+      "level_gain": 40753,
+      "level_loss": 9,
+      "levels": 57502,
+      "loss": 12,
+      "loss_other": 12,
+      "meals": 62843,
+      "move_gain": 411,
+      "move_loss": 1121,
+      "omitted_gain": 43929,
+      "omitted_loss": 25,
+      "silent": 8708,
+      "zero_width": 2492
+    }
+  }
+}
