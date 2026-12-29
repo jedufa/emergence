@@ -24,6 +24,8 @@ def configure(parser):
     p.add_argument('--dimension', type=int, choices=range(1, 5))
     p.add_argument('--residual', action='store_true', help='the 215 outside the original scalar template')
     p.add_argument('--limit', type=int, default=5)
+    p = commands.add_parser('minimum', help='bound or prove the minimum width of W32 formulas')
+    p.add_argument('file', type=Path, help='sealed catalog from w32 --catalog')
     p = commands.add_parser('census', help='reconstruct first appearances in the four-row archive')
     p.add_argument('--start', type=int)
     p.add_argument('--count', type=int)
@@ -36,6 +38,7 @@ def configure(parser):
     p.add_argument('--jobs', type=int, default=1)
     p.add_argument('--details', action='store_true')
     commands.add_parser('reentry', help='audit two appearances of the same tracker in 6000154')
+    commands.add_parser('lost', help='derive and check the leading recurrent lost formula')
     p = commands.add_parser('opportunities', help='check the first different choice of eight-row gains')
     p.add_argument('--pool', type=int, help='one paired origin, default is both complete cohorts')
     p.add_argument('--jobs', type=int, default=1)
@@ -67,6 +70,9 @@ def _compute(args):
     if args.reader == 'fork':
         from .d2 import fork
         return fork.build()
+    if args.reader == 'minimum':
+        from .w32 import minimum
+        return minimum.build(args.file)
     if args.reader == 'census':
         from .d2 import census
         return census.build(args.start, args.count, jobs=args.jobs, limit=args.limit, work=args.work)
@@ -76,6 +82,9 @@ def _compute(args):
     if args.reader == 'reentry':
         from .d2 import census_audit
         return census_audit.case()
+    if args.reader == 'lost':
+        from .d2 import lost_rule
+        return lost_rule.build()
     if args.reader == 'opportunities':
         from .eight import opportunity
         return opportunity.build(args.pool, jobs=args.jobs, events=args.events)

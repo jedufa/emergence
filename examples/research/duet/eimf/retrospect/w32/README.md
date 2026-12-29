@@ -1,9 +1,10 @@
 # Exact W32 choices from historical states
 
-The [main result](REDUCTION.md) concerns 824 individuals from 107 origins
-whose two histories can lead to different future choices. We can reproduce
-674 with one running value. Sufficient descriptions for the other 150 use
-two to four values. No claim follows about awareness, learning or survival.
+The [minimum proof](MINIMUM.md) concerns 824 individuals from 107 origins
+whose two histories can lead to different future choices. In the tested
+family of memory readings, 674 require one quantity, 137 require two and
+13 require three. These bounds describe the winning actions at completed
+offers on this probe. They say nothing about awareness, learning or survival.
 
 ## Rebuild and search
 
@@ -16,6 +17,8 @@ work=$(mktemp -d)
 retrospect() { python3 -BS -m examples.research.duet.eimf retrospect "$@"; }
 retrospect w32 --catalog > "$work/catalog.json"
 retrospect --verify "$work/catalog.json" w32 --catalog
+retrospect minimum "$work/catalog.json" > "$work/minimum.json"
+retrospect --verify "$work/minimum.json" minimum "$work/catalog.json"
 retrospect find "$work/catalog.json" --residual --dimension 1 --limit 65
 retrospect find "$work/catalog.json" --case 1781115216 170544
 ```
@@ -60,7 +63,10 @@ The dense observer is the standalone default. Neither mode runs CUDA.
    range from 17 to 390. A zero distance in that matrix denotes equivalence.
 5. [Second pass](reduction.py) and [witness search](witness.cpp) operate
    only on the remaining 215. The [proof notes](REDUCTION.md) describe
-   the 803 counterexamples, 29 unsettled minimum widths and exact domain.
+   the 803 counterexamples, 29 widths left open at that stage and exact domain.
+6. [Final pass](minimum.py) closes all 29. The original catalog retains
+   its previous descriptions for reproducibility. Use the minimum receipt
+   to read the revised widths and proof methods.
    Every reported separating continuation is replayed with the original
    Python observer and the reduced formula, comparing choices and updates.
 6. Group only equal serialized formulas. The resulting 469 records include

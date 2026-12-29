@@ -1,5 +1,8 @@
 # When does a single memory value explain the choices?
 
+The [final pass](MINIMUM.md) settles the 29 widths left open below.
+This document records the earlier bound and how to reproduce it.
+
 The earlier W32 scalar search certified 609 of 824 controllers with divergent
 continuations. The second pass investigated the other 215 controllers from 52
 populated origins. It found **65 more one-coordinate descriptions**. For the other
