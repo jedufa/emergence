@@ -18,8 +18,12 @@ class D4Evidence(unittest.TestCase):
         folder=DATA/'verification/rebuild'
         rec=r.assist.load(folder/'receipt.json')
         self.assertEqual(rec['results'],r.digest(folder/'results.csv'))
-        self.assertEqual(rec['drivers'],[r.digest(r.HERE/p) for p in
-                                          ('build.py','run.py','rebuild.py')])
+        # Keep the original receipt. Allow only the attested driver change.
+        current=r.assist.load(folder/'parents-build.json')
+        self.assertEqual(current,dict(rec,drivers=[r.digest(r.HERE/p) for p in
+                                                  ('build.py','run.py','rebuild.py')]))
+        self.assertEqual(rec['drivers'][0],'42218284d9686de7e352020ed36006fc1d49d86431a23b63a7bd5d0e40259663')
+        self.assertEqual(rec['drivers'][1:],current['drivers'][1:])
         for k in ('dependencies','binaries'):
             a,b,c=rec[k]
             self.assertEqual(a,b)

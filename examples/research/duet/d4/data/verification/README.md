@@ -58,3 +58,9 @@ work=$(mktemp -d)
 python3 -BS -m examples.research.duet.d4.rebuild "$work/rebuild"
 cmp examples/research/duet/d4/data/verification/rebuild/results.csv "$work/rebuild/results.csv"
 ```
+
+The [later build receipt](rebuild/parents-build.json) records an
+independent repeat after extending the build wrapper at 595e3fa for
+the [single-subject assay](../../parents.md). Only the wrapper digest
+changed. The three model dependencies and binary hashes, all four
+full results and the rejection of a mismatched seal were unchanged.
