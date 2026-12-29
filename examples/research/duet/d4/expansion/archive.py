@@ -1,12 +1,11 @@
 """Lossless public block tables. No binaries, raw individual records or private paths."""
 import argparse
-import csv
 import json
 from pathlib import Path
 import tempfile
 
 from .. import audit, campaign, describe, functional, paired, run as r
-from . import causal, ledger
+from . import alternating, causal, ledger
 
 # Native launch, assessor and allocation pins remain separate. Only the
 # reporting side changed between the two D4 snapshots.
@@ -138,10 +137,16 @@ def describe_blocks(root, blocks, mechanisms=False):
         for label in causal.FLAGS:
             cases = [r.assist.load(root/block/label/'audit.json') for block in blocks]
             hits = [s for q in cases for s in q['hits']]
+            controls = [x for block,case in zip(blocks,cases) if case['analyzed']
+                        for x in audit.rows(root/block/label/'cases.csv') if x['trial']=='unrelated']
             n = sum(q['assigned'] for q in cases)
             m = sum(q['entrants'] for q in cases)
             result[label] = dict(hits=hits,assigned=n,entrants=m,
                 carriers=sum(len(q['carriers']) for q in cases),
+                placements=alternating.combine([q['placements'] for q in cases]),
+                control=dict(copies=len(controls),available=audit.bits(controls,'available'),
+                             changed=audit.bits(controls,'altered'),
+                             eligible_decisions=sum(int(x['available']) for x in controls)),
                 loss=[x for q in cases for x in q['loss']],rescue=[x for q in cases for x in q['rescue']],
                 all_interval=describe.interval(len(hits),n),
                 entry_interval=describe.interval(len(hits),m) if m else None)
@@ -150,25 +155,34 @@ def describe_blocks(root, blocks, mechanisms=False):
     return out
 
 
+def materialize(path, root):
+    """Recreate identical per-block ledgers for later assays without re-running evolution."""
+    r.require(not root.resolve().is_relative_to(r.REPO) and not any(root.iterdir()),
+              'empty external directory required')
+    available={k:[] for k in TABLES}
+    for kind in TABLES:
+        for group in GROUPS:
+            src = path/group/kind
+            if not src.exists():
+                continue
+            unpack(src,root,group,kind)
+            batch = members(group,kind)
+            check(root,batch,kind)
+            available[kind].extend(batch)
+    w,m = available['worlds'],available['interventions']
+    r.require(w and w[:len(m)]==m,'missing or unordered worlds')
+    data = describe_blocks(root,w,m==w)
+    if m and m!=w:
+        data['interim_mechanisms'] = describe_blocks(root,m,True)['mechanisms']
+    if available['readings']:
+        data['readings'] = alternating.combine(
+            [r.assist.load(root/b/'readings/audit.json') for b in available['readings']])
+    return data
+
+
 def verify_release(path):
     with tempfile.TemporaryDirectory() as name:
-        root=Path(name)
-        available={k:[] for k in TABLES}
-        for kind in TABLES:
-            for group in GROUPS:
-                src = path/group/kind
-                if not src.exists():
-                    continue
-                unpack(src,root,group,kind)
-                batch = members(group,kind)
-                check(root,batch,kind)
-                available[kind].extend(batch)
-        w,m = available['worlds'],available['interventions']
-        r.require(w and w[:len(m)]==m,'missing or unordered worlds')
-        data = describe_blocks(root,w,m==w)
-        if m and m!=w:
-            data['interim_mechanisms'] = describe_blocks(root,m,True)['mechanisms']
-        return data
+        return materialize(path, Path(name))
 
 
 if __name__ == '__main__':
@@ -179,10 +193,21 @@ if __name__ == '__main__':
     pack.add_argument('folder',type=Path)
     pack.add_argument('group',choices=GROUPS)
     pack.add_argument('kind',choices=TABLES)
+    restore = cmd.add_parser('restore')
+    restore.add_argument('folder',type=Path)
+    restore.add_argument('destination',type=Path)
     verify = cmd.add_parser('verify')
     verify.add_argument('folder',type=Path)
     a=cli.parse_args()
     if a.operation=='pack':
         package(a.source.resolve(),a.folder.resolve(),a.group,a.kind)
     else:
-        print(json.dumps(verify_release(a.folder.resolve()),sort_keys=True,indent=2))
+        folder=a.folder.resolve()
+        if a.operation=='restore':
+            root=a.destination.resolve()
+            r.require(not root.is_relative_to(r.REPO),'external directory required')
+            root.mkdir(parents=True)
+            result=materialize(folder,root)
+        else:
+            result=verify_release(folder)
+        print(json.dumps(result,sort_keys=True,indent=2))

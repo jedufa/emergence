@@ -2401,6 +2401,16 @@ include examples/research/duet/d4/data/discovery/wide/census.csv
 include examples/research/duet/d4/data/discovery/wide/development.csv
 include examples/research/duet/d4/data/discovery/wide/receipt.json
 include examples/research/duet/d4/data/expansion/README.md
+include examples/research/duet/d4/data/expansion/g1/interventions/index.json
+include examples/research/duet/d4/data/expansion/g1/interventions/narrow-cases.csv
+include examples/research/duet/d4/data/expansion/g1/interventions/narrow-census.csv
+include examples/research/duet/d4/data/expansion/g1/interventions/narrow-development.csv
+include examples/research/duet/d4/data/expansion/g1/interventions/wide-cases.csv
+include examples/research/duet/d4/data/expansion/g1/interventions/wide-census.csv
+include examples/research/duet/d4/data/expansion/g1/interventions/wide-development.csv
+include examples/research/duet/d4/data/expansion/g1/readings/index.json
+include examples/research/duet/d4/data/expansion/g1/readings/readings-endpoints.csv
+include examples/research/duet/d4/data/expansion/g1/readings/readings-functional.csv
 include examples/research/duet/d4/data/expansion/g1/worlds/circuits.csv
 include examples/research/duet/d4/data/expansion/g1/worlds/index.json
 include examples/research/duet/d4/data/expansion/g1/worlds/results.csv
@@ -2517,6 +2527,7 @@ include examples/research/duet/d4/expansion/ALTERNATING.md
 include examples/research/duet/d4/expansion/GENERALIZE.md
 include examples/research/duet/d4/expansion/README.md
 include examples/research/duet/d4/expansion/STUDY.md
+include examples/research/duet/d4/expansion/alternating.py
 include examples/research/duet/d4/expansion/archive.py
 include examples/research/duet/d4/expansion/b01/assignments.csv
 include examples/research/duet/d4/expansion/b01/manifest.json
@@ -2569,6 +2580,7 @@ include examples/research/duet/d4/expansion/b16/spec.json
 include examples/research/duet/d4/expansion/causal.py
 include examples/research/duet/d4/expansion/check.py
 include examples/research/duet/d4/expansion/ledger.py
+include examples/research/duet/d4/expansion/test_alternating.py
 include examples/research/duet/d4/feedback.cpp
 include examples/research/duet/d4/feedback.py
 include examples/research/duet/d4/follow.py
@@ -2635,6 +2647,7 @@ include examples/research/duet/d4/subjects.cpp
 include examples/research/duet/d4/subjects.py
 include examples/research/duet/d4/subjects_audit.py
 include examples/research/duet/d4/test_admission.py
+include examples/research/duet/d4/test_archive.py
 include examples/research/duet/d4/test_evidence.py
 include examples/research/duet/d4/test_functional.py
 include examples/research/duet/d4/test_paired.py

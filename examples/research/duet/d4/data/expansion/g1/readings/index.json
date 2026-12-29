@@ -1,0 +1,434 @@
+{
+  "assessment": "81697c21fecc5910a04fa75feb3cd1063d7cdfb8",
+  "blocks": {
+    "b01": {
+      "readings/audit.json": {
+        "assigned": 128,
+        "challenge": {
+          "both": 4,
+          "gain_origins": 12,
+          "loss_origins": 8,
+          "neither": 14,
+          "totals": {
+            "changed": 526,
+            "different": 110,
+            "eligible": 34327,
+            "gain": 63,
+            "gain_other": 29,
+            "level_gain": 57,
+            "level_loss": 26,
+            "levels": 31750,
+            "loss": 34,
+            "loss_other": 34,
+            "meals": 35406,
+            "move_gain": 5,
+            "move_loss": 16,
+            "omitted_gain": 96,
+            "omitted_loss": 14,
+            "silent": 33801,
+            "zero_width": 8264
+          }
+        },
+        "entrants": 30,
+        "entry": {
+          "both": 1,
+          "gain_origins": 4,
+          "loss_origins": 1,
+          "neither": 26,
+          "totals": {
+            "changed": 40,
+            "different": 8,
+            "eligible": 2546,
+            "gain": 6,
+            "gain_other": 3,
+            "level_gain": 6,
+            "level_loss": 2,
+            "levels": 2491,
+            "loss": 2,
+            "loss_other": 2,
+            "meals": 2657,
+            "move_gain": 0,
+            "move_loss": 2,
+            "omitted_gain": 7,
+            "omitted_loss": 1,
+            "silent": 2506,
+            "zero_width": 535
+          }
+        },
+        "examples": 337,
+        "shift": {
+          "both": 6,
+          "gain_origins": 12,
+          "loss_origins": 9,
+          "neither": 15,
+          "totals": {
+            "changed": 466,
+            "different": 99,
+            "eligible": 33651,
+            "gain": 51,
+            "gain_other": 20,
+            "level_gain": 48,
+            "level_loss": 20,
+            "levels": 31151,
+            "loss": 27,
+            "loss_other": 27,
+            "meals": 34762,
+            "move_gain": 7,
+            "move_loss": 18,
+            "omitted_gain": 72,
+            "omitted_loss": 27,
+            "silent": 33185,
+            "zero_width": 7827
+          }
+        }
+      },
+      "readings/receipt.json": {
+        "binary": "fb0a0fdee768ed06f64bb5325815f73f7b20d8a09f89bfbb7caf393599e13e30",
+        "build_seconds": 28.299999828999717,
+        "cohort": "b01",
+        "design": "29451e58db33bac064b94b44a2e1a576ffb17ceff017ca23ec1c7e71d67c4210",
+        "driver": "72640c57c06c2f1dfb8f234eac7a21aeee5a0a28e03fbf400dd8f94a2a5bfe37",
+        "elapsed": 460.334345495,
+        "endpoints.csv": "6a855cfd0dab6fa4b01f967f45ad3e6530570d26f5a51d6d54f49e91747451c1",
+        "examples.json": "d59be0cc621fdbf6801c7faae9950c14c09e9a52efdf7b1df19d5bd4570bbdfd",
+        "functional.csv": "e735e32d15e784ab97e5b1bc229b1504f58e9b6adeb31fa968c5991a3759c0c8",
+        "jobs": 2,
+        "mode": "main",
+        "parent": "6158a0b63add911771acaaea3c96a9ecd09851ea416c488928fa27bbe109010e",
+        "sources": "06cef27c6dfb3918f1ea6a03b3708af38a4552bfd94920b3678f9b328be49ab9"
+      }
+    },
+    "b02": {
+      "readings/audit.json": {
+        "assigned": 128,
+        "challenge": {
+          "both": 4,
+          "gain_origins": 7,
+          "loss_origins": 9,
+          "neither": 6,
+          "totals": {
+            "changed": 1527,
+            "different": 957,
+            "eligible": 25006,
+            "gain": 922,
+            "gain_other": 386,
+            "level_gain": 863,
+            "level_loss": 14,
+            "levels": 23270,
+            "loss": 16,
+            "loss_other": 16,
+            "meals": 25857,
+            "move_gain": 16,
+            "move_loss": 22,
+            "omitted_gain": 937,
+            "omitted_loss": 20,
+            "silent": 23479,
+            "zero_width": 5350
+          }
+        },
+        "entrants": 18,
+        "entry": {
+          "both": 0,
+          "gain_origins": 2,
+          "loss_origins": 1,
+          "neither": 15,
+          "totals": {
+            "changed": 71,
+            "different": 45,
+            "eligible": 1484,
+            "gain": 43,
+            "gain_other": 16,
+            "level_gain": 42,
+            "level_loss": 1,
+            "levels": 1457,
+            "loss": 1,
+            "loss_other": 1,
+            "meals": 1548,
+            "move_gain": 1,
+            "move_loss": 2,
+            "omitted_gain": 44,
+            "omitted_loss": 1,
+            "silent": 1413,
+            "zero_width": 301
+          }
+        },
+        "examples": 210,
+        "shift": {
+          "both": 5,
+          "gain_origins": 7,
+          "loss_origins": 8,
+          "neither": 8,
+          "totals": {
+            "changed": 25854,
+            "different": 21267,
+            "eligible": 49009,
+            "gain": 20410,
+            "gain_other": 234,
+            "level_gain": 19257,
+            "level_loss": 19,
+            "levels": 46032,
+            "loss": 21,
+            "loss_other": 21,
+            "meals": 51102,
+            "move_gain": 829,
+            "move_loss": 30,
+            "omitted_gain": 21243,
+            "omitted_loss": 26,
+            "silent": 23155,
+            "zero_width": 5190
+          }
+        }
+      },
+      "readings/receipt.json": {
+        "binary": "f3b4bff91cbbd0d05a4b00b422e8684f30b10e9d58299682a6d35315173256be",
+        "build_seconds": 21.425899159001347,
+        "cohort": "b02",
+        "design": "29451e58db33bac064b94b44a2e1a576ffb17ceff017ca23ec1c7e71d67c4210",
+        "driver": "72640c57c06c2f1dfb8f234eac7a21aeee5a0a28e03fbf400dd8f94a2a5bfe37",
+        "elapsed": 213.4535660649999,
+        "endpoints.csv": "2e138be6d235f0cbe98833ef669b5a7e94beccf515d10d020a63d1b4e6d549cf",
+        "examples.json": "f13b447175b411d2b7f57f834f7447948d2e3dfa68b8bb89006e8feaf55f67e4",
+        "functional.csv": "56d29dbb6fe861d09f745415b1c8017bf6ab7b1a743c957c4b10e53caa92547f",
+        "jobs": 2,
+        "mode": "main",
+        "parent": "db4e9d992ba6d871228305f5ac5307b565f3f3700ecf3223a64fe11a6ad645e5",
+        "sources": "06cef27c6dfb3918f1ea6a03b3708af38a4552bfd94920b3678f9b328be49ab9"
+      }
+    },
+    "b03": {
+      "readings/audit.json": {
+        "assigned": 128,
+        "challenge": {
+          "both": 1,
+          "gain_origins": 5,
+          "loss_origins": 2,
+          "neither": 10,
+          "totals": {
+            "changed": 97,
+            "different": 12,
+            "eligible": 18873,
+            "gain": 5,
+            "gain_other": 5,
+            "level_gain": 3,
+            "level_loss": 2,
+            "levels": 17528,
+            "loss": 2,
+            "loss_other": 2,
+            "meals": 19427,
+            "move_gain": 0,
+            "move_loss": 5,
+            "omitted_gain": 7,
+            "omitted_loss": 5,
+            "silent": 18776,
+            "zero_width": 5378
+          }
+        },
+        "entrants": 16,
+        "entry": {
+          "both": 0,
+          "gain_origins": 0,
+          "loss_origins": 1,
+          "neither": 15,
+          "totals": {
+            "changed": 9,
+            "different": 2,
+            "eligible": 1304,
+            "gain": 0,
+            "gain_other": 0,
+            "level_gain": 0,
+            "level_loss": 1,
+            "levels": 1279,
+            "loss": 1,
+            "loss_other": 1,
+            "meals": 1360,
+            "move_gain": 0,
+            "move_loss": 0,
+            "omitted_gain": 2,
+            "omitted_loss": 0,
+            "silent": 1295,
+            "zero_width": 338
+          }
+        },
+        "examples": 159,
+        "shift": {
+          "both": 2,
+          "gain_origins": 4,
+          "loss_origins": 3,
+          "neither": 11,
+          "totals": {
+            "changed": 128,
+            "different": 18,
+            "eligible": 19349,
+            "gain": 6,
+            "gain_other": 6,
+            "level_gain": 6,
+            "level_loss": 4,
+            "levels": 17900,
+            "loss": 4,
+            "loss_other": 4,
+            "meals": 19907,
+            "move_gain": 3,
+            "move_loss": 8,
+            "omitted_gain": 8,
+            "omitted_loss": 10,
+            "silent": 19221,
+            "zero_width": 5323
+          }
+        }
+      },
+      "readings/receipt.json": {
+        "binary": "6ad0925be2b7db8fe40da16c66c968c590226c905a6197f2f4366214ad09e7d0",
+        "build_seconds": 16.664965351999854,
+        "cohort": "b03",
+        "design": "29451e58db33bac064b94b44a2e1a576ffb17ceff017ca23ec1c7e71d67c4210",
+        "driver": "72640c57c06c2f1dfb8f234eac7a21aeee5a0a28e03fbf400dd8f94a2a5bfe37",
+        "elapsed": 244.45513604700136,
+        "endpoints.csv": "24ef8130a44f01a9050e5ec926a02411e7625d763df49634b8e9a0ab78191cbd",
+        "examples.json": "34638bcdb89ee5603fcbfa0f458d0074f4d244368b4d18ae4b13806cb59b76f8",
+        "functional.csv": "0f1d9b6f40b7f0889db1aaf8f9b064a43fa0b738fc4841fdbf481c364f02231a",
+        "jobs": 2,
+        "mode": "main",
+        "parent": "c76c727284659db46fa34912e6f8bf83238f10a39d978d1358125595f9e743bc",
+        "sources": "06cef27c6dfb3918f1ea6a03b3708af38a4552bfd94920b3678f9b328be49ab9"
+      }
+    },
+    "b04": {
+      "readings/audit.json": {
+        "assigned": 128,
+        "challenge": {
+          "both": 3,
+          "gain_origins": 7,
+          "loss_origins": 3,
+          "neither": 14,
+          "totals": {
+            "changed": 343,
+            "different": 27,
+            "eligible": 23722,
+            "gain": 18,
+            "gain_other": 17,
+            "level_gain": 17,
+            "level_loss": 4,
+            "levels": 22031,
+            "loss": 4,
+            "loss_other": 4,
+            "meals": 24419,
+            "move_gain": 1,
+            "move_loss": 7,
+            "omitted_gain": 15,
+            "omitted_loss": 12,
+            "silent": 23379,
+            "zero_width": 5483
+          }
+        },
+        "entrants": 21,
+        "entry": {
+          "both": 1,
+          "gain_origins": 2,
+          "loss_origins": 1,
+          "neither": 19,
+          "totals": {
+            "changed": 28,
+            "different": 4,
+            "eligible": 1710,
+            "gain": 2,
+            "gain_other": 2,
+            "level_gain": 1,
+            "level_loss": 1,
+            "levels": 1661,
+            "loss": 1,
+            "loss_other": 1,
+            "meals": 1792,
+            "move_gain": 1,
+            "move_loss": 1,
+            "omitted_gain": 2,
+            "omitted_loss": 2,
+            "silent": 1682,
+            "zero_width": 359
+          }
+        },
+        "examples": 221,
+        "shift": {
+          "both": 6,
+          "gain_origins": 11,
+          "loss_origins": 7,
+          "neither": 9,
+          "totals": {
+            "changed": 324,
+            "different": 29,
+            "eligible": 24045,
+            "gain": 16,
+            "gain_other": 16,
+            "level_gain": 10,
+            "level_loss": 7,
+            "levels": 22224,
+            "loss": 8,
+            "loss_other": 8,
+            "meals": 24765,
+            "move_gain": 4,
+            "move_loss": 7,
+            "omitted_gain": 17,
+            "omitted_loss": 12,
+            "silent": 23721,
+            "zero_width": 5647
+          }
+        }
+      },
+      "readings/receipt.json": {
+        "binary": "d893bb855296a79fac95b601f287319ce5e44443adeb5040e214edb95c22614b",
+        "build_seconds": 15.509004891000586,
+        "cohort": "b04",
+        "design": "29451e58db33bac064b94b44a2e1a576ffb17ceff017ca23ec1c7e71d67c4210",
+        "driver": "72640c57c06c2f1dfb8f234eac7a21aeee5a0a28e03fbf400dd8f94a2a5bfe37",
+        "elapsed": 324.00778770800025,
+        "endpoints.csv": "f4b852bd34d54ac1b6152947231d0bf95aff468402d9110135a1df118c68b262",
+        "examples.json": "332637fae89c9a3928c93469ba7e83029a35ad40728dc9b954f78ec955940af6",
+        "functional.csv": "f3d095cbce6e296bdfe5fb36d14e091a2e7c51fc52b4cd5bce3e26fe0ce2cd47",
+        "jobs": 2,
+        "mode": "main",
+        "parent": "c7d338e4fba7823223c25f6ddb0fef750d95650e8e40b039a02feed3cce941b4",
+        "sources": "06cef27c6dfb3918f1ea6a03b3708af38a4552bfd94920b3678f9b328be49ab9"
+      }
+    }
+  },
+  "group": "g1",
+  "kind": "readings",
+  "launch": "f743b8fd4d64bf557d2bc14b8637a678fca71c7b",
+  "tables": {
+    "readings/endpoints.csv": {
+      "b01": {
+        "rows": 60,
+        "sha256": "6a855cfd0dab6fa4b01f967f45ad3e6530570d26f5a51d6d54f49e91747451c1"
+      },
+      "b02": {
+        "rows": 36,
+        "sha256": "2e138be6d235f0cbe98833ef669b5a7e94beccf515d10d020a63d1b4e6d549cf"
+      },
+      "b03": {
+        "rows": 32,
+        "sha256": "24ef8130a44f01a9050e5ec926a02411e7625d763df49634b8e9a0ab78191cbd"
+      },
+      "b04": {
+        "rows": 42,
+        "sha256": "f4b852bd34d54ac1b6152947231d0bf95aff468402d9110135a1df118c68b262"
+      }
+    },
+    "readings/functional.csv": {
+      "b01": {
+        "rows": 240,
+        "sha256": "e735e32d15e784ab97e5b1bc229b1504f58e9b6adeb31fa968c5991a3759c0c8"
+      },
+      "b02": {
+        "rows": 144,
+        "sha256": "56d29dbb6fe861d09f745415b1c8017bf6ab7b1a743c957c4b10e53caa92547f"
+      },
+      "b03": {
+        "rows": 128,
+        "sha256": "0f1d9b6f40b7f0889db1aaf8f9b064a43fa0b738fc4841fdbf481c364f02231a"
+      },
+      "b04": {
+        "rows": 168,
+        "sha256": "f3d095cbce6e296bdfe5fb36d14e091a2e7c51fc52b4cd5bce3e26fe0ce2cd47"
+      }
+    }
+  }
+}

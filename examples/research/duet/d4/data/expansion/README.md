@@ -40,3 +40,28 @@ digests and reconstruct the pooled summary.
 ```sh
 python3 -BS -m examples.research.duet.d4.expansion.archive verify examples/research/duet/d4/data/expansion
 ```
+
+## Diagnostic panel
+
+The [independent functional probe](g1/readings/readings-functional.csv)
+varied the preceding energy observation while holding the latest fixed.
+At entry, 7,044 eligible tests produced 59 changed actions. Fifty-one
+favored gathering after gain and five favored gathering after loss.
+Gains and losses both occurred in two founders. Only eight of the 85
+entrants had a gain-favoring switch at this sample. The [later
+samples](g1/readings/index.json) are repeated observations from
+different population lifetimes.
+
+Seven entrants carried the [narrow](g1/interventions/narrow-cases.csv)
+and nine the [wider](g1/interventions/wide-cases.csv) direct subtraction.
+No strict hit occurred. Founder 1162947519 survived only in the shifted
+reference, and restricting scoring to two observations rescued the
+original placement but lost the shifted one. Retaining individual
+placements avoids a misleading net tie. This diagnostic panel is
+nested within the full study.
+
+To restore the per-block inputs to an empty path for later assays,
+replace `verify` above with `restore` and append a new output directory
+outside the checkout. The result is a set of analysis inputs. Native
+restart requires the original work directory with its exact build,
+receipts and sealed state.
