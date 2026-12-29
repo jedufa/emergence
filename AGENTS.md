@@ -99,3 +99,20 @@ publication, stop that publication, inspect and correct the underlying data,
 rerun the checks and obtain any required approval before retrying. Do not
 bypass approval, weaken privacy checks or treat this rule as blanket consent
 for new disclosures.
+
+**Verified revision identities in handovers.** Every handover, audit, research
+report and continuation prompt must identify the exact source revision actually
+examined. Before citing a GitHub commit as published, verify its full SHA against
+`jedufa/emergence` on GitHub (or a freshly fetched authenticated remote), and
+verify that it is reachable from the stated published branch or tag. Include the
+full verified SHA and its GitHub commit link; distinguish the examined revision
+from the current remote branch head if they differ. Do not equate local HEAD,
+an abbreviated SHA, a checkpoint, or a proposed merge with published main.
+Clearly label unpublished or inaccessible revisions **local-only / not verified
+on GitHub**, and record dirty or uncommitted changes separately. Do not invent a
+GitHub link for these revisions or imply remote reproducibility. If a local-only
+revision is required, request an authorized source bundle or coordinate its
+reviewed publication; otherwise continue on an explicitly verified published
+revision and attribute findings only to the source actually examined. Never
+publish private material merely to resolve a missing commit reference. Repeat
+the remote verification at final handoff, especially after concurrent merges.
