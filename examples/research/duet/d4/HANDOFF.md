@@ -1,128 +1,167 @@
 # D4 research handoff · 29 December 2026
 
-[Roadmap and goal](../../../../ROADMAP.md#start-here) · [Main research](../../../../CHATGPT_HANDOFF.md) · [Protocol](PLAN.md)
+[Roadmap starting point](../../../../ROADMAP.md#start-here) · [D4](../../../../ROADMAP.md#d4-a-world-in-which-richer-behavior-can-pay) · [Main research](../../../../CHATGPT_HANDOFF.md) · [Results and index](README.md) · [Replay](REPLAY.md)
 
-The isolated `research/d4-ecology` worktree starts at
-`1a8fe31d4c4a6766529c347dbb53aef0648a7124`. No shared research source is
-patched in place. Regenerate the shared release manifests after reconciling
-with main. Keep the reservation files visible to both tracks before assigning
-more origins. Check the latest main and independently advancing research
-branches on each restart.
+## Where to resume
 
-**D4-C** is exploratory. The environmental extension and assignments are
-staged for CPU calibration. The [pilot](reservations/pilot/spec.json),
-[discovery](reservations/discovery/spec.json) and
-[replication](reservations/replication/spec.json) ranges are reserved.
-The last is withheld. No finding or certification is implied by a reservation.
+Use the isolated **research/d4-ecology** branch. The CPU work in this
+turn is complete. There is no active D4 campaign to resume. The strongest
+lead is [the naturally evolved energy comparison](data/comparator/README.md)
+in 1141044428. Recheck the public and private reservations and freeze a
+prospective test before opening the 64 reserved replication founders.
+Do not use the selected origin to estimate the chance of recurrence.
 
-**D4-G** remains unimplemented. Preserve the overnight exclusion and
-independently account for device reservations before any future promotion.
-No GPU campaign, gateway job or hardware admission is part of this study.
+- **D4-C** has a tested W32 serial CPU route and exploratory evidence.
+  It is not a completed roadmap milestone. The largest observed gain
+  in joint transfer over fixed was 6/64 or 9.375 percentage points.
+  Static return was unchanged. Keep the ten-point target provisional.
+- **D4-G** remains unimplemented. No GPU campaign, gateway job or hardware
+  admission was requested or launched. New schedules and interventions
+  need device validation before any GPU claim. Keep the overnight reserve.
+- Assist reported neither external track configured locally. That
+  observation says nothing about jobs running on other hosts. The
+  separate measurement, learning and inheritance programmes remain live.
 
-## Calibration checkpoint
+## What changed
 
-The ecology and assignments are published at `41a6dfe`. Integrated the
-measurement design from main `52e419e`. Rechecked public reservations.
-[Isolated calibration](data/calibration/README.md) shows that harvest
-feedback can pay for travel and that rest alone can survive the short
-test. It supports a pilot. The observer uses the existing CPU recurrence
-world and durable codec. Check complete baseline, checkpoint and alternate
-build agreement before interpreting populations.
+The [design](PLAN.md) builds on native depletion, stock sensing, delayed
+environmental impact, travel, post-action energy and private processing
+costs. Opt-in rules change recovery below 32 units, assign hidden ranks
+to 2×2 patches, and schedule reproducible quality and productivity
+changes. A field key separates geography from founding draws. Pressure,
+reproduction, inheritance and mutation retain the recurrence protocol.
+There is no selection reward for any measurement. Designed policies and
+the isolated inherited-controller assays cannot enter evolving worlds.
 
-## Pilot checkpoint
+[CPU measurements](data/performance/README.md) found unchanged native
+row size, 12 bytes of primary configuration and no new persistent site
+arrays. Optional observers and the geometry permutation experiments
+are separate. The [normal model](world.cpp) has full sealed local saves
+at 4,800 and 57,600 for living populations. They are binary-bound,
+little-endian and do not support arbitrary-tick or cross-build resume.
+Later diagnostic copies are bounded replays, with verification frames.
+Public tables retain seeds, outcomes, counters and hashes. Reconstruct
+private binary images from the source rather than relying on scratch
+storage surviving a session.
 
-See [results and the repair](data/pilot/README.md) and [CPU cost](data/performance/README.md).
-The 64 matched pilot assignments yielded 0, 0, 4 and 5 occupied worlds
-at the end. Completed records matched the interrupted first attempt
-and both corrected builds agreed. The improved survival could arise from
-persistent safe sites. Proceed with all 64 reserved discovery founders
-and retain both the original and the separate interventions. Do not spend
-the replication set on calibration.
+## Results and contradictions
 
-## Verification and witness
+1. [Isolated calibration](data/calibration/README.md) and a
+   [native witness](data/witness/README.md) demonstrate an economic
+   opportunity after real costs. A short rest strategy also survived
+   often. The witness could mistake its own movement bill for a bad meal.
+2. [Pilot](data/pilot/README.md) then [discovery](data/discovery/README.md)
+   used 16 and 64 founders, four arms each. The 256 discovery worlds
+   executed 5,439,308 physical ticks and 2,553,726,557 decisions. At
+   72,000 the four occupied counts were 0, 0, 27 and 26. Returns after
+   leaving a food site were rare. Site effects are a strong alternative
+   explanation. All 53 persistent-quality entrants survived with private
+   output silenced in the static challenge.
+3. [Placement](data/placement/README.md) and [time versus geometry](data/discovery/structure/README.md)
+   showed that exact neighbors and the stability of favorable ground
+   matter. With the same risk counts the 26 successes became one after
+   scattering, zero after rapid rotation, and one with both changes.
+   Autopilot's selected success 1140624904 died after 556 ticks on the
+   alternate field. Its blind comparison 1140759751 survived both.
+4. [Challenge interventions](data/discovery/challenge/README.md)
+   favored full history in eight distinct founders and truncation in
+   two, with 26 ties. The exploratory sign result was inconclusive.
+   [Original individuals](data/discovery/individuals/README.md) yielded
+   only four private action changes after reversing an earlier bad meal
+   at 3,201 eligible decisions. All five groups retained 210 of 624.
+5. [Development histories](data/discovery/histories/README.md) changed
+   quality after a common settlement. Of 64, 38 had already died. Joint
+   transfer was 6, 12 and 11 for fixed, one-patch and seven-patch steps.
+   The pilot went the other way at 2, 1 and 0 of 16. The protocol says
+   east. The physical pattern moved west. The moving orders have equal
+   planned map counts, different jumps and final alignments. Actual
+   risk and intake diverged. Both new test families redistribute quality.
+6. [Reciprocal transplants](data/discovery/transplant/README.md) suggest
+   the remapping difference mostly followed the population, while local
+   environmental history also mattered on the moving front. Population
+   includes bodies, composition, locations and reserves. In the
+   [common garden](data/discovery/garden/README.md), 66, 83 and 103
+   of 208 sampled carriers per history profited under all three tests
+   at one or more sites. At two or more sites the counts were 19, 17
+   and 18. Older readings were dispensable for the aggregate result.
+7. [Exceptions](data/discovery/exceptions/README.md) led to
+   [readout interventions](data/discovery/feedback/README.md),
+   [meal decisions](data/discovery/meals/README.md) and the
+   [specific circuit](data/comparator/README.md). In one population the
+   comparison spread from zero to 317 of 512 organisms by challenge.
+   Removing just its output led to extinction at 969 and 1,174 ticks.
+   Retaining it as the sole private output sustained 512 in both placements.
+   Two readings sufficed. Even the good-meal response became costly at
+   some map boundaries. A pilot population with 25 carriers died. This
+   supports a causal role for short feedback in a selected lineage. It
+   does not establish lifetime learning, planning or general intelligence.
 
-The repaired CPU model and pilot are pinned at `fe5710f`. [Living
-restores](data/verification/README.md) passed across 8 process restarts.
-The [three-row witness](data/witness/README.md) shows that the unmodified
-controller class can use energy history. Even this designed case sometimes
-reacts to its own travel bill. Do not equate history dependence with a
-benefit or a learned rule.
+## Source and integration
 
-## Discovery checkpoint
+| Revision | Scope |
+| --- | --- |
+| `1a8fe31` → `41a6dfe` | Isolated start, three Assist plans, ecology and calibration setup |
+| `10ec313` | Incorporate main `52e419e` and the measurement design |
+| `fe5710f` | Repaired v1 CPU model, pilot and discovery controls |
+| `5951295` · `3baef36` | Witness, restart verification and unfiltered discovery |
+| `83fc0c8` · `baf6a8f` | Placement, individuals, Assist routing and history driver |
+| `f7ff920` · `79b9f67` | Original interventions, histories, geography and transplant design |
+| `56f9421` · `1d69592` | Clean inherited tests, transplants and feedback readouts |
+| `457f8b0` | Direct energy comparison, two-build interventions and matched decisions |
 
-[256 reference worlds](data/discovery/README.md) at `fe5710f` establish a
-large population difference with persistent hazards. The [witness and
-verification](data/witness/README.md) were published at `5951295`.
-The original label `emit` is action 6, an attack attempt. Preserve the
-v1 raw bytes. Read via the corrected descriptor. Follow-ups include
-relocating quality, changing history at scoring, and direct assessment of
-the same individuals. Early high survival on a new field cannot establish
-learning or transfer to a new rule family.
+The dedicated worktree has not been merged into main. The last checked
+main was `52e419e` and the parallel research head was `adbf007`.
+All 288 D4 founder and field keys passed the public inventory and plan
+checks. See the [reservation procedure](reservations/README.md).
+Private device assignments were unavailable. Before any new execution
+merge the exclusions with the private research ledger and resolve any
+collision explicitly. Preserve the existing assignments and evidence.
 
-## Diagnostic controls
+Fetch both tracks before further changes. Update the isolated branch
+first. Outside D4 the only substantive modifications are the Assist
+regression selector and its test. Preserve concurrent mappings. Rebuild
+the two generated manifests with Assist from the integrated index.
+Do not replace either track's scientific records during integration.
 
-[Placement](data/placement/README.md) shows that the same quality map
-can produce different establishment outcomes after a one-cell shift.
-[Challenge copies](data/pilot/challenge/README.md) expose a width-one
-replay defect in the first diagnostic. The corrected latest-only control
-is local to D4. [Individual measurements](data/pilot/individuals/README.md)
-supply an independent replay. The full discovery follow-ups are separate.
-Future raw action columns now use `attack_attempts`. For exact published
-headers use `fe5710f` for the pilot and discovery reference runs or
-normalize only the label. No simulation arithmetic changed.
+## Corrections and verification
 
-## Short extension
+- The original ID limit of 300,000 rejected three large pilot saves.
+  The D4 build uses an elapsed-time bound. All completed original frames
+  agreed on rerun. No partial checkpoint was loaded.
+- V1 raw action 6 is labeled `emit`. It counts attack attempts. Preserve
+  the bytes. The current reader accepts that alias. New runs use
+  `attack_attempts`. Normalized verification results match.
+- The first latest-only control skipped some one-row recurrent networks.
+  Corrected replay changed 13 of 95 diagnostic rows and one outcome.
+  Use the [corrected record](data/pilot/challenge/README.md). Reference
+  populations are unchanged. Direct computation checks the replacement.
+- The first meal probe skipped the parent observer's intake ledger.
+  Its assertion rejected the diagnostic. The corrected probe keeps
+  the parent checks and matches both earlier terminal frames.
+- [Native checks](data/verification/README.md) include archived living
+  and extinct baselines, eight process restarts, seasonal continuation,
+  incompatible saves, corrupted images and direct physical ledgers.
+  Both builds agreed on reference panels, discovery geography, garden
+  trials, selected readouts and the comparator. Additional verification
+  includes alternate pilot history replay, independent Python audits
+  and matched replays in the diagnostic harnesses. Run Assist from the
+  root with the documented interpreter and recheck both tracks.
 
-[Discovery evidence](data/discovery/README.md) is in `3baef36`, the
-placement study and pilot intervention controls in `83fc0c8`. The
-[history design](HISTORIES.md) asks what changes if hazards move during
-development after a shared establishment phase. Schedule and driver
-were pinned before starting this extension. Reference entrants retain
-their own initial risks, calendar, policy, reproductive rules and costs.
-There is no new founding allocation. [Audit](audit.py) keeps parent
-identity and challenge coverage separate from unselected population rates.
+## Next most valuable experiment
 
-## Replication of the observations
+Freeze an independent replication of the **frequency and causal
+importance of short energy feedback**. First lock discovery-only
+analysis code for the exact directional comparator and a separate
+functional test that can detect other implementations. Use both food
+signs and an equal-cost control, plus a matched sham intervention on
+unrelated private output. Preserve unselected founders, the time of
+first observation, ages, population turnover, establishment and loss.
 
-The history protocol and offline audits are in `baf6a8f`. Alternate
-execution reproduced all discovery rows. See [moving quality](data/discovery/challenge/README.md)
-and [individual probes](data/discovery/individuals/README.md). History
-affected some actions and some moving populations. The founder contrast
-is inconclusive. [Separate time from geometry](STRUCTURE.md) before
-spending the reserved replication panel. These are exploratory diagnostics
-on reused origins. [Replay guide](REPLAY.md).
-
-## Development and transfer
-
-[Histories](data/discovery/histories/README.md) reversed the pilot sign.
-Six fixed, twelve ordered and eleven permuted populations survived all
-transfers out of 64 assigned. The physical pattern moved west. The
-[geometry comparison](data/discovery/structure/README.md) in the design
-at `f7ff920` identifies a strong joint effect of contiguous patches and
-persistence. Two unusual successes motivate transfer controls. The
-[transplant](TRANSPLANT.md) will cross physical landscapes and populations.
-[Clean individual tests](GARDEN.md) are separate. The original history
-code is preserved at `baf6a8f`. The current harness shares the same
-schedule and development code with the transplant test.
-
-## Common garden
-
-[Population histories and structure](data/discovery/histories/README.md)
-are archived at `79b9f67`. [The isolated carriers](data/discovery/garden/README.md)
-from moving histories passed all three rules more often in the discovery
-sample. Older readings were dispensable for the aggregate pattern. The
-set of places where at least one carrier could do this scarcely changed.
-The environment swap and [exception controls](EXCEPTIONS.md) test the
-same ambiguity in whole populations.
-
-## Selected case and population controls
-
-The [garden](data/discovery/garden/README.md) is in `56f9421`.
-[Crossing populations with donor landscapes](data/discovery/transplant/README.md)
-shifted the interpretation of remapping toward the recipient population.
-Time and location remain confounded with body state and genetics. The
-[feedback study](data/discovery/feedback/README.md) identified one
-population that tolerated two readings and failed with one. Both
-placements also failed when the most recent positive intake term was
-removed. The other six entrants died across these tests. Do not select
-the one exceptional case as representative evidence.
+After cross-host reservation reconciliation, keep the current four-arm
+replication intact. Register rapid-rotation copies separately and record
+their dependence on the same founders. Report all starts and all entrants.
+Test more positions, independent phase offsets and a withheld persistence
+duration. A result concentrated in one place or one successful founder
+would narrow the claim. A later question is whether any lineage learns to
+stop repeating after an unexpected change. No new sensor, controller,
+currency or cooperation incentive is warranted by this result yet.
