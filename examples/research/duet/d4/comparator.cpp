@@ -28,7 +28,7 @@ void census_entry(Arena& z,int block) {
 
 struct Contrast : Census {
     int code;
-    long carriers{},eligible{},delta{},altered{};
+    long available{},carriers{},eligible{},delta{},altered{};
     Contrast(const Census& src,int c):Census(src),code(c) {
         pool=false;
         frozen=true;
@@ -66,6 +66,33 @@ struct Contrast : Census {
                 for (int k=0;k<net.size();++k)
                     if ((code==4)==(match && k==1)) values[k]=0;
             }
+            // The six historical interventions above are unchanged.
+            // Additional controls use factual state and width billing.
+            if (code==6 && match) {
+                // Silence the first other output with no recurrent path
+                // from the two comparator rows. Report exposure separately.
+                bool linked[6]{true,true};
+                for (int k=2;k<net.size();++k) {
+                    for (int i=0;i<k;++i)
+                        linked[k]|=linked[i] && z.genes[j].edge(k,i,false);
+                    if (!linked[k]) {
+                        ++available;
+                        values[k]=0;
+                        break;
+                    }
+                }
+            }
+            if (code==7 || code==8) {
+                std::fill_n(values,6,0);
+                int tmp[6]{};
+                for (int lag=std::min(int(h.age),code-6);lag>0;--lag) {
+                    net.apply(values,tmp,h.back(lag),limit);
+                    std::copy_n(tmp,net.size(),values);
+                }
+            }
+            if (code==9 && bite<0 && net.size())
+                net.apply(h.pre(1),values,std::clamp(h.back(1)-bite,1,32767),limit);
+            if (code==10) std::fill_n(values,6,0);
             net.scores(values,z.env.gain,dest);
             altered+=!std::equal(factual,factual+kActions,dest);
         }
@@ -74,7 +101,7 @@ struct Contrast : Census {
 };
 
 void test_contrast(const Arena& src,const Census& meter,const Layout& environment,
-                   int shift,int code,const std::string& path) {
+                   int shift,int code,const std::string& path,bool expanded) {
     auto z=std::make_unique<Arena>(src);
     auto w=std::make_unique<Contrast>(meter,code);
     const auto mutation=z->w.header()[kMutationCount];
@@ -86,12 +113,15 @@ void test_contrast(const Arena& src,const Census& meter,const Layout& environmen
     keep_state(*z,path+std::to_string(shift)+"-"+std::to_string(code));
     std::cout<<"case "<<shift<<' '<<code<<' '<<c.ticks<<' '<<c.active<<' '<<c.decisions<<' '<<c.births
              <<' '<<c.risk<<' '<<c.gathers<<' '<<c.earned<<' '<<c.lost<<' '<<w->q.paid<<' '
-             <<w->carriers<<' '<<w->eligible<<' '<<w->delta<<' '<<w->altered<<'\n';
+             <<w->carriers<<' '<<w->eligible<<' '<<w->delta<<' '<<w->altered;
+    if (expanded) std::cout<<' '<<w->available;
+    std::cout<<'\n';
 }
 }
 
 int main(int argc,char** argv) {
-    if (argc!=5) return 2;
+    const bool expanded=argc==6 && std::string(argv[5])=="all";
+    if (argc!=5 && !expanded) return 2;
     const auto seed=unsigned(std::stoul(argv[2])),field_key=unsigned(std::stoul(argv[3]));
     const int arm=std::stoi(argv[4]);
     assert(arm==3);
@@ -113,13 +143,14 @@ int main(int argc,char** argv) {
         const auto c=play(*model,env,span,144,true,audit,*meter);
         meter->collect(c);
         census_entry(*model,i);
-        assert(c.active && c.checks==meter->q.audited && meter->closed);
+        assert((expanded || c.active) && c.checks==meter->q.audited && meter->closed);
     }
     keep_state(*model,path+"entry");
+    if (!model->live()) return std::cout.flush() ? 0 : 1;
     const auto original=gate::stats;
-    for (int shift:{0,1}) for (int code=0;code<6;++code) {
+    for (int shift:{0,1}) for (int code=0;code<(expanded ? 11 : 6);++code) {
         gate::stats=original;
-        test_contrast(*model,*meter,env,shift,code,path);
+        test_contrast(*model,*meter,env,shift,code,path,expanded);
     }
     return std::cout.flush() ? 0 : 1;
 }

@@ -16,7 +16,7 @@ def register(subparsers):
         ("plan", "show matched CPU assignments and maximum work without writing"),
         ("run", "start a new campaign in a private directory outside the checkout"),
         ("resume", "verify finished worlds, then retry incomplete assignments"),
-        ("stop", "request a pause after the current group of worlds"),
+        ("stop", "stop admitting worlds and let active worlds finish"),
         ("status", "count committed worlds without launching or auditing"),
         ("audit", "verify all native files, joins and optional Autopilot results"),
     ):

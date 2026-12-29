@@ -2433,6 +2433,7 @@ include examples/research/duet/d4/data/placement/openings.csv
 include examples/research/duet/d4/data/placement/receipt.json
 include examples/research/duet/d4/data/replication/behavior.json
 include examples/research/duet/d4/data/replication/elapsed.json
+include examples/research/duet/d4/data/replication/physical.json
 include examples/research/duet/d4/data/replication/receipt.json
 include examples/research/duet/d4/data/replication/results.csv
 include examples/research/duet/d4/data/replication/review.json
@@ -2451,6 +2452,7 @@ include examples/research/duet/d4/describe.py
 include examples/research/duet/d4/ecology.hpp
 include examples/research/duet/d4/exceptions.cpp
 include examples/research/duet/d4/exceptions.py
+include examples/research/duet/d4/expansion/GENERALIZE.md
 include examples/research/duet/d4/expansion/README.md
 include examples/research/duet/d4/expansion/STUDY.md
 include examples/research/duet/d4/expansion/b01/assignments.csv
@@ -2518,11 +2520,14 @@ include examples/research/duet/d4/meals.cpp
 include examples/research/duet/d4/meals.py
 include examples/research/duet/d4/native.hpp
 include examples/research/duet/d4/observe.hpp
+include examples/research/duet/d4/paired.md
+include examples/research/duet/d4/paired.py
 include examples/research/duet/d4/placement.cpp
 include examples/research/duet/d4/placement.py
 include examples/research/duet/d4/recovery.py
 include examples/research/duet/d4/refuges.cpp
 include examples/research/duet/d4/replication/PROTOCOL.md
+include examples/research/duet/d4/replication/assess.py
 include examples/research/duet/d4/reservations/README.md
 include examples/research/duet/d4/reservations/check.py
 include examples/research/duet/d4/reservations/discovery/assignments.csv
@@ -2542,6 +2547,7 @@ include examples/research/duet/d4/subjects.cpp
 include examples/research/duet/d4/subjects.py
 include examples/research/duet/d4/subjects_audit.py
 include examples/research/duet/d4/test_evidence.py
+include examples/research/duet/d4/test_paired.py
 include examples/research/duet/d4/test_review.py
 include examples/research/duet/d4/transplant.cpp
 include examples/research/duet/d4/transplant.py

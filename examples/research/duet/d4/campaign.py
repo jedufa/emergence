@@ -10,6 +10,7 @@ import shutil
 import struct
 import subprocess
 import tempfile
+import threading
 import time
 from types import SimpleNamespace
 
@@ -433,6 +434,36 @@ def control(work, p, operation):
                 scope='Directory counts only. Use audit to verify the evidence.')
 
 
+def schedule(items, jobs, pause, worker):
+    """Keep up to jobs worlds active. Refill a free slot without waiting for stragglers."""
+    pending = iter(items)
+    gate = threading.Lock()
+    failed = threading.Event()
+
+    def drain():
+        rows = {}
+        try:
+            while True:
+                with gate:
+                    if failed.is_set() or pause.exists():
+                        return rows
+                    item = next(pending, None)
+                    if item is None:
+                        return rows
+                rows[item[0]] = worker(item)
+        except BaseException:
+            failed.set()
+            raise
+
+    with ThreadPoolExecutor(jobs) as pool:
+        try:
+            slots = [pool.submit(drain) for _ in range(min(len(items), jobs))]
+            return {i: row for slot in slots for i, row in slot.result().items()}
+        except BaseException:
+            failed.set()  # also drain in-flight worlds on a driver interrupt
+            raise
+
+
 def process(args, work, p):
     writing = args.operation != 'audit'
     pause = work/'STOP'
@@ -451,15 +482,10 @@ def process(args, work, p):
         if args.operation == 'resume':
             require(not model['reserved'] or args.reserved, 'supply the private exclusions on resume')
             require(plan(p['request'], args.registry, args.reserved) == p, 'reservation changed')
-        budget = missing[:args.limit]
-        with ThreadPoolExecutor(args.jobs) as pool:
-            for start in range(0, len(budget), args.jobs):
-                if pause.exists():
-                    break
-                wave = budget[start:start+args.jobs]
-                list(pool.map(lambda item: execute(work, exe, model, item, ref), wave))
-                for i, task in wave:
-                    prior[i] = read_case(work, model, (i, task), ref)
+        def launch(item):
+            execute(work, exe, model, item, ref)
+            return read_case(work, model, item, ref)
+        prior.update(schedule(missing[:args.limit], args.jobs, pause, launch))
         check_model(work, p)
     done = len(prior) == len(items)
     out = dict(**summary(p), complete=len(prior), started=len(prior)-len(found),

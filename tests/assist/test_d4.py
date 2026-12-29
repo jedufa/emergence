@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from unittest.mock import patch
 
@@ -115,6 +116,39 @@ class D4(unittest.TestCase):
         (dirs[3]/'native/state3.sealed').symlink_to(dirs[0]/'native/state3.sealed')
         with patch.object(c.r, 'restore'), self.assertRaisesRegex(ValueError, 'symlinked'):
             c.recoverable(dirs, 1, ())
+
+    def test_dynamic_admission(self):
+        pause = self.root/'STOP'
+        first = threading.Event()
+        third = threading.Event()
+        items = list(enumerate('abcd'))
+
+        def uneven(item):
+            i, value = item
+            if i == 0:
+                first.set()
+                self.assertTrue(third.wait(5), 'slow world blocked the next dispatch')
+            elif i == 1:
+                self.assertTrue(first.wait(5))
+            elif i == 2:
+                pause.touch()
+                third.set()
+            else:
+                self.fail('admitted another assignment after stop')
+            return value
+
+        self.assertEqual(c.schedule(items, 2, pause, uneven), dict(items[:3]))
+        self.assertEqual(c.schedule(items, 2, pause, uneven), {})
+        pause.unlink()
+        seen = []
+
+        def fail(item):
+            seen.append(item)
+            raise ValueError('worker failure')
+
+        with self.assertRaisesRegex(ValueError, 'worker failure'):
+            c.schedule(items, 2, pause, fail)
+        self.assertTrue(1 <= len(seen) <= 2)
 
     def test_pilot_pause_recover_and_audit(self):
         x = self.cli('d4', 'run', self.request, self.work, '--limit', 2)
