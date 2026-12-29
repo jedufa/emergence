@@ -1,0 +1,225 @@
+{
+  "arms": {
+    "baseline": {
+      "changed_choice": 1,
+      "median_ticks": 678.5,
+      "reproducing": 16,
+      "survived": 0,
+      "totals": {
+        "active": 0,
+        "avoids": 83,
+        "births": 160386,
+        "decisions": 28618538,
+        "different": 843,
+        "earned": 25606130,
+        "favors": 563,
+        "gathers": 5724153,
+        "lost": 4177331,
+        "probes": 254488,
+        "returns": 3287,
+        "revisits": 5014956,
+        "ticks": 68484
+      }
+    },
+    "combined": {
+      "changed_choice": 5,
+      "median_ticks": 736.0,
+      "reproducing": 16,
+      "survived": 5,
+      "totals": {
+        "active": 2055,
+        "avoids": 261,
+        "births": 1475967,
+        "decisions": 174833033,
+        "different": 1624,
+        "earned": 157759088,
+        "favors": 1166,
+        "gathers": 33722124,
+        "lost": 12605420,
+        "probes": 1247902,
+        "returns": 12583,
+        "revisits": 31376594,
+        "ticks": 366916
+      }
+    },
+    "hidden": {
+      "changed_choice": 4,
+      "median_ticks": 731.5,
+      "reproducing": 16,
+      "survived": 4,
+      "totals": {
+        "active": 1730,
+        "avoids": 777,
+        "births": 1211835,
+        "decisions": 142076196,
+        "different": 5532,
+        "earned": 133228979,
+        "favors": 4513,
+        "gathers": 32547211,
+        "lost": 9906737,
+        "probes": 1136053,
+        "returns": 11484,
+        "revisits": 28899088,
+        "ticks": 299790
+      }
+    },
+    "regeneration": {
+      "changed_choice": 0,
+      "median_ticks": 591.0,
+      "reproducing": 16,
+      "survived": 0,
+      "totals": {
+        "active": 0,
+        "avoids": 0,
+        "births": 2468,
+        "decisions": 601697,
+        "different": 0,
+        "earned": 696688,
+        "favors": 0,
+        "gathers": 158962,
+        "lost": 113332,
+        "probes": 7214,
+        "returns": 773,
+        "revisits": 143464,
+        "ticks": 12789
+      }
+    }
+  },
+  "baseline_predicts_combined": {
+    "f1": "0",
+    "false_alarms": [],
+    "flagged": [],
+    "fn": 5,
+    "fp": 0,
+    "misses": [
+      1130100413,
+      1130130379,
+      1130145362,
+      1130160345,
+      1130235260
+    ],
+    "n": 16,
+    "positive": 5,
+    "precision": null,
+    "recall": "0",
+    "tn": 11,
+    "tp": 0
+  },
+  "followup": [
+    {
+      "blind_rank": 15,
+      "combined_minus_baseline": {
+        "active": 438,
+        "births": 297813,
+        "ticks": 71496
+      },
+      "field": 1315040715,
+      "reason": "missed survivor",
+      "seed": 1130130379
+    },
+    {
+      "blind_rank": 1,
+      "combined_minus_baseline": {
+        "active": 0,
+        "births": -1,
+        "ticks": 61
+      },
+      "field": 1315025732,
+      "reason": "first blind rank excluding case",
+      "seed": 1130115396
+    }
+  ],
+  "founders": 16,
+  "manifest_sha256": "581227aa02c2aed3bb563b8592191b110a01bc7f22d7554efef80893993296f8",
+  "results_sha256": "d37b2682d370acc0d775fea3fb01869b7c71932aa18f984f703db199a8c569ee",
+  "scope": "Exploratory paired survival at 72000. Assignment and counter checks only.",
+  "survival_contrasts": [
+    {
+      "adjusted": "1",
+      "assigned": 16,
+      "difference_pp": 0.0,
+      "left": "regeneration",
+      "losing_seeds": [],
+      "losses": 0,
+      "p": "1",
+      "right": "baseline",
+      "ties": 16,
+      "winning_seeds": [],
+      "wins": 0
+    },
+    {
+      "adjusted": "0.625",
+      "assigned": 16,
+      "difference_pp": 25.0,
+      "left": "hidden",
+      "losing_seeds": [],
+      "losses": 0,
+      "p": "0.125",
+      "right": "baseline",
+      "ties": 12,
+      "winning_seeds": [
+        1130100413,
+        1130130379,
+        1130160345,
+        1130265226
+      ],
+      "wins": 4
+    },
+    {
+      "adjusted": "0.3125",
+      "assigned": 16,
+      "difference_pp": 31.25,
+      "left": "combined",
+      "losing_seeds": [],
+      "losses": 0,
+      "p": "0.0625",
+      "right": "baseline",
+      "ties": 11,
+      "winning_seeds": [
+        1130100413,
+        1130130379,
+        1130145362,
+        1130160345,
+        1130235260
+      ],
+      "wins": 5
+    },
+    {
+      "adjusted": "0.3125",
+      "assigned": 16,
+      "difference_pp": 31.25,
+      "left": "combined",
+      "losing_seeds": [],
+      "losses": 0,
+      "p": "0.0625",
+      "right": "regeneration",
+      "ties": 11,
+      "winning_seeds": [
+        1130100413,
+        1130130379,
+        1130145362,
+        1130160345,
+        1130235260
+      ],
+      "wins": 5
+    },
+    {
+      "adjusted": "1",
+      "assigned": 16,
+      "difference_pp": 6.25,
+      "left": "combined",
+      "losing_seeds": [
+        1130265226
+      ],
+      "losses": 1,
+      "p": "1",
+      "right": "hidden",
+      "ties": 13,
+      "winning_seeds": [
+        1130145362,
+        1130235260
+      ],
+      "wins": 2
+    }
+  ]
+}

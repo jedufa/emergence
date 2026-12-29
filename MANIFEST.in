@@ -2297,6 +2297,7 @@ include examples/research/duet/components.cpp
 include examples/research/duet/components.py
 include examples/research/duet/d4/HANDOFF.md
 include examples/research/duet/d4/PLAN.md
+include examples/research/duet/d4/benchmark.cpp
 include examples/research/duet/d4/build.py
 include examples/research/duet/d4/calibrate.cpp
 include examples/research/duet/d4/calibration.py
@@ -2304,6 +2305,14 @@ include examples/research/duet/d4/checks.cpp
 include examples/research/duet/d4/data/calibration/README.md
 include examples/research/duet/d4/data/calibration/summary.csv
 include examples/research/duet/d4/data/calibration/trials.csv
+include examples/research/duet/d4/data/performance/README.md
+include examples/research/duet/d4/data/performance/bench_sites.csv
+include examples/research/duet/d4/data/performance/bench_world.csv
+include examples/research/duet/d4/data/pilot/README.md
+include examples/research/duet/d4/data/pilot/receipts.json
+include examples/research/duet/d4/data/pilot/results.csv
+include examples/research/duet/d4/data/pilot/review.json
+include examples/research/duet/d4/data/pilot/seasonal-screen.csv
 include examples/research/duet/d4/ecology.hpp
 include examples/research/duet/d4/native.hpp
 include examples/research/duet/d4/observe.hpp
@@ -2319,7 +2328,9 @@ include examples/research/duet/d4/reservations/replication/assignments.csv
 include examples/research/duet/d4/reservations/replication/manifest.json
 include examples/research/duet/d4/reservations/replication/spec.json
 include examples/research/duet/d4/review.py
+include examples/research/duet/d4/run.py
 include examples/research/duet/d4/test_review.py
+include examples/research/duet/d4/verify.py
 include examples/research/duet/d4/world.cpp
 include examples/research/duet/depth.cpp
 include examples/research/duet/depth.py

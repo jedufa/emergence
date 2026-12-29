@@ -28,3 +28,13 @@ feedback can pay for travel and that rest alone can survive the short
 test. It supports a pilot. The observer uses the existing CPU recurrence
 world and durable codec. Check complete baseline, checkpoint and alternate
 build agreement before interpreting populations.
+
+## Pilot checkpoint
+
+See [results and the repair](data/pilot/README.md) and [CPU cost](data/performance/README.md).
+The 64 matched pilot assignments yielded 0, 0, 4 and 5 occupied worlds
+at the end. Completed records matched the interrupted first attempt
+and both corrected builds agreed. The improved survival could arise from
+persistent safe sites. Proceed with all 64 reserved discovery founders
+and retain both the original and the separate interventions. Do not spend
+the replication set on calibration.
