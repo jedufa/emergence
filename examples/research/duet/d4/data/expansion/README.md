@@ -2,6 +2,10 @@
 
 [Design](../../expansion/STUDY.md) · [Second prediction](../../expansion/GENERALIZE.md) · [Assignments](../../expansion/README.md) · [Autopilot](../../paired.md)
 
+[Completion receipt](completion.json) covers all 16 blocks; the archived
+ledgers reproduce its aggregate census and the independent build receipt
+comparisons. The receipt is checked by the archive regression suite.
+
 ## Primary result
 
 All 2,048 matched starts ran in order. The 4,096 worlds accumulated

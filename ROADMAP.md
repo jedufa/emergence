@@ -164,6 +164,8 @@ The milestones below use proposed pilot sizes to test feasibility. Larger sample
 
 **Question.** Does exposure to varied challenges lead to useful transfer, or merely more specialists?
 
+**CPU evidence (29 December).** [D4 research closeout](examples/research/duet/d4/HANDOFF.md): 2,048 matched founders completed, including two strict replications of short energy feedback. No broad transfer or lifetime learning demonstrated; the D4-C evidence target remains open. D4-G needs native device qualification.
+
 - **CPU D4-C.** Compare stationary, ordered and permuted exposure on 64 matched origins. Match duration, resource availability and hazards between ordered and permuted conditions. Hold out two entire rule families. Include a delayed consequence, a costly information opportunity and a no-information control. Check a return to the original ecology.
 - **GPU D4-G.** Use at least 512 origins with the supported new-field comparisons as a first generalization baseline. For full D4 add versioned schedules and held-out rule families. Run three exposure orders, with matched duration and two unseen families. Separately compare fixed opponents with evolving opponents before making a coevolution claim.
 - **Evidence target.** At least 10 percentage points better performance on the frozen binary transfer outcome versus the strongest matched control, with no more than five points lost on the original outcome. Report each family and counterexample. An unseen food seed under an unchanged rule tests a narrower claim than an unseen rule.

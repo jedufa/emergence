@@ -2,18 +2,18 @@
 
 [Roadmap starting point](../../../../ROADMAP.md#start-here) · [D4](../../../../ROADMAP.md#d4-a-world-in-which-richer-behavior-can-pay) · [Main research](../../../../CHATGPT_HANDOFF.md) · [Results and index](README.md) · [Replay](REPLAY.md)
 
-## Second session in progress
+## Completed second session: CPU evidence and next decisions
 
 The [earlier handoff](https://github.com/jedufa/emergence/blob/989c587fac5a62a48786fd72442eae0240d5700a/examples/research/duet/d4/HANDOFF.md)
-covers the original experiments, corrections and source chain. Stay on
-`research/d4-ecology`. The branch incorporates main through 52e419e.
+covers the original experiments, corrections and source chain. The research branch incorporates main through 52e419e. Integrate with
+current main only after validation and a remote head check.
 The peer inventory through adbf007 has been checked and the missing
 canceled protocol index row restored at 7995bac. Private device
 assignments remain unknown. All 4,384 public D4 founder and field keys
 are reserved. See the [expansion ledger](expansion/README.md).
 Keep CPU and GPU campaigns separate. No GPU dispatch for D4.
 
-### Active studies
+### Earlier study sequence (historical)
 
 - [Second cohort](data/replication/README.md) at 13f2c96 and 39107c4.
   A second rapid survivor depended on earlier observations, but the
@@ -43,7 +43,7 @@ losses. The [archive](expansion/archive.py) reconstructs public CSV
 evidence. Full checkpoints and individual replay products stay local.
 The first integration rehearsal passed all seven Assist-selected
 suites on 2008007. Repeat after final changes, including privacy history.
-Do not advance main or replace concurrent results.
+Do not replace concurrent results.
 
 ### Second session progress
 
@@ -76,3 +76,29 @@ individual traces, study roots and credentials must remain outside Git.
   at 288 produced 40 successes in 85 entrants out of 512 assigned.
   Check the selected threshold separately on b05–08. Keep the
   high-pressure primary expansion and every failure unchanged.
+
+### Final closeout (second session)
+
+All 16 primary blocks are finished: [2,048 matched founders, 4,096
+worlds](data/expansion/README.md). Four moving populations survived versus
+730 fixed; two passed the strict narrow-feedback intervention. The
+[completion receipt](data/expansion/completion.json) binds the census and
+selected independent-build comparisons. All four moving survivors needed
+more than the latest reading in both placements; the last two failed
+the strict single-row intervention, but their selected carriers showed
+[direct birth gains](data/held_focal/README.md) at high pressure.
+The [unselected 161-entrant panel](data/parents/README.md) did not
+establish a general reproductive advantage. The two-speed transfer
+prediction [failed again](data/transfer288/README.md): 54 ordered and
+46 permuted populations survived both speeds, versus 41 fixed.
+No D4 campaign remains active in this workspace. Keep D4-G open; no GPU
+qualification or dispatch occurred. D4-C has not reached the roadmap
+transfer threshold, and the results do not demonstrate lifetime learning.
+
+Use the archived controls, not survivor-only counts, when designing
+future runs. Prioritize a prospective causal test that distinguishes
+short feedback from actual lifetime learning and predicts offspring
+benefits in unselected origins. Reconcile private device reservations
+before allocating more founders. Use Assist and paired Autopilot to
+track the complete cohort and exceptions; independent CPU replay and
+device qualification remain separate gates.

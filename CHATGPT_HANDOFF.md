@@ -46,6 +46,10 @@ Pass the [512-row rehearsal](examples/research/duet/experience/cuda/PROMOTION.md
 and confirm launch authority on the GPU host. Preserve all earlier
 assignments and keep amended work distinct from a resume.
 
+## D4 ecology research (29 December)
+
+The [D4 closeout](examples/research/duet/d4/HANDOFF.md) records the completed 2,048-founder CPU study, two strict feedback recurrences, failed transfer predictions, and archived controls. D4-C remains open; D4-G is not qualified. This is complementary to the D2, D5 and D8 priorities above.
+
 ## CPU evidence and limits
 
 - **D8 and D2.** [The 512 assignments](examples/research/duet/autopilot/lifetime/reversal/README.md)

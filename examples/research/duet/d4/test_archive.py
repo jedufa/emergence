@@ -17,6 +17,15 @@ class Archive(unittest.TestCase):
         cls.path=r.HERE/'data/expansion'
         cls.report=archive.materialize(cls.path,cls.root)
 
+    def test_completed_expansion_receipt(self):
+        from . import campaign
+        from .expansion import completion
+        doc=r.assist.load(self.path/'completion.json')
+        result=completion.verify(self.root,doc['blocks'],campaign.BLOCKS)
+        self.assertEqual(result,doc['summary'])
+        self.assertEqual(result['counts']['founders'],2048)
+        self.assertEqual(set(result['survivors']),{'1169510073','1175623137','1189257667','1189946885'})
+
     def test_population_and_diagnostics(self):
         report=self.report
         self.assertEqual(report['origins'],128*len(report['blocks']))
@@ -101,6 +110,16 @@ class Archive(unittest.TestCase):
         self.assertEqual(split['all']['energy'],extra['contrasts']['living']['grouped']['total'])
         self.assertEqual(split['lost']['high'],0)
         self.assertEqual(split['lost_narrow']['high'],14)
+
+    def test_last_block_direct_births(self):
+        from . import held_focal
+        folder=self.path.parent/'held_focal'
+        data=held_focal.check(self.root,folder)
+        self.assertEqual(data,r.assist.load(folder/'audit.json'))
+        self.assertEqual(data['384']['silent_row']['more'],4)
+        self.assertEqual(data['384']['row_without_gain']['more'],4)
+        self.assertEqual(data['384']['silent_row']['intact_minus_births'],54)
+        self.assertEqual(data['144']['silent_row']['intact_minus_births'],-8)
 
     def test_matched_schedule_transfers(self):
         from . import predictability as p

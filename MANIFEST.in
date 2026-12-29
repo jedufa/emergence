@@ -2415,6 +2415,7 @@ include examples/research/duet/d4/data/exceptional/lineage.csv
 include examples/research/duet/d4/data/exceptional/receipt.json
 include examples/research/duet/d4/data/expansion/README.md
 include examples/research/duet/d4/data/expansion/audit.json
+include examples/research/duet/d4/data/expansion/completion.json
 include examples/research/duet/d4/data/expansion/g1/interventions/index.json
 include examples/research/duet/d4/data/expansion/g1/interventions/narrow-cases.csv
 include examples/research/duet/d4/data/expansion/g1/interventions/narrow-census.csv
@@ -2470,6 +2471,10 @@ include examples/research/duet/d4/data/gradient/calibration/replay.csv
 include examples/research/duet/d4/data/gradient/check/audit.json
 include examples/research/duet/d4/data/gradient/check/copies.csv
 include examples/research/duet/d4/data/gradient/check/receipt.json
+include examples/research/duet/d4/data/held_focal/README.md
+include examples/research/duet/d4/data/held_focal/audit.json
+include examples/research/duet/d4/data/held_focal/communities.csv
+include examples/research/duet/d4/data/held_focal/receipt.json
 include examples/research/duet/d4/data/held_loop/README.md
 include examples/research/duet/d4/data/held_loop/populations.csv
 include examples/research/duet/d4/data/held_loop/receipt.json
@@ -2770,6 +2775,7 @@ include examples/research/duet/d4/expansion/b16/manifest.json
 include examples/research/duet/d4/expansion/b16/spec.json
 include examples/research/duet/d4/expansion/causal.py
 include examples/research/duet/d4/expansion/check.py
+include examples/research/duet/d4/expansion/completion.py
 include examples/research/duet/d4/expansion/ledger.py
 include examples/research/duet/d4/expansion/reachable.py
 include examples/research/duet/d4/expansion/test_alternating.py
