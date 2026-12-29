@@ -142,6 +142,18 @@ class Archive(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'population census disagree'):
                 causal.verify(folder,b,'wide',path)
 
+    def test_calibrated_difficulty(self):
+        path=self.path.parent/'gradient'
+        prior=None
+        for panel,count in (('calibration',40),('check',41)):
+            x=gradient.check(self.root,path/panel,panel,prior)
+            self.assertEqual(x,r.assist.load(path/panel/'audit.json'))
+            self.assertEqual((x['selected'],x['assigned'],x['entrants']),(288,512,85))
+            self.assertEqual(x['levels']['288']['intact']['alive'],count)
+            prior=x
+        paired=prior['levels']['288']['intact_minus_latest']
+        self.assertEqual((paired['wins'],paired['losses'],paired['ties']),(3,9,500))
+
     def test_choose_pressure_without_controller_results(self):
         counts=dict(zip(gradient.LEVELS,[12,10,7,5,4,0],strict=True))
         self.assertEqual(gradient.choose(counts,12),240)
