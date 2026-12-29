@@ -1,0 +1,42 @@
+# The rotating scattered expansion
+
+[Design](../../expansion/STUDY.md) · [Second prediction](../../expansion/GENERALIZE.md) · [Assignments](../../expansion/README.md) · [Autopilot](../../paired.md)
+
+Interim. The first 512 of 2,048 matched founders have complete
+published reference results. Keep later blocks in admission order.
+The conditioning and private-ledger limitations in the design apply.
+This prefix is the fixed panel for the functional assay.
+
+| World | Assigned | Alive at 2,400 | At 4,800 | At 57,600 | At 72,000 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Fixed clusters | 512 | 200 | 179 | 177 | 177 |
+| Rotating, scattered | 512 | 101 | 86 | 85 | 0 |
+
+All 85 rotating entrants were lost after the original pressure
+increase. Nine carried a directional subtraction in at least one row.
+The two changing-environment survivors in the earlier two 64-founder
+panels should be understood against this failure rate. The
+[challenge calibration](../../gradient.md) reuses these entries without
+altering the expansion.
+
+## Evidence map
+
+- [First 1,024 worlds](g1/worlds/results.csv) include early extinctions.
+  [Entry and end counts](g1/worlds/circuits.csv) include empty populations.
+- The [index](g1/worlds/index.json) contains the four independent
+  Assist receipts, model records and Autopilot outputs. The keys
+  in each table section map contiguous groups of rows to their blocks.
+  The original CSV header and each section recover the exact block
+  file. No controller records are included.
+- CPU execution used [f743b8f](https://github.com/jedufa/emergence/tree/f743b8fd4d64bf557d2bc14b8637a678fca71c7b).
+  [81697c2](https://github.com/jedufa/emergence/tree/81697c21fecc5910a04fa75feb3cd1063d7cdfb8)
+  is the assessment reference. Subsequent changes to physical validation
+  have been checked for agreement on the completed blocks. No raw
+  restart images are shipped. Replay from the published assignments.
+
+From the repository root, recompute the joins, validate the table
+digests and reconstruct the pooled summary.
+
+```sh
+python3 -BS -m examples.research.duet.d4.expansion.archive verify examples/research/duet/d4/data/expansion
+```

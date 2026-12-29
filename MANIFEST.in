@@ -2400,6 +2400,10 @@ include examples/research/duet/d4/data/discovery/wide/cases.csv
 include examples/research/duet/d4/data/discovery/wide/census.csv
 include examples/research/duet/d4/data/discovery/wide/development.csv
 include examples/research/duet/d4/data/discovery/wide/receipt.json
+include examples/research/duet/d4/data/expansion/README.md
+include examples/research/duet/d4/data/expansion/g1/worlds/circuits.csv
+include examples/research/duet/d4/data/expansion/g1/worlds/index.json
+include examples/research/duet/d4/data/expansion/g1/worlds/results.csv
 include examples/research/duet/d4/data/layout-cost/alt/receipt.json
 include examples/research/duet/d4/data/layout-cost/alt/summary.json
 include examples/research/duet/d4/data/layout-cost/alt/trials.csv
@@ -2575,6 +2579,9 @@ include examples/research/duet/d4/functional_audit.py
 include examples/research/duet/d4/garden.cpp
 include examples/research/duet/d4/garden.py
 include examples/research/duet/d4/garden_verify.py
+include examples/research/duet/d4/gradient.cpp
+include examples/research/duet/d4/gradient.md
+include examples/research/duet/d4/gradient.py
 include examples/research/duet/d4/histories.cpp
 include examples/research/duet/d4/histories.py
 include examples/research/duet/d4/isolated_loop.md
