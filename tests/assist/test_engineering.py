@@ -71,6 +71,25 @@ class Engineering(unittest.TestCase):
         self.assertEqual(generate().returncode,0)
         self.assertEqual(read(),once)
 
+    def test_line_oriented_manifest_preserves_every_entry(self):
+        import hashlib
+        paths = ['sample-'+str(i)+'.txt' for i in range(32)]
+        for name in paths:
+            (self.root/name).write_text(name)
+        self.git("add", *paths)
+        subprocess.run([*eng.PYTHON, "tools/release/update_manifest.py"], cwd=self.root, check=True,
+                       capture_output=True)
+        raw = (self.root/"SOURCE_MANIFEST.json").read_text()
+        info = json.loads(raw)
+        self.assertEqual(info["schema_version"], "emergence_public_source_manifest_v1")
+        self.assertLess(len(raw), len(json.dumps(info, indent=2)))
+        self.assertEqual([x["path"] for x in info["files"]],
+                         [p for p in self.git("ls-files").splitlines() if p != "SOURCE_MANIFEST.json"])
+        for row in info["files"]:
+            content = (self.root/row["path"]).read_bytes()
+            self.assertEqual((row["bytes"],row["sha256"]), (len(content),hashlib.sha256(content).hexdigest()))
+            self.assertTrue(row["attribution"])
+
     def test_prepare_scoped_to_reviewed_files(self):
         (self.root/"reviewed").write_text("ready")
         self.git("add", "reviewed")
