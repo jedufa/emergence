@@ -3,7 +3,7 @@
   "info": {
     "title": "Emergence Remote Research Gateway",
     "version": "1.2.0-pipeline",
-    "description": "Workstation science pipeline, fixture and observation contract. Native GPU admission requires a commissioned carrier. Pipeline controls affect waiting proposals only. All examples are synthetic."
+    "description": "Workstation Science Pipeline. Use research_resume, get_pipeline and list_capabilities to discover grants, templates and evidence. Execution requires owner-approved routes."
   },
   "servers": [
     {
@@ -1210,7 +1210,7 @@
           }
         },
         "x-required-scope": "control",
-        "description": "Use current expected_revision and a unique request_id. Entries default to ordered execution. independent allows overlap and passing scientific review. depends_on needs a completed item. min_positive_pairs gates on the first verified matched contrast.",
+        "description": "Use current expected_revision and a unique request_id. Entries default to ordered execution. Only work without a dependency or parent may set independent to overlap and pass scientific review. depends_on needs a completed item. min_positive_pairs gates on the first verified matched contrast.",
         "requestBody": {
           "required": true,
           "content": {
@@ -4519,6 +4519,17 @@
           "waiting": {
             "type": "integer",
             "minimum": 0
+          },
+          "active_cpu_item_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -4904,6 +4915,17 @@
                 "gpu_devices"
               ]
             }
+          },
+          "active_cpu_item_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [

@@ -83,6 +83,8 @@ def _check(service, policy, owner, entry, now, *, preview=False):
         wire.fail(409, "source_changed", "Check the current host revision before scheduling.")
     proposal = entry["proposal"]
     template = proposal["template"]
+    if entry.get("independent") and ("depends_on" in entry or proposal.get("parent_job_id")):
+        wire.fail(422, "dependent_work", "A follow-up cannot bypass review as independent work.")
     if cpu.matches(entry):
         return cpu.authorize(policy, owner, entry, now)
     capabilities = service.capabilities(policy, now)
@@ -255,7 +257,8 @@ def _finish(service, owner, head, now):
         elif _entry(record)["review_after"]:
             reason = "review_requested"
     if reason != "completed":
-        head["pause_reason"] = head["pause_reason"] or reason
+        if reason != "review_requested" or not head["pause_reason"]:
+            head["pause_reason"] = reason
     head["active_id"] = None
     service.db.execute("UPDATE pipeline_items SET state=?,updated=? WHERE id=?",
                        (state, panel.utc(now), item))
@@ -269,8 +272,12 @@ def _cpu_tick(service, policy, now):
         return None
     owner, item = row["owner"], row["item"]
     record = service.row("pipeline_items", owner, item)
-    entry = _entry(record)
-    result = cpu.poll(service, policy, row, entry, now)
+    try:
+        entry = _entry(record)
+        result = cpu.poll(service, policy, row, entry, now)
+    except (wire.Error, KeyError, ValueError, TypeError):
+        entry = {"review_after": True}
+        result = cpu.abort(service, "pipeline_integrity")
     if result is None:
         return row
     if getattr(service, "cpu_process", None):
@@ -285,7 +292,8 @@ def _cpu_tick(service, policy, now):
     head = _head(db, owner)
     reason = result.get("reason", "review_requested" if entry["review_after"] else state)
     if reason != "completed":
-        head["pause_reason"] = head["pause_reason"] or reason
+        if reason != "review_requested" or not head["pause_reason"]:
+            head["pause_reason"] = reason
     _record(db, owner, head, now, "finish", [item], reason)
     return None
 
@@ -330,7 +338,8 @@ def _candidate(service, owner, head, active_cpu):
         occupied = active_cpu if cpu.matches(entry) else head["active_id"]
         if occupied:
             continue
-        if entry.get("depends_on") in (head["active_id"], active_cpu["item"] if active_cpu else None) and "depends_on" in entry:
+        parent = entry.get("depends_on")
+        if parent and (parent == head["active_id"] or (active_cpu and parent == active_cpu["item"])):
             continue
         return item
     return None
@@ -395,16 +404,18 @@ def tick(service, policy, now):
 
 def brief(service, owner, policy):
     head = _head(service.db, owner)
+    running = service.db.execute("SELECT item FROM pipeline_cpu WHERE owner=? AND finished IS NULL",
+                                 (owner,)).fetchone()
     active = head["active_id"]
     job_id = service.row("pipeline_items", owner, active)["job_id"] if active else None
-    return dict(enabled=policy.get("pipeline_enabled") is True, revision=head["revision"],
+    return dict(active_cpu_item_id=running["item"] if running else None, enabled=policy.get("pipeline_enabled") is True, revision=head["revision"],
                 pause_reason=head["pause_reason"], active_job_id=job_id, waiting=len(head["waiting"]))
 
 
 def detail(service, owner, item, policy, now):
     row = service.row("pipeline_items", owner, item)
     if cpu.matches(_entry(row)):
-        cpu.authorize(policy, owner, _entry(row), now)
+        cpu.authorize(policy, owner, _entry(row), now, historical=True)
     evidence = cpu.evidence(service.db, item)
     extra = {"evidence": evidence} if evidence else {}
     return dict(**extra, id=item, entry=_entry(row), entry_sha256=row["digest"], state=row["state"],
@@ -422,7 +433,7 @@ def read(service, owner, policy, query, now):
         (owner, after))]
     stamp = db.execute("SELECT value FROM metadata WHERE key='heartbeat'").fetchone()
     fresh = bool(stamp and 0 <= now - float(stamp[0]) < 15)
-    open_queue = info["enabled"] and not info["pause_reason"] and not policy["emergency_stop"]
+    open_queue = info["enabled"] and not policy["emergency_stop"]
     ids = ([head["active_id"]] if head["active_id"] else []) + head["waiting"]
     active_cpu = db.execute("SELECT * FROM pipeline_cpu WHERE owner=? AND finished IS NULL", (owner,)).fetchone()
     if active_cpu:
@@ -430,7 +441,9 @@ def read(service, owner, policy, query, now):
     items = []
     elapsed_cap = 0
     seconds = 0
-    eta = now
+    clocks = {"gpu": now, "cpu": now}
+    finish = {}
+    review = info["pause_reason"] == "review_requested"
     for item in ids:
         row = service.row("pipeline_items", owner, item)
         entry = _entry(row)
@@ -445,27 +458,51 @@ def read(service, owner, policy, query, now):
         elapsed_cap += prediction["cap_seconds"]
         seconds = seconds + duration if seconds is not None and duration is not None else None
         holds = [h["code"] for h in job["holds"]] if job else []
-        if not job and not running:
-            try:
-                _require_writer(policy, owner, now)
-                grant = _check(service, policy, owner, entry, now)
-                if eta is not None and eta >= deadline(grant["expires_at"]):
-                    holds.append("expires_before_start")
-            except wire.Error as error:
-                holds.append(error.code)
-            if (not open_queue and not (info["pause_reason"] == "review_requested" and entry.get("independent"))) or (proposal["template"] == panel.FIXTURE and not policy["admission_enabled"]):
-                eta = None
-        if running:
-            prediction["cap_seconds"] = max(0, math.ceil(running["deadline"]-now))
-        if holds or not fresh or (job and job["state"] != "running"):
-            eta = None
-        if duration is None or duration > prediction["cap_seconds"]:
-            eta = None
-        if eta is not None:
-            eta += duration
         p = proposal["parameters"]
         state = job["state"] if job else ("running" if running else "waiting")
         backend = "gpu" if proposal["template"] == panel.REAL else "cpu"
+        independent = entry.get("independent", False)
+        start = clocks[backend]
+        if state == "waiting":
+            if not independent:
+                start = max(clocks.values()) if None not in clocks.values() else None
+            if (not open_queue or (info["pause_reason"] and not (review and independent))
+                    or (review and not independent)
+                    or (proposal["template"] == panel.FIXTURE and not policy["admission_enabled"])):
+                start = None
+            if "depends_on" in entry:
+                parent = entry["depends_on"]
+                if parent in finish:
+                    boundary = finish[parent]
+                    start = max(start, boundary) if start is not None and boundary is not None else None
+                    if "min_positive_pairs" in entry:
+                        start = None
+                elif parent in ids:
+                    holds.append("dependency_order")
+                else:
+                    try:
+                        condition = _dependency(service, owner, entry)
+                        if condition != "ready":
+                            holds.append(condition)
+                    except (wire.Error, KeyError, ValueError, TypeError):
+                        holds.append("dependency_unverified")
+            try:
+                _require_writer(policy, owner, now)
+                grant = _check(service, policy, owner, entry, now)
+                if start is not None and start >= deadline(grant["expires_at"]):
+                    holds.append("expires_before_start")
+            except wire.Error as error:
+                holds.append(error.code)
+        if running:
+            prediction["cap_seconds"] = max(0, math.ceil(running["deadline"]-now))
+            if not getattr(service, "cpu_process", None) and not cpu.storage_ready():
+                holds.append("cpu_storage_pressure")
+        if holds or not fresh or (job and job["state"] != "running"):
+            start = None
+        if duration is None or duration > prediction["cap_seconds"]:
+            start = None
+        eta = start + duration if start is not None else None
+        finish[item] = clocks[backend] = eta
         items.append(dict(backend=backend, cpu_workers=1, gpu_devices=int(backend=="gpu"),
                           budget=proposal["budget"], independent=entry.get("independent", False),
                           depends_on=entry.get("depends_on"), id=item, job_id=row["job_id"], question=proposal["question"][:160],
@@ -476,26 +513,14 @@ def read(service, owner, policy, query, now):
                           committed_rows=progress["committed_rows"] if job else 0,
                           holds=holds))
         if entry["review_after"]:
-            eta = None
+            review = True
     recent = [dict(id=r["id"], state=r["state"], job_id=r["job_id"], updated_at=r["updated"],
                    question=_entry(r)["proposal"]["question"][:160])
               for r in db.execute("""SELECT * FROM pipeline_items WHERE owner=?
                 AND state IN ('completed','failed','unverified','skipped','cancelled','quarantined')
                 ORDER BY updated DESC,rowid DESC LIMIT 16""", (owner,))]
-    if active_cpu and head["active_id"] or any(i["independent"] for i in items):
-        clocks = {"gpu": now, "cpu": now}
-        for row in items:
-            lane = row["backend"]
-            start = clocks[lane] if row["independent"] else (
-                max(clocks.values()) if None not in clocks.values() else None)
-            duration = row["estimate"]["seconds"]
-            if row["estimated_finish_at"] is None or start is None or duration is None:
-                clocks[lane] = None
-                row["estimated_finish_at"] = None
-            else:
-                clocks[lane] = start + duration
-                row["estimated_finish_at"] = panel.utc(clocks[lane])
-        eta = max(clocks.values()) if None not in clocks.values() else None
+    eta = max(clocks.values()) if None not in clocks.values() else None
+    if any(i["independent"] for i in items):
         seconds = round(eta-now) if eta is not None else None
     return dict(**info, recent=recent, cpu_templates=cpu.catalogue(policy, owner, now),
                 estimated_finish_at=panel.utc(eta) if items and eta is not None else None, observed_at=panel.utc(now), source_revision=service.revision,

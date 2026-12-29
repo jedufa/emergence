@@ -51,12 +51,16 @@ def catalogue(policy, owner, now):
             for k, v in ROUTES.items() if k in rule["templates"]]
 
 
-def authorize(policy, owner, entry, now):
+def authorize(policy, owner, entry, now, *, historical=False):
     proposal = entry["proposal"]
     route = next((r for r in catalogue(policy, owner, now) if r["template"] == proposal["template"]), None)
     if not route or entry["grant_id"] != route["grant_id"]:
         wire.fail(403, "invalid_grant", "CPU route requires a current owner-approved CPU grant.")
     scopes = authorized_principal(policy, owner, now).scopes
+    if historical:
+        if not {"read", "export"} <= scopes:
+            wire.fail(403, "missing_scope", "Reading CPU evidence requires export scope.")
+        return policy["science_cpu"]
     if not {"read", "submit", "control", "analysis", "export"} <= scopes:
         wire.fail(403, "missing_scope", "CPU investigations require analysis and export scopes.")
     if proposal["engine_sha256"] != route["engine_sha256"]:
@@ -159,6 +163,24 @@ def _launch(service, rule, entry, seconds):
     service.cpu_process = (proc, output, time.monotonic() + seconds)
 
 
+def storage_ready():
+    try:
+        return shutil.disk_usage(tempfile.gettempdir()).free >= 2 * 1024**3
+    except OSError:
+        return False
+
+
+def abort(service, reason):
+    process = getattr(service, "cpu_process", None)
+    if process and process[0].poll() is None:
+        try:
+            os.killpg(process[0].pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        return None
+    return dict(audit_state="failed", reason=reason)
+
+
 def poll(service, policy, row, entry, now):
     """Poll without waiting under the ledger lock. Restart only a bounded deterministic replay."""
     process = getattr(service, "cpu_process", None)
@@ -170,7 +192,7 @@ def poll(service, policy, row, entry, now):
         elif now >= row["deadline"] or (process and time.monotonic() >= process[2]):
             error = "deadline_expired"
         elif not process:
-            if shutil.disk_usage(tempfile.gettempdir()).free < 2 * 1024**3:
+            if not storage_ready():
                 return None
             _launch(service, rule, entry, max(1, math.ceil(row["deadline"]-now)))
             return None
@@ -178,16 +200,13 @@ def poll(service, policy, row, entry, now):
         error = exc.code
     except (OSError, KeyError, ValueError):
         error = "cpu_unavailable"
+    if error:
+        return abort(service, error)
     if process:
         proc, output, _ = process
         if proc.poll() is None:
-            if error:
-                try:
-                    os.killpg(proc.pid, signal.SIGKILL)
-                except ProcessLookupError:
-                    pass
             return None
-        if not error and proc.returncode == 0:
+        if proc.returncode == 0:
             try:
                 output.seek(0)
                 data = output.read(wire.SUMMARY_BYTES+1)

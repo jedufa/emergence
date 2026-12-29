@@ -3,8 +3,8 @@
 [Research roadmap](../../../../../ROADMAP.md#start-here) · [Gateway setup](README.md) · [OpenAPI](../remote_gateway.openapi.json) · [Peer research tracks](../../../../../docs/release/CPU_GPU_RESEARCH_TRACKS.md)
 
 Ask the connected researcher to queue three approved panels, stop after the
-second for review, and show how much work is ahead. Close the chat. The PC
-admits one proposal at a time. Tomorrow a new conversation can find the
+second for review, and show how much work is ahead. Close the chat. By default the PC
+admits one proposal at a time. Independent CPU and GPU studies can overlap. Tomorrow a new conversation can find the
 verified results, replace the third proposal and resume. No conversation,
 Codex process or model has to stay open.
 
@@ -104,8 +104,8 @@ when the current revision is 5.
 
 ## Scientific decisions and estimates
 
-Each entry pins `source_revision`, `grant_id`, `review_after` and the existing
-`PanelProposal`. Include the question, hypothesis, alternative, prediction,
+Each entry pins `source_revision`, `grant_id`, `review_after` and a
+`PanelProposal` or `CpuProposal`. Include the question, hypothesis, alternative, prediction,
 falsifier, matched controls, analysis and budgets. Preview checks route,
 engine, grant and design shape. The worker repeats admission at the front
 of the queue, when it can freeze the actual assignment and submit within
@@ -122,53 +122,35 @@ worker's recovery procedure for its exact prefix. Never replace it with a
 fresh assignment as a silent retry. A restart recovers the queue and job
 link even when human reconciliation of the native run is required.
 
-The forecast uses native ETA first, then committed row throughput, then
-the median duration of comparable verified jobs among the last 32 for this
-principal. Matching requires the same template, engine, arms, horizon and
-batch settings. Only founder count can differ. Timings scale by planned
-batches, so setup costs, extinction rates and contention can affect accuracy.
-`samples` counts matching historical runs. `uncalibrated` means there is no
-measurement yet. A null estimate is never a zero-duration run.
+The forecast uses native status first, then committed row throughput,
+then verified comparable panels. Same-batch samples take priority. Where
+measured, only active batch time scales with batch count. CPU estimates
+use median elapsed time on the same engine and parameters. Start with
+a bounded explicit pilot when uncalibrated. A missing estimate stays
+unknown. The finish time uses overlapping CPU and GPU clocks where
+permitted. Review gates, unresolved prerequisites, stale workers and holds
+can suppress estimates. `remaining_cap_seconds` sums remaining allowances.
 
-`remaining_seconds` sums measured estimates when all are known.
-`remaining_cap_seconds` sums remaining elapsed allowances. It is a budget,
-not a predicted finish time. Per-item UTC finish estimates assume sequential
-execution without contention or additional downtime. Unknown durations,
-stale worker state, a closed queue, review gates, holds and predictions
-over budget suppress affected finish times. Check owner reservations,
-other work and expiring grants separately before committing a long sequence.
-
-This scheduler executes the declared list. It generates no new experiments,
-calls no model and changes no selection or measurement rule. Scheduling
-order conveys no scientific parentage. The public route is synthetic.
-The published native adapter uses a repeated historical cohort of up to
-8,192 founders for exploratory vector4 panels. Repeating panels does not
-create independent origins. D4 ecology and the EIMF lifetime-learning
-investigator have distinct CPU requirements. Their probes cannot be
-inferred from population survival. No CPU fallback or new GPU capability
-is enabled here. Preserve independent allocations, failed predictions and
-archived controls. Use a review stop before changing a study in response
-to outcomes.
+The [operator guide](CHATGPT.md) lists the supported scientific templates,
+controls, ordering, review and conditional execution rules. The scheduler
+runs only declared studies. It cannot call a model or invent new science.
+Repeating a panel on the historical cohort cannot create independent origins.
 
 ## Installing on an existing gateway
 
-1. Keep the separately commissioned workstation source and its registered
-   engine, owner controls, allocation inventory and evidence lifecycle.
-   Public main alone cannot launch the native worker. Use a clean staging
-   checkout of the installed adapter. Integrate the queue module, forecast,
-   tests, additive coordinator changes and OpenAPI additions. Preserve all
-   native operations and dynamic grant loading. For a single pipeline commit
-   fetched as `$REV`, the following prepares a scoped patch and checks it
-   before application. Review differences if the installed adapter has moved.
-
-   ```sh
-   G=examples/research/duet/autopilot/gateway
-   PATCH="$(mktemp)"
-   git diff -U1 "$REV^" "$REV" -- "$G/*.py" examples/research/duet/autopilot/remote_gateway.openapi.json >"$PATCH"
-   git apply --check "$PATCH" && git apply "$PATCH"
-   python3 -B -m pytest -q -o addopts= "$G"
-   ```
-
+1. Preserve the commissioned adapter, owner controls, allocation inventory
+   and evidence lifecycle. Integrate changes into clean staging checkouts,
+   retaining native admission and grant loading. Check both versions with
+   the gateway tests. The public checkout alone cannot launch the native
+   worker. Pin a clean CPU science checkout containing the D4 and Investigator
+   entry points. Configure the workstation's optional `science_cpu` grant
+   with `principal`, `grant_id`, `expires_at`, `templates`, `max_seconds`,
+   `checkout` (absolute path) and `revision` (full commit). CPU work also
+   requires analysis and export scopes. Each deterministic CPU replay has
+   its own original deadline and one bounded subprocess slot.
+   On the relay set `dashboard_origin` to the exact HTTPS origin without
+   a trailing slash. Include the dashboard assets and serve the combined
+   contract at `/openapi.json` under the API prefix.
 2. Use the same combined OpenAPI on the workstation, Hetzner relay and
    connected client. Preserve the authorized origin, TLS, tunnel, private
    credentials and existing scopes. The queue needs `read` for inspection
@@ -191,7 +173,7 @@ to outcomes.
    A test fixture cannot establish hardware readiness.
 5. For rollback, pause the queue and reconcile any admitted job. Disable
    pipeline dispatch and stop the process before changing versions. The
-   three additive tables survive rollback. Preserve the live ledger and
+   additive tables survive rollback. Preserve the live ledger and
    never restore an old backup over newer admissions.
 
 ### Why use the existing ledger

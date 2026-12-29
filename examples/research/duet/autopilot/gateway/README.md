@@ -1,11 +1,10 @@
 # Duet research gateway
 
 The gateway serves the [typed wire contract](../remote_gateway.openapi.json)
-from a source checkout. It runs synthetic matched panels and allowlisted
-analysis, and exposes approved stopped vector4 evidence through a read-only
-projection. The native GPU execution capability is disabled. Read
-the [implementation plan](../REMOTE_RESEARCH_GATEWAY_IMPLEMENTATION.md)
-for the remaining commissioning gates.
+from a source checkout. Start with the [ChatGPT operating guide](CHATGPT.md)
+for the deployed route. Public source includes the fixture, allowlisted
+analysis, stopped evidence projection and bounded CPU studies. Native GPU
+execution requires the separately commissioned workstation adapter.
 
 ## Queue experiments across conversations
 

@@ -60,3 +60,44 @@ def test_prespecified_threshold_skips_without_dispatch(lab):
         service.tick()
     assert read(client)["changes"][-1]["reason"] == "below_threshold"
     assert len(client.call("list_jobs")[1]["items"]) == 1
+
+
+def test_review_only_releases_independent_work(lab, monkeypatch):
+    service, client, _ = lab
+    item = configure(service)
+    first, blocked, separate = post(client, 0, entries=[
+        dict(item, review_after=True), item, dict(item, independent=True)])
+    service.tick()
+    assert client.call("research_resume")[1]["pipeline"]["active_cpu_item_id"] == first
+    monkeypatch.setattr(cpu, "poll", lambda *args: dict(audit_state="verified_complete", result={}))
+    service.tick()
+    view = read(client)
+    assert view["pause_reason"] == "review_requested"
+    assert view["active_cpu_item_id"] == separate
+    assert view["items"][1]["id"] == blocked
+    assert view["items"][1]["estimated_finish_at"] is None
+    service.tick()
+    assert read(client)["waiting"] == 1
+
+
+def test_revoke_after_cpu_admission(lab):
+    service, client, _ = lab
+    item = configure(service)
+    post(client, 0, entries=[item, item])
+    service.tick()
+    policy = service.policy.load()
+    del policy["science_cpu"]
+    service.policy.path.write_bytes(wire.encode(policy))
+    service.tick()
+    view = read(client)
+    assert view["pause_reason"] == "invalid_grant"
+    assert view["waiting"] == 1 and view["recent"][0]["state"] == "failed"
+
+
+def test_followup_cannot_bypass_parent_review(lab):
+    service, client, _ = lab
+    item = configure(service)
+    parent, = post(client, 0, entries=[dict(item, review_after=True)])
+    child = dict(item, depends_on=parent, independent=True)
+    status, _ = client.call("edit_pipeline", body=edit(1, entries=[child]))
+    assert status == 422 and read(client)["waiting"] == 1

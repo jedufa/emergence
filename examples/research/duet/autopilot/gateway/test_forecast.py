@@ -68,3 +68,18 @@ def test_history_is_local_bounded_and_matched(tmp_path):
             finish(7)
         assert forecast.estimate(db, "owner", item) == dict(
             seconds=7, cap_seconds=120, method="history", samples=32)
+
+
+def test_native_startup_cost_is_paid_once(tmp_path):
+    with Coordinator(tmp_path / "store", None, clock=lambda: NOW, revision=REVISION) as service:
+        item = proposal()
+        plan, data, _ = panel.compile_fixture(item, 0, "plan-sample", NOW, REVISION)
+        service.db.execute("INSERT INTO plans VALUES(?,?,?,?,?)",
+                           (plan["id"], "owner", NOW + 600, wire.encode(plan), data))
+        job = service.add_job("owner", "grant", plan, None, item["budget"], NOW)
+        job.update(state="completed", audit_state="verified_complete")
+        job["progress"].update(elapsed_seconds=23, active_batch_seconds=3,
+                               committed_rows=8, committed_batches=3)
+        service.save_job(dict(owner="owner", id=job["id"]), job, NOW+23)
+        double = dict(item, parameters=dict(item["parameters"], founders=8))
+        assert forecast.estimate(service.db, "owner", double)["seconds"] == 26

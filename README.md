@@ -19,6 +19,8 @@ Emergence is an open-source computational laboratory for exploring how useful be
 
 </div>
 
+[Operate the Science Pipeline from ChatGPT](examples/research/duet/autopilot/gateway/CHATGPT.md) · [Inspect the live API](https://pmcontrolworkbench.com/emergence/api/v1/openapi.json)
+
 ![Conceptual visual identity for the Emergence laboratory: ecological variation connected to experimental evidence](docs/figures/emergence-lab.svg)
 
 <sub>Conceptual illustration, not simulation output. Actual release verification is documented in [VALIDATION.md](docs/release/VALIDATION.md).</sub>

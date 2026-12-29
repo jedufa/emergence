@@ -23,6 +23,7 @@ def _history(db, owner, proposal):
         ) j JOIN plans p ON p.id=j.plan_id
         WHERE p.owner=? AND j.state='completed'""", (owner, owner))
     shape, _, batches = _shape(proposal)
+    direct, scaled = [], []
     for payload, plan in recent:
         job = json.loads(payload)
         if job["audit_state"] != "verified_complete":
@@ -32,14 +33,23 @@ def _history(db, owner, proposal):
         seconds = progress["elapsed_seconds"]
         if (prior == shape and progress["assigned_rows"] == progress["committed_rows"] == rows
                 and seconds and math.isfinite(seconds) and seconds > 0):
-            yield seconds * batches / count
+            # Startup, compilation and closeout are paid once per native job.
+            # Prefer the same batch count, then extrapolate only measured batch work.
+            work = progress.get("active_batch_seconds")
+            if count == batches:
+                direct.append(seconds)
+            elif work and 0 < work <= seconds and progress.get("committed_batches") == count:
+                scaled.append(seconds - work + work * batches / count)
+            else:
+                scaled.append(seconds * batches / count)
+    yield from direct or scaled
 
 
 def estimate(db, owner, proposal, job=None, *, now=None):
     """Prefer live measurements. The sample count covers comparable historical panels.
 
-    Only the founder count may vary between comparable designs. Scaling by
-    planned batches includes startup overhead, so large extrapolations are
+    Only the founder count may vary between comparable designs. When measured,
+    startup overhead is kept separate. Large extrapolations are
     tentative. A projection above the elapsed cap is useful and stays visible.
     """
     cap = proposal["budget"]["max_elapsed_seconds"]
@@ -72,5 +82,8 @@ def estimate(db, owner, proposal, job=None, *, now=None):
                 return result
     durations = list(_history(db, owner, proposal))
     if durations:
-        result.update(seconds=math.ceil(median(durations)), method="history", samples=len(durations))
+        elapsed = (job["progress"]["elapsed_seconds"] or 0) if job and job["state"] == "running" else 0
+        remaining = math.ceil(median(durations)-elapsed)
+        if remaining > 0:
+            result.update(seconds=remaining, method="history", samples=len(durations))
     return result

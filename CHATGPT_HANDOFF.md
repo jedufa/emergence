@@ -1,9 +1,9 @@
 # Resume the Emergence investigation
 
-**CPU EIMF integration on `codex/eimf-investigator-cpu`.** Follow the
-[Investigator handoff and GPT prompt](docs/research/EIMF_Investigator_CPU_Handoff.md).
-This task stays on an isolated CPU branch. The general instructions below
-for main and the remote gateway belong to the separate research programme.
+For live work use the [Science Pipeline operating guide](examples/research/duet/autopilot/gateway/CHATGPT.md).
+Use the authorized connection to call `research_resume`, `get_pipeline` and
+`list_capabilities`. Read the item evidence before deciding what to run next.
+For the underlying CPU studies see the [Investigator handoff](docs/research/EIMF_Investigator_CPU_Handoff.md).
 
 ## Live research checkpoint · 28 December 2026
 

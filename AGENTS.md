@@ -54,6 +54,12 @@ Routine fixes need no separate escalation or extensive report. Preserve evidence
 record material corrections, and flag issues that invalidate results, compromise
 safety or privacy, or cannot be fixed within the current authorization.
 
+For remote investigations start with the [ChatGPT operating guide](examples/research/duet/autopilot/gateway/CHATGPT.md).
+Inspect both active slots and recent verified evidence. Discover CPU routes through
+`get_pipeline.cpu_templates` and GPU routes through `list_capabilities`. Include
+the research question, alternatives, prediction, falsifier and decision criteria.
+Reserve `independent` for work that can safely run through a review gate.
+
 For authorized remote Duet work use the [gateway](examples/research/duet/autopilot/gateway/README.md)
 and start with `research_resume`. Inspect the current native admission flag
 before planning GPU submissions. Use approved immutable summaries for handoff
