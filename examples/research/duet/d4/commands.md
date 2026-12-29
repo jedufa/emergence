@@ -20,6 +20,25 @@ The positive direction is rotating scattered minus fixed clustered.
 The full report adds exposure, turnover, behavior and intervention
 components. This audit cannot replay the native frames from aggregates.
 
+To check related experiments separately, use the same command with
+one of the following study names. Both use local evidence only.
+
+```sh
+python3 -BS -m tools.eiel assist d4 evidence --study pressure
+python3 -BS -m tools.eiel assist d4 evidence --study feedback
+```
+
+- `pressure` verifies how the calibrated difficulty was chosen, the
+  second set of 512 assignments and the joint transfer results for
+  two speeds. Positive differences favor permuted over ordered exposure
+  in that last comparison.
+- `feedback` checks isolated energy and direct parental contributions
+  for 161 entrants among 1,024 assigned populations. Positive values
+  favor keeping the original private observations. The selected
+  single-row tests have their own denominator. Sign balance in
+  percentage points is the fraction of winning minus losing origins,
+  including ties in the denominator. The totals are in physical units.
+
 ## Try a short replay
 
 This published pilot founder went extinct early in all four arms.
@@ -153,7 +172,8 @@ scattered addresses and an eight-tick rotation. Keep the default layout
 and period. Omit both risk options on all blocks and on any plan with
 the named `rotating_scattered` arm. The layout of the same name on
 `combined` or `hidden` supports a custom risk as shown above.
-For a registered block the short name also works in place
+Each expansion rerun compares the complete counters and state hashes
+with the shipped block. For a registered block the short name also works in place
 of a JSON file, e.g. `python3 -BS -m tools.eiel assist d4 plan b01`.
 If that name exists locally, use an explicit path like `./b01` to read
 the file, or specify `"cohort":"b01"` in a JSON request for the block.

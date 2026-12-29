@@ -2310,6 +2310,7 @@ include examples/research/duet/d4/alignment.cpp
 include examples/research/duet/d4/alternation.cpp
 include examples/research/duet/d4/alternation.md
 include examples/research/duet/d4/alternation.py
+include examples/research/duet/d4/assessments.py
 include examples/research/duet/d4/audit.py
 include examples/research/duet/d4/benchmark.cpp
 include examples/research/duet/d4/bottleneck.cpp
@@ -2688,6 +2689,12 @@ include examples/research/duet/d4/data/segregation/choices.csv
 include examples/research/duet/d4/data/segregation/development.csv
 include examples/research/duet/d4/data/segregation/receipt.json
 include examples/research/duet/d4/data/segregation/summary.json
+include examples/research/duet/d4/data/transfer288/README.md
+include examples/research/duet/d4/data/transfer288/audit.json
+include examples/research/duet/d4/data/transfer288/challenges.csv
+include examples/research/duet/d4/data/transfer288/development.csv
+include examples/research/duet/d4/data/transfer288/receipt.json
+include examples/research/duet/d4/data/transfer288/settlement.csv
 include examples/research/duet/d4/data/verification/README.md
 include examples/research/duet/d4/data/verification/rebuild/parents-build.json
 include examples/research/duet/d4/data/verification/rebuild/receipt.json

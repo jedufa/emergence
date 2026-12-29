@@ -164,6 +164,17 @@ class D4(unittest.TestCase):
         self.assertIn('1169510073',report['interventions']['narrow']['strict_hits'])
         self.assertFalse(self.work.exists())
 
+    def test_followup_evidence(self):
+        feedback=self.cli('d4','evidence','--study','feedback')
+        self.assertEqual(feedback['entrants'],161)
+        self.assertEqual(feedback['direct_births']['384']['total'],22)
+        pressure=self.cli('d4','evidence','--study','pressure')
+        self.assertEqual(pressure['risk_per_1024'],288)
+        self.assertEqual(pressure['panels']['check']['intact'],41)
+        self.assertEqual(pressure['permuted_minus_ordered']['wins'],5)
+        self.assertNotIn('detail',pressure)
+        self.assertFalse(self.work.exists())
+
     def test_pair_review_on_real_results_and_audit(self):
         from examples.research.duet.d4.expansion import archive
         raw=dict(BASE,cohort='b01')

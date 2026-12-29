@@ -4,8 +4,8 @@ from pathlib import Path
 
 def dispatch(args):
     if args.operation == "evidence":
-        from examples.research.duet.d4.expansion import archive
-        return archive.evidence(args.full)
+        from examples.research.duet.d4 import assessments
+        return assessments.evidence(args.study, args.full)
     from examples.research.duet.d4 import campaign
     return campaign.command(args)
 
@@ -17,7 +17,7 @@ def register(subparsers):
     parser.set_defaults(handler=dispatch)
     commands = parser.add_subparsers(dest="operation", required=True)
     for name, help_text in (
-        ("evidence", "audit the shipped D4 expansion tables and summarize the matched outcomes"),
+        ("evidence", "audit shipped D4 tables and summarize matched outcomes without running a world"),
         ("validate", "check a duet.d4.cpu.v1 JSON request and reservations without writing"),
         ("plan", "show matched CPU assignments and maximum work without writing"),
         ("run", "start a new campaign in a private directory outside the checkout"),
@@ -27,6 +27,9 @@ def register(subparsers):
         ("audit", "verify all native files, joins and optional Autopilot results"),
     ):
         sub = commands.add_parser(name, help=help_text, description=help_text, epilog=guide)
+        if name == "evidence":
+            sub.add_argument("--study", choices=("expansion", "feedback", "pressure"),
+                             default="expansion", help="select one matched study (default expansion)")
         if name in ("validate", "plan", "run"):
             # Keep explicit paths such as ./b01 distinct from a block shorthand.
             sub.add_argument("request", help="duet.d4.cpu.v1 JSON file or a reserved block b01 to b16")

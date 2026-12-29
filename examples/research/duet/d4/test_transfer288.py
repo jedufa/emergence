@@ -1,8 +1,11 @@
 """Verify the challenge-only change and the independent fixed-history control."""
 from copy import deepcopy
+from pathlib import Path
+import tempfile
 import unittest
 
 from . import test_pressure, transfer288 as t
+from .expansion import archive
 
 
 def fixture(living):
@@ -62,3 +65,20 @@ class Transfer(unittest.TestCase):
         value = t.summarize(rows, '')['primary']
         self.assertEqual((value['wins'], value['losses'], value['ties']), (3, 0, 1))
         self.assertEqual((value['difference_pp'], float(value['p'])), (75, 0.25))
+
+    def test_published_check(self):
+        data = t.r.HERE/'data/transfer288'
+        self.assertEqual(t.r.digest(data/'receipt.json'),
+                         '0c56990d61fe672b16e37afbdbbf994c4a4fa74c1a8df6ea175d81f45adff5b7')
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            for group in ('g1', 'g2'):
+                archive.unpack(t.r.HERE/'data/expansion'/group/'worlds', root, group, 'worlds')
+            result = t.check(root, data, t.r.HERE/'data/gradient')
+            self.assertEqual(result, t.r.assist.load(data/'audit.json'))
+            expected = {x['seed']: (x['narrow'], x['wide']) for block in t.BLOCKS
+                        for x in t.audit.rows(root/block/'circuits.csv')
+                        if x['arm'] == 'rotating_scattered' and x['phase'] == 'entry'}
+        actual = {x['seed']: (x['narrow'], x['wide']) for x in t.audit.rows(data/'development.csv')
+                  if x['history'] == 'fixed'}
+        self.assertEqual(actual, expected)
