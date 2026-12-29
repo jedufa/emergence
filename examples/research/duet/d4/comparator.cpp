@@ -164,6 +164,7 @@ void test_contrast(const Arena& src,const Census& meter,const Layout& environmen
 }
 }
 
+#ifndef D4_CONTRAST_ONLY
 int main(int argc,char** argv) {
     const bool wide=argc==6 && std::string(argv[5])=="wide";
     const bool expanded=wide || (argc==6 && std::string(argv[5])=="all");
@@ -200,3 +201,4 @@ int main(int argc,char** argv) {
     }
     return std::cout.flush() ? 0 : 1;
 }
+#endif
