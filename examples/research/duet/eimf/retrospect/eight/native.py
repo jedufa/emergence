@@ -80,23 +80,35 @@ def _driver(repeat):
     return warm + _read("scan.hpp") + "\nvoid branch(" + branch
 
 
+def compile_at(root, tables, repeat, instrument=None):
+    source_text = _driver(repeat)
+    if instrument:
+        source_text = instrument(source_text)
+    program = source_text.encode()
+    header = _header(tables).encode()
+    (root / "rules.hpp").write_bytes(header)
+    source = root / "scan.cpp"
+    source.write_bytes(program)
+    binary = root / "scan"
+    flags = ["-DEARLY"] if repeat else []
+    subprocess.run(["c++", "-std=c++17", "-O3", *flags, source, "-o", binary],
+                   check=True, timeout=180, capture_output=True)
+    return binary, sha256(program + header).hexdigest()
+
+
 def run(pool, tables):
     expected = pins()
     require(type(pool) is int and pool in expected, "OUT_OF_SCOPE")
     repeat = pool >= 9300000
-    program = _driver(repeat).encode()
-    header = _header(tables).encode()
     with TemporaryDirectory(prefix="eight-") as directory:
-        root = Path(directory)
-        (root / "rules.hpp").write_bytes(header)
-        source = root / "scan.cpp"
-        source.write_bytes(program)
-        binary = root / "scan"
-        flags = ["-DEARLY"] if repeat else []
-        subprocess.run(["c++", "-std=c++17", "-O3", *flags, source, "-o", binary],
-                       check=True, timeout=180, capture_output=True)
+        binary, digest = compile_at(Path(directory), tables, repeat)
         data = subprocess.run([binary, str(pool), str(pool + 1)], check=True,
                               timeout=180, capture_output=True).stdout
+    return decode(pool, data, expected, digest)
+
+
+def decode(pool, data, expected, instrumented):
+    repeat = pool >= 9300000
     rows = data.splitlines(keepends=True)
     records = [r for r in rows if r.startswith((b"G ", b"H "))]
     census = [r for r in rows if not r.startswith((b"G ", b"H "))]
@@ -106,6 +118,6 @@ def run(pool, tables):
         require(b"".join(census) == _read("fixtures/9300249.txt").encode())
     evidence = dict(pool=pool, census_rows_matched=9, census_sha256=digest,
                     source_sha256=REPEAT_SHA if repeat else PINS["fixtures/original0.cpp"],
-                    instrumented_sha256=sha256(program + header).hexdigest(),
+                    instrumented_sha256=instrumented,
                     rules_sha256=PINS["fixtures/rules.json"], early=repeat)
     return evidence, [r.decode().split() for r in census], [r.decode().split() for r in records]
