@@ -74,11 +74,55 @@ done
 python3 -BS -m "$P.placement" "$WORK/pilot" "$WORK/discovery" "$WORK/placement"
 ```
 
-The cohort names here refer to replay of existing evidence. The
+The describe command audits the published rows. Use
+`describe.describe(Path(path), cohort)` to summarize a newly created
+directory. The cohort names here refer to replay of existing evidence. The
 64 additional replication founders have never been opened by this route.
 Tests across histories and interventions are dependent within a founder.
 The [preliminary control error](data/pilot/challenge/README.md) has its
 own superseded rows. Do not concatenate those with corrected outputs.
+
+## Transfer and geometry
+
+Use the work directories created above. The garden and transplant
+read the separately verified history entry frames. The exception
+diagnostic reads a verified geometry table from a subdirectory named
+`structure`. The two independent calibration builds have already run.
+No production campaign is dispatched by these commands.
+
+```sh
+for cohort in pilot discovery; do
+    parent="$WORK/$cohort"
+    history="$WORK/$cohort-histories"
+    python3 -BS -m "$P.garden" "$history" "$WORK/$cohort-garden" "$cohort" --jobs 3
+    python3 -BS -m "$P.transplant" "$parent" "$cohort" "$history" "$WORK/$cohort-transplant" --jobs 5
+    python3 -BS -m "$P.structure" "$parent" "$parent/structure" "$cohort" --jobs 5
+    python3 -BS -m "$P.exceptions" "$parent" "$cohort" "$WORK/$cohort-exceptions" --jobs 3
+    for study in garden transplant structure exceptions; do
+        source="$WORK/$cohort-$study"
+        if [ "$study" = structure ]; then source="$parent/structure"; fi
+        cmp "$source/$study.csv" "$D/data/$cohort/$study/$study.csv"
+    done
+    python3 -BS -m "$P.comparisons" "$cohort"
+done
+```
+
+The [original development driver](https://github.com/jedufa/emergence/blob/baf6a8f76ee712282d7df24b82afcec720846887/examples/research/duet/d4/histories.cpp)
+was factored into [shared code](upbringing.hpp) after the first history
+runs. Source lists and binaries are expected to differ. The stored
+assignment rows and canonical state digests are the replay targets.
+The growth adjustment, sensor plumbing, observation and simulation model
+are unchanged. Timings and source receipts are run-specific. Transplants
+copy exactly bytes 2,240 through 23,743 inclusive and header words 6–9
+and 19–21 from a within-origin donor. The Python supervisor independently
+reconstructs the expected byte string. Occupancy stays with the recipient.
+
+The normal D4 model supports sealed local continuation. The extra history,
+geometry, isolation and transplant drivers are bounded diagnostic replays
+from their recorded parents. Their boundary frames are verification data,
+not mid-intervention restart points. The `history` arm and test schedule
+are required to reproduce them. No raw image may be silently substituted
+for a sealed normal save.
 
 ## Model boundaries and fields
 

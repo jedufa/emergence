@@ -104,3 +104,13 @@ persistence. Two unusual successes motivate transfer controls. The
 [Clean individual tests](GARDEN.md) are separate. The original history
 code is preserved at `baf6a8f`. The current harness shares the same
 schedule and development code with the transplant test.
+
+## Common garden
+
+[Population histories and structure](data/discovery/histories/README.md)
+are archived at `79b9f67`. [The isolated carriers](data/discovery/garden/README.md)
+from moving histories passed all three rules more often in the discovery
+sample. Older readings were dispensable for the aggregate pattern. The
+set of places where at least one carrier could do this scarcely changed.
+The environment swap and [exception controls](EXCEPTIONS.md) test the
+same ambiguity in whole populations.

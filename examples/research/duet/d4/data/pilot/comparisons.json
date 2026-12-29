@@ -1,0 +1,413 @@
+{
+  "moving": {
+    "origins": 6,
+    "exposures": 18,
+    "intact_minus_latest": {
+      "higher": 1,
+      "lower": 2,
+      "tied": 3,
+      "mean": 0.0,
+      "unadjusted_sign_p": 1.0
+    },
+    "ticks_difference": {
+      "higher": 1,
+      "lower": 2,
+      "tied": 3,
+      "mean": -230.5,
+      "unadjusted_sign_p": 1.0
+    },
+    "median_risk": {
+      "sham": 0.06485746081801132,
+      "ordered": 0.24181341979145918,
+      "permuted": 0.2639342931570131
+    }
+  },
+  "history_medians": {
+    "fixed": {
+      "development": {
+        "active": 512,
+        "ticks": 57600,
+        "births": 222532,
+        "earned": 25819025,
+        "lost": 1376469,
+        "median_risk": 0.017395090320740745
+      },
+      "return": {
+        "active": 411,
+        "ticks": 14400,
+        "births": 72483,
+        "earned": 5566192,
+        "lost": 1069404,
+        "median_risk": 0.0671066616160183
+      },
+      "front": {
+        "active": 312,
+        "ticks": 14400,
+        "births": 41344,
+        "earned": 3668427,
+        "lost": 1262686,
+        "median_risk": 0.25730695777649565
+      },
+      "remap": {
+        "active": 0,
+        "ticks": 3134,
+        "births": 3840,
+        "earned": 377477,
+        "lost": 157708,
+        "median_risk": 0.28096383497931504
+      }
+    },
+    "ordered": {
+      "development": {
+        "active": 512,
+        "ticks": 57600,
+        "births": 201851,
+        "earned": 24246219,
+        "lost": 2555571,
+        "median_risk": 0.09464388333893417
+      },
+      "return": {
+        "active": 436,
+        "ticks": 14400,
+        "births": 72718,
+        "earned": 5791162,
+        "lost": 1096644,
+        "median_risk": 0.0631793265263443
+      },
+      "front": {
+        "active": 171,
+        "ticks": 14400,
+        "births": 26362,
+        "earned": 2734100,
+        "lost": 687884,
+        "median_risk": 0.23720918094759197
+      },
+      "remap": {
+        "active": 0,
+        "ticks": 2312,
+        "births": 2536,
+        "earned": 237017,
+        "lost": 98332,
+        "median_risk": 0.29505736881889055
+      }
+    },
+    "permuted": {
+      "development": {
+        "active": 512,
+        "ticks": 57600,
+        "births": 200672,
+        "earned": 24671295,
+        "lost": 2630663,
+        "median_risk": 0.09830308805486708
+      },
+      "return": {
+        "active": 438,
+        "ticks": 14400,
+        "births": 72659,
+        "earned": 5701451,
+        "lost": 1086862,
+        "median_risk": 0.06881621207116073
+      },
+      "front": {
+        "active": 233,
+        "ticks": 14400,
+        "births": 27835,
+        "earned": 2632273,
+        "lost": 874921,
+        "median_risk": 0.24099519776880163
+      },
+      "remap": {
+        "active": 0,
+        "ticks": 1988,
+        "births": 1845,
+        "earned": 201634,
+        "lost": 77459,
+        "median_risk": 0.30152916086142384
+      }
+    }
+  },
+  "garden": {
+    "intact": {
+      "fixed": {
+        "alive_all": 23,
+        "alive_same_sites": 6,
+        "alive_mixed_sites": 8,
+        "gained_all": 20,
+        "gained_same_sites": 6,
+        "gained_mixed_sites": 8,
+        "return": 88,
+        "front": 63,
+        "remap": 49,
+        "changed": 0,
+        "ticks": 49474,
+        "alive": 200,
+        "living_energy": 43647,
+        "net": 30632,
+        "paid": 510,
+        "travel": 7332,
+        "moves": 1852,
+        "gathers": 20800,
+        "feedback": 20569,
+        "negative": 4394,
+        "origins": 5,
+        "alive_without_moves": 13,
+        "alive_origins": 4,
+        "alive_subjects": 19,
+        "alive_multiple_sites": 4,
+        "gained_without_moves": 11,
+        "gained_origins": 4,
+        "gained_subjects": 16,
+        "gained_multiple_sites": 4
+      },
+      "ordered": {
+        "alive_all": 20,
+        "alive_same_sites": 7,
+        "alive_mixed_sites": 7,
+        "gained_all": 17,
+        "gained_same_sites": 7,
+        "gained_mixed_sites": 7,
+        "return": 71,
+        "front": 59,
+        "remap": 38,
+        "changed": 0,
+        "ticks": 44968,
+        "alive": 168,
+        "living_energy": 38727,
+        "net": 27994,
+        "paid": 721,
+        "travel": 8278,
+        "moves": 1913,
+        "gathers": 20912,
+        "feedback": 20647,
+        "negative": 4645,
+        "origins": 5,
+        "alive_without_moves": 17,
+        "alive_origins": 4,
+        "alive_subjects": 16,
+        "alive_multiple_sites": 4,
+        "gained_without_moves": 14,
+        "gained_origins": 4,
+        "gained_subjects": 15,
+        "gained_multiple_sites": 2,
+        "vs_fixed": {
+          "alive_all": {
+            "higher": 1,
+            "lower": 3,
+            "tied": 1,
+            "mean": -0.6,
+            "unadjusted_sign_p": 0.625
+          },
+          "gained_all": {
+            "higher": 1,
+            "lower": 3,
+            "tied": 1,
+            "mean": -0.6,
+            "unadjusted_sign_p": 0.625
+          },
+          "living_energy": {
+            "higher": 1,
+            "lower": 4,
+            "tied": 0,
+            "mean": -984.0,
+            "unadjusted_sign_p": 0.375
+          }
+        }
+      },
+      "permuted": {
+        "alive_all": 23,
+        "alive_same_sites": 7,
+        "alive_mixed_sites": 8,
+        "gained_all": 21,
+        "gained_same_sites": 7,
+        "gained_mixed_sites": 8,
+        "return": 83,
+        "front": 70,
+        "remap": 50,
+        "changed": 0,
+        "ticks": 50023,
+        "alive": 203,
+        "living_energy": 47867,
+        "net": 33914,
+        "paid": 614,
+        "travel": 7845,
+        "moves": 1913,
+        "gathers": 20823,
+        "feedback": 20578,
+        "negative": 4515,
+        "origins": 5,
+        "alive_without_moves": 19,
+        "alive_origins": 4,
+        "alive_subjects": 16,
+        "alive_multiple_sites": 7,
+        "gained_without_moves": 18,
+        "gained_origins": 4,
+        "gained_subjects": 16,
+        "gained_multiple_sites": 5,
+        "vs_fixed": {
+          "alive_all": {
+            "higher": 2,
+            "lower": 1,
+            "tied": 2,
+            "mean": 0.0,
+            "unadjusted_sign_p": 1.0
+          },
+          "gained_all": {
+            "higher": 2,
+            "lower": 1,
+            "tied": 2,
+            "mean": 0.2,
+            "unadjusted_sign_p": 1.0
+          },
+          "living_energy": {
+            "higher": 2,
+            "lower": 3,
+            "tied": 0,
+            "mean": 844.0,
+            "unadjusted_sign_p": 1.0
+          }
+        }
+      }
+    },
+    "latest": {
+      "fixed": {
+        "alive_all": 23,
+        "alive_same_sites": 6,
+        "alive_mixed_sites": 8,
+        "gained_all": 20,
+        "gained_same_sites": 6,
+        "gained_mixed_sites": 8,
+        "return": 86,
+        "front": 63,
+        "remap": 49,
+        "changed": 17,
+        "ticks": 49195,
+        "alive": 198,
+        "living_energy": 43455,
+        "net": 30444,
+        "paid": 498,
+        "travel": 7540,
+        "moves": 1905,
+        "gathers": 21029,
+        "feedback": 20794,
+        "negative": 4529,
+        "origins": 5,
+        "alive_without_moves": 13,
+        "alive_origins": 4,
+        "alive_subjects": 19,
+        "alive_multiple_sites": 4,
+        "gained_without_moves": 11,
+        "gained_origins": 4,
+        "gained_subjects": 16,
+        "gained_multiple_sites": 4
+      },
+      "ordered": {
+        "alive_all": 21,
+        "alive_same_sites": 7,
+        "alive_mixed_sites": 7,
+        "gained_all": 18,
+        "gained_same_sites": 7,
+        "gained_mixed_sites": 7,
+        "return": 73,
+        "front": 58,
+        "remap": 39,
+        "changed": 20,
+        "ticks": 45109,
+        "alive": 170,
+        "living_energy": 38453,
+        "net": 27734,
+        "paid": 726,
+        "travel": 7736,
+        "moves": 1796,
+        "gathers": 20210,
+        "feedback": 19946,
+        "negative": 4377,
+        "origins": 5,
+        "alive_without_moves": 18,
+        "alive_origins": 4,
+        "alive_subjects": 17,
+        "alive_multiple_sites": 4,
+        "gained_without_moves": 15,
+        "gained_origins": 4,
+        "gained_subjects": 16,
+        "gained_multiple_sites": 2,
+        "vs_fixed": {
+          "alive_all": {
+            "higher": 1,
+            "lower": 3,
+            "tied": 1,
+            "mean": -0.4,
+            "unadjusted_sign_p": 0.625
+          },
+          "gained_all": {
+            "higher": 1,
+            "lower": 3,
+            "tied": 1,
+            "mean": -0.4,
+            "unadjusted_sign_p": 0.625
+          },
+          "living_energy": {
+            "higher": 1,
+            "lower": 4,
+            "tied": 0,
+            "mean": -1000.4,
+            "unadjusted_sign_p": 0.375
+          }
+        }
+      },
+      "permuted": {
+        "alive_all": 23,
+        "alive_same_sites": 7,
+        "alive_mixed_sites": 8,
+        "gained_all": 21,
+        "gained_same_sites": 7,
+        "gained_mixed_sites": 8,
+        "return": 83,
+        "front": 70,
+        "remap": 50,
+        "changed": 9,
+        "ticks": 50000,
+        "alive": 203,
+        "living_energy": 47741,
+        "net": 33788,
+        "paid": 614,
+        "travel": 7845,
+        "moves": 1913,
+        "gathers": 20828,
+        "feedback": 20583,
+        "negative": 4512,
+        "origins": 5,
+        "alive_without_moves": 19,
+        "alive_origins": 4,
+        "alive_subjects": 16,
+        "alive_multiple_sites": 7,
+        "gained_without_moves": 18,
+        "gained_origins": 4,
+        "gained_subjects": 16,
+        "gained_multiple_sites": 5,
+        "vs_fixed": {
+          "alive_all": {
+            "higher": 2,
+            "lower": 1,
+            "tied": 2,
+            "mean": 0.0,
+            "unadjusted_sign_p": 1.0
+          },
+          "gained_all": {
+            "higher": 2,
+            "lower": 1,
+            "tied": 2,
+            "mean": 0.2,
+            "unadjusted_sign_p": 1.0
+          },
+          "living_energy": {
+            "higher": 2,
+            "lower": 3,
+            "tied": 0,
+            "mean": 857.2,
+            "unadjusted_sign_p": 1.0
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "front": {
+    "donor": {
+      "ordered": {
+        "higher": 2,
+        "lower": 2,
+        "mean": -0.06666666666666667,
+        "tied": 1
+      },
+      "permuted": {
+        "higher": 2,
+        "lower": 2,
+        "mean": 0.0,
+        "tied": 1
+      }
+    },
+    "occupied": {
+      "fixed": {
+        "fixed": 5,
+        "ordered": 2,
+        "permuted": 3
+      },
+      "ordered": {
+        "fixed": 3,
+        "ordered": 3,
+        "permuted": 4
+      },
+      "permuted": {
+        "fixed": 3,
+        "ordered": 5,
+        "permuted": 4
+      }
+    },
+    "origins": 5,
+    "recipient": {
+      "ordered": {
+        "higher": 0,
+        "lower": 0,
+        "mean": 0.0,
+        "tied": 5
+      },
+      "permuted": {
+        "higher": 2,
+        "lower": 1,
+        "mean": 0.13333333333333333,
+        "tied": 2
+      }
+    }
+  },
+  "remap": {
+    "donor": {
+      "ordered": {
+        "higher": 0,
+        "lower": 2,
+        "mean": -0.13333333333333333,
+        "tied": 3
+      },
+      "permuted": {
+        "higher": 0,
+        "lower": 2,
+        "mean": -0.26666666666666666,
+        "tied": 3
+      }
+    },
+    "occupied": {
+      "fixed": {
+        "fixed": 2,
+        "ordered": 2,
+        "permuted": 1
+      },
+      "ordered": {
+        "fixed": 2,
+        "ordered": 1,
+        "permuted": 1
+      },
+      "permuted": {
+        "fixed": 2,
+        "ordered": 1,
+        "permuted": 0
+      }
+    },
+    "origins": 5,
+    "recipient": {
+      "ordered": {
+        "higher": 0,
+        "lower": 1,
+        "mean": -0.06666666666666667,
+        "tied": 4
+      },
+      "permuted": {
+        "higher": 0,
+        "lower": 1,
+        "mean": -0.13333333333333333,
+        "tied": 4
+      }
+    }
+  }
+}

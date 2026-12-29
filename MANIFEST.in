@@ -2295,6 +2295,7 @@ include examples/research/duet/compare.cpp
 include examples/research/duet/compare.py
 include examples/research/duet/components.cpp
 include examples/research/duet/components.py
+include examples/research/duet/d4/EXCEPTIONS.md
 include examples/research/duet/d4/GARDEN.md
 include examples/research/duet/d4/HANDOFF.md
 include examples/research/duet/d4/HISTORIES.md
@@ -2309,6 +2310,7 @@ include examples/research/duet/d4/build.py
 include examples/research/duet/d4/calibrate.cpp
 include examples/research/duet/d4/calibration.py
 include examples/research/duet/d4/checks.cpp
+include examples/research/duet/d4/comparisons.py
 include examples/research/duet/d4/data/calibration/README.md
 include examples/research/duet/d4/data/calibration/summary.csv
 include examples/research/duet/d4/data/calibration/trials.csv
@@ -2322,7 +2324,12 @@ include examples/research/duet/d4/data/discovery/challenge/audit.json
 include examples/research/duet/d4/data/discovery/challenge/challenges.csv
 include examples/research/duet/d4/data/discovery/challenge/elapsed.json
 include examples/research/duet/d4/data/discovery/challenge/receipt.json
+include examples/research/duet/d4/data/discovery/comparisons.json
 include examples/research/duet/d4/data/discovery/elapsed.json
+include examples/research/duet/d4/data/discovery/garden/README.md
+include examples/research/duet/d4/data/discovery/garden/founders.csv
+include examples/research/duet/d4/data/discovery/garden/garden.csv
+include examples/research/duet/d4/data/discovery/garden/receipt.json
 include examples/research/duet/d4/data/discovery/histories/README.md
 include examples/research/duet/d4/data/discovery/histories/audit.json
 include examples/research/duet/d4/data/discovery/histories/histories.csv
@@ -2351,6 +2358,13 @@ include examples/research/duet/d4/data/pilot/challenge/challenges.csv
 include examples/research/duet/d4/data/pilot/challenge/elapsed.json
 include examples/research/duet/d4/data/pilot/challenge/receipt.json
 include examples/research/duet/d4/data/pilot/challenge/superseded.csv
+include examples/research/duet/d4/data/pilot/comparisons.json
+include examples/research/duet/d4/data/pilot/exceptions/audit.json
+include examples/research/duet/d4/data/pilot/exceptions/exceptions.csv
+include examples/research/duet/d4/data/pilot/exceptions/receipt.json
+include examples/research/duet/d4/data/pilot/garden/founders.csv
+include examples/research/duet/d4/data/pilot/garden/garden.csv
+include examples/research/duet/d4/data/pilot/garden/receipt.json
 include examples/research/duet/d4/data/pilot/histories/audit.json
 include examples/research/duet/d4/data/pilot/histories/histories.csv
 include examples/research/duet/d4/data/pilot/histories/receipt.json
@@ -2366,6 +2380,9 @@ include examples/research/duet/d4/data/pilot/seasonal-screen.csv
 include examples/research/duet/d4/data/pilot/structure/audit.json
 include examples/research/duet/d4/data/pilot/structure/receipt.json
 include examples/research/duet/d4/data/pilot/structure/structure.csv
+include examples/research/duet/d4/data/pilot/transplant/audit.json
+include examples/research/duet/d4/data/pilot/transplant/receipt.json
+include examples/research/duet/d4/data/pilot/transplant/transplant.csv
 include examples/research/duet/d4/data/placement/README.md
 include examples/research/duet/d4/data/placement/alignment.csv
 include examples/research/duet/d4/data/placement/openings.csv
@@ -2378,7 +2395,12 @@ include examples/research/duet/d4/data/witness/fresh.csv
 include examples/research/duet/d4/data/witness/interruptions.csv
 include examples/research/duet/d4/describe.py
 include examples/research/duet/d4/ecology.hpp
+include examples/research/duet/d4/exceptions.cpp
+include examples/research/duet/d4/exceptions.py
 include examples/research/duet/d4/follow.py
+include examples/research/duet/d4/garden.cpp
+include examples/research/duet/d4/garden.py
+include examples/research/duet/d4/garden_verify.py
 include examples/research/duet/d4/histories.cpp
 include examples/research/duet/d4/histories.py
 include examples/research/duet/d4/native.hpp

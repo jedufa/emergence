@@ -7,7 +7,7 @@ import sys
 import tempfile
 import unittest
 
-from . import audit, calibration, describe, run as r
+from . import audit, calibration, comparisons, describe, garden_verify, structure, run as r
 
 DATA = r.HERE/'data'
 
@@ -66,9 +66,31 @@ class D4Evidence(unittest.TestCase):
             parent = DATA/cohort
             for kind in ('challenge', 'individuals', 'histories'):
                 folder = parent/kind
-                if folder.exists():
-                    self.assertEqual(audit.audit(parent, cohort, folder, kind),
-                                     json.loads((folder/'audit.json').read_text()))
+                self.assertEqual(audit.audit(parent, cohort, folder, kind),
+                                 json.loads((folder/'audit.json').read_text()))
+            self.assertEqual(structure.audit(parent, cohort, parent/'structure'),
+                             json.loads((parent/'structure/audit.json').read_text()))
+            self.assertEqual(comparisons.compare(parent),
+                             json.loads((parent/'comparisons.json').read_text()))
+
+    def test_inherited_survivors(self):
+        for cohort, total, paid, stationary, risk in (
+                ('pilot', 288769, 3683, 149759, 23519),
+                ('discovery', 1282622, 18724, 651799, 123454)):
+            counts = garden_verify.check(DATA/cohort/'garden')
+            self.assertEqual((counts['decisions'], counts['paid'], counts['stationary_decisions'],
+                              counts['stationary_risk']), (total, paid, stationary, risk))
+
+    def test_wrong_early_loss_and_hazard(self):
+        for cohort in r.COHORTS:
+            parent = DATA/cohort
+            base = {x['seed']:x for x in audit.rows(parent/'results.csv') if x['arm']=='combined'}
+            records = audit.rows(parent/'histories/histories.csv')
+            early = next(x for x in records if x['status']=='lost_before_fork')
+            late = next(x for x in records if x['test']=='remap')
+            for x, change in [(early, dict(status='observed')), (late, dict(risk='-1'))]:
+                with self.assertRaises(ValueError):
+                    audit.check_history(dict(x, **change), base[x['seed']])
 
     def test_physics(self):
         with tempfile.TemporaryDirectory() as work:
