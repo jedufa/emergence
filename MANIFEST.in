@@ -2445,6 +2445,10 @@ include examples/research/duet/d4/data/focal/README.md
 include examples/research/duet/d4/data/focal/audit.json
 include examples/research/duet/d4/data/focal/communities.csv
 include examples/research/duet/d4/data/focal/receipt.json
+include examples/research/duet/d4/data/gradient/calibration/audit.json
+include examples/research/duet/d4/data/gradient/calibration/copies.csv
+include examples/research/duet/d4/data/gradient/calibration/receipt.json
+include examples/research/duet/d4/data/gradient/calibration/replay.csv
 include examples/research/duet/d4/data/held_loop/README.md
 include examples/research/duet/d4/data/held_loop/populations.csv
 include examples/research/duet/d4/data/held_loop/receipt.json
@@ -2689,6 +2693,7 @@ include examples/research/duet/d4/native_check.py
 include examples/research/duet/d4/observe.hpp
 include examples/research/duet/d4/paired.md
 include examples/research/duet/d4/paired.py
+include examples/research/duet/d4/parents.md
 include examples/research/duet/d4/persistence.cpp
 include examples/research/duet/d4/persistence.md
 include examples/research/duet/d4/persistence.py
@@ -2747,7 +2752,9 @@ include examples/research/duet/d4/test_pressure_archive.py
 include examples/research/duet/d4/test_replication.py
 include examples/research/duet/d4/test_review.py
 include examples/research/duet/d4/test_temporal.py
+include examples/research/duet/d4/test_transfer288.py
 include examples/research/duet/d4/transfer288.md
+include examples/research/duet/d4/transfer288.py
 include examples/research/duet/d4/transplant.cpp
 include examples/research/duet/d4/transplant.py
 include examples/research/duet/d4/upbringing.hpp
