@@ -47,3 +47,14 @@ The [three-row witness](data/witness/README.md) shows that the unmodified
 controller class can use energy history. Even this designed case sometimes
 reacts to its own travel bill. Do not equate history dependence with a
 benefit or a learned rule.
+
+## Discovery checkpoint
+
+[256 reference worlds](data/discovery/README.md) at `fe5710f` establish a
+large population difference with persistent hazards. The [witness and
+verification](data/witness/README.md) were published at `5951295`.
+The original label `emit` is action 6, an attack attempt. Preserve the
+v1 raw bytes. Read via the corrected descriptor. Follow-ups include
+relocating quality, changing history at scoring, and direct assessment of
+the same individuals. Early high survival on a new field cannot establish
+learning or transfer to a new rule family.

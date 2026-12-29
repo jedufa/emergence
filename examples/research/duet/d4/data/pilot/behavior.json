@@ -1,0 +1,118 @@
+{
+  "baseline": {
+    "assigned": 16,
+    "reproductive": 16,
+    "at2400": 1,
+    "at4800": 1,
+    "entry": 1,
+    "survived": 0,
+    "survival_wilson_pct": [
+      0,
+      19.36
+    ],
+    "median_ticks": 678.5,
+    "median_births": 21.5,
+    "median_action_entropy_bits": 2.0374,
+    "median_distinct_harvest_sites": 249.0,
+    "entrant_only": {
+      "occupied_hazard": 0.14061595,
+      "returned_among_repeats": 0.00055659,
+      "repeat_among_attempts": 0.87572684,
+      "gather_after_good": 0.38794336,
+      "gather_after_bad": 0.38255615,
+      "more_gather_after_bad": 0,
+      "favors_more": 1,
+      "gain_more": 0,
+      "median_longest_parent_path": 717,
+      "max_longest_parent_path": 717
+    }
+  },
+  "regeneration": {
+    "assigned": 16,
+    "reproductive": 16,
+    "at2400": 1,
+    "at4800": 0,
+    "entry": 0,
+    "survived": 0,
+    "survival_wilson_pct": [
+      0,
+      19.36
+    ],
+    "median_ticks": 591.0,
+    "median_births": 17.5,
+    "median_action_entropy_bits": 2.02665,
+    "median_distinct_harvest_sites": 245.5,
+    "entrant_only": {
+      "occupied_hazard": null,
+      "returned_among_repeats": null,
+      "repeat_among_attempts": null,
+      "gather_after_good": null,
+      "gather_after_bad": null,
+      "more_gather_after_bad": 0,
+      "favors_more": 0,
+      "gain_more": 0,
+      "median_longest_parent_path": null,
+      "max_longest_parent_path": null
+    }
+  },
+  "hidden": {
+    "assigned": 16,
+    "reproductive": 16,
+    "at2400": 6,
+    "at4800": 4,
+    "entry": 4,
+    "survived": 4,
+    "survival_wilson_pct": [
+      10.18,
+      49.5
+    ],
+    "median_ticks": 731.5,
+    "median_births": 35.5,
+    "median_action_entropy_bits": 1.91672,
+    "median_distinct_harvest_sites": 280.5,
+    "entrant_only": {
+      "occupied_hazard": 0.02629414,
+      "returned_among_repeats": 0.00034972,
+      "repeat_among_attempts": 0.88898562,
+      "gather_after_good": 0.32730356,
+      "gather_after_bad": 0.77608754,
+      "more_gather_after_bad": 4,
+      "favors_more": 4,
+      "gain_more": 0,
+      "median_longest_parent_path": 963.5,
+      "max_longest_parent_path": 1012
+    }
+  },
+  "combined": {
+    "assigned": 16,
+    "reproductive": 16,
+    "at2400": 5,
+    "at4800": 5,
+    "entry": 5,
+    "survived": 5,
+    "survival_wilson_pct": [
+      14.16,
+      55.6
+    ],
+    "median_ticks": 736.0,
+    "median_births": 27.0,
+    "median_action_entropy_bits": 1.96924,
+    "median_distinct_harvest_sites": 265.5,
+    "entrant_only": {
+      "occupied_hazard": 0.0266694,
+      "returned_among_repeats": 0.00050467,
+      "repeat_among_attempts": 0.93100541,
+      "gather_after_good": 0.26670413,
+      "gather_after_bad": 0.79039648,
+      "more_gather_after_bad": 5,
+      "favors_more": 5,
+      "gain_more": 0,
+      "median_longest_parent_path": 957,
+      "max_longest_parent_path": 998
+    }
+  },
+  "independent_origins": {
+    "entry_active": 7,
+    "active": 6
+  }
+}
