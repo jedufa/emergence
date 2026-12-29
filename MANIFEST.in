@@ -2407,6 +2407,11 @@ include examples/research/duet/d4/data/discovery/wide/cases.csv
 include examples/research/duet/d4/data/discovery/wide/census.csv
 include examples/research/duet/d4/data/discovery/wide/development.csv
 include examples/research/duet/d4/data/discovery/wide/receipt.json
+include examples/research/duet/d4/data/exceptional/README.md
+include examples/research/duet/d4/data/exceptional/copies.csv
+include examples/research/duet/d4/data/exceptional/development.csv
+include examples/research/duet/d4/data/exceptional/lineage.csv
+include examples/research/duet/d4/data/exceptional/receipt.json
 include examples/research/duet/d4/data/expansion/README.md
 include examples/research/duet/d4/data/expansion/g1/interventions/index.json
 include examples/research/duet/d4/data/expansion/g1/interventions/narrow-cases.csv
@@ -2594,7 +2599,9 @@ include examples/research/duet/d4/data/witness/fresh.csv
 include examples/research/duet/d4/data/witness/interruptions.csv
 include examples/research/duet/d4/describe.py
 include examples/research/duet/d4/ecology.hpp
+include examples/research/duet/d4/exceptional.cpp
 include examples/research/duet/d4/exceptional.md
+include examples/research/duet/d4/exceptional.py
 include examples/research/duet/d4/exceptions.cpp
 include examples/research/duet/d4/exceptions.py
 include examples/research/duet/d4/expansion/ALTERNATING.md
@@ -2742,6 +2749,7 @@ include examples/research/duet/d4/test_admission.py
 include examples/research/duet/d4/test_alternation.py
 include examples/research/duet/d4/test_archive.py
 include examples/research/duet/d4/test_evidence.py
+include examples/research/duet/d4/test_exceptional.py
 include examples/research/duet/d4/test_functional.py
 include examples/research/duet/d4/test_held_loop.py
 include examples/research/duet/d4/test_isolated_loop.py

@@ -82,8 +82,8 @@
   },
   {
    "path":"MANIFEST.in",
-   "sha256":"296037681c8d88851baf379eb028d14f8a1b9788715dc748f28970e5c59c9195",
-   "bytes":456284,
+   "sha256":"a9a10aa385931adfa4bc75827b5dbd39b8a4e4f660a087f814e366f6f06a9ce5",
+   "bytes":456754,
    "attribution":"eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
   },
   {
@@ -14445,6 +14445,36 @@
    "attribution":"eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
   },
   {
+   "path":"examples/research/duet/d4/data/exceptional/README.md",
+   "sha256":"f03b8dba3f0f1f8c8229dec2764355d387c5e5c02fcbeea053d2ced78df13f91",
+   "bytes":6797,
+   "attribution":"eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+  },
+  {
+   "path":"examples/research/duet/d4/data/exceptional/copies.csv",
+   "sha256":"26f8ac4c0c052322247ce3591079fad10463b5614485c4e865011a9f0d5f3cbf",
+   "bytes":20874,
+   "attribution":"eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+  },
+  {
+   "path":"examples/research/duet/d4/data/exceptional/development.csv",
+   "sha256":"617c73786e8e071cdec950301ec6888ab8fdad07b2296b142657727b4d54cfc4",
+   "bytes":601,
+   "attribution":"eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+  },
+  {
+   "path":"examples/research/duet/d4/data/exceptional/lineage.csv",
+   "sha256":"2a3d536879812c0480afe241faa26ed5fe664ebc2015680cfa1059f3ee6186bc",
+   "bytes":2194,
+   "attribution":"eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+  },
+  {
+   "path":"examples/research/duet/d4/data/exceptional/receipt.json",
+   "sha256":"847170c316f32d9f73f71acef4dbc3643b11290c3f760b3e5fa0afcf4fc34a01",
+   "bytes":1201,
+   "attribution":"eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+  },
+  {
    "path":"examples/research/duet/d4/data/expansion/README.md",
    "sha256":"512f96c1bf61258efd0683ce3e76ecbce851b76d958cb6281ecc783e5b8e88f9",
    "bytes":4963,
@@ -15567,9 +15597,21 @@
    "attribution":"eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
   },
   {
+   "path":"examples/research/duet/d4/exceptional.cpp",
+   "sha256":"f90be74263df5b03203550bb119dabe902ec987d0c7562c894fc1df58f369288",
+   "bytes":10160,
+   "attribution":"eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+  },
+  {
    "path":"examples/research/duet/d4/exceptional.md",
    "sha256":"4df762c2ffca13aaae457ce984a540d531637ca8a26deac35b659e57f3117615",
    "bytes":5596,
+   "attribution":"eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+  },
+  {
+   "path":"examples/research/duet/d4/exceptional.py",
+   "sha256":"09efb9f1fbcdf3c8e7657a63a4dce3b310b93bafa2aff928491fd4b009eda17b",
+   "bytes":15304,
    "attribution":"eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
   },
   {
@@ -16452,6 +16494,12 @@
    "path":"examples/research/duet/d4/test_evidence.py",
    "sha256":"2bf2882a89bdd4cbf4f0679610bb8ad5a6a0baf91239d02754193adf253c9bf4",
    "bytes":8215,
+   "attribution":"eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+  },
+  {
+   "path":"examples/research/duet/d4/test_exceptional.py",
+   "sha256":"4be7a89da3d92ac063c494d5a4f9dcd1f34118ebc1e59889dec2f338e980e098",
+   "bytes":2079,
    "attribution":"eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
   },
   {
@@ -29872,8 +29920,8 @@
   },
   {
    "path":"tests/assist/test_engineering.py",
-   "sha256":"dcb1749d1b14476b5a1e5ecd7d6aacf66b9623c3e985abbae2b48bdd4563ff28",
-   "bytes":9599,
+   "sha256":"dcd56a7e3e6a9f3a10337d09fdc8065be2e033e7b4aab44979448642365727be",
+   "bytes":9641,
    "attribution":"eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
   },
   {
@@ -38752,8 +38800,8 @@
   },
   {
    "path":"tools/assist/engineering.py",
-   "sha256":"43819818926df289d9114f1c2bac5eda06d62ecd5049da0454db4f8dd4fa401e",
-   "bytes":21991,
+   "sha256":"2c54363ac709c07a50fd3eac4b0f3347ad05892c47b914a4c7f6c5e4418818f7",
+   "bytes":22054,
    "attribution":"eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
   },
   {
