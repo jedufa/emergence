@@ -150,7 +150,8 @@ class Engineering(unittest.TestCase):
                       "test_archive",
                       "expansion.test_alternating",
                       "test_alternation",
-                      "test_isolated_loop"):
+                      "test_isolated_loop",
+                      "test_held_loop"):
             self.assertIn("examples.research.duet.d4."+suite, eng.SUITES["d4"][1])
 
     def test_lifetime_discovery(self):

@@ -1,0 +1,314 @@
+{
+  "donor": {
+    "alive32": {
+      "omitted": {
+        "high": 9,
+        "low": 3,
+        "negative": 0,
+        "positive": 8,
+        "zero": 0
+      },
+      "total": 7,
+      "within": {
+        "high": 4,
+        "low": -2,
+        "negative": 2,
+        "positive": 5,
+        "zero": 1
+      }
+    },
+    "alive4": {
+      "omitted": {
+        "high": 23,
+        "low": 15,
+        "negative": 0,
+        "positive": 8,
+        "zero": 0
+      },
+      "total": 21,
+      "within": {
+        "high": 6,
+        "low": -2,
+        "negative": 2,
+        "positive": 6,
+        "zero": 0
+      }
+    },
+    "alive_difference": {
+      "omitted": {
+        "high": 18,
+        "low": 7,
+        "negative": 0,
+        "positive": 8,
+        "zero": 0
+      },
+      "total": 14,
+      "within": {
+        "high": 7,
+        "low": -4,
+        "negative": 2,
+        "positive": 5,
+        "zero": 1
+      }
+    },
+    "energy32": {
+      "omitted": {
+        "high": 112,
+        "low": -921,
+        "negative": 7,
+        "positive": 1,
+        "zero": 0
+      },
+      "total": -442,
+      "within": {
+        "high": 479,
+        "low": -554,
+        "negative": 5,
+        "positive": 3,
+        "zero": 0
+      }
+    },
+    "energy4": {
+      "omitted": {
+        "high": 2323,
+        "low": 1092,
+        "negative": 0,
+        "positive": 8,
+        "zero": 0
+      },
+      "total": 1798,
+      "within": {
+        "high": 706,
+        "low": -525,
+        "negative": 2,
+        "positive": 6,
+        "zero": 0
+      }
+    },
+    "energy_difference": {
+      "omitted": {
+        "high": 3077,
+        "low": 1099,
+        "negative": 0,
+        "positive": 8,
+        "zero": 0
+      },
+      "total": 2240,
+      "within": {
+        "high": 1141,
+        "low": -837,
+        "negative": 2,
+        "positive": 6,
+        "zero": 0
+      }
+    }
+  },
+  "fixture": {
+    "alive32": {
+      "omitted": {
+        "high": 9,
+        "low": 2,
+        "negative": 0,
+        "positive": 6,
+        "zero": 0
+      },
+      "total": 7,
+      "within": {
+        "high": 5,
+        "low": -2,
+        "negative": 1,
+        "positive": 3,
+        "zero": 2
+      }
+    },
+    "alive4": {
+      "omitted": {
+        "high": 23,
+        "low": 11,
+        "negative": 0,
+        "positive": 6,
+        "zero": 0
+      },
+      "total": 21,
+      "within": {
+        "high": 10,
+        "low": -2,
+        "negative": 2,
+        "positive": 4,
+        "zero": 0
+      }
+    },
+    "alive_difference": {
+      "omitted": {
+        "high": 16,
+        "low": 2,
+        "negative": 0,
+        "positive": 6,
+        "zero": 0
+      },
+      "total": 14,
+      "within": {
+        "high": 12,
+        "low": -2,
+        "negative": 2,
+        "positive": 4,
+        "zero": 0
+      }
+    },
+    "energy32": {
+      "omitted": {
+        "high": -87,
+        "low": -894,
+        "negative": 6,
+        "positive": 0,
+        "zero": 0
+      },
+      "total": -442,
+      "within": {
+        "high": 452,
+        "low": -355,
+        "negative": 4,
+        "positive": 2,
+        "zero": 0
+      }
+    },
+    "energy4": {
+      "omitted": {
+        "high": 2142,
+        "low": 675,
+        "negative": 0,
+        "positive": 6,
+        "zero": 0
+      },
+      "total": 1798,
+      "within": {
+        "high": 1123,
+        "low": -344,
+        "negative": 2,
+        "positive": 4,
+        "zero": 0
+      }
+    },
+    "energy_difference": {
+      "omitted": {
+        "high": 2288,
+        "low": 890,
+        "negative": 0,
+        "positive": 6,
+        "zero": 0
+      },
+      "total": 2240,
+      "within": {
+        "high": 1350,
+        "low": -48,
+        "negative": 1,
+        "positive": 5,
+        "zero": 0
+      }
+    }
+  },
+  "start": {
+    "alive32": {
+      "omitted": {
+        "high": 8,
+        "low": 0,
+        "negative": 0,
+        "positive": 5,
+        "zero": 1
+      },
+      "total": 7,
+      "within": {
+        "high": 7,
+        "low": -1,
+        "negative": 2,
+        "positive": 3,
+        "zero": 1
+      }
+    },
+    "alive4": {
+      "omitted": {
+        "high": 22,
+        "low": 8,
+        "negative": 0,
+        "positive": 6,
+        "zero": 0
+      },
+      "total": 21,
+      "within": {
+        "high": 13,
+        "low": -1,
+        "negative": 1,
+        "positive": 4,
+        "zero": 1
+      }
+    },
+    "alive_difference": {
+      "omitted": {
+        "high": 22,
+        "low": 0,
+        "negative": 0,
+        "positive": 5,
+        "zero": 1
+      },
+      "total": 14,
+      "within": {
+        "high": 14,
+        "low": -8,
+        "negative": 1,
+        "positive": 5,
+        "zero": 0
+      }
+    },
+    "energy32": {
+      "omitted": {
+        "high": -11,
+        "low": -1215,
+        "negative": 6,
+        "positive": 0,
+        "zero": 0
+      },
+      "total": -442,
+      "within": {
+        "high": 773,
+        "low": -431,
+        "negative": 5,
+        "positive": 1,
+        "zero": 0
+      }
+    },
+    "energy4": {
+      "omitted": {
+        "high": 2055,
+        "low": 545,
+        "negative": 0,
+        "positive": 6,
+        "zero": 0
+      },
+      "total": 1798,
+      "within": {
+        "high": 1253,
+        "low": -257,
+        "negative": 1,
+        "positive": 5,
+        "zero": 0
+      }
+    },
+    "energy_difference": {
+      "omitted": {
+        "high": 3270,
+        "low": 710,
+        "negative": 0,
+        "positive": 6,
+        "zero": 0
+      },
+      "total": 2240,
+      "within": {
+        "high": 1530,
+        "low": -1030,
+        "negative": 1,
+        "positive": 5,
+        "zero": 0
+      }
+    }
+  }
+}

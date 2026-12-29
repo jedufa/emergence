@@ -2431,6 +2431,11 @@ include examples/research/duet/d4/data/expansion/g2/interventions/wide-developme
 include examples/research/duet/d4/data/expansion/g2/worlds/circuits.csv
 include examples/research/duet/d4/data/expansion/g2/worlds/index.json
 include examples/research/duet/d4/data/expansion/g2/worlds/results.csv
+include examples/research/duet/d4/data/held_loop/README.md
+include examples/research/duet/d4/data/held_loop/populations.csv
+include examples/research/duet/d4/data/held_loop/receipt.json
+include examples/research/duet/d4/data/held_loop/sensitivity.json
+include examples/research/duet/d4/data/held_loop/summary.json
 include examples/research/duet/d4/data/isolated_loop/README.md
 include examples/research/duet/d4/data/isolated_loop/populations.csv
 include examples/research/duet/d4/data/isolated_loop/receipt.json
@@ -2617,7 +2622,9 @@ include examples/research/duet/d4/garden_verify.py
 include examples/research/duet/d4/gradient.cpp
 include examples/research/duet/d4/gradient.md
 include examples/research/duet/d4/gradient.py
+include examples/research/duet/d4/held_loop.cpp
 include examples/research/duet/d4/held_loop.md
+include examples/research/duet/d4/held_loop.py
 include examples/research/duet/d4/histories.cpp
 include examples/research/duet/d4/histories.py
 include examples/research/duet/d4/isolated_loop.cpp
@@ -2683,6 +2690,7 @@ include examples/research/duet/d4/test_alternation.py
 include examples/research/duet/d4/test_archive.py
 include examples/research/duet/d4/test_evidence.py
 include examples/research/duet/d4/test_functional.py
+include examples/research/duet/d4/test_held_loop.py
 include examples/research/duet/d4/test_isolated_loop.py
 include examples/research/duet/d4/test_paired.py
 include examples/research/duet/d4/test_portability.py

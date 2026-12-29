@@ -203,3 +203,65 @@ Append `--mode alt` to the run, structure or functional command in
 another directory for an independent build. The last two commands
 that run native interventions and interruptions already use both.
 The live recovery test kills its own child processes.
+
+## Expansion and causal tests
+
+These commands start from the root with a new external `WORK` and
+the `P` and `D` values set above. To verify the stored work without
+repeating evolution, run the following.
+
+```sh
+python3 -BS -m tools.eiel assist d4 evidence
+python3 -BS -m "$P.expansion.archive" restore "$D/data/expansion" "$WORK/ledgers" > "$WORK/summary.json"
+for assay in isolated_loop held_loop; do
+    python3 -BS -m "$P.$assay" --verify "$D/data/$assay"
+done
+```
+
+The restored tables can drive additional native replays. These are
+optional, potentially long CPU jobs. For example, to repeat one whole
+block and compare its trajectories with the stored table, run this.
+The blind review reads no outcomes. Rebuilds can have different source,
+timing or model receipts.
+
+```sh
+b=b05
+python3 -BS -m "$P.paired" "$D/expansion/$b/assignments.csv" --blind-only > "$WORK/$b-blind.json"
+python3 -BS -m tools.eiel assist d4 run "$b" "$WORK/$b" --jobs 4
+python3 -BS -m tools.eiel assist d4 audit "$WORK/$b"
+python3 -BS -m "$P.expansion.ledger" "$b" "$WORK/$b" "$WORK/$b-analysis"
+for file in results.csv circuits.csv paired.json; do
+    cmp "$WORK/$b-analysis/$file" "$WORK/ledgers/$b/$file"
+done
+python3 -BS -m "$P.expansion.causal" "$WORK/ledgers" "$WORK/interventions" "$b" --jobs 2
+for kind in narrow wide; do
+    for file in cases.csv census.csv development.csv audit.json; do
+        cmp "$WORK/interventions/$b/$kind/evidence/$file" "$WORK/ledgers/$b/$kind/$file"
+    done
+done
+```
+
+The original expansion used the default plan at `f743b8f`. Preserve
+that identity when resuming an existing run. A new run with paired
+Autopilot enabled has a different plan and receipt. The separate
+intervention command needs the restored tables and original block
+specifications. It reconstructs the physical state from founding.
+Zero-carrier blocks omit empty case tables.
+
+## Older observations
+
+Use new directories for these optional CPU reproductions. Both
+isolated assays run two native builds and verify the private traces.
+
+```sh
+python3 -BS -m "$P.residual" "$WORK/residual" --jobs 1
+cmp "$D/data/residual/readouts.csv" "$WORK/residual/readouts.csv"
+for assay in isolated_loop held_loop; do
+    python3 -BS -m "$P.$assay" "$WORK/residual" "$WORK/$assay"
+    python3 -BS -m "$P.$assay" --verify "$WORK/$assay/aggregate"
+    for file in populations.csv summary.json; do
+        cmp "$D/data/$assay/$file" "$WORK/$assay/aggregate/$file"
+    done
+done
+cmp "$D/data/held_loop/sensitivity.json" "$WORK/held_loop/aggregate/sensitivity.json"
+```
