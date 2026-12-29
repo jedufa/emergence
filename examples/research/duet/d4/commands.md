@@ -157,7 +157,7 @@ before deciding whether any remaining work is appropriate.
   Keep the original sources and binary. Restore the original checkout
   on dependency drift. Git revision changes alone do not invalidate a run.
   Use the original build's source revision for older campaigns, including
-  [9145d9f](https://github.com/jedufa/emergence/tree/9145d9f),
+  `9145d9f`,
   [cf1a18b](https://github.com/jedufa/emergence/tree/cf1a18b) and
   [f743b8f](https://github.com/jedufa/emergence/tree/f743b8f).
   The last of these predates ledger pinning and additional physical checks.
@@ -206,5 +206,6 @@ python3 -BS -m tools.eiel assist regress --suite d4
 ```
 
 The ecology portion of each default save occupies 24 bytes or 32
-with layout metadata. A custom pressure uses 36 including layout,
-rate and pressure, independent of population and map occupancy.
+with layout metadata. A custom challenge alone uses 36 including layout, rate and pressure.
+A changed development schedule uses 132 bytes. These sizes are
+independent of population and map occupancy.

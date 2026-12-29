@@ -65,3 +65,23 @@ replace `verify` above with `restore` and append a new output directory
 outside the checkout. The result is a set of analysis inputs. Native
 restart requires the original work directory with its exact build,
 receipts and sealed state.
+
+## Halfway check
+
+Across [blocks one through four](g1/worlds/results.csv) and
+[blocks five through eight](g2/worlds/results.csv) there were 367
+fixed and one rotating survivor from 1,024 matched founders. There
+were 366 fixed-only, zero rotating-only and 658 tied pairs. The
+first strict [narrow hit](g2/interventions/narrow-cases.csv) in
+1169510073 occurred among 18 eligible rapid entries, out of 170
+entrants and all 1,024 allocations. No [wide hit](g2/interventions/wide-cases.csv)
+occurred in 20 eligible entries. This prefix did not trigger stopping.
+
+In both exposed placements for 1169510073 the intact population
+survived. Latest-only and silencing the directional row each killed
+both copies. Keeping only that row preserved both. The unrelated-row
+test preserved both despite altering scores. Keeping every directional
+subtraction instead killed both, a failure of the proposed generalization.
+The [minority study](../../minority.md) asks how two additional
+readouts could change this result. This comparison concerns survival
+of descendants. It does not show improvement during an individual's life.

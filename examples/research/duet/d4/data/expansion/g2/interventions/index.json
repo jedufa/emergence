@@ -1,0 +1,862 @@
+{
+  "assessment": "81697c21fecc5910a04fa75feb3cd1063d7cdfb8",
+  "blocks": {
+    "b05": {
+      "narrow/audit.json": {
+        "analyzed": 3,
+        "assigned": 128,
+        "carriers": [
+          "1168431297",
+          "1169360243",
+          "1169510073"
+        ],
+        "entrants": 23,
+        "hits": [
+          "1169510073"
+        ],
+        "loss": [
+          [
+            "1169510073",
+            0
+          ],
+          [
+            "1169510073",
+            1
+          ]
+        ],
+        "placements": {
+          "latest": {
+            "altered": 140094,
+            "occupied": 0,
+            "ticks": 4451
+          },
+          "only_row": {
+            "altered": 10434193,
+            "occupied": 2,
+            "ticks": 31856
+          },
+          "other_without_gain": {
+            "altered": 31733,
+            "occupied": 2,
+            "ticks": 31934
+          },
+          "replay": {
+            "altered": 0,
+            "occupied": 2,
+            "ticks": 32028
+          },
+          "row_without_gain": {
+            "altered": 16131,
+            "occupied": 0,
+            "ticks": 4318
+          },
+          "silent_all": {
+            "altered": 317828,
+            "occupied": 0,
+            "ticks": 4380
+          },
+          "silent_row": {
+            "altered": 34247,
+            "occupied": 0,
+            "ticks": 4978
+          },
+          "two": {
+            "altered": 1861937,
+            "occupied": 2,
+            "ticks": 31674
+          },
+          "unrelated": {
+            "altered": 1748718,
+            "occupied": 2,
+            "ticks": 32015
+          },
+          "without_gain": {
+            "altered": 16263,
+            "occupied": 0,
+            "ticks": 4276
+          },
+          "without_loss": {
+            "altered": 608,
+            "occupied": 2,
+            "ticks": 31844
+          }
+        },
+        "rescue": []
+      },
+      "narrow/receipt.json": {
+        "binary": "f8dc76d0745c9bc3b8661423d88a2533ddd8b5749845cb96688e572130a6887a",
+        "cases.csv": "d133f98c7ab18ef7da9e116eef019367234aef4a75b83780c9c08834bf62f485",
+        "census.csv": "ea910f8ccf5dc962e4309603be5375fa03817483533f63748e6e6fc31cb462ea",
+        "design": "90df663a4455e1f7f618694bc334cd24f9cddd4674ee35c5386aa7edf957215c",
+        "development.csv": "53aea35e7b3ed7fd1547cdfae7f634fb5e8c3e7cf06ee41601f412e371bc9226",
+        "driver": "59033193a11fb565861e8e292b90a732d4e63b6c1541984a7ddff1ff7bd2810c",
+        "elapsed": 217.66587505200005,
+        "kind": "narrow",
+        "mode": "main",
+        "name": "b05",
+        "parent": "3f51b9e61bb87cb0c7f914a9e387c7fc4297bb196ac9602d177b6a6d59a77358",
+        "protocol": "f23a788db3ecfe2de9dc07d26c0077e7effc660120f79815f3bfe09275b19c41",
+        "selected": [
+          "1168431297",
+          "1169360243",
+          "1169510073"
+        ],
+        "sources": "2d437ebbd56d7eaefffde0aa2b672d706415fbd3d19d9ff7fb2c532055745b42"
+      },
+      "wide/audit.json": {
+        "analyzed": 3,
+        "assigned": 128,
+        "carriers": [
+          "1168431297",
+          "1169360243",
+          "1169510073"
+        ],
+        "entrants": 23,
+        "hits": [],
+        "loss": [
+          [
+            "1169510073",
+            0
+          ],
+          [
+            "1169510073",
+            1
+          ]
+        ],
+        "placements": {
+          "latest": {
+            "altered": 140094,
+            "occupied": 0,
+            "ticks": 4451
+          },
+          "only_row": {
+            "altered": 655152,
+            "occupied": 0,
+            "ticks": 7611
+          },
+          "other_without_gain": {
+            "altered": 75993,
+            "occupied": 2,
+            "ticks": 31934
+          },
+          "replay": {
+            "altered": 0,
+            "occupied": 2,
+            "ticks": 32028
+          },
+          "row_without_gain": {
+            "altered": 16133,
+            "occupied": 0,
+            "ticks": 4318
+          },
+          "silent_all": {
+            "altered": 317828,
+            "occupied": 0,
+            "ticks": 4380
+          },
+          "silent_row": {
+            "altered": 33725,
+            "occupied": 0,
+            "ticks": 4870
+          },
+          "two": {
+            "altered": 1861937,
+            "occupied": 2,
+            "ticks": 31674
+          },
+          "unrelated": {
+            "altered": 1748718,
+            "occupied": 2,
+            "ticks": 32015
+          },
+          "without_gain": {
+            "altered": 16263,
+            "occupied": 0,
+            "ticks": 4276
+          },
+          "without_loss": {
+            "altered": 608,
+            "occupied": 2,
+            "ticks": 31844
+          }
+        },
+        "rescue": []
+      },
+      "wide/receipt.json": {
+        "binary": "f8dc76d0745c9bc3b8661423d88a2533ddd8b5749845cb96688e572130a6887a",
+        "cases.csv": "22c12831d28c70e3134f1ad37d50ff2e6a03f384eb6b7d8bc2267fda9aae8550",
+        "census.csv": "ea910f8ccf5dc962e4309603be5375fa03817483533f63748e6e6fc31cb462ea",
+        "design": "90df663a4455e1f7f618694bc334cd24f9cddd4674ee35c5386aa7edf957215c",
+        "development.csv": "6e7624cef32124310697dfb40be01bbd09c9a08af3bb137a64e245f73f1e5c00",
+        "driver": "59033193a11fb565861e8e292b90a732d4e63b6c1541984a7ddff1ff7bd2810c",
+        "elapsed": 207.49906410699987,
+        "kind": "wide",
+        "mode": "main",
+        "name": "b05",
+        "parent": "3f51b9e61bb87cb0c7f914a9e387c7fc4297bb196ac9602d177b6a6d59a77358",
+        "protocol": "f23a788db3ecfe2de9dc07d26c0077e7effc660120f79815f3bfe09275b19c41",
+        "selected": [
+          "1168431297",
+          "1169360243",
+          "1169510073"
+        ],
+        "sources": "2d437ebbd56d7eaefffde0aa2b672d706415fbd3d19d9ff7fb2c532055745b42"
+      }
+    },
+    "b06": {
+      "narrow/audit.json": {
+        "analyzed": 5,
+        "assigned": 128,
+        "carriers": [
+          "1169989529",
+          "1170034478",
+          "1170334138",
+          "1171023356",
+          "1171457863"
+        ],
+        "entrants": 24,
+        "hits": [],
+        "loss": [],
+        "placements": {
+          "latest": {
+            "altered": 172797,
+            "occupied": 0,
+            "ticks": 10460
+          },
+          "only_row": {
+            "altered": 6269883,
+            "occupied": 1,
+            "ticks": 23229
+          },
+          "other_without_gain": {
+            "altered": 4511,
+            "occupied": 0,
+            "ticks": 10683
+          },
+          "replay": {
+            "altered": 0,
+            "occupied": 0,
+            "ticks": 11464
+          },
+          "row_without_gain": {
+            "altered": 4707,
+            "occupied": 0,
+            "ticks": 10563
+          },
+          "silent_all": {
+            "altered": 457860,
+            "occupied": 0,
+            "ticks": 11548
+          },
+          "silent_row": {
+            "altered": 8053,
+            "occupied": 0,
+            "ticks": 10326
+          },
+          "two": {
+            "altered": 131062,
+            "occupied": 0,
+            "ticks": 10790
+          },
+          "unrelated": {
+            "altered": 475,
+            "occupied": 0,
+            "ticks": 11410
+          },
+          "without_gain": {
+            "altered": 8698,
+            "occupied": 0,
+            "ticks": 10562
+          },
+          "without_loss": {
+            "altered": 416,
+            "occupied": 0,
+            "ticks": 10228
+          }
+        },
+        "rescue": []
+      },
+      "narrow/receipt.json": {
+        "binary": "dbcea5a540efb527b91d28023a2574a9850d4986d477cd61d17353cc565fae15",
+        "cases.csv": "01b390bd4a2b2a59efd202ed93a751fc1fb81e3e98668bba205369b4c2597c12",
+        "census.csv": "93ae1e3be142f75db8ece470f71523785b90e6677d2b0a75d1f4eb3590a1933f",
+        "design": "90df663a4455e1f7f618694bc334cd24f9cddd4674ee35c5386aa7edf957215c",
+        "development.csv": "cfa193ef6c9dd75d552a1a5f5708e059d006b41781ac3ea5bbafe17bcff557fa",
+        "driver": "59033193a11fb565861e8e292b90a732d4e63b6c1541984a7ddff1ff7bd2810c",
+        "elapsed": 123.07255067900041,
+        "kind": "narrow",
+        "mode": "main",
+        "name": "b06",
+        "parent": "445682e45cfa13531bf9fa69520140de76bde4de15f07aaa5a2b0991d701d360",
+        "protocol": "f23a788db3ecfe2de9dc07d26c0077e7effc660120f79815f3bfe09275b19c41",
+        "selected": [
+          "1169989529",
+          "1170034478",
+          "1170334138",
+          "1171023356",
+          "1171457863"
+        ],
+        "sources": "2d437ebbd56d7eaefffde0aa2b672d706415fbd3d19d9ff7fb2c532055745b42"
+      },
+      "wide/audit.json": {
+        "analyzed": 5,
+        "assigned": 128,
+        "carriers": [
+          "1169989529",
+          "1170034478",
+          "1170334138",
+          "1171023356",
+          "1171457863"
+        ],
+        "entrants": 24,
+        "hits": [],
+        "loss": [],
+        "placements": {
+          "latest": {
+            "altered": 172797,
+            "occupied": 0,
+            "ticks": 10460
+          },
+          "only_row": {
+            "altered": 6276427,
+            "occupied": 1,
+            "ticks": 23430
+          },
+          "other_without_gain": {
+            "altered": 3382,
+            "occupied": 0,
+            "ticks": 10667
+          },
+          "replay": {
+            "altered": 0,
+            "occupied": 0,
+            "ticks": 11464
+          },
+          "row_without_gain": {
+            "altered": 5826,
+            "occupied": 0,
+            "ticks": 10386
+          },
+          "silent_all": {
+            "altered": 457860,
+            "occupied": 0,
+            "ticks": 11548
+          },
+          "silent_row": {
+            "altered": 10268,
+            "occupied": 0,
+            "ticks": 10397
+          },
+          "two": {
+            "altered": 131062,
+            "occupied": 0,
+            "ticks": 10790
+          },
+          "unrelated": {
+            "altered": 12805,
+            "occupied": 0,
+            "ticks": 11442
+          },
+          "without_gain": {
+            "altered": 8698,
+            "occupied": 0,
+            "ticks": 10562
+          },
+          "without_loss": {
+            "altered": 416,
+            "occupied": 0,
+            "ticks": 10228
+          }
+        },
+        "rescue": []
+      },
+      "wide/receipt.json": {
+        "binary": "dbcea5a540efb527b91d28023a2574a9850d4986d477cd61d17353cc565fae15",
+        "cases.csv": "f9f98fb35c58ff43beecba2640e0513cd8f901be440954347c1f1d4e5068369e",
+        "census.csv": "93ae1e3be142f75db8ece470f71523785b90e6677d2b0a75d1f4eb3590a1933f",
+        "design": "90df663a4455e1f7f618694bc334cd24f9cddd4674ee35c5386aa7edf957215c",
+        "development.csv": "ff40505fe0823a814b0a792e3e95f61cbd605cd9bb708c076f66e5c513fc3f57",
+        "driver": "59033193a11fb565861e8e292b90a732d4e63b6c1541984a7ddff1ff7bd2810c",
+        "elapsed": 177.08814669999992,
+        "kind": "wide",
+        "mode": "main",
+        "name": "b06",
+        "parent": "445682e45cfa13531bf9fa69520140de76bde4de15f07aaa5a2b0991d701d360",
+        "protocol": "f23a788db3ecfe2de9dc07d26c0077e7effc660120f79815f3bfe09275b19c41",
+        "selected": [
+          "1169989529",
+          "1170034478",
+          "1170334138",
+          "1171023356",
+          "1171457863"
+        ],
+        "sources": "2d437ebbd56d7eaefffde0aa2b672d706415fbd3d19d9ff7fb2c532055745b42"
+      }
+    },
+    "b07": {
+      "narrow/audit.json": {
+        "analyzed": 1,
+        "assigned": 128,
+        "carriers": [
+          "1173360704"
+        ],
+        "entrants": 20,
+        "hits": [],
+        "loss": [],
+        "placements": {
+          "latest": {
+            "altered": 47776,
+            "occupied": 0,
+            "ticks": 1635
+          },
+          "only_row": {
+            "altered": 121105,
+            "occupied": 0,
+            "ticks": 1860
+          },
+          "other_without_gain": {
+            "altered": 1058,
+            "occupied": 0,
+            "ticks": 1978
+          },
+          "replay": {
+            "altered": 0,
+            "occupied": 0,
+            "ticks": 2007
+          },
+          "row_without_gain": {
+            "altered": 79,
+            "occupied": 0,
+            "ticks": 2767
+          },
+          "silent_all": {
+            "altered": 120658,
+            "occupied": 0,
+            "ticks": 1801
+          },
+          "silent_row": {
+            "altered": 140,
+            "occupied": 0,
+            "ticks": 1746
+          },
+          "two": {
+            "altered": 33370,
+            "occupied": 0,
+            "ticks": 2409
+          },
+          "unrelated": {
+            "altered": 0,
+            "occupied": 0,
+            "ticks": 2007
+          },
+          "without_gain": {
+            "altered": 937,
+            "occupied": 0,
+            "ticks": 1705
+          },
+          "without_loss": {
+            "altered": 98,
+            "occupied": 0,
+            "ticks": 2165
+          }
+        },
+        "rescue": []
+      },
+      "narrow/receipt.json": {
+        "binary": "9f8acb9ed57463372a59c424cf2133e8303524596ddb8ade2b16af633979d6b5",
+        "cases.csv": "1e7f8d88c52f7b09eeccafae3f5480eb60dcf52ae58e69f8a8bf0be78602e7f5",
+        "census.csv": "6a6513024c53b40ce8d6fa1b8615641ec46cf1396ac3c03196bcc5dc0f109894",
+        "design": "90df663a4455e1f7f618694bc334cd24f9cddd4674ee35c5386aa7edf957215c",
+        "development.csv": "5506ee5eff3b174d56b7852080a8dc478fe09b5554703bebdec5b79e9e19ade9",
+        "driver": "59033193a11fb565861e8e292b90a732d4e63b6c1541984a7ddff1ff7bd2810c",
+        "elapsed": 67.09357896099937,
+        "kind": "narrow",
+        "mode": "main",
+        "name": "b07",
+        "parent": "3d0824fbaf72de67f0e76f097b9488a96c08a7c4aca8e456d705b99490781156",
+        "protocol": "f23a788db3ecfe2de9dc07d26c0077e7effc660120f79815f3bfe09275b19c41",
+        "selected": [
+          "1173360704"
+        ],
+        "sources": "2d437ebbd56d7eaefffde0aa2b672d706415fbd3d19d9ff7fb2c532055745b42"
+      },
+      "wide/audit.json": {
+        "analyzed": 1,
+        "assigned": 128,
+        "carriers": [
+          "1173360704"
+        ],
+        "entrants": 20,
+        "hits": [],
+        "loss": [],
+        "placements": {
+          "latest": {
+            "altered": 47776,
+            "occupied": 0,
+            "ticks": 1635
+          },
+          "only_row": {
+            "altered": 129616,
+            "occupied": 0,
+            "ticks": 2090
+          },
+          "other_without_gain": {
+            "altered": 301,
+            "occupied": 0,
+            "ticks": 1946
+          },
+          "replay": {
+            "altered": 0,
+            "occupied": 0,
+            "ticks": 2007
+          },
+          "row_without_gain": {
+            "altered": 494,
+            "occupied": 0,
+            "ticks": 1911
+          },
+          "silent_all": {
+            "altered": 120658,
+            "occupied": 0,
+            "ticks": 1801
+          },
+          "silent_row": {
+            "altered": 1276,
+            "occupied": 0,
+            "ticks": 1872
+          },
+          "two": {
+            "altered": 33370,
+            "occupied": 0,
+            "ticks": 2409
+          },
+          "unrelated": {
+            "altered": 0,
+            "occupied": 0,
+            "ticks": 2007
+          },
+          "without_gain": {
+            "altered": 937,
+            "occupied": 0,
+            "ticks": 1705
+          },
+          "without_loss": {
+            "altered": 98,
+            "occupied": 0,
+            "ticks": 2165
+          }
+        },
+        "rescue": []
+      },
+      "wide/receipt.json": {
+        "binary": "9f8acb9ed57463372a59c424cf2133e8303524596ddb8ade2b16af633979d6b5",
+        "cases.csv": "4529c327aa57bc01d1c03bff975d4f2c10aa88d854f70a592ac1b9dd830f69bd",
+        "census.csv": "6a6513024c53b40ce8d6fa1b8615641ec46cf1396ac3c03196bcc5dc0f109894",
+        "design": "90df663a4455e1f7f618694bc334cd24f9cddd4674ee35c5386aa7edf957215c",
+        "development.csv": "1cf31c14dcb6f07a96f3817dbb6fa116d8961744d4390224bd2d6e0c6fda34f4",
+        "driver": "59033193a11fb565861e8e292b90a732d4e63b6c1541984a7ddff1ff7bd2810c",
+        "elapsed": 74.42275893500118,
+        "kind": "wide",
+        "mode": "main",
+        "name": "b07",
+        "parent": "3d0824fbaf72de67f0e76f097b9488a96c08a7c4aca8e456d705b99490781156",
+        "protocol": "f23a788db3ecfe2de9dc07d26c0077e7effc660120f79815f3bfe09275b19c41",
+        "selected": [
+          "1173360704"
+        ],
+        "sources": "2d437ebbd56d7eaefffde0aa2b672d706415fbd3d19d9ff7fb2c532055745b42"
+      }
+    },
+    "b08": {
+      "narrow/audit.json": {
+        "analyzed": 2,
+        "assigned": 128,
+        "carriers": [
+          "1174304633",
+          "1174559344"
+        ],
+        "entrants": 18,
+        "hits": [],
+        "loss": [],
+        "placements": {
+          "latest": {
+            "altered": 88342,
+            "occupied": 0,
+            "ticks": 3719
+          },
+          "only_row": {
+            "altered": 292737,
+            "occupied": 0,
+            "ticks": 3887
+          },
+          "other_without_gain": {
+            "altered": 4650,
+            "occupied": 0,
+            "ticks": 3464
+          },
+          "replay": {
+            "altered": 0,
+            "occupied": 0,
+            "ticks": 3404
+          },
+          "row_without_gain": {
+            "altered": 570,
+            "occupied": 0,
+            "ticks": 3970
+          },
+          "silent_all": {
+            "altered": 286212,
+            "occupied": 0,
+            "ticks": 3489
+          },
+          "silent_row": {
+            "altered": 1151,
+            "occupied": 0,
+            "ticks": 3579
+          },
+          "two": {
+            "altered": 55614,
+            "occupied": 0,
+            "ticks": 3339
+          },
+          "unrelated": {
+            "altered": 2096,
+            "occupied": 0,
+            "ticks": 3687
+          },
+          "without_gain": {
+            "altered": 5429,
+            "occupied": 0,
+            "ticks": 3843
+          },
+          "without_loss": {
+            "altered": 245,
+            "occupied": 0,
+            "ticks": 3780
+          }
+        },
+        "rescue": []
+      },
+      "narrow/receipt.json": {
+        "binary": "7c4717f5537d74cc7c4bd6610a47d0855cab9622aa9a1e3e499ff6a0da619b84",
+        "cases.csv": "58b16d9a46d0a83651f0953e04476b6a1f53b9ebd6554fa58eea5164178c9873",
+        "census.csv": "14fc2f2a50111d48c2ffcc7b5ec70b580b16d735724a43a4437145de151d5781",
+        "design": "90df663a4455e1f7f618694bc334cd24f9cddd4674ee35c5386aa7edf957215c",
+        "development.csv": "1c5aa84164b155093b58e59f3cabad6e3606585846b0ba08964e84f8478d7dbe",
+        "driver": "59033193a11fb565861e8e292b90a732d4e63b6c1541984a7ddff1ff7bd2810c",
+        "elapsed": 69.92681659999835,
+        "kind": "narrow",
+        "mode": "main",
+        "name": "b08",
+        "parent": "025df614129e1bb904aa8a19f01aebef8772d0de679c761a967caf3761259399",
+        "protocol": "f23a788db3ecfe2de9dc07d26c0077e7effc660120f79815f3bfe09275b19c41",
+        "selected": [
+          "1174304633",
+          "1174559344"
+        ],
+        "sources": "2d437ebbd56d7eaefffde0aa2b672d706415fbd3d19d9ff7fb2c532055745b42"
+      },
+      "wide/audit.json": {
+        "analyzed": 2,
+        "assigned": 128,
+        "carriers": [
+          "1174304633",
+          "1174559344"
+        ],
+        "entrants": 18,
+        "hits": [],
+        "loss": [],
+        "placements": {
+          "latest": {
+            "altered": 88342,
+            "occupied": 0,
+            "ticks": 3719
+          },
+          "only_row": {
+            "altered": 283669,
+            "occupied": 0,
+            "ticks": 4572
+          },
+          "other_without_gain": {
+            "altered": 5474,
+            "occupied": 0,
+            "ticks": 3905
+          },
+          "replay": {
+            "altered": 0,
+            "occupied": 0,
+            "ticks": 3404
+          },
+          "row_without_gain": {
+            "altered": 2480,
+            "occupied": 0,
+            "ticks": 4083
+          },
+          "silent_all": {
+            "altered": 286212,
+            "occupied": 0,
+            "ticks": 3489
+          },
+          "silent_row": {
+            "altered": 4904,
+            "occupied": 0,
+            "ticks": 3554
+          },
+          "two": {
+            "altered": 55614,
+            "occupied": 0,
+            "ticks": 3339
+          },
+          "unrelated": {
+            "altered": 1390,
+            "occupied": 0,
+            "ticks": 3445
+          },
+          "without_gain": {
+            "altered": 5429,
+            "occupied": 0,
+            "ticks": 3843
+          },
+          "without_loss": {
+            "altered": 245,
+            "occupied": 0,
+            "ticks": 3780
+          }
+        },
+        "rescue": []
+      },
+      "wide/receipt.json": {
+        "binary": "7c4717f5537d74cc7c4bd6610a47d0855cab9622aa9a1e3e499ff6a0da619b84",
+        "cases.csv": "753cf26280dbb7d3601ed6239520bbc10596310b0149c25056d0c8586b6efcf1",
+        "census.csv": "14fc2f2a50111d48c2ffcc7b5ec70b580b16d735724a43a4437145de151d5781",
+        "design": "90df663a4455e1f7f618694bc334cd24f9cddd4674ee35c5386aa7edf957215c",
+        "development.csv": "a10bbd3967fde3062960febb232cb34b83028ee9177df3369a98cd4f5e2fbd9e",
+        "driver": "59033193a11fb565861e8e292b90a732d4e63b6c1541984a7ddff1ff7bd2810c",
+        "elapsed": 60.59898623200024,
+        "kind": "wide",
+        "mode": "main",
+        "name": "b08",
+        "parent": "025df614129e1bb904aa8a19f01aebef8772d0de679c761a967caf3761259399",
+        "protocol": "f23a788db3ecfe2de9dc07d26c0077e7effc660120f79815f3bfe09275b19c41",
+        "selected": [
+          "1174304633",
+          "1174559344"
+        ],
+        "sources": "2d437ebbd56d7eaefffde0aa2b672d706415fbd3d19d9ff7fb2c532055745b42"
+      }
+    }
+  },
+  "group": "g2",
+  "kind": "interventions",
+  "launch": "f743b8fd4d64bf557d2bc14b8637a678fca71c7b",
+  "tables": {
+    "narrow/cases.csv": {
+      "b05": {
+        "rows": 66,
+        "sha256": "d133f98c7ab18ef7da9e116eef019367234aef4a75b83780c9c08834bf62f485"
+      },
+      "b06": {
+        "rows": 110,
+        "sha256": "01b390bd4a2b2a59efd202ed93a751fc1fb81e3e98668bba205369b4c2597c12"
+      },
+      "b07": {
+        "rows": 22,
+        "sha256": "1e7f8d88c52f7b09eeccafae3f5480eb60dcf52ae58e69f8a8bf0be78602e7f5"
+      },
+      "b08": {
+        "rows": 44,
+        "sha256": "58b16d9a46d0a83651f0953e04476b6a1f53b9ebd6554fa58eea5164178c9873"
+      }
+    },
+    "narrow/census.csv": {
+      "b05": {
+        "rows": 3,
+        "sha256": "ea910f8ccf5dc962e4309603be5375fa03817483533f63748e6e6fc31cb462ea"
+      },
+      "b06": {
+        "rows": 5,
+        "sha256": "93ae1e3be142f75db8ece470f71523785b90e6677d2b0a75d1f4eb3590a1933f"
+      },
+      "b07": {
+        "rows": 1,
+        "sha256": "6a6513024c53b40ce8d6fa1b8615641ec46cf1396ac3c03196bcc5dc0f109894"
+      },
+      "b08": {
+        "rows": 2,
+        "sha256": "14fc2f2a50111d48c2ffcc7b5ec70b580b16d735724a43a4437145de151d5781"
+      }
+    },
+    "narrow/development.csv": {
+      "b05": {
+        "rows": 75,
+        "sha256": "53aea35e7b3ed7fd1547cdfae7f634fb5e8c3e7cf06ee41601f412e371bc9226"
+      },
+      "b06": {
+        "rows": 125,
+        "sha256": "cfa193ef6c9dd75d552a1a5f5708e059d006b41781ac3ea5bbafe17bcff557fa"
+      },
+      "b07": {
+        "rows": 25,
+        "sha256": "5506ee5eff3b174d56b7852080a8dc478fe09b5554703bebdec5b79e9e19ade9"
+      },
+      "b08": {
+        "rows": 50,
+        "sha256": "1c5aa84164b155093b58e59f3cabad6e3606585846b0ba08964e84f8478d7dbe"
+      }
+    },
+    "wide/cases.csv": {
+      "b05": {
+        "rows": 66,
+        "sha256": "22c12831d28c70e3134f1ad37d50ff2e6a03f384eb6b7d8bc2267fda9aae8550"
+      },
+      "b06": {
+        "rows": 110,
+        "sha256": "f9f98fb35c58ff43beecba2640e0513cd8f901be440954347c1f1d4e5068369e"
+      },
+      "b07": {
+        "rows": 22,
+        "sha256": "4529c327aa57bc01d1c03bff975d4f2c10aa88d854f70a592ac1b9dd830f69bd"
+      },
+      "b08": {
+        "rows": 44,
+        "sha256": "753cf26280dbb7d3601ed6239520bbc10596310b0149c25056d0c8586b6efcf1"
+      }
+    },
+    "wide/census.csv": {
+      "b05": {
+        "rows": 3,
+        "sha256": "ea910f8ccf5dc962e4309603be5375fa03817483533f63748e6e6fc31cb462ea"
+      },
+      "b06": {
+        "rows": 5,
+        "sha256": "93ae1e3be142f75db8ece470f71523785b90e6677d2b0a75d1f4eb3590a1933f"
+      },
+      "b07": {
+        "rows": 1,
+        "sha256": "6a6513024c53b40ce8d6fa1b8615641ec46cf1396ac3c03196bcc5dc0f109894"
+      },
+      "b08": {
+        "rows": 2,
+        "sha256": "14fc2f2a50111d48c2ffcc7b5ec70b580b16d735724a43a4437145de151d5781"
+      }
+    },
+    "wide/development.csv": {
+      "b05": {
+        "rows": 75,
+        "sha256": "6e7624cef32124310697dfb40be01bbd09c9a08af3bb137a64e245f73f1e5c00"
+      },
+      "b06": {
+        "rows": 125,
+        "sha256": "ff40505fe0823a814b0a792e3e95f61cbd605cd9bb708c076f66e5c513fc3f57"
+      },
+      "b07": {
+        "rows": 25,
+        "sha256": "1cf31c14dcb6f07a96f3817dbb6fa116d8961744d4390224bd2d6e0c6fda34f4"
+      },
+      "b08": {
+        "rows": 50,
+        "sha256": "a10bbd3967fde3062960febb232cb34b83028ee9177df3369a98cd4f5e2fbd9e"
+      }
+    }
+  }
+}

@@ -76,6 +76,12 @@ def check(folder, block):
         r.require(receipt[key]==sum(int(x[key]) for x in rows), 'block totals')
     r.require(receipt['survived']=={k:audit.bits([x for x in rows if x['arm']==k])
                                    for k in paired.ARMS}, 'block occupancy')
+    endpoints = {k:{x['seed']: int(int(x['active']) > 0) for x in rows if x['arm']==k}
+                 for k in paired.ARMS}
+    left,right = reversed(paired.ARMS)
+    contrast = r.assist.contrast(endpoints[left], endpoints[right], 1, False)
+    r.require(receipt['contrasts']==[dict(left=left,right=right,**contrast)],
+              'block paired contrast')
     r.require(paired.review(r.HERE/'expansion'/block/'assignments.csv',raw)==
               json.loads((folder/'paired.json').read_text()), 'paired audit')
     records = audit.rows(folder/'circuits.csv')

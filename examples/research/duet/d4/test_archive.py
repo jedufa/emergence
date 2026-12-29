@@ -1,10 +1,11 @@
 """Lossless block restoration and independent structural checks."""
 from pathlib import Path
+import shutil
 import tempfile
 import unittest
 
 from . import audit, gradient, run as r
-from .expansion import archive
+from .expansion import archive, causal, ledger
 
 
 class Archive(unittest.TestCase):
@@ -44,6 +45,34 @@ class Archive(unittest.TestCase):
                 stream.write(b'extra\n')
             with self.assertRaisesRegex(ValueError,'extra rows'):
                 archive.unpack(folder,Path(name)/'copy','g1','worlds')
+
+    def test_reject_changed_contrast(self):
+        with tempfile.TemporaryDirectory() as name:
+            folder=Path(name)/'b01'
+            shutil.copytree(self.root/'b01',folder)
+            receipt=r.assist.load(folder/'receipt.json')
+            receipt['contrasts'][0]['difference_pp']*=-1
+            (folder/'receipt.json').unlink()
+            r.emit(folder/'receipt.json',receipt)
+            with self.assertRaisesRegex(ValueError,'block paired contrast'):
+                ledger.check(folder,'b01')
+
+    def test_intervention_matches_independent_entry_counts(self):
+        with tempfile.TemporaryDirectory() as name:
+            folder=Path(name)
+            b=next(k for k in archive.GROUPS['g1'] if (self.root/k/'wide/census.csv').is_file())
+            shutil.copytree(self.root/b,folder/b)
+            path=folder/b/'wide'
+            rows=audit.rows(path/'census.csv')
+            rows[0]['row5']=int(rows[0]['row5'])+1
+            (path/'census.csv').unlink()
+            r.table(path/'census.csv',rows)
+            receipt=r.assist.load(path/'receipt.json')
+            receipt['census.csv']=r.digest(path/'census.csv')
+            (path/'receipt.json').unlink()
+            r.emit(path/'receipt.json',receipt)
+            with self.assertRaisesRegex(ValueError,'population census disagree'):
+                causal.verify(folder,b,'wide',path)
 
     def test_choose_pressure_without_controller_results(self):
         counts=dict(zip(gradient.LEVELS,[12,10,7,5,4,0],strict=True))

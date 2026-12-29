@@ -91,6 +91,9 @@ def verify(parent, name, kind, folder):
                 rescue.append([seed,s])
     if name in campaign.BLOCKS:
         r.require(keep==info['selected'], 'all eligible entrants')
+        independent = [x for x in audit.rows(parent/name/'circuits.csv')
+                       if x['phase']=='entry' and x['arm']=='rotating_scattered' and int(x[kind])]
+        r.require(census==independent, 'intervention and population census disagree')
     return dict(assigned=len(roots), entrants=audit.bits(roots,'entry_active'),
                 analyzed=len(selected),carriers=keep,hits=strict,loss=harm,rescue=rescue,placements=counts)
 
