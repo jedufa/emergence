@@ -1,0 +1,34 @@
+{
+  "founders": 8192,
+  "arms": [
+    {
+      "arm_id": "fresh_withdraw",
+      "mode": 2,
+      "law": 0,
+      "intervention": 1
+    },
+    {
+      "arm_id": "fresh_row3",
+      "mode": 2,
+      "law": 0,
+      "intervention": 2
+    }
+  ],
+  "control_arm": "fresh_withdraw",
+  "question": "Can fresh-sign withdrawal of all marks retain successes lost on row three alone, and does the original third reading also buy time in shared failures?",
+  "hypothesis": "Larger removal sometimes retains a success. Intact scoring also prolongs challenge across shared failures.",
+  "alternative": "All larger-removal successes survive row-three withdrawal, or duration bounds do not exclude an effect confined to survivors.",
+  "prediction": "At least one all-only survival and a positive lower bound on the contribution of shared failures under fresh intact versus substitution.",
+  "falsifier": "No all-only success or a nonpositive bound fails the corresponding prediction. Any unidentified duration remains open.",
+  "template": "duet.vector4.panel.v1",
+  "design_role": "exploratory",
+  "prefix_ticks": 57600,
+  "challenge_ticks": 14400,
+  "max_batch_width": 128,
+  "engine_sha256": "134232be2ef8b2263668a2ec01992acc9f1bfad4fc58f1644ffa36100cc4ef51",
+  "budget": {
+    "max_gpu_seconds": 3000,
+    "max_elapsed_seconds": 3600,
+    "max_artifact_bytes": 8589934592
+  }
+}

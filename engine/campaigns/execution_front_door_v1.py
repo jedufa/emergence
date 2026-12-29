@@ -55,6 +55,7 @@ from .orchestration import (
     reseal_terminal_lifecycle_inventory_v1,
 )
 from .preflight import preflight_campaign
+from .registry import DUET_D2_PROFILES, DUET_D2_WORLD_BASE, duet_d2_profile_registry_v1
 from .production_engine_identity import PRODUCTION_CPU_PROFILE_ID
 from .providers import (
     ExecutionProviderRegistryV1,
@@ -892,6 +893,8 @@ def _resolve_compiled_plan(
             compiled = compile_campaign(
                 spec, registry=tw_rngv2_graph_fusion_profile_registry_v1()
             )
+        elif spec.get("world", {}).get("base") == DUET_D2_WORLD_BASE:
+            compiled = compile_campaign(spec, registry=duet_d2_profile_registry_v1())
         else:
             compiled = compile_campaign(spec)
         if not _is_cuda_full_evolution_workhorse_v2_spec(spec):
@@ -994,6 +997,8 @@ def _execution_authority_scope_v1(
 
     if purpose == "qualprep":
         return "qualprep_development_only"
+    if purpose in {"engineering", "simulation"} and plan.get("resolved_profile") in DUET_D2_PROFILES.values():
+        return "engineering_unqualified_real_use"
     if purpose in {"engineering", "simulation", "validation", "benchmark"} and (
         _is_cuda_full_evolution_v2_plan_v1(plan)
         or plan.get("resolved_profile") == PRODUCTION_CPU_PROFILE_ID
@@ -1058,6 +1063,8 @@ def _provider_registry_for_plan_v1(
 
 
 def _profile_registry_for_plan_v1(plan: Mapping[str, Any]) -> Any | None:
+    if plan.get("resolved_profile") in DUET_D2_PROFILES.values():
+        return duet_d2_profile_registry_v1()
     from .cuda_full_evolution_v2_provider import (
         PROFILE_ID as CUDA_FULL_EVOLUTION_V2_PROFILE_ID,
         cuda_full_evolution_v2_profile_registry_v1,

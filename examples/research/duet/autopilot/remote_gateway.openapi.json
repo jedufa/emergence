@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Emergence Remote Research Gateway",
-    "version": "1.2.0-pipeline",
+    "version": "1.4.0-d2",
     "description": "Workstation Science Pipeline. Use research_resume, get_pipeline and list_capabilities to discover grants, templates and evidence. Execution requires owner-approved routes."
   },
   "servers": [
@@ -225,7 +225,8 @@
           "503": {
             "$ref": "#/components/responses/Error503"
           }
-        }
+        },
+        "description": "Enabled routes return a durable command. A disabled D2 route returns a 422 non-executable preview with no command or plan."
       }
     },
     "/plans/{id}": {
@@ -1422,6 +1423,109 @@
           }
         }
       }
+    },
+    "/grant-requests": {
+      "post": {
+        "operationId": "request_grant",
+        "summary": "Request an owner-approved native GPU grant",
+        "x-required-scope": "submit",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NativeGrantProposal"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Recorded. The response indicates pending or approved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NativeGrantRequest"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
+    },
+    "/grant-requests/{id}": {
+      "get": {
+        "operationId": "get_grant_request",
+        "summary": "Read the current decision on your grant request",
+        "x-required-scope": "read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$"
+            },
+            "description": ""
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current owner decision",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NativeGrantRequest"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1485,6 +1589,9 @@
                 "type": "null"
               }
             ]
+          },
+          "preview": {
+            "$ref": "#/components/schemas/D2Preview"
           }
         },
         "required": [
@@ -1753,7 +1860,14 @@
             "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]+$"
           },
           "proposal": {
-            "$ref": "#/components/schemas/PanelProposal"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PanelProposal"
+              },
+              {
+                "$ref": "#/components/schemas/D2Proposal"
+              }
+            ]
           }
         },
         "required": [
@@ -1856,7 +1970,14 @@
             "description": "Opaque allocation receipt. Keys/hidden cohort details remain local until approved for export."
           },
           "proposal": {
-            "$ref": "#/components/schemas/PanelProposal"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PanelProposal"
+              },
+              {
+                "$ref": "#/components/schemas/D2Proposal"
+              }
+            ]
           },
           "estimate": {
             "$ref": "#/components/schemas/Estimate"
@@ -1884,6 +2005,14 @@
               "$ref": "#/components/schemas/Hold"
             },
             "maxItems": 16
+          },
+          "semantic_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "execution_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
           }
         },
         "required": [
@@ -3493,6 +3622,97 @@
               "negative",
               "ties"
             ]
+          },
+          "d2": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "backend": {
+                "type": "string",
+                "enum": [
+                  "cpu",
+                  "cuda"
+                ]
+              },
+              "campaign_id": {
+                "type": "string",
+                "pattern": "^d2-[0-9a-f]{32}$"
+              },
+              "source_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "build_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "semantic_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "execution_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "plan_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "checkpoints_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "outcomes_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "assessment_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "logical_world_ticks": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "physical_world_ticks": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "extinctions": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "births": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "deaths": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "mutations": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "backend",
+              "campaign_id",
+              "source_sha256",
+              "build_sha256",
+              "semantic_sha256",
+              "execution_sha256",
+              "plan_sha256",
+              "checkpoints_sha256",
+              "outcomes_sha256",
+              "assessment_sha256",
+              "logical_world_ticks",
+              "physical_world_ticks",
+              "extinctions",
+              "births",
+              "deaths",
+              "mutations"
+            ]
           }
         },
         "required": [
@@ -4194,6 +4414,9 @@
               },
               {
                 "$ref": "#/components/schemas/CpuProposal"
+              },
+              {
+                "$ref": "#/components/schemas/D2Proposal"
               }
             ]
           },
@@ -4575,7 +4798,9 @@
               "duet.d4.pilot.v1",
               "duet.eimf.mixed.v1",
               "duet.lifetime.feedback.v1",
-              "duet.lifetime.history.v1"
+              "duet.lifetime.history.v1",
+              "duet.d2.cpu.v1",
+              "duet.d2.cuda.v1"
             ]
           },
           "review_after": {
@@ -5124,6 +5349,112 @@
                 "remaining"
               ]
             }
+          },
+          "native_grants": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "expires_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "attempts_remaining": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "remaining_gpu_seconds": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "remaining_wall_seconds": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "remaining_storage_bytes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "limits": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "max_attempts_per_job": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "max_attempts": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "max_queued_jobs": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "max_concurrent_gpu_campaigns": {
+                      "const": 1
+                    },
+                    "owner_priority": {
+                      "const": "always"
+                    },
+                    "autonomous_followup": {
+                      "type": "boolean"
+                    },
+                    "summary_export": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "max_attempts_per_job",
+                    "max_attempts",
+                    "max_queued_jobs",
+                    "max_concurrent_gpu_campaigns",
+                    "owner_priority",
+                    "autonomous_followup",
+                    "summary_export"
+                  ]
+                },
+                "pool_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "templates": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "minItems": 1,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "duet.vector4.panel.v1",
+                      "duet.d2.cpu.v1",
+                      "duet.d2.cuda.v1"
+                    ]
+                  }
+                },
+                "unrestricted_research": {
+                  "type": "boolean",
+                  "description": "Static owner grant with no cumulative quotas or grant expiry. Per-study budgets, credentials and safety checks still apply."
+                }
+              },
+              "required": [
+                "id",
+                "expires_at",
+                "attempts_remaining",
+                "remaining_gpu_seconds",
+                "remaining_wall_seconds",
+                "remaining_storage_bytes",
+                "limits"
+              ]
+            }
           }
         },
         "required": [
@@ -5134,6 +5465,156 @@
           "holds",
           "recent_jobs",
           "grants"
+        ]
+      },
+      "NativeGrantProposal": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{15,95}$"
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "budgets": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "max_gpu_seconds": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 604800
+              },
+              "max_elapsed_seconds": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 604800
+              },
+              "max_artifact_bytes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000000000
+              }
+            },
+            "required": [
+              "max_gpu_seconds",
+              "max_elapsed_seconds",
+              "max_artifact_bytes"
+            ]
+          },
+          "limits": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "max_attempts_per_job": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000
+              },
+              "max_attempts": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000
+              },
+              "max_queued_jobs": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000
+              },
+              "autonomous_followup": {
+                "type": "boolean"
+              },
+              "summary_export": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "max_attempts_per_job",
+              "max_attempts",
+              "max_queued_jobs",
+              "autonomous_followup",
+              "summary_export"
+            ]
+          },
+          "templates": {
+            "type": "array",
+            "uniqueItems": true,
+            "minItems": 1,
+            "maxItems": 3,
+            "items": {
+              "type": "string",
+              "enum": [
+                "duet.vector4.panel.v1",
+                "duet.d2.cpu.v1",
+                "duet.d2.cuda.v1"
+              ]
+            },
+            "description": "Omit for vector4 only. Request D2 CPU or CUDA explicitly."
+          }
+        },
+        "required": [
+          "request_id",
+          "purpose",
+          "expires_at",
+          "budgets",
+          "limits"
+        ]
+      },
+      "NativeGrantRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^grant-[a-f0-9]{32}$"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "approved",
+              "denied",
+              "revoked",
+              "expired"
+            ]
+          },
+          "grant_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "approval": {
+            "enum": [
+              "manual",
+              "automatic",
+              null
+            ]
+          },
+          "pool_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "request": {
+            "$ref": "#/components/schemas/NativeGrantProposal"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "grant_id",
+          "approval",
+          "pool_id",
+          "request"
         ]
       },
       "CpuProposal": {
@@ -5280,6 +5761,265 @@
               }
             }
           }
+        ]
+      },
+      "D2Parameters": {
+        "type": "object",
+        "description": "Exact local shared science request. CUDA uses one worker. Checkpoints are increasing internal absolute ticks. Traces are limited to 2048 assigned world-ticks.",
+        "additionalProperties": false,
+        "properties": {
+          "schema_version": {
+            "const": "EIEL_DUET_D2_REQUEST_V1"
+          },
+          "backend": {
+            "type": "string",
+            "enum": [
+              "cpu",
+              "cuda"
+            ]
+          },
+          "world_size": {
+            "const": 32
+          },
+          "states": {
+            "type": "integer",
+            "enum": [
+              2,
+              4,
+              8
+            ]
+          },
+          "arms": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "active",
+                "masked",
+                "inactive",
+                "uninformative",
+                "adaptive",
+                "baseline"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 6,
+            "uniqueItems": true
+          },
+          "cost": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8
+          },
+          "d4": {
+            "type": "boolean"
+          },
+          "gap_ticks": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 256
+            },
+            "minItems": 1,
+            "maxItems": 16
+          },
+          "origins": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "minItems": 1,
+            "maxItems": 64,
+            "uniqueItems": true
+          },
+          "field": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "total_ticks": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2048
+          },
+          "checkpoint_ticks": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2047
+            },
+            "minItems": 0,
+            "maxItems": 32,
+            "uniqueItems": true
+          },
+          "batch_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 32
+          },
+          "dispatch_ticks": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 64
+          },
+          "workers": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4
+          },
+          "trace": {
+            "type": "boolean"
+          },
+          "wall_seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 600
+          }
+        },
+        "required": [
+          "schema_version",
+          "backend",
+          "world_size",
+          "states",
+          "arms",
+          "cost",
+          "d4",
+          "gap_ticks",
+          "origins",
+          "field",
+          "total_ticks",
+          "checkpoint_ticks",
+          "batch_size",
+          "dispatch_ticks",
+          "workers",
+          "trace",
+          "wall_seconds"
+        ]
+      },
+      "D2Proposal": {
+        "type": "object",
+        "description": "Select the exact backend from list_capabilities. Execution requires an explicit budget and a grant for this template. Disabled routes can be previewed without a budget.",
+        "additionalProperties": false,
+        "properties": {
+          "template": {
+            "type": "string",
+            "enum": [
+              "duet.d2.cpu.v1",
+              "duet.d2.cuda.v1"
+            ]
+          },
+          "source_revision": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
+          },
+          "engine_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "hypothesis": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "alternative": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "prediction": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "falsifier": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/D2Parameters"
+          },
+          "budget": {
+            "$ref": "#/components/schemas/Budget",
+            "description": "Reserve all assigned world-ticks, at least 1 GiB and wall_seconds plus 60 seconds in both time budgets."
+          }
+        },
+        "required": [
+          "template",
+          "source_revision",
+          "engine_sha256",
+          "question",
+          "hypothesis",
+          "alternative",
+          "prediction",
+          "falsifier",
+          "parameters"
+        ]
+      },
+      "D2Preview": {
+        "type": "object",
+        "description": "Only for a locally valid D2 request denied remote admission. Counts are planned bounds. No allocation, build, checkpoint, grant or command receipt is issued.",
+        "additionalProperties": false,
+        "properties": {
+          "admitted": {
+            "const": false
+          },
+          "backend": {
+            "type": "string",
+            "enum": [
+              "cpu",
+              "cuda"
+            ]
+          },
+          "source_revision": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
+          },
+          "engine_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "local_qualified": {
+            "type": "boolean"
+          },
+          "semantic_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "execution_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "assigned_rows": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 384
+          },
+          "logical_world_ticks": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 786432
+          }
+        },
+        "required": [
+          "admitted",
+          "backend",
+          "source_revision",
+          "engine_sha256",
+          "local_qualified",
+          "semantic_sha256",
+          "execution_sha256",
+          "assigned_rows",
+          "logical_world_ticks"
         ]
       }
     },

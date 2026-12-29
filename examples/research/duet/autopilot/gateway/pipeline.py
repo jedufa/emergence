@@ -82,6 +82,7 @@ def _check(service, policy, owner, entry, now, *, preview=False):
     if entry["source_revision"] != service.revision:
         wire.fail(409, "source_changed", "Check the current host revision before scheduling.")
     proposal = entry["proposal"]
+    service.d2.guard(proposal)
     template = proposal["template"]
     if entry.get("independent") and ("depends_on" in entry or proposal.get("parent_job_id")):
         wire.fail(422, "dependent_work", "A follow-up cannot bypass review as independent work.")
@@ -489,8 +490,13 @@ def read(service, owner, policy, query, now):
             try:
                 _require_writer(policy, owner, now)
                 grant = _check(service, policy, owner, entry, now)
-                if start is not None and start >= deadline(grant["expires_at"]):
-                    holds.append("expires_before_start")
+                if start is not None:
+                    expires = deadline(grant["expires_at"])
+                    if start >= expires:
+                        holds.append("expires_before_start")
+                    elif is_cpu and start + proposal["budget"]["max_elapsed_seconds"] > expires:
+                        # CPU admission requires the full allowance, even for a shorter forecast.
+                        holds.append("grant_expiring")
             except wire.Error as error:
                 holds.append(error.code)
         if running:

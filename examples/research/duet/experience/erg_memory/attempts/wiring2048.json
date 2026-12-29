@@ -1,0 +1,32 @@
+{
+  "audit_state": "not_started",
+  "engine_sha256": "134232be2ef8b2263668a2ec01992acc9f1bfad4fc58f1644ffa36100cc4ef51",
+  "native_plan_sha256": "59664e9e0333559b7a4aa303eaa42ee8a1d2ae8492706c2836d34d735d39570c",
+  "native_receipt_sha256": null,
+  "performance": {
+    "active_batch_seconds": 69.27958909072913,
+    "attempted_gpu_seconds": 0,
+    "charged_gpu_seconds": 0,
+    "elapsed_seconds": 105.12966707500163,
+    "eta_method": "native_status",
+    "eta_seconds": 38,
+    "failed_attempts": 0,
+    "logical_ticks_per_active_batch_second": 744093.8,
+    "logical_world_ticks": 51550514,
+    "physical_ticks_per_active_batch_second": 264519.5,
+    "physical_ticks_per_reported_elapsed_second": 174316.2,
+    "physical_world_ticks": 18325804
+  },
+  "plan_sha256": "77b51800ed10e5aacbbd951cdfa46d3a8e2cccca18be18ff344086c304952321",
+  "retryable": false,
+  "rows": {
+    "assigned_rows": 6144,
+    "committed_batches": 31,
+    "committed_rows": 3968,
+    "in_flight_rows": 128
+  },
+  "source_revision": "45a77d68cec75347e6039747cb3abd9b854f186a",
+  "state": "failed",
+  "terminal_reason": "native_execution_failed",
+  "updated_at": "2026-12-28T17:59:09Z"
+}

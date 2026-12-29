@@ -1,0 +1,13 @@
+{
+  "schema_version": "EIEL_DUET_D2_CAPABILITIES_V1",
+  "mechanism": "EIEL_DUET_D2_REQUEST_V1",
+  "checkpoint": "DUET_D2_W32_V1",
+  "world_sizes": [32],
+  "states": [2, 4, 8],
+  "arms": ["active", "masked", "inactive", "uninformative", "adaptive", "baseline"],
+  "routes": {
+    "cpu": {"status": "experimental", "qualified": false},
+    "cuda": {"status": "experimental", "qualified": false}
+  },
+  "remote_enabled": false
+}

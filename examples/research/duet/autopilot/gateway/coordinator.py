@@ -16,7 +16,7 @@ import sqlite3
 import threading
 import time
 
-from . import panel, wire
+from . import panel, shared_d2, wire
 from .policy import BUDGETS, deadline, grant_for
 from . import pipeline
 
@@ -103,6 +103,7 @@ class Coordinator:
         self.policy = policy
         self.clock = clock
         self.revision = revision or panel.source_revision()
+        self.d2 = shared_d2.Discovery(self.revision)
         self.mutex = threading.RLock()
         self.lock = None
         self.db = None
@@ -166,6 +167,11 @@ class Coordinator:
         operation = spec["operationId"]
         if spec["x-required-scope"] not in principal.scopes:
             wire.fail(403, "missing_scope", "The requested operation is outside the credential scope.")
+        # The client also speaks to commissioned gateways. This fixture has
+        # no native grant ledger and must not record a grant as a command.
+        if operation in ("request_grant", "get_grant_request"):
+            wire.fail(422 if operation == "request_grant" else 404, "capability_unavailable",
+                      "Native grant requests are unavailable on this installation.")
         now = self.clock()
         body = None
         if "requestBody" in spec:
@@ -207,6 +213,7 @@ class Coordinator:
         plan_id = None
         state = "applied"
         if operation == "preflight_experiment":
+            self.d2.guard(body["proposal"])
             self.check_admission(policy)
             if body["proposal"]["template"] != panel.FIXTURE:
                 wire.fail(422, "capability_unavailable", "Native GPU admission is disabled.")
@@ -227,6 +234,7 @@ class Coordinator:
                     wire.fail(409, "plan_mismatch", "The frozen plan or installed source identity differs.")
                 if self.db.execute("SELECT 1 FROM jobs WHERE plan_id=?", (plan_id,)).fetchone():
                     wire.fail(409, "already_admitted", "The frozen plan already has a job.")
+                self.d2.guard(plan["proposal"])
                 budget = dict(plan["proposal"]["budget"], max_cpu_seconds=0)
             else:
                 input_job = self.row("jobs", owner, body["input_job_id"])
@@ -373,6 +381,7 @@ class Coordinator:
         allocated = self.db.execute("SELECT value FROM metadata WHERE key='fixture_counter'").fetchone()
         first = int(allocated["value"]) if allocated else 0
         try:
+            self.d2.guard(proposal)
             self.check_admission(policy)
             if (proposal["parent_job_id"] is None) != (proposal["parent_snapshot_id"] is None):
                 wire.fail(422, "incomplete_parent", "A parent binds both job and snapshot IDs.")
@@ -680,7 +689,7 @@ class Coordinator:
         return dict(schema_version="1", registry_revision=panel.REGISTRY, observed_at=panel.utc(now),
                     max_request_bytes=wire.REQUEST_BYTES, max_response_bytes=wire.RESPONSE_BYTES,
                     max_page_size=100, max_chunk_bytes=wire.CHUNK_BYTES,
-                    templates=[dict(base, template=panel.REAL), fixture], analysis_ids=[panel.SURVIVAL, panel.TICKS])
+                    templates=[dict(base, template=panel.REAL), fixture, *self.d2.templates()], analysis_ids=[panel.SURVIVAL, panel.TICKS])
 
     def page(self, owner, route, identifier, query, now, *, visible_owner=None, delegated=()):
         filters = wire.encode([identifier, sorted(delegated), {k: v for k, v in query.items()

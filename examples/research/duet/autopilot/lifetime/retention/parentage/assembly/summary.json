@@ -1,0 +1,96 @@
+{
+  "distinct": 2,
+  "distinct_choices": 2,
+  "donor_choices": [
+    10,
+    10,
+    0,
+    0
+  ],
+  "earlier_frozen": 0,
+  "entry": 512,
+  "entry_hits": 0,
+  "exact": 6,
+  "first": 57198,
+  "first_frozen": 173369,
+  "grid": {
+    "distinct_passing": 16,
+    "passing": 16,
+    "shape": [
+      144,
+      128
+    ]
+  },
+  "grid_digest": "dc718a3de0439034b51cb8df2b08b22f4f8f4d40af45a3e772c636f9fbbf1ba9",
+  "hits": 7,
+  "parent_decisions": [
+    10,
+    60
+  ],
+  "passing_pairs": 1,
+  "path_digest": "98c3a984d4b6e9bdc776b1d39c5634a4cc90b74da3624ba7679fbdf555bfeb6b",
+  "paths": [
+    {
+      "changes": 143,
+      "distinct": 143,
+      "first_joint": 171060,
+      "gains": 1,
+      "losses": 0,
+      "physical_steps": 356,
+      "transition": {
+        "changes": {
+          "positions": [
+            29
+          ],
+          "widths": [
+            6,
+            6
+          ]
+        },
+        "tests": {
+          "after": 0,
+          "before": 21,
+          "shared_only": 0,
+          "width_only": 21
+        },
+        "tick": 56847
+      }
+    },
+    {
+      "changes": 127,
+      "distinct": 128,
+      "first_joint": 168842,
+      "gains": 1,
+      "losses": 0,
+      "physical_steps": 349,
+      "transition": {
+        "changes": {
+          "positions": [
+            17
+          ],
+          "widths": [
+            4,
+            4
+          ]
+        },
+        "tests": {
+          "after": 0,
+          "before": 21,
+          "shared_only": 0,
+          "width_only": 21
+        },
+        "tick": 56104
+      }
+    }
+  ],
+  "people": 217114,
+  "sha256": "e71736ae268d5295444fe2f36da744174865b52bb43a1c51892a7b67aea51a58",
+  "single": [
+    18,
+    18
+  ],
+  "sources": {
+    "alt": "54eb62d0869be3228e621c2880af27b151f4b249610e31e09b52fce81824cf1f",
+    "main": "97959116eab5533d72401f0d923b186efe564e91dd61cea0c61fc32444bbca66"
+  }
+}

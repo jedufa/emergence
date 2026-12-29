@@ -1,0 +1,120 @@
+{
+  "audit_state": "verified_complete",
+  "engine_sha256": "134232be2ef8b2263668a2ec01992acc9f1bfad4fc58f1644ffa36100cc4ef51",
+  "export_sha256": "91e38f27a48d80e1fde49dc347bfa35d4561d281753c5aa22eb07d3ae1e13839",
+  "native_plan_sha256": "59664e9e0333559b7a4aa303eaa42ee8a1d2ae8492706c2836d34d735d39570c",
+  "native_receipt_sha256": "a94aa3205d21f54cbc220f4f562ba5e093e184fe5b9e4457182de3884603aac3",
+  "performance": {
+    "active_batch_seconds": 69.27958909072913,
+    "attempted_gpu_seconds": 156,
+    "charged_gpu_seconds": 156,
+    "elapsed_seconds": 156,
+    "eta_method": null,
+    "eta_seconds": null,
+    "failed_attempts": 0,
+    "logical_ticks_per_active_batch_second": 1213065.5,
+    "logical_world_ticks": 84040680,
+    "physical_ticks_per_active_batch_second": 432998.1,
+    "physical_ticks_per_reported_elapsed_second": 192294.4,
+    "physical_world_ticks": 29997928
+  },
+  "plan_sha256": "77b51800ed10e5aacbbd951cdfa46d3a8e2cccca18be18ff344086c304952321",
+  "rows": {
+    "assigned_rows": 6144,
+    "committed_batches": 48,
+    "committed_rows": 6144,
+    "in_flight_rows": 0
+  },
+  "source_revision": "45a77d68cec75347e6039747cb3abd9b854f186a",
+  "state": "completed",
+  "summary": {
+    "analysis_sha256": "5c05d746293bec914389158324a3fed822d0fe48b6a570a0faab7d2cf743cca0",
+    "arms": [
+      {
+        "arm_id": "fresh",
+        "assigned_rows": 2048,
+        "challenge_entrants": 446,
+        "early_extinctions": 1602,
+        "informative_controls": 446,
+        "missing_rows": 0,
+        "observed_rows": 2048,
+        "survived_challenge": 31
+      },
+      {
+        "arm_id": "fresh_withdraw",
+        "assigned_rows": 2048,
+        "challenge_entrants": 446,
+        "early_extinctions": 1602,
+        "informative_controls": 0,
+        "missing_rows": 0,
+        "observed_rows": 2048,
+        "survived_challenge": 30
+      },
+      {
+        "arm_id": "fresh_row3",
+        "assigned_rows": 2048,
+        "challenge_entrants": 446,
+        "early_extinctions": 1602,
+        "informative_controls": 0,
+        "missing_rows": 0,
+        "observed_rows": 2048,
+        "survived_challenge": 30
+      }
+    ],
+    "assigned_rows": 6144,
+    "audit_state": "verified_complete",
+    "committed_rows": 6144,
+    "contradictions": [],
+    "contrasts": [
+      {
+        "comparison_id": "contrast-1",
+        "complete_pairs": 2048,
+        "control_arm": "fresh",
+        "effect": -0.00048828125,
+        "excluded_pairs": 0,
+        "informative_pairs": 7,
+        "negative_pairs": 4,
+        "planned_pairs": 2048,
+        "positive_pairs": 3,
+        "tied_pairs": 2041,
+        "treatment_arm": "fresh_withdraw",
+        "uncertainty": null,
+        "unit": "founder"
+      },
+      {
+        "comparison_id": "contrast-2",
+        "complete_pairs": 2048,
+        "control_arm": "fresh",
+        "effect": -0.00048828125,
+        "excluded_pairs": 0,
+        "informative_pairs": 5,
+        "negative_pairs": 3,
+        "planned_pairs": 2048,
+        "positive_pairs": 2,
+        "tied_pairs": 2043,
+        "treatment_arm": "fresh_row3",
+        "uncertainty": null,
+        "unit": "founder"
+      }
+    ],
+    "controls": [
+      "All-founder final-active endpoint; missing assignments separated from early deaths.",
+      "Challenge entrants and survivors are reported by arm."
+    ],
+    "early_extinctions": 4806,
+    "independent_founders": 2048,
+    "limitations": [
+      "Verified native continuation from the original committed assignment prefix."
+    ],
+    "missing_rows": 0,
+    "native_receipt_sha256": "a94aa3205d21f54cbc220f4f562ba5e093e184fe5b9e4457182de3884603aac3",
+    "observed_at": "2026-12-28T18:18:36Z",
+    "observed_founders": 2048,
+    "plan_sha256": "77b51800ed10e5aacbbd951cdfa46d3a8e2cccca18be18ff344086c304952321",
+    "snapshot_sha256": "35f0b5b3f5dd981874043300d4a73a9243830e5760d7ff5074b43a7802565352",
+    "source_revision": "45a77d68cec75347e6039747cb3abd9b854f186a",
+    "truncated": false
+  },
+  "terminal_reason": null,
+  "updated_at": "2026-12-28T18:18:36Z"
+}

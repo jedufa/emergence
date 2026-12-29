@@ -51,6 +51,9 @@ jobs:
         run: |
           python -I examples/release/component_smoke.py
           python tools/release/validate_cpu.py
+          python -m pytest -q -o addopts= --import-mode=importlib \
+            examples/research/duet/shared \
+            examples/research/duet/autopilot/gateway/test_shared_d2.py
       - name: Build source and wheel
         run: python -m build
       - name: Check whitespace

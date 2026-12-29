@@ -1082,6 +1082,51 @@ def _register_builtin_profiles(registry: ProfileRegistryV1) -> None:
     )
 
 
+DUET_D2_WORLD_BASE = "duet_w32_d2_v1"
+DUET_D2_PROFILES = {"cpu": "duet_d2_w32_cpu_v1", "cuda": "duet_d2_w32_cuda_v1"}
+
+
+def duet_d2_profile_registry_v1() -> ProfileRegistryV1:
+    """Experimental peer routes. Neither inherits a vector4 qualification."""
+    registry = ProfileRegistryV1()
+    for backend, profile_id in DUET_D2_PROFILES.items():
+        registry.register(RuntimeProfileV1(
+            profile_id=profile_id,
+            profile_version=1,
+            backend={"cpu": "cpu_native", "cuda": "cuda_resident"}[backend],
+            world_base=DUET_D2_WORLD_BASE,
+            world_overlays=frozenset(),
+            policy_family="duet_d2_state_table_v1",
+            selection_modes=frozenset({"standard"}),
+            observation_contract="duet_d2_history_v1",
+            state_components=("duet_d2_panel",),
+            checkpoint_components=("absolute_tick_state",),
+            parameter_contracts={
+                "assignments": ParameterContractV1(
+                    "assignments", int, lambda n: 1 <= n <= 384, "Assigned worlds"
+                ),
+                **{name: ParameterContractV1(
+                    name, str, lambda v: len(v) == 64 and set(v) <= set("0123456789abcdef"), name
+                ) for name in ("execution_sha256", "semantic_sha256")},
+            },
+            uniform_batch_parameters=(),
+            metric_families=(),
+            execution_owner="duet_d2_" + backend,
+            arbitrary_positive_generations=False,
+            continuation_supported=False,
+            cancellation_supported=False,
+            batch_min=1,
+            batch_max=1,
+            qualified_batch_min=1,
+            qualified_batch_max=1,
+            generation_counter_bits=64,
+            qualification_invariants={"controller": "duet_d2_state_table_v1"},
+            qualification_status="unqualified",
+            limitations=("One panel per cell. Engineering use only.",),
+        ))
+    return registry
+
+
 def default_profile_registry(
     extra_profiles: Iterable[RuntimeProfileV1] = (),
 ) -> ProfileRegistryV1:

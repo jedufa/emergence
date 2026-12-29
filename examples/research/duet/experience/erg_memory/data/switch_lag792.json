@@ -1,0 +1,96 @@
+{
+  "audit_state": "verified_complete",
+  "engine_sha256": "134232be2ef8b2263668a2ec01992acc9f1bfad4fc58f1644ffa36100cc4ef51",
+  "export_sha256": "9e6d3a9a2181677fea14007f974f06da77b104d3cee7675a397dd222a49e2d18",
+  "native_plan_sha256": "e5ea2754aca4360f7f65b5d09c8aabbb41a31449750b0b9d627c5ca321bad6e9",
+  "native_receipt_sha256": "f747e7d14e402810849bf5d90708c0a2fc6c3a51473780b9bbc1adefc3d63b76",
+  "performance": {
+    "active_batch_seconds": 32.8444021739997,
+    "attempted_gpu_seconds": 82,
+    "charged_gpu_seconds": 82,
+    "elapsed_seconds": 82,
+    "eta_method": null,
+    "eta_seconds": null,
+    "failed_attempts": 0,
+    "logical_ticks_per_active_batch_second": 620337.1,
+    "logical_world_ticks": 20374601,
+    "physical_ticks_per_active_batch_second": 319544.3,
+    "physical_ticks_per_reported_elapsed_second": 127990.7,
+    "physical_world_ticks": 10495240
+  },
+  "plan_sha256": "ba468bba809d1bca3ef1b4e9e5f4be807ebdc4d9675eb510494aa8c7e8c3459d",
+  "rows": {
+    "assigned_rows": 1584,
+    "committed_batches": 13,
+    "committed_rows": 1584,
+    "in_flight_rows": 0
+  },
+  "source_revision": "827b8358421880ae7b45740425e3a79122f5c83e",
+  "state": "completed",
+  "summary": {
+    "analysis_sha256": "5c05d746293bec914389158324a3fed822d0fe48b6a570a0faab7d2cf743cca0",
+    "arms": [
+      {
+        "arm_id": "exchange",
+        "assigned_rows": 792,
+        "challenge_entrants": 161,
+        "early_extinctions": 631,
+        "informative_controls": 161,
+        "missing_rows": 0,
+        "observed_rows": 792,
+        "survived_challenge": 24
+      },
+      {
+        "arm_id": "lag3",
+        "assigned_rows": 792,
+        "challenge_entrants": 161,
+        "early_extinctions": 631,
+        "informative_controls": 0,
+        "missing_rows": 0,
+        "observed_rows": 792,
+        "survived_challenge": 0
+      }
+    ],
+    "assigned_rows": 1584,
+    "audit_state": "verified_complete",
+    "committed_rows": 1584,
+    "contradictions": [],
+    "contrasts": [
+      {
+        "comparison_id": "contrast-1",
+        "complete_pairs": 792,
+        "control_arm": "exchange",
+        "effect": -0.030303030303030304,
+        "excluded_pairs": 0,
+        "informative_pairs": 24,
+        "negative_pairs": 24,
+        "planned_pairs": 792,
+        "positive_pairs": 0,
+        "tied_pairs": 768,
+        "treatment_arm": "lag3",
+        "uncertainty": null,
+        "unit": "founder"
+      }
+    ],
+    "controls": [
+      "All-founder final-active endpoint; missing assignments separated from early deaths.",
+      "Challenge entrants and survivors are reported by arm."
+    ],
+    "early_extinctions": 1262,
+    "independent_founders": 792,
+    "limitations": [
+      "Real CUDA result on the reused public rehearsal cohort. No fresh-founder replication claim.",
+      "The exact native provider audit passed against the frozen assignment vector."
+    ],
+    "missing_rows": 0,
+    "native_receipt_sha256": "f747e7d14e402810849bf5d90708c0a2fc6c3a51473780b9bbc1adefc3d63b76",
+    "observed_at": "2026-12-28T17:05:04Z",
+    "observed_founders": 792,
+    "plan_sha256": "ba468bba809d1bca3ef1b4e9e5f4be807ebdc4d9675eb510494aa8c7e8c3459d",
+    "snapshot_sha256": "b0d02c02bc5532404efaf98cfc80b650cb351ac42a333b587c4bf094dac31388",
+    "source_revision": "827b8358421880ae7b45740425e3a79122f5c83e",
+    "truncated": false
+  },
+  "terminal_reason": null,
+  "updated_at": "2026-12-28T17:05:04Z"
+}

@@ -1,0 +1,40 @@
+{
+  "founders": 2048,
+  "arms": [
+    {
+      "arm_id": "fresh",
+      "mode": 2,
+      "law": 0,
+      "intervention": 0
+    },
+    {
+      "arm_id": "fresh_withdraw",
+      "mode": 2,
+      "law": 0,
+      "intervention": 1
+    },
+    {
+      "arm_id": "fresh_row3",
+      "mode": 2,
+      "law": 0,
+      "intervention": 2
+    }
+  ],
+  "control_arm": "fresh",
+  "question": "Does removing marked wiring preserve some intact fresh successes on indices 792 through 2047?",
+  "hypothesis": "Both removals leave some of the same origins alive.",
+  "alternative": "Either withdrawal loses every original survivor.",
+  "prediction": "Each withdrawal loses fewer controls than substitution on the additional 1256, matched to the fresh comparison.",
+  "falsifier": "Any tied or larger loss count, or no remaining intact survivor under either removal.",
+  "template": "duet.vector4.panel.v1",
+  "design_role": "exploratory",
+  "prefix_ticks": 57600,
+  "challenge_ticks": 14400,
+  "max_batch_width": 128,
+  "engine_sha256": "134232be2ef8b2263668a2ec01992acc9f1bfad4fc58f1644ffa36100cc4ef51",
+  "budget": {
+    "max_gpu_seconds": 900,
+    "max_elapsed_seconds": 1200,
+    "max_artifact_bytes": 4294967296
+  }
+}

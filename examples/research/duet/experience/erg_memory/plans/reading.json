@@ -1,0 +1,40 @@
+{
+  "founders": 38,
+  "arms": [
+    {
+      "arm_id": "copy",
+      "mode": 1,
+      "law": 0,
+      "intervention": 0
+    },
+    {
+      "arm_id": "lag3",
+      "mode": 1,
+      "law": 0,
+      "intervention": 4
+    },
+    {
+      "arm_id": "withdraw",
+      "mode": 1,
+      "law": 0,
+      "intervention": 1
+    }
+  ],
+  "control_arm": "copy",
+  "question": "Does copy survival rely more on the third past balance at scoring or the remaining marked inputs at challenge entry?",
+  "hypothesis": "Substituting balance two for three costs more surviving populations than withdrawing marked inputs.",
+  "alternative": "Withdrawal is at least as damaging on this cohort.",
+  "prediction": "More losses versus intact under substitution than withdrawal. Report gains separately.",
+  "falsifier": "Losses under substitution do not exceed those under withdrawal. Exploratory reuse of the rehearsal founders.",
+  "template": "duet.vector4.panel.v1",
+  "design_role": "exploratory",
+  "prefix_ticks": 57600,
+  "challenge_ticks": 14400,
+  "max_batch_width": 128,
+  "engine_sha256": "134232be2ef8b2263668a2ec01992acc9f1bfad4fc58f1644ffa36100cc4ef51",
+  "budget": {
+    "max_gpu_seconds": 300,
+    "max_elapsed_seconds": 420,
+    "max_artifact_bytes": 4294967296
+  }
+}

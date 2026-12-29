@@ -1,0 +1,265 @@
+{
+  "earliest": {
+    "choice21": [
+      {
+        "gather": -19,
+        "margin": 58,
+        "rest": 39,
+        "runners": [
+          5
+        ],
+        "winner": 0
+      },
+      {
+        "gather": -403,
+        "margin": 58,
+        "rest": -345,
+        "runners": [
+          5
+        ],
+        "winner": 0
+      }
+    ],
+    "choices": true,
+    "first_between": 305,
+    "first_wrong": null,
+    "identical_sequence": false,
+    "motor": false,
+    "recurrence": false,
+    "scores": false,
+    "states": false,
+    "terminal": [
+      {
+        "gather": 99,
+        "margin": 168,
+        "rest": 267,
+        "runners": [
+          5
+        ],
+        "winner": 0
+      },
+      {
+        "gather": 99,
+        "margin": 24,
+        "rest": 75,
+        "runners": [
+          0
+        ],
+        "winner": 5
+      }
+    ],
+    "uid": 172182
+  },
+  "physical": {
+    "both": 0,
+    "carriers": [
+      7,
+      10
+    ],
+    "entry_copies": [
+      7,
+      14
+    ],
+    "exact": [
+      1,
+      3
+    ],
+    "exact_both": 0,
+    "first_joint_inherited": [
+      [],
+      [
+        0
+      ]
+    ]
+  },
+  "reversions": [
+    {
+      "choice21": [
+        {
+          "gather": -19,
+          "margin": 58,
+          "rest": 39,
+          "runners": [
+            5
+          ],
+          "winner": 0
+        },
+        {
+          "gather": -211,
+          "margin": 58,
+          "rest": -153,
+          "runners": [
+            5
+          ],
+          "winner": 0
+        }
+      ],
+      "code": 0,
+      "first_between": 305,
+      "first_wrong": null,
+      "terminal": [
+        {
+          "gather": 195,
+          "margin": 168,
+          "rest": 363,
+          "runners": [
+            5
+          ],
+          "winner": 0
+        },
+        {
+          "gather": 195,
+          "margin": 24,
+          "rest": 171,
+          "runners": [
+            0
+          ],
+          "winner": 5
+        }
+      ],
+      "undo17": 0,
+      "undo29": 0
+    },
+    {
+      "choice21": [
+        {
+          "gather": 77,
+          "margin": 38,
+          "rest": 39,
+          "runners": [
+            0
+          ],
+          "winner": 5
+        },
+        {
+          "gather": -115,
+          "margin": 38,
+          "rest": -153,
+          "runners": [
+            0
+          ],
+          "winner": 5
+        }
+      ],
+      "code": 21,
+      "first_between": 305,
+      "first_wrong": 21,
+      "terminal": [
+        {
+          "gather": 195,
+          "margin": 168,
+          "rest": 363,
+          "runners": [
+            5
+          ],
+          "winner": 0
+        },
+        {
+          "gather": 195,
+          "margin": 24,
+          "rest": 171,
+          "runners": [
+            0
+          ],
+          "winner": 5
+        }
+      ],
+      "undo17": 1,
+      "undo29": 0
+    },
+    {
+      "choice21": [
+        {
+          "gather": 77,
+          "margin": 38,
+          "rest": 39,
+          "runners": [
+            0
+          ],
+          "winner": 5
+        },
+        {
+          "gather": -115,
+          "margin": 38,
+          "rest": -153,
+          "runners": [
+            0
+          ],
+          "winner": 5
+        }
+      ],
+      "code": 21,
+      "first_between": 305,
+      "first_wrong": 21,
+      "terminal": [
+        {
+          "gather": 195,
+          "margin": 168,
+          "rest": 363,
+          "runners": [
+            5
+          ],
+          "winner": 0
+        },
+        {
+          "gather": 195,
+          "margin": 24,
+          "rest": 171,
+          "runners": [
+            0
+          ],
+          "winner": 5
+        }
+      ],
+      "undo17": 0,
+      "undo29": 1
+    },
+    {
+      "choice21": [
+        {
+          "gather": 173,
+          "margin": 134,
+          "rest": 39,
+          "runners": [
+            0
+          ],
+          "winner": 5
+        },
+        {
+          "gather": -19,
+          "margin": 134,
+          "rest": -153,
+          "runners": [
+            0
+          ],
+          "winner": 5
+        }
+      ],
+      "code": 19,
+      "first_between": 305,
+      "first_wrong": 19,
+      "terminal": [
+        {
+          "gather": 195,
+          "margin": 168,
+          "rest": 363,
+          "runners": [
+            5
+          ],
+          "winner": 0
+        },
+        {
+          "gather": 195,
+          "margin": 24,
+          "rest": 171,
+          "runners": [
+            0
+          ],
+          "winner": 5
+        }
+      ],
+      "undo17": 1,
+      "undo29": 1
+    }
+  ]
+}

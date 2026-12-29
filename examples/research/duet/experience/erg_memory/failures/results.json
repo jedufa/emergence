@@ -1,0 +1,751 @@
+{
+  "archive_sha256": "31bfaa96b00e6e743e57fab4517a6768ec997b2abda1e09da67a6a672385a0a0",
+  "assignments": 1024,
+  "common_deaths": 229,
+  "differences": {
+    "fourth_minus_third": {
+      "all_assigned": {
+        "births": {
+          "equal": 940,
+          "greater": 44,
+          "less": 40,
+          "median": 0.0,
+          "omit_one": [
+            514526,
+            559772
+          ],
+          "total": 559699
+        },
+        "count": 1024,
+        "decisions": {
+          "equal": 934,
+          "greater": 52,
+          "less": 38,
+          "median": 0.0,
+          "omit_one": [
+            82856477,
+            90089791
+          ],
+          "total": 90078758
+        },
+        "ticks": {
+          "equal": 937,
+          "greater": 53,
+          "less": 34,
+          "median": 0.0,
+          "omit_one": [
+            182702,
+            196853
+          ],
+          "total": 196416
+        }
+      },
+      "all_three_die": {
+        "births": {
+          "equal": 159,
+          "greater": 30,
+          "less": 40,
+          "median": 0,
+          "omit_one": [
+            -68,
+            2052
+          ],
+          "total": 1979
+        },
+        "count": 229,
+        "decisions": {
+          "equal": 153,
+          "greater": 38,
+          "less": 38,
+          "median": 0,
+          "omit_one": [
+            23005,
+            338701
+          ],
+          "total": 327668
+        },
+        "ticks": {
+          "equal": 156,
+          "greater": 39,
+          "less": 34,
+          "median": 0,
+          "omit_one": [
+            2643,
+            7892
+          ],
+          "total": 7455
+        }
+      },
+      "both_die": {
+        "births": {
+          "equal": 159,
+          "greater": 30,
+          "less": 40,
+          "median": 0,
+          "omit_one": [
+            -68,
+            2052
+          ],
+          "total": 1979
+        },
+        "count": 229,
+        "decisions": {
+          "equal": 153,
+          "greater": 38,
+          "less": 38,
+          "median": 0,
+          "omit_one": [
+            23005,
+            338701
+          ],
+          "total": 327668
+        },
+        "ticks": {
+          "equal": 156,
+          "greater": 39,
+          "less": 34,
+          "median": 0,
+          "omit_one": [
+            2643,
+            7892
+          ],
+          "total": 7455
+        }
+      },
+      "both_live": {
+        "births": {
+          "equal": 0,
+          "greater": 0,
+          "less": 0,
+          "median": null,
+          "omit_one": null,
+          "total": 0
+        },
+        "count": 0,
+        "decisions": {
+          "equal": 0,
+          "greater": 0,
+          "less": 0,
+          "median": null,
+          "omit_one": null,
+          "total": 0
+        },
+        "ticks": {
+          "equal": 0,
+          "greater": 0,
+          "less": 0,
+          "median": null,
+          "omit_one": null,
+          "total": 0
+        }
+      },
+      "early": {
+        "births": {
+          "equal": 781,
+          "greater": 0,
+          "less": 0,
+          "median": 0,
+          "omit_one": [
+            0,
+            0
+          ],
+          "total": 0
+        },
+        "count": 781,
+        "decisions": {
+          "equal": 781,
+          "greater": 0,
+          "less": 0,
+          "median": 0,
+          "omit_one": [
+            0,
+            0
+          ],
+          "total": 0
+        },
+        "ticks": {
+          "equal": 781,
+          "greater": 0,
+          "less": 0,
+          "median": 0,
+          "omit_one": [
+            0,
+            0
+          ],
+          "total": 0
+        }
+      },
+      "left_only": {
+        "births": {
+          "equal": 0,
+          "greater": 14,
+          "less": 0,
+          "median": 41770.5,
+          "omit_one": [
+            512547,
+            541675
+          ],
+          "total": 557720
+        },
+        "count": 14,
+        "decisions": {
+          "equal": 0,
+          "greater": 14,
+          "less": 0,
+          "median": 6979964.5,
+          "omit_one": [
+            82528809,
+            87311284
+          ],
+          "total": 89751090
+        },
+        "ticks": {
+          "equal": 0,
+          "greater": 14,
+          "less": 0,
+          "median": 13572.0,
+          "omit_one": [
+            175247,
+            176037
+          ],
+          "total": 188961
+        }
+      },
+      "right_only": {
+        "births": {
+          "equal": 0,
+          "greater": 0,
+          "less": 0,
+          "median": null,
+          "omit_one": null,
+          "total": 0
+        },
+        "count": 0,
+        "decisions": {
+          "equal": 0,
+          "greater": 0,
+          "less": 0,
+          "median": null,
+          "omit_one": null,
+          "total": 0
+        },
+        "ticks": {
+          "equal": 0,
+          "greater": 0,
+          "less": 0,
+          "median": null,
+          "omit_one": null,
+          "total": 0
+        }
+      }
+    },
+    "frozen_minus_fourth": {
+      "all_assigned": {
+        "births": {
+          "equal": 984,
+          "greater": 21,
+          "less": 19,
+          "median": 0.0,
+          "omit_one": [
+            -77611,
+            -19932
+          ],
+          "total": -59217
+        },
+        "count": 1024,
+        "decisions": {
+          "equal": 982,
+          "greater": 17,
+          "less": 25,
+          "median": 0.0,
+          "omit_one": [
+            -13178019,
+            -4164948
+          ],
+          "total": -10441238
+        },
+        "ticks": {
+          "equal": 997,
+          "greater": 13,
+          "less": 14,
+          "median": 0.0,
+          "omit_one": [
+            -28009,
+            -10985
+          ],
+          "total": -23379
+        }
+      },
+      "all_three_die": {
+        "births": {
+          "equal": 203,
+          "greater": 15,
+          "less": 11,
+          "median": 0,
+          "omit_one": [
+            -1647,
+            1841
+          ],
+          "total": -63
+        },
+        "count": 229,
+        "decisions": {
+          "equal": 201,
+          "greater": 12,
+          "less": 16,
+          "median": 0,
+          "omit_one": [
+            -268313,
+            287012
+          ],
+          "total": 9642
+        },
+        "ticks": {
+          "equal": 204,
+          "greater": 13,
+          "less": 12,
+          "median": 0,
+          "omit_one": [
+            -3520,
+            5033
+          ],
+          "total": 1110
+        }
+      },
+      "both_die": {
+        "births": {
+          "equal": 203,
+          "greater": 15,
+          "less": 11,
+          "median": 0,
+          "omit_one": [
+            -1647,
+            1841
+          ],
+          "total": -63
+        },
+        "count": 229,
+        "decisions": {
+          "equal": 201,
+          "greater": 12,
+          "less": 16,
+          "median": 0,
+          "omit_one": [
+            -268313,
+            287012
+          ],
+          "total": 9642
+        },
+        "ticks": {
+          "equal": 204,
+          "greater": 13,
+          "less": 12,
+          "median": 0,
+          "omit_one": [
+            -3520,
+            5033
+          ],
+          "total": 1110
+        }
+      },
+      "both_live": {
+        "births": {
+          "equal": 0,
+          "greater": 6,
+          "less": 6,
+          "median": -68.5,
+          "omit_one": [
+            -4796,
+            17261
+          ],
+          "total": 13598
+        },
+        "count": 12,
+        "decisions": {
+          "equal": 0,
+          "greater": 5,
+          "less": 7,
+          "median": -21998.5,
+          "omit_one": [
+            -1536780,
+            1835990
+          ],
+          "total": 1200001
+        },
+        "ticks": {
+          "equal": 12,
+          "greater": 0,
+          "less": 0,
+          "median": 0.0,
+          "omit_one": [
+            0,
+            0
+          ],
+          "total": 0
+        }
+      },
+      "early": {
+        "births": {
+          "equal": 781,
+          "greater": 0,
+          "less": 0,
+          "median": 0,
+          "omit_one": [
+            0,
+            0
+          ],
+          "total": 0
+        },
+        "count": 781,
+        "decisions": {
+          "equal": 781,
+          "greater": 0,
+          "less": 0,
+          "median": 0,
+          "omit_one": [
+            0,
+            0
+          ],
+          "total": 0
+        },
+        "ticks": {
+          "equal": 781,
+          "greater": 0,
+          "less": 0,
+          "median": 0,
+          "omit_one": [
+            0,
+            0
+          ],
+          "total": 0
+        }
+      },
+      "left_only": {
+        "births": {
+          "equal": 0,
+          "greater": 0,
+          "less": 0,
+          "median": null,
+          "omit_one": null,
+          "total": 0
+        },
+        "count": 0,
+        "decisions": {
+          "equal": 0,
+          "greater": 0,
+          "less": 0,
+          "median": null,
+          "omit_one": null,
+          "total": 0
+        },
+        "ticks": {
+          "equal": 0,
+          "greater": 0,
+          "less": 0,
+          "median": null,
+          "omit_one": null,
+          "total": 0
+        }
+      },
+      "right_only": {
+        "births": {
+          "equal": 0,
+          "greater": 0,
+          "less": 2,
+          "median": -36376.0,
+          "omit_one": [
+            -39285,
+            -33467
+          ],
+          "total": -72752
+        },
+        "count": 2,
+        "decisions": {
+          "equal": 0,
+          "greater": 0,
+          "less": 2,
+          "median": -5825440.5,
+          "omit_one": [
+            -6276290,
+            -5374591
+          ],
+          "total": -11650881
+        },
+        "ticks": {
+          "equal": 0,
+          "greater": 0,
+          "less": 2,
+          "median": -12244.5,
+          "omit_one": [
+            -12394,
+            -12095
+          ],
+          "total": -24489
+        }
+      }
+    },
+    "frozen_minus_third": {
+      "all_assigned": {
+        "births": {
+          "equal": 941,
+          "greater": 50,
+          "less": 33,
+          "median": 0.0,
+          "omit_one": [
+            455831,
+            500555
+          ],
+          "total": 500482
+        },
+        "count": 1024,
+        "decisions": {
+          "equal": 935,
+          "greater": 54,
+          "less": 35,
+          "median": 0.0,
+          "omit_one": [
+            72417118,
+            79649607
+          ],
+          "total": 79637520
+        },
+        "ticks": {
+          "equal": 938,
+          "greater": 54,
+          "less": 32,
+          "median": 0.0,
+          "omit_one": [
+            159323,
+            173435
+          ],
+          "total": 173037
+        }
+      },
+      "all_three_die": {
+        "births": {
+          "equal": 160,
+          "greater": 36,
+          "less": 33,
+          "median": 0,
+          "omit_one": [
+            327,
+            1989
+          ],
+          "total": 1916
+        },
+        "count": 229,
+        "decisions": {
+          "equal": 154,
+          "greater": 40,
+          "less": 35,
+          "median": 0,
+          "omit_one": [
+            60578,
+            349397
+          ],
+          "total": 337310
+        },
+        "ticks": {
+          "equal": 157,
+          "greater": 40,
+          "less": 32,
+          "median": 0,
+          "omit_one": [
+            4102,
+            8963
+          ],
+          "total": 8565
+        }
+      },
+      "both_die": {
+        "births": {
+          "equal": 160,
+          "greater": 38,
+          "less": 33,
+          "median": 0,
+          "omit_one": [
+            1143,
+            2805
+          ],
+          "total": 2732
+        },
+        "count": 231,
+        "decisions": {
+          "equal": 154,
+          "greater": 42,
+          "less": 35,
+          "median": 0,
+          "omit_one": [
+            191550,
+            480369
+          ],
+          "total": 468282
+        },
+        "ticks": {
+          "equal": 157,
+          "greater": 42,
+          "less": 32,
+          "median": 0,
+          "omit_one": [
+            6741,
+            11602
+          ],
+          "total": 11204
+        }
+      },
+      "both_live": {
+        "births": {
+          "equal": 0,
+          "greater": 0,
+          "less": 0,
+          "median": null,
+          "omit_one": null,
+          "total": 0
+        },
+        "count": 0,
+        "decisions": {
+          "equal": 0,
+          "greater": 0,
+          "less": 0,
+          "median": null,
+          "omit_one": null,
+          "total": 0
+        },
+        "ticks": {
+          "equal": 0,
+          "greater": 0,
+          "less": 0,
+          "median": null,
+          "omit_one": null,
+          "total": 0
+        }
+      },
+      "early": {
+        "births": {
+          "equal": 781,
+          "greater": 0,
+          "less": 0,
+          "median": 0,
+          "omit_one": [
+            0,
+            0
+          ],
+          "total": 0
+        },
+        "count": 781,
+        "decisions": {
+          "equal": 781,
+          "greater": 0,
+          "less": 0,
+          "median": 0,
+          "omit_one": [
+            0,
+            0
+          ],
+          "total": 0
+        },
+        "ticks": {
+          "equal": 781,
+          "greater": 0,
+          "less": 0,
+          "median": 0,
+          "omit_one": [
+            0,
+            0
+          ],
+          "total": 0
+        }
+      },
+      "left_only": {
+        "births": {
+          "equal": 0,
+          "greater": 12,
+          "less": 0,
+          "median": 43197.0,
+          "omit_one": [
+            453099,
+            463311
+          ],
+          "total": 497750
+        },
+        "count": 12,
+        "decisions": {
+          "equal": 0,
+          "greater": 12,
+          "less": 0,
+          "median": 6970539.5,
+          "omit_one": [
+            71948836,
+            73992651
+          ],
+          "total": 79169238
+        },
+        "ticks": {
+          "equal": 0,
+          "greater": 12,
+          "less": 0,
+          "median": 13572.0,
+          "omit_one": [
+            148119,
+            148909
+          ],
+          "total": 161833
+        }
+      },
+      "right_only": {
+        "births": {
+          "equal": 0,
+          "greater": 0,
+          "less": 0,
+          "median": null,
+          "omit_one": null,
+          "total": 0
+        },
+        "count": 0,
+        "decisions": {
+          "equal": 0,
+          "greater": 0,
+          "less": 0,
+          "median": null,
+          "omit_one": null,
+          "total": 0
+        },
+        "ticks": {
+          "equal": 0,
+          "greater": 0,
+          "less": 0,
+          "median": null,
+          "omit_one": null,
+          "total": 0
+        }
+      }
+    }
+  },
+  "entrants": 243,
+  "exposure": {
+    "fourth": {
+      "altered": 52,
+      "eligible_age": 241,
+      "first_window": [
+        42,
+        0,
+        0,
+        0
+      ],
+      "no_aggregate_difference": 201,
+      "unequal_readings": 241
+    },
+    "third": {
+      "altered": 108,
+      "eligible_age": 243,
+      "first_window": [
+        89,
+        0,
+        0,
+        0
+      ],
+      "no_aggregate_difference": 154,
+      "unequal_readings": 243
+    }
+  }
+}

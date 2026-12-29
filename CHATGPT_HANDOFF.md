@@ -5,6 +5,17 @@ Use the authorized connection to call `research_resume`, `get_pipeline` and
 `list_capabilities`. Read the item evidence before deciding what to run next.
 For the underlying CPU studies see the [Investigator handoff](docs/research/EIMF_Investigator_CPU_Handoff.md).
 
+## ERG research branch · 28 December 2026
+
+On `research/erg-memory-20261228`, start with the
+[GPU comparisons and individual replays](examples/research/duet/experience/erg_memory/SESSION.md).
+This checkpoint follows the earlier main-branch work below. Keep the
+two architectures separate. The GPU growth results and the long
+delays on the archived recurrent controller address different questions.
+The latter are effects of imposed readings. A learning benefit remains
+open. Use the linked evidence checks and refresh ERG status before
+further work. Private continuations and credentials stay outside Git.
+
 ## Live research checkpoint · 28 December 2026
 
 **Memory changes decisions in this simulation. We have not demonstrated that an evolved individual learns the reversal rule.** A separate surprise is that new action histories appeared while mutation was frozen. The immediate cost comparison was neutral in total. See the [roadmap update](ROADMAP.md#what-changed-on-28-december).

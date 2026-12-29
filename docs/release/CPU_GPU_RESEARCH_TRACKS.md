@@ -11,6 +11,17 @@ is not merely preparation for GPU work, and GPU work is not merely validation
 of CPU work. Both may discover, challenge, reproduce and explain phenomena.
 Neither receives an automatic priority or an authority over the other.
 
+## Shared W32 D2 preview
+
+Use the [shared request and native comparison guide](../../examples/research/duet/shared/README.md)
+from a source checkout or source distribution. The wheel excludes research
+examples. The real CUDA route needs the commissioned workstation adapter.
+The [EIMF instrument and Investigator](../../examples/research/duet/eimf/D2.md)
+consume the same assigned histories on either admitted local route.
+Gateway commissioning has advanced beyond the historical snapshot below.
+Consult the [live operating guide](../../examples/research/duet/autopilot/gateway/CHATGPT.md).
+The vector4 grant does not include D2.
+
 ## Shared research lifecycle
 
 | Step | Requirement on both tracks |

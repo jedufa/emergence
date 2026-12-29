@@ -1,0 +1,628 @@
+diff --git a/examples/research/duet/autopilot/gateway/coordinator.py b/examples/research/duet/autopilot/gateway/coordinator.py
+index a4b3e354f7a1281541c2bcac5b56363c32dfc12c..383d36460c566f9e959382ea93d8df3591333021 100644
+--- a/examples/research/duet/autopilot/gateway/coordinator.py
++++ b/examples/research/duet/autopilot/gateway/coordinator.py
+@@ -18,7 +18,7 @@ import time
+
+ from . import gpu_access, grants, native, panel, wire
+ from .policy import BUDGETS, deadline, grant_for
+-from . import pipeline
++from . import pipeline, replication
+
+ SCHEMA = pipeline.SCHEMA + """
+ CREATE TABLE IF NOT EXISTS relay_nonces (nonce TEXT PRIMARY KEY, expires REAL NOT NULL);
+@@ -250,6 +250,7 @@ class Coordinator:
+                 details = body
+                 plan = None
+             if plan is not None and plan["proposal"]["template"] == panel.REAL:
++                replication.recheck(self, policy, owner, plan, now)
+                 native.reserve(self, owner, policy, body["grant_id"], budget, now)
+                 job = self.add_job(owner, body["grant_id"], plan, details, budget, now)
+                 # Native admission has its own owner-approved cumulative limits.
+@@ -398,7 +399,7 @@ class Coordinator:
+                 self.advance(row, policy, now)
+             pipeline.tick(self, policy, now)
+
+-    def freeze(self, command, policy, now):
++    def freeze(self, command, policy, now, *, pipeline_item=None):
+         body = json.loads(command["body"])
+         proposal = body["proposal"]
+         owner = command["owner"]
+@@ -420,7 +421,9 @@ class Coordinator:
+                 if snapshot["audit_state"] != "verified_complete":
+                     wire.fail(409, "parent_unverified", "The parent must be verified complete.")
+             if proposal["template"] == panel.REAL:
+-                plan, native_bytes = native.compile_plan(proposal, plan_id, now, self.revision)
++                allocation = (replication.lookup(self, policy, owner, proposal, now, item=pipeline_item)
++                              if proposal["design_role"]=="replication" else None)
++                plan, native_bytes = native.compile_plan(proposal, plan_id, now, self.revision, allocation=allocation)
+                 next_seed = first
+             else:
+                 plan, native_bytes, next_seed = panel.compile_fixture(proposal, first, plan_id, now, self.revision)
+@@ -741,7 +744,7 @@ class Coordinator:
+                     max_page_size=100, max_chunk_bytes=wire.CHUNK_BYTES,
+                     templates=[dict(base, template=panel.REAL, enabled=native.enabled(policy, now),
+                         engine_sha256=native.engine(),
+-                        reason="Exploratory public rehearsal cohort, at most 8192 founders, S2400 and 128-wide batches."
++                        reason=replication.description(policy,self.revision,now)
+                                if native.enabled(policy, now) else base["reason"],
+                         control_actions=["pause","resume","cancel"] if native.enabled(policy, now) else [],
+                         rehearsal_state="passed" if native.enabled(policy, now) else "required"), fixture], analysis_ids=[panel.SURVIVAL, panel.TICKS])
+diff --git a/examples/research/duet/autopilot/gateway/investigate.py b/examples/research/duet/autopilot/gateway/investigate.py
+index 507fa53ed25682411f92e211c0c5b72f91c472f3..22776665490f96a1243dce22dda6f160bcd3bf7e 100644
+--- a/examples/research/duet/autopilot/gateway/investigate.py
++++ b/examples/research/duet/autopilot/gateway/investigate.py
+@@ -168,8 +168,9 @@ def verified_findings(client, job):
+     return dict(job_id=job["id"], state="verified_complete", question=plan["proposal"]["question"],
+                 founders=snapshot["observed_founders"], arms=snapshot["arms"], findings=analyze(plan, snapshot),
+                 limitations=snapshot["limitations"] + [
+-                    "Exploratory historical cohort. Tests assume exchangeable discordant pairs. "
+-                    "Adjustment covers only the contrasts within this panel."],
++                    ("Owner-reserved matched replication. " if plan["proposal"]["design_role"] == "replication"
++                     else "Exploratory historical cohort. ") +
++                    "Tests assume exchangeable discordant pairs. Adjustment covers only the contrasts within this panel."],
+                 plan_sha256=plan["plan_sha256"], snapshot_sha256=digest, artifact_sha256=meta["sha256"],
+                 bytes=meta["size_bytes"], logical_world_ticks=job["progress"]["logical_world_ticks"],
+                 physical_world_ticks=job["progress"]["physical_world_ticks"])
+diff --git a/examples/research/duet/autopilot/gateway/native.py b/examples/research/duet/autopilot/gateway/native.py
+index 24526df2764b746ad745160cbe68ca6a8864050f..b49a55be1109aecb3bde1000ba2216bd205d8f02 100644
+--- a/examples/research/duet/autopilot/gateway/native.py
++++ b/examples/research/duet/autopilot/gateway/native.py
+@@ -11,7 +11,7 @@ import threading
+ import time
+ import uuid
+
+-from . import gpu_access, grants, observe, panel, recovery, wire
++from . import gpu_access, grants, observe, panel, recovery, replication, wire
+ from .policy import deadline
+
+ GIB = 1024**3
+@@ -47,15 +47,18 @@ def engine():
+     return DUET_VECTOR4_SOURCE_SHA256
+
+
+-def compile_plan(proposal, plan_id, now, revision):
++def compile_plan(proposal, plan_id, now, revision, *, allocation=None):
+     p = proposal["parameters"]
+-    if (proposal["engine_sha256"] != engine() or proposal["design_role"] != "exploratory"
+-            or proposal["parent_job_id"] is not None
++    historical = (proposal["design_role"] == "exploratory" and allocation is None
++                  and proposal["parent_job_id"] is None and proposal["parent_snapshot_id"] is None)
++    matched = (proposal["design_role"] == "replication" and allocation is not None
++               and proposal["parent_job_id"] and proposal["parent_snapshot_id"])
++    if (proposal["engine_sha256"] != engine() or not (historical or matched)
+             or p["founders"] > 8192 or p["prefix_ticks"] != 57600
+             or p["challenge_ticks"] != 14400 or p["max_batch_width"] > 128
+             or proposal["budget"]["max_gpu_seconds"] < 120
+             or proposal["budget"]["max_elapsed_seconds"] < 120):
+-        wire.fail(422, "unsupported_native_design", "Use an exploratory historical cohort, at most 8192 founders, S2400, and width at most 128.")
++        wire.fail(422, "unsupported_native_design", "Use a historical panel or approved matched replication, at most 8192 founders, S2400, width at most 128.")
+     conditions = {(m, law, action) for m in range(3)
+                   for law, action in [(0, 0), (2, 0), (0, 4)] + ([(0, 1), (0, 2)] if m else [])}
+     if any((a["mode"], a["law"], a["intervention"]) not in conditions for a in p["arms"]):
+@@ -63,9 +66,7 @@ def compile_plan(proposal, plan_id, now, revision):
+     budget = proposal["budget"]
+     if budget["max_artifact_bytes"] < 4 * GIB:
+         wire.fail(422, "insufficient_budget", "The canonical native envelope requires four GiB of reserved storage.")
+-    # Reuse the public historical rehearsal cohort. No fresh-founder or
+-    # confirmatory replication claim is admitted by this initial route.
+-    native = "".join(
++    native = allocation["data"] if matched else "".join(
+         f"{2738000000 + (717217*i+18941) % 1000000} {a['mode']} {a['law']} {a['intervention']} "
+         f"{2738500000+i} 57600 14400\n"
+         for i in range(p["founders"]) for a in p["arms"]
+@@ -75,6 +76,9 @@ def compile_plan(proposal, plan_id, now, revision):
+                                                max_rows=8192 * 16)
+     plan.update(proposal=proposal, engine_sha256=engine(), native_plan_sha256=wire.sha(native))
+     plan["estimate"].update(reserved_bytes=4*GIB, estimate_method="S2400 logical ceiling; reused public rehearsal cohort")
++    if matched:
++        plan.update(allocation_id=allocation["allocation_id"], registry_revision=allocation["registry_revision"])
++        plan["estimate"]["estimate_method"]="S2400 logical ceiling; reserved independent matched cohort"
+     core = {k:v for k,v in plan.items() if k != "plan_sha256"}
+     return dict(core, plan_sha256=wire.sha(wire.encode(core))), native
+
+@@ -155,6 +159,8 @@ def allowance(service, row, rule, now):
+ def check_resume(service, row, job, policy, now):
+     rule = approved(policy, row["owner"], row["grant_id"], now)
+     count, left = allowance(service, row, rule, now)
++    frozen = service.row("plans",row["owner"],row["plan_id"])
++    replication.recheck(service, policy, row["owner"], json.loads(frozen["payload"]), now, through=row["deadline"])
+     if (job["terminal_reason"] not in (None, *gpu_access.HOLD_MESSAGES)
+             or (job["holds"] and any(h["code"] not in gpu_access.HOLD_MESSAGES for h in job["holds"]))
+             or (not count and job["progress"]["committed_rows"])
+@@ -285,6 +291,7 @@ def work(service, identifier):
+                         or (plan["source_revision"] != service.revision and
+                             not (previous and plan["source_revision"] == recovery.PREVIOUS))):
+                     raise ValueError("plan_integrity")
++                replication.recheck(service, policy, row["owner"], plan, now, through=row["deadline"])
+                 reserve(service, row["owner"], policy, row["grant_id"], left, now,
+                         exclude_job=identifier)
+                 hard_limit = min(
+@@ -346,7 +353,8 @@ def work(service, identifier):
+                         state=service.db.execute("SELECT state FROM jobs WHERE id=?",(identifier,)).fetchone()[0]
+                     if state!="running":
+                         stop_reason="researcher_control"
+-                    elif not enabled(current):
++                    elif not enabled(current) or not replication.still_approved(
++                            plan, current, service.clock(), through=row["deadline"]):
+                         stop_reason="operator_hold"
+                     elif not stop_reason and not storage_ready(current):
+                         stop_reason = "native_storage_pressure"
+@@ -434,19 +442,19 @@ def work(service, identifier):
+             fields.update(assigned_rows=len(rows),committed_rows=len(rows))
+             native_status = final
+             report = root.with_suffix(".md")
++            cohort, limitation, recipe = replication.describe(plan, data)
+             content = ("# ERG Duet matched panel\n\n## Inputs\n\nFrozen gateway plan " +
+                 plan["plan_sha256"] + " and native assignment vector " + wire.sha(data) +
+-                ". The cohort reuses the public rehearsal founders.\n\n## Settings\n\n" +
++                ". " + cohort + "\n\n## Settings\n\n" +
+                 "Canonical ExecutionRequestV2, Duet vector4 sm_75, S2400. Original source " + plan["source_revision"] +
+                 ". Completion gateway " + service.revision +
+                 ".\n\n## Results\n\n" + json.dumps({**fields,
+                     "logical_world_ticks": native_status["logical_world_ticks"],
+                     "physical_world_ticks": native_status["physical_world_ticks"]}, sort_keys=True) +
+-                "\n\n## Limitations\n\nThis exploratory panel uses a repeated historical cohort. " +
+-                "Uncertainty is unavailable. No fresh-founder or confirmatory replication claim.\n\n" +
++                "\n\n## Limitations\n\n" + limitation + "\n\n" +
+                 "## Reproduction\n\nUse the pinned source and the gateway proposal with " +
+                 json.dumps(plan["proposal"]["parameters"], sort_keys=True) +
+-                ". The public rehearsal cohort and frozen arm order regenerate the exact native assignments.\n")
++                ". " + recipe + "\n")
+             retire_completed(root, report, content, service.revision, identifier)
+             with service.transaction():
+                 service.db.execute("UPDATE native_attempts SET reserved_storage=0 WHERE job_id=?", (identifier,))
+@@ -461,13 +469,14 @@ def work(service, identifier):
+                                        elapsed_seconds=charge, in_flight_rows=0,
+                                        eta_seconds=None, eta_method=None)
+                 service.publish(row,job,service.clock(),fields,wire.sha(wire.encode(receipts)),
+-                    ["Real CUDA result on the reused public rehearsal cohort. No fresh-founder replication claim.",
++                    [limitation,
+                      "The exact native provider audit passed against the frozen assignment vector."],complete=True)
+     except Exception as error:
+         # Keep raw diagnostics locally. Public errors use fixed reason codes.
+         blockers = gpu_access.HOLD_MESSAGES.keys()
+         reason = stop_reason or (error.code if isinstance(error, wire.Error) else str(error))
+         code = reason if reason in blockers | {"native_recovery_required", "attempt_limit", "operator_hold", "researcher_control",
++            "allocation_integrity", "allocation_unavailable", "allocation_consumed", "allocation_expiring",
+             "policy_or_inventory_unavailable", "budget_drain", "plan_integrity", "deadline_expired"} else "native_execution_failed"
+         if attempt and root is not None and root.is_dir() and root.resolve() == root:
+             diagnostic = f"{type(error).__name__}: {error}"
+diff --git a/examples/research/duet/autopilot/gateway/pipeline.py b/examples/research/duet/autopilot/gateway/pipeline.py
+index f01beedda012adb1576ff403b83fa4ed0531a733..12da3241ab4c97f5f11589aa1d902c894e1b27d5 100644
+--- a/examples/research/duet/autopilot/gateway/pipeline.py
++++ b/examples/research/duet/autopilot/gateway/pipeline.py
+@@ -78,7 +78,7 @@ def _grant(policy, owner, entry, now):
+     return grant
+
+
+-def _check(service, policy, owner, entry, now, *, preview=False):
++def _check(service, policy, owner, entry, now, *, preview_item=None):
+     if entry["source_revision"] != service.revision:
+         wire.fail(409, "source_changed", "Check the current host revision before scheduling.")
+     proposal = entry["proposal"]
+@@ -92,7 +92,7 @@ def _check(service, policy, owner, entry, now, *, preview=False):
+     if not route or not route["enabled"] or route["engine_sha256"] != proposal["engine_sha256"]:
+         wire.fail(422, "capability_unavailable", "The selected template and engine must be enabled.")
+     grant = _grant(policy, owner, entry, now)
+-    if preview:
++    if preview_item is not None:
+         # Pure compilation, with no ledger allocation. Never infer support for
+         # CPU-only variants from an enabled vector4 route.
+         if (proposal["parent_job_id"] is None) != (proposal["parent_snapshot_id"] is None):
+@@ -107,8 +107,16 @@ def _check(service, policy, owner, entry, now, *, preview=False):
+             ticks = p["founders"] * len(p["arms"]) * (p["prefix_ticks"] + p["challenge_ticks"])
+             if ticks > proposal["budget"]["max_logical_world_ticks"]:
+                 wire.fail(422, "insufficient_budget", "The proposal exceeds its logical tick budget.")
+-            sample = dict(proposal, parameters=dict(p, founders=1))
+-            compile_plan(sample, "plan-preview", now, service.revision)
++            if proposal["design_role"] == "replication":
++                from . import replication
++                allocation = replication.lookup(service, policy, owner, proposal, now)
++                compile_plan(proposal, "plan-preview", now, service.revision, allocation=allocation)
++                # Private binding in the same transaction. The submitted entry stays byte-exact.
++                service.db.execute("INSERT INTO metadata VALUES(?,?)",
++                                   ("replication:" + preview_item, allocation["allocation_id"]))
++            else:
++                sample = dict(proposal, parameters=dict(p, founders=1))
++                compile_plan(sample, "plan-preview", now, service.revision)
+         else:
+             panel.compile_fixture(proposal, 0, "plan-preview", now, service.revision)
+     return grant
+@@ -155,14 +163,14 @@ def edit(service, policy, owner, body, now):
+         if len(waiting) + len(entries) > LIMIT:
+             wire.fail(409, "pipeline_full", "At most 64 items can wait for admission.")
+         for entry in entries:
+-            _check(service, policy, owner, entry, now, preview=True)
++            item = "item-" + secrets.token_hex(16)
++            _check(service, policy, owner, entry, now, preview_item=item)
+             if "depends_on" in entry:
+                 parent = service.row("pipeline_items", owner, entry["depends_on"])
+                 if parent["state"] == "removed" or parent["id"] in ids:
+                     wire.fail(409, "removed_parent", "Choose a retained dependency.")
+                 if "min_positive_pairs" in entry and cpu.matches(_entry(parent)):
+                     wire.fail(422, "invalid_condition", "Positive pairs require a matched panel.")
+-            item = "item-" + secrets.token_hex(16)
+             data = wire.encode(entry)
+             db.execute("INSERT INTO pipeline_items VALUES(?,?,?,?,'waiting',NULL,?,?)",
+                        (item, owner, data, wire.sha(data), panel.utc(now), panel.utc(now)))
+@@ -199,7 +207,7 @@ def _dispatch(service, policy, owner, item, now):
+     preflight = dict(request_id="freeze-" + key, proposal=entry["proposal"])
+     accepted = service.mutate(owner, policy, "preflight_experiment", None, preflight, now)
+     command = service.row("commands", owner, accepted["command_id"])
+-    service.freeze(command, policy, now)
++    service.freeze(command, policy, now, pipeline_item=item)
+     settled = service.row("commands", owner, command["id"])
+     if settled["state"] != "applied":
+         wire.fail(422, json.loads(settled["error"])["code"], "Preflight rejected this proposal.")
+@@ -489,6 +497,11 @@ def read(service, owner, policy, query, now):
+             try:
+                 _require_writer(policy, owner, now)
+                 grant = _check(service, policy, owner, entry, now)
++                if backend == "gpu" and proposal["design_role"] == "replication":
++                    from . import replication
++                    replication.authorize(service, policy, proposal, now, item=item,
++                                          through=(start if start is not None else now)
++                                          + proposal["budget"]["max_elapsed_seconds"])
+                 if start is not None:
+                     expires = deadline(grant["expires_at"])
+                     if start >= expires:
+diff --git a/examples/research/duet/autopilot/gateway/test_replication.py b/examples/research/duet/autopilot/gateway/test_replication.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..e21555163294ddd0a255089f0eda16fc13d25f7d
+--- /dev/null
++++ b/examples/research/duet/autopilot/gateway/test_replication.py
+@@ -0,0 +1,353 @@
++"""Only isolated offline native admission. No real allocation, GPU or remote policy."""
++
++import json
++
++import pytest
++
++from tools.assist import research
++from . import investigate, panel, replication, wire
++from .test_gateway import NOW, REVISION, http
++from .test_pipeline_native import native_queue  # noqa: F401
++
++
++@pytest.fixture
++def family(native_queue, tmp_path):  # noqa: F811
++    workstation, request, cfg, policy = native_queue
++    parent = request["entries"][0]
++    with workstation() as service, http(service) as (client, _):
++        status, _ = client.call("edit_pipeline", body=request)
++        assert status == 202
++        service.tick()
++        job_id = client.call("get_pipeline")[1]["active_job_id"]
++        with service.transaction():
++            row = service.row("jobs", "researcher", job_id)
++            job = json.loads(row["payload"])
++            job["progress"]["committed_rows"] = 8
++            fields = panel.summary_values(parent["proposal"], [(True, True, 72000)] * 8)
++            fields.update(assigned_rows=8, committed_rows=8)
++            service.publish(
++                row,
++                job,
++                NOW,
++                fields,
++                "d" * 64,
++                ["isolated admission fixture"],
++                complete=True,
++            )
++        service.tick()
++        assert client.call("get_pipeline")[1]["recent"][0]["state"] == "completed"
++        snapshot = job["latest_snapshot_id"]
++    proposal = dict(
++        parent["proposal"],
++        design_role="replication",
++        parent_job_id=job_id,
++        parent_snapshot_id=snapshot,
++    )
++    folder = tmp_path / "study"
++    folder.mkdir()
++    spec = dict(
++        name="study",
++        backend="cuda",
++        first=411005,
++        field_first=511006,
++        stride=1,
++        founders=4,
++        arms=[["blank", 0, 0, 0], ["copy", 1, 0, 0]],
++        contrasts=[["copy", "blank"]],
++    )
++
++    def seal():
++        for name, blob in research.artifacts(spec).items():
++            (folder / name).write_bytes(blob)
++        rule = dict(
++            schema=replication.SCHEMA,
++            folder=str(folder),
++            manifest_sha256=research.verify(folder, spec),
++            coverage_sha256="a" * 64,
++            public_revision="b" * 40,
++            source_revision=REVISION,
++            expires_at=panel.utc(NOW + 700),
++            coverage_valid_until=panel.utc(NOW + 900),
++        )
++        policy["replication_reservations"] = {snapshot: rule}
++        cfg.write_bytes(wire.encode(policy))
++        return rule
++
++    edit = dict(
++        request,
++        request_id="fresh-replication-test",
++        expected_revision=3,
++        entries=[dict(parent, proposal=proposal)],
++    )
++    return workstation, edit, cfg, policy, spec, seal
++
++
++def test_replication_bound_to_parent_assignment_and_receipt_across_reopen(family):
++    workstation, edit, cfg, policy, spec, seal = family
++    rule = seal()
++    with workstation() as service, http(service) as (client, other):
++        assert (
++            other.call("edit_pipeline", body=dict(edit, expected_revision=0))[0] == 403
++        )
++        status, receipt = client.call("edit_pipeline", body=edit)
++        assert status == 202, receipt
++        again = dict(edit, request_id="another-replication", expected_revision=4)
++        assert (
++            client.call("edit_pipeline", body=again)[1]["code"] == "allocation_pending"
++        )
++        service.tick()
++        view = client.call("get_pipeline")[1]
++        assert view["active_job_id"] and not view["pause_reason"], view
++        job = client.call("get_job", resource_id=view["active_job_id"])[1]
++        saved = service.row("plans", "researcher", job["plan_id"])
++        frozen = json.loads(saved["payload"])
++        assert saved["native"] == research.artifacts(spec)["plan.txt"]
++        assert frozen["registry_revision"] == "assist-" + rule["manifest_sha256"]
++        assert frozen["allocation_id"].startswith("fresh-")
++        assert (
++            investigate.frozen(client, job["plan_id"])["allocation_id"]
++            == frozen["allocation_id"]
++        )
++        assert "411005" not in str(frozen)
++        assert "411005" in replication.describe(frozen, saved["native"])[2]
++        assert replication.still_approved(frozen, policy, NOW)
++        assert not replication.still_approved(frozen, policy, NOW + 700)
++    with workstation() as service, http(service) as (client, _):
++        assert client.call("edit_pipeline", body=edit) == (202, receipt)
++        again["expected_revision"] = client.call("get_pipeline")[1]["revision"]
++        assert (
++            client.call("edit_pipeline", body=again)[1]["code"] == "allocation_consumed"
++        )
++        assert service.db.execute("select count(*) from plans").fetchone()[0] == 2
++        policy.pop("replication_reservations")
++        with pytest.raises(wire.Error, match="approved fresh allocation"):
++            replication.recheck(service, policy, "researcher", frozen, NOW)
++
++
++@pytest.mark.parametrize(
++    "bad,reason",
++    [
++        ("absent", "allocation_unavailable"),
++        ("expired", "allocation_unavailable"),
++        ("stale", "allocation_unavailable"),
++        ("changed", "allocation_integrity"),
++        ("reused", "allocation_integrity"),
++        ("arms", "different_design"),
++        ("swapped", "allocation_integrity"),
++        ("wrong_snapshot", "allocation_unavailable"),
++    ],
++)
++def test_bad_proposals_never_consume_allocation(family, bad, reason):
++    workstation, edit, cfg, policy, spec, seal = family
++    p = edit["entries"][0]["proposal"]
++    if bad == "reused":
++        spec["first"] = 2738500000
++    if bad == "swapped":
++        spec["arms"].reverse()
++    rule = seal()
++    if bad == "absent":
++        policy.pop("replication_reservations")
++    if bad == "expired":
++        rule["expires_at"] = panel.utc(NOW)
++    if bad == "stale":
++        rule["source_revision"] = "2" * 40
++    if bad == "changed":
++        rule["manifest_sha256"] = "0" * 64
++    if bad == "arms":
++        p["parameters"]["arms"][1]["mode"] = 2
++    if bad == "wrong_snapshot":
++        p["parent_snapshot_id"] = "other-snapshot"
++    cfg.write_bytes(wire.encode(policy))
++    with workstation() as service, http(service) as (client, _):
++        status, result = client.call("edit_pipeline", body=edit)
++        assert status >= 400 and result["code"] == reason, result
++        assert service.db.execute("select count(*) from plans").fetchone()[0] == 1
++        assert client.call("get_pipeline")[1]["revision"] == 3
++
++
++def test_revoke_after_queue_before_dispatch(family):
++    workstation, edit, cfg, policy, spec, seal = family
++    seal()
++    with workstation() as service, http(service) as (client, _):
++        assert client.call("edit_pipeline", body=edit)[0] == 202
++        policy.pop("replication_reservations")
++        cfg.write_bytes(wire.encode(policy))
++        service.tick()
++        page = client.call("get_pipeline")[1]
++        assert page["pause_reason"] == "allocation_unavailable" and page["waiting"] == 1
++        assert service.db.execute("select count(*) from jobs").fetchone()[0] == 1
++
++
++def test_reject_incomplete_inventory_before_private_reservation(tmp_path):
++    inventory = tmp_path / "private"
++    inventory.write_bytes(
++        wire.encode(dict(complete=False, admission_authority=False, identifiers=[1]))
++    )
++    inventory.chmod(0o600)
++    with pytest.raises(ValueError, match="incomplete"):
++        replication.prepare(
++            inventory,
++            tmp_path / "spec",
++            tmp_path / "registry",
++            tmp_path,
++            panel.utc(NOW),
++        )
++    assert not (tmp_path / "registry").exists()
++
++
++def test_pipeline_reservation_cannot_be_taken_by_standalone_preflight(family):
++    workstation, edit, cfg, policy, spec, seal = family
++    seal()
++    with workstation() as service, http(service) as (client, _):
++        assert client.call("edit_pipeline", body=edit)[0] == 202
++        status, receipt = client.call(
++            "preflight_experiment",
++            body=dict(
++                request_id="other-freeze-command",
++                proposal=edit["entries"][0]["proposal"],
++            ),
++        )
++        assert status == 202
++        service.tick()
++        record = service.row("commands", "researcher", receipt["command_id"])
++        assert record["state"] == "rejected"
++        assert json.loads(record["error"])["code"] == "allocation_pending"
++        assert client.call("get_pipeline")[1]["active_job_id"]
++        assert service.db.execute("SELECT COUNT(*) FROM plans").fetchone()[0] == 2
++
++
++def test_resealed_replacement_vector_held_after_reopen(family):
++    workstation, edit, cfg, policy, spec, seal = family
++    seal()
++    with workstation() as service, http(service) as (client, _):
++        assert client.call("edit_pipeline", body=edit)[0] == 202
++    spec["first"] += 200
++    seal()
++    with workstation() as service, http(service) as (client, _):
++        waiting = client.call("get_pipeline")[1]["items"][0]
++        assert (
++            "allocation_integrity" in waiting["holds"]
++            and not waiting["estimated_finish_at"]
++        )
++        service.tick()
++        page = client.call("get_pipeline")[1]
++        assert page["pause_reason"] == "allocation_integrity" and page["waiting"] == 1
++        assert service.db.execute("SELECT COUNT(*) FROM plans").fetchone()[0] == 1
++
++
++def test_approval_duration_renewal_and_coverage_boundary(family):
++    workstation, edit, cfg, policy, spec, seal = family
++    rule = seal()
++
++    def renew(interval):
++        rule["expires_at"] = panel.utc(NOW + interval)
++        cfg.write_bytes(wire.encode(policy))
++
++    with workstation() as service, http(service) as (client, _):
++        renew(901)
++        assert (
++            client.call("edit_pipeline", body=edit)[1]["code"]
++            == "allocation_unavailable"
++        )
++        renew(599)
++        assert (
++            client.call("edit_pipeline", body=edit)[1]["code"] == "allocation_expiring"
++        )
++        renew(600)
++        assert client.call("edit_pipeline", body=edit)[0] == 202
++        renew(850)
++        service.tick()
++        identifier = client.call("get_pipeline")[1]["active_job_id"]
++        row = service.row("jobs", "researcher", identifier)
++        frozen = json.loads(
++            service.row("plans", "researcher", row["plan_id"])["payload"]
++        )
++        renew(600)
++        replication.recheck(
++            service, policy, "researcher", frozen, NOW + 100, through=row["deadline"]
++        )
++        assert replication.still_approved(
++            frozen, policy, NOW + 100, through=row["deadline"]
++        )
++        renew(599)
++        assert not replication.still_approved(
++            frozen, policy, NOW + 100, through=row["deadline"]
++        )
++        with pytest.raises(wire.Error, match="cover the execution allowance"):
++            replication.recheck(
++                service,
++                policy,
++                "researcher",
++                frozen,
++                NOW + 100,
++                through=row["deadline"],
++            )
++
++
++@pytest.mark.parametrize("damage", ["parent", "receipt", "snapshot", "commit"])
++def test_corrupt_parent_fails_closed(family, damage):
++    workstation, edit, cfg, policy, spec, seal = family
++    seal()
++    proposal = edit["entries"][0]["proposal"]
++    job_id = proposal["parent_job_id"]
++    with workstation() as service, http(service) as (client, _):
++        with service.transaction():
++            row = service.row("jobs", "researcher", job_id)
++            if damage == "parent":
++                service.db.execute(
++                    "UPDATE plans SET native=x'00' WHERE id=?", (row["plan_id"],)
++                )
++            elif damage == "snapshot":
++                snap = service.snapshot(row, proposal["parent_snapshot_id"])
++                snap["missing_rows"] = 1
++                service.db.execute(
++                    "UPDATE snapshots SET payload=? WHERE id=?",
++                    (wire.encode(snap), snap["snapshot_id"]),
++                )
++            else:
++                job = json.loads(row["payload"])
++                if damage == "commit":
++                    job["progress"]["committed_rows"] -= 1
++                else:
++                    job["verified_receipt_sha256"] = "1" * 64
++                service.save_job(row, job, NOW)
++        status, error = client.call("edit_pipeline", body=edit)
++        assert status >= 400 and error["code"] == (
++            "snapshot_integrity" if damage == "snapshot" else "parent_unverified"
++        )
++        assert service.db.execute("select count(*) from plans").fetchone()[0] == 1
++
++
++def test_standalone_preflight_consumes_one_reservation_and_rechecks_at_submit(family):
++    workstation, edit, cfg, policy, spec, seal = family
++    rule = seal()
++    proposal = edit["entries"][0]["proposal"]
++    with workstation() as service, http(service) as (client, _):
++        body = dict(request_id="freeze-matched-standalone", proposal=proposal)
++        status, receipt = client.call("preflight_experiment", body=body)
++        assert status == 202
++        service.tick()
++        assert client.call("preflight_experiment", body=body) == (202, receipt)
++        command = client.call("get_command", resource_id=receipt["command_id"])[1]
++        plan = investigate.frozen(client, command["plan_id"])
++        assert (
++            client.call("edit_pipeline", body=edit)[1]["code"] == "allocation_consumed"
++        )
++        submit = dict(
++            request_id="standalone-admission",
++            plan_id=plan["id"],
++            plan_sha256=plan["plan_sha256"],
++            grant_id="native",
++        )
++        rule["expires_at"] = panel.utc(NOW + 550)
++        cfg.write_bytes(wire.encode(policy))
++        assert (
++            client.call("submit_experiment", body=submit)[1]["code"]
++            == "allocation_expiring"
++        )
++        rule["expires_at"] = panel.utc(NOW + 800)
++        cfg.write_bytes(wire.encode(policy))
++        status, admission = client.call("submit_experiment", body=submit)
++        assert status == 202
++        assert client.call("submit_experiment", body=submit) == (202, admission)
++        assert service.db.execute("SELECT COUNT(*) FROM jobs").fetchone()[0] == 2

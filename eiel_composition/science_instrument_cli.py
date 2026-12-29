@@ -77,6 +77,10 @@ def _parser() -> argparse.ArgumentParser:
     ):
         public = subparsers.add_parser(command, help=help_text)
         public.add_argument("request", type=Path)
+        public.add_argument(
+            "--backend", choices=("cpu", "cuda"),
+            help="Explicit Duet D2 execution route. No automatic fallback.",
+        )
         if command == "run":
             public.add_argument(
                 "--resume",
@@ -232,6 +236,9 @@ def _print(value: dict[str, object], *, human: bool) -> None:
     if isinstance(materialization, dict):
         print(f"materialization_root: {materialization.get('root')}")
         print(f"batch_count: {materialization.get('batch_count')}")
+    for field in ("semantic_sha256", "cleanup"):
+        if value.get(field) is not None:
+            print(f"{field}: {value[field]}")
     if value.get("runtime_root") is not None:
         print(f"runtime_root: {value.get('runtime_root')}")
     if value.get("report_path") is not None:
@@ -329,6 +336,23 @@ def main(argv: Sequence[str] | None = None) -> int:
             _print(result, human=args.human)
             return 0
         if args.command in {"validate", "plan", "run"}:
+            raw = _read_mapping(args.request, name="request")
+            if raw.get("schema_version") == "EIEL_DUET_D2_REQUEST_V1":
+                from examples.research.duet.shared import science
+
+                if getattr(args, "reducer_recovery_source_root", None) is not None:
+                    raise ValueError("Duet D2 has no separate reducer recovery")
+                if args.backend is not None:
+                    raw["backend"] = args.backend
+                result = (
+                    science.run(raw, resume_root=args.resume_root)
+                    if args.command == "run"
+                    else science.inspect_request(raw, plan=args.command == "plan")
+                )
+                _print(result, human=args.human)
+                return 0 if result["ok"] else 1
+            if args.backend is not None:
+                raise ValueError("--backend is only available for Duet D2")
             from .science_request_v1_front_door import (
                 plan_science_request_v1,
                 run_science_request_v1,

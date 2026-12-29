@@ -1,0 +1,40 @@
+{
+  "founders": 38,
+  "arms": [
+    {
+      "arm_id": "copy",
+      "mode": 1,
+      "law": 0,
+      "intervention": 0
+    },
+    {
+      "arm_id": "row3",
+      "mode": 1,
+      "law": 0,
+      "intervention": 2
+    },
+    {
+      "arm_id": "exchange",
+      "mode": 1,
+      "law": 2,
+      "intervention": 0
+    }
+  ],
+  "control_arm": "copy",
+  "question": "Does removal of third-row marks or switching rows at births change final survival under copy growth?",
+  "hypothesis": "Both perturbations leave more intact survivors alive than lag substitution does.",
+  "alternative": "At least one perturbation costs as many controls as substitution.",
+  "prediction": "Fewer paired losses in each arm than after lag substitution. Report all gains.",
+  "falsifier": "Either loss count meets or exceeds the substitution loss count. This omits the unavailable controls.",
+  "template": "duet.vector4.panel.v1",
+  "design_role": "exploratory",
+  "prefix_ticks": 57600,
+  "challenge_ticks": 14400,
+  "max_batch_width": 128,
+  "engine_sha256": "134232be2ef8b2263668a2ec01992acc9f1bfad4fc58f1644ffa36100cc4ef51",
+  "budget": {
+    "max_gpu_seconds": 300,
+    "max_elapsed_seconds": 420,
+    "max_artifact_bytes": 4294967296
+  }
+}

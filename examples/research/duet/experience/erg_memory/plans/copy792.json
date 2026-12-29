@@ -1,0 +1,52 @@
+{
+  "founders": 792,
+  "arms": [
+    {
+      "arm_id": "copy",
+      "mode": 1,
+      "law": 0,
+      "intervention": 0
+    },
+    {
+      "arm_id": "lag3",
+      "mode": 1,
+      "law": 0,
+      "intervention": 4
+    },
+    {
+      "arm_id": "withdraw",
+      "mode": 1,
+      "law": 0,
+      "intervention": 1
+    },
+    {
+      "arm_id": "row3",
+      "mode": 1,
+      "law": 0,
+      "intervention": 2
+    },
+    {
+      "arm_id": "exchange",
+      "mode": 1,
+      "law": 2,
+      "intervention": 0
+    }
+  ],
+  "control_arm": "copy",
+  "question": "Key-disjoint prefix sensitivity check. On the expanded reused cohort, is copy survival more sensitive to older balance substitution than structural changes?",
+  "hypothesis": "The substitution costs more intact survivors than any single structural change.",
+  "alternative": "A structural change is at least as disruptive.",
+  "prediction": "In the extension, lag substitution loses more controls than full mark withdrawal, row-three withdrawal or independent exchange.",
+  "falsifier": "Any loss count equals or exceeds that for substitution. Report rescues separately and exclude the known 38 from the 754-index extension.",
+  "template": "duet.vector4.panel.v1",
+  "design_role": "exploratory",
+  "prefix_ticks": 57600,
+  "challenge_ticks": 14400,
+  "max_batch_width": 128,
+  "engine_sha256": "134232be2ef8b2263668a2ec01992acc9f1bfad4fc58f1644ffa36100cc4ef51",
+  "budget": {
+    "max_gpu_seconds": 600,
+    "max_elapsed_seconds": 900,
+    "max_artifact_bytes": 4294967296
+  }
+}
