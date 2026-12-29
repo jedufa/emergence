@@ -79,3 +79,23 @@ or resolving omissions or contradictions. Use the underlying tools for
 unsupported cases. Keep existing audits, required tests, reservations and
 privacy rules in force. A summary grants no permission to launch work,
 contact a provider or publish data.
+
+**Public inventories and publication.** Emergence is an intentionally public,
+open-source repository; this does not make private project context public.
+Generate public file inventories from the reviewed Git tree or staged public
+source set, using repository-relative paths only. Keep private workstation
+paths, workspace and account identifiers, credentials, personal information,
+private evidence locations and unreviewed artifacts out of publication data.
+For a handoff, prefer a link to the existing public source manifest and a
+commit identity over duplicating the full file list. Record separately approved
+public artifacts by their reviewed names and hashes; keep owner-only locators
+and custody records private. Follow [the public source boundary](docs/release/PUBLIC_SCOPE.md)
+and the normal release validation workflow. Before publishing any ref, including
+inbox and temporary branches, review its complete proposed history. Never use a
+public Git ref to transport a ZIP or other private/opaque handoff archive;
+use reviewed text source and owner-controlled artifact storage instead. An exact
+historical review is not permission to publish another archive. If an approval review rejects a
+publication, stop that publication, inspect and correct the underlying data,
+rerun the checks and obtain any required approval before retrying. Do not
+bypass approval, weaken privacy checks or treat this rule as blanket consent
+for new disclosures.
