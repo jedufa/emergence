@@ -61,6 +61,29 @@ class Tracks(unittest.TestCase):
         self.assertEqual(view["cpu"][0]["progress"]["completed"], 2)
         self.assertEqual(view["gpu"][0]["availability"], "unavailable")
 
+    def test_d4_counts_a_busy_pilot_without_reading_outcomes(self):
+        from examples.research.duet.d4 import campaign
+        p = campaign.plan(dict(schema=campaign.SCHEMA, cohort="pilot", origins=[1130115396]))
+        for folder in ("reservation", "cases/000000", "attempts"):
+            (self.root/folder).mkdir(parents=True)
+        for name, raw in campaign.a.artifacts(p["reservation"]).items():
+            (self.root/"reservation"/name).write_bytes(raw)
+        (self.root/"plan.json").write_bytes(campaign.a.encode(p))
+        (self.root/"model.json").write_text(json.dumps(dict(plan=campaign.digest(p))))
+        (self.root/"STOP").touch()
+        before = set(self.root.rglob("*"))
+        with patch.object(tracks, "_native", side_effect=AssertionError), campaign.lock(self.root, True):
+            entry = tracks.report([self.root], full=True)["tracks"]["cpu"][0]
+        self.assertEqual(entry["adapter"], "d4")
+        self.assertEqual(entry["progress"], dict(unit="D4 CPU worlds", completed=1, total=4))
+        self.assertEqual(entry["native"], dict(plan_sha256=campaign.digest(p), joined=False,
+                                              stop_requested=True, writer_lock=True))
+        self.assertNotIn("1130115396", json.dumps(entry))
+        self.assertFalse(tracks.report([self.root])["tracks"]["cpu"][0]["native"]["writer_lock"])
+        self.assertEqual(before, set(self.root.rglob("*")))
+        (self.root/"model.json").write_text("{}")
+        self.assertEqual(tracks.report([self.root])["tracks"]["cpu"][0]["availability"], "unavailable")
+
     def test_ambiguous_gpu_and_corrupt_cpu_do_not_hide_other_root(self):
         (self.root/"manager.sqlite").write_text("bad db")
         (self.root/"status.json").write_text("{}")

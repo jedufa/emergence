@@ -32,7 +32,8 @@ emergence_assist tracks --cpu "$CPU_ROOT" --gpu "$GPU_ROOT"
 
 Repeat either flag for multiple roots. Omit a flag for an explicit
 not-configured track. CPU supports consultation ledgers, birth investigators,
-paired campaigns, series and the delay, readings, balance, signal, forecast and switch studies. GPU supports production and overnight campaign roots. Both return
+D4 ecology campaigns, paired campaigns, series and the delay, readings,
+balance, signal, forecast and switch studies. GPU supports production and overnight campaign roots. Both return
 route-specific progress with its unit and native report, not a combined count.
 An unavailable root does not hide the other route. Use `--full` before the
 command for detailed supervisor records. This is local, read-only status, not
@@ -40,6 +41,25 @@ an audit or launch permission.
 
 See [measured response sizes and verification](MEASUREMENTS.md) for the
 comparison with the previous tools and the limits of each claim.
+
+## D4 CPU ecology
+
+The [D4 campaign guide](../../examples/research/duet/d4/commands.md)
+shows how to replay one published pilot founder, pause, resume and
+audit its four worlds. For a read-only preview from the repository root,
+save this request as `$work/request.json` in a private directory.
+
+```json
+{"schema":"duet.d4.cpu.v1","cohort":"pilot","origins":[1130115396]}
+```
+
+```sh
+emergence_assist --full d4 plan "$work/request.json"
+```
+
+Only `d4 run` and `d4 resume` execute worlds. The CPU track view reports
+directory counts, the writer lock, pause request and final join status.
+Use `d4 audit` to validate the evidence.
 
 ## Routine work with less repeated input
 

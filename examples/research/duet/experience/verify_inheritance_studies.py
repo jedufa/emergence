@@ -111,6 +111,13 @@ def check_proposal(keys,known,folder=HERE):
     print('Checked',len(values),'proposed identifiers against',len(used),'known entries.')
 
 
+def check_prospective(text,known):
+    """Scan all Duet CSVs for new proposals. Frozen replays keep their original scope."""
+    values = text.splitlines()
+    require(all(re.fullmatch(r'[0-9]+',v) for v in values),'one decimal key per line')
+    check_proposal(map(int,values),known,folder=HERE.parent)
+
+
 def check_manifest():
     data = json.loads((ROOT/'SOURCE_MANIFEST.json').read_text())
     count = 0
@@ -198,9 +205,7 @@ if __name__=='__main__':
     protocols(opts.history)
     reserved = assignments(opts.archive)
     if opts.propose:
-        values = opts.propose.read_text().splitlines()
-        require(all(re.fullmatch(r'[0-9]+',v) for v in values),'one decimal key per line')
-        check_proposal(map(int,values),reserved)
+        check_prospective(opts.propose.read_text(),reserved)
     else:
         verify(opts.section,opts.node)
     print('All requested checks passed.')

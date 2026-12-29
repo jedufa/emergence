@@ -28,14 +28,16 @@ def physical(row):
     """Bounds and conservation checks on an intact report. No native file access."""
     x = decode(row)
     t, d, peak = x["ticks"], x["decisions"], x["max_active"]
+    # One processing fee at most per decision, including pooled billing.
+    # Each birth needs a disjoint mutual pair among at most 512 actors.
     require(all(x[k] >= 0 for k in COUNTS if k not in SIGNED)
-            and 1 <= t <= 72000 and t <= d <= peak*t
+            and 1 <= t <= 72000 and t <= d <= peak*t and x["paid"] <= d
             and 256 <= peak <= min(512, 256+x["births"])
             and all(x[k] <= peak and bool(x[k]) == (t > tick) for k, tick in STAGES.items()
                     if k != "active")
             and x["active"] <= peak and (not x["active"] or t == 72000)
-            and x["challenge_births"] <= min(x["births"], 512*x["challenge_ticks"])
-            and x["max_depth"] <= x["births"] <= d, "population or phase counters")
+            and x["challenge_births"] <= min(x["births"], 256*x["challenge_ticks"])
+            and x["max_depth"] <= x["births"] <= d//2, "population or phase counters")
     require(x["good"] <= x["earned"] <= 7*x["good"]
             and x["bad"] <= x["lost"] <= 7*x["bad"]
             and x["sites"] + x["revisits"] <= x["good"]+x["bad"]
@@ -46,6 +48,7 @@ def physical(row):
     # Audits run at absolute ticks 7,26,... during development only.
     checks = (min(t, 57600) + 11)//19
     require(checks <= x["sampled"] <= min(d, peak*checks)
+            and x["lag7_changes"] <= x["sampled"]
             and x["favors"]+x["avoids"] <= x["different"] <= x["probes"] <= x["sampled"]
             and x["immediate_gain"]+x["immediate_loss"] <= 8*x["gather_rest_changes"]
             and x["entry_loops"] <= x["entry_units"] <= 6*x["entry_active"]

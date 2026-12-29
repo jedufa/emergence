@@ -191,6 +191,23 @@ def _forecast(root):
                 next="No writer lock. Check the operator log for interruptions. Audit both builds and snapshots.")
 
 
+def _d4(root):
+    from types import SimpleNamespace
+    from examples.research.duet.d4 import campaign
+    status = campaign.command(SimpleNamespace(operation="status", work=root))
+    # D4 locks the directory itself. A stopped operator can also be between batches.
+    try:
+        with campaign.lock(root, False):
+            busy = False
+    except ValueError:
+        busy = True
+    return dict(adapter="d4", progress=dict(unit="D4 CPU worlds", completed=status["complete"],
+                                          total=status["assignments"]),
+                native=dict(plan_sha256=status["plan_sha256"], joined=status["joined"],
+                            stop_requested=status["stop_requested"], writer_lock=busy),
+                next="Directory counts only. Use assist d4 audit to verify the retained evidence.")
+
+
 def _cpu(root, full):
     markers = (("consult", "manager.sqlite"), ("birth", "plan.json"),
                ("paired", "campaign.json"), ("series", "series.json"), ("delay", "identity.json"),
@@ -199,6 +216,8 @@ def _cpu(root, full):
     if len(kinds) != 1:
         raise ValueError("expected exactly one supported CPU campaign marker")
     kind = kinds[0]
+    if kind == "birth" and (root/"model.json").is_file() and (root/"reservation").is_dir():
+        return _d4(root)
     if kind == "delay":
         return _delay(root)
     if kind == "forecast":

@@ -1,6 +1,6 @@
 # Run a D4 CPU campaign with Assist
 
-From the repository root on Linux, use Python 3, Git, g++ with C++20
+From the repository root on Linux, use Python 3.11+, Git, g++ with C++20
 and private local storage outside the checkout. The command builds the
 [serial Duet model](world.cpp) locally. It never draws founders, starts
 a GPU job or publishes results.
@@ -21,6 +21,7 @@ python3 -BS -m tools.eiel assist d4 validate "$request"
 python3 -BS -m tools.eiel assist --full d4 plan "$request"
 python3 -BS -m tools.eiel assist d4 run "$request" "$study" --limit 2
 python3 -BS -m tools.eiel assist d4 status "$study"
+python3 -BS -m tools.eiel assist tracks --cpu "$study"
 python3 -BS -m tools.eiel assist d4 resume "$study" --jobs 2
 python3 -BS -m tools.eiel assist d4 audit "$study"
 cat "$study/join/results.csv"
@@ -67,6 +68,8 @@ the schedule. The label `rotating_scattered` runs `combined` with
 scattered addresses and an eight-tick rotation. Keep the default layout
 and period. For a registered block the short name also works in place
 of a JSON file, e.g. `python3 -BS -m tools.eiel assist d4 plan b01`.
+If that name exists locally, use an explicit path like `./b01` to read
+the file, or specify `"cohort":"b01"` in a JSON request for the block.
 Coordinate study admission and stopping rules before execution.
 
 ## Run a separately reserved experiment
@@ -117,13 +120,17 @@ before deciding whether any remaining work is appropriate.
   or starts from founding if neither exists. Damaged seals fail closed.
   Keep the original sources and binary. Restore the original checkout
   on dependency drift. Git revision changes alone do not invalidate a run.
-  For example, use the [f743b8f checkout](https://github.com/jedufa/emergence/tree/f743b8f)
-  to audit or resume its receipts. That revision predates ledger pinning
-  and the additional physical checks.
+  Use the original build's source revision for older campaigns, including
+  [cf1a18b](https://github.com/jedufa/emergence/tree/cf1a18b) and
+  [f743b8f](https://github.com/jedufa/emergence/tree/f743b8f).
+  The latter predates ledger pinning and additional physical checks.
 - `audit` checks the native reports, physical bounds and frame digests
   and reconstructs the join. It needs no private exclusion file.
   Exit 1 indicates an incomplete join. Invalid evidence or arguments
   exit 2. `status` only counts directories.
+- `assist tracks --cpu "$study"` also reports the campaign's writer
+  lock. This lets you monitor a D4 run alongside other CPU or GPU
+  studies without opening individual result files.
 
 The study retains the frozen `plan.json`, `reservation/`, local build,
 `model.json` with source and binary identities, earlier `attempts/`

@@ -81,6 +81,18 @@ class PairedTests(unittest.TestCase):
         self.assertEqual([report["contrasts"][k]["wins"] for k in p.STAGES], [4, 3, 2, 0])
         self.assertEqual(report["arms"][p.MOVING]["entry"], 2)
 
+    def test_decision_and_phase_limits(self):
+        x = row(1, p.STATIC, 57601)
+        # A single challenge tick isolates its bound from the whole-life limit.
+        limits = dict(paid=x["decisions"], births=x["decisions"]//2,
+                      challenge_births=256, lag7_changes=x["sampled"])
+        x.update(limits, max_active=512, entry_active=512)
+        self.read([x, *self.rows[1:]])
+        for key, limit in limits.items():
+            message = "private effects" if key == "lag7_changes" else "population or phase"
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, message):
+                self.read([{**x, key: limit+1}, *self.rows[1:]])
+
     def test_both_signed_tails_and_early_deaths(self):
         for i, y in enumerate((4, -3)):
             x = self.rows[2*i+1]

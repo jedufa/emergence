@@ -1,5 +1,6 @@
 """One short published pilot replay. Other checks only read or corrupt local fixtures."""
 import csv
+from contextlib import chdir
 import json
 from pathlib import Path
 import subprocess
@@ -9,7 +10,7 @@ import threading
 import unittest
 from unittest.mock import patch
 
-from tools.assist import research as a
+from tools.assist import parser, research as a
 from examples.research.duet.d4 import campaign as c
 
 
@@ -42,6 +43,24 @@ class D4(unittest.TestCase):
         self.assertEqual(json.loads(ledger.read_text())['action'], 'd4')
         self.request.write_text('{"schema":"duet.d4.cpu.v1","cohort":"pilot","cohort":"discovery"}')
         self.cli('d4', 'run', self.request, self.work, status=2)
+        self.assertFalse(self.work.exists())
+
+    def test_explicit_path_never_launches_a_reserved_block(self):
+        with chdir(self.root), patch.object(c, 'prepare', side_effect=AssertionError):
+            args = parser().parse_args(['d4', 'run', 'b01', str(self.work)])
+            Path('b01').write_text('invalid JSON')
+            with self.assertRaisesRegex(ValueError, 'ambiguous block'):
+                args.handler(args)
+            Path('b01').unlink()
+            Path('b01').symlink_to('absent')
+            with self.assertRaisesRegex(ValueError, 'ambiguous block'):
+                args.handler(args)
+            explicit = parser().parse_args(['d4', 'validate', './b01'])
+            with self.assertRaises(FileNotFoundError):
+                explicit.handler(explicit)
+            Path('b01').unlink()
+            Path('b01').write_bytes(a.encode(SMALL))
+            self.assertEqual(explicit.handler(explicit)['assignments'], 4)
         self.assertFalse(self.work.exists())
 
     def test_configuration(self):
@@ -256,6 +275,9 @@ class D4(unittest.TestCase):
         self.assertEqual(final['receipt']['decisions'], 67719)
         self.assertEqual(self.cli('d4', 'resume', self.work)['started'], 0)
         self.assertEqual(self.cli('d4', 'audit', self.work)['receipt'], final['receipt'])
+        peer = self.cli('tracks', '--cpu', self.work)['tracks']['cpu'][0]
+        self.assertEqual((peer['adapter'], peer['native']['joined'], peer['progress']['completed']),
+                         ('d4', True, 4))
         with (self.work/'join/results.csv').open() as f:
             self.assertEqual([x['arm'] for x in csv.DictReader(f)], list(c.r.ARMS))
         for name in ('main', 'main.sources', 'join/results.csv', 'plan.json', 'cases/000000/native/state4'):
@@ -265,3 +287,24 @@ class D4(unittest.TestCase):
             with self.subTest(file=name):
                 self.cli('d4', 'resume', self.work, status=2)
             path.write_bytes(original)
+
+        # A completed panel can lose the driver before the final join.
+        # An edit after admission must not be hidden by its in-memory copy.
+        (self.work/'join').rename(self.root/'previous-join')
+        args = parser().parse_args(['d4', 'resume', str(self.work)])
+        read = c.read_case
+        for name in ('model.json', 'plan.json'):
+            path = self.work/name
+            original = path.read_bytes()
+
+            def edit_after_read(*pargs):
+                row = read(*pargs)
+                path.write_bytes(a.encode(dict(json.loads(original), altered=True)))
+                return row
+
+            with self.subTest(file=name), patch.object(c, 'read_case', edit_after_read):
+                with self.assertRaisesRegex(ValueError, 'identity'):
+                    args.handler(args)
+                self.assertFalse((self.work/'join').exists())
+            path.write_bytes(original)
+        self.assertEqual(args.handler(args)['receipt'], final['receipt'])

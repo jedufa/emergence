@@ -8,7 +8,9 @@ def dispatch(args):
 
 
 def register(subparsers):
-    parser = subparsers.add_parser("d4", help="plan, run or audit a reserved D4 CPU ecology campaign")
+    guide = "See examples/research/duet/d4/commands.md for a short pilot replay and the request schema."
+    parser = subparsers.add_parser("d4", help="plan, run or audit a reserved D4 CPU ecology campaign",
+                                   epilog=guide)
     parser.set_defaults(handler=dispatch)
     commands = parser.add_subparsers(dest="operation", required=True)
     for name, help_text in (
@@ -20,9 +22,10 @@ def register(subparsers):
         ("status", "count committed worlds without launching or auditing"),
         ("audit", "verify all native files, joins and optional Autopilot results"),
     ):
-        sub = commands.add_parser(name, help=help_text, description=help_text)
+        sub = commands.add_parser(name, help=help_text, description=help_text, epilog=guide)
         if name in ("validate", "plan", "run"):
-            sub.add_argument("request", type=Path, help="versioned D4 JSON file")
+            # Keep explicit paths such as ./b01 distinct from a block shorthand.
+            sub.add_argument("request", help="duet.d4.cpu.v1 JSON file or a reserved block b01 to b16")
         if name not in ("validate", "plan"):
             sub.add_argument("work", type=Path, help="private local D4 campaign directory")
         if name in ("validate", "plan", "run", "resume"):

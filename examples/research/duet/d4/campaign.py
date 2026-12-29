@@ -87,7 +87,8 @@ def custom_plan(name, registry, reserved):
 
 def plan(request, registry=None, reserved=None, *, snapshot=None):
     """Compile exactly one verified plan. A snapshot is only for local evidence reads."""
-    require(request.keys() <= OPTIONS and request.get('schema') == SCHEMA, 'invalid D4 v1 request')
+    require(isinstance(request, dict) and request.keys() <= OPTIONS
+            and request.get('schema') == SCHEMA, 'invalid D4 v1 request')
     require(('cohort' in request) != ('experiment' in request), 'use either cohort or experiment')
     cohort = request.get('cohort')
     if 'cohort' in request:
@@ -248,7 +249,8 @@ def load_plan(work):
     require(all((work/k).is_dir() and not (work/k).is_symlink()
                 for k in ('reservation', 'cases', 'attempts')), 'missing or redirected campaign directories')
     require(digest(p) == a.load(regular(work/'model.json'))['plan'], 'plan identity drift')
-    require(a.verify(work/'reservation', p['reservation']) == p['manifest_sha256'],
+    require(isinstance(p['reservation'], dict)
+            and a.verify(work/'reservation', p['reservation']) == p['manifest_sha256'],
             'frozen reservation drift')
     require(plan(p['request'], snapshot=p['reservation']) == p, 'plan no longer resolves identically')
     return p
@@ -496,7 +498,11 @@ def process(args, work, p):
             execute(work, exe, model, item, ref)
             return read_case(work, model, item, ref)
         prior.update(schedule(missing[:args.limit], args.jobs, pause, launch))
-        check_model(work, p)
+    if writing:
+        # A long run can outlive an accidental edit outside the operator lock.
+        require(digest(load_plan(work)) == digest(p)
+                and digest(check_model(work, p)[1]) == digest(model), 'campaign identity changed during run')
+        require(committed(work, p) == prior.keys(), 'case inventory changed during run')
     done = len(prior) == len(items)
     out = dict(**summary(p), complete=len(prior), started=len(prior)-len(found),
                joined=joined.exists(), ok=writing or (done and joined.exists()))
@@ -516,8 +522,13 @@ def process(args, work, p):
 def command(args):
     op = args.operation
     if op in ('validate', 'plan', 'run'):
-        req = (dict(schema=SCHEMA, cohort=str(args.request)) if str(args.request) in BLOCKS
-               else a.load(args.request))
+        path = Path(args.request)
+        if args.request in BLOCKS:
+            require(not path.exists() and not path.is_symlink(),
+                    'ambiguous block name, use an explicit JSON path or a cohort in JSON')
+            req = dict(schema=SCHEMA, cohort=args.request)
+        else:
+            req = a.load(path)
         fingerprint = ledger(args.reserved) if op == 'run' else None
         p = plan(req, args.registry, args.reserved)
         if op != 'run':
