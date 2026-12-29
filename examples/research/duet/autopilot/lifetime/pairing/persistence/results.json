@@ -1,0 +1,25 @@
+{
+  "cases": 11,
+  "choice": {
+    "at_least_one": 7,
+    "at_least_two": 4,
+    "interrupted": 9,
+    "longest": 8,
+    "median": 1
+  },
+  "inputs": {
+    "../results.json": "332c96f6c816da4737f26971cf92db563a698ad898f547a7229f4c76ed9c9543",
+    "PLAN.md": "616b13f3ea26aa01a53d0e9c8049c4f8dc602b70915c58115155313c2c853175"
+  },
+  "pair": {
+    "at_least_one": 7,
+    "at_least_two": 4,
+    "interrupted": 9,
+    "longest": 8,
+    "median": 1
+  },
+  "paths": 22,
+  "paths_sha256": "96d386d17afecf4204d0c0d452b93641de31005387959f9b7a35de8b3b0b30b0",
+  "protocol": "duet.pairing.persistence.v1",
+  "seed": 2937091394
+}

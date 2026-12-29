@@ -1,0 +1,100 @@
+{
+  "founders": 38,
+  "arms": [
+    {
+      "arm_id": "copy",
+      "mode": 1,
+      "law": 0,
+      "intervention": 0
+    },
+    {
+      "arm_id": "lag3",
+      "mode": 1,
+      "law": 0,
+      "intervention": 4
+    },
+    {
+      "arm_id": "withdraw",
+      "mode": 1,
+      "law": 0,
+      "intervention": 1
+    },
+    {
+      "arm_id": "row3",
+      "mode": 1,
+      "law": 0,
+      "intervention": 2
+    },
+    {
+      "arm_id": "exchange",
+      "mode": 1,
+      "law": 2,
+      "intervention": 0
+    },
+    {
+      "arm_id": "blank",
+      "mode": 0,
+      "law": 0,
+      "intervention": 0
+    },
+    {
+      "arm_id": "blank_lag3",
+      "mode": 0,
+      "law": 0,
+      "intervention": 4
+    },
+    {
+      "arm_id": "blank_exchange",
+      "mode": 0,
+      "law": 2,
+      "intervention": 0
+    },
+    {
+      "arm_id": "fresh",
+      "mode": 2,
+      "law": 0,
+      "intervention": 0
+    },
+    {
+      "arm_id": "fresh_lag3",
+      "mode": 2,
+      "law": 0,
+      "intervention": 4
+    },
+    {
+      "arm_id": "fresh_exchange",
+      "mode": 2,
+      "law": 2,
+      "intervention": 0
+    },
+    {
+      "arm_id": "fresh_withdraw",
+      "mode": 2,
+      "law": 0,
+      "intervention": 1
+    },
+    {
+      "arm_id": "fresh_row3",
+      "mode": 2,
+      "law": 0,
+      "intervention": 2
+    }
+  ],
+  "control_arm": "copy",
+  "question": "Which supported changes remove survival on the reused rehearsal cohort?",
+  "hypothesis": "Intact copy survivors are more sensitive to third-balance substitution than to marked-input withdrawal, row-three withdrawal or independent row exchange.",
+  "alternative": "One structural intervention costs at least as many intact copy survivors as substitution.",
+  "prediction": "Substitution loses strictly more controls than each structural change. Report all gains and comparisons with blank and fresh signs.",
+  "falsifier": "A structural loss count matches or exceeds substitution. Every contrast is exploratory and includes early extinctions.",
+  "template": "duet.vector4.panel.v1",
+  "design_role": "exploratory",
+  "prefix_ticks": 57600,
+  "challenge_ticks": 14400,
+  "max_batch_width": 128,
+  "engine_sha256": "134232be2ef8b2263668a2ec01992acc9f1bfad4fc58f1644ffa36100cc4ef51",
+  "budget": {
+    "max_gpu_seconds": 300,
+    "max_elapsed_seconds": 420,
+    "max_artifact_bytes": 4294967296
+  }
+}

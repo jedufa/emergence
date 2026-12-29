@@ -1,0 +1,188 @@
+{
+  "assigned": 8192,
+  "joint": true,
+  "missing": [],
+  "paired": {
+    "blank_exchange_vs_copy_exchange": {
+      "effect_pp": 0.57373,
+      "gains": 139,
+      "losses": 92,
+      "neither": 7936,
+      "net": 47,
+      "retained": 25
+    },
+    "blank_exchange_vs_fresh_exchange": {
+      "effect_pp": 0.03662,
+      "gains": 106,
+      "losses": 103,
+      "neither": 7969,
+      "net": 3,
+      "retained": 14
+    },
+    "blank_vs_blank_exchange": {
+      "effect_pp": -0.04883,
+      "gains": 6,
+      "losses": 10,
+      "neither": 8065,
+      "net": -4,
+      "retained": 111
+    },
+    "blank_vs_copy": {
+      "effect_pp": 0.5249,
+      "gains": 137,
+      "losses": 94,
+      "neither": 7934,
+      "net": 43,
+      "retained": 27
+    },
+    "blank_vs_copy_exchange": {
+      "effect_pp": 0.5249,
+      "gains": 138,
+      "losses": 95,
+      "neither": 7933,
+      "net": 43,
+      "retained": 26
+    },
+    "blank_vs_fresh": {
+      "effect_pp": 0.0,
+      "gains": 106,
+      "losses": 106,
+      "neither": 7965,
+      "net": 0,
+      "retained": 15
+    },
+    "blank_vs_fresh_exchange": {
+      "effect_pp": -0.01221,
+      "gains": 103,
+      "losses": 104,
+      "neither": 7968,
+      "net": -1,
+      "retained": 17
+    },
+    "copy_exchange_vs_fresh_exchange": {
+      "effect_pp": -0.53711,
+      "gains": 98,
+      "losses": 142,
+      "neither": 7930,
+      "net": -44,
+      "retained": 22
+    },
+    "copy_vs_blank_exchange": {
+      "effect_pp": -0.57373,
+      "gains": 91,
+      "losses": 138,
+      "neither": 7937,
+      "net": -47,
+      "retained": 26
+    },
+    "copy_vs_copy_exchange": {
+      "effect_pp": 0.0,
+      "gains": 13,
+      "losses": 13,
+      "neither": 8015,
+      "net": 0,
+      "retained": 151
+    },
+    "copy_vs_fresh": {
+      "effect_pp": -0.5249,
+      "gains": 98,
+      "losses": 141,
+      "neither": 7930,
+      "net": -43,
+      "retained": 23
+    },
+    "copy_vs_fresh_exchange": {
+      "effect_pp": -0.53711,
+      "gains": 97,
+      "losses": 141,
+      "neither": 7931,
+      "net": -44,
+      "retained": 23
+    },
+    "fresh_vs_blank_exchange": {
+      "effect_pp": -0.04883,
+      "gains": 105,
+      "losses": 109,
+      "neither": 7966,
+      "net": -4,
+      "retained": 12
+    },
+    "fresh_vs_copy_exchange": {
+      "effect_pp": 0.5249,
+      "gains": 142,
+      "losses": 99,
+      "neither": 7929,
+      "net": 43,
+      "retained": 22
+    },
+    "fresh_vs_fresh_exchange": {
+      "effect_pp": -0.01221,
+      "gains": 9,
+      "losses": 10,
+      "neither": 8062,
+      "net": -1,
+      "retained": 111
+    }
+  },
+  "preservation": {
+    "blank_vs_copy": {
+      "exchanged": 231,
+      "margin": 189,
+      "minimum_margin_after_omissions": 58,
+      "ordinary": 231,
+      "passes": true,
+      "reversed_outer_bounds": [
+        0,
+        10
+      ],
+      "same_outer_bounds": [
+        210,
+        220
+      ],
+      "signed": 210,
+      "signed_fraction": 0.9090909090909091
+    },
+    "blank_vs_fresh": {
+      "exchanged": 209,
+      "margin": 174,
+      "minimum_margin_after_omissions": 43,
+      "ordinary": 212,
+      "passes": true,
+      "reversed_outer_bounds": [
+        0,
+        8
+      ],
+      "same_outer_bounds": [
+        193,
+        201
+      ],
+      "signed": 193,
+      "signed_fraction": 0.910377358490566
+    },
+    "copy_vs_fresh": {
+      "exchanged": 240,
+      "margin": 195,
+      "minimum_margin_after_omissions": 64,
+      "ordinary": 239,
+      "passes": true,
+      "reversed_outer_bounds": [
+        0,
+        11
+      ],
+      "same_outer_bounds": [
+        217,
+        228
+      ],
+      "signed": 217,
+      "signed_fraction": 0.9079497907949791
+    }
+  },
+  "split": {
+    "exchanged": 340,
+    "majority_guaranteed": true,
+    "ordinary": 341,
+    "summed_flips": 61,
+    "unchanged_at_least": 280
+  },
+  "touched": 131
+}

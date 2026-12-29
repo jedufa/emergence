@@ -1,0 +1,51 @@
+{
+  "builds": [
+    [
+      "-O3"
+    ],
+    [
+      "-O1",
+      "-fsanitize=undefined",
+      "-fno-sanitize-recover=all"
+    ]
+  ],
+  "compiler": "g++",
+  "device_execution": false,
+  "environment": "Linux x86_64",
+  "flags": [
+    "-std=c++20",
+    "-fno-strict-aliasing",
+    "-DSTREAM_ALLELES",
+    "-DSTREAM_WEATHER",
+    "-DSPRINT_MIN_BLOCKS=4",
+    "-DFINAL_PRIVATE",
+    "-DFINAL_BIRTH",
+    "-DFINAL_ROLL",
+    "-DFINAL_LOCAL_OCC",
+    "-DFINAL_REUSE",
+    "-DFINAL_VECTOR"
+  ],
+  "output_sha256": "3125002d1991484fee7565318d97414e0a8f240b876383a1552c0fd6720e55fe",
+  "route": "vector4-host-reference",
+  "schema": "duet-horizon-v1",
+  "source_sha256": {
+    "engine/perf/cuda_full_evolution_v2/native/full_evolution_v2.cu": "cfada1c0c3b97a66be37ed16de445bc6f12626b4aed8c5979df7031628ce46a3",
+    "examples/research/duet/experience/crosscheck/test_diploid_oracle.py": "e2bcffb5bf34cf69dd6282887c8a2568ba2bebc908d22355f8baf8593b7de156",
+    "examples/research/duet/experience/cuda/dispatch.hpp": "7345bb5280c4d1116a2f5b3065134cc11ee9a5ec4a4763cb9c549472dcba1b12",
+    "examples/research/duet/experience/cuda/final/board.cuh": "7decfe7303bbd59f96cafc66cb0f14ba4fbf5141adaecefb4463ff50ef34f45c",
+    "examples/research/duet/experience/cuda/final/cache.cuh": "de6ef84b6d9a0dd634a7de2ac904535aa28227193490e4fbc5fc2c86c39413ef",
+    "examples/research/duet/experience/cuda/final/frame.cuh": "40d6253eb57a7940f93f71d2860e68b453392a925d403895b180b90bcf461fd9",
+    "examples/research/duet/experience/cuda/final/hot.cuh": "c14fdf480f7bdd9c153396695d7257ea8c2884113bbf99b6991df5655a2f4ba1",
+    "examples/research/duet/experience/cuda/final/policy.cuh": "2204b9d3b7263bd69aed64461a179a6449008846c4ff16bc528f33aeec69bbc7",
+    "examples/research/duet/experience/cuda/final/spoil.cuh": "63d3f8779e0db1acd143eafb082e8a201afb4aa20775bdf12ee4c586884cbef4",
+    "examples/research/duet/experience/cuda/final/variants.py": "94af4321b840f716e9d148c7534a6586a03e4466f7d183fcb580e5cbe20d2024",
+    "examples/research/duet/experience/cuda/genes.hpp": "f9cbec13c78bdb51c58d876cb0c410f93e4707adab27f9106c5b5e695ff65fd1",
+    "examples/research/duet/experience/cuda/overlay.hpp": "a40580f60466fe1124f70d5c4e06b4ade6ea4b229271ee293a5d70cf4de3b872",
+    "examples/research/duet/experience/cuda/protocol.hpp": "c071262084fee3770431cbe470d751fd885672949368e81dd31bb8c85b2076f0",
+    "examples/research/duet/experience/cuda/stream/cache.cuh": "31fe953080ef207784fb41dbaa756a7964b48630f148188a936c88dfe6f26405",
+    "examples/research/duet/experience/erg_memory/horizon/oracle.py": "20d07142a93a2c6c972ea01b302342f10f63d4fdf8c0c6fb94028bf085e84bd5",
+    "examples/research/duet/experience/erg_memory/horizon/probe.cpp": "b97e558f27ab5dc4fba48142e1d31d10455e4480218bf564c6e0ea29bfe41d3a",
+    "examples/research/duet/experience/erg_memory/horizon/verify_horizon.py": "26dcae4a06e4fd5929e01c088d3a08d14c7cbfc4cc59c1e7b6db56b21bc9afb6",
+    "examples/research/w32_host_lanes.hpp": "4639373153ba49b4a3770937c9eeec53aa3a8846fa1248c04b71ae87432c4a8a"
+  }
+}

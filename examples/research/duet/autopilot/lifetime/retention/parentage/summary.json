@@ -1,0 +1,787 @@
+{
+  "archives": {
+    "2936001787": {
+      "coverage": {
+        "acted": 0,
+        "born": 0,
+        "comparisons": 0,
+        "decisions": 0,
+        "eligible": 0,
+        "ended": 0,
+        "merged": 0,
+        "physical": 0,
+        "steps": 0,
+        "switched": 0,
+        "unqueried": 0
+      },
+      "parents": 0,
+      "sha256": "4d1a053f6c1aec10a02a54c18acfd5d5c26233c79359c7e0aebdedd1530ba683"
+    },
+    "2936007318": {
+      "coverage": {
+        "acted": 364,
+        "born": 364,
+        "comparisons": 208755,
+        "decisions": 50708,
+        "eligible": 12998,
+        "ended": 1650,
+        "merged": 10976,
+        "physical": 124,
+        "steps": 688,
+        "switched": 372,
+        "unqueried": 0
+      },
+      "parents": 1,
+      "sha256": "f89abf59b6a2e93105d9b9bdbc70eac36dc3dfcfecd4a57205915e7c437375fd"
+    },
+    "2936023911": {
+      "coverage": {
+        "acted": 383,
+        "born": 383,
+        "comparisons": 362725,
+        "decisions": 51029,
+        "eligible": 11915,
+        "ended": 2810,
+        "merged": 7293,
+        "physical": 372,
+        "steps": 905,
+        "switched": 1812,
+        "unqueried": 0
+      },
+      "parents": 0,
+      "sha256": "dd74926b994519a45c41cbc3a7acf20dc4adc406dc8415a753b48ae2f38139c3"
+    },
+    "2936040504": {
+      "coverage": {
+        "acted": 399,
+        "born": 399,
+        "comparisons": 107778,
+        "decisions": 56035,
+        "eligible": 13749,
+        "ended": 912,
+        "merged": 12777,
+        "physical": 13,
+        "steps": 1066,
+        "switched": 60,
+        "unqueried": 0
+      },
+      "parents": 0,
+      "sha256": "f01830ad3c89716d0a56218777b88f9fde3d64a229a4f6dab6f0d6111586855c"
+    },
+    "2936068159": {
+      "coverage": {
+        "acted": 497,
+        "born": 497,
+        "comparisons": 10310,
+        "decisions": 67475,
+        "eligible": 19191,
+        "ended": 153,
+        "merged": 19003,
+        "physical": 10,
+        "steps": 1216,
+        "switched": 35,
+        "unqueried": 0
+      },
+      "parents": 0,
+      "sha256": "8b76676d054dd13c4fbea2c640d245f16295c30f624fe1d1df2d0a8d1517610f"
+    },
+    "2936090283": {
+      "coverage": {
+        "acted": 278,
+        "born": 278,
+        "comparisons": 37854,
+        "decisions": 34029,
+        "eligible": 9125,
+        "ended": 427,
+        "merged": 8551,
+        "physical": 54,
+        "steps": 898,
+        "switched": 147,
+        "unqueried": 0
+      },
+      "parents": 0,
+      "sha256": "e2264e5703b985c869d4dae4f6e69fa42059223f455ba4a90505c571f0af7ba9"
+    },
+    "2936101345": {
+      "coverage": {
+        "acted": 306,
+        "born": 306,
+        "comparisons": 653,
+        "decisions": 33361,
+        "eligible": 7857,
+        "ended": 20,
+        "merged": 7833,
+        "physical": 3,
+        "steps": 680,
+        "switched": 4,
+        "unqueried": 0
+      },
+      "parents": 0,
+      "sha256": "375c69ba7322df9c4f1098a0420cf653bd5f9b8adf84364d195019d1d5c89237"
+    },
+    "2936162186": {
+      "coverage": {
+        "acted": 332,
+        "born": 332,
+        "comparisons": 89763,
+        "decisions": 43693,
+        "eligible": 10307,
+        "ended": 771,
+        "merged": 9304,
+        "physical": 151,
+        "steps": 942,
+        "switched": 232,
+        "unqueried": 0
+      },
+      "parents": 0,
+      "sha256": "f5565dc8fd8e5bb694ff42c2d84d4669d83e93e839f482cd6c81260e44511c51"
+    },
+    "2936189841": {
+      "coverage": {
+        "acted": 329,
+        "born": 329,
+        "comparisons": 234745,
+        "decisions": 40307,
+        "eligible": 8940,
+        "ended": 2174,
+        "merged": 6279,
+        "physical": 111,
+        "steps": 747,
+        "switched": 487,
+        "unqueried": 0
+      },
+      "parents": 0,
+      "sha256": "4ea500e8140a2aa74d4088486c9bc530fdd21fa385d3fb7da9b2ba9919aa08c9"
+    },
+    "2936206434": {
+      "coverage": {
+        "acted": 306,
+        "born": 306,
+        "comparisons": 75982,
+        "decisions": 39600,
+        "eligible": 9546,
+        "ended": 649,
+        "merged": 8685,
+        "physical": 43,
+        "steps": 932,
+        "switched": 212,
+        "unqueried": 0
+      },
+      "parents": 0,
+      "sha256": "90d8ce22987b4cff42c3d2acc7c57739aed027df21601f95f0aa7b108d95319d"
+    },
+    "2936211965": {
+      "coverage": {
+        "acted": 354,
+        "born": 354,
+        "comparisons": 93907,
+        "decisions": 46167,
+        "eligible": 12329,
+        "ended": 1115,
+        "merged": 10845,
+        "physical": 113,
+        "steps": 1056,
+        "switched": 369,
+        "unqueried": 0
+      },
+      "parents": 1,
+      "sha256": "1a286797679e2e310fca6e5f070ac8fcf77c25e1e4f3275961c8eca6204a53a6"
+    },
+    "2936245151": {
+      "coverage": {
+        "acted": 216,
+        "born": 216,
+        "comparisons": 27215,
+        "decisions": 28507,
+        "eligible": 6484,
+        "ended": 324,
+        "merged": 6133,
+        "physical": 9,
+        "steps": 935,
+        "switched": 27,
+        "unqueried": 0
+      },
+      "parents": 0,
+      "sha256": "5fd9492c5c4eedbcfcdc9f093a5917f21798dbbe485b4badd289078ab658d333"
+    },
+    "2936294930": {
+      "coverage": {
+        "acted": 321,
+        "born": 321,
+        "comparisons": 112105,
+        "decisions": 38283,
+        "eligible": 10968,
+        "ended": 1203,
+        "merged": 9732,
+        "physical": 6,
+        "steps": 797,
+        "switched": 33,
+        "unqueried": 0
+      },
+      "parents": 0,
+      "sha256": "61b4e39e1aa0850b6ed2dcb9a749ddabf9584e2e91935f2ce81315275c2c12d3"
+    },
+    "2936305992": {
+      "coverage": {
+        "acted": 437,
+        "born": 437,
+        "comparisons": 269283,
+        "decisions": 58115,
+        "eligible": 12703,
+        "ended": 2230,
+        "merged": 9792,
+        "physical": 377,
+        "steps": 940,
+        "switched": 681,
+        "unqueried": 0
+      },
+      "parents": 0,
+      "sha256": "945db616347c9b0bc323afb1997e1cafe3449e41e2c35dd3619d3be59006286e"
+    },
+    "2936317054": {
+      "coverage": {
+        "acted": 350,
+        "born": 350,
+        "comparisons": 103076,
+        "decisions": 46808,
+        "eligible": 11510,
+        "ended": 1079,
+        "merged": 10391,
+        "physical": 13,
+        "steps": 790,
+        "switched": 40,
+        "unqueried": 0
+      },
+      "parents": 0,
+      "sha256": "6db1f640d9fb8bc726f301a8f244f068c1de0a02fdf3b05b46c5ded795b480d9"
+    },
+    "2936333647": {
+      "coverage": {
+        "acted": 220,
+        "born": 220,
+        "comparisons": 21455,
+        "decisions": 24827,
+        "eligible": 6122,
+        "ended": 126,
+        "merged": 5854,
+        "physical": 19,
+        "steps": 752,
+        "switched": 142,
+        "unqueried": 0
+      },
+      "parents": 0,
+      "sha256": "afd37c053513941eff446e1fec49be5a2dc3b3c44ebf9e8747314b5a55b89a19"
+    },
+    "2937091394": {
+      "coverage": {
+        "acted": 43744,
+        "born": 43746,
+        "comparisons": 10741162,
+        "decisions": 7089532,
+        "eligible": 1650348,
+        "ended": 63729,
+        "merged": 161395,
+        "physical": 1417521,
+        "steps": 14400,
+        "switched": 1425224,
+        "unqueried": 116
+      },
+      "parents": 14,
+      "sha256": "9ad2006c20aea2f7c468bcb0281bb7397e82f4e860327dc91f852d86bfa54763"
+    }
+  },
+  "focus": {
+    "0": {
+      "actual_lives": {
+        "actors": 2751,
+        "children": 0,
+        "events": 3386,
+        "longest": 106,
+        "probes": 3453
+      },
+      "actual_parent": {
+        "actors": 4068,
+        "children": 4930,
+        "events": 5320,
+        "longest": 299,
+        "probes": 5357
+      },
+      "actual_parent_fifth": {
+        "actors": 3,
+        "children": 3,
+        "events": 3,
+        "longest": 295,
+        "probes": 5
+      },
+      "actual_parent_other": {
+        "actors": 4066,
+        "children": 4928,
+        "events": 5317,
+        "longest": 299,
+        "probes": 5352
+      },
+      "changed": {
+        "actors": 43579,
+        "children": 4930,
+        "events": 1414170,
+        "longest": 390,
+        "probes": 1424755
+      },
+      "copy_lives": {
+        "actors": 4414,
+        "children": 0,
+        "events": 4414,
+        "longest": 69,
+        "probes": 4980
+      },
+      "copy_parent": {
+        "actors": 10112,
+        "children": 0,
+        "events": 25759,
+        "longest": 371,
+        "probes": 25861
+      },
+      "copy_parent_fifth": {
+        "actors": 5,
+        "children": 0,
+        "events": 6,
+        "longest": 51,
+        "probes": 6
+      },
+      "copy_parent_other": {
+        "actors": 10108,
+        "children": 0,
+        "events": 25754,
+        "longest": 371,
+        "probes": 25855
+      }
+    },
+    "12": {
+      "actual_lives": {
+        "actors": 7,
+        "children": 0,
+        "events": 8,
+        "longest": 106,
+        "probes": 41
+      },
+      "actual_parent": {
+        "actors": 12,
+        "children": 12,
+        "events": 12,
+        "longest": 299,
+        "probes": 25
+      },
+      "actual_parent_fifth": {
+        "actors": 1,
+        "children": 1,
+        "events": 1,
+        "longest": 295,
+        "probes": 2
+      },
+      "actual_parent_other": {
+        "actors": 11,
+        "children": 11,
+        "events": 11,
+        "longest": 299,
+        "probes": 23
+      },
+      "changed": {
+        "actors": 626,
+        "children": 12,
+        "events": 980,
+        "longest": 390,
+        "probes": 1939
+      },
+      "copy_lives": {
+        "actors": 2,
+        "children": 0,
+        "events": 2,
+        "longest": 69,
+        "probes": 4
+      },
+      "copy_parent": {
+        "actors": 8,
+        "children": 0,
+        "events": 10,
+        "longest": 371,
+        "probes": 15
+      },
+      "copy_parent_fifth": {
+        "actors": 1,
+        "children": 0,
+        "events": 1,
+        "longest": 51,
+        "probes": 1
+      },
+      "copy_parent_other": {
+        "actors": 8,
+        "children": 0,
+        "events": 9,
+        "longest": 371,
+        "probes": 14
+      }
+    },
+    "24": {
+      "actual_lives": {
+        "actors": 5,
+        "children": 0,
+        "events": 6,
+        "longest": 106,
+        "probes": 32
+      },
+      "actual_parent": {
+        "actors": 9,
+        "children": 9,
+        "events": 9,
+        "longest": 299,
+        "probes": 18
+      },
+      "actual_parent_fifth": {
+        "actors": 1,
+        "children": 1,
+        "events": 1,
+        "longest": 295,
+        "probes": 2
+      },
+      "actual_parent_other": {
+        "actors": 8,
+        "children": 8,
+        "events": 8,
+        "longest": 299,
+        "probes": 16
+      },
+      "changed": {
+        "actors": 507,
+        "children": 9,
+        "events": 790,
+        "longest": 390,
+        "probes": 1589
+      },
+      "copy_lives": {
+        "actors": 2,
+        "children": 0,
+        "events": 2,
+        "longest": 69,
+        "probes": 4
+      },
+      "copy_parent": {
+        "actors": 6,
+        "children": 0,
+        "events": 8,
+        "longest": 371,
+        "probes": 12
+      },
+      "copy_parent_fifth": {
+        "actors": 1,
+        "children": 0,
+        "events": 1,
+        "longest": 51,
+        "probes": 1
+      },
+      "copy_parent_other": {
+        "actors": 6,
+        "children": 0,
+        "events": 7,
+        "longest": 371,
+        "probes": 11
+      }
+    },
+    "6": {
+      "actual_lives": {
+        "actors": 10,
+        "children": 0,
+        "events": 11,
+        "longest": 106,
+        "probes": 56
+      },
+      "actual_parent": {
+        "actors": 14,
+        "children": 14,
+        "events": 14,
+        "longest": 299,
+        "probes": 28
+      },
+      "actual_parent_fifth": {
+        "actors": 1,
+        "children": 1,
+        "events": 1,
+        "longest": 295,
+        "probes": 2
+      },
+      "actual_parent_other": {
+        "actors": 13,
+        "children": 13,
+        "events": 13,
+        "longest": 299,
+        "probes": 26
+      },
+      "changed": {
+        "actors": 679,
+        "children": 14,
+        "events": 1097,
+        "longest": 390,
+        "probes": 2160
+      },
+      "copy_lives": {
+        "actors": 3,
+        "children": 0,
+        "events": 3,
+        "longest": 69,
+        "probes": 5
+      },
+      "copy_parent": {
+        "actors": 8,
+        "children": 0,
+        "events": 10,
+        "longest": 371,
+        "probes": 15
+      },
+      "copy_parent_fifth": {
+        "actors": 1,
+        "children": 0,
+        "events": 1,
+        "longest": 51,
+        "probes": 1
+      },
+      "copy_parent_other": {
+        "actors": 8,
+        "children": 0,
+        "events": 9,
+        "longest": 371,
+        "probes": 14
+      }
+    },
+    "83": {
+      "actual_lives": {
+        "actors": 2,
+        "children": 0,
+        "events": 3,
+        "longest": 106,
+        "probes": 11
+      },
+      "actual_parent": {
+        "actors": 5,
+        "children": 5,
+        "events": 5,
+        "longest": 299,
+        "probes": 7
+      },
+      "actual_parent_fifth": {
+        "actors": 1,
+        "children": 1,
+        "events": 1,
+        "longest": 295,
+        "probes": 2
+      },
+      "actual_parent_other": {
+        "actors": 4,
+        "children": 4,
+        "events": 4,
+        "longest": 299,
+        "probes": 5
+      },
+      "changed": {
+        "actors": 232,
+        "children": 5,
+        "events": 341,
+        "longest": 390,
+        "probes": 733
+      },
+      "copy_parent": {
+        "actors": 4,
+        "children": 0,
+        "events": 5,
+        "longest": 371,
+        "probes": 8
+      },
+      "copy_parent_other": {
+        "actors": 4,
+        "children": 0,
+        "events": 5,
+        "longest": 371,
+        "probes": 8
+      }
+    },
+    "all_probes": 1425224,
+    "tied": 469
+  },
+  "others": {
+    "0": {
+      "actual_lives": {
+        "actors": 6,
+        "children": 0,
+        "events": 6,
+        "longest": 9,
+        "probes": 7
+      },
+      "actual_parent": {
+        "actors": 2,
+        "children": 2,
+        "events": 2,
+        "longest": 26,
+        "probes": 12
+      },
+      "actual_parent_other": {
+        "actors": 2,
+        "children": 2,
+        "events": 2,
+        "longest": 26,
+        "probes": 12
+      },
+      "changed": {
+        "actors": 250,
+        "children": 2,
+        "events": 1413,
+        "longest": 397,
+        "probes": 4649
+      },
+      "copy_lives": {
+        "actors": 10,
+        "children": 0,
+        "events": 10,
+        "longest": 43,
+        "probes": 28
+      },
+      "copy_parent": {
+        "actors": 3,
+        "children": 0,
+        "events": 6,
+        "longest": 9,
+        "probes": 6
+      },
+      "copy_parent_other": {
+        "actors": 3,
+        "children": 0,
+        "events": 6,
+        "longest": 9,
+        "probes": 6
+      }
+    },
+    "12": {
+      "actual_parent": {
+        "actors": 2,
+        "children": 2,
+        "events": 2,
+        "longest": 26,
+        "probes": 5
+      },
+      "actual_parent_other": {
+        "actors": 2,
+        "children": 2,
+        "events": 2,
+        "longest": 26,
+        "probes": 5
+      },
+      "changed": {
+        "actors": 162,
+        "children": 2,
+        "events": 452,
+        "longest": 397,
+        "probes": 2927
+      },
+      "copy_lives": {
+        "actors": 6,
+        "children": 0,
+        "events": 6,
+        "longest": 43,
+        "probes": 21
+      }
+    },
+    "24": {
+      "actual_parent": {
+        "actors": 1,
+        "children": 1,
+        "events": 1,
+        "longest": 26,
+        "probes": 1
+      },
+      "actual_parent_other": {
+        "actors": 1,
+        "children": 1,
+        "events": 1,
+        "longest": 26,
+        "probes": 1
+      },
+      "changed": {
+        "actors": 132,
+        "children": 1,
+        "events": 351,
+        "longest": 397,
+        "probes": 2317
+      },
+      "copy_lives": {
+        "actors": 2,
+        "children": 0,
+        "events": 2,
+        "longest": 43,
+        "probes": 7
+      }
+    },
+    "6": {
+      "actual_lives": {
+        "actors": 1,
+        "children": 0,
+        "events": 1,
+        "longest": 9,
+        "probes": 2
+      },
+      "actual_parent": {
+        "actors": 2,
+        "children": 2,
+        "events": 2,
+        "longest": 26,
+        "probes": 8
+      },
+      "actual_parent_other": {
+        "actors": 2,
+        "children": 2,
+        "events": 2,
+        "longest": 26,
+        "probes": 8
+      },
+      "changed": {
+        "actors": 197,
+        "children": 2,
+        "events": 644,
+        "longest": 397,
+        "probes": 3425
+      },
+      "copy_lives": {
+        "actors": 6,
+        "children": 0,
+        "events": 6,
+        "longest": 43,
+        "probes": 23
+      },
+      "copy_parent": {
+        "actors": 1,
+        "children": 0,
+        "events": 1,
+        "longest": 9,
+        "probes": 1
+      },
+      "copy_parent_other": {
+        "actors": 1,
+        "children": 0,
+        "events": 1,
+        "longest": 9,
+        "probes": 1
+      }
+    },
+    "83": {
+      "changed": {
+        "actors": 57,
+        "children": 0,
+        "events": 122,
+        "longest": 397,
+        "probes": 898
+      }
+    },
+    "all_probes": 4653,
+    "tied": 4
+  },
+  "sources": {
+    "alt": "a3ac87f42fa44f53cfa07482aaf9bc78ebdc32ebb0930e73ed4f719d0926aa00",
+    "main": "2ba6e68bb6d2849311be49083f4b9545c0373199714b5ba5504c95fc781f5301"
+  }
+}

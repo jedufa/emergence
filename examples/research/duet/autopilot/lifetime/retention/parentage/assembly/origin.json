@@ -1,0 +1,513 @@
+{
+  "cohorts": {
+    "entry": {
+      "calls": {
+        "changed": {
+          "count": 9,
+          "first_person": 172264,
+          "first_tick": 57229,
+          "pairs": 9
+        },
+        "directed": {
+          "count": 7,
+          "first_person": 172264,
+          "first_tick": 57229,
+          "pairs": 7
+        },
+        "joint": {
+          "count": 0,
+          "first_person": null,
+          "first_tick": null,
+          "pairs": 0
+        },
+        "retained": {
+          "count": 234,
+          "first_person": 172234,
+          "first_tick": 57215,
+          "pairs": 223
+        }
+      },
+      "digest": "f01deb302e5049430523c3e425b33773b9f5baa32b67622c192497e69f4b3adb",
+      "pairs": 484,
+      "people": 512
+    },
+    "parents": {
+      "calls": {
+        "changed": {
+          "count": 0,
+          "first_person": null,
+          "first_tick": null,
+          "pairs": 0
+        },
+        "directed": {
+          "count": 0,
+          "first_person": null,
+          "first_tick": null,
+          "pairs": 0
+        },
+        "joint": {
+          "count": 0,
+          "first_person": null,
+          "first_tick": null,
+          "pairs": 0
+        },
+        "retained": {
+          "count": 1,
+          "first_person": 175831,
+          "first_tick": 58502,
+          "pairs": 1
+        }
+      },
+      "digest": "86304fe0489dbb4b8bc01ed416efd27b2aa53b237a02792378ac5914f07382a2",
+      "pairs": 2,
+      "people": 2
+    },
+    "path": {
+      "calls": {
+        "changed": {
+          "count": 11,
+          "first_person": 170182,
+          "first_tick": 56547,
+          "pairs": 10
+        },
+        "directed": {
+          "count": 11,
+          "first_person": 170182,
+          "first_tick": 56547,
+          "pairs": 10
+        },
+        "joint": {
+          "count": 1,
+          "first_person": 176011,
+          "first_tick": 58550,
+          "pairs": 1
+        },
+        "retained": {
+          "count": 57,
+          "first_person": 35880,
+          "first_tick": 12808,
+          "pairs": 51
+        }
+      },
+      "digest": "b02fbcfaaa1a2b6533ff9fba3a6adb89d8dc0567d7540fbc1754fefdcb297c2c",
+      "pairs": 313,
+      "people": 393
+    }
+  },
+  "continuity": {
+    "earlier": [
+      {
+        "continuous": 1,
+        "continuous_people": 1,
+        "people": 1,
+        "physical": 1
+      },
+      {
+        "continuous": 0,
+        "continuous_people": 0,
+        "people": 0,
+        "physical": 0
+      }
+    ],
+    "entry": [
+      {
+        "continuous": 7,
+        "continuous_people": 7,
+        "people": 7,
+        "physical": 7
+      },
+      {
+        "continuous": 14,
+        "continuous_people": 10,
+        "people": 10,
+        "physical": 14
+      }
+    ],
+    "target": [
+      {
+        "continuous": 1,
+        "continuous_people": 1,
+        "people": 1,
+        "physical": 1
+      },
+      {
+        "continuous": 1,
+        "continuous_people": 1,
+        "people": 1,
+        "physical": 1
+      }
+    ]
+  },
+  "paths": [
+    {
+      "changed": {
+        "first": 340,
+        "gains": 1,
+        "initial": false,
+        "losses": 0,
+        "start": 340,
+        "tick": 56457,
+        "transition": {
+          "positions": [
+            67
+          ],
+          "tests": {
+            "after": {
+              "changed": true,
+              "directed": true,
+              "joint": false,
+              "retained": true
+            },
+            "before": {
+              "changed": false,
+              "directed": false,
+              "joint": false,
+              "retained": true
+            },
+            "restored_group": {
+              "changed": false,
+              "directed": false,
+              "joint": false,
+              "retained": true
+            },
+            "shared": {
+              "changed": true,
+              "directed": true,
+              "joint": false,
+              "retained": true
+            },
+            "width": {
+              "changed": false,
+              "directed": false,
+              "joint": false,
+              "retained": true
+            }
+          },
+          "widths": [
+            5,
+            5
+          ]
+        }
+      },
+      "directed": {
+        "first": 340,
+        "gains": 1,
+        "initial": false,
+        "losses": 0,
+        "start": 340,
+        "tick": 56457,
+        "transition": {
+          "positions": [
+            67
+          ],
+          "tests": {
+            "after": {
+              "changed": true,
+              "directed": true,
+              "joint": false,
+              "retained": true
+            },
+            "before": {
+              "changed": false,
+              "directed": false,
+              "joint": false,
+              "retained": true
+            },
+            "restored_group": {
+              "changed": false,
+              "directed": false,
+              "joint": false,
+              "retained": true
+            },
+            "shared": {
+              "changed": true,
+              "directed": true,
+              "joint": false,
+              "retained": true
+            },
+            "width": {
+              "changed": false,
+              "directed": false,
+              "joint": false,
+              "retained": true
+            }
+          },
+          "widths": [
+            5,
+            5
+          ]
+        }
+      },
+      "joint": {
+        "first": 343,
+        "gains": 1,
+        "initial": false,
+        "losses": 0,
+        "start": 343,
+        "tick": 56847,
+        "transition": {
+          "positions": [
+            29
+          ],
+          "tests": {
+            "after": {
+              "changed": true,
+              "directed": true,
+              "joint": true,
+              "retained": true
+            },
+            "before": {
+              "changed": true,
+              "directed": true,
+              "joint": false,
+              "retained": true
+            },
+            "restored_group": {
+              "changed": true,
+              "directed": true,
+              "joint": false,
+              "retained": true
+            },
+            "shared": {
+              "changed": true,
+              "directed": true,
+              "joint": true,
+              "retained": true
+            },
+            "width": {
+              "changed": true,
+              "directed": true,
+              "joint": false,
+              "retained": true
+            }
+          },
+          "widths": [
+            6,
+            6
+          ]
+        }
+      },
+      "retained": {
+        "first": 316,
+        "gains": 1,
+        "initial": false,
+        "losses": 0,
+        "start": 316,
+        "tick": 52841,
+        "transition": {
+          "positions": [
+            51
+          ],
+          "tests": {
+            "after": {
+              "changed": false,
+              "directed": false,
+              "joint": false,
+              "retained": true
+            },
+            "before": {
+              "changed": false,
+              "directed": false,
+              "joint": false,
+              "retained": false
+            },
+            "restored_group": {
+              "changed": false,
+              "directed": false,
+              "joint": false,
+              "retained": true
+            },
+            "shared": {
+              "changed": false,
+              "directed": false,
+              "joint": false,
+              "retained": true
+            },
+            "width": {
+              "changed": false,
+              "directed": false,
+              "joint": false,
+              "retained": false
+            }
+          },
+          "widths": [
+            4,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "changed": {
+        "first": 0,
+        "gains": 2,
+        "initial": true,
+        "losses": 2,
+        "start": 308,
+        "tick": 51191,
+        "transition": {
+          "positions": [
+            2
+          ],
+          "tests": {
+            "after": {
+              "changed": true,
+              "directed": true,
+              "joint": false,
+              "retained": true
+            },
+            "before": {
+              "changed": false,
+              "directed": false,
+              "joint": false,
+              "retained": true
+            },
+            "restored_group": {
+              "changed": false,
+              "directed": false,
+              "joint": false,
+              "retained": true
+            },
+            "shared": {
+              "changed": true,
+              "directed": true,
+              "joint": false,
+              "retained": true
+            },
+            "width": {
+              "changed": false,
+              "directed": false,
+              "joint": false,
+              "retained": true
+            }
+          },
+          "widths": [
+            4,
+            4
+          ]
+        }
+      },
+      "directed": {
+        "first": 0,
+        "gains": 2,
+        "initial": true,
+        "losses": 2,
+        "start": 308,
+        "tick": 51191,
+        "transition": {
+          "positions": [
+            2
+          ],
+          "tests": {
+            "after": {
+              "changed": true,
+              "directed": true,
+              "joint": false,
+              "retained": true
+            },
+            "before": {
+              "changed": false,
+              "directed": false,
+              "joint": false,
+              "retained": true
+            },
+            "restored_group": {
+              "changed": false,
+              "directed": false,
+              "joint": false,
+              "retained": true
+            },
+            "shared": {
+              "changed": true,
+              "directed": true,
+              "joint": false,
+              "retained": true
+            },
+            "width": {
+              "changed": false,
+              "directed": false,
+              "joint": false,
+              "retained": true
+            }
+          },
+          "widths": [
+            4,
+            4
+          ]
+        }
+      },
+      "joint": {
+        "first": 331,
+        "gains": 1,
+        "initial": false,
+        "losses": 0,
+        "start": 331,
+        "tick": 56104,
+        "transition": {
+          "positions": [
+            17
+          ],
+          "tests": {
+            "after": {
+              "changed": true,
+              "directed": true,
+              "joint": true,
+              "retained": true
+            },
+            "before": {
+              "changed": true,
+              "directed": true,
+              "joint": false,
+              "retained": true
+            },
+            "restored_group": {
+              "changed": true,
+              "directed": true,
+              "joint": false,
+              "retained": true
+            },
+            "shared": {
+              "changed": true,
+              "directed": true,
+              "joint": true,
+              "retained": true
+            },
+            "width": {
+              "changed": true,
+              "directed": true,
+              "joint": false,
+              "retained": true
+            }
+          },
+          "widths": [
+            4,
+            4
+          ]
+        }
+      },
+      "retained": {
+        "first": 0,
+        "gains": 0,
+        "initial": true,
+        "losses": 0,
+        "start": 0,
+        "tick": 0
+      }
+    }
+  ],
+  "plan_sha256": "c6149c8226be0cabf2f1aae41426544ed0a4a33c008f179a62a9aa990b17619b",
+  "single": [
+    {
+      "changed": true,
+      "directed": true,
+      "joint": false,
+      "retained": true
+    },
+    {
+      "changed": false,
+      "directed": false,
+      "joint": false,
+      "retained": false
+    }
+  ]
+}

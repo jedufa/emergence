@@ -1,0 +1,63 @@
+{
+  "counts": {
+    "coverage": {
+      "actors": 2,
+      "decisions": 689,
+      "earlier": 185,
+      "events": 3,
+      "long_cases": 7,
+      "longest_delay": 371,
+      "merged": 0,
+      "substitutions": 220,
+      "target": 9,
+      "tied_changes": 0,
+      "unchanged": 26
+    },
+    "parentage": {
+      "actual_births": 1,
+      "alternative_births": 2,
+      "gain_cases": 4,
+      "neighbor_earlier": 4,
+      "neighbor_target": 0,
+      "neighbor_tests": 14,
+      "payment_cases": 3,
+      "same_partner_actor_pairs": 1,
+      "unchanged_other_pairs": 3
+    },
+    "sensitivity": {
+      "amount_tests": 736,
+      "earlier": 413,
+      "merged": 111,
+      "other_opportunities": 99,
+      "other_responses": 0,
+      "selected_opportunities": 7,
+      "selected_responses": 7,
+      "short_opportunities": 5,
+      "short_responses": 1,
+      "target": 19,
+      "thresholds_met": 7,
+      "tied_changes": 0,
+      "unchanged": 193
+    },
+    "transfer": {
+      "alternates": 7,
+      "doubled": 3,
+      "earlier": 32,
+      "evaluated": 79712,
+      "gather_only": 7,
+      "handoffs": 3,
+      "longest_unchanged_scores": 296,
+      "prior_score_changes": 202,
+      "same_row": 4,
+      "scores": 39744,
+      "tripled": 4,
+      "winners": 39744
+    }
+  },
+  "hashes": {
+    "alt": "8f84c71e58a87562b4e39e2eae2f8a9d6d5b4f3cd9f9158561880235fce99b24",
+    "main": "3c254a256593957a4002cb497c6cb48a37ecafb4c3814a44ad89d0a78ca6e5af",
+    "observations": "5bff47eed53a120811cba9bda5bc6e63ed98aa6c5684de61800a7742572f80d4"
+  },
+  "protocol": "duet.retention.parentage.contrast.aggregate.v1"
+}

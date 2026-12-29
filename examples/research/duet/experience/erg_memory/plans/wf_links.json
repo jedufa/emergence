@@ -1,0 +1,58 @@
+{
+  "founders": 8192,
+  "arms": [
+    {
+      "arm_id": "fresh_withdraw",
+      "mode": 2,
+      "law": 0,
+      "intervention": 1
+    },
+    {
+      "arm_id": "blank",
+      "mode": 0,
+      "law": 0,
+      "intervention": 0
+    },
+    {
+      "arm_id": "copy",
+      "mode": 1,
+      "law": 0,
+      "intervention": 0
+    },
+    {
+      "arm_id": "blank_exchange",
+      "mode": 0,
+      "law": 2,
+      "intervention": 0
+    },
+    {
+      "arm_id": "copy_exchange",
+      "mode": 1,
+      "law": 2,
+      "intervention": 0
+    },
+    {
+      "arm_id": "fresh_exchange",
+      "mode": 2,
+      "law": 2,
+      "intervention": 0
+    }
+  ],
+  "control_arm": "fresh_withdraw",
+  "question": "Which simulated origins remain successful across growth, withdrawal and exchange when compared to fresh_withdraw?",
+  "hypothesis": "Structural withdrawal and exchange affect different sets of histories while some ordinary growth advantages persist.",
+  "alternative": "Exchange affects most of the same origins or ordinary growth advantages disappear under structural tests.",
+  "prediction": "More than half of row-three flips overlap all-mark flips for each growth mode. Fewer than half of exchange flips overlap either individual withdrawal. More than half of the 141 ordinary copy-only winners remain robust against fresh.",
+  "falsifier": "A failed strict overlap inequality rejects that prediction. For robust copy-only wins, an upper bound of 70 or fewer rejects the predicted majority. Missing evidence stays open.",
+  "template": "duet.vector4.panel.v1",
+  "design_role": "exploratory",
+  "prefix_ticks": 57600,
+  "challenge_ticks": 14400,
+  "max_batch_width": 128,
+  "engine_sha256": "134232be2ef8b2263668a2ec01992acc9f1bfad4fc58f1644ffa36100cc4ef51",
+  "budget": {
+    "max_gpu_seconds": 3000,
+    "max_elapsed_seconds": 3600,
+    "max_artifact_bytes": 8589934592
+  }
+}

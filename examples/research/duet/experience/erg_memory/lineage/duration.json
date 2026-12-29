@@ -1,0 +1,333 @@
+{
+  "all_four_positive": false,
+  "arms": {
+    "B": 115232152,
+    "C": 115785263,
+    "F": 115079692,
+    "LB": 113559253,
+    "LC": 113506984,
+    "LF": 113380816,
+    "RC": 115710189,
+    "RF": 114940480,
+    "WC": 115467898,
+    "WF": 114847642,
+    "XB": 115173041,
+    "XC": 115801895,
+    "XF": 115041202
+  },
+  "development": {
+    "blank": [
+      106105550,
+      113486516
+    ],
+    "copy": [
+      106047951,
+      113418907
+    ],
+    "fresh": [
+      105932753,
+      113311483
+    ]
+  },
+  "within_growth": {
+    "B-LB": {
+      "joint_failure_ticks_bounds": [
+        -54981,
+        1672899
+      ],
+      "left_only_survivors": 120,
+      "minimum_joint_failures_favoring_left": 0,
+      "minimum_joint_failures_favoring_right": 0,
+      "per_assigned": 204.2113037109375,
+      "per_entrant": 908.1970684039088,
+      "right_only_survivors": 0,
+      "ticks": 1672899
+    },
+    "B-XB": {
+      "joint_failure_ticks_bounds": [
+        -84879,
+        145505
+      ],
+      "left_only_survivors": 10,
+      "minimum_joint_failures_favoring_left": 0,
+      "minimum_joint_failures_favoring_right": 0,
+      "per_assigned": 7.2156982421875,
+      "per_entrant": 32.09066232356135,
+      "right_only_survivors": 6,
+      "ticks": 59111
+    },
+    "C-LC": {
+      "joint_failure_ticks_bounds": [
+        -83157,
+        2278279
+      ],
+      "left_only_survivors": 164,
+      "minimum_joint_failures_favoring_left": 0,
+      "minimum_joint_failures_favoring_right": 0,
+      "per_assigned": 278.1102294921875,
+      "per_entrant": 1237.5225420966865,
+      "right_only_survivors": 0,
+      "ticks": 2278279
+    },
+    "C-RC": {
+      "joint_failure_ticks_bounds": [
+        -83315,
+        161468
+      ],
+      "left_only_survivors": 11,
+      "minimum_joint_failures_favoring_left": 0,
+      "minimum_joint_failures_favoring_right": 0,
+      "per_assigned": 9.164306640625,
+      "per_entrant": 40.77892449755568,
+      "right_only_survivors": 6,
+      "ticks": 75074
+    },
+    "C-WC": {
+      "joint_failure_ticks_bounds": [
+        -114605,
+        389360
+      ],
+      "left_only_survivors": 30,
+      "minimum_joint_failures_favoring_left": 0,
+      "minimum_joint_failures_favoring_right": 0,
+      "per_assigned": 38.7408447265625,
+      "per_entrant": 172.38728951656708,
+      "right_only_survivors": 5,
+      "ticks": 317365
+    },
+    "C-XC": {
+      "joint_failure_ticks_bounds": [
+        -203819,
+        170555
+      ],
+      "left_only_survivors": 13,
+      "minimum_joint_failures_favoring_left": 0,
+      "minimum_joint_failures_favoring_right": 0,
+      "per_assigned": -2.0302734375,
+      "per_entrant": -9.034220532319392,
+      "right_only_survivors": 13,
+      "ticks": -16632
+    },
+    "F-LF": {
+      "joint_failure_ticks_bounds": [
+        -43403,
+        1698876
+      ],
+      "left_only_survivors": 121,
+      "minimum_joint_failures_favoring_left": 0,
+      "minimum_joint_failures_favoring_right": 0,
+      "per_assigned": 207.38232421875,
+      "per_entrant": 923.8042414355629,
+      "right_only_survivors": 0,
+      "ticks": 1698876
+    },
+    "F-RF": {
+      "joint_failure_ticks_bounds": [
+        -91172,
+        225606
+      ],
+      "left_only_survivors": 16,
+      "minimum_joint_failures_favoring_left": 0,
+      "minimum_joint_failures_favoring_right": 0,
+      "per_assigned": 16.99365234375,
+      "per_entrant": 75.69983686786297,
+      "right_only_survivors": 6,
+      "ticks": 139212
+    },
+    "F-WF": {
+      "joint_failure_ticks_bounds": [
+        -142324,
+        376040
+      ],
+      "left_only_survivors": 26,
+      "minimum_joint_failures_favoring_left": 0,
+      "minimum_joint_failures_favoring_right": 0,
+      "per_assigned": 28.326416015625,
+      "per_entrant": 126.18270799347471,
+      "right_only_survivors": 10,
+      "ticks": 232050
+    },
+    "F-XF": {
+      "joint_failure_ticks_bounds": [
+        -105500,
+        168081
+      ],
+      "left_only_survivors": 10,
+      "minimum_joint_failures_favoring_left": 0,
+      "minimum_joint_failures_favoring_right": 0,
+      "per_assigned": 4.698486328125,
+      "per_entrant": 20.929853181076673,
+      "right_only_survivors": 9,
+      "ticks": 38490
+    },
+    "RC-LC": {
+      "joint_failure_ticks_bounds": [
+        -86236,
+        2203205
+      ],
+      "left_only_survivors": 159,
+      "minimum_joint_failures_favoring_left": 0,
+      "minimum_joint_failures_favoring_right": 0,
+      "per_assigned": 268.9459228515625,
+      "per_entrant": 1196.7436175991309,
+      "right_only_survivors": 0,
+      "ticks": 2203205
+    },
+    "RF-LF": {
+      "joint_failure_ticks_bounds": [
+        -38625,
+        1559664
+      ],
+      "left_only_survivors": 111,
+      "minimum_joint_failures_favoring_left": 0,
+      "minimum_joint_failures_favoring_right": 0,
+      "per_assigned": 190.388671875,
+      "per_entrant": 848.1044045676998,
+      "right_only_survivors": 0,
+      "ticks": 1559664
+    },
+    "WC-LC": {
+      "joint_failure_ticks_bounds": [
+        -40547,
+        1960914
+      ],
+      "left_only_survivors": 139,
+      "minimum_joint_failures_favoring_left": 0,
+      "minimum_joint_failures_favoring_right": 0,
+      "per_assigned": 239.369384765625,
+      "per_entrant": 1065.1352525801194,
+      "right_only_survivors": 0,
+      "ticks": 1960914
+    },
+    "WC-RC": {
+      "joint_failure_ticks_bounds": [
+        -2243752,
+        2047150
+      ],
+      "left_only_survivors": null,
+      "minimum_joint_failures_favoring_left": 0,
+      "minimum_joint_failures_favoring_right": 0,
+      "per_assigned": -29.5765380859375,
+      "per_entrant": -131.60836501901142,
+      "right_only_survivors": null,
+      "ticks": -242291
+    },
+    "WF-LF": {
+      "joint_failure_ticks_bounds": [
+        -45069,
+        1466826
+      ],
+      "left_only_survivors": 105,
+      "minimum_joint_failures_favoring_left": 0,
+      "minimum_joint_failures_favoring_right": 0,
+      "per_assigned": 179.055908203125,
+      "per_entrant": 797.6215334420881,
+      "right_only_survivors": 0,
+      "ticks": 1466826
+    },
+    "WF-RF": {
+      "joint_failure_ticks_bounds": [
+        -251227,
+        151945
+      ],
+      "left_only_survivors": 11,
+      "minimum_joint_failures_favoring_left": 0,
+      "minimum_joint_failures_favoring_right": 0,
+      "per_assigned": -11.332763671875,
+      "per_entrant": -50.482871125611744,
+      "right_only_survivors": 17,
+      "ticks": -92838
+    },
+    "XB-LB": {
+      "joint_failure_ticks_bounds": [
+        -70895,
+        1628187
+      ],
+      "left_only_survivors": null,
+      "minimum_joint_failures_favoring_left": 0,
+      "minimum_joint_failures_favoring_right": 0,
+      "per_assigned": 196.99560546875,
+      "per_entrant": 876.1064060803475,
+      "right_only_survivors": null,
+      "ticks": 1613788
+    },
+    "XC-LC": {
+      "joint_failure_ticks_bounds": [
+        -66525,
+        2294911
+      ],
+      "left_only_survivors": 164,
+      "minimum_joint_failures_favoring_left": 0,
+      "minimum_joint_failures_favoring_right": 0,
+      "per_assigned": 280.1405029296875,
+      "per_entrant": 1246.556762629006,
+      "right_only_survivors": 0,
+      "ticks": 2294911
+    },
+    "XC-RC": {
+      "joint_failure_ticks_bounds": [
+        -2269730,
+        2381147
+      ],
+      "left_only_survivors": null,
+      "minimum_joint_failures_favoring_left": 0,
+      "minimum_joint_failures_favoring_right": 0,
+      "per_assigned": 11.194580078125,
+      "per_entrant": 49.813145029875066,
+      "right_only_survivors": null,
+      "ticks": 91706
+    },
+    "XC-WC": {
+      "joint_failure_ticks_bounds": [
+        -2027439,
+        2335458
+      ],
+      "left_only_survivors": null,
+      "minimum_joint_failures_favoring_left": 0,
+      "minimum_joint_failures_favoring_right": 0,
+      "per_assigned": 40.7711181640625,
+      "per_entrant": 181.42151004888646,
+      "right_only_survivors": null,
+      "ticks": 333997
+    },
+    "XF-LF": {
+      "joint_failure_ticks_bounds": [
+        -67494,
+        1660386
+      ],
+      "left_only_survivors": 120,
+      "minimum_joint_failures_favoring_left": 0,
+      "minimum_joint_failures_favoring_right": 0,
+      "per_assigned": 202.683837890625,
+      "per_entrant": 902.8743882544861,
+      "right_only_survivors": 0,
+      "ticks": 1660386
+    },
+    "XF-RF": {
+      "joint_failure_ticks_bounds": [
+        -187258,
+        259111
+      ],
+      "left_only_survivors": 20,
+      "minimum_joint_failures_favoring_left": 0,
+      "minimum_joint_failures_favoring_right": 0,
+      "per_assigned": 12.295166015625,
+      "per_entrant": 54.7699836867863,
+      "right_only_survivors": 11,
+      "ticks": 100722
+    },
+    "XF-WF": {
+      "joint_failure_ticks_bounds": [
+        -209612,
+        380747
+      ],
+      "left_only_survivors": 28,
+      "minimum_joint_failures_favoring_left": 0,
+      "minimum_joint_failures_favoring_right": 0,
+      "per_assigned": 23.6279296875,
+      "per_entrant": 105.25285481239804,
+      "right_only_survivors": 13,
+      "ticks": 193560
+    }
+  }
+}

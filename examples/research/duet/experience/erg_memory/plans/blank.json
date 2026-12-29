@@ -1,0 +1,70 @@
+{
+  "founders": 38,
+  "arms": [
+    {
+      "arm_id": "blank",
+      "mode": 0,
+      "law": 0,
+      "intervention": 0
+    },
+    {
+      "arm_id": "blank_lag3",
+      "mode": 0,
+      "law": 0,
+      "intervention": 4
+    },
+    {
+      "arm_id": "blank_exchange",
+      "mode": 0,
+      "law": 2,
+      "intervention": 0
+    },
+    {
+      "arm_id": "copy",
+      "mode": 1,
+      "law": 0,
+      "intervention": 0
+    },
+    {
+      "arm_id": "lag3",
+      "mode": 1,
+      "law": 0,
+      "intervention": 4
+    },
+    {
+      "arm_id": "withdraw",
+      "mode": 1,
+      "law": 0,
+      "intervention": 1
+    },
+    {
+      "arm_id": "row3",
+      "mode": 1,
+      "law": 0,
+      "intervention": 2
+    },
+    {
+      "arm_id": "exchange",
+      "mode": 1,
+      "law": 2,
+      "intervention": 0
+    }
+  ],
+  "control_arm": "blank",
+  "question": "Do copy-only successes need older readings, and can blank growth use the same historical information?",
+  "hypothesis": "Some intact copy successes absent under blank growth are lost on substitution. Blank growth can also depend on this reading.",
+  "alternative": "All substitution losses are shared with blank survivors, or blank never loses a survivor.",
+  "prediction": "At least one loss outside blank survival and at least one blank loss under its own substitution.",
+  "falsifier": "Either count is zero. Only report identified counts or sharp bounds on the reused cohort.",
+  "template": "duet.vector4.panel.v1",
+  "design_role": "exploratory",
+  "prefix_ticks": 57600,
+  "challenge_ticks": 14400,
+  "max_batch_width": 128,
+  "engine_sha256": "134232be2ef8b2263668a2ec01992acc9f1bfad4fc58f1644ffa36100cc4ef51",
+  "budget": {
+    "max_gpu_seconds": 300,
+    "max_elapsed_seconds": 420,
+    "max_artifact_bytes": 4294967296
+  }
+}

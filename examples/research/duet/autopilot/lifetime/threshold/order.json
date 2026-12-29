@@ -1,0 +1,184 @@
+{
+  "assigned": 512,
+  "cases": [
+    {
+      "fee": 0,
+      "first": [
+        "8",
+        23
+      ],
+      "hits": [],
+      "interim": [
+        52,
+        40
+      ],
+      "middle": [
+        {
+          "count": 90,
+          "first": 38,
+          "last": 127,
+          "stock": "8"
+        },
+        {
+          "count": 69,
+          "first": 59,
+          "last": 127,
+          "stock": "16"
+        },
+        {
+          "count": 27,
+          "first": 101,
+          "last": 127,
+          "stock": "32"
+        }
+      ],
+      "second": [
+        "8",
+        23
+      ],
+      "seed": 1793063122,
+      "solvent": true,
+      "start": 47,
+      "terminal": 45,
+      "uid": 167386
+    },
+    {
+      "fee": 1,
+      "first": [
+        "8",
+        23
+      ],
+      "hits": [],
+      "interim": [
+        52,
+        40
+      ],
+      "middle": [
+        {
+          "count": 90,
+          "first": 38,
+          "last": 127,
+          "stock": "8"
+        },
+        {
+          "count": 69,
+          "first": 59,
+          "last": 127,
+          "stock": "16"
+        },
+        {
+          "count": 27,
+          "first": 101,
+          "last": 127,
+          "stock": "32"
+        }
+      ],
+      "second": [
+        "8",
+        23
+      ],
+      "seed": 1793063122,
+      "solvent": true,
+      "start": 47,
+      "terminal": 44,
+      "uid": 167386
+    },
+    {
+      "fee": 0,
+      "first": [
+        "32",
+        -16
+      ],
+      "hits": [],
+      "interim": [
+        78,
+        64
+      ],
+      "middle": [
+        {
+          "count": 110,
+          "first": -7,
+          "last": 102,
+          "stock": "16"
+        },
+        {
+          "count": 119,
+          "first": 9,
+          "last": 127,
+          "stock": "32"
+        }
+      ],
+      "second": [
+        "64",
+        -16
+      ],
+      "seed": 1793407731,
+      "solvent": true,
+      "start": 72,
+      "terminal": 70,
+      "uid": 170009
+    },
+    {
+      "fee": 1,
+      "first": [
+        "32",
+        -16
+      ],
+      "hits": [],
+      "interim": [
+        78,
+        64
+      ],
+      "middle": [
+        {
+          "count": 110,
+          "first": -7,
+          "last": 102,
+          "stock": "16"
+        },
+        {
+          "count": 119,
+          "first": 9,
+          "last": 127,
+          "stock": "32"
+        }
+      ],
+      "second": [
+        "64",
+        -16
+      ],
+      "seed": 1793407731,
+      "solvent": true,
+      "start": 72,
+      "terminal": 69,
+      "uid": 170009
+    }
+  ],
+  "input_sha256": "f5d6ce71104175e67c345427e79cbc5a6d9ce2aecf321c74478adc48c1637f13",
+  "output_sha256": "c55cb30002f5c1d6ca34c9ef9eaf7b2d7d90808632b6e0fa61e3905211b75667",
+  "protocol": "duet.threshold.order.v1",
+  "record_sha256": "5300a8c2c80214b9da2b36bcf9c729ed85973baf3cb1c28ab33d2eb138ae711f",
+  "totals": {
+    "0": {
+      "any_middle": 2,
+      "any_threshold": 0,
+      "exposed": 126,
+      "initial_gather": 123,
+      "solvent": 126,
+      "supported": 123,
+      "supported_middle": 2,
+      "supported_threshold": 0
+    },
+    "1": {
+      "any_middle": 2,
+      "any_threshold": 0,
+      "exposed": 126,
+      "initial_gather": 123,
+      "solvent": 126,
+      "supported": 123,
+      "supported_middle": 2,
+      "supported_threshold": 0
+    }
+  },
+  "updates": 1512
+}

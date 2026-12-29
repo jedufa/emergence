@@ -1,0 +1,350 @@
+[
+  {
+    "changed_margin": 1,
+    "changed_scores": [
+      -492,
+      -988,
+      -1604,
+      -1564,
+      -1659,
+      -322,
+      -321
+    ],
+    "changed_state": [
+      88,
+      -15,
+      -21,
+      7
+    ],
+    "common": 137,
+    "controls": {
+      "clamp_0": {
+        "first": 276,
+        "identical_factual_end": false,
+        "restored_path": false,
+        "scores": [
+          -492,
+          -988,
+          -1604,
+          -1564,
+          -1659,
+          -322,
+          -321
+        ],
+        "terminal": [
+          88,
+          -15,
+          -21,
+          15
+        ]
+      },
+      "clamp_4": {
+        "first": null,
+        "identical_factual_end": true,
+        "restored_path": false,
+        "scores": [
+          -108,
+          -604,
+          -1220,
+          -1180,
+          -891,
+          62,
+          -705
+        ],
+        "terminal": [
+          88,
+          -15,
+          -21,
+          -9
+        ]
+      },
+      "restore": {
+        "first": 276,
+        "identical_factual_end": false,
+        "restored_path": true,
+        "scores": [
+          -492,
+          -988,
+          -1604,
+          -1564,
+          -1659,
+          -322,
+          -321
+        ],
+        "terminal": [
+          88,
+          -15,
+          -21,
+          7
+        ]
+      }
+    },
+    "dose_sets": {
+      "at_target": [
+        -8,
+        -7,
+        -6,
+        -5
+      ],
+      "earlier": [
+        -16,
+        -15,
+        -14,
+        -13,
+        -12,
+        -11,
+        -10,
+        -9,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "same": [
+        -4,
+        -3,
+        -2,
+        -1,
+        1,
+        2,
+        3
+      ]
+    },
+    "edit": 138,
+    "eight_points": {
+      "different": 12,
+      "other_pair": 2,
+      "same_pair": 12,
+      "strict_difference": 12
+    },
+    "factual_margin": 170,
+    "factual_scores": [
+      -108,
+      -604,
+      -1220,
+      -1180,
+      -891,
+      62,
+      -705
+    ],
+    "factual_state": [
+      88,
+      -15,
+      -21,
+      -9
+    ],
+    "first_action": 276,
+    "first_score": 140,
+    "impulse_exact": true,
+    "linear_exact": [
+      true,
+      true
+    ],
+    "maximum_absolute": 277,
+    "one_point": {
+      "different": 12,
+      "other_pair": 2,
+      "same_pair": 12,
+      "strict_difference": 12
+    },
+    "position_counts": {
+      "even_earlier": 121,
+      "even_same": 14,
+      "odd_at_target": 24,
+      "odd_earlier": 110
+    },
+    "strict_target": [
+      -8,
+      -7,
+      -6,
+      -5
+    ],
+    "target": 276,
+    "uid": 216255,
+    "value": 94
+  },
+  {
+    "changed_margin": 52,
+    "changed_scores": [
+      360,
+      -61,
+      -109,
+      -301,
+      -499,
+      308,
+      -876
+    ],
+    "changed_state": [
+      23,
+      -8,
+      -7,
+      -73,
+      -4
+    ],
+    "common": 83,
+    "controls": {
+      "clamp_0": {
+        "first": 87,
+        "identical_factual_end": false,
+        "restored_path": false,
+        "scores": [
+          360,
+          -61,
+          -109,
+          -301,
+          -499,
+          308,
+          -876
+        ],
+        "terminal": [
+          23,
+          -8,
+          -7,
+          -65,
+          -12
+        ]
+      },
+      "clamp_4": {
+        "first": null,
+        "identical_factual_end": true,
+        "restored_path": false,
+        "scores": [
+          168,
+          131,
+          -301,
+          -301,
+          -307,
+          308,
+          -876
+        ],
+        "terminal": [
+          23,
+          -8,
+          -7,
+          -89,
+          12
+        ]
+      },
+      "restore": {
+        "first": 87,
+        "identical_factual_end": false,
+        "restored_path": true,
+        "scores": [
+          360,
+          -61,
+          -109,
+          -301,
+          -499,
+          308,
+          -876
+        ],
+        "terminal": [
+          23,
+          -8,
+          -7,
+          -73,
+          -4
+        ]
+      }
+    },
+    "dose_sets": {
+      "at_target": [
+        -8,
+        -7
+      ],
+      "earlier": [
+        -16,
+        -15,
+        -14,
+        -13,
+        -12,
+        -11,
+        -10,
+        -9,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "same": [
+        -6,
+        -5,
+        -4,
+        -3,
+        -2,
+        -1,
+        1,
+        2
+      ]
+    },
+    "edit": 3,
+    "eight_points": {
+      "different": 14,
+      "same_pair": 14,
+      "strict_difference": 14
+    },
+    "factual_margin": 140,
+    "factual_scores": [
+      168,
+      131,
+      -301,
+      -301,
+      -307,
+      308,
+      -876
+    ],
+    "factual_state": [
+      23,
+      -8,
+      -7,
+      -89,
+      12
+    ],
+    "first_action": 87,
+    "first_score": 5,
+    "impulse_exact": true,
+    "linear_exact": [
+      true,
+      true
+    ],
+    "maximum_absolute": 132,
+    "one_point": {
+      "different": 14,
+      "same_pair": 14,
+      "strict_difference": 14
+    },
+    "position_counts": {
+      "even_earlier": 38,
+      "even_ineligible": 1,
+      "even_same": 1,
+      "odd_at_target": 15,
+      "odd_earlier": 25
+    },
+    "strict_target": [
+      -8,
+      -7
+    ],
+    "target": 87,
+    "uid": 216457,
+    "value": 22
+  }
+]

@@ -1,0 +1,52 @@
+{
+  "adjacent": {
+    "earlier": 54,
+    "hit": 2,
+    "same": 6
+  },
+  "archive_sha256": "59f499b757945dcd7122ad194076fe72407aadef10d988762c40b77c9129c7e7",
+  "changed_scores": 14,
+  "common_updates": 295,
+  "evidence_sha256": "e78b6afc17e31d553326a4913d25ab026d37e50fc0bd488370f20ea665799f23",
+  "exchange": {
+    "reciprocal": true,
+    "removal_changes_winner": false
+  },
+  "feedback": {
+    "fourth_difference": 12,
+    "longest_equal_at_limit": 207,
+    "recorded_clips": 227,
+    "repeat_clips": 207
+  },
+  "ordinary": {
+    "charges": 7,
+    "computed": 2135,
+    "corrections": 0,
+    "observed": 305,
+    "raw_inputs": 4880
+  },
+  "plan_sha256": "c0be7230066c5383de80eee9dd22f463e49012ff6575c13c06dceae2cee822a5",
+  "protocol": "duet.parentage.witness.aggregate.v1",
+  "restorations": {
+    "hit": 5,
+    "same": 6
+  },
+  "settlement": {
+    "alternative_births": 2,
+    "balance_difference": 21,
+    "births": 3,
+    "mutual": 6,
+    "other_preferences_changed": 0,
+    "residents": 471
+  },
+  "shifts": {
+    "earlier": 18,
+    "hit": 9,
+    "same": 6
+  },
+  "unique_decisions": 305,
+  "unit_shifts": {
+    "earlier": 1,
+    "same": 1
+  }
+}

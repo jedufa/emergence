@@ -1,0 +1,40 @@
+{
+  "founders": 38,
+  "arms": [
+    {
+      "arm_id": "copy",
+      "mode": 1,
+      "law": 0,
+      "intervention": 0
+    },
+    {
+      "arm_id": "row3",
+      "mode": 1,
+      "law": 0,
+      "intervention": 2
+    },
+    {
+      "arm_id": "outside3",
+      "mode": 1,
+      "law": 0,
+      "intervention": 3
+    }
+  ],
+  "control_arm": "copy",
+  "question": "Where are the marked inputs that matter for survival?",
+  "hypothesis": "Withdrawing only third-row marks costs more surviving populations than withdrawing marks outside row three.",
+  "alternative": "Other rows have equal or greater impact.",
+  "prediction": "More paired losses for row three than its complement, against intact copy.",
+  "falsifier": "Third-row losses are no greater, including ties at zero.",
+  "template": "duet.vector4.panel.v1",
+  "design_role": "exploratory",
+  "prefix_ticks": 57600,
+  "challenge_ticks": 14400,
+  "max_batch_width": 128,
+  "engine_sha256": "134232be2ef8b2263668a2ec01992acc9f1bfad4fc58f1644ffa36100cc4ef51",
+  "budget": {
+    "max_gpu_seconds": 300,
+    "max_elapsed_seconds": 420,
+    "max_artifact_bytes": 4294967296
+  }
+}

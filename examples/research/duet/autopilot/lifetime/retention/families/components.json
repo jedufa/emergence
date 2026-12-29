@@ -1,0 +1,519 @@
+{
+  "augmented": {
+    "other": {
+      "altered": 5,
+      "altered_margin": 44,
+      "altered_scores": [
+        72,
+        -445,
+        -397,
+        -685,
+        -691,
+        116,
+        -780
+      ],
+      "altered_state": [
+        23,
+        -8,
+        -7,
+        -73,
+        -4
+      ],
+      "first_between": 0,
+      "first_ordinary": 47,
+      "joint": false,
+      "margin": 236,
+      "ordinary": false,
+      "response": false,
+      "scores": [
+        -120,
+        -253,
+        -589,
+        -685,
+        -499,
+        116,
+        -780
+      ],
+      "state": [
+        23,
+        -8,
+        -7,
+        -89,
+        12
+      ],
+      "winner": 5
+    },
+    "right": {
+      "altered": 5,
+      "altered_margin": 236,
+      "altered_scores": [
+        168,
+        -445,
+        -397,
+        -397,
+        -499,
+        404,
+        -876
+      ],
+      "altered_state": [
+        23,
+        -8,
+        -7,
+        -73,
+        -4
+      ],
+      "first_between": 0,
+      "first_ordinary": 47,
+      "joint": false,
+      "margin": 428,
+      "ordinary": false,
+      "response": false,
+      "scores": [
+        -24,
+        -253,
+        -589,
+        -397,
+        -307,
+        404,
+        -876
+      ],
+      "state": [
+        23,
+        -8,
+        -7,
+        -89,
+        12
+      ],
+      "winner": 5
+    }
+  },
+  "carry": {
+    "to_altered": {
+      "masks": {
+        "count": 64,
+        "minimal": [
+          1
+        ],
+        "required": [
+          0
+        ],
+        "votes": [
+          1,
+          3,
+          5,
+          7,
+          9,
+          11,
+          13,
+          15,
+          17,
+          19,
+          21,
+          23,
+          25,
+          27,
+          29,
+          31,
+          33,
+          35,
+          37,
+          39,
+          41,
+          43,
+          45,
+          47,
+          49,
+          51,
+          53,
+          55,
+          57,
+          59,
+          61,
+          63,
+          65,
+          67,
+          69,
+          71,
+          73,
+          75,
+          77,
+          79,
+          81,
+          83,
+          85,
+          87,
+          89,
+          91,
+          93,
+          95,
+          97,
+          99,
+          101,
+          103,
+          105,
+          107,
+          109,
+          111,
+          113,
+          115,
+          117,
+          119,
+          121,
+          123,
+          125,
+          127
+        ]
+      },
+      "winners": [
+        0,
+        0,
+        0,
+        0,
+        5
+      ]
+    },
+    "to_ordinary": {
+      "masks": {
+        "count": 64,
+        "minimal": [
+          1
+        ],
+        "required": [
+          0
+        ],
+        "votes": [
+          1,
+          3,
+          5,
+          7,
+          9,
+          11,
+          13,
+          15,
+          17,
+          19,
+          21,
+          23,
+          25,
+          27,
+          29,
+          31,
+          33,
+          35,
+          37,
+          39,
+          41,
+          43,
+          45,
+          47,
+          49,
+          51,
+          53,
+          55,
+          57,
+          59,
+          61,
+          63,
+          65,
+          67,
+          69,
+          71,
+          73,
+          75,
+          77,
+          79,
+          81,
+          83,
+          85,
+          87,
+          89,
+          91,
+          93,
+          95,
+          97,
+          99,
+          101,
+          103,
+          105,
+          107,
+          109,
+          111,
+          113,
+          115,
+          117,
+          119,
+          121,
+          123,
+          125,
+          127
+        ]
+      },
+      "winners": [
+        5,
+        5,
+        5,
+        5,
+        0
+      ]
+    }
+  },
+  "controls": {
+    "other": {
+      "altered": 5,
+      "altered_margin": 140,
+      "altered_scores": [
+        -24,
+        -349,
+        -493,
+        -685,
+        -595,
+        116,
+        -780
+      ],
+      "altered_state": [
+        23,
+        -8,
+        -7,
+        -73
+      ],
+      "first_between": 0,
+      "first_ordinary": 47,
+      "joint": false,
+      "margin": 140,
+      "ordinary": false,
+      "response": false,
+      "scores": [
+        -24,
+        -349,
+        -493,
+        -685,
+        -595,
+        116,
+        -780
+      ],
+      "state": [
+        23,
+        -8,
+        -7,
+        -89
+      ],
+      "winner": 5
+    },
+    "right": {
+      "altered": 5,
+      "altered_margin": 332,
+      "altered_scores": [
+        72,
+        -349,
+        -493,
+        -397,
+        -403,
+        404,
+        -876
+      ],
+      "altered_state": [
+        23,
+        -8,
+        -7,
+        -73
+      ],
+      "first_between": 0,
+      "first_ordinary": 47,
+      "joint": false,
+      "margin": 332,
+      "ordinary": false,
+      "response": false,
+      "scores": [
+        72,
+        -349,
+        -493,
+        -397,
+        -403,
+        404,
+        -876
+      ],
+      "state": [
+        23,
+        -8,
+        -7,
+        -89
+      ],
+      "winner": 5
+    }
+  },
+  "plan": "1297013af72e889b1b5be96f9fce665f98692683b18f4b6963404c6d9a7ad2c8",
+  "study": {
+    "left_0": {
+      "altered": 5,
+      "altered_margin": 44,
+      "altered_scores": [
+        264,
+        35,
+        -205,
+        -301,
+        -403,
+        308,
+        -876
+      ],
+      "altered_state": [
+        23,
+        -8,
+        -7,
+        -30,
+        0
+      ],
+      "first_between": 0,
+      "first_ordinary": 47,
+      "joint": false,
+      "margin": 44,
+      "ordinary": false,
+      "response": false,
+      "scores": [
+        264,
+        35,
+        -205,
+        -301,
+        -403,
+        308,
+        -876
+      ],
+      "state": [
+        23,
+        -8,
+        -7,
+        -30,
+        0
+      ],
+      "winner": 5
+    },
+    "left_1": {
+      "altered": 0,
+      "altered_margin": 52,
+      "altered_scores": [
+        360,
+        -61,
+        -109,
+        -301,
+        -499,
+        308,
+        -876
+      ],
+      "altered_state": [
+        23,
+        -8,
+        -7,
+        -30,
+        -55
+      ],
+      "first_between": 0,
+      "first_ordinary": 87,
+      "joint": false,
+      "margin": 52,
+      "ordinary": false,
+      "response": false,
+      "scores": [
+        360,
+        -61,
+        -109,
+        -301,
+        -499,
+        308,
+        -876
+      ],
+      "state": [
+        23,
+        -8,
+        -7,
+        -30,
+        -55
+      ],
+      "winner": 0
+    },
+    "right_0": {
+      "altered": 5,
+      "altered_margin": 44,
+      "altered_scores": [
+        264,
+        35,
+        -205,
+        -301,
+        -403,
+        308,
+        -876
+      ],
+      "altered_state": [
+        23,
+        -8,
+        -7,
+        -73,
+        0
+      ],
+      "first_between": 0,
+      "first_ordinary": 47,
+      "joint": false,
+      "margin": 44,
+      "ordinary": false,
+      "response": false,
+      "scores": [
+        264,
+        35,
+        -205,
+        -301,
+        -403,
+        308,
+        -876
+      ],
+      "state": [
+        23,
+        -8,
+        -7,
+        -89,
+        0
+      ],
+      "winner": 5
+    },
+    "right_1": {
+      "altered": 0,
+      "altered_margin": 52,
+      "altered_scores": [
+        360,
+        -61,
+        -109,
+        -301,
+        -499,
+        308,
+        -876
+      ],
+      "altered_state": [
+        23,
+        -8,
+        -7,
+        -73,
+        -4
+      ],
+      "first_between": 87,
+      "first_ordinary": 0,
+      "joint": true,
+      "margin": 140,
+      "ordinary": true,
+      "response": true,
+      "scores": [
+        168,
+        131,
+        -301,
+        -301,
+        -307,
+        308,
+        -876
+      ],
+      "state": [
+        23,
+        -8,
+        -7,
+        -89,
+        12
+      ],
+      "winner": 5
+    }
+  }
+}

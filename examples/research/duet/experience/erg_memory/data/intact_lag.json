@@ -1,0 +1,126 @@
+{
+  "audit_state": "verified_complete",
+  "engine_sha256": "134232be2ef8b2263668a2ec01992acc9f1bfad4fc58f1644ffa36100cc4ef51",
+  "export_sha256": "395267d5cd6bf819337f3cdf899268f6f748e8c66bc931be9243eb52a898540a",
+  "native_plan_sha256": "f5f629d0f9d8097f4e4e5d775e405ba158903c2203519d8a9f7ff42626b8aa51",
+  "native_receipt_sha256": "7e5518e86c5489bdff48d2782411093c78797308ab5e760b5d8c13746138be2e",
+  "performance": {
+    "active_batch_seconds": 0.0,
+    "attempted_gpu_seconds": 326,
+    "charged_gpu_seconds": 326,
+    "elapsed_seconds": 326,
+    "eta_method": "native_status",
+    "eta_seconds": null,
+    "failed_attempts": 0,
+    "logical_ticks_per_active_batch_second": null,
+    "logical_world_ticks": 229292247,
+    "physical_ticks_per_active_batch_second": null,
+    "physical_ticks_per_reported_elapsed_second": 360267.1,
+    "physical_world_ticks": 117447066
+  },
+  "plan_sha256": "e51b1a0e9ca6c1e2ffc2311b10fd4a7a9832ce5bd8416329701ee3e43ee06279",
+  "prior_hold": {
+    "audit_state": "not_started",
+    "engine_sha256": "134232be2ef8b2263668a2ec01992acc9f1bfad4fc58f1644ffa36100cc4ef51",
+    "native_plan_sha256": "f5f629d0f9d8097f4e4e5d775e405ba158903c2203519d8a9f7ff42626b8aa51",
+    "native_receipt_sha256": null,
+    "performance": {
+      "active_batch_seconds": 0.0,
+      "attempted_gpu_seconds": 0,
+      "charged_gpu_seconds": 0,
+      "elapsed_seconds": 34.1700493209064,
+      "eta_method": "native_status",
+      "eta_seconds": null,
+      "failed_attempts": 0,
+      "logical_ticks_per_active_batch_second": null,
+      "logical_world_ticks": 0,
+      "physical_ticks_per_active_batch_second": null,
+      "physical_ticks_per_reported_elapsed_second": 0.0,
+      "physical_world_ticks": 0
+    },
+    "plan_sha256": "e51b1a0e9ca6c1e2ffc2311b10fd4a7a9832ce5bd8416329701ee3e43ee06279",
+    "rows": {
+      "assigned_rows": 16384,
+      "committed_batches": 0,
+      "committed_rows": 0,
+      "in_flight_rows": null
+    },
+    "source_revision": "827b8358421880ae7b45740425e3a79122f5c83e",
+    "state": "held",
+    "terminal_reason": "gpu_telemetry_unknown",
+    "updated_at": "2026-12-28T17:07:11Z"
+  },
+  "rows": {
+    "assigned_rows": 16384,
+    "committed_batches": 128,
+    "committed_rows": 16384,
+    "in_flight_rows": 0
+  },
+  "source_revision": "827b8358421880ae7b45740425e3a79122f5c83e",
+  "state": "completed",
+  "summary": {
+    "analysis_sha256": "5c05d746293bec914389158324a3fed822d0fe48b6a570a0faab7d2cf743cca0",
+    "arms": [
+      {
+        "arm_id": "copy",
+        "assigned_rows": 8192,
+        "challenge_entrants": 1841,
+        "early_extinctions": 6351,
+        "informative_controls": 1841,
+        "missing_rows": 0,
+        "observed_rows": 8192,
+        "survived_challenge": 164
+      },
+      {
+        "arm_id": "lag3",
+        "assigned_rows": 8192,
+        "challenge_entrants": 1841,
+        "early_extinctions": 6351,
+        "informative_controls": 0,
+        "missing_rows": 0,
+        "observed_rows": 8192,
+        "survived_challenge": 0
+      }
+    ],
+    "assigned_rows": 16384,
+    "audit_state": "verified_complete",
+    "committed_rows": 16384,
+    "contradictions": [],
+    "contrasts": [
+      {
+        "comparison_id": "contrast-1",
+        "complete_pairs": 8192,
+        "control_arm": "copy",
+        "effect": -0.02001953125,
+        "excluded_pairs": 0,
+        "informative_pairs": 164,
+        "negative_pairs": 164,
+        "planned_pairs": 8192,
+        "positive_pairs": 0,
+        "tied_pairs": 8028,
+        "treatment_arm": "lag3",
+        "uncertainty": null,
+        "unit": "founder"
+      }
+    ],
+    "controls": [
+      "All-founder final-active endpoint; missing assignments separated from early deaths.",
+      "Challenge entrants and survivors are reported by arm."
+    ],
+    "early_extinctions": 12702,
+    "independent_founders": 8192,
+    "limitations": [
+      "Verified canonical host continuation from the original immutable committed prefix."
+    ],
+    "missing_rows": 0,
+    "native_receipt_sha256": "7e5518e86c5489bdff48d2782411093c78797308ab5e760b5d8c13746138be2e",
+    "observed_at": "2026-12-28T17:30:47Z",
+    "observed_founders": 8192,
+    "plan_sha256": "e51b1a0e9ca6c1e2ffc2311b10fd4a7a9832ce5bd8416329701ee3e43ee06279",
+    "snapshot_sha256": "d3c85ccfa987c21db74fec82c3b5eac11fcd8be490eb1f17c5bd62d6b5e7bd87",
+    "source_revision": "827b8358421880ae7b45740425e3a79122f5c83e",
+    "truncated": false
+  },
+  "terminal_reason": null,
+  "updated_at": "2026-12-28T17:30:47Z"
+}

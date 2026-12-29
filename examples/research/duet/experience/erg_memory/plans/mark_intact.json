@@ -1,0 +1,34 @@
+{
+  "founders": 8192,
+  "arms": [
+    {
+      "arm_id": "withdraw",
+      "mode": 1,
+      "law": 0,
+      "intervention": 1
+    },
+    {
+      "arm_id": "copy",
+      "mode": 1,
+      "law": 0,
+      "intervention": 0
+    }
+  ],
+  "control_arm": "withdraw",
+  "question": "What is total challenge duration under withdraw versus copy on the fixed copy cohort?",
+  "hypothesis": "The intact group has greater total challenge duration than the substituted group.",
+  "alternative": "The net duration after substitution is at least as long as after one of the structural changes.",
+  "prediction": "The logical work total for intact plus withdrawal exceeds the total for substitution plus withdrawal.",
+  "falsifier": "The difference between matched panel totals is zero or negative.",
+  "template": "duet.vector4.panel.v1",
+  "design_role": "exploratory",
+  "prefix_ticks": 57600,
+  "challenge_ticks": 14400,
+  "max_batch_width": 128,
+  "engine_sha256": "134232be2ef8b2263668a2ec01992acc9f1bfad4fc58f1644ffa36100cc4ef51",
+  "budget": {
+    "max_gpu_seconds": 1500,
+    "max_elapsed_seconds": 1800,
+    "max_artifact_bytes": 4294967296
+  }
+}

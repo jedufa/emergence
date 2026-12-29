@@ -1,0 +1,34 @@
+{
+  "founders": 8192,
+  "arms": [
+    {
+      "arm_id": "fresh_exchange",
+      "mode": 2,
+      "law": 2,
+      "intervention": 0
+    },
+    {
+      "arm_id": "copy",
+      "mode": 1,
+      "law": 0,
+      "intervention": 0
+    }
+  ],
+  "control_arm": "fresh_exchange",
+  "question": "Under exchanged fresh transmission, which origins also succeed with another growth rule?",
+  "hypothesis": "Growth-rule contrasts usually keep the same winner when challenge transmission changes.",
+  "alternative": "Birth-time exchange often removes or reverses the earlier growth contrast.",
+  "prediction": "For every pair, twice the signed count of retained winners minus reversals exceeds the original number of disagreements. Combine verified pairwise counts only.",
+  "falsifier": "Any growth pair with twice its signed retention count at or below the ordinary discordant count fails the joint prediction. Missing comparisons remain open.",
+  "template": "duet.vector4.panel.v1",
+  "design_role": "exploratory",
+  "prefix_ticks": 57600,
+  "challenge_ticks": 14400,
+  "max_batch_width": 128,
+  "engine_sha256": "134232be2ef8b2263668a2ec01992acc9f1bfad4fc58f1644ffa36100cc4ef51",
+  "budget": {
+    "max_gpu_seconds": 3000,
+    "max_elapsed_seconds": 3600,
+    "max_artifact_bytes": 8589934592
+  }
+}

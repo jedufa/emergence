@@ -1,0 +1,513 @@
+{
+  "all": {
+    "eligible": 86693,
+    "strict": {
+      "0": {
+        "actual_parent": {
+          "actors": 1769,
+          "births": 1912,
+          "decisions": 2210,
+          "longest": 76,
+          "probes": 2210
+        },
+        "all": {
+          "actors": 21139,
+          "births": 41670,
+          "decisions": 70288,
+          "longest": 371,
+          "probes": 70553
+        },
+        "copy_parent": {
+          "actors": 699,
+          "births": 766,
+          "decisions": 763,
+          "longest": 371,
+          "probes": 775
+        }
+      },
+      "12": {
+        "actual_parent": {
+          "actors": 2,
+          "births": 2,
+          "decisions": 2,
+          "longest": 76,
+          "probes": 2
+        },
+        "all": {
+          "actors": 159,
+          "births": 231,
+          "decisions": 183,
+          "longest": 371,
+          "probes": 231
+        },
+        "copy_parent": {
+          "actors": 2,
+          "births": 4,
+          "decisions": 2,
+          "longest": 371,
+          "probes": 4
+        }
+      },
+      "24": {
+        "actual_parent": {
+          "actors": 2,
+          "births": 2,
+          "decisions": 2,
+          "longest": 76,
+          "probes": 2
+        },
+        "all": {
+          "actors": 132,
+          "births": 193,
+          "decisions": 149,
+          "longest": 371,
+          "probes": 193
+        },
+        "copy_parent": {
+          "actors": 1,
+          "births": 3,
+          "decisions": 1,
+          "longest": 371,
+          "probes": 3
+        }
+      },
+      "6": {
+        "actual_parent": {
+          "actors": 2,
+          "births": 2,
+          "decisions": 2,
+          "longest": 76,
+          "probes": 2
+        },
+        "all": {
+          "actors": 173,
+          "births": 257,
+          "decisions": 204,
+          "longest": 371,
+          "probes": 257
+        },
+        "copy_parent": {
+          "actors": 2,
+          "births": 4,
+          "decisions": 2,
+          "longest": 371,
+          "probes": 4
+        }
+      },
+      "83": {
+        "all": {
+          "actors": 51,
+          "births": 84,
+          "decisions": 58,
+          "longest": 371,
+          "probes": 84
+        },
+        "copy_parent": {
+          "actors": 1,
+          "births": 3,
+          "decisions": 1,
+          "longest": 371,
+          "probes": 3
+        }
+      }
+    },
+    "switched": 70605,
+    "ties": 52,
+    "unchanged": 16088
+  },
+  "combined": {
+    "eligible": 2540,
+    "strict": {
+      "0": {
+        "actual_parent": {
+          "actors": 53,
+          "births": 54,
+          "decisions": 54,
+          "longest": 1,
+          "probes": 54
+        },
+        "all": {
+          "actors": 1912,
+          "births": 2024,
+          "decisions": 2052,
+          "longest": 294,
+          "probes": 2052
+        },
+        "copy_parent": {
+          "actors": 21,
+          "births": 22,
+          "decisions": 22,
+          "longest": 2,
+          "probes": 22
+        }
+      },
+      "12": {
+        "all": {
+          "actors": 14,
+          "births": 14,
+          "decisions": 14,
+          "longest": 294,
+          "probes": 14
+        }
+      },
+      "24": {
+        "all": {
+          "actors": 13,
+          "births": 13,
+          "decisions": 13,
+          "longest": 294,
+          "probes": 13
+        }
+      },
+      "6": {
+        "all": {
+          "actors": 16,
+          "births": 16,
+          "decisions": 16,
+          "longest": 294,
+          "probes": 16
+        }
+      },
+      "83": {
+        "all": {
+          "actors": 7,
+          "births": 7,
+          "decisions": 7,
+          "longest": 294,
+          "probes": 7
+        }
+      }
+    },
+    "switched": 2053,
+    "ties": 1,
+    "unchanged": 487
+  },
+  "delayed_parent_probes": 6,
+  "pure": {
+    "eligible": 84153,
+    "strict": {
+      "0": {
+        "actual_parent": {
+          "actors": 1739,
+          "births": 1871,
+          "decisions": 2156,
+          "longest": 76,
+          "probes": 2156
+        },
+        "all": {
+          "actors": 20969,
+          "births": 41287,
+          "decisions": 68250,
+          "longest": 371,
+          "probes": 68501
+        },
+        "copy_parent": {
+          "actors": 683,
+          "births": 744,
+          "decisions": 741,
+          "longest": 371,
+          "probes": 753
+        }
+      },
+      "12": {
+        "actual_parent": {
+          "actors": 2,
+          "births": 2,
+          "decisions": 2,
+          "longest": 76,
+          "probes": 2
+        },
+        "all": {
+          "actors": 151,
+          "births": 217,
+          "decisions": 173,
+          "longest": 371,
+          "probes": 217
+        },
+        "copy_parent": {
+          "actors": 2,
+          "births": 4,
+          "decisions": 2,
+          "longest": 371,
+          "probes": 4
+        }
+      },
+      "24": {
+        "actual_parent": {
+          "actors": 2,
+          "births": 2,
+          "decisions": 2,
+          "longest": 76,
+          "probes": 2
+        },
+        "all": {
+          "actors": 125,
+          "births": 180,
+          "decisions": 140,
+          "longest": 371,
+          "probes": 180
+        },
+        "copy_parent": {
+          "actors": 1,
+          "births": 3,
+          "decisions": 1,
+          "longest": 371,
+          "probes": 3
+        }
+      },
+      "6": {
+        "actual_parent": {
+          "actors": 2,
+          "births": 2,
+          "decisions": 2,
+          "longest": 76,
+          "probes": 2
+        },
+        "all": {
+          "actors": 165,
+          "births": 241,
+          "decisions": 193,
+          "longest": 371,
+          "probes": 241
+        },
+        "copy_parent": {
+          "actors": 2,
+          "births": 4,
+          "decisions": 2,
+          "longest": 371,
+          "probes": 4
+        }
+      },
+      "83": {
+        "all": {
+          "actors": 48,
+          "births": 77,
+          "decisions": 54,
+          "longest": 371,
+          "probes": 77
+        },
+        "copy_parent": {
+          "actors": 1,
+          "births": 3,
+          "decisions": 1,
+          "longest": 371,
+          "probes": 3
+        }
+      }
+    },
+    "switched": 68552,
+    "ties": 51,
+    "unchanged": 15601
+  },
+  "pure_without_174174": {
+    "eligible": 84146,
+    "strict": {
+      "0": {
+        "actual_parent": {
+          "actors": 1739,
+          "births": 1871,
+          "decisions": 2156,
+          "longest": 76,
+          "probes": 2156
+        },
+        "all": {
+          "actors": 20968,
+          "births": 41287,
+          "decisions": 68245,
+          "longest": 358,
+          "probes": 68494
+        },
+        "copy_parent": {
+          "actors": 682,
+          "births": 741,
+          "decisions": 740,
+          "longest": 21,
+          "probes": 750
+        }
+      },
+      "12": {
+        "actual_parent": {
+          "actors": 2,
+          "births": 2,
+          "decisions": 2,
+          "longest": 76,
+          "probes": 2
+        },
+        "all": {
+          "actors": 150,
+          "births": 213,
+          "decisions": 171,
+          "longest": 358,
+          "probes": 213
+        },
+        "copy_parent": {
+          "actors": 1,
+          "births": 1,
+          "decisions": 1,
+          "longest": 21,
+          "probes": 1
+        }
+      },
+      "24": {
+        "actual_parent": {
+          "actors": 2,
+          "births": 2,
+          "decisions": 2,
+          "longest": 76,
+          "probes": 2
+        },
+        "all": {
+          "actors": 124,
+          "births": 176,
+          "decisions": 138,
+          "longest": 358,
+          "probes": 176
+        }
+      },
+      "6": {
+        "actual_parent": {
+          "actors": 2,
+          "births": 2,
+          "decisions": 2,
+          "longest": 76,
+          "probes": 2
+        },
+        "all": {
+          "actors": 164,
+          "births": 237,
+          "decisions": 191,
+          "longest": 358,
+          "probes": 237
+        },
+        "copy_parent": {
+          "actors": 1,
+          "births": 1,
+          "decisions": 1,
+          "longest": 21,
+          "probes": 1
+        }
+      },
+      "83": {
+        "all": {
+          "actors": 47,
+          "births": 73,
+          "decisions": 52,
+          "longest": 358,
+          "probes": 73
+        }
+      }
+    },
+    "switched": 68545,
+    "ties": 51,
+    "unchanged": 15601
+  },
+  "receipt": {
+    "sha256": "d313c53edaf8db76b084998c0701b461d4384d9260c4cf3b4f5a040e91c4aa4e",
+    "sources": {
+      "alt": "a705ac2d69a8579daf03b044f5665ebcf80850bb4d805cf5a911c3cdc0bc5b53",
+      "main": "f587fdd40c8e2d28eafcddcf2a89e6135a43e69cf07fac6bde64a8311a16d018"
+    }
+  },
+  "without_174174": {
+    "eligible": 86686,
+    "strict": {
+      "0": {
+        "actual_parent": {
+          "actors": 1769,
+          "births": 1912,
+          "decisions": 2210,
+          "longest": 76,
+          "probes": 2210
+        },
+        "all": {
+          "actors": 21138,
+          "births": 41670,
+          "decisions": 70283,
+          "longest": 358,
+          "probes": 70546
+        },
+        "copy_parent": {
+          "actors": 698,
+          "births": 763,
+          "decisions": 762,
+          "longest": 21,
+          "probes": 772
+        }
+      },
+      "12": {
+        "actual_parent": {
+          "actors": 2,
+          "births": 2,
+          "decisions": 2,
+          "longest": 76,
+          "probes": 2
+        },
+        "all": {
+          "actors": 158,
+          "births": 227,
+          "decisions": 181,
+          "longest": 358,
+          "probes": 227
+        },
+        "copy_parent": {
+          "actors": 1,
+          "births": 1,
+          "decisions": 1,
+          "longest": 21,
+          "probes": 1
+        }
+      },
+      "24": {
+        "actual_parent": {
+          "actors": 2,
+          "births": 2,
+          "decisions": 2,
+          "longest": 76,
+          "probes": 2
+        },
+        "all": {
+          "actors": 131,
+          "births": 189,
+          "decisions": 147,
+          "longest": 358,
+          "probes": 189
+        }
+      },
+      "6": {
+        "actual_parent": {
+          "actors": 2,
+          "births": 2,
+          "decisions": 2,
+          "longest": 76,
+          "probes": 2
+        },
+        "all": {
+          "actors": 172,
+          "births": 253,
+          "decisions": 202,
+          "longest": 358,
+          "probes": 253
+        },
+        "copy_parent": {
+          "actors": 1,
+          "births": 1,
+          "decisions": 1,
+          "longest": 21,
+          "probes": 1
+        }
+      },
+      "83": {
+        "all": {
+          "actors": 50,
+          "births": 80,
+          "decisions": 56,
+          "longest": 358,
+          "probes": 80
+        }
+      }
+    },
+    "switched": 70598,
+    "ties": 52,
+    "unchanged": 16088
+  }
+}

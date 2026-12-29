@@ -1,0 +1,58 @@
+{
+  "founders": 8192,
+  "arms": [
+    {
+      "arm_id": "blank_lag3",
+      "mode": 0,
+      "law": 0,
+      "intervention": 4
+    },
+    {
+      "arm_id": "blank_exchange",
+      "mode": 0,
+      "law": 2,
+      "intervention": 0
+    },
+    {
+      "arm_id": "copy",
+      "mode": 1,
+      "law": 0,
+      "intervention": 0
+    },
+    {
+      "arm_id": "fresh",
+      "mode": 2,
+      "law": 0,
+      "intervention": 0
+    },
+    {
+      "arm_id": "copy_exchange",
+      "mode": 1,
+      "law": 2,
+      "intervention": 0
+    },
+    {
+      "arm_id": "fresh_exchange",
+      "mode": 2,
+      "law": 2,
+      "intervention": 0
+    }
+  ],
+  "control_arm": "blank_lag3",
+  "question": "Under which alternative growth and transmission rules does the lone blank substitution success also survive?",
+  "hypothesis": "The exception is specific to blank growth and persists under an alternative transmission change.",
+  "alternative": "The exception is shared with another growth rule or lost under blank exchange.",
+  "prediction": "One joint success with blank exchange. Zero with copy and fresh under ordinary or exchanged transmission.",
+  "falsifier": "A discordance fails the corresponding prediction. Any repeated margin mismatch blocks interpretation.",
+  "template": "duet.vector4.panel.v1",
+  "design_role": "exploratory",
+  "prefix_ticks": 57600,
+  "challenge_ticks": 14400,
+  "max_batch_width": 128,
+  "engine_sha256": "134232be2ef8b2263668a2ec01992acc9f1bfad4fc58f1644ffa36100cc4ef51",
+  "budget": {
+    "max_gpu_seconds": 3000,
+    "max_elapsed_seconds": 3600,
+    "max_artifact_bytes": 8589934592
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "cases": [],
+  "coverage": {
+    "fixed_both": {
+      "32": 0,
+      "abundant": 0,
+      "intersection": 0,
+      "union": 0
+    },
+    "fixed_middle": {
+      "32": 5,
+      "abundant": 0,
+      "intersection": 0,
+      "union": 5
+    },
+    "free_both": {
+      "32": 0,
+      "abundant": 0,
+      "intersection": 0,
+      "union": 0
+    },
+    "free_middle": {
+      "32": 10,
+      "abundant": 0,
+      "intersection": 0,
+      "union": 10
+    },
+    "local_both": {
+      "32": 0,
+      "abundant": 0,
+      "intersection": 0,
+      "pairs": {
+        "32": 0,
+        "abundant": 0
+      },
+      "union": 0
+    },
+    "local_middle": {
+      "32": 0,
+      "abundant": 0,
+      "intersection": 0,
+      "pairs": {
+        "32": 0,
+        "abundant": 0
+      },
+      "union": 0
+    },
+    "wide_both": {
+      "32": 0,
+      "abundant": 0,
+      "intersection": 0,
+      "pairs": {
+        "32": 0,
+        "abundant": 0
+      },
+      "union": 0
+    },
+    "wide_middle": {
+      "32": 1,
+      "abundant": 0,
+      "intersection": 0,
+      "pairs": {
+        "32": 5,
+        "abundant": 0
+      },
+      "union": 1
+    }
+  },
+  "entries_sha256": "d9e419449e257001c236e4d953307414756244e757eeb3be2de40529ed0e1b0f",
+  "input_sha256": "08ad05de8320633f2e43a966a8fc917ca75e9f864b913e9c9aca2704d53e7621",
+  "origins": 512,
+  "output_sha256": "4ff5eb22d86457e77189a1783522695418ab302df4cebbfe0d566dbd66bb66a8",
+  "population": {
+    "entry_loss": 2,
+    "exposed": 126,
+    "lost": 384
+  },
+  "protocol": "duet.threshold.entries.v1",
+  "stocks": [
+    "32",
+    "abundant"
+  ],
+  "table_sha256": "afc3283e58754edcb4eda4d1f194df18ddb7febff86fe6691086eeb37be760ec",
+  "updates": 56826
+}

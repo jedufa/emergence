@@ -1,0 +1,120 @@
+{
+  "reset": {
+    "became_parent": 7,
+    "controls": 23,
+    "events": 9,
+    "later_donation": 0,
+    "later_family": 1,
+    "later_receiver": 0,
+    "matched": 7,
+    "own": {
+      "depth": 4,
+      "endpoint": 0,
+      "longest_chain": {
+        "depth": 9,
+        "endpoint": 0,
+        "last_birth": 59209,
+        "nonempty": true,
+        "recipients": 69,
+        "transmissions": 74
+      },
+      "max_depth": 9,
+      "nonempty": 9
+    },
+    "partner": {
+      "depth": 6,
+      "endpoint": 0,
+      "longest_chain": {
+        "depth": 9,
+        "endpoint": 0,
+        "last_birth": 59101,
+        "nonempty": true,
+        "recipients": 33,
+        "transmissions": 34
+      },
+      "max_depth": 9,
+      "nonempty": 9
+    },
+    "rates": {
+      "became_parent": {
+        "case": "6/7",
+        "control": "17/42",
+        "difference": "19/42"
+      },
+      "copy_endpoint": {
+        "case": "0",
+        "control": "0",
+        "difference": "0"
+      },
+      "passed_copy": {
+        "case": "4/7",
+        "control": "137/420",
+        "difference": "103/420"
+      },
+      "pedigree_endpoint": {
+        "case": "1/7",
+        "control": "67/210",
+        "difference": "-37/210"
+      }
+    }
+  },
+  "stale": {
+    "became_parent": 9,
+    "controls": 39,
+    "events": 14,
+    "later_donation": 0,
+    "later_family": 2,
+    "later_receiver": 0,
+    "matched": 12,
+    "own": {
+      "depth": 6,
+      "endpoint": 0,
+      "longest_chain": {
+        "depth": 10,
+        "endpoint": 0,
+        "last_birth": 59926,
+        "nonempty": true,
+        "recipients": 50,
+        "transmissions": 52
+      },
+      "max_depth": 10,
+      "nonempty": 14
+    },
+    "partner": {
+      "depth": 7,
+      "endpoint": 0,
+      "longest_chain": {
+        "depth": 19,
+        "endpoint": 0,
+        "last_birth": 60329,
+        "nonempty": true,
+        "recipients": 173,
+        "transmissions": 222
+      },
+      "max_depth": 19,
+      "nonempty": 14
+    },
+    "rates": {
+      "became_parent": {
+        "case": "2/3",
+        "control": "23/48",
+        "difference": "3/16"
+      },
+      "copy_endpoint": {
+        "case": "0",
+        "control": "1/96",
+        "difference": "-1/96"
+      },
+      "passed_copy": {
+        "case": "1/2",
+        "control": "121/288",
+        "difference": "23/288"
+      },
+      "pedigree_endpoint": {
+        "case": "1/3",
+        "control": "47/144",
+        "difference": "1/144"
+      }
+    }
+  }
+}

@@ -1,0 +1,387 @@
+{
+  "cases": [
+    {
+      "child": {
+        "altered": 6,
+        "altered_margin": 1,
+        "first_between": 276,
+        "first_ordinary": 0,
+        "identical": true,
+        "joint": true,
+        "margin": 170,
+        "ordinary": true,
+        "response": true,
+        "winner": 5
+      },
+      "distinct_replays": 1180,
+      "donations": [
+        {
+          "a": 0,
+          "actual": false,
+          "altered": 6,
+          "altered_margin": 1,
+          "b": 0,
+          "first_between": 276,
+          "first_ordinary": 0,
+          "identical": true,
+          "joint": true,
+          "margin": 170,
+          "ordinary": true,
+          "response": true,
+          "winner": 5
+        },
+        {
+          "a": 0,
+          "actual": false,
+          "altered": 6,
+          "altered_margin": 1,
+          "b": 1,
+          "first_between": 276,
+          "first_ordinary": 0,
+          "identical": true,
+          "joint": true,
+          "margin": 170,
+          "ordinary": true,
+          "response": true,
+          "winner": 5
+        },
+        {
+          "a": 1,
+          "actual": false,
+          "altered": 6,
+          "altered_margin": 1,
+          "b": 0,
+          "first_between": 276,
+          "first_ordinary": 0,
+          "identical": true,
+          "joint": true,
+          "margin": 170,
+          "ordinary": true,
+          "response": true,
+          "winner": 5
+        },
+        {
+          "a": 1,
+          "actual": true,
+          "altered": 6,
+          "altered_margin": 1,
+          "b": 1,
+          "first_between": 276,
+          "first_ordinary": 0,
+          "identical": true,
+          "joint": true,
+          "margin": 170,
+          "ordinary": true,
+          "response": true,
+          "winner": 5
+        }
+      ],
+      "earliest_joint_birth": {
+        "altered": 6,
+        "altered_margin": 1,
+        "first_between": 276,
+        "first_ordinary": 0,
+        "identical": false,
+        "joint": true,
+        "margin": 170,
+        "on_lines": [
+          false,
+          false
+        ],
+        "ordinary": true,
+        "response": true,
+        "uid": 173408,
+        "winner": 5
+      },
+      "edit": 138,
+      "entry": {
+        "individuals": {
+          "identical": 1,
+          "joint": 12,
+          "ordinary": 12,
+          "response": 28,
+          "total": 512
+        },
+        "pairs": {
+          "identical": 1,
+          "joint": 9,
+          "ordinary": 9,
+          "response": 25,
+          "total": 484
+        }
+      },
+      "lines": [
+        {
+          "depth": 85,
+          "matching_ancestors": {
+            "identical": 31,
+            "joint": 36,
+            "ordinary": 36,
+            "response": 45
+          },
+          "successive": {
+            "identical": 1,
+            "joint": 1,
+            "ordinary": 1,
+            "response": 1
+          }
+        },
+        {
+          "depth": 84,
+          "matching_ancestors": {
+            "identical": 53,
+            "joint": 58,
+            "ordinary": 58,
+            "response": 65
+          },
+          "successive": {
+            "identical": 19,
+            "joint": 19,
+            "ordinary": 19,
+            "response": 19
+          }
+        }
+      ],
+      "parents": [
+        {
+          "altered": 6,
+          "altered_margin": 1,
+          "first_between": 276,
+          "first_ordinary": 0,
+          "identical": true,
+          "joint": true,
+          "margin": 170,
+          "ordinary": true,
+          "response": true,
+          "uid": 215603,
+          "winner": 5
+        },
+        {
+          "altered": 6,
+          "altered_margin": 1,
+          "first_between": 276,
+          "first_ordinary": 0,
+          "identical": true,
+          "joint": true,
+          "margin": 170,
+          "ordinary": true,
+          "response": true,
+          "uid": 215719,
+          "winner": 5
+        }
+      ],
+      "previous": {
+        "individuals": {
+          "identical": 3414,
+          "joint": 3484,
+          "ordinary": 3484,
+          "response": 4295,
+          "total": 42886
+        },
+        "pairs": {
+          "identical": 1,
+          "joint": 6,
+          "ordinary": 6,
+          "response": 51,
+          "total": 780
+        }
+      },
+      "target": 276,
+      "uid": 216255
+    },
+    {
+      "child": {
+        "altered": 0,
+        "altered_margin": 52,
+        "first_between": 87,
+        "first_ordinary": 0,
+        "identical": true,
+        "joint": true,
+        "margin": 140,
+        "ordinary": true,
+        "response": true,
+        "winner": 5
+      },
+      "distinct_replays": 1180,
+      "donations": [
+        {
+          "a": 0,
+          "actual": true,
+          "altered": 0,
+          "altered_margin": 52,
+          "b": 0,
+          "first_between": 87,
+          "first_ordinary": 0,
+          "identical": true,
+          "joint": true,
+          "margin": 140,
+          "ordinary": true,
+          "response": true,
+          "winner": 5
+        },
+        {
+          "a": 0,
+          "actual": false,
+          "altered": 0,
+          "altered_margin": 52,
+          "b": 1,
+          "first_between": 87,
+          "first_ordinary": 0,
+          "identical": true,
+          "joint": true,
+          "margin": 140,
+          "ordinary": true,
+          "response": true,
+          "winner": 5
+        },
+        {
+          "a": 1,
+          "actual": false,
+          "altered": 5,
+          "altered_margin": 140,
+          "b": 0,
+          "first_between": 0,
+          "first_ordinary": 47,
+          "identical": false,
+          "joint": false,
+          "margin": 140,
+          "ordinary": false,
+          "response": false,
+          "winner": 5
+        },
+        {
+          "a": 1,
+          "actual": false,
+          "altered": 5,
+          "altered_margin": 140,
+          "b": 1,
+          "first_between": 0,
+          "first_ordinary": 47,
+          "identical": false,
+          "joint": false,
+          "margin": 140,
+          "ordinary": false,
+          "response": false,
+          "winner": 5
+        }
+      ],
+      "earliest_joint_birth": {
+        "altered": 0,
+        "altered_margin": 52,
+        "first_between": 87,
+        "first_ordinary": 0,
+        "identical": false,
+        "joint": true,
+        "margin": 140,
+        "on_lines": [
+          false,
+          false
+        ],
+        "ordinary": true,
+        "response": true,
+        "uid": 176262,
+        "winner": 5
+      },
+      "edit": 3,
+      "entry": {
+        "individuals": {
+          "identical": 0,
+          "joint": 0,
+          "ordinary": 1,
+          "response": 0,
+          "total": 512
+        },
+        "pairs": {
+          "identical": 0,
+          "joint": 0,
+          "ordinary": 1,
+          "response": 0,
+          "total": 484
+        }
+      },
+      "lines": [
+        {
+          "depth": 90,
+          "matching_ancestors": {
+            "identical": 0,
+            "joint": 0,
+            "ordinary": 0,
+            "response": 0
+          },
+          "successive": {
+            "identical": 0,
+            "joint": 0,
+            "ordinary": 0,
+            "response": 0
+          }
+        },
+        {
+          "depth": 88,
+          "matching_ancestors": {
+            "identical": 0,
+            "joint": 0,
+            "ordinary": 0,
+            "response": 0
+          },
+          "successive": {
+            "identical": 0,
+            "joint": 0,
+            "ordinary": 0,
+            "response": 0
+          }
+        }
+      ],
+      "parents": [
+        {
+          "altered": 0,
+          "altered_margin": 244,
+          "first_between": 0,
+          "first_ordinary": 4,
+          "identical": false,
+          "joint": false,
+          "margin": 244,
+          "ordinary": false,
+          "response": false,
+          "uid": 215395,
+          "winner": 0
+        },
+        {
+          "altered": 5,
+          "altered_margin": 332,
+          "first_between": 0,
+          "first_ordinary": 47,
+          "identical": false,
+          "joint": false,
+          "margin": 332,
+          "ordinary": false,
+          "response": false,
+          "uid": 216407,
+          "winner": 5
+        }
+      ],
+      "previous": {
+        "individuals": {
+          "identical": 104,
+          "joint": 105,
+          "ordinary": 105,
+          "response": 105,
+          "total": 43088
+        },
+        "pairs": {
+          "identical": 1,
+          "joint": 2,
+          "ordinary": 2,
+          "response": 2,
+          "total": 780
+        }
+      },
+      "target": 87,
+      "uid": 216457
+    }
+  ],
+  "paths": "5b10c01868f5a2c4ae110f0059edf9deff97bea2b50aeceae513ac2f6cdd3ee9",
+  "plan": "74d9beab505fa548afb12c470b7f3e0fdefaa96c7ead9635b03b143323a0979e",
+  "protocol": "duet.retention.families.v1",
+  "seed": 2937091394,
+  "source": "59f499b757945dcd7122ad194076fe72407aadef10d988762c40b77c9129c7e7"
+}

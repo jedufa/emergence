@@ -1,0 +1,404 @@
+{
+  "additional_retention": {
+    "gains": [
+      {
+        "after": {
+          "first_at_choice": [
+            10,
+            10,
+            10,
+            12,
+            12
+          ],
+          "motor": [],
+          "score_difference": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "stored": [
+            5
+          ]
+        },
+        "before": {
+          "first_at_choice": [
+            10,
+            10,
+            10,
+            12
+          ],
+          "motor": [],
+          "score_difference": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "stored": []
+        },
+        "positions": [
+          28
+        ],
+        "step": 321,
+        "tests": {
+          "after": {
+            "changed": false,
+            "directed": false,
+            "joint": false,
+            "retained": true
+          },
+          "before": {
+            "changed": false,
+            "directed": false,
+            "joint": false,
+            "retained": false
+          },
+          "restored_group": {
+            "changed": false,
+            "directed": false,
+            "joint": false,
+            "retained": true
+          },
+          "shared": {
+            "changed": false,
+            "directed": false,
+            "joint": false,
+            "retained": false
+          },
+          "width": {
+            "changed": false,
+            "directed": false,
+            "joint": false,
+            "retained": true
+          }
+        },
+        "tick": 53637,
+        "widths": [
+          4,
+          5
+        ]
+      }
+    ],
+    "losses": 0,
+    "versions": 21
+  },
+  "locations": {
+    "51": {
+      "first_at_choice": [
+        10,
+        10,
+        10,
+        12,
+        11,
+        10
+      ],
+      "motor": [],
+      "score_difference": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "stored": [
+        5
+      ]
+    },
+    "51_67": {
+      "first_at_choice": [
+        10,
+        10,
+        10,
+        12,
+        11,
+        10
+      ],
+      "motor": [],
+      "score_difference": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "stored": [
+        5
+      ]
+    },
+    "67": {
+      "first_at_choice": [
+        10,
+        10,
+        10,
+        12,
+        11,
+        10
+      ],
+      "motor": [],
+      "score_difference": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "stored": [
+        4,
+        5
+      ]
+    },
+    "original": {
+      "first_at_choice": [
+        10,
+        10,
+        10,
+        12,
+        11,
+        10
+      ],
+      "motor": [
+        5
+      ],
+      "score_difference": [
+        192,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "stored": [
+        4,
+        5
+      ]
+    }
+  },
+  "plan_sha256": "280d764236a1c9f9a9a640ad510003f113d1bd1b7f9024da8b9fd8e39dfeb5c6",
+  "positions": [
+    {
+      "after": -1,
+      "before": 0,
+      "position": 51,
+      "step": 316,
+      "tick": 52841
+    },
+    {
+      "after": -1,
+      "before": 0,
+      "position": 67,
+      "step": 340,
+      "tick": 56457
+    },
+    {
+      "after": 2,
+      "before": 3,
+      "position": 2,
+      "step": 308,
+      "tick": 51191
+    },
+    {
+      "after": -3,
+      "before": -4,
+      "position": 29,
+      "step": 343,
+      "tick": 56847
+    },
+    {
+      "after": 3,
+      "before": 2,
+      "position": 17,
+      "step": 331,
+      "tick": 56104
+    }
+  ],
+  "restored": {
+    "changed": [
+      [],
+      [
+        17
+      ],
+      [
+        29
+      ],
+      [
+        29,
+        17
+      ]
+    ],
+    "directed": [
+      [],
+      [
+        17
+      ],
+      [
+        29
+      ],
+      [
+        29,
+        17
+      ]
+    ],
+    "joint": [
+      []
+    ],
+    "retained": [
+      [],
+      [
+        17
+      ],
+      [
+        29
+      ],
+      [
+        29,
+        17
+      ],
+      [
+        2
+      ],
+      [
+        2,
+        17
+      ],
+      [
+        2,
+        29
+      ],
+      [
+        2,
+        29,
+        17
+      ],
+      [
+        67
+      ],
+      [
+        67,
+        17
+      ],
+      [
+        67,
+        29
+      ],
+      [
+        67,
+        29,
+        17
+      ],
+      [
+        67,
+        2
+      ],
+      [
+        67,
+        2,
+        17
+      ],
+      [
+        67,
+        2,
+        29
+      ],
+      [
+        67,
+        2,
+        29,
+        17
+      ],
+      [
+        51
+      ],
+      [
+        51,
+        17
+      ],
+      [
+        51,
+        29
+      ],
+      [
+        51,
+        29,
+        17
+      ],
+      [
+        51,
+        2
+      ],
+      [
+        51,
+        2,
+        17
+      ],
+      [
+        51,
+        2,
+        29
+      ],
+      [
+        51,
+        2,
+        29,
+        17
+      ],
+      [
+        51,
+        67
+      ],
+      [
+        51,
+        67,
+        17
+      ],
+      [
+        51,
+        67,
+        29
+      ],
+      [
+        51,
+        67,
+        29,
+        17
+      ],
+      [
+        51,
+        67,
+        2
+      ],
+      [
+        51,
+        67,
+        2,
+        17
+      ],
+      [
+        51,
+        67,
+        2,
+        29
+      ],
+      [
+        51,
+        67,
+        2,
+        29,
+        17
+      ]
+    ]
+  }
+}

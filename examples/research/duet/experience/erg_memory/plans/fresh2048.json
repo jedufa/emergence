@@ -1,0 +1,52 @@
+{
+  "founders": 2048,
+  "arms": [
+    {
+      "arm_id": "fresh",
+      "mode": 2,
+      "law": 0,
+      "intervention": 0
+    },
+    {
+      "arm_id": "fresh_lag3",
+      "mode": 2,
+      "law": 0,
+      "intervention": 4
+    },
+    {
+      "arm_id": "fresh_exchange",
+      "mode": 2,
+      "law": 2,
+      "intervention": 0
+    },
+    {
+      "arm_id": "copy",
+      "mode": 1,
+      "law": 0,
+      "intervention": 0
+    },
+    {
+      "arm_id": "blank",
+      "mode": 0,
+      "law": 0,
+      "intervention": 0
+    }
+  ],
+  "control_arm": "fresh",
+  "question": "Does substituting the second reading for the third eliminate all fresh survivors on indices 792 through 2047?",
+  "hypothesis": "Survival depends on the third past reading in the additional 1256 origins.",
+  "alternative": "At least one origin can survive the substitution.",
+  "prediction": "No substitution success. More losses than for each matched structural change. Report all paired flips.",
+  "falsifier": "One substitution survivor falsifies complete dependence. A tie or loss reversal fails the structural comparison.",
+  "template": "duet.vector4.panel.v1",
+  "design_role": "exploratory",
+  "prefix_ticks": 57600,
+  "challenge_ticks": 14400,
+  "max_batch_width": 128,
+  "engine_sha256": "134232be2ef8b2263668a2ec01992acc9f1bfad4fc58f1644ffa36100cc4ef51",
+  "budget": {
+    "max_gpu_seconds": 900,
+    "max_elapsed_seconds": 1200,
+    "max_artifact_bytes": 4294967296
+  }
+}

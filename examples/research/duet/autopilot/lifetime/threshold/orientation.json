@@ -1,0 +1,881 @@
+{
+  "cases": [
+    {
+      "lag": null,
+      "seed": 1781894332,
+      "slope": -5,
+      "stage": "free",
+      "stock": "64",
+      "uid": 169296,
+      "witness": {
+        "gather": [
+          -1,
+          -1
+        ],
+        "levels": [
+          127,
+          61,
+          -16
+        ],
+        "rest": [
+          0,
+          -1
+        ]
+      }
+    },
+    {
+      "lag": null,
+      "seed": 1781894332,
+      "slope": -5,
+      "stage": "free",
+      "stock": "abundant",
+      "uid": 169296,
+      "witness": {
+        "gather": [
+          0,
+          -1
+        ],
+        "levels": [
+          127,
+          121,
+          -16
+        ],
+        "rest": [
+          1,
+          -1
+        ]
+      }
+    },
+    {
+      "lag": null,
+      "seed": 1782119077,
+      "slope": -3,
+      "stage": "free",
+      "stock": "32",
+      "uid": 169945,
+      "witness": {
+        "gather": [
+          0,
+          -1
+        ],
+        "levels": [
+          127,
+          57,
+          -16
+        ],
+        "rest": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "lag": null,
+      "seed": 1782119077,
+      "slope": -3,
+      "stage": "fixed",
+      "stock": "32",
+      "uid": 169945,
+      "witness": {
+        "gather": [
+          0,
+          -1
+        ],
+        "levels": [
+          127,
+          57,
+          -16
+        ],
+        "rest": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "lag": 2,
+      "seed": 1782119077,
+      "slope": -3,
+      "stage": "wide",
+      "stock": "32",
+      "uid": 169945,
+      "witness": {
+        "gather": [
+          0,
+          -1
+        ],
+        "levels": [
+          127,
+          57,
+          -16
+        ],
+        "rest": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "lag": 4,
+      "seed": 1782119077,
+      "slope": -3,
+      "stage": "wide",
+      "stock": "32",
+      "uid": 169945,
+      "witness": {
+        "gather": [
+          0,
+          -1
+        ],
+        "levels": [
+          127,
+          57,
+          -16
+        ],
+        "rest": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "lag": 6,
+      "seed": 1782119077,
+      "slope": -3,
+      "stage": "wide",
+      "stock": "32",
+      "uid": 169945,
+      "witness": {
+        "gather": [
+          0,
+          -1
+        ],
+        "levels": [
+          127,
+          57,
+          -16
+        ],
+        "rest": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "lag": 8,
+      "seed": 1782119077,
+      "slope": -3,
+      "stage": "wide",
+      "stock": "32",
+      "uid": 169945,
+      "witness": {
+        "gather": [
+          0,
+          -1
+        ],
+        "levels": [
+          127,
+          57,
+          -16
+        ],
+        "rest": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "lag": 10,
+      "seed": 1782119077,
+      "slope": -3,
+      "stage": "wide",
+      "stock": "32",
+      "uid": 169945,
+      "witness": {
+        "gather": [
+          0,
+          -1
+        ],
+        "levels": [
+          127,
+          57,
+          -16
+        ],
+        "rest": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "lag": null,
+      "seed": 1782119077,
+      "slope": -3,
+      "stage": "free",
+      "stock": "64",
+      "uid": 169945,
+      "witness": {
+        "gather": [
+          0,
+          0
+        ],
+        "levels": [
+          127,
+          113,
+          -16
+        ],
+        "rest": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "lag": null,
+      "seed": 1782119077,
+      "slope": -3,
+      "stage": "fixed",
+      "stock": "64",
+      "uid": 169945,
+      "witness": {
+        "gather": [
+          0,
+          0
+        ],
+        "levels": [
+          127,
+          113,
+          -16
+        ],
+        "rest": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "lag": null,
+      "seed": 1782358805,
+      "slope": -4,
+      "stage": "free",
+      "stock": "64",
+      "uid": 169492,
+      "witness": {
+        "gather": [
+          -1,
+          -1,
+          -1
+        ],
+        "levels": [
+          127,
+          80,
+          29
+        ],
+        "rest": [
+          0,
+          0,
+          -1
+        ]
+      }
+    },
+    {
+      "lag": null,
+      "seed": 1783272768,
+      "slope": 1,
+      "stage": "free",
+      "stock": "16",
+      "uid": 168813,
+      "witness": {
+        "gather": [
+          -1,
+          0,
+          -1
+        ],
+        "levels": [
+          -6,
+          27,
+          127
+        ],
+        "rest": [
+          -1,
+          1,
+          -1
+        ]
+      }
+    },
+    {
+      "lag": null,
+      "seed": 1783272768,
+      "slope": 1,
+      "stage": "fixed",
+      "stock": "16",
+      "uid": 168813,
+      "witness": {
+        "gather": [
+          1,
+          0,
+          -1
+        ],
+        "levels": [
+          -6,
+          27,
+          127
+        ],
+        "rest": [
+          1,
+          1,
+          -1
+        ]
+      }
+    },
+    {
+      "lag": null,
+      "seed": 1783887071,
+      "slope": 2,
+      "stage": "free",
+      "stock": "32",
+      "uid": 165720,
+      "witness": {
+        "gather": [
+          0,
+          -1,
+          -1,
+          -1
+        ],
+        "levels": [
+          -16,
+          74,
+          127
+        ],
+        "rest": [
+          -1,
+          -1,
+          -1,
+          -1
+        ]
+      }
+    },
+    {
+      "lag": null,
+      "seed": 1784276629,
+      "slope": 1,
+      "stage": "free",
+      "stock": "32",
+      "uid": 165637,
+      "witness": {
+        "gather": [
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        "levels": [
+          -16,
+          29,
+          127
+        ],
+        "rest": [
+          -1,
+          0,
+          -1,
+          -1
+        ]
+      }
+    },
+    {
+      "lag": null,
+      "seed": 1791444958,
+      "slope": -2,
+      "stage": "free",
+      "stock": "32",
+      "uid": 168815,
+      "witness": {
+        "gather": [
+          0,
+          -1,
+          -1
+        ],
+        "levels": [
+          127,
+          96,
+          -16
+        ],
+        "rest": [
+          0,
+          -1,
+          0
+        ]
+      }
+    },
+    {
+      "lag": null,
+      "seed": 1791444958,
+      "slope": -2,
+      "stage": "fixed",
+      "stock": "32",
+      "uid": 168815,
+      "witness": {
+        "gather": [
+          0,
+          -1,
+          -1
+        ],
+        "levels": [
+          127,
+          96,
+          -16
+        ],
+        "rest": [
+          0,
+          -1,
+          0
+        ]
+      }
+    },
+    {
+      "lag": 2,
+      "seed": 1791444958,
+      "slope": -2,
+      "stage": "wide",
+      "stock": "32",
+      "uid": 168815,
+      "witness": {
+        "gather": [
+          0,
+          -1,
+          -1
+        ],
+        "levels": [
+          127,
+          96,
+          -16
+        ],
+        "rest": [
+          0,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "lag": 4,
+      "seed": 1791444958,
+      "slope": -2,
+      "stage": "wide",
+      "stock": "32",
+      "uid": 168815,
+      "witness": {
+        "gather": [
+          0,
+          -1,
+          -1
+        ],
+        "levels": [
+          127,
+          96,
+          -16
+        ],
+        "rest": [
+          0,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "lag": 6,
+      "seed": 1791444958,
+      "slope": -2,
+      "stage": "wide",
+      "stock": "32",
+      "uid": 168815,
+      "witness": {
+        "gather": [
+          0,
+          -1,
+          -1
+        ],
+        "levels": [
+          127,
+          96,
+          -16
+        ],
+        "rest": [
+          0,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "lag": 8,
+      "seed": 1791444958,
+      "slope": -2,
+      "stage": "wide",
+      "stock": "32",
+      "uid": 168815,
+      "witness": {
+        "gather": [
+          0,
+          -1,
+          -1
+        ],
+        "levels": [
+          127,
+          96,
+          -16
+        ],
+        "rest": [
+          0,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "lag": 10,
+      "seed": 1791444958,
+      "slope": -2,
+      "stage": "wide",
+      "stock": "32",
+      "uid": 168815,
+      "witness": {
+        "gather": [
+          0,
+          -1,
+          -1
+        ],
+        "levels": [
+          127,
+          96,
+          -16
+        ],
+        "rest": [
+          0,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "lag": null,
+      "seed": 1791729635,
+      "slope": 1,
+      "stage": "free",
+      "stock": "16",
+      "uid": 173786,
+      "witness": {
+        "gather": [
+          0,
+          1,
+          1,
+          -1,
+          -1
+        ],
+        "levels": [
+          -3,
+          26,
+          127
+        ],
+        "rest": [
+          0,
+          1,
+          0,
+          -1,
+          -1
+        ]
+      }
+    },
+    {
+      "lag": null,
+      "seed": 1791729635,
+      "slope": 1,
+      "stage": "fixed",
+      "stock": "16",
+      "uid": 173786,
+      "witness": {
+        "gather": [
+          0,
+          1,
+          1,
+          -1,
+          -1
+        ],
+        "levels": [
+          -3,
+          26,
+          127
+        ],
+        "rest": [
+          0,
+          1,
+          0,
+          -1,
+          -1
+        ]
+      }
+    },
+    {
+      "lag": null,
+      "seed": 1793018173,
+      "slope": -3,
+      "stage": "free",
+      "stock": "8",
+      "uid": 163190,
+      "witness": {
+        "gather": [
+          0,
+          -1,
+          -1
+        ],
+        "levels": [
+          127,
+          100,
+          -16
+        ],
+        "rest": [
+          0,
+          0,
+          -1
+        ]
+      }
+    },
+    {
+      "lag": null,
+      "seed": 1793018173,
+      "slope": -3,
+      "stage": "free",
+      "stock": "16",
+      "uid": 163190,
+      "witness": {
+        "gather": [
+          0,
+          0,
+          -1
+        ],
+        "levels": [
+          127,
+          106,
+          -16
+        ],
+        "rest": [
+          0,
+          1,
+          -1
+        ]
+      }
+    },
+    {
+      "lag": null,
+      "seed": 1793018173,
+      "slope": -3,
+      "stage": "free",
+      "stock": "32",
+      "uid": 163190,
+      "witness": {
+        "gather": [
+          1,
+          -1,
+          -1
+        ],
+        "levels": [
+          127,
+          86,
+          -16
+        ],
+        "rest": [
+          1,
+          0,
+          -1
+        ]
+      }
+    },
+    {
+      "lag": null,
+      "seed": 1793407731,
+      "slope": -1,
+      "stage": "free",
+      "stock": "16",
+      "uid": 170009,
+      "witness": {
+        "gather": [
+          1,
+          -1,
+          -1,
+          1
+        ],
+        "levels": [
+          127,
+          105,
+          -16
+        ],
+        "rest": [
+          1,
+          -1,
+          -1,
+          0
+        ]
+      }
+    },
+    {
+      "lag": null,
+      "seed": 1793812272,
+      "slope": 2,
+      "stage": "free",
+      "stock": "64",
+      "uid": 169029,
+      "witness": {
+        "gather": [
+          -1,
+          0,
+          0
+        ],
+        "levels": [
+          -16,
+          9,
+          127
+        ],
+        "rest": [
+          -1,
+          -1,
+          0
+        ]
+      }
+    }
+  ],
+  "split_uids": 3,
+  "splits": [
+    {
+      "observed_cue": 16,
+      "polarity": -1,
+      "seed": 1783887071,
+      "slope": 2,
+      "step": 48,
+      "stock": "32",
+      "uid": 165720,
+      "witness": {
+        "gather": "scores",
+        "levels": [
+          -16,
+          -2,
+          127
+        ],
+        "rest": "reset_scores"
+      }
+    },
+    {
+      "observed_cue": 16,
+      "polarity": 1,
+      "seed": 1783887071,
+      "slope": 2,
+      "step": 30,
+      "stock": "32",
+      "uid": 165720,
+      "witness": {
+        "gather": "scores",
+        "levels": [
+          -16,
+          11,
+          127
+        ],
+        "rest": "reset_scores"
+      }
+    },
+    {
+      "observed_cue": 16,
+      "polarity": -1,
+      "seed": 1783887071,
+      "slope": 2,
+      "step": 48,
+      "stock": "64",
+      "uid": 165720,
+      "witness": {
+        "gather": "scores",
+        "levels": [
+          -16,
+          0,
+          127
+        ],
+        "rest": "reset_scores"
+      }
+    },
+    {
+      "observed_cue": 16,
+      "polarity": 1,
+      "seed": 1783887071,
+      "slope": 2,
+      "step": 34,
+      "stock": "64",
+      "uid": 165720,
+      "witness": {
+        "gather": "scores",
+        "levels": [
+          -16,
+          13,
+          127
+        ],
+        "rest": "reset_scores"
+      }
+    },
+    {
+      "observed_cue": -16,
+      "polarity": -1,
+      "seed": 1784291612,
+      "slope": 4,
+      "step": 64,
+      "stock": "16",
+      "uid": 175514,
+      "witness": {
+        "gather": "reset_scores",
+        "levels": [
+          4,
+          6,
+          127
+        ],
+        "rest": "scores"
+      }
+    },
+    {
+      "observed_cue": -16,
+      "polarity": 1,
+      "seed": 1784291612,
+      "slope": 4,
+      "step": 64,
+      "stock": "16",
+      "uid": 175514,
+      "witness": {
+        "gather": "reset_scores",
+        "levels": [
+          4,
+          6,
+          127
+        ],
+        "rest": "scores"
+      }
+    },
+    {
+      "observed_cue": 16,
+      "polarity": 1,
+      "seed": 1793737357,
+      "slope": -3,
+      "step": 48,
+      "stock": "16",
+      "uid": 163281,
+      "witness": {
+        "gather": "reset_scores",
+        "levels": [
+          127,
+          18,
+          -16
+        ],
+        "rest": "scores"
+      }
+    }
+  ],
+  "uids": {
+    "fixed": 4,
+    "free": 11,
+    "local": 0,
+    "wide": 2
+  }
+}
