@@ -2478,6 +2478,12 @@ include examples/research/duet/d4/data/minority/invalid/receipt.json
 include examples/research/duet/d4/data/minority/invalid/replay.csv
 include examples/research/duet/d4/data/minority/receipt.json
 include examples/research/duet/d4/data/minority/replay.csv
+include examples/research/duet/d4/data/origins/README.md
+include examples/research/duet/d4/data/origins/ancestry.csv
+include examples/research/duet/d4/data/origins/development.csv
+include examples/research/duet/d4/data/origins/parents.csv
+include examples/research/duet/d4/data/origins/receipt.json
+include examples/research/duet/d4/data/origins/summary.json
 include examples/research/duet/d4/data/performance/README.md
 include examples/research/duet/d4/data/performance/bench_sites.csv
 include examples/research/duet/d4/data/performance/bench_world.csv
@@ -2707,6 +2713,9 @@ include examples/research/duet/d4/minority.py
 include examples/research/duet/d4/native.hpp
 include examples/research/duet/d4/native_check.py
 include examples/research/duet/d4/observe.hpp
+include examples/research/duet/d4/origins.cpp
+include examples/research/duet/d4/origins.md
+include examples/research/duet/d4/origins.py
 include examples/research/duet/d4/paired.md
 include examples/research/duet/d4/paired.py
 include examples/research/duet/d4/parents.cpp
@@ -2767,6 +2776,7 @@ include examples/research/duet/d4/test_exceptional.py
 include examples/research/duet/d4/test_functional.py
 include examples/research/duet/d4/test_held_loop.py
 include examples/research/duet/d4/test_isolated_loop.py
+include examples/research/duet/d4/test_origins.py
 include examples/research/duet/d4/test_paired.py
 include examples/research/duet/d4/test_portability.py
 include examples/research/duet/d4/test_pressure.py
