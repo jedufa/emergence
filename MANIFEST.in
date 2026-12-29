@@ -1873,6 +1873,7 @@ include examples/research/duet/autopilot/gateway/panel.py
 include examples/research/duet/autopilot/gateway/pipeline.py
 include examples/research/duet/autopilot/gateway/policy.py
 include examples/research/duet/autopilot/gateway/replication.py
+include examples/research/duet/autopilot/gateway/researcher.py
 include examples/research/duet/autopilot/gateway/shared_d2.py
 include examples/research/duet/autopilot/gateway/test_cpu_science.py
 include examples/research/duet/autopilot/gateway/test_endurance_https.py
@@ -1884,6 +1885,7 @@ include examples/research/duet/autopilot/gateway/test_observe.py
 include examples/research/duet/autopilot/gateway/test_pipeline.py
 include examples/research/duet/autopilot/gateway/test_pipeline_native.py
 include examples/research/duet/autopilot/gateway/test_replication_policy.py
+include examples/research/duet/autopilot/gateway/test_researcher.py
 include examples/research/duet/autopilot/gateway/test_shared_d2.py
 include examples/research/duet/autopilot/gateway/transport.py
 include examples/research/duet/autopilot/gateway/wire.py
