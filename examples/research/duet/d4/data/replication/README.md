@@ -94,3 +94,11 @@ carriers at entry in the survivor. Another entrant had nine and died.
 We registered a [wider causal test](../../expansion/GENERALIZE.md)
 for new origins before opening the expansion. Keep its results separate
 from the failed two-row prediction.
+
+## Replay across builds
+
+After integrating live checkpoint recovery and layout controls,
+[39107c4](https://github.com/jedufa/emergence/tree/39107c4c13c150d49acfc5f50d472b7dc420b5e1)
+replayed all 256 reference rows and 256 geometry rows in the alternate
+build. Both complete CSV files matched the earlier primary build byte
+for byte. [Reference receipt](alt-receipt.json) · [Geometry receipt](structure/alt-receipt.json).
