@@ -44,3 +44,35 @@ evidence. Full checkpoints and individual replay products stay local.
 The first integration rehearsal passed all seven Assist-selected
 suites on 2008007. Repeat after final changes, including privacy history.
 Do not advance main or replace concurrent results.
+
+### Second session progress
+
+Do not overwrite either research track. Published D4 through 3e9138b.
+Further commits are local while the generated inventory publication
+decision is pending. Keep the aggregate evidence public-ready. Private
+individual traces, study roots and credentials must remain outside Git.
+
+- 9145d9f adds configurable challenge risk. d4247f1 binds ordered
+  development to version 4 saves. 6524199 makes new executables
+  reproducible across build paths. See [rebuild checks](rebuild.py).
+  b483e9b exposes offline evidence and paired Autopilot in Assist.
+- a4d4997 retains the [failed seventh-reading prediction](data/held_loop/README.md).
+  The isolated effect weakened on new maps. The pressure histories
+  at 17e197e also went against the prediction. Only two ordered
+  starts persisted at both speeds, versus zero permuted in 512.
+- The apparent exception in one permuted survivor was a **missed
+  comparison**. At 5cd7208 the [independent intervention](data/exceptional/README.md)
+  shows the alternative class replacing the originally detected one
+  and a reversal under perturbation. Never silently revise the
+  registered screen.
+- e3ef759 contains 1,536 matched pairs in the first twelve blocks and
+  [direct reproductive comparisons](data/focal/README.md). Two strict
+  narrow recurrences, 1169510073 and 1175623137, join the discovery.
+  The selected cases had more direct offspring intact in six of six
+  high-pressure placements and four of six low-pressure placements.
+- 0ed18ff records [isolated transfers](data/predictability/README.md).
+  61cfbc2 fixes the [community test](parents.md) before running it
+  with the same unselected late-panel donors. The calibrated pressure
+  at 288 produced 40 successes in 85 entrants out of 512 assigned.
+  Check the selected threshold separately on b05–08. Keep the
+  high-pressure primary expansion and every failure unchanged.

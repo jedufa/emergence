@@ -265,3 +265,39 @@ for assay in isolated_loop held_loop; do
 done
 cmp "$D/data/held_loop/sensitivity.json" "$WORK/held_loop/aggregate/sensitivity.json"
 ```
+
+## From isolated survival to direct reproduction
+
+[The selected subjects](focal.md) are drawn within a particular
+structural class. Their intact replays return to the original
+population states. This command uses only the restored expansion
+tables and fresh CPU builds.
+
+```sh
+python3 -BS -m "$P.focal" "$WORK/ledgers" "$WORK/focal"
+cmp "$D/data/focal/communities.csv" "$WORK/focal/communities.csv"
+```
+
+[The second panel](second_panel.md) samples irrespective of controller
+structure. The [in-community test](parents.md) uses those same
+subjects and restores their sealed development state. Use **fresh
+ledgers from the matching executable** for this replay. The archived
+model hashes identify the original binaries. A different build cannot
+authenticate their checkpoints. The following example repeats a single
+block. The build commands are needed only once per new directory.
+
+```sh
+b=b09
+python3 -BS -m tools.eiel assist d4 run "$b" "$WORK/$b" --jobs 4
+python3 -BS -m tools.eiel assist d4 audit "$WORK/$b"
+python3 -BS -m "$P.expansion.ledger" "$b" "$WORK/$b" "$WORK/new/$b"
+cmp "$WORK/new/$b/results.csv" "$WORK/ledgers/$b/results.csv"
+for test in second_panel parents; do
+    python3 -BS -m "$P.$test" build "$WORK/$test"
+    python3 -BS -m "$P.$test" run "$WORK/new" "$WORK/$test" "$b" "$WORK/$b" --jobs 2
+done
+```
+
+Retain private tapes and checkpoints outside Git. Only the derived
+community and map tables and digests belong in the public evidence.
+The individual scoring changes have no role in the evolutionary run.

@@ -42,7 +42,7 @@ base, mode, name = sys.argv[1:]
 sys.path.insert(0, base)
 from examples.research.duet.d4 import build as b
 b.opening.build(Path('.'), mode, b.HERE/name,
-                customize=b.population if name == 'world.cpp' else b.customize)
+                customize=b.population if name in ('world.cpp', 'parents.cpp') else b.customize)
 """
 
 

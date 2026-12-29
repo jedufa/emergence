@@ -45,6 +45,25 @@ class Archive(unittest.TestCase):
         self.assertEqual(data['144']['silent_row']['fewer_births'],2)
         self.assertEqual(data['384']['unrelated']['changed'],26)
 
+    def test_focal_latest_exposure(self):
+        from . import parents
+        from struct import pack
+        picks=[(j,j+100,int(j>0)) for j in range(16)]
+        frame=bytes(26816)+pack('<512H',*([509]*512))
+        rows=[[risk,m,j,u,509,3,1,0,2,6,0,m*w*3,0,-1] for risk in parents.RISKS
+              for m in (0,1) for j,u,w in picks]
+        def parse():
+            raw=''.join(' '.join(map(str,row))+'\n' for row in rows)
+            return parents.parse(raw,'b09',dict(seed='1'),frame,picks)
+        self.assertEqual(parse()[1]['exposed'],15)
+        rows[16][-2]=1
+        with self.assertRaisesRegex(ValueError,'lifetime exposure'):
+            parse()
+        rows[16][-2]=0
+        rows[17][6]=2
+        with self.assertRaisesRegex(ValueError,'decision divergence'):
+            parse()
+
     def test_matched_schedule_transfers(self):
         from . import predictability as p
         folder=self.path.parent/'predictability'
