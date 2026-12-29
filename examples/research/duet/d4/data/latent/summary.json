@@ -1,0 +1,75 @@
+{
+  "arms": {
+    "combined": {
+      "absent": 250,
+      "alive": 373760,
+      "brute_pairs": 460160,
+      "carrier": 65,
+      "complementary": 406,
+      "empty": 1318,
+      "entrants": 730,
+      "four": 3162,
+      "latent": 415,
+      "narrow": 267,
+      "one": 51201,
+      "pairs": 86992640,
+      "participants": 19911,
+      "single": 12,
+      "successes": 118681,
+      "tested": 665,
+      "tested_alive": 340480,
+      "three": 152,
+      "two": 27188,
+      "zero": 86910937
+    },
+    "rotating_scattered": {
+      "absent": 136,
+      "alive": 169387,
+      "brute_pairs": 278128,
+      "carrier": 33,
+      "complementary": 159,
+      "empty": 1717,
+      "entrants": 331,
+      "four": 439,
+      "latent": 162,
+      "narrow": 2025,
+      "one": 12620,
+      "pairs": 38940978,
+      "participants": 5445,
+      "single": 4,
+      "successes": 25453,
+      "tested": 298,
+      "tested_alive": 152491,
+      "three": 11,
+      "two": 5522,
+      "zero": 38922386
+    }
+  },
+  "founders": 2048,
+  "matched": {
+    "absent": {
+      "absent": 25,
+      "carrier": 6,
+      "empty": 188,
+      "latent": 31
+    },
+    "carrier": {
+      "absent": 4,
+      "carrier": 0,
+      "empty": 51,
+      "latent": 10
+    },
+    "empty": {
+      "absent": 58,
+      "carrier": 15,
+      "empty": 1165,
+      "latent": 80
+    },
+    "latent": {
+      "absent": 49,
+      "carrier": 12,
+      "empty": 313,
+      "latent": 41
+    }
+  }
+}

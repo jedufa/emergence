@@ -1,0 +1,639 @@
+{
+  "arms": {
+    "combined": {
+      "among_entrants": {
+        "masked": {
+          "absent": {
+            "absent": 699,
+            "empty": 0,
+            "present": 0
+          },
+          "empty": {
+            "absent": 0,
+            "empty": 0,
+            "present": 0
+          },
+          "present": {
+            "absent": 28,
+            "empty": 0,
+            "present": 3
+          }
+        },
+        "narrow": {
+          "absent": {
+            "absent": 665,
+            "empty": 0,
+            "present": 0
+          },
+          "empty": {
+            "absent": 0,
+            "empty": 0,
+            "present": 0
+          },
+          "present": {
+            "absent": 63,
+            "empty": 0,
+            "present": 2
+          }
+        },
+        "union": {
+          "absent": {
+            "absent": 591,
+            "empty": 0,
+            "present": 0
+          },
+          "empty": {
+            "absent": 0,
+            "empty": 0,
+            "present": 0
+          },
+          "present": {
+            "absent": 135,
+            "empty": 0,
+            "present": 4
+          }
+        },
+        "wide": {
+          "absent": {
+            "absent": 613,
+            "empty": 0,
+            "present": 0
+          },
+          "empty": {
+            "absent": 0,
+            "empty": 0,
+            "present": 0
+          },
+          "present": {
+            "absent": 115,
+            "empty": 0,
+            "present": 2
+          }
+        }
+      },
+      "changes": {
+        "masked": {
+          "entry_to_normal": {
+            "absent": {
+              "absent": 699,
+              "empty": 0,
+              "present": 0
+            },
+            "empty": {
+              "absent": 0,
+              "empty": 1318,
+              "present": 0
+            },
+            "present": {
+              "absent": 28,
+              "empty": 0,
+              "present": 3
+            }
+          },
+          "survivor_share": {
+            "fall": 28,
+            "rise": 3,
+            "tie": 699
+          }
+        },
+        "narrow": {
+          "entry_to_normal": {
+            "absent": {
+              "absent": 665,
+              "empty": 0,
+              "present": 0
+            },
+            "empty": {
+              "absent": 0,
+              "empty": 1318,
+              "present": 0
+            },
+            "present": {
+              "absent": 63,
+              "empty": 0,
+              "present": 2
+            }
+          },
+          "survivor_share": {
+            "fall": 63,
+            "rise": 2,
+            "tie": 665
+          }
+        },
+        "union": {
+          "entry_to_normal": {
+            "absent": {
+              "absent": 591,
+              "empty": 0,
+              "present": 0
+            },
+            "empty": {
+              "absent": 0,
+              "empty": 1318,
+              "present": 0
+            },
+            "present": {
+              "absent": 135,
+              "empty": 0,
+              "present": 4
+            }
+          },
+          "survivor_share": {
+            "fall": 135,
+            "rise": 4,
+            "tie": 591
+          }
+        },
+        "wide": {
+          "entry_to_normal": {
+            "absent": {
+              "absent": 613,
+              "empty": 0,
+              "present": 0
+            },
+            "empty": {
+              "absent": 0,
+              "empty": 1318,
+              "present": 0
+            },
+            "present": {
+              "absent": 115,
+              "empty": 0,
+              "present": 2
+            }
+          },
+          "survivor_share": {
+            "fall": 115,
+            "rise": 2,
+            "tie": 613
+          }
+        }
+      },
+      "early_loss": 1318,
+      "entrants": 730,
+      "entry": {
+        "added_worlds": 22,
+        "alive": 373760,
+        "assigned": 2048,
+        "beyond": 219,
+        "both": 0,
+        "carrier_worlds": {
+          "masked": 31,
+          "narrow": 65,
+          "union": 139,
+          "wide": 117
+        },
+        "clipped": 0,
+        "full_worlds": {
+          "masked": 0,
+          "narrow": 0,
+          "union": 0,
+          "wide": 0
+        },
+        "masked": 99,
+        "masked_rows": 99,
+        "mixed_worlds": 9,
+        "multiple": 13,
+        "narrow": 267,
+        "nonempty": 304555,
+        "occupied": 730,
+        "row1": 267,
+        "row2": 142,
+        "row3": 59,
+        "row4": 18,
+        "row5": 0,
+        "rows": 735428,
+        "union": 572,
+        "unreachable": 413480,
+        "wide": 473,
+        "zero_checks": 3224025
+      },
+      "normal": {
+        "added_worlds": 2,
+        "alive": 279827,
+        "assigned": 2048,
+        "beyond": 0,
+        "both": 0,
+        "carrier_worlds": {
+          "masked": 3,
+          "narrow": 2,
+          "union": 4,
+          "wide": 2
+        },
+        "clipped": 0,
+        "full_worlds": {
+          "masked": 0,
+          "narrow": 0,
+          "union": 0,
+          "wide": 0
+        },
+        "masked": 156,
+        "masked_rows": 156,
+        "mixed_worlds": 1,
+        "multiple": 0,
+        "narrow": 94,
+        "nonempty": 171020,
+        "occupied": 730,
+        "row1": 94,
+        "row2": 0,
+        "row3": 0,
+        "row4": 0,
+        "row5": 0,
+        "rows": 347123,
+        "union": 250,
+        "unreachable": 224922,
+        "wide": 94,
+        "zero_checks": 1724807
+      }
+    },
+    "rotating_scattered": {
+      "among_entrants": {
+        "masked": {
+          "absent": {
+            "absent": 2,
+            "empty": 315,
+            "present": 0
+          },
+          "empty": {
+            "absent": 0,
+            "empty": 0,
+            "present": 0
+          },
+          "present": {
+            "absent": 2,
+            "empty": 12,
+            "present": 0
+          }
+        },
+        "narrow": {
+          "absent": {
+            "absent": 0,
+            "empty": 298,
+            "present": 0
+          },
+          "empty": {
+            "absent": 0,
+            "empty": 0,
+            "present": 0
+          },
+          "present": {
+            "absent": 0,
+            "empty": 29,
+            "present": 4
+          }
+        },
+        "union": {
+          "absent": {
+            "absent": 0,
+            "empty": 281,
+            "present": 0
+          },
+          "empty": {
+            "absent": 0,
+            "empty": 0,
+            "present": 0
+          },
+          "present": {
+            "absent": 0,
+            "empty": 46,
+            "present": 4
+          }
+        },
+        "wide": {
+          "absent": {
+            "absent": 0,
+            "empty": 288,
+            "present": 0
+          },
+          "empty": {
+            "absent": 0,
+            "empty": 0,
+            "present": 0
+          },
+          "present": {
+            "absent": 0,
+            "empty": 39,
+            "present": 4
+          }
+        }
+      },
+      "changes": {
+        "masked": {
+          "entry_to_normal": {
+            "absent": {
+              "absent": 2,
+              "empty": 315,
+              "present": 0
+            },
+            "empty": {
+              "absent": 0,
+              "empty": 1717,
+              "present": 0
+            },
+            "present": {
+              "absent": 2,
+              "empty": 12,
+              "present": 0
+            }
+          },
+          "survivor_share": {
+            "fall": 2,
+            "rise": 0,
+            "tie": 2
+          }
+        },
+        "narrow": {
+          "entry_to_normal": {
+            "absent": {
+              "absent": 0,
+              "empty": 298,
+              "present": 0
+            },
+            "empty": {
+              "absent": 0,
+              "empty": 1717,
+              "present": 0
+            },
+            "present": {
+              "absent": 0,
+              "empty": 29,
+              "present": 4
+            }
+          },
+          "survivor_share": {
+            "fall": 0,
+            "rise": 4,
+            "tie": 0
+          }
+        },
+        "union": {
+          "entry_to_normal": {
+            "absent": {
+              "absent": 0,
+              "empty": 281,
+              "present": 0
+            },
+            "empty": {
+              "absent": 0,
+              "empty": 1717,
+              "present": 0
+            },
+            "present": {
+              "absent": 0,
+              "empty": 46,
+              "present": 4
+            }
+          },
+          "survivor_share": {
+            "fall": 0,
+            "rise": 4,
+            "tie": 0
+          }
+        },
+        "wide": {
+          "entry_to_normal": {
+            "absent": {
+              "absent": 0,
+              "empty": 288,
+              "present": 0
+            },
+            "empty": {
+              "absent": 0,
+              "empty": 1717,
+              "present": 0
+            },
+            "present": {
+              "absent": 0,
+              "empty": 39,
+              "present": 4
+            }
+          },
+          "survivor_share": {
+            "fall": 0,
+            "rise": 4,
+            "tie": 0
+          }
+        }
+      },
+      "early_loss": 1717,
+      "entrants": 331,
+      "entry": {
+        "added_worlds": 7,
+        "alive": 169387,
+        "assigned": 2048,
+        "beyond": 423,
+        "both": 0,
+        "carrier_worlds": {
+          "masked": 14,
+          "narrow": 33,
+          "union": 50,
+          "wide": 43
+        },
+        "clipped": 0,
+        "full_worlds": {
+          "masked": 0,
+          "narrow": 0,
+          "union": 0,
+          "wide": 0
+        },
+        "masked": 56,
+        "masked_rows": 57,
+        "mixed_worlds": 7,
+        "multiple": 177,
+        "narrow": 2025,
+        "nonempty": 134599,
+        "occupied": 331,
+        "row1": 2025,
+        "row2": 215,
+        "row3": 213,
+        "row4": 11,
+        "row5": 2,
+        "rows": 303964,
+        "union": 2339,
+        "unreachable": 202116,
+        "wide": 2283,
+        "zero_checks": 1584238
+      },
+      "normal": {
+        "added_worlds": 0,
+        "alive": 1591,
+        "assigned": 2048,
+        "beyond": 124,
+        "both": 0,
+        "carrier_worlds": {
+          "masked": 0,
+          "narrow": 4,
+          "union": 4,
+          "wide": 4
+        },
+        "clipped": 0,
+        "full_worlds": {
+          "masked": 0,
+          "narrow": 4,
+          "union": 4,
+          "wide": 4
+        },
+        "masked": 0,
+        "masked_rows": 0,
+        "mixed_worlds": 0,
+        "multiple": 124,
+        "narrow": 1591,
+        "nonempty": 1591,
+        "occupied": 4,
+        "row1": 1591,
+        "row2": 124,
+        "row3": 0,
+        "row4": 0,
+        "row5": 0,
+        "rows": 6108,
+        "union": 1591,
+        "unreachable": 573,
+        "wide": 1591,
+        "zero_checks": 4506
+      }
+    }
+  },
+  "founders": 2048,
+  "paired": {
+    "entry": {
+      "masked": {
+        "absent": {
+          "absent": 167,
+          "empty": 528,
+          "present": 4
+        },
+        "empty": {
+          "absent": 143,
+          "empty": 1165,
+          "present": 10
+        },
+        "present": {
+          "absent": 7,
+          "empty": 24,
+          "present": 0
+        }
+      },
+      "narrow": {
+        "absent": {
+          "absent": 146,
+          "empty": 501,
+          "present": 18
+        },
+        "empty": {
+          "absent": 138,
+          "empty": 1165,
+          "present": 15
+        },
+        "present": {
+          "absent": 14,
+          "empty": 51,
+          "present": 0
+        }
+      },
+      "union": {
+        "absent": {
+          "absent": 129,
+          "empty": 442,
+          "present": 20
+        },
+        "empty": {
+          "absent": 127,
+          "empty": 1165,
+          "present": 26
+        },
+        "present": {
+          "absent": 25,
+          "empty": 110,
+          "present": 4
+        }
+      },
+      "wide": {
+        "absent": {
+          "absent": 135,
+          "empty": 460,
+          "present": 18
+        },
+        "empty": {
+          "absent": 131,
+          "empty": 1165,
+          "present": 22
+        },
+        "present": {
+          "absent": 22,
+          "empty": 92,
+          "present": 3
+        }
+      }
+    },
+    "normal": {
+      "masked": {
+        "absent": {
+          "absent": 2,
+          "empty": 725,
+          "present": 0
+        },
+        "empty": {
+          "absent": 2,
+          "empty": 1316,
+          "present": 0
+        },
+        "present": {
+          "absent": 0,
+          "empty": 3,
+          "present": 0
+        }
+      },
+      "narrow": {
+        "absent": {
+          "absent": 0,
+          "empty": 726,
+          "present": 2
+        },
+        "empty": {
+          "absent": 0,
+          "empty": 1316,
+          "present": 2
+        },
+        "present": {
+          "absent": 0,
+          "empty": 2,
+          "present": 0
+        }
+      },
+      "union": {
+        "absent": {
+          "absent": 0,
+          "empty": 724,
+          "present": 2
+        },
+        "empty": {
+          "absent": 0,
+          "empty": 1316,
+          "present": 2
+        },
+        "present": {
+          "absent": 0,
+          "empty": 4,
+          "present": 0
+        }
+      },
+      "wide": {
+        "absent": {
+          "absent": 0,
+          "empty": 726,
+          "present": 2
+        },
+        "empty": {
+          "absent": 0,
+          "empty": 1316,
+          "present": 2
+        },
+        "present": {
+          "absent": 0,
+          "empty": 2,
+          "present": 0
+        }
+      }
+    }
+  }
+}

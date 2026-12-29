@@ -157,7 +157,9 @@ class Engineering(unittest.TestCase):
                       "test_exceptional",
                       "test_control_fields",
                       "test_origins",
-                      "test_segregation"):
+                      "test_segregation",
+                      "test_reachable",
+                      "test_latent"):
             self.assertIn("examples.research.duet.d4."+suite, eng.SUITES["d4"][1])
 
     def test_lifetime_discovery(self):

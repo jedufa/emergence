@@ -2478,6 +2478,10 @@ include examples/research/duet/d4/data/isolated_loop/README.md
 include examples/research/duet/d4/data/isolated_loop/populations.csv
 include examples/research/duet/d4/data/isolated_loop/receipt.json
 include examples/research/duet/d4/data/isolated_loop/summary.json
+include examples/research/duet/d4/data/latent/README.md
+include examples/research/duet/d4/data/latent/populations.csv
+include examples/research/duet/d4/data/latent/receipt.json
+include examples/research/duet/d4/data/latent/summary.json
 include examples/research/duet/d4/data/layout-cost/alt/receipt.json
 include examples/research/duet/d4/data/layout-cost/alt/summary.json
 include examples/research/duet/d4/data/layout-cost/alt/trials.csv
@@ -2499,6 +2503,7 @@ include examples/research/duet/d4/data/origins/development.csv
 include examples/research/duet/d4/data/origins/parents.csv
 include examples/research/duet/d4/data/origins/receipt.json
 include examples/research/duet/d4/data/origins/summary.json
+include examples/research/duet/d4/data/parents/by_status.json
 include examples/research/duet/d4/data/performance/README.md
 include examples/research/duet/d4/data/performance/bench_sites.csv
 include examples/research/duet/d4/data/performance/bench_world.csv
@@ -2583,6 +2588,10 @@ include examples/research/duet/d4/data/pressure/b04/development.csv
 include examples/research/duet/d4/data/pressure/b04/receipt.json
 include examples/research/duet/d4/data/pressure/b04/settlement.csv
 include examples/research/duet/d4/data/pressure/pooled.json
+include examples/research/duet/d4/data/reachable/README.md
+include examples/research/duet/d4/data/reachable/populations.csv
+include examples/research/duet/d4/data/reachable/receipt.json
+include examples/research/duet/d4/data/reachable/summary.json
 include examples/research/duet/d4/data/replication/README.md
 include examples/research/duet/d4/data/replication/alt-receipt.json
 include examples/research/duet/d4/data/replication/behavior.json
@@ -2634,6 +2643,8 @@ include examples/research/duet/d4/data/witness/development.csv
 include examples/research/duet/d4/data/witness/fresh.csv
 include examples/research/duet/d4/data/witness/interruptions.csv
 include examples/research/duet/d4/describe.py
+include examples/research/duet/d4/early_births.md
+include examples/research/duet/d4/early_births.py
 include examples/research/duet/d4/ecology.hpp
 include examples/research/duet/d4/exceptional.cpp
 include examples/research/duet/d4/exceptional.md
@@ -2697,7 +2708,9 @@ include examples/research/duet/d4/expansion/b16/spec.json
 include examples/research/duet/d4/expansion/causal.py
 include examples/research/duet/d4/expansion/check.py
 include examples/research/duet/d4/expansion/ledger.py
+include examples/research/duet/d4/expansion/reachable.py
 include examples/research/duet/d4/expansion/test_alternating.py
+include examples/research/duet/d4/exposure.py
 include examples/research/duet/d4/feedback.cpp
 include examples/research/duet/d4/feedback.py
 include examples/research/duet/d4/focal.cpp
@@ -2724,6 +2737,7 @@ include examples/research/duet/d4/histories.py
 include examples/research/duet/d4/isolated_loop.cpp
 include examples/research/duet/d4/isolated_loop.md
 include examples/research/duet/d4/isolated_loop.py
+include examples/research/duet/d4/latent.py
 include examples/research/duet/d4/layout.hpp
 include examples/research/duet/d4/layout_cost.cpp
 include examples/research/duet/d4/layout_cost.md
@@ -2801,11 +2815,13 @@ include examples/research/duet/d4/test_exceptional.py
 include examples/research/duet/d4/test_functional.py
 include examples/research/duet/d4/test_held_loop.py
 include examples/research/duet/d4/test_isolated_loop.py
+include examples/research/duet/d4/test_latent.py
 include examples/research/duet/d4/test_origins.py
 include examples/research/duet/d4/test_paired.py
 include examples/research/duet/d4/test_portability.py
 include examples/research/duet/d4/test_pressure.py
 include examples/research/duet/d4/test_pressure_archive.py
+include examples/research/duet/d4/test_reachable.py
 include examples/research/duet/d4/test_replication.py
 include examples/research/duet/d4/test_review.py
 include examples/research/duet/d4/test_segregation.py
