@@ -65,7 +65,24 @@ class Policy:
                     raise ValueError("invalid credential replacement")
                 deadline(replacement["expires_at"])
         if self.relay:
+            if "dashboard_origin" in data:
+                from .client import origin
+                site = data["dashboard_origin"]
+                if not site.startswith("https://") or origin(site) != site:
+                    raise ValueError("invalid dashboard origin")
             return data
+        if "pipeline_enabled" in data and type(data["pipeline_enabled"]) is not bool:
+            raise ValueError("invalid pipeline switch")
+        if "science_cpu" in data:
+            from .cpu_science import ROUTES
+            rule = data["science_cpu"]
+            if (rule["principal"] not in data["principals"] or not ID.fullmatch(rule["grant_id"])
+                    or not Path(rule["checkout"]).is_absolute() or len(rule["revision"]) != 40
+                    or len(bytes.fromhex(rule["revision"])) != 20
+                    or type(rule["max_seconds"]) is not int or not 15 <= rule["max_seconds"] <= 900
+                    or not isinstance(rule["templates"], list) or set(rule["templates"]) - ROUTES.keys()):
+                raise ValueError("invalid CPU science grant")
+            deadline(rule["expires_at"])
         for key in ("fixtures_enabled", "admission_enabled", "emergency_stop"):
             if type(data[key]) is not bool:
                 raise ValueError("invalid policy switch")

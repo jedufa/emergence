@@ -13,6 +13,7 @@ HISTORICAL_SENTINELS = (
     "tests/modular_contracts/test_modular_import_guard_v1.py::test_live_e922_baseline_is_self_consistent_and_green",
 )
 TARGETS = (
+    "examples/research/duet/autopilot/gateway/test_cpu_science.py",
     "examples/research/duet/autopilot/gateway/test_pipeline.py",
     "examples/research/duet/autopilot/gateway/test_forecast.py",
     "examples/research/duet/autopilot/gateway/test_pipeline_native.py",

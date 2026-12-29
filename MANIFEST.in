@@ -1857,6 +1857,9 @@ include examples/research/duet/autopilot/gateway/__init__.py
 include examples/research/duet/autopilot/gateway/__main__.py
 include examples/research/duet/autopilot/gateway/client.py
 include examples/research/duet/autopilot/gateway/coordinator.py
+include examples/research/duet/autopilot/gateway/cpu_science.py
+include examples/research/duet/autopilot/gateway/dashboard.html
+include examples/research/duet/autopilot/gateway/dashboard.js
 include examples/research/duet/autopilot/gateway/forecast.py
 include examples/research/duet/autopilot/gateway/history.py
 include examples/research/duet/autopilot/gateway/monitor.py
@@ -1864,6 +1867,7 @@ include examples/research/duet/autopilot/gateway/observe.py
 include examples/research/duet/autopilot/gateway/panel.py
 include examples/research/duet/autopilot/gateway/pipeline.py
 include examples/research/duet/autopilot/gateway/policy.py
+include examples/research/duet/autopilot/gateway/test_cpu_science.py
 include examples/research/duet/autopilot/gateway/test_forecast.py
 include examples/research/duet/autopilot/gateway/test_gateway.py
 include examples/research/duet/autopilot/gateway/test_history.py

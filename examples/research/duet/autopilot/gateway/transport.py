@@ -195,6 +195,30 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
+        target = self.requestline.split()[1]
+        site = getattr(self.server.dispatch, "dashboard_origin", None)
+        if site and target in {wire.MOUNT + suffix for suffix in ("/dashboard", "/dashboard.js", "/openapi.json")}:
+            from pathlib import Path
+            if target.endswith(".json"):
+                content = wire.encode(dict(wire.SPEC, servers=[{"url": site + wire.MOUNT}]))
+                mime = "application/json"
+            else:
+                script = target.endswith(".js")
+                name = "dashboard.js" if script else "dashboard.html"
+                content = Path(__file__).with_name(name).read_bytes()
+                mime = "text/javascript" if script else "text/html"
+            self.send_response(200)
+            self.send_header("Content-Type", mime + "; charset=utf-8")
+            self.send_header("Content-Length", str(len(content)))
+            self.send_header("Content-Security-Policy", "default-src 'none'; script-src 'self'; "
+                             "style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; "
+                             "form-action 'none'; frame-ancestors 'none'")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            self.wfile.write(content)
+            return
         self.dispatch()
 
     def do_POST(self):
@@ -214,7 +238,11 @@ class Handler(BaseHTTPRequestHandler):
                 if not wire.ID.fullmatch(probe):
                     wire.fail(400, "invalid_probe", "Invalid diagnostic request marker.")
                 self.auth_probe = probe
-            if self.single_header("Origin") is not None and self.command == "POST":
+            origin = self.single_header("Origin")
+            if origin is not None and self.command == "POST" and not (
+                    origin == getattr(self.server.dispatch, "dashboard_origin", None)
+                    and self.single_header("Sec-Fetch-Site") == "same-origin"
+                    and spec["operationId"] == "edit_pipeline"):
                 wire.fail(403, "browser_mutation", "Browser-origin mutation is unavailable.")
             status, data, retry = self.server.dispatch(self, target, spec, identifier, query)
             if len(data) > wire.RESPONSE_BYTES:
@@ -285,6 +313,7 @@ def relay_dispatch(policy, key, upstream):
             wire.fail(503, "upstream_status", "Research host returned an unexpected status.", retry=15)
         except (OSError, urllib.error.URLError):
             wire.fail(503, "host_unavailable", "Research host unavailable.", retry=15)
+    dispatch.dashboard_origin = policy.load().get("dashboard_origin")
     return dispatch
 
 

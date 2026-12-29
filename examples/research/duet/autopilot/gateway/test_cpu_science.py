@@ -1,0 +1,62 @@
+"""CPU grants and review are exercised on the normal authenticated queue."""
+import pytest
+
+from . import cpu_science as cpu, panel, wire
+from .test_pipeline import lab, entry, edit, post, read
+from .test_gateway import NOW, REVISION
+
+
+def configure(service):
+    policy = service.policy.load()
+    policy["science_cpu"] = dict(templates=list(cpu.ROUTES), principal="researcher",
+        grant_id="cpu-test", revision=REVISION, expires_at=panel.utc(NOW+500),
+        max_seconds=300, checkout=str(service.root))
+    service.policy.path.write_bytes(wire.encode(policy))
+    p = entry()["proposal"]
+    return dict(grant_id="cpu-test", source_revision=REVISION, review_after=False, proposal=dict(
+        template=cpu.LIFE, parameters={}, engine_sha256=cpu.identity(REVISION, cpu.LIFE),
+        budget={"max_elapsed_seconds": 200}, **{k:p[k] for k in (
+            "question", "hypothesis", "alternative", "prediction", "falsifier")}))
+
+
+def test_cpu_scope_budget_engine_and_parameters(lab):
+    service, client, other = lab
+    item = configure(service)
+    assert len(read(client)["cpu_templates"]) == 4
+    assert not read(other)["cpu_templates"]
+    assert other.call("edit_pipeline", body=edit(0, entries=[item]))[0] == 403
+    for changes, expected in (({"engine_sha256":"a"*64},409), ({"budget":{"max_elapsed_seconds":400}},422)):
+        proposed = dict(item, proposal=dict(item["proposal"], **changes))
+        assert client.call("edit_pipeline", body=edit(0, entries=[proposed]))[0] == expected
+    item["proposal"]["parameters"] = {"command":"unsupported"}
+    with pytest.raises(wire.Error):
+        client.call("edit_pipeline", body=edit(0, entries=[item]))
+    assert read(client)["revision"] == 0
+
+
+def test_independent_lane_and_negative_review(lab, monkeypatch):
+    service, client, _ = lab
+    item = dict(configure(service), independent=True, review_after=True)
+    ids = post(client, 0, entries=[entry(), item, entry()])
+    service.tick()
+    service.tick()
+    assert [r["id"] for r in read(client)["items"]] == [ids[1],ids[0],ids[2]]
+    monkeypatch.setattr(cpu, "poll", lambda *args: dict(audit_state="verified_complete",
+                        result={"verdict":"INSUFFICIENT_EXPOSURE"}))
+    for _ in range(6):
+        service.tick()
+    view = read(client)
+    assert view["pause_reason"] == "review_requested" and view["waiting"] == 1
+    proof = client.call("get_pipeline_item", resource_id=ids[1])[1]["evidence"]
+    assert proof["result"]["verdict"] == "INSUFFICIENT_EXPOSURE"
+    assert not service.db.execute("SELECT item FROM pipeline_cpu WHERE finished IS NULL").fetchone()
+
+
+def test_prespecified_threshold_skips_without_dispatch(lab):
+    service, client, _ = lab
+    parent, = post(client, 0, entries=[entry()])
+    post(client, 1, entries=[dict(entry(), depends_on=parent, min_positive_pairs=999)])
+    for _ in range(10):
+        service.tick()
+    assert read(client)["changes"][-1]["reason"] == "below_threshold"
+    assert len(client.call("list_jobs")[1]["items"]) == 1

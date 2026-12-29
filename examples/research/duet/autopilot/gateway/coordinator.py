@@ -594,7 +594,7 @@ class Coordinator:
         if operation == "get_pipeline":
             return pipeline.read(self, owner, policy, query, now)
         if operation == "get_pipeline_item":
-            return pipeline.detail(self, owner, identifier)
+            return pipeline.detail(self, owner, identifier, policy, now)
         if operation == "research_resume" and policy.get("pipeline_enabled") is True:
             return dict(self.resume(owner, policy, now), pipeline=pipeline.brief(self, owner, policy))
         if operation == "research_status":

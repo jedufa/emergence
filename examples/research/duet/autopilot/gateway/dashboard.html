@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Science Pipeline · Emergence</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f7;color:#172e36;font:15px/1.5 system-ui,sans-serif}
+header{background:#102e36;color:white}header>div,main{max-width:1160px;margin:auto;padding:22px 4%}
+header>div,.bar,.actions,.stats{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{font-weight:650;letter-spacing:2px;font-size:13px;margin-right:auto}
+.brand b{color:#74e2c1;font-size:21px;vertical-align:middle;margin-right:9px}
+h1{font-size:clamp(28px,4vw,36px);letter-spacing:-1.3px;margin:12px auto 12px 0}
+h2{font-size:17px;margin:0 auto 13px 0}section,dialog,.stats>div{background:white;border:1px solid #d6e0e2;border-radius:12px;padding:20px;min-width:0}
+section{margin:18px 0}#auth{max-width:450px;margin:9vh auto}small,.sub{color:#516a72}label{font-weight:600;display:block;margin:10px 0}
+input,textarea,select,button{font:inherit;border:1px solid #b9c9cd;padding:9px 13px;border-radius:7px;background:white;color:inherit}
+input:not([type=checkbox]),textarea,select{width:100%;margin-top:5px;font-weight:400}input[type=checkbox]{accent-color:#076954}
+button{cursor:pointer;font-size:14px;font-weight:600}button:hover{background:#eef6f4}button.primary{background:#086953;color:white;border-color:#086953}
+button.primary:hover{background:#075441}button:disabled{opacity:.45;cursor:default}
+header button{background:transparent;color:white;border-color:#759298}header button:hover{background:#34555c}
+.stats{align-items:stretch}.stats>div{flex:1;min-width:145px}.stats strong{font-size:18px;display:block;margin-top:3px}
+.row{display:flex;align-items:center;gap:15px;padding:14px 0;border-top:1px solid #e4ebec;flex-wrap:wrap;overflow-wrap:anywhere}
+.row:last-child{padding-bottom:0}.desc{flex:1;min-width:190px}.row button{padding:5px 10px}.link{border:0;color:#056751;text-align:left;background:transparent}
+.row button.link{padding:0;font-size:15px}.pill{padding:4px 10px;background:#e4f5ef;color:#076751;border-radius:16px;font-size:13px;font-weight:600}
+.warn{background:#fff1cf;color:#744301}.danger{color:#a72929}progress{width:100%;accent-color:#087456;display:block;margin-top:7px}
+dialog{max-width:min(690px,94vw);width:100%;max-height:90vh;color:inherit}dialog::backdrop{background:#0d29368c}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 monospace}#message:not(:empty){padding:12px 16px;background:#ffeddb;color:#753509;border-radius:8px;margin:12px 0}
+[hidden]{display:none!important}.columns{display:grid;grid-template-columns:1.55fr 1fr;gap:16px}.columns section{margin-top:0}
+@media(max-width:760px){.columns{display:block}.row{gap:9px}section{padding:15px}.stats>div{padding:12px;min-width:130px}}
+</style></head>
+<body><header><div><span class="brand"><b>∿</b> EMERGENCE</span><span id="sync"></span><button id="logout" hidden>Disconnect</button></div></header>
+<main><div id="message" role="alert"></div>
+<section id="auth"><h1>Science Pipeline</h1><p>Connect to the workstation with your ERG research key.</p>
+<form id="login"><label>Bearer key<input type="password" id="token" autocomplete="off" required></label>
+<button class="primary">Connect</button></form></section>
+<div id="desk" hidden>
+<div class="bar"><h1>Science Pipeline</h1><button id="refresh">Refresh</button><button id="toggle"></button><button class="primary" id="add">Add experiment</button></div>
+<div class="stats" id="stats"></div>
+<section><h2>Active experiments</h2><div id="active"></div></section>
+<section><div class="bar"><h2>Up next</h2><button id="clear" class="danger">Clear waiting</button></div><div id="waiting"></div></section>
+<div class="columns"><section><h2>Results &amp; reviews</h2><div id="recent"></div></section>
+<section><h2>Activity</h2><div id="changes"></div></section></div></div></main>
+<dialog id="composer"><form id="experiment"><h2 id="editorTitle">Add experiment</h2>
+<label>Experiment<select id="template"></select></label><p class="sub" id="scope"></p>
+<div id="fields"></div><label>Parameters (JSON)<textarea required id="parameters" rows="4"></textarea></label>
+<label>Maximum seconds<input required id="seconds" type="number" min="15" max="900" value="300"></label>
+<label><input type="checkbox" id="review"> Stop for scientific review afterwards</label>
+<label><input type="checkbox" id="independent"> Independent • may run during another branch’s review</label>
+<p class="danger" id="invalid" role="alert"></p><div class="actions"><button type="button" id="dismiss">Cancel</button><button class="primary">Save experiment</button></div>
+</form></dialog>
+<dialog id="detail"><div class="bar"><h2>Experiment record</h2><button id="close">Close</button></div><pre id="record"></pre></dialog>
+<script src="dashboard.js"></script></body></html>

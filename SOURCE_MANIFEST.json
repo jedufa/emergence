@@ -82,8 +82,8 @@
   },
   {
    "path":"MANIFEST.in",
-   "sha256":"3602465800407a89954d382c1301823d231e6621e1704b99c3e986ae6c2b72f0",
-   "bytes":469230,
+   "sha256":"7ccc8a54e07e2025d29b52c508a9bb46e05424fbd056ff5b05343019ad508f75",
+   "bytes":469489,
    "attribution":"eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
   },
   {
@@ -10612,8 +10612,8 @@
   },
   {
    "path":"examples/research/duet/autopilot/RELEASE.sha256",
-   "sha256":"4557ce229861040ee59e7e5813434b9511a2d94a831529da4478333f1c5824fc",
-   "bytes":50152,
+   "sha256":"37323cfe12eb04838cc65db1b8ef1a5e0b9ed611e7dbc82fe3a706decaace658",
+   "bytes":50511,
    "attribution":"eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
   },
   {
@@ -11140,8 +11140,26 @@
   },
   {
    "path":"examples/research/duet/autopilot/gateway/coordinator.py",
-   "sha256":"bc006ba5f07876c65802f647692cab3540f5bc6c105482f0571b7cc021d46ce0",
-   "bytes":56851,
+   "sha256":"103de6633375a9e2a64ee010334421f568860c88db7e4936cf1035496f063eac",
+   "bytes":56864,
+   "attribution":"eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+  },
+  {
+   "path":"examples/research/duet/autopilot/gateway/cpu_science.py",
+   "sha256":"3899d5304e9ae7c2f20822888faefb8a0d6633a159dedfbfc0bb8a807c207982",
+   "bytes":9888,
+   "attribution":"eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+  },
+  {
+   "path":"examples/research/duet/autopilot/gateway/dashboard.html",
+   "sha256":"62bf5038b72e84f45b99e4b37f83b6eeb86e673e10fdd7e6a695c0f5fb0224e8",
+   "bytes":4901,
+   "attribution":"eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+  },
+  {
+   "path":"examples/research/duet/autopilot/gateway/dashboard.js",
+   "sha256":"f79d2fc89daa5d82c97756bc2dc2de812a7ca6999328900577566a9e9359147d",
+   "bytes":9947,
    "attribution":"eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
   },
   {
@@ -11176,14 +11194,20 @@
   },
   {
    "path":"examples/research/duet/autopilot/gateway/pipeline.py",
-   "sha256":"8699715186b6274ed13ed5371539444867e86f9250db38790eeddf795ba05d7e",
-   "bytes":18471,
+   "sha256":"2a8f8b6bf55cae90ca49e55e4ecd0381a224b82f25c71c480d6a0a42dbc35865",
+   "bytes":26137,
    "attribution":"eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
   },
   {
    "path":"examples/research/duet/autopilot/gateway/policy.py",
-   "sha256":"7ee4c03a5612d71d4880726ff9bbf50061a4b4525a38c1269e479eefdc2b0bf6",
-   "bytes":5723,
+   "sha256":"ea16b7ba08e7f9ed40d64fab201f58f24fd988f61d14a3573d70a907296e5063",
+   "bytes":6826,
+   "attribution":"eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
+  },
+  {
+   "path":"examples/research/duet/autopilot/gateway/test_cpu_science.py",
+   "sha256":"4e2f8ea90d58d8a89945deda6a7739e8d5bbec39aa39b78c8d9402696de14b13",
+   "bytes":3012,
    "attribution":"eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
   },
   {
@@ -11230,8 +11254,8 @@
   },
   {
    "path":"examples/research/duet/autopilot/gateway/transport.py",
-   "sha256":"31e0d7e0f8e765b1c9175064dbadd7aa51c81d81989952645b31c9dcb896d345",
-   "bytes":14030,
+   "sha256":"2c075fd15f5257b33f959d1990c725462cf116ae52f4252bb6b9d3485efed092",
+   "bytes":15802,
    "attribution":"eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
   },
   {
@@ -13462,8 +13486,8 @@
   },
   {
    "path":"examples/research/duet/autopilot/remote_gateway.openapi.json",
-   "sha256":"fe38cce0ed051ddc460637bd39736a0ee61540ff7d88af7cd2f80054132dea20",
-   "bytes":133390,
+   "sha256":"217620321d7753e3d75ca121f732a1f246b134b4be88274fa35fa9140a2f5046",
+   "bytes":143154,
    "attribution":"eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
   },
   {
@@ -41404,8 +41428,8 @@
   },
   {
    "path":"tools/release/validate_cpu.py",
-   "sha256":"024706922b57d94548816c8a0a2c175371d6c76be80b92ddaf36f5071983bb1f",
-   "bytes":2289,
+   "sha256":"8c4301f8667d7f15ebfba3a9226078b5ce317a1fbc2bfd72ba98185e3e55e56c",
+   "bytes":2357,
    "attribution":"eligible first-party scope; see LICENSE and THIRD_PARTY_NOTICES.md"
   },
   {

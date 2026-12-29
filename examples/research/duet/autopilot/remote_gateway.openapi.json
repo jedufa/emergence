@@ -1160,7 +1160,8 @@
             "$ref": "#/components/responses/Error503"
           }
         },
-        "x-required-scope": "read"
+        "x-required-scope": "read",
+        "description": "Recover active and future work, estimates, recent results, review stops and authorized CPU templates. Use list_capabilities for GPU engines."
       },
       "post": {
         "operationId": "edit_pipeline",
@@ -1209,7 +1210,7 @@
           }
         },
         "x-required-scope": "control",
-        "description": "Requires read, submit and control. Append proposals, replace one, move to a zero-based waiting position, remove, clear, pause future dispatch or resume. Never changes an admitted job. Retry identical requests with the original ID.",
+        "description": "Use current expected_revision and a unique request_id. Entries default to ordered execution. independent allows overlap and passing scientific review. depends_on needs a completed item. min_positive_pairs gates on the first verified matched contrast.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1280,7 +1281,8 @@
             "$ref": "#/components/responses/Error503"
           }
         },
-        "x-required-scope": "read"
+        "x-required-scope": "read",
+        "description": "Read purpose, hypothesis, parameters and CPU evidence. For GPU results use get_summary with the linked job ID."
       }
     },
     "/research/resume": {
@@ -4186,10 +4188,28 @@
             "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$"
           },
           "proposal": {
-            "$ref": "#/components/schemas/PanelProposal"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PanelProposal"
+              },
+              {
+                "$ref": "#/components/schemas/CpuProposal"
+              }
+            ]
           },
           "review_after": {
             "type": "boolean"
+          },
+          "independent": {
+            "type": "boolean"
+          },
+          "depends_on": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$"
+          },
+          "min_positive_pairs": {
+            "type": "integer",
+            "minimum": 0
           }
         },
         "required": [
@@ -4197,7 +4217,12 @@
           "grant_id",
           "proposal",
           "review_after"
-        ]
+        ],
+        "dependentRequired": {
+          "min_positive_pairs": [
+            "depends_on"
+          ]
+        }
       },
       "PipelineEdit": {
         "type": "object",
@@ -4442,6 +4467,10 @@
           "updated_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "evidence": {
+            "type": "object",
+            "description": "CPU audit with result, receipt digest and limitations, or technical failure."
           }
         },
         "required": [
@@ -4531,7 +4560,11 @@
             "type": "string",
             "enum": [
               "duet.vector4.panel.v1",
-              "duet.vector4.fixture.v1"
+              "duet.vector4.fixture.v1",
+              "duet.d4.pilot.v1",
+              "duet.eimf.mixed.v1",
+              "duet.lifetime.feedback.v1",
+              "duet.lifetime.history.v1"
             ]
           },
           "review_after": {
@@ -4605,6 +4638,55 @@
             },
             "maxItems": 16,
             "minItems": 0
+          },
+          "backend": {
+            "enum": [
+              "cpu",
+              "gpu"
+            ]
+          },
+          "cpu_workers": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "gpu_devices": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "independent": {
+            "type": "boolean"
+          },
+          "depends_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "budget": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Budget"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "max_elapsed_seconds": {
+                    "type": "integer",
+                    "minimum": 15,
+                    "maximum": 900
+                  }
+                },
+                "required": [
+                  "max_elapsed_seconds"
+                ]
+              }
+            ]
           }
         },
         "required": [
@@ -4674,7 +4756,7 @@
             "items": {
               "$ref": "#/components/schemas/PipelineItem"
             },
-            "maxItems": 65,
+            "maxItems": 66,
             "minItems": 0
           },
           "remaining_seconds": {
@@ -4702,6 +4784,126 @@
           },
           "more_changes": {
             "type": "boolean"
+          },
+          "estimated_finish_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recent": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$"
+                },
+                "state": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "job_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "updated_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "question": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                }
+              },
+              "required": [
+                "id",
+                "state",
+                "job_id",
+                "updated_at",
+                "question"
+              ]
+            }
+          },
+          "cpu_templates": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "template": {
+                  "enum": [
+                    "duet.d4.pilot.v1",
+                    "duet.eimf.mixed.v1",
+                    "duet.lifetime.feedback.v1",
+                    "duet.lifetime.history.v1"
+                  ]
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "controls": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "grant_id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$"
+                },
+                "science_revision": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{40}$"
+                },
+                "engine_sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "max_elapsed_seconds": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "cpu_workers": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "gpu_devices": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "template",
+                "title",
+                "controls",
+                "grant_id",
+                "science_revision",
+                "engine_sha256",
+                "max_elapsed_seconds",
+                "cpu_workers",
+                "gpu_devices"
+              ]
+            }
           }
         },
         "required": [
@@ -4910,6 +5112,152 @@
           "holds",
           "recent_jobs",
           "grants"
+        ]
+      },
+      "CpuProposal": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "template": {
+            "enum": [
+              "duet.d4.pilot.v1",
+              "duet.eimf.mixed.v1",
+              "duet.lifetime.feedback.v1",
+              "duet.lifetime.history.v1"
+            ]
+          },
+          "engine_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "hypothesis": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "alternative": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "prediction": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "falsifier": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "parameters": {
+            "type": "object"
+          },
+          "budget": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "max_elapsed_seconds": {
+                "type": "integer",
+                "minimum": 15,
+                "maximum": 900
+              }
+            },
+            "required": [
+              "max_elapsed_seconds"
+            ]
+          }
+        },
+        "required": [
+          "template",
+          "engine_sha256",
+          "question",
+          "hypothesis",
+          "alternative",
+          "prediction",
+          "falsifier",
+          "parameters",
+          "budget"
+        ],
+        "oneOf": [
+          {
+            "properties": {
+              "template": {
+                "const": "duet.d4.pilot.v1"
+              },
+              "parameters": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "origin": {
+                    "enum": [
+                      1130115396,
+                      1130100413
+                    ]
+                  }
+                },
+                "required": [
+                  "origin"
+                ]
+              }
+            }
+          },
+          {
+            "properties": {
+              "template": {
+                "const": "duet.eimf.mixed.v1"
+              },
+              "parameters": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {},
+                "required": []
+              }
+            }
+          },
+          {
+            "properties": {
+              "template": {
+                "const": "duet.lifetime.feedback.v1"
+              },
+              "parameters": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {},
+                "required": []
+              }
+            }
+          },
+          {
+            "properties": {
+              "template": {
+                "const": "duet.lifetime.history.v1"
+              },
+              "parameters": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "stock": {
+                    "enum": [
+                      "8",
+                      "16",
+                      "32",
+                      "64",
+                      "abundant"
+                    ]
+                  }
+                },
+                "required": [
+                  "stock"
+                ]
+              }
+            }
+          }
         ]
       }
     },

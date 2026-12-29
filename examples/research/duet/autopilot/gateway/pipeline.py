@@ -5,12 +5,13 @@ Only the worker may turn a waiting proposal into a normal ERG admission.
 """
 import json
 import secrets
+import math
 
-from . import forecast, panel, wire
+from . import cpu_science as cpu, forecast, panel, wire
 from .policy import authorized_principal, deadline
 
 LIMIT = 64
-SCHEMA = """
+SCHEMA = cpu.SCHEMA + """
 CREATE TABLE IF NOT EXISTS pipeline_heads (
   owner TEXT PRIMARY KEY, revision INTEGER NOT NULL, pause_reason TEXT,
   active_id TEXT, waiting BLOB NOT NULL, turn INTEGER NOT NULL);
@@ -64,6 +65,8 @@ def _require_writer(policy, owner, now):
 
 
 def _grant(policy, owner, entry, now):
+    if cpu.matches(entry):
+        return cpu.authorize(policy, owner, entry, now)
     native = entry["proposal"]["template"] == panel.REAL
     grant = policy.get("native_grants" if native else "grants", {}).get(entry["grant_id"])
     if not grant or grant["principal"] != owner or now >= deadline(grant["expires_at"]):
@@ -80,6 +83,8 @@ def _check(service, policy, owner, entry, now, *, preview=False):
         wire.fail(409, "source_changed", "Check the current host revision before scheduling.")
     proposal = entry["proposal"]
     template = proposal["template"]
+    if cpu.matches(entry):
+        return cpu.authorize(policy, owner, entry, now)
     capabilities = service.capabilities(policy, now)
     route = next((t for t in capabilities["templates"] if t["template"] == template), None)
     if not route or not route["enabled"] or route["engine_sha256"] != proposal["engine_sha256"]:
@@ -149,6 +154,12 @@ def edit(service, policy, owner, body, now):
             wire.fail(409, "pipeline_full", "At most 64 items can wait for admission.")
         for entry in entries:
             _check(service, policy, owner, entry, now, preview=True)
+            if "depends_on" in entry:
+                parent = service.row("pipeline_items", owner, entry["depends_on"])
+                if parent["state"] == "removed" or parent["id"] in ids:
+                    wire.fail(409, "removed_parent", "Choose a retained dependency.")
+                if "min_positive_pairs" in entry and cpu.matches(_entry(parent)):
+                    wire.fail(422, "invalid_condition", "Positive pairs require a matched panel.")
             item = "item-" + secrets.token_hex(16)
             data = wire.encode(entry)
             db.execute("INSERT INTO pipeline_items VALUES(?,?,?,?,'waiting',NULL,?,?)",
@@ -161,7 +172,7 @@ def edit(service, policy, owner, body, now):
             wire.fail(422, "invalid_position", "Position is outside the waiting list.")
         waiting.insert(body["position"], target)
     elif action == "pause":
-        head["pause_reason"] = head["pause_reason"] or "researcher_pause"
+        head["pause_reason"] = "researcher_pause"
     elif action == "resume":
         head["pause_reason"] = None
     return _record(db, owner, head, now, action, ids, body["reason"],
@@ -178,6 +189,9 @@ def _dispatch(service, policy, owner, item, now):
         wire.fail(409, "pipeline_integrity", "Unexpected pipeline state.")
     entry = _entry(row)
     _check(service, policy, owner, entry, now)
+    if cpu.matches(entry):
+        cpu.admit(service.db, owner, item, entry, policy, now)
+        return
     # Separate internal preflight and admission receipts from client retries.
     key = secrets.token_hex(16)
     preflight = dict(request_id="freeze-" + key, proposal=entry["proposal"])
@@ -241,50 +255,142 @@ def _finish(service, owner, head, now):
         elif _entry(record)["review_after"]:
             reason = "review_requested"
     if reason != "completed":
-        head["pause_reason"] = reason
+        head["pause_reason"] = head["pause_reason"] or reason
     head["active_id"] = None
     service.db.execute("UPDATE pipeline_items SET state=?,updated=? WHERE id=?",
                        (state, panel.utc(now), item))
     _record(service.db, owner, head, now, "finish", [item], reason)
 
 
-def tick(service, policy, now):
-    """One transition per scheduler pass. Held jobs retain their slot across restarts."""
+def _cpu_tick(service, policy, now):
     db = service.db
-    row = db.execute("""
-        SELECT h.owner FROM pipeline_heads h
+    row = db.execute("SELECT * FROM pipeline_cpu WHERE finished IS NULL").fetchone()
+    if not row:
+        return None
+    owner, item = row["owner"], row["item"]
+    record = service.row("pipeline_items", owner, item)
+    entry = _entry(record)
+    result = cpu.poll(service, policy, row, entry, now)
+    if result is None:
+        return row
+    if getattr(service, "cpu_process", None):
+        service.cpu_process[1].close()
+        service.cpu_process = None
+    result.update(elapsed_seconds=max(0, now-row["started"]), entry_sha256=record["digest"])
+    data = wire.encode(result)
+    db.execute("UPDATE pipeline_cpu SET finished=?,evidence=?,digest=? WHERE item=?",
+               (now, data, wire.sha(data), item))
+    state = "completed" if result["audit_state"] == "verified_complete" else "failed"
+    db.execute("UPDATE pipeline_items SET state=?,updated=? WHERE id=?", (state, panel.utc(now), item))
+    head = _head(db, owner)
+    reason = result.get("reason", "review_requested" if entry["review_after"] else state)
+    if reason != "completed":
+        head["pause_reason"] = head["pause_reason"] or reason
+    _record(db, owner, head, now, "finish", [item], reason)
+    return None
+
+
+def _dependency(service, owner, entry):
+    if "depends_on" not in entry:
+        return "ready"
+    parent = service.row("pipeline_items", owner, entry["depends_on"])
+    if parent["state"] in ("waiting", "active"):
+        return "waiting"
+    if parent["state"] != "completed":
+        return "dependency_unavailable"
+    if cpu.matches(_entry(parent)):
+        proof = cpu.evidence(service.db, parent["id"])
+        if not proof or proof["audit_state"] != "verified_complete" or proof["entry_sha256"] != parent["digest"]:
+            return "dependency_unverified"
+    else:
+        row = service.row("jobs", owner, parent["job_id"])
+        job = json.loads(row["payload"])
+        if not _verified(service, parent, row, job):
+            return "dependency_unverified"
+        if "min_positive_pairs" in entry:
+            summary = service.snapshot(row, job["latest_snapshot_id"])
+            if summary["contradictions"] or not summary["contrasts"]:
+                return "review_controls"
+            if summary["contrasts"][0]["positive_pairs"] < entry["min_positive_pairs"]:
+                return "below_threshold"
+    return "ready"
+
+
+def _candidate(service, owner, head, active_cpu):
+    # Sequential by default. Only explicitly independent work can pass a busy
+    # lane or a scientific review. An operator pause closes both lanes.
+    review = head["pause_reason"] == "review_requested"
+    if head["pause_reason"] and not review:
+        return None
+    busy = head["active_id"] or (active_cpu and active_cpu["owner"] == owner)
+    for position, item in enumerate(head["waiting"]):
+        entry = _entry(service.row("pipeline_items", owner, item))
+        if (busy or review or position) and not entry.get("independent"):
+            continue
+        occupied = active_cpu if cpu.matches(entry) else head["active_id"]
+        if occupied:
+            continue
+        if entry.get("depends_on") in (head["active_id"], active_cpu["item"] if active_cpu else None) and "depends_on" in entry:
+            continue
+        return item
+    return None
+
+
+def tick(service, policy, now):
+    """Advance the existing queue, with at most one running CPU child on the host."""
+    db = service.db
+    active_cpu = _cpu_tick(service, policy, now)
+    rows = db.execute("""
+        SELECT h.owner,j.state FROM pipeline_heads h
         LEFT JOIN pipeline_items i ON i.id=h.active_id
         LEFT JOIN jobs j ON j.id=i.job_id
-        WHERE (h.active_id IS NOT NULL AND j.state IN ('completed','cancelled','failed','quarantined'))
-           OR (h.active_id IS NULL AND h.pause_reason IS NULL AND h.waiting!=? AND ?)
-        ORDER BY h.turn LIMIT 1""", (wire.encode([]), policy.get("pipeline_enabled") is True)).fetchone()
-    if not row:
-        return
-    owner = row["owner"]
-    head = _head(db, owner)
-    item = head["active_id"] or head["waiting"][0]
-    db.execute("SAVEPOINT pipeline_step")
-    try:
-        if head["active_id"]:
-            _finish(service, owner, head, now)
-        else:
-            _dispatch(service, policy, owner, item, now)
-            head["active_id"] = head["waiting"].pop(0)
-            _record(db, owner, head, now, "dispatch", [item], "admitted")
-    except (wire.Error, KeyError, ValueError, TypeError) as error:
-        # Roll back even plan allocation and command receipts on failed admission.
-        db.execute("ROLLBACK TO pipeline_step")
+        WHERE j.state IN ('completed','cancelled','failed','quarantined')
+           OR (h.waiting!=? AND ?) ORDER BY h.turn""",
+        (wire.encode([]), policy.get("pipeline_enabled") is True)).fetchall()
+    for row in rows:
+        owner = row["owner"]
         head = _head(db, owner)
-        if head["active_id"]:
-            # A corrupt/missing terminal snapshot cannot be retried as new science.
-            db.execute("UPDATE pipeline_items SET state='unverified',updated=? WHERE id=?",
-                       (panel.utc(now), item))
-            head["active_id"] = None
-        reason = error.code if isinstance(error, wire.Error) else "pipeline_integrity"
-        head["pause_reason"] = reason
-        _record(db, owner, head, now, "hold", [item], reason)
-    finally:
-        db.execute("RELEASE pipeline_step")
+        finishing = row["state"] in ("completed", "cancelled", "failed", "quarantined")
+        item = head["active_id"] if finishing else head["waiting"][0]
+        db.execute("SAVEPOINT pipeline_step")
+        try:
+            if finishing:
+                _finish(service, owner, head, now)
+            else:
+                candidate = _candidate(service, owner, head, active_cpu)
+                if candidate is None:
+                    continue
+                item = candidate
+                entry = _entry(service.row("pipeline_items", owner, item))
+                condition = _dependency(service, owner, entry)
+                if condition == "waiting":
+                    wire.fail(409, "dependency_order", "Move the prerequisite before this item.")
+                if condition == "below_threshold":
+                    db.execute("UPDATE pipeline_items SET state='skipped',updated=? WHERE id=?",
+                               (panel.utc(now), item))
+                    head["waiting"].remove(item)
+                    _record(db, owner, head, now, "finish", [item], condition)
+                else:
+                    if condition != "ready":
+                        wire.fail(409, condition, "Inspect prerequisite evidence.")
+                    _dispatch(service, policy, owner, item, now)
+                    if not cpu.matches(entry):
+                        head["active_id"] = item
+                    head["waiting"].remove(item)
+                    _record(db, owner, head, now, "dispatch", [item], "admitted")
+        except (wire.Error, KeyError, ValueError, TypeError) as error:
+            db.execute("ROLLBACK TO pipeline_step")
+            head = _head(db, owner)
+            if finishing:
+                db.execute("UPDATE pipeline_items SET state='unverified',updated=? WHERE id=?",
+                           (panel.utc(now), item))
+                head["active_id"] = None
+            reason = error.code if isinstance(error, wire.Error) else "pipeline_integrity"
+            head["pause_reason"] = reason
+            _record(db, owner, head, now, "hold", [item], reason)
+        finally:
+            db.execute("RELEASE pipeline_step")
+        return
 
 
 def brief(service, owner, policy):
@@ -295,9 +401,13 @@ def brief(service, owner, policy):
                 pause_reason=head["pause_reason"], active_job_id=job_id, waiting=len(head["waiting"]))
 
 
-def detail(service, owner, item):
+def detail(service, owner, item, policy, now):
     row = service.row("pipeline_items", owner, item)
-    return dict(id=item, entry=_entry(row), entry_sha256=row["digest"], state=row["state"],
+    if cpu.matches(_entry(row)):
+        cpu.authorize(policy, owner, _entry(row), now)
+    evidence = cpu.evidence(service.db, item)
+    extra = {"evidence": evidence} if evidence else {}
+    return dict(**extra, id=item, entry=_entry(row), entry_sha256=row["digest"], state=row["state"],
                 job_id=row["job_id"], created_at=row["created"], updated_at=row["updated"])
 
 
@@ -314,6 +424,9 @@ def read(service, owner, policy, query, now):
     fresh = bool(stamp and 0 <= now - float(stamp[0]) < 15)
     open_queue = info["enabled"] and not info["pause_reason"] and not policy["emergency_stop"]
     ids = ([head["active_id"]] if head["active_id"] else []) + head["waiting"]
+    active_cpu = db.execute("SELECT * FROM pipeline_cpu WHERE owner=? AND finished IS NULL", (owner,)).fetchone()
+    if active_cpu:
+        ids.insert(0, active_cpu["item"])
     items = []
     elapsed_cap = 0
     seconds = 0
@@ -324,12 +437,15 @@ def read(service, owner, policy, query, now):
         proposal = entry["proposal"]
         job = json.loads(service.row("jobs", owner, row["job_id"])["payload"]) if row["job_id"] else None
         progress = job["progress"] if job else None
-        prediction = forecast.estimate(db, owner, proposal, job, now=now)
+        is_cpu = cpu.matches(entry)
+        running = active_cpu if active_cpu and active_cpu["item"] == item else None
+        prediction = (cpu.estimate(db, owner, entry, running, now) if is_cpu
+                      else forecast.estimate(db, owner, proposal, job, now=now))
         duration = prediction["seconds"]
         elapsed_cap += prediction["cap_seconds"]
         seconds = seconds + duration if seconds is not None and duration is not None else None
         holds = [h["code"] for h in job["holds"]] if job else []
-        if not job:
+        if not job and not running:
             try:
                 _require_writer(policy, owner, now)
                 grant = _check(service, policy, owner, entry, now)
@@ -337,8 +453,10 @@ def read(service, owner, policy, query, now):
                     holds.append("expires_before_start")
             except wire.Error as error:
                 holds.append(error.code)
-            if not open_queue or (proposal["template"] == panel.FIXTURE and not policy["admission_enabled"]):
+            if (not open_queue and not (info["pause_reason"] == "review_requested" and entry.get("independent"))) or (proposal["template"] == panel.FIXTURE and not policy["admission_enabled"]):
                 eta = None
+        if running:
+            prediction["cap_seconds"] = max(0, math.ceil(running["deadline"]-now))
         if holds or not fresh or (job and job["state"] != "running"):
             eta = None
         if duration is None or duration > prediction["cap_seconds"]:
@@ -346,16 +464,41 @@ def read(service, owner, policy, query, now):
         if eta is not None:
             eta += duration
         p = proposal["parameters"]
-        items.append(dict(id=item, job_id=row["job_id"], question=proposal["question"][:160],
-                          state=job["state"] if job else "waiting", template=proposal["template"],
+        state = job["state"] if job else ("running" if running else "waiting")
+        backend = "gpu" if proposal["template"] == panel.REAL else "cpu"
+        items.append(dict(backend=backend, cpu_workers=1, gpu_devices=int(backend=="gpu"),
+                          budget=proposal["budget"], independent=entry.get("independent", False),
+                          depends_on=entry.get("depends_on"), id=item, job_id=row["job_id"], question=proposal["question"][:160],
+                          state=state, template=proposal["template"],
                           review_after=entry["review_after"], estimate=prediction,
                           estimated_finish_at=panel.utc(eta) if eta is not None else None,
-                          assigned_rows=p["founders"] * len(p["arms"]),
+                          assigned_rows=1 if is_cpu else p["founders"] * len(p["arms"]),
                           committed_rows=progress["committed_rows"] if job else 0,
                           holds=holds))
         if entry["review_after"]:
             eta = None
-    return dict(**info, observed_at=panel.utc(now), source_revision=service.revision,
+    recent = [dict(id=r["id"], state=r["state"], job_id=r["job_id"], updated_at=r["updated"],
+                   question=_entry(r)["proposal"]["question"][:160])
+              for r in db.execute("""SELECT * FROM pipeline_items WHERE owner=?
+                AND state IN ('completed','failed','unverified','skipped','cancelled','quarantined')
+                ORDER BY updated DESC,rowid DESC LIMIT 16""", (owner,))]
+    if active_cpu and head["active_id"] or any(i["independent"] for i in items):
+        clocks = {"gpu": now, "cpu": now}
+        for row in items:
+            lane = row["backend"]
+            start = clocks[lane] if row["independent"] else (
+                max(clocks.values()) if None not in clocks.values() else None)
+            duration = row["estimate"]["seconds"]
+            if row["estimated_finish_at"] is None or start is None or duration is None:
+                clocks[lane] = None
+                row["estimated_finish_at"] = None
+            else:
+                clocks[lane] = start + duration
+                row["estimated_finish_at"] = panel.utc(clocks[lane])
+        eta = max(clocks.values()) if None not in clocks.values() else None
+        seconds = round(eta-now) if eta is not None else None
+    return dict(**info, recent=recent, cpu_templates=cpu.catalogue(policy, owner, now),
+                estimated_finish_at=panel.utc(eta) if items and eta is not None else None, observed_at=panel.utc(now), source_revision=service.revision,
                 worker_fresh=fresh, items=items, remaining_seconds=seconds,
                 remaining_cap_seconds=elapsed_cap, changes=changes,
                 more_changes=bool(changes and changes[-1]["revision"] < head["revision"]))
