@@ -1,0 +1,19 @@
+{
+  "schema_version": "EIEL_DUET_D2_REQUEST_V1",
+  "backend": "cpu",
+  "world_size": 32,
+  "states": 4,
+  "arms": ["active", "masked", "inactive", "uninformative", "adaptive", "baseline"],
+  "cost": 1,
+  "d4": true,
+  "gap_ticks": [3, 5, 2, 11],
+  "origins": [92177, 92178],
+  "field": 911,
+  "total_ticks": 96,
+  "checkpoint_ticks": [3, 4, 27, 61],
+  "batch_size": 8,
+  "dispatch_ticks": 8,
+  "workers": 1,
+  "trace": true,
+  "wall_seconds": 180
+}

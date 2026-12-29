@@ -1868,6 +1868,7 @@ include examples/research/duet/autopilot/gateway/observe.py
 include examples/research/duet/autopilot/gateway/panel.py
 include examples/research/duet/autopilot/gateway/pipeline.py
 include examples/research/duet/autopilot/gateway/policy.py
+include examples/research/duet/autopilot/gateway/shared_d2.py
 include examples/research/duet/autopilot/gateway/test_cpu_science.py
 include examples/research/duet/autopilot/gateway/test_forecast.py
 include examples/research/duet/autopilot/gateway/test_gateway.py
@@ -1876,6 +1877,7 @@ include examples/research/duet/autopilot/gateway/test_monitor.py
 include examples/research/duet/autopilot/gateway/test_observe.py
 include examples/research/duet/autopilot/gateway/test_pipeline.py
 include examples/research/duet/autopilot/gateway/test_pipeline_native.py
+include examples/research/duet/autopilot/gateway/test_shared_d2.py
 include examples/research/duet/autopilot/gateway/transport.py
 include examples/research/duet/autopilot/gateway/wire.py
 include examples/research/duet/autopilot/hunt/PLAN.md
@@ -2945,6 +2947,7 @@ include examples/research/duet/eimf/ACCESSIBILITY.md
 include examples/research/duet/eimf/CAPTURES.md
 include examples/research/duet/eimf/CHARACTERIZATION.md
 include examples/research/duet/eimf/COMPENSATION.md
+include examples/research/duet/eimf/D2.md
 include examples/research/duet/eimf/DESIGN.md
 include examples/research/duet/eimf/DISCOVERY.md
 include examples/research/duet/eimf/EVIDENCE.md
@@ -2969,6 +2972,7 @@ include examples/research/duet/eimf/attribution.py
 include examples/research/duet/eimf/captures.py
 include examples/research/duet/eimf/characterize.py
 include examples/research/duet/eimf/compensation.py
+include examples/research/duet/eimf/d2.py
 include examples/research/duet/eimf/diagnostics.py
 include examples/research/duet/eimf/discovery.py
 include examples/research/duet/eimf/evidence.py
@@ -5034,6 +5038,25 @@ include examples/research/duet/recovery.py
 include examples/research/duet/reserve.cpp
 include examples/research/duet/reserve.py
 include examples/research/duet/retention.py
+include examples/research/duet/shared/README.md
+include examples/research/duet/shared/capabilities.json
+include examples/research/duet/shared/capabilities.py
+include examples/research/duet/shared/checkpoint.py
+include examples/research/duet/shared/controller.hpp
+include examples/research/duet/shared/device.cu
+include examples/research/duet/shared/host.cpp
+include examples/research/duet/shared/investigate.py
+include examples/research/duet/shared/provider.py
+include examples/research/duet/shared/request.json
+include examples/research/duet/shared/runner.py
+include examples/research/duet/shared/science.py
+include examples/research/duet/shared/specialize.py
+include examples/research/duet/shared/test_controller.cpp
+include examples/research/duet/shared/test_investigate.py
+include examples/research/duet/shared/test_native.py
+include examples/research/duet/shared/test_science.py
+include examples/research/duet/shared/verify.py
+include examples/research/duet/shared/worker.py
 include examples/research/duet/spacing.cpp
 include examples/research/duet/spacing.py
 include examples/research/duet/tables.py

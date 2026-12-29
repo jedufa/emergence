@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Emergence Remote Research Gateway",
-    "version": "1.2.0-pipeline",
+    "version": "1.3.0-d2-preview",
     "description": "Workstation Science Pipeline. Use research_resume, get_pipeline and list_capabilities to discover grants, templates and evidence. Execution requires owner-approved routes."
   },
   "servers": [
@@ -225,7 +225,8 @@
           "503": {
             "$ref": "#/components/responses/Error503"
           }
-        }
+        },
+        "description": "Enabled panel routes return a durable command. D2 has no remote admission. A valid D2 proposal returns 422 with a non-executable preview, no command or plan."
       }
     },
     "/plans/{id}": {
@@ -1485,6 +1486,9 @@
                 "type": "null"
               }
             ]
+          },
+          "preview": {
+            "$ref": "#/components/schemas/D2Preview"
           }
         },
         "required": [
@@ -1753,7 +1757,14 @@
             "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]+$"
           },
           "proposal": {
-            "$ref": "#/components/schemas/PanelProposal"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PanelProposal"
+              },
+              {
+                "$ref": "#/components/schemas/D2Proposal"
+              }
+            ]
           }
         },
         "required": [
@@ -4194,6 +4205,9 @@
               },
               {
                 "$ref": "#/components/schemas/CpuProposal"
+              },
+              {
+                "$ref": "#/components/schemas/D2Proposal"
               }
             ]
           },
@@ -5280,6 +5294,261 @@
               }
             }
           }
+        ]
+      },
+      "D2Parameters": {
+        "type": "object",
+        "description": "Exact local shared science request. CUDA uses one worker. Checkpoints are increasing internal absolute ticks. Traces are limited to 2048 assigned world-ticks.",
+        "additionalProperties": false,
+        "properties": {
+          "schema_version": {
+            "const": "EIEL_DUET_D2_REQUEST_V1"
+          },
+          "backend": {
+            "type": "string",
+            "enum": [
+              "cpu",
+              "cuda"
+            ]
+          },
+          "world_size": {
+            "const": 32
+          },
+          "states": {
+            "type": "integer",
+            "enum": [
+              2,
+              4,
+              8
+            ]
+          },
+          "arms": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "active",
+                "masked",
+                "inactive",
+                "uninformative",
+                "adaptive",
+                "baseline"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 6,
+            "uniqueItems": true
+          },
+          "cost": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8
+          },
+          "d4": {
+            "type": "boolean"
+          },
+          "gap_ticks": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 256
+            },
+            "minItems": 1,
+            "maxItems": 16
+          },
+          "origins": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "minItems": 1,
+            "maxItems": 64,
+            "uniqueItems": true
+          },
+          "field": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "total_ticks": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2048
+          },
+          "checkpoint_ticks": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2047
+            },
+            "minItems": 0,
+            "maxItems": 32,
+            "uniqueItems": true
+          },
+          "batch_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 32
+          },
+          "dispatch_ticks": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 64
+          },
+          "workers": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4
+          },
+          "trace": {
+            "type": "boolean"
+          },
+          "wall_seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 600
+          }
+        },
+        "required": [
+          "schema_version",
+          "backend",
+          "world_size",
+          "states",
+          "arms",
+          "cost",
+          "d4",
+          "gap_ticks",
+          "origins",
+          "field",
+          "total_ticks",
+          "checkpoint_ticks",
+          "batch_size",
+          "dispatch_ticks",
+          "workers",
+          "trace",
+          "wall_seconds"
+        ]
+      },
+      "D2Proposal": {
+        "type": "object",
+        "description": "Use the disabled capability matching the explicit backend. Parameters include the time budget. No template can inherit vector4 or CPU study grants.",
+        "additionalProperties": false,
+        "properties": {
+          "template": {
+            "type": "string",
+            "enum": [
+              "duet.d2.cpu.v1",
+              "duet.d2.cuda.v1"
+            ]
+          },
+          "source_revision": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
+          },
+          "engine_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "hypothesis": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "alternative": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "prediction": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "falsifier": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/D2Parameters"
+          }
+        },
+        "required": [
+          "template",
+          "source_revision",
+          "engine_sha256",
+          "question",
+          "hypothesis",
+          "alternative",
+          "prediction",
+          "falsifier",
+          "parameters"
+        ]
+      },
+      "D2Preview": {
+        "type": "object",
+        "description": "Only for a locally valid D2 request denied remote admission. Counts are planned bounds. No allocation, build, checkpoint, grant or command receipt is issued.",
+        "additionalProperties": false,
+        "properties": {
+          "admitted": {
+            "const": false
+          },
+          "backend": {
+            "type": "string",
+            "enum": [
+              "cpu",
+              "cuda"
+            ]
+          },
+          "source_revision": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
+          },
+          "engine_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "local_qualified": {
+            "type": "boolean"
+          },
+          "semantic_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "execution_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "assigned_rows": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 384
+          },
+          "logical_world_ticks": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 786432
+          }
+        },
+        "required": [
+          "admitted",
+          "backend",
+          "source_revision",
+          "engine_sha256",
+          "local_qualified",
+          "semantic_sha256",
+          "execution_sha256",
+          "assigned_rows",
+          "logical_world_ticks"
         ]
       }
     },

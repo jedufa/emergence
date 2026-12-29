@@ -82,6 +82,7 @@ def _check(service, policy, owner, entry, now, *, preview=False):
     if entry["source_revision"] != service.revision:
         wire.fail(409, "source_changed", "Check the current host revision before scheduling.")
     proposal = entry["proposal"]
+    service.d2.guard(proposal)
     template = proposal["template"]
     if entry.get("independent") and ("depends_on" in entry or proposal.get("parent_job_id")):
         wire.fail(422, "dependent_work", "A follow-up cannot bypass review as independent work.")

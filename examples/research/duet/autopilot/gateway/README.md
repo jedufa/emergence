@@ -193,3 +193,30 @@ denominators and supported contrasts. Unavailable measurements stay null.
 The native artifact verifier remains the route for independent re-audit
 where the original stopped root is still available. Raw local reports and
 checkpoint payloads require a separately approved projection.
+
+## Shared D2 preview in the candidate contract
+
+The [OpenAPI document](../remote_gateway.openapi.json) describes the candidate
+workstation and relay pair. Check the **served** contract and
+`list_capabilities` before using it. When the shared D2 sources are installed,
+the two disabled templates `duet.d2.cpu.v1` and `duet.d2.cuda.v1` advertise
+`D2Parameters`. A partial installation leaves the existing routes available.
+
+To check a design, give `preflight_experiment` a new request ID and a
+`D2Proposal`. Copy the matching template, source revision and engine digest
+from discovery. Supply the question, hypothesis, alternative, prediction
+and falsifier. Set `parameters` to the complete [science request](../../shared/request.json),
+with the explicit backend matching the template. The same local validator
+checks both routes. A stale revision or engine returns 409. An invalid design
+returns 422 without a preview.
+
+A valid design also returns 422 with `capability_unavailable` and
+`preview.admitted=false`. Compare `semantic_sha256` for the scientific
+design and `execution_sha256` for backend and scheduling choices. The preview
+counts assignments and logical world-ticks. It carries no authorization or
+claim of observed performance. It creates no build, frozen plan, reservation,
+command, job or checkpoint. Pipeline appends and replacements containing
+these templates fail atomically. An eligible local route still needs separate
+remote commissioning, an approved allocation and an owner grant. Existing
+grants apply only to their original templates. Keep the workstation, relay
+and client contract aligned using the [deployment and rollback procedure](PIPELINE.md#installing-on-an-existing-gateway).
