@@ -10,6 +10,8 @@ import re
 import subprocess
 import threading
 
+from engine.runtime_roots import public_runtime_path
+
 from ..autopilot.consult import broker, contract as advice
 from ..autopilot.lifetime.threshold.review import contract as desk
 from ..autopilot.reliability import Journal
@@ -17,7 +19,7 @@ from ..eimf.d2 import assess
 from ..eimf.records import digest, encode, integer, load, loads, require
 
 
-JOURNALS = Path.home() / ".local/share/causyl-runtime/duet-investigations"
+JOURNALS = Path(public_runtime_path("duet-investigations"))
 
 
 def _casebook(summary, ticks):
