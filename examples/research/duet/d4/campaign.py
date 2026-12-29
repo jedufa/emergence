@@ -14,8 +14,7 @@ import threading
 import time
 from types import SimpleNamespace
 
-from . import run as r
-from .describe import decode
+from . import paired, run as r
 from tools.assist import research as a
 from tools.assist.research import require
 
@@ -196,7 +195,9 @@ def publish(directory, target):
 
 def sources(listing):
     """Pin actual compiler dependencies and adapters independent of Git and release manifests."""
-    files = [r.HERE/k for k in ('campaign.py', 'run.py', 'build.py', 'describe.py', 'review.py')]
+    files = [r.HERE/k for k in ('campaign.py', 'run.py', 'build.py', 'describe.py', 'review.py',
+                                'paired.py', 'expansion/check.py')]
+    files.append(r.REPO/'tools/assist/research.py')
     files += [r.HERE.parent/k for k in (
         'experience/opening/run.py', 'experience/duplication/lineage/run.py',
         'experience/duplication/recurrence/driver.py', 'experience/duplication/recurrence/stress.py',
@@ -210,7 +211,15 @@ def sources(listing):
     return {str(f.relative_to(r.REPO)): r.digest(regular(f)) for f in files}
 
 
-def prepare(work, p, reserved):
+def ledger(path):
+    return r.digest(path) if path is not None else None
+
+
+def check_ledger(path, expected):
+    require(ledger(path) == expected, 'restore the original --reserved file and options')
+
+
+def prepare(work, p, reserved, fingerprint):
     # All writable paths are generated locally. A request never supplies a binary.
     with tempfile.TemporaryDirectory(dir=work.parent, prefix='.d4-build-') as name:
         stage = Path(name)/'prepared'
@@ -228,7 +237,8 @@ def prepare(work, p, reserved):
         r.emit(stage/'model.json', dict(plan=digest(p), sources=native.hex(), binary=binary.hex(),
                build_seconds=time.monotonic()-start,
                inputs=inputs, compiler=subprocess.check_output(['g++', '-dumpfullversion'], text=True).strip(),
-               reserved=r.digest(reserved) if reserved else None))
+               reserved=fingerprint))
+        check_ledger(reserved, fingerprint)
         stage.chmod(0o700)
         publish(stage, work)
 
@@ -276,16 +286,15 @@ def reference(p):
 def check_native(directory, task, row, model, reference_rows):
     """Independently join the reported data to this world, its raw output and its native frames."""
     seed, field, arm = task['seed'], task['field'], task['arm']
-    require((row['seed'], row['field'], row['arm']) == (seed, field, arm), 'assignment drift')
+    require(type(row['seed']) is int and type(row['field']) is int and
+            (row['seed'], row['field'], row['arm']) == (seed, field, arm), 'assignment drift')
     lines = regular(directory/'output').read_text().splitlines()
     native = dict(line.split() for line in lines)
-    frames = {s.replace('.', '_')+'_sha256' for s in r.STATES}
-    require(len(native) == len(lines) and set(row) == {'seed','arm','field',*native,*frames}
-            and all(int(v) == row[k] for k, v in native.items()), 'native report')
-    decode(row)
-    require(0 < row['ticks'] <= 72000 and 0 <= row['active'] <= 512
-            and (not row['active'] or row['ticks'] == 72000)
-            and row['ticks'] <= row['decisions'] <= 512*row['ticks'], 'native horizon')
+    require(len(native) == len(lines) and set(native) == set(paired.COUNTS)
+            and set(row) == {'seed','arm','field',*native,*paired.FRAMES}
+            and all(type(row[k]) is int and int(v) == row[k] for k, v in native.items())
+            and all(type(row[k]) is str for k in paired.FRAMES), 'native report')
+    paired.physical(row)
     config = [0xd4000001, 2 if task['geometry'] else 1, field, int(task['native'] in ('regeneration','combined')),
               int(task['native'] in ('hidden','combined')), task['period']]
     if task['geometry']:
@@ -480,8 +489,9 @@ def process(args, work, p):
     missing = [item for item in items if item[0] not in found]
     if writing and missing:
         if args.operation == 'resume':
-            require(not model['reserved'] or args.reserved, 'supply the private exclusions on resume')
+            check_ledger(args.reserved, model['reserved'])
             require(plan(p['request'], args.registry, args.reserved) == p, 'reservation changed')
+            check_ledger(args.reserved, model['reserved'])
         def launch(item):
             execute(work, exe, model, item, ref)
             return read_case(work, model, item, ref)
@@ -508,6 +518,7 @@ def command(args):
     if op in ('validate', 'plan', 'run'):
         req = (dict(schema=SCHEMA, cohort=str(args.request)) if str(args.request) in BLOCKS
                else a.load(args.request))
+        fingerprint = ledger(args.reserved) if op == 'run' else None
         p = plan(req, args.registry, args.reserved)
         if op != 'run':
             out = summary(p, args.full)
@@ -524,7 +535,7 @@ def command(args):
                 'keep the work directory outside the reservation registry')
         require(not work.exists(), 'work already exists, use resume')
         work.parent.mkdir(parents=True, exist_ok=True)
-        prepare(work, p, args.reserved)
+        prepare(work, p, args.reserved, fingerprint)
     require(work.is_dir() and work.stat().st_uid == os.getuid() and not work.stat().st_mode & 0o077,
             'use the original private run directory')
     p = load_plan(work)

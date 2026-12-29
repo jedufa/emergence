@@ -55,7 +55,7 @@ class PairedTests(unittest.TestCase):
         report = self.read(self.rows)
         self.assertEqual(report, json.loads(json.dumps(report)))
         self.assertEqual(report["contrasts"]["active"]["ties"], 6)
-        self.assertEqual(report["arms"][p.MOVING]["events"]["lag2"]["ineligible"], 6)
+        self.assertEqual(report["arms"][p.MOVING]["events"]["lag3"]["ineligible"], 6)
         self.assertEqual([x["seed"] for x in report["followup"]], expected[:1])
         self.assertEqual(report["followup"][0]["reasons"], ["blind audit"])
         self.assertEqual(report["blind_order"], before["blind_order"])
@@ -94,7 +94,7 @@ class PairedTests(unittest.TestCase):
         report = self.read(self.rows)
         for kind, event in report["arms"][p.MOVING]["events"].items():
             self.assertEqual((event["positive"], event["negative"]), ([1], [2]))
-            self.assertEqual(event["zero"], int(kind == "lag2"))
+            self.assertEqual(event["zero"], int(kind == "lag3"))
         self.assertEqual(report["arms"][p.MOVING]["entry"], 0)
         self.assertTrue({1, 2} <= {x["seed"] for x in report["followup"]})
 

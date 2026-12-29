@@ -126,7 +126,8 @@ class Engineering(unittest.TestCase):
         for name in ("ecology.hpp", "data/pilot/results.csv"):
             suites, unknown = eng.select([eng.DUET+"d4/"+name])
             self.assertEqual((suites, unknown), (["assist", "autopilot", "cpu", "d4", "lifetime"], []))
-        self.assertIn("examples.research.duet.d4.test_evidence", eng.SUITES["d4"][1])
+        for suite in ("test_evidence", "test_paired", "test_functional", "test_replication"):
+            self.assertIn("examples.research.duet.d4."+suite, eng.SUITES["d4"][1])
 
     def test_lifetime_discovery(self):
         path = eng.DUET+"autopilot/lifetime/"

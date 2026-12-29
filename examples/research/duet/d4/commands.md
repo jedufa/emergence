@@ -1,0 +1,150 @@
+# Run a D4 CPU campaign with Assist
+
+From the repository root on Linux, use Python 3, Git, g++ with C++20
+and private local storage outside the checkout. The command builds the
+[serial Duet model](world.cpp) locally. It never draws founders, starts
+a GPU job or publishes results.
+
+## Try a short replay
+
+This published pilot founder went extinct early in all four arms.
+The complete replay should report 1,817 ticks and 67,719 decisions.
+The limit here pauses after two assignments and leaves the plan intact.
+
+```sh
+set -e
+work=$(mktemp -d)
+request="$work/request.json"
+study="$work/study"
+echo '{"schema":"duet.d4.cpu.v1","cohort":"pilot","origins":[1130115396]}' > "$request"
+python3 -BS -m tools.eiel assist d4 validate "$request"
+python3 -BS -m tools.eiel assist --full d4 plan "$request"
+python3 -BS -m tools.eiel assist d4 run "$request" "$study" --limit 2
+python3 -BS -m tools.eiel assist d4 status "$study"
+python3 -BS -m tools.eiel assist d4 resume "$study" --jobs 2
+python3 -BS -m tools.eiel assist d4 audit "$study"
+cat "$study/join/results.csv"
+```
+
+`validate` and `plan` check assignments without building or running.
+`plan` shows the first matched schedule and maximum logical work.
+Use `assist --full d4 plan` for every assignment. Run in a **new**
+directory. Only resume a trusted directory you created, as resume
+executes its preserved binary.
+
+## Choose a request
+
+Use a JSON object with `schema` set to `duet.d4.cpu.v1` and exactly one
+of `cohort` and `experiment`. Every world starts under its chosen ecology.
+The maximum is 57,600 developmental ticks followed by 14,400 challenge
+ticks with mutation frozen. The risk threshold rises from 144 to 384
+per 1,024 at that boundary. Each matched set shares one field key.
+
+| Option | Meaning |
+| --- | --- |
+| `cohort` | `pilot`, `discovery` or `replication` reuses a published panel. `b01` through `b16` select reserved expansion blocks. |
+| `experiment` | Name of an existing CPU study in a separate Assist registry. |
+| `origins`, `arms` | Optional nonempty lists of assigned founder IDs and labels for published panels only. Order follows the reservation. |
+| `layout` | `fixed` (default), `scattered`, `rotating` or `rotating_scattered`. Changes the hidden quality addresses in `hidden` and `combined`. |
+| `rate` | Ticks per step around the 256-patch ring, 1–72,000, default 8. Only specify this for a rotating layout. |
+| `period` | 0 disables seasons. A positive integer up to 72,000 swaps growth bands and redraws persistent qualities at that interval, across every selected arm where applicable. Independent of rotation. |
+| `mode` | `main` (default) or `alt` for the alternate CPU build. |
+| `autopilot` | Defaults to true for a complete four-arm panel of at least two founders. Only those panels support true. |
+
+The four standard arms are `baseline`, `regeneration` (slower recovery
+at low stock), `hidden` (persistent quality) and `combined` (both).
+A reference replay checks every counter and frame digest against the
+published table. Changing the schedule or layout labels a replay
+`reused origins`. For example, this [layout experiment](STRUCTURE.md)
+uses the same founder with fast dispersed quality changes.
+
+```json
+{"schema":"duet.d4.cpu.v1","cohort":"pilot","origins":[1130115396],"arms":["combined"],"layout":"rotating_scattered","rate":8}
+```
+
+The [expansion](expansion/README.md) fixes both arms, every origin and
+the schedule. The label `rotating_scattered` runs `combined` with
+scattered addresses and an eight-tick rotation. Keep the default layout
+and period. For a registered block the short name also works in place
+of a JSON file, e.g. `python3 -BS -m tools.eiel assist d4 plan b01`.
+Coordinate study admission and stopping rules before execution.
+
+## Run a separately reserved experiment
+
+First coordinate founder and field keys with other tracks. Use an
+[Assist reservation](../../../../tools/assist/README.md#register-a-matched-experiment-and-analyze-every-founder)
+outside the checkout. Specify `backend` as `cpu`, a disjoint
+`field_first`, the default phase lengths, two or more D4 arm labels
+and planned survival contrasts. The special expansion arm is also
+available with its fixed layout. Preserve every assignment.
+
+For an existing reservation named `example`, set `registry` to the
+registry directory and `excluded` to a nonempty file of additional
+excluded IDs, one per line. The file is optional when no extra ledger
+is available. Keep run directories outside the registry.
+
+```sh
+echo '{"schema":"duet.d4.cpu.v1","experiment":"example","period":2400}' > "$work/custom.json"
+python3 -BS -m tools.eiel assist d4 plan "$work/custom.json" \
+    --registry "$registry" --reserved "$excluded"
+```
+
+Use the same options on `run` and `resume`. Before admitting custom
+work, Assist verifies the stored artifacts and checks registry conflicts,
+all D4 reservations, known public inventories and supplied exclusions.
+For repository cohorts, `--reserved` checks the selected founder and field
+keys against additional exclusions. Other hosts' private ledgers remain
+unknown unless supplied.
+
+Keep an immutable copy of the exclusions for the duration of a run.
+`model.json` records the SHA-256 digest. To admit more worlds, `resume`
+requires the same bytes, including line endings, or the continued absence
+of `--reserved` if you began without it. A relocated copy is fine.
+If coordination identifies a new conflict, pause the run and record it
+before deciding whether any remaining work is appropriate.
+
+## Stop, recover and inspect
+
+- `--jobs 1` through `--jobs 9` bound concurrent serial worlds. The
+  default is one. A free slot takes the next assignment immediately.
+  `--limit N` bounds new attempts for that invocation.
+- While running, use `d4 status "$study"` for committed counts or
+  `d4 stop "$study"` to stop admission and drain active worlds.
+  Resume clears the pause marker. A worker error also stops admission.
+- After interruption, `resume` checks completed cases and starts a
+  separate attempt for each unfinished world. It uses the latest
+  verified sealed stage across attempts, at 57,600 or 4,800 ticks,
+  or starts from founding if neither exists. Damaged seals fail closed.
+  Keep the original sources and binary. Restore the original checkout
+  on dependency drift. Git revision changes alone do not invalidate a run.
+  For example, use the [f743b8f checkout](https://github.com/jedufa/emergence/tree/f743b8f)
+  to audit or resume its receipts. That revision predates ledger pinning
+  and the additional physical checks.
+- `audit` checks the native reports, physical bounds and frame digests
+  and reconstructs the join. It needs no private exclusion file.
+  Exit 1 indicates an incomplete join. Invalid evidence or arguments
+  exit 2. `status` only counts directories.
+
+The study retains the frozen `plan.json`, `reservation/`, local build,
+`model.json` with source and binary identities, earlier `attempts/`
+and per-world native evidence and receipts in `cases/`. A complete
+`join/` contains plan-ordered `results.csv` including early losses,
+a `receipt.json` with matched contrasts and, when enabled, an
+[Autopilot review](review.py) in `review.json`. Totals count the
+successful trajectories once and exclude extra work on retries.
+Survival and nominated follow-ups do not establish learning.
+
+Use `assist d4 audit` for these tables. Their `ticks` column records
+elapsed time since founding, including early stops. The generic
+`assist analyze` command expects a planned challenge length there.
+After auditing a complete expansion block, run the read-only
+[paired review](paired.md) with `study` set to its work directory.
+
+```sh
+python3 -BS -m tools.eiel assist d4 audit "$study"
+python3 -BS -m examples.research.duet.d4.paired \
+    "$study/reservation/assignments.csv" "$study/join/results.csv"
+```
+
+Run the CLI regression checks with
+`python3 -BS -m unittest -v tests.assist.test_d4`.

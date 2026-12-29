@@ -1,11 +1,14 @@
 # D4 · Food quality, memory and ecological transfer
 
-**[One population evolved an energy comparison that mattered for survival.](data/comparator/README.md)**
-It began without private rows. By the challenge, 317 of 512 organisms
-carried a two-row circuit favoring another harvest after an energy gain.
-Silencing that row's direct output led to extinction in both placements.
-This is one selected origin. Independent replication and lifetime
-learning remain open.
+[Run and audit a CPU campaign](commands.md) · [Latest handoff](HANDOFF.md) · [Reproduce the original studies](REPLAY.md)
+
+**Two populations depended on short energy feedback.** In [the first
+selected case](data/comparator/README.md), removing the output from
+one energy comparison killed the population in both challenge
+placements. In a [new panel of 64 founders](data/replication/README.md)
+the sole rapid scattered survivor also needed more than one reading.
+Silencing that particular row left it alive. Other rows could perform
+the same calculation. These tests leave lifetime learning open.
 
 **Where and when food stays safe changed what evolution could sustain.**
 In the first 64 paired founders, 26 populations persisted when safe sites
@@ -29,6 +32,7 @@ existing reproduction, mutation and controller architecture.
 | --- | --- |
 | Slower recovery | Below 32 food units, halve positive net growth, rounding up. |
 | Persistent quality | A separate field key assigns a hidden quality rank to each 2×2 patch. A higher risk threshold spoils more ranks. |
+| Scatter and rotation | Permute quality addresses or rotate them on a common schedule, preserving the hazard count at each tick. |
 | Seasons | Exchange one unit of potential growth between complementary bands. Redraw quality at epoch boundaries if persistence is enabled. |
 
 The [configuration and schedule](ecology.hpp) drive the [native habitat](native.hpp).
@@ -37,7 +41,10 @@ No intelligence, exploration, learning or transfer score enters reproduction.
 With the switches off, the [CPU checks](data/verification/README.md)
 reproduce historical states and counters. The [cost study](data/performance/README.md)
 found no extra persistent per-site state for the primary ecology.
-Additional schedules are isolated diagnostics. CUDA qualification remains open.
+Optional [layouts](layout.hpp) use two 256-entry and one 1,024-entry
+integer maps on the CPU. They are regenerated from the field key.
+Exact local continuation is supported at ticks 4,800 and 57,600 in
+living worlds. CUDA qualification remains open.
 
 ## What did the organisms do?
 
@@ -67,5 +74,5 @@ never increases the number of independent origins.
 The exploratory studies reuse these founders. They cover [time and
 space](STRUCTURE.md), [developmental histories](HISTORIES.md),
 [individual inheritance](GARDEN.md), [environmental carryover](TRANSPLANT.md)
-and [unusual survivors](EXCEPTIONS.md). The separate 64-founder
-replication panel is still unopened. No GPU assignment was launched.
+and [unusual survivors](EXCEPTIONS.md). The [additional paired blocks](expansion/STUDY.md)
+test recurrence. No GPU assignment was launched.

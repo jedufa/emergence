@@ -48,10 +48,11 @@ and its opportunity count.
 | Signal | Signed total | Opportunities |
 | --- | --- | --- |
 | immediate | Gain less loss in sampled private-output gather/rest switches | Such switches |
-| lag2 | Gathering favored after an inferred gain less the reverse | Eligible native two-reading probes |
+| lag3 | Gathering favored after an inferred gain less the reverse | Eligible native probes varying the third-most-recent balance |
 | return | Signed intake after leaving and returning to the last harvested site | Nonempty returns |
 
-The first two use ticks congruent to 7 modulo 19 during development.
+The functional assay separately varies the second-most-recent balance.
+The first two rows use ticks congruent to 7 modulo 19 during development.
 The return ledger covers the full lifetime of the population. See the
 [observer](observe.hpp) and [native probe](../experience/growth/field.hpp).
 Neither probe establishes learning or individual fitness.

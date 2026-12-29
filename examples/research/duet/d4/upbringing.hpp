@@ -111,7 +111,7 @@ int develop(int argc,char** argv,Challenge finish) {
             w.m.at4800=c.active;
             auto* file=std::fopen((root+"state1").c_str(),"wbx");
             assert(file);
-            snapshot_d4(file,false,seed,1,z,w,b);
+            snapshot_d4(file,false,seed,1,z,w,b,0,8);
             assert(!std::fclose(file));
         }
     }

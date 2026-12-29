@@ -77,7 +77,7 @@ python3 -BS -m "$P.placement" "$WORK/pilot" "$WORK/discovery" "$WORK/placement"
 The describe command audits the published rows. Use
 `describe.describe(Path(path), cohort)` to summarize a newly created
 directory. The cohort names here refer to replay of existing evidence. The
-64 additional replication founders have never been opened by this route.
+64 additional replication founders now have a separate [replay](#replication).
 Tests across histories and interventions are dependent within a founder.
 The [preliminary control error](data/pilot/challenge/README.md) has its
 own superseded rows. Do not concatenate those with corrected outputs.
@@ -174,3 +174,32 @@ For the second build of the fast-rotation readout test, repeat
 `alt` to cross-check the intact and latest-only paths previously run by
 the primary comparison executable. The other comparison drivers default
 to `main`. Both versions of the garden run in one invocation.
+
+## Replication
+
+Start a fresh [Assist CPU campaign](commands.md) for new studies.
+Reproduce the published four arms with the following commands. Use
+an absolute private directory in WORK. The historical interventions
+are independent replays of the same founders and never change the
+reference panel.
+
+```sh
+set -e
+P=examples.research.duet.d4
+D=examples/research/duet/d4
+python3 -BS -m "$P.run" "$WORK/replication" replication --jobs 6
+cmp "$D/data/replication/results.csv" "$WORK/replication/results.csv"
+python3 -BS -m "$P.structure" "$WORK/replication" "$WORK/geometry" replication --jobs 6
+cmp "$D/data/replication/structure/structure.csv" "$WORK/geometry/structure.csv"
+python3 -BS -m "$P.replication.assess"
+python3 -BS -m "$P.functional" "$WORK/geometry" replication "$WORK/readings" --jobs 4
+python3 -BS -m "$P.functional_audit" "$WORK/geometry" replication "$WORK/readings"
+python3 -BS -m "$P.replication.contrast" "$WORK/contrasts" --jobs 4
+cmp "$D/data/replication/contrast/cases.csv" "$WORK/contrasts/evidence/cases.csv"
+python3 -BS -m "$P.recovery" "$WORK/interruptions"
+```
+
+Append `--mode alt` to the run, structure or functional command in
+another directory for an independent build. The last two commands
+that run native interventions and interruptions already use both.
+The live recovery test kills its own child processes.

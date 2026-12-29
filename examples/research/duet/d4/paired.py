@@ -81,7 +81,7 @@ def read_panel(raw, fields):
 def signals(x):
     # Denominators differ. Zero opportunities are distinct from balanced responses.
     return {"immediate": [x["immediate_gain"]-x["immediate_loss"], x["gather_rest_changes"]],
-            "lag2": [x["favors"]-x["avoids"], x["probes"]],
+            "lag3": [x["favors"]-x["avoids"], x["probes"]],
             "return": [x["returning_yield"], x["returns"]]}
 
 

@@ -1,0 +1,80 @@
+{
+  "all_interval": [
+    0,
+    5.66
+  ],
+  "assigned": 64,
+  "carriers": [
+    "1150340351"
+  ],
+  "entrants": 8,
+  "entry_interval": [
+    0,
+    32.44
+  ],
+  "hits": [],
+  "placements": {
+    "latest": {
+      "altered": 254191,
+      "occupied": 0,
+      "ticks": 15573
+    },
+    "only_row": {
+      "altered": 576142,
+      "occupied": 0,
+      "ticks": 15349
+    },
+    "other_without_gain": {
+      "altered": 9671,
+      "occupied": 0,
+      "ticks": 16824
+    },
+    "replay": {
+      "altered": 0,
+      "occupied": 2,
+      "ticks": 41706
+    },
+    "row_without_gain": {
+      "altered": 5114,
+      "occupied": 2,
+      "ticks": 41706
+    },
+    "silent_all": {
+      "altered": 561735,
+      "occupied": 0,
+      "ticks": 14991
+    },
+    "silent_row": {
+      "altered": 9090,
+      "occupied": 2,
+      "ticks": 41706
+    },
+    "two": {
+      "altered": 2040578,
+      "occupied": 2,
+      "ticks": 42400
+    },
+    "unrelated": {
+      "altered": 348,
+      "occupied": 2,
+      "ticks": 41706
+    },
+    "without_gain": {
+      "altered": 11232,
+      "occupied": 0,
+      "ticks": 15177
+    },
+    "without_loss": {
+      "altered": 538,
+      "occupied": 2,
+      "ticks": 41263
+    }
+  },
+  "sampled_first": {
+    "1150280419": 31200,
+    "1150340351": 31200,
+    "1150505164": 9600,
+    "1150804824": 33600,
+    "1150879739": 48000
+  }
+}

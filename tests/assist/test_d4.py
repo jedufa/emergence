@@ -65,14 +65,35 @@ class D4(unittest.TestCase):
             with self.assertRaises(ValueError):
                 c.plan(dict(BASE, cohort='b16', **change))
 
+    def test_named_blocks_and_exclusions(self):
+        used = set()
+        for i in range(1, 17):
+            p = c.plan(dict(BASE, cohort=f'b{i:02}'))
+            self.assertEqual((p['kind'], len(p['tasks']), p['autopilot']), ('expansion', 256, False))
+            for left, right in zip(p['tasks'][::2], p['tasks'][1::2]):
+                self.assertEqual((left['arm'], right['arm']), ('combined', 'rotating_scattered'))
+                self.assertEqual((left['geometry'], right['geometry']), (0, 3))
+                self.assertEqual(left, dict(right, arm='combined', geometry=0))
+                self.assertEqual((left['native'], left['rate'], left['period']), ('combined', 8, 0))
+                used.update((left['seed'], left['field']))
+        self.assertEqual(len(used), 4096)
+        path = self.root/'ledger'
+        for raw in ('', '-1', '4294967296', '1e2', '1130115396', '1315025732'):
+            path.write_text(raw)
+            self.cli('d4', 'validate', self.request, '--reserved', path, status=2)
+        path.write_text('1001\n')
+        self.assertTrue(self.cli('d4', 'validate', self.request, '--reserved', path)['ok'])
+        with self.assertRaisesRegex(ValueError, 'original --reserved'):
+            c.check_ledger(path, None)
+
     def test_external_registry_plan_only(self):
         registry = self.root/'registry'
         registry.mkdir()
         (registry/'.lock').touch()
 
-        def fixture(name, seed, field):
+        def fixture(name, seed, field, arms=('combined', 'hidden')):
             spec = dict(name=name, backend='cpu', first=seed, field_first=field, stride=2, founders=2,
-                        arms=['combined','hidden'], contrasts=[['combined','hidden']])
+                        arms=list(arms), contrasts=[['combined','hidden']])
             dest = registry/name
             dest.mkdir()
             for fn, raw in a.artifacts(spec).items():
@@ -83,6 +104,13 @@ class D4(unittest.TestCase):
         with patch.object(a, 'check_public') as check:
             self.assertEqual(c.plan(request, registry)['kind'], 'registered experiment')
             check.assert_called_once_with({1700100031,1700100033,1800100031,1800100033})
+            all_four = fixture('full', 1700100051, 1800100051, c.r.ARMS)
+            p = c.plan(dict(all_four, layout='rotating', period=30, rate=9), registry)
+            self.assertTrue(p['autopilot'])
+            self.assertIsNone(c.reference(p))
+            self.assertEqual([x['geometry'] for x in p['tasks']], [0, 0, 2, 2]*2)
+            with self.assertRaisesRegex(ValueError, 'complete reservation'):
+                c.plan(dict(all_four, origins=[1700100051]), registry)
         self.assertEqual(c.plan(BASE)['kind'], 'reference')
         with self.assertRaises(ValueError):
             c.plan(request)
@@ -116,6 +144,50 @@ class D4(unittest.TestCase):
         (dirs[3]/'native/state3.sealed').symlink_to(dirs[0]/'native/state3.sealed')
         with patch.object(c.r, 'restore'), self.assertRaisesRegex(ValueError, 'symlinked'):
             c.recoverable(dirs, 1, ())
+
+    def test_published_physical_rows(self):
+        names = {'seed', 'field', 'arm', *c.paired.COUNTS, *c.paired.FRAMES}
+        for cohort, count in (('pilot', 64), ('discovery', 256), ('replication', 256)):
+            rows = c.reference(c.plan(dict(BASE, cohort=cohort)))
+            self.assertEqual(len(rows), count)
+            for row in rows.values():
+                self.assertEqual(set(row), names)
+                c.paired.physical(row)
+
+    def test_bad_nonreference_rows_rejected_at_execution_and_audit(self):
+        p = c.plan(SMALL)
+        task = p['tasks'][0]
+        source = c.reference(p)[task['seed'], task['arm']]
+        original = {k: v if k == 'arm' or k.endswith('_sha256') else int(v) for k,v in source.items()}
+        for i, (change, error) in enumerate((
+                (dict(returns=9999999), 'harvest or movement'),
+                (dict(earned=-1), 'population or phase'),
+                (dict(unexpected=1), 'native report'),
+                (dict(paid=None), 'native report'))):
+            with self.subTest(change=change):
+                root = self.root/str(i)
+                (root/'attempts').mkdir(parents=True)
+                (root/'cases').mkdir()
+                row = {k: v for k,v in dict(original, **change).items() if v is not None}
+
+                def simulated(exe, dest, *args, **kwargs):
+                    dest.mkdir()
+                    (dest/'output').write_text(''.join(f'{k} {v}\n' for k,v in row.items()
+                                                       if type(v) is int and k not in ('seed','field')))
+                    return row
+
+                with patch.object(c.r, 'identity'), patch.object(c.r, 'simulate', simulated):
+                    with self.assertRaisesRegex(ValueError, error):
+                        c.execute(root, None, {}, (0, task), None)
+                case = root/'cases/000000'
+                self.assertFalse(case.exists())
+                # Even a matching report hash and receipt cannot attest impossible physics.
+                (root/'attempts/000000/000000').rename(case)
+                receipt = dict(index=0, task=task, model=c.digest({}), row=row,
+                               output=c.r.digest(case/'native/output'))
+                c.r.emit(case/'receipt.json', dict(data=receipt, sha256=c.digest(receipt)))
+                with self.assertRaisesRegex(ValueError, error):
+                    c.read_case(root, {}, (0, task), None)
 
     def test_dynamic_admission(self):
         pause = self.root/'STOP'
@@ -151,8 +223,23 @@ class D4(unittest.TestCase):
         self.assertTrue(1 <= len(seen) <= 2)
 
     def test_pilot_pause_recover_and_audit(self):
-        x = self.cli('d4', 'run', self.request, self.work, '--limit', 2)
+        path, moved = self.root/'ledger', self.root/'moved'
+        path.write_bytes(b'1001\n')
+        x = self.cli('d4', 'run', self.request, self.work, '--limit', 2, '--reserved', path)
         self.assertEqual((x['complete'], x['joined']), (2, False))
+        self.assertEqual(a.load(self.work/'model.json')['reserved'], a.digest(path.read_bytes()))
+        inputs = a.load(self.work/'model.json')['inputs']
+        for key in ('examples/research/duet/d4/paired.py', 'examples/research/duet/d4/expansion/check.py',
+                    'tools/assist/research.py'):
+            self.assertEqual(inputs[key], c.r.digest(c.r.REPO/key))
+        path.rename(moved)
+        self.cli('d4', 'resume', self.work, status=2)
+        for raw in (b'1130115396\n', b'1002\n', b'1001\r\n'):
+            path.write_bytes(raw)
+            error = self.cli('d4', 'resume', self.work, '--reserved', path, status=2)
+            self.assertIn('original --reserved', error['detail'])
+        self.assertEqual(self.cli('d4', 'status', self.work)['complete'], 2)
+        self.assertFalse((self.work/'attempts/000002').exists())
         self.cli('d4', 'run', self.request, self.work, status=2)
         self.assertTrue(self.cli('d4', 'stop', self.work)['stop_requested'])
         self.assertFalse(self.cli('d4', 'audit', self.work, status=1)['ok'])
@@ -163,7 +250,7 @@ class D4(unittest.TestCase):
         interrupted = self.work/'attempts/000002/000000/native'
         interrupted.mkdir(parents=True)
         (interrupted/'state1').write_bytes(b'unfinished')
-        final = self.cli('d4', 'resume', self.work, '--jobs', 2)
+        final = self.cli('d4', 'resume', self.work, '--jobs', 2, '--reserved', moved)
         self.assertTrue(interrupted.is_dir())
         self.assertEqual(final['receipt']['ticks'], 1817)
         self.assertEqual(final['receipt']['decisions'], 67719)
