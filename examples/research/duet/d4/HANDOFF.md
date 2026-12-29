@@ -18,3 +18,13 @@ The last is withheld. No finding or certification is implied by a reservation.
 **D4-G** remains unimplemented. Preserve the overnight exclusion and
 independently account for device reservations before any future promotion.
 No GPU campaign, gateway job or hardware admission is part of this study.
+
+## Calibration checkpoint
+
+The ecology and assignments are published at `41a6dfe`. Integrated the
+measurement design from main `52e419e`. Rechecked public reservations.
+[Isolated calibration](data/calibration/README.md) shows that harvest
+feedback can pay for travel and that rest alone can survive the short
+test. It supports a pilot. The observer uses the existing CPU recurrence
+world and durable codec. Check complete baseline, checkpoint and alternate
+build agreement before interpreting populations.

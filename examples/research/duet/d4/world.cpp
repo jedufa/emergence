@@ -1,0 +1,125 @@
+// One process per assignment. Keep the historical lifecycle, private input,
+// six-row rule, mating window and developmental/challenge transition intact.
+#include "observe.hpp"
+#include <numeric>
+
+namespace {
+void snapshot_d4(FILE* file, bool read, unsigned seed, int stage,
+                 Arena& z, Census& w, Budget& b) {
+    Transfer io{file,read};
+    const auto c=d4::current;
+    const std::array<unsigned,6> expected{0xd4000001u,1,c.field,c.regen,c.hidden,c.period};
+    auto received=expected;
+    io(received);
+    assert(expected==received);
+    transfer(file,read,seed,stage,z,w,b);
+    io(w.m,w.history);
+    if (read) assert(std::fgetc(file)==EOF && !std::ferror(file));
+    assert(std::accumulate(std::begin(w.m.actions),std::end(w.m.actions),0L)==gate::stats.checked);
+    assert(w.m.good+w.m.bad+w.m.empty==w.m.actions[5]);
+}
+
+void report(const Census& w,const Budget& b,int active) {
+    auto& m=w.m;
+    auto item=[](const char* name,long n){std::cout<<name<<' '<<n<<'\n';};
+    item("ticks",b.ticks+b.normal_ticks);
+    item("active",active);
+    item("births",b.births+b.normal_births);
+    item("decisions",b.decisions+b.normal_decisions);
+    item("paid",b.paid+b.normal_paid);
+    item("challenge_ticks",b.normal_ticks);
+    item("challenge_births",b.normal_births);
+    item("sampled",b.checks);
+    item("lag7_changes",w.action_delta);
+    item("rest",m.actions[0]);
+    for (int i=1;i<=4;++i) std::cout<<"move"<<i<<' '<<m.actions[i]<<'\n';
+    item("gathers",m.actions[5]);
+    item("emit",m.actions[6]);
+#define METRIC(x) item(#x,m.x)
+    METRIC(earned); METRIC(lost); METRIC(empty); METRIC(risk); METRIC(good); METRIC(bad);
+    METRIC(revisits); METRIC(returns); METRIC(returning_yield); METRIC(repeated_yield);
+    METRIC(sites); METRIC(relocated); METRIC(gathers_after_good); METRIC(after_good);
+    METRIC(gathers_after_bad); METRIC(after_bad); METRIC(probes); METRIC(different);
+    METRIC(favors); METRIC(avoids); METRIC(at2400); METRIC(at4800);
+    METRIC(entry_active); METRIC(entry_units); METRIC(entry_loops);
+    METRIC(memory_changes); METRIC(gather_rest_changes); METRIC(immediate_gain);
+    METRIC(immediate_loss); METRIC(max_depth); METRIC(max_active); METRIC(births_with_memory);
+    METRIC(first_memory); METRIC(low_stock); METRIC(negative_experiences); METRIC(alterations);
+#undef METRIC
+}
+}
+
+int main(int argc,char** argv) {
+    if (argc!=8) return 2;
+    const std::string root=std::string(argv[1])+"/";
+    const auto seed=unsigned(std::stoul(argv[2])),field_key=unsigned(std::stoul(argv[3]));
+    const int arm=std::stoi(argv[4]),resume=std::stoi(argv[6]),branch=std::stoi(argv[7]);
+    const unsigned period=std::stoul(argv[5]);
+    assert(arm>=0 && arm<4 && (resume==0 || resume==1 || resume==3));
+    assert(!branch || (resume==3 && (branch==1 || branch==2)));
+    d4::configure({field_key,bool(arm&1),bool(arm&2),period});
+    diagonal::enabled=true;
+    gate::duration=span;
+    auto model=create(seed,bare,true,false,Rule{0,6,24,24,8,false,false,0});
+    auto& z=*model;
+    initialize(z,seed,true);
+    d4::Environment env(seed);
+    auto meter=std::make_unique<Census>(root+"prefix");
+    auto& w=*meter;
+    w.pool=true;
+    w.mode=1;
+    Budget b;
+    auto save=[&](int stage) {
+        FILE* file=std::fopen((root+"state"+std::to_string(stage)).c_str(),"wbx");
+        assert(file);
+        snapshot_d4(file,false,seed,stage,z,w,b);
+        assert(!std::fclose(file));
+    };
+    if (resume) {
+        w.prefix.close();
+        snapshot_d4(stdin,true,seed,resume,z,w,b);
+        save(resume);
+    }
+    Test audit;
+    audit.inspect=true;
+    while (b.completed<blocks) {
+        w.q={};
+        const auto c=play(z,env,span,144,true,audit,w);
+        w.collect(c);
+        assert(c.checks==w.q.audited && w.closed);
+        ++b.completed;
+        b.ticks+=c.ticks; b.decisions+=c.decisions; b.births+=c.births;
+        b.paid+=w.q.paid; b.checks+=c.checks;
+        if (b.completed==1) w.m.at2400=c.active;
+        if (b.completed==2) {
+            w.m.at4800=c.active;
+            if (z.live()) save(1);
+        }
+        if (b.completed==blocks) {
+            w.m.entry_active=c.active;
+            w.m.entry_units=c.power;
+            for (int j=0;j<kCapacity;++j) if (z.w.alive(j))
+                for (auto u:z.net[j].units) w.m.entry_loops+=u.self!=0;
+            if (z.live()) save(3);
+        }
+    }
+    keep_state(z,root+"entry");
+    w.pool=false;
+    w.frozen=true;
+    w.q={};
+    const auto mutation=z.w.header()[kMutationCount];
+    Test test;
+    if (branch==1) { test.replace=3; test.from=2; }
+    if (branch==2) diagonal::regime=1;
+    const auto c=play(z,env,challenge,384,false,test,w);
+    diagonal::regime=0;
+    w.collect(c);
+    assert(z.w.header()[kMutationCount]==mutation && !c.changes.point_changes &&
+           !c.changes.up_attempts && !c.changes.down_attempts && c.births==w.audited_births);
+    b.normal_ticks=c.ticks; b.normal_decisions=c.decisions; b.normal_births=c.births;
+    b.normal_paid=w.q.paid;
+    keep_state(z,root+"normal");
+    save(4);
+    report(w,b,z.live());
+    return std::cout.flush() ? 0 : 1;
+}
