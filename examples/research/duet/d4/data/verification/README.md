@@ -29,3 +29,32 @@ Current epoch follows from absolute time and the field key. Reconstructed
 expressed traits and scratch values are checked on continuation. Prefix
 evidence remains with the parent. Arbitrary-tick, mid-write and
 cross-binary migration are outside these tests.
+
+## Independent rebuilds of a changed schedule
+
+The historical compiler embedded temporary paths in native assertion
+messages. The 16 expansion builds therefore have per-run binary hashes
+despite identical sources. Their original executable and seals remain
+paired. The [updated builder](../../build.py) compiles in an isolated
+process using relative paths, retaining the shared historical builder.
+No compatibility check has been relaxed.
+
+[Two builds in different directories](rebuild/receipt.json) produced
+the same binary and dependency hashes. The third, using the alternate
+implementation and flags, differed and could not open either primary
+seal. Reusing the pilot founder 1130280209, development pressure drops
+from 144 to zero in block 24. Challenge pressure stays zero. All four
+[trajectories](rebuild/results.csv) matched through 72,000 ticks,
+35,890,323 decisions and 211,661 births. These are one start and three
+verifications. The first run also matched the earlier absolute-path
+build's complete report. The supported compatibility condition is
+identical build and source fingerprints. The result is specific to the
+tested host toolchain. Do not mix builds or modify a running study.
+
+From the repository root, replay independently in a new directory.
+
+```sh
+work=$(mktemp -d)
+python3 -BS -m examples.research.duet.d4.rebuild "$work/rebuild"
+cmp examples/research/duet/d4/data/verification/rebuild/results.csv "$work/rebuild/results.csv"
+```

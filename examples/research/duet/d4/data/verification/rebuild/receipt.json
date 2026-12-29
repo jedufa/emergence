@@ -1,0 +1,58 @@
+{
+  "binaries": [
+    "3b89516fdc2aa2dfb4c5a0ed65b9c2fe386fd20ddfcacb765af91f11a7ca00c5",
+    "3b89516fdc2aa2dfb4c5a0ed65b9c2fe386fd20ddfcacb765af91f11a7ca00c5",
+    "cd64dcdd96f5dba37e77ffb727bcfe6fe37a2723bdb7f612836591e3f1a4096e"
+  ],
+  "compiler": "14.2.0",
+  "dependencies": [
+    "c310790077cfe5e6947c38c24c791444f07a90041ad1fb8f0b02c07f8bdfeeed",
+    "c310790077cfe5e6947c38c24c791444f07a90041ad1fb8f0b02c07f8bdfeeed",
+    "646819789f270e5a2882d02a7423d9dcb74fd42a60e1b129e8305adce78dd363"
+  ],
+  "drivers": [
+    "42218284d9686de7e352020ed36006fc1d49d86431a23b63a7bd5d0e40259663",
+    "d30c8ff00863bdaff67b448c9ff1f0afc857acd56ac284307f253c6e2af292b6",
+    "780c14c06b95a0d910576669de96b5a69f794c755c73ec0b69fabd08ecf8a8b5"
+  ],
+  "parameters": {
+    "arm": "combined",
+    "challenge_risk": 0,
+    "development_risk": [
+      144,
+      144,
+      144,
+      144,
+      144,
+      144,
+      144,
+      144,
+      144,
+      144,
+      144,
+      144,
+      144,
+      144,
+      144,
+      144,
+      144,
+      144,
+      144,
+      144,
+      144,
+      144,
+      144,
+      0
+    ],
+    "field": 1315190545,
+    "geometry": 3,
+    "seed": 1130280209
+  },
+  "results": "3d46df4c32f7021e6d51c9741ea1a582877f208aba08c6766b09676c1d660787",
+  "rows": [
+    "original",
+    "rebuilt from stage 1",
+    "rebuilt from stage 3",
+    "alternate from founding"
+  ]
+}

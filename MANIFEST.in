@@ -2562,6 +2562,8 @@ include examples/research/duet/d4/data/residual/audit.json
 include examples/research/duet/d4/data/residual/readouts.csv
 include examples/research/duet/d4/data/residual/receipt.json
 include examples/research/duet/d4/data/verification/README.md
+include examples/research/duet/d4/data/verification/rebuild/receipt.json
+include examples/research/duet/d4/data/verification/rebuild/results.csv
 include examples/research/duet/d4/data/verification/recovery.json
 include examples/research/duet/d4/data/verification/verification.csv
 include examples/research/duet/d4/data/witness/README.md
@@ -2683,6 +2685,7 @@ include examples/research/duet/d4/pressure.cpp
 include examples/research/duet/d4/pressure.md
 include examples/research/duet/d4/pressure.py
 include examples/research/duet/d4/readout.hpp
+include examples/research/duet/d4/rebuild.py
 include examples/research/duet/d4/recovery.py
 include examples/research/duet/d4/refuges.cpp
 include examples/research/duet/d4/replication/PROTOCOL.md

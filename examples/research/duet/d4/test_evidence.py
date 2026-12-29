@@ -14,6 +14,25 @@ DATA = r.HERE/'data'
 
 
 class D4Evidence(unittest.TestCase):
+    def test_rebuilt_continuation(self):
+        folder=DATA/'verification/rebuild'
+        rec=r.assist.load(folder/'receipt.json')
+        self.assertEqual(rec['results'],r.digest(folder/'results.csv'))
+        self.assertEqual(rec['drivers'],[r.digest(r.HERE/p) for p in
+                                          ('build.py','run.py','rebuild.py')])
+        for k in ('dependencies','binaries'):
+            a,b,c=rec[k]
+            self.assertEqual(a,b)
+            self.assertNotEqual(b,c)
+        rows=audit.rows(folder/'results.csv')
+        self.assertEqual(len(rows),4)
+        self.assertEqual(rows,[rows[0]]*4)
+        self.assertEqual(rec['parameters']['development_risk'],[144]*23+[0])
+        self.assertEqual(rec['parameters']['challenge_risk'],0)
+        self.assertEqual(rows[0]['ticks'],'72000')
+        self.assertEqual(rows[0]['decisions'],'35890323')
+        self.assertEqual(rows[0]['active'],'512')
+
     def test_reservations(self):
         keys = subprocess.check_output([sys.executable, '-BS', r.HERE/'reservations/check.py'])
         self.assertEqual(len(set(keys.splitlines())), 288)

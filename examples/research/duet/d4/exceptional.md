@@ -47,3 +47,51 @@ and descendants of the selected origin are dependent. Effects can result
 from disruption, recombination or demographic amplification. A successful
 readout transplant within these copies would not demonstrate individual
 learning or generality.
+
+## Candidate chosen on the replay, before intervention
+
+The [initial plan](#identify-a-candidate) preceded the structural census.
+The intact result reproduced. None of the 485 terminal controllers has
+an isolated negative self-link of the kind seen in the other origin.
+All have an energy-insensitive first row, a second that stores negative
+energy, and a third receiving both the first row positively and the
+second negatively. The third row is rejected by the original screen
+because it has two incoming edges. The first is always zero. Thus in
+the absence of clipping, the third still computes previous energy
+minus current energy. A negative gather-minus-rest weight reverses
+that sign in the action contrast.
+
+Follow expressed edges in increasing row order. Mark a row reachable
+if it has direct energy input or an edge from a reachable earlier row.
+Private states start at zero, with no bias. A self-link cannot activate
+an unreachable row. Ignore edges from unreachable rows, then repeat
+the original directional comparison test. Call the additional targets
+**masked**. Keep the original and expanded counts separate. At permuted
+entry there are 116 masked carriers and 32 original carriers, disjoint.
+Both earlier treatments have zero in either class at entry. These
+observations selected the screen. Keep prior predictions unchanged.
+
+At all decisions check that unreachable rows are zero and that each
+target's signed value is the clipped difference of the newest energy
+and the clipped preceding energy, using zero at missing ages. Count
+newborns and clipping. Compare these copies in each placement and rate.
+
+- Intact, sham replay, latest, two, three or six readings from zero,
+  silent private output, latest for entrants alone or descendants alone.
+- Silence the original targets only, masked only, or both. Retain
+  only masked or only the union. Replace each target by its latest-only
+  value, separately for masked or for the union. Also truncate the
+  complement, keeping the union's history.
+- On the union only, remove the latest harvest's signed contribution
+  after gains or after losses separately. Floor the adjusted reading at
+  one and cap at 32,767. Hold actual fees, storage and all other rows
+  factual. This perturbs a score, without assuming the hypothetical
+  history would have been viable.
+
+Predict that silencing the masked targets and restricting the union to
+one reading each destroys the original rate-eight survival. Expect a
+two-reading copy to fare better than latest only. Test whether removing
+the original targets alone also prevents survival. Compare descendants'
+private strands to entry carriers of both kinds. Neither a shared strand
+nor a survival change implies exclusive causality. Archive the complete
+set of interventions, including failed predictions.

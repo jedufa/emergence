@@ -2,6 +2,7 @@
 from pathlib import Path
 from hashlib import sha256
 import subprocess
+import sys
 
 from examples.research.duet.experience.duplication.recurrence import stress
 
@@ -34,12 +35,30 @@ def population(cu, level, directory, alternate):
     io.sequence(z.by_id,1+kInitialPopulation+(kCapacity/2)*elapsed);'''))
 
 
+_COMPILE = """
+import sys
+from pathlib import Path
+base, mode, name = sys.argv[1:]
+sys.path.insert(0, base)
+from examples.research.duet.d4 import build as b
+b.opening.build(Path('.'), mode, b.HERE/name,
+                customize=b.population if name == 'world.cpp' else b.customize)
+"""
+
+
 def build(root, mode='main', source='world.cpp'):
     if mode not in ('main', 'alt') or root.resolve().is_relative_to(REPO):
         raise ValueError('external workspace and main/alt CPU build required')
     root.mkdir(exist_ok=True, parents=True)
-    exe = opening.build(root, mode, HERE/source,
-                        customize=population if source == 'world.cpp' else customize)
+    if Path(source).name != source or not source.endswith('.cpp') or not (HERE/source).is_file():
+        raise ValueError('expected a D4 translation unit')
+    # GCC puts __FILE__ in native assertions. Build with relative paths
+    # so the temporary directory is absent from the executable and its
+    # checkpoint identity. A separate process keeps concurrent builds
+    # independent without changing the historical opening builder.
+    subprocess.run([sys.executable, '-IBS', '-c', _COMPILE, REPO, mode, source],
+                   cwd=root, check=True)
+    exe = root/mode
     tree = root/(mode+'-source')
     deps = subprocess.check_output(['g++', '-std=c++20', '-DDUET_UNITS=2', '-MM',
                                    (HERE/source).relative_to(REPO)], cwd=tree, text=True)
