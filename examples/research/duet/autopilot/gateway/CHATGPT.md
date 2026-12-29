@@ -22,7 +22,7 @@ Use the current `get_pipeline.cpu_templates` for CPU grants, science revisions a
 
 | Template | Parameters and scientific scope |
 | --- | --- |
-| `duet.vector4.panel.v1` | Native GPU matched survival, owner-approved vector4 arms and budgets. Exploratory repeated cohort. A replication needs a verified parent job and snapshot. |
+| `duet.vector4.panel.v1` | Native GPU matched survival, owner-approved vector4 arms and budgets. Exploratory repeated historical cohort only. No fresh-founder or confirmatory replication. |
 | `duet.d4.pilot.v1` | CPU four-arm ecology replay with numeric `origin` 1130115396 or 1130100413. |
 | `duet.eimf.mixed.v1` | CPU `{}` replays the Investigator's archived mixed behavioral draw. Retrospective evidence only. |
 | `duet.lifetime.feedback.v1` | CPU `{}` runs the registered single-origin feedback demo with sham, scrambled and fixed controls. |
@@ -54,7 +54,7 @@ Replace placeholders with values from the same authorized connection. Set `expec
 }
 ```
 
-A bounded native example uses the same envelope. Insert this entry only if the exact route, cohort and budgets are authorized.
+A bounded native example uses the same envelope. Insert this entry only if the exact route, cohort and budgets are authorized. The commissioned adapter accepts only `exploratory` with both parent fields null, at most 8,192 historical founders, batch width at most 128, and the 57,600 + 14,400 absolute tick spans shown below. Both GPU and elapsed budgets must allow at least 120 seconds. Reserve at least 4 GiB for artifacts. The generic schema also describes other design roles. The installed GPU route rejects `replication`. Use `depends_on` and a recorded comparison question for matched validation replays. An independent replication needs a separately admitted fresh allocation.
 
 ```json
 {
@@ -79,7 +79,7 @@ A bounded native example uses the same envelope. Insert this entry only if the e
 }
 ```
 
-For campaigns, pause and append up to 16 entries per edit, 64 waiting in total. Record the returned IDs. Use `depends_on` for an existing prerequisite item. Optional `min_positive_pairs` compares the first verified matched contrast. A miss skips the child. Contradictions or missing evidence hold dispatch. Use `review_after:true` for other decisions. Only unrelated work explicitly marked `independent:true` can overlap a busy lane or pass scientific review. An operator pause blocks both lanes. For replication preserve actual scientific parentage separately from queue dependencies.
+For campaigns, pause and append up to 16 entries per edit, 64 waiting in total. Record the returned IDs. Use `depends_on` for an existing prerequisite item. Optional `min_positive_pairs` compares the first verified matched contrast. A miss skips the child. Contradictions or missing evidence hold dispatch. Use `review_after:true` for other decisions. Only unrelated work explicitly marked `independent:true` can overlap a busy lane or pass scientific review. An operator pause blocks both lanes. For a validation replay, identify the earlier item and its digest in the study rationale. Preserve the controls, allocation and engine revision. Queue order alone carries no parentage.
 
 ```json
 {"action":"move","item_id":"<waiting ID>","position":0,"expected_revision":14,"request_id":"prioritize-pilot-001","reason":"Run pilot first"}
@@ -97,5 +97,9 @@ Use `replace` with `item_id` and one new entry, `remove` with `item_id`, or `cle
 | Inspect or submit a standalone panel | `preflight_experiment`, `get_plan`, `submit_experiment` |
 | Check admitted work | `list_jobs`, `get_job`, `control_job`, `get_command` |
 | Examine approved evidence | `get_summary`, `run_analysis`, `list_artifacts`, `get_artifact`, `read_artifact_chunk`, `renew_summary_artifact` |
+
+## Commissioning scope
+
+Two short live sequences on 29 December 2026 exercised the GPU route and all four CPU templates through the relay. The final sequence verified restart identity, review, remote resume, concurrent independent work and conditional skipping. A fresh client discovered the operations from the served contract, recovered evidence and replayed an old edit without duplication. A real ChatGPT conversation must still verify the attached Action. The commissioning exercises establish short-run behavior. Multi-day endurance and formal scientific qualification remain open.
 
 The live contract combines the public pipeline and the commissioned workstation adapter. A public checkout alone cannot run native studies. On authentication failure check the configured connection and scopes. On relay failure retry reads after reconnecting, then reconcile any pending receipt. Never send a second submission via a different route to work around an uncertain acknowledgement.
