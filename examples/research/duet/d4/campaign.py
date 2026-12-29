@@ -30,7 +30,7 @@ BLOCK_DIGEST = 'fc24a6aa563a82c8c648c9179f3b56cc2be203124060315c8a3a15180df84213
 BLOCKS = tuple(f'b{i:02}' for i in range(1, 17))
 PAIR = ('combined', 'rotating_scattered')
 OPTIONS = {'schema', 'cohort', 'experiment', 'origins', 'arms', 'layout', 'rate',
-           'period', 'mode', 'autopilot'}
+           'period', 'challenge_risk', 'mode', 'autopilot'}
 
 
 def digest(obj):
@@ -119,6 +119,10 @@ def plan(request, registry=None, reserved=None, *, snapshot=None):
     rate = a.integer(request.get('rate', 8), 'rate', 1, 72000)
     period = a.integer(request.get('period', 0), 'period', 0, 72000)
     require(cohort not in BLOCKS or period == 0, 'expansion schedule is fixed')
+    require('challenge_risk' not in request or (cohort not in BLOCKS and PAIR[1] not in labels),
+            'the registered rotating_scattered arm has a fixed challenge')
+    risk = a.integer(request.get('challenge_risk', r.DEFAULT_CHALLENGE_RISK), 'challenge_risk', 0, 1024)
+    changed = risk != r.DEFAULT_CHALLENGE_RISK
     compatible = len(selected) == len(seeds) >= 2 and set(labels) == set(r.ARMS)
     autopilot = request.get('autopilot', compatible)
     require(type(autopilot) is bool and (not autopilot or compatible),
@@ -130,15 +134,18 @@ def plan(request, registry=None, reserved=None, *, snapshot=None):
             special = label == PAIR[1]
             native = 'combined' if special else label
             g = 3 if special else geometry if native in ('hidden', 'combined') else 0
-            tasks.append(dict(seed=seed, field=assignment[seed], arm=label, native=native,
-                              geometry=g, rate=rate if g >= 2 else 8, period=period))
+            task = dict(seed=seed, field=assignment[seed], arm=label, native=native,
+                        geometry=g, rate=rate if g >= 2 else 8, period=period)
+            if changed:
+                task['challenge_risk'] = risk
+            tasks.append(task)
     if reserved is not None and cohort is not None:
         exclusions = reserved.read_text().split()
         require(exclusions and all(k.isascii() and k.isdigit() and int(k) <= a.UINT for k in exclusions),
                 'invalid reserved keys')
         keys = set(selected) | {assignment[s] for s in selected}
         require(keys.isdisjoint(map(int, exclusions)), 'external reservation collision')
-    kind = ('reference' if not (period or geometry) else 'reused origins') if replay else (
+    kind = ('reference' if not (period or geometry or changed) else 'reused origins') if replay else (
         'expansion' if cohort in BLOCKS else 'registered experiment')
     return dict(schema=SCHEMA, request=request, kind=kind, reservation=spec,
                 manifest_sha256=a.digest(a.artifacts(spec)['manifest.json']), mode=mode,
@@ -297,10 +304,8 @@ def check_native(directory, task, row, model, reference_rows):
             and all(type(row[k]) is int and int(v) == row[k] for k, v in native.items())
             and all(type(row[k]) is str for k in paired.FRAMES), 'native report')
     paired.physical(row)
-    config = [0xd4000001, 2 if task['geometry'] else 1, field, int(task['native'] in ('regeneration','combined')),
-              int(task['native'] in ('hidden','combined')), task['period']]
-    if task['geometry']:
-        config += [task['geometry'], task['rate']]
+    config = r.ecology_header(task['native'], field, task['period'], task['geometry'], task['rate'],
+                              task.get('challenge_risk', r.DEFAULT_CHALLENGE_RISK))
     key = bytes.fromhex(model['sources']), bytes.fromhex(model['binary'])
     stages = {'state1': (1, row['at4800']), 'state3': (3, row['entry_active']), 'state4': (4, True)}
     for name in r.STATES:
@@ -313,8 +318,7 @@ def check_native(directory, task, row, model, reference_rows):
         require(r.digest(regular(file)) == expected, 'native frame changed: '+name)
         if name in stages:
             stage = stages[name][0]
-            header = [*config, 0x35435544, 1, seed, stage, 2400, 24, 14400]
-            raw = struct.pack('<'+'I'*len(header), *header)
+            raw = config + struct.pack('<7I', 0x35435544, 1, seed, stage, 2400, 24, 14400)
             with file.open('rb') as f:
                 require(f.read(len(raw)) == raw, 'checkpoint configuration drift')
             if stage != 4:
@@ -369,7 +373,8 @@ def execute(work, exe, model, item, ref):
     args = [exe, dest] if previous is None else [exe, previous, dest]
     try:
         row = worker(*args, task['seed'], task['native'], task['field'], task['period'],
-                     geometry=task['geometry'], rate=task['rate'])
+                     geometry=task['geometry'], rate=task['rate'],
+                     challenge_risk=task.get('challenge_risk', r.DEFAULT_CHALLENGE_RISK))
         require(row['arm'] == task['native'], 'unexpected arm')
         row['arm'] = task['arm']
         check_native(dest, task, row, model, ref)
@@ -535,7 +540,8 @@ def command(args):
             out = summary(p, args.full)
             if op == 'plan':
                 out.update(schedule=p['tasks'][:len(p['arms'])], phase_ticks=[57600, 14400],
-                           risk_per_1024=[144, 384], maximum_seconds_per_attempt=720)
+                           risk_per_1024=[144, req.get('challenge_risk', r.DEFAULT_CHALLENGE_RISK)],
+                           maximum_seconds_per_attempt=720)
             return dict(ok=True, **out)
     if op in ('run', 'resume'):
         require(args.limit is None or args.limit > 0, 'use a positive world limit')

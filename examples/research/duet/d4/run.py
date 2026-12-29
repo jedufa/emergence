@@ -18,6 +18,7 @@ from .review import ARMS, assist, require, review
 
 STATES = ('prefix', 'entry', 'entry.prior', 'normal', 'normal.prior', 'state1', 'state3', 'state4')
 CHECKPOINTS = {1: 'state1', 3: 'state3'}
+DEFAULT_CHALLENGE_RISK = 384
 COHORTS = ('pilot', 'discovery')  # historical panels for the original paired studies
 
 
@@ -114,7 +115,20 @@ def _launch(exe, dest, args, payload, key, *, on_join=None):
     return b''.join(lines), joins
 
 
-def recover(exe, previous, dest, seed, arm, field, period=0, *, geometry=0, rate=8, on_join=None):
+def ecology_header(arm, field, period, geometry, rate, challenge_risk):
+    """Keep archived headers intact and pin a nonstandard challenge at all stages."""
+    i = ARMS.index(arm)
+    version = 3 if challenge_risk != DEFAULT_CHALLENGE_RISK else (2 if geometry else 1)
+    options = [0xd4000001, version, field, i&1, (i>>1)&1, period]
+    if version >= 2:
+        options.extend((geometry, rate))
+    if version == 3:
+        options.append(challenge_risk)
+    return pack(f'<{len(options)}I', *options)
+
+
+def recover(exe, previous, dest, seed, arm, field, period=0, *, geometry=0, rate=8,
+            challenge_risk=DEFAULT_CHALLENGE_RISK, on_join=None):
     """Continue an interrupted CPU assignment into a fresh attempt.
 
     Never open a partial native file or use the previous terminal output.
@@ -125,11 +139,11 @@ def recover(exe, previous, dest, seed, arm, field, period=0, *, geometry=0, rate
                  if (previous/(name+'.sealed')).exists()), default=0)
     return simulate(exe, dest, seed, arm, field, period, stage=stage,
                     parent=previous if stage else None, geometry=geometry, rate=rate,
-                    interrupted=True, on_join=on_join)
+                    challenge_risk=challenge_risk, interrupted=True, on_join=on_join)
 
 
 def simulate(exe, dest, seed, arm, field, period=0, *, parent=None, stage=0, branch=0,
-             geometry=0, rate=8, interrupted=False, on_join=None):
+             geometry=0, rate=8, challenge_risk=DEFAULT_CHALLENGE_RISK, interrupted=False, on_join=None):
     """Run one assignment. Diagnostic branches require a completed parent."""
     require((stage in CHECKPOINTS if parent else stage == 0) and
             (branch == 0 or (stage == 3 and branch in (1, 2) and not interrupted)),
@@ -138,17 +152,15 @@ def simulate(exe, dest, seed, arm, field, period=0, *, parent=None, stage=0, bra
             (not geometry or arm in ('hidden','combined')) and type(rate) is int
             and 1 <= rate <= 72000 and (geometry >= 2 or rate == 8)
             and type(period) is int and 0 <= period <= 72000 and arm in ARMS
+            and type(challenge_risk) is int and 0 <= challenge_risk <= 1024
             and all(type(x) is int and 0 <= x < 2**32 for x in (seed,field)), 'configuration')
     require(not dest.resolve().is_relative_to(REPO), 'external workspace required')
     dest.mkdir(parents=True)
     key = identity(exe)
     payload = restore(parent, seed, stage, key) if parent else b''
     if parent:
-        i = ARMS.index(arm)
-        options = [0xd4000001, 2 if geometry else 1, field, i&1, (i>>1)&1, period]
-        if geometry:
-            options.extend((geometry,rate))
-        require(payload.startswith(pack(f'<{len(options)}I', *options)), 'checkpoint ecology')
+        header = ecology_header(arm, field, period, geometry, rate, challenge_risk)
+        require(payload.startswith(header), 'checkpoint ecology')
         shutil.copyfile(parent/'prefix', dest/'prefix')
         if stage == 3:
             body = restore(parent, seed, 1, key)
@@ -156,6 +168,8 @@ def simulate(exe, dest, seed, arm, field, period=0, *, parent=None, stage=0, bra
             _seal(dest, seed, 1, key)
             require(digest(dest/'state1.sealed') == digest(parent/'state1.sealed'), 'prior join')
     args = [seed, field, ARMS.index(arm), period, stage, branch, geometry, rate]
+    if challenge_risk != DEFAULT_CHALLENGE_RISK:
+        args.append(challenge_risk)
     output, joins = _launch(exe, dest, args, payload, key, on_join=on_join)
     (dest/'output').write_bytes(output)
     lines = [line.split() for line in output.decode('ascii').splitlines()]

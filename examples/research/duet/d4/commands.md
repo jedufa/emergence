@@ -38,8 +38,8 @@ executes its preserved binary.
 Use a JSON object with `schema` set to `duet.d4.cpu.v1` and exactly one
 of `cohort` and `experiment`. Every world starts under its chosen ecology.
 The maximum is 57,600 developmental ticks followed by 14,400 challenge
-ticks with mutation frozen. The risk threshold rises from 144 to 384
-per 1,024 at that boundary. Each matched set shares one field key.
+ticks with mutation frozen. The default risk threshold rises from 144
+to 384 per 1,024 at that boundary. Each matched set shares one field key.
 
 | Option | Meaning |
 | --- | --- |
@@ -49,13 +49,14 @@ per 1,024 at that boundary. Each matched set shares one field key.
 | `layout` | `fixed` (default), `scattered`, `rotating` or `rotating_scattered`. Changes the hidden quality addresses in `hidden` and `combined`. |
 | `rate` | Ticks per step around the 256-patch ring, 1–72,000, default 8. Only specify this for a rotating layout. |
 | `period` | 0 disables seasons. A positive integer up to 72,000 swaps growth bands and redraws persistent qualities at that interval, across every selected arm where applicable. Independent of rotation. |
+| `challenge_risk` | Integer 0–1,024, default 384. Only the challenge threshold changes. Development always uses 144. |
 | `mode` | `main` (default) or `alt` for the alternate CPU build. |
 | `autopilot` | Defaults to true for a complete four-arm panel of at least two founders. Only those panels support true. |
 
 The four standard arms are `baseline`, `regeneration` (slower recovery
 at low stock), `hidden` (persistent quality) and `combined` (both).
 A reference replay checks every counter and frame digest against the
-published table. Changing the schedule or layout labels a replay
+published table. Changing the schedule, layout or threshold labels a replay
 `reused origins`. For example, this [layout experiment](STRUCTURE.md)
 uses the same founder with fast dispersed quality changes.
 
@@ -63,10 +64,30 @@ uses the same founder with fast dispersed quality changes.
 {"schema":"duet.d4.cpu.v1","cohort":"pilot","origins":[1130115396],"arms":["combined"],"layout":"rotating_scattered","rate":8}
 ```
 
+To vary challenge pressure on an origin known to reach entry, compare
+the following request with a separate run omitting `challenge_risk`.
+This is one reused founder. Each arm in a request receives the same
+threshold.
+
+```json
+{"schema":"duet.d4.cpu.v1","cohort":"pilot","origins":[1130280209],"arms":["combined"],"layout":"rotating_scattered","challenge_risk":0}
+```
+
+Quality ranks below the threshold spoil. At 0 no bites spoil. At 1,024
+all bites spoil. A finite field and an organism's actual encounters can
+differ from the nominal fraction. The historical `structure.csv` column
+`challenge_risk` counts decisions at spoiled sites. The existing
+CPU rules support both endpoints. Changing the threshold records a
+version 3 checkpoint header from founding. Even a pre-challenge save
+must match the new threshold. The default retains version 1 or 2.
+
 The [expansion](expansion/README.md) fixes both arms, every origin and
 the schedule. The label `rotating_scattered` runs `combined` with
 scattered addresses and an eight-tick rotation. Keep the default layout
-and period. For a registered block the short name also works in place
+and period. Omit `challenge_risk` on all blocks and on any plan with
+the named `rotating_scattered` arm. The layout of the same name on
+`combined` or `hidden` supports a custom risk as shown above.
+For a registered block the short name also works in place
 of a JSON file, e.g. `python3 -BS -m tools.eiel assist d4 plan b01`.
 If that name exists locally, use an explicit path like `./b01` to read
 the file, or specify `"cohort":"b01"` in a JSON request for the block.
@@ -155,3 +176,19 @@ python3 -BS -m examples.research.duet.d4.paired \
 
 Run the CLI regression checks with
 `python3 -BS -m unittest -v tests.assist.test_d4`.
+
+## Validate an integration
+
+After a change to shared headers, check all CPU experiments in a
+disposable copy, including research-only callers. The native check builds
+the main executable and performs a syntax check on every D4 translation
+unit. The suite also audits archived counters and CPU replay receipts.
+
+```sh
+python3 -BS -m examples.research.duet.d4.native_check "$work/headers" --jobs 2
+python3 -BS -m tools.eiel assist regress --suite d4
+```
+
+The ecology portion of each default save occupies 24 bytes or 32
+with layout metadata. A custom pressure uses 36 including layout,
+rate and pressure, independent of population and map occupancy.

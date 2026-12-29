@@ -3,6 +3,7 @@ import csv
 from contextlib import chdir
 import json
 from pathlib import Path
+import struct
 import subprocess
 import sys
 import tempfile
@@ -84,6 +85,31 @@ class D4(unittest.TestCase):
             with self.assertRaises(ValueError):
                 c.plan(dict(BASE, cohort='b16', **change))
 
+    def test_challenge_risk(self):
+        # The original pilot and prospective allocation identities are permanent.
+        self.assertEqual(c.digest(c.plan(BASE)),
+                         '35e8bd7ce8ad99bfb3ee2ff879f6a609e7e1e909e5214fb9ef6bb5125a967718')
+        self.assertEqual(c.digest(c.plan(dict(BASE, cohort='b01'))),
+                         '87c82c6505a5d84613a97659ab207cccfc62bc1cfe56e956422729505b9871e6')
+        default = c.plan(dict(SMALL, challenge_risk=384))
+        self.assertEqual(default['tasks'], c.plan(SMALL)['tasks'])
+        self.assertEqual(default['kind'], 'reference')
+        for cohort in c.REFERENCE:
+            p = c.plan(dict(BASE, cohort=cohort, challenge_risk=0))
+            self.assertEqual(p['kind'], 'reused origins')
+            self.assertTrue(all(x['challenge_risk'] == 0 for x in p['tasks']))
+        for risk in (-1, 1025, True, 384.0, '384', None):
+            with self.subTest(risk=risk), self.assertRaisesRegex(ValueError, 'challenge_risk'):
+                c.plan(dict(BASE, challenge_risk=risk))
+        for risk in (384, 1024):
+            with self.assertRaisesRegex(ValueError, 'fixed challenge'):
+                c.plan(dict(BASE, cohort='b01', challenge_risk=risk))
+        self.request.write_bytes(a.encode(dict(SMALL, layout='rotating_scattered', challenge_risk=1024)))
+        p = self.cli('d4', 'plan', self.request)
+        self.assertEqual(p['risk_per_1024'], [144, 1024])
+        self.assertEqual([x['geometry'] for x in p['schedule']], [0, 0, 3, 3])
+        self.assertTrue(all(x['challenge_risk'] == 1024 for x in p['schedule']))
+
     def test_named_blocks_and_exclusions(self):
         used = set()
         for i in range(1, 17):
@@ -130,6 +156,9 @@ class D4(unittest.TestCase):
             self.assertEqual([x['geometry'] for x in p['tasks']], [0, 0, 2, 2]*2)
             with self.assertRaisesRegex(ValueError, 'complete reservation'):
                 c.plan(dict(all_four, origins=[1700100051]), registry)
+            special = fixture('special', 1700100071, 1800100071, ('combined', 'hidden', 'rotating_scattered'))
+            with self.assertRaisesRegex(ValueError, 'fixed challenge'):
+                c.plan(dict(special, challenge_risk=0), registry)
         self.assertEqual(c.plan(BASE)['kind'], 'reference')
         with self.assertRaises(ValueError):
             c.plan(request)
@@ -275,6 +304,19 @@ class D4(unittest.TestCase):
         self.assertEqual(final['receipt']['decisions'], 67719)
         self.assertEqual(self.cli('d4', 'resume', self.work)['started'], 0)
         self.assertEqual(self.cli('d4', 'audit', self.work)['receipt'], final['receipt'])
+        # This origin dies before entry. Only its checkpoint configuration can change.
+        task = c.plan(dict(SMALL, challenge_risk=0))['tasks'][3]
+        native = self.root/'custom'
+        row = c.r.simulate(self.work/'main', native, task['seed'], task['native'], task['field'],
+                           challenge_risk=0)
+        model = a.load(self.work/'model.json')
+        c.check_native(native, task, row, model, None)
+        raw = (native/'state4').read_bytes()
+        self.assertEqual(struct.unpack_from('<9I', raw),
+                         (0xd4000001, 3, task['field'], 1, 1, 0, 0, 8, 0))
+        self.assertEqual(raw[36:], (self.work/'cases/000003/native/state4').read_bytes()[24:])
+        with self.assertRaisesRegex(ValueError, 'checkpoint configuration'):
+            c.check_native(native, dict(task, challenge_risk=1), row, model, None)
         peer = self.cli('tracks', '--cpu', self.work)['tracks']['cpu'][0]
         self.assertEqual((peer['adapter'], peer['native']['joined'], peer['progress']['completed']),
                          ('d4', True, 4))

@@ -33,10 +33,11 @@ def main() -> int:
     status = subprocess.call(command, cwd=ROOT, env=env)
     if status:
         return status
-    # Exercise both planning gates through the same command used by researchers.
-    # Their dependencies include CPU PyTorch. Neither launches a GPU worker.
+    # Exercise both planning gates and the D4 evidence suite through
+    # Assist. Planning requires CPU PyTorch. No device workers are launched.
     return subprocess.call([sys.executable, "-BS", "-m", "tools.eiel", "assist",
-                            "regress", "--suite", "admission", "--suite", "budget"], cwd=ROOT)
+                            "regress", "--suite", "admission", "--suite", "budget",
+                            "--suite", "d4"], cwd=ROOT)
 
 
 if __name__ == "__main__":

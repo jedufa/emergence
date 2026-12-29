@@ -2,20 +2,32 @@
 // six-row rule, mating window and developmental/challenge transition intact.
 #include "observe.hpp"
 #include "layout.hpp"
+#include <charconv>
+#include <string_view>
 
 namespace {
+constexpr unsigned default_challenge_risk=384;
+
 void snapshot_d4(FILE* file, bool read, unsigned seed, int stage,
-                 Arena& z, Census& w, Budget& b, unsigned layout, unsigned rate) {
+                 Arena& z, Census& w, Budget& b, unsigned layout, unsigned rate,
+                 unsigned risk=default_challenge_risk) {
     Transfer io{file,read};
     const auto c=d4::current;
-    const std::array<unsigned,6> expected{0xd4000001u,layout ? 2u : 1u,c.field,c.regen,c.hidden,c.period};
+    // Keep v1 and v2 byte-identical. Bind a changed challenge even before entry.
+    const unsigned version=risk!=default_challenge_risk ? 3u : layout ? 2u : 1u;
+    const std::array<unsigned,6> expected{0xd4000001u,version,c.field,c.regen,c.hidden,c.period};
     auto received=expected;
     io(received);
     assert(expected==received);
-    if (layout) {
+    if (version>=2) {
         std::array<unsigned,2> options{layout,rate};
         io(options);
         assert(options[0]==layout && options[1]==rate);
+    }
+    if (version==3) {
+        unsigned threshold=risk;
+        io(threshold);
+        assert(threshold==risk);
     }
     transfer(file,read,seed,stage,z,w,b);
     io(w.m,w.history);
@@ -55,13 +67,20 @@ void report(const Census& w,const Budget& b,int active) {
 }
 
 int main(int argc,char** argv) {
-    if (argc!=8 && argc!=10) return 2;
+    if (argc!=8 && argc!=10 && argc!=11) return 2;
     const std::string root=std::string(argv[1])+"/";
     const auto seed=unsigned(std::stoul(argv[2])),field_key=unsigned(std::stoul(argv[3]));
     const int arm=std::stoi(argv[4]),resume=std::stoi(argv[6]),branch=std::stoi(argv[7]);
     const unsigned period=std::stoul(argv[5]);
-    const unsigned layout=argc==10 ? std::stoul(argv[8]) : 0;
-    const unsigned rate=argc==10 ? std::stoul(argv[9]) : 8;
+    const unsigned layout=argc>=10 ? std::stoul(argv[8]) : 0;
+    const unsigned rate=argc>=10 ? std::stoul(argv[9]) : 8;
+    unsigned risk=default_challenge_risk;
+    if (argc==11) {
+        const std::string_view arg(argv[10]);
+        const auto end=arg.data()+arg.size();
+        const auto parsed=std::from_chars(arg.data(),end,risk);
+        if (parsed.ec!=std::errc{} || parsed.ptr!=end || risk>1024) return 2;
+    }
     assert(layout<4 && (!layout || (arm&2)) && (layout>=2 || rate==8));
     assert(arm>=0 && arm<4 && (resume==0 || resume==1 || resume==3));
     assert(!branch || (resume==3 && (branch==1 || branch==2)));
@@ -79,14 +98,14 @@ int main(int argc,char** argv) {
     auto save=[&](int stage) {
         FILE* file=std::fopen((root+"state"+std::to_string(stage)).c_str(),"wbx");
         assert(file);
-        snapshot_d4(file,false,seed,stage,z,w,b,layout,rate);
+        snapshot_d4(file,false,seed,stage,z,w,b,layout,rate,risk);
         assert(!std::fclose(file));
         // Announce a closed native image while the simulation is running.
-        if (argc==10 && stage!=4) std::cout<<"join "<<stage<<std::endl;
+        if (argc>=10 && stage!=4) std::cout<<"join "<<stage<<std::endl;
     };
     if (resume) {
         w.prefix.close();
-        snapshot_d4(stdin,true,seed,resume,z,w,b,layout,rate);
+        snapshot_d4(stdin,true,seed,resume,z,w,b,layout,rate,risk);
         save(resume);
     }
     auto evolve=[&](auto& env) {
@@ -121,7 +140,7 @@ int main(int argc,char** argv) {
         Test test;
         if (branch==1) { test.replace=3; test.from=2; }
         if (branch==2) diagonal::regime=1;
-        const auto c=play(z,env,challenge,384,false,test,w);
+        const auto c=play(z,env,challenge,int(risk),false,test,w);
         diagonal::regime=0;
         w.collect(c);
         assert(z.w.header()[kMutationCount]==mutation && !c.changes.point_changes &&

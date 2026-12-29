@@ -132,7 +132,8 @@ def summarize(starts, levels, rows):
                            early={k:sum(z[k]>0 for z in values.values()) for k in ('at512','at2400')},
                            totals={k:sum(z[k] for z in values.values()) for k in COUNTS})
         report=measure(ends['intact'],ends['latest'])
-        contrast=r.assist.contrast(ends['intact'],ends['latest'],None,False)
+        family=1 if len(levels)<len(LEVELS) and p==min(levels) else None
+        contrast=r.assist.contrast(ends['intact'],ends['latest'],family,False)
         r.require(contrast['wins']==report['fn'] and contrast['losses']==report['fp'],'investigator')
         out[str(p)]=dict(**totals,investigator=report,intact_minus_latest=contrast)
     choice=choose({p:out[str(p)]['intact']['alive'] for p in levels},n) if len(levels)==len(LEVELS) else min(levels)
