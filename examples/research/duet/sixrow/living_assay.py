@@ -8,6 +8,19 @@ isolated diagnostic references) inside isolated living copies with:
   ``sham`` vs ``reset`` interventions, never mutating the parent trajectory).
 - Full 3 x 3 cross: ``voluntary`` / ``forced_gather`` / ``scrambled`` x
   ``ABA`` / ``BAB`` / ``steady``.
+- Explicit representability enforcement (Item 3): every positive control paired
+  with an evolutionary experiment must be representable by that experiment's
+  inherited architecture (``j < i`` vs ``j <= i``), input mode
+  (``native_energy`` vs ``external_signed_evidence``), and native 7-action
+  decision rule. Any reference using extra capabilities (e.g., ``j <= i``
+  self-loop during a ``j < i`` run, or ``adaptive`` / ``ref_pol``) is
+  segregated under ``external_diagnostic_references`` with
+  ``representable_by_evolving_arm=False``.
+- Explicit input disclosure (Item 5): the signed-evidence 3 x 3 assay feeds
+  ``x = 127 * cue * obs_fb`` (``externally_supplied_computation=True``), which
+  does NOT exist in native W32 / ``mem::Net`` controller inputs.
+- Explicit separation of ``scientific_sha256`` from ``execution_metadata``
+  (Item 8).
 - Explicit separation of ``exploration``, ``update``, ``retention``,
   ``application``, and ``physical_benefit`` (net energy + survival + accuracy
   over scheduled opportunities).
@@ -16,6 +29,7 @@ isolated diagnostic references) inside isolated living copies with:
 from __future__ import annotations
 
 from copy import deepcopy
+import time
 from typing import Any
 
 from examples.research.duet.eimf import rev02
@@ -200,12 +214,69 @@ def _make_subject_adapter(subject: dict[str, Any]) -> dict[str, Any]:
 
 
 def make_known_positive_reference() -> dict[str, Any]:
-    """Isolated 1-row (<=6) self-loop reference control for assay calibration."""
+    """Isolated 1-row (<=6) self-loop reference control (external diagnostic, NOT j<i representable)."""
     return {
         "reference_kind": "sixrow_selfloop_positive",
         "label": "ref_sixrow_selfloop_positive_1row",
         "stratum": "reference_known_positive",
         "diagnostic_only": True,
+        "uses_self_connections": True,
+        "input_mode": "external_signed_evidence",
+        "externally_supplied_computation": True,
+        "external_computation": rev02.EXTERNAL_SIGNED_COMPUTATION,
+    }
+
+
+def verify_subject_representability(
+    subject: dict[str, Any],
+    *,
+    arm_self_connections: bool = False,
+    arm_input_mode: str = "external_signed_evidence",
+    arm_max_rows: int = MAX_ROWS,
+) -> dict[str, Any]:
+    """Verify whether a subject/reference is representable by the evolving arm."""
+    require(arm_input_mode in ("native_energy", "external_signed_evidence"), f"invalid arm_input_mode {arm_input_mode!r}")
+    require(1 <= arm_max_rows <= MAX_ROWS, f"invalid arm_max_rows {arm_max_rows}")
+    adapter = _make_subject_adapter(subject)
+    kind = adapter["kind"]
+    uses_self_connections = kind == "sixrow_selfloop_positive"
+    uses_external_table = kind == "diagnostic_adaptive"
+    uses_zero_readout_override = kind.startswith("zero_readout_")
+    uses_native_7action = True
+    subj_input_mode = "external_signed_evidence" if kind != "zero_readout_baseline" else arm_input_mode
+    rows = int(adapter["rows"])
+
+    reasons: list[str] = []
+    if rows > arm_max_rows:
+        reasons.append(f"rows {rows} exceeds arm_max_rows {arm_max_rows}")
+    if uses_self_connections and not arm_self_connections:
+        reasons.append("requires diagonal self-connection (j <= i) while evolving arm is strictly j < i")
+    if uses_external_table:
+        reasons.append("uses isolated diagnostic adaptive ref_pol rule outside evolving mem::Net")
+    if subj_input_mode == "external_signed_evidence" and arm_input_mode == "native_energy":
+        reasons.append("requires externally supplied x=127*cue*obs_fb while evolving arm uses native_energy")
+    if adapter["diagnostic_only"] and kind == "zero_readout_inactive":
+        reasons.append("isolated diagnostic inactive arm")
+    if not uses_native_7action:
+        reasons.append("does not use native 7-action decision rule")
+
+    # Even when structurally representable, a diagnostic-only reference is segregated if any reason exists.
+    representable = (len(reasons) == 0) and (not uses_external_table) and (
+        not (uses_self_connections and not arm_self_connections)
+    )
+    return {
+        "label": adapter["label"],
+        "kind": kind,
+        "rows": rows,
+        "architecture": "j<=i" if uses_self_connections else ("diagnostic_table" if uses_external_table else "j<i"),
+        "uses_self_connections": uses_self_connections,
+        "uses_external_table": uses_external_table,
+        "uses_zero_readout_override": uses_zero_readout_override,
+        "uses_native_7action_rule": uses_native_7action,
+        "input_mode": subj_input_mode,
+        "externally_supplied_computation": (subj_input_mode == "external_signed_evidence"),
+        "representable_by_evolving_arm": representable,
+        "non_representability_reasons": reasons,
     }
 
 
@@ -676,18 +747,48 @@ def run_living_assay_suite(
     subjects: list[dict[str, Any]],
     *,
     include_known_positive: bool = True,
+    paired_positive_controls: list[dict[str, Any]] | None = None,
+    arm_self_connections: bool = False,
+    arm_input_mode: str = "external_signed_evidence",
     dwell: int = 16,
     gap_a: int = 7,
     gap_b: int = 10,
     tail_dwell: int = 16,
     constant_stock: int = CONSTANT_STOCK,
 ) -> dict[str, Any]:
-    """Run controlled-exposure living assay suite across all selected subjects + positive ref."""
-    all_inputs = list(subjects)
+    """Run controlled-exposure living assay suite with strict representability segregation."""
+    t0 = time.perf_counter()
+    # Fail-closed: any explicitly paired positive control MUST be representable by the evolving arm.
+    checked_paired_positives: list[dict[str, Any]] = []
+    for pc in (paired_positive_controls or []):
+        rep = verify_subject_representability(
+            pc,
+            arm_self_connections=arm_self_connections,
+            arm_input_mode=arm_input_mode,
+        )
+        require(
+            rep["representable_by_evolving_arm"],
+            f"paired positive control {rep['label']!r} is NOT representable by evolving arm: "
+            f"{rep['non_representability_reasons']}",
+        )
+        checked_paired_positives.append(pc)
+
+    all_inputs = list(subjects) + checked_paired_positives
     if include_known_positive:
         all_inputs.append(make_known_positive_reference())
-    results = [
-        evaluate_subject_living_matrix(
+    results: list[dict[str, Any]] = []
+    external_diagnostic_refs: list[dict[str, Any]] = []
+    paired_positive_results: list[dict[str, Any]] = []
+    paired_labels = {
+        _make_subject_adapter(pc)["label"] for pc in checked_paired_positives
+    }
+    for subj in all_inputs:
+        rep = verify_subject_representability(
+            subj,
+            arm_self_connections=arm_self_connections,
+            arm_input_mode=arm_input_mode,
+        )
+        res = evaluate_subject_living_matrix(
             subj,
             dwell=dwell,
             gap_a=gap_a,
@@ -695,14 +796,30 @@ def run_living_assay_suite(
             tail_dwell=tail_dwell,
             constant_stock=constant_stock,
         )
-        for subj in all_inputs
-    ]
+        res["representability"] = rep
+        res["representable_by_evolving_arm"] = rep["representable_by_evolving_arm"]
+        results.append(res)
+        if res["label"] in paired_labels:
+            paired_positive_results.append(res)
+        elif (not rep["representable_by_evolving_arm"]) or res["diagnostic_only"]:
+            external_diagnostic_refs.append(res)
+
     evolving_res = [r for r in results if not r["diagnostic_only"] and r["arm"] == "active"]
     diag_res = [r for r in results if r["diagnostic_only"]]
-    body = {
+    scientific_body = {
         "schema": SCHEMA,
         "execution_authority": False,
         "experimental_status": "unqualified",
+        "evolving_arm_contract": {
+            "max_rows": MAX_ROWS,
+            "self_connections": bool(arm_self_connections),
+            "architecture": "j<=i" if arm_self_connections else "j<i",
+            "input_mode": arm_input_mode,
+            "native_7action_decision_rule": True,
+        },
+        "assay_input_mode": "external_signed_evidence",
+        "externally_supplied_computation": True,
+        "external_computation": rev02.EXTERNAL_SIGNED_COMPUTATION,
         "exposure_modes": list(EXPOSURE_MODES),
         "schedule_geometries": list(SCHEDULE_GEOMETRIES),
         "constant_stock": constant_stock,
@@ -710,9 +827,23 @@ def run_living_assay_suite(
         "n_subjects": len(results),
         "n_active_evolving_subjects": len(evolving_res),
         "n_diagnostic_subjects": len(diag_res),
+        "n_paired_representable_positive_controls": len(paired_positive_results),
+        "n_external_diagnostic_references": len(external_diagnostic_refs),
         "active_detached_successes": sum(1 for r in evolving_res if r["detached_success"]),
         "active_embodied_learnings": sum(1 for r in evolving_res if r["embodied_learning"]),
+        "paired_representable_positive_controls": paired_positive_results,
+        "external_diagnostic_references": external_diagnostic_refs,
         "subjects": results,
     }
-    body["sha256"] = digest(body)
-    return body
+    sci_hash = digest(scientific_body)
+    exec_meta = {
+        "elapsed_seconds": time.perf_counter() - t0,
+        "timing_excluded_from_scientific_sha256": True,
+    }
+    return {
+        **scientific_body,
+        "scientific_sha256": sci_hash,
+        "sha256": sci_hash,
+        "execution_metadata": exec_meta,
+        "execution_metadata_sha256": digest(exec_meta),
+    }

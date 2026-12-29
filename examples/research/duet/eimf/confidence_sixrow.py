@@ -34,6 +34,7 @@ from itertools import product
 import json
 import math
 from random import Random
+import time
 
 from . import signed_schedule as sched
 from . import sixrow_accessibility as sa
@@ -41,6 +42,9 @@ from . import yield_bounds
 from .records import digest, integer, require
 
 SCHEMA = "eimf.confidence-sixrow.v1"
+CLASSIFICATION = "diagnostic_only"
+STATUS = "diagnostic"
+PROMOTION_GATE = "Requires emergence via natural evolution and demonstrated benefit in living organisms"
 MAX_ROWS = sa.MAX_ROWS
 EVIDENCE_SCALE = sa.EVIDENCE_SCALE
 DEFAULT_PANELS = 128
@@ -120,9 +124,16 @@ def _spec(
         max_rows=MAX_ROWS,
         zero_hidden_layers=True,
         zero_external_tables=True,
+        classification=CLASSIFICATION,
+        status=STATUS,
+        evolved_through_selection=False,
+        living_benefit_demonstrated=False,
+        promotion_gate=PROMOTION_GATE,
         diagnostic_reference_only=True,
         inside_evolving_population=False,
         execution_authority=False,
+        input_mode="external_signed_evidence",
+        externally_supplied_computation=True,
         uses_sensory_input=uses_sensory_input,
         vote_threshold=vote_threshold,
         max_abs_vote=max_abs_vote,
@@ -522,6 +533,11 @@ def _summarize_standard(spec: dict, panel_rows: list[dict]) -> dict:
     out = dict(
         rows=spec["rows"],
         vote_threshold=spec["vote_threshold"],
+        classification=CLASSIFICATION,
+        status=STATUS,
+        evolved_through_selection=False,
+        living_benefit_demonstrated=False,
+        promotion_gate=PROMOTION_GATE,
         diagnostic_reference_only=True,
         inside_evolving_population=False,
         panels=n_panels,
@@ -576,6 +592,11 @@ def _summarize_costly(spec: dict, gated_rows: list[dict], always_rows: list[dict
     return dict(
         rows=spec["rows"],
         vote_threshold=spec["vote_threshold"],
+        classification=CLASSIFICATION,
+        status=STATUS,
+        evolved_through_selection=False,
+        living_benefit_demonstrated=False,
+        promotion_gate=PROMOTION_GATE,
         diagnostic_reference_only=True,
         inside_evolving_population=False,
         panels=n_panels,
@@ -974,6 +995,7 @@ def build(
     base_seed: int = 20261229,
 ) -> dict:
     """Run the complete <=6-row diagnostic confidence and generalization study."""
+    t0 = time.perf_counter()
     integer(panels, 100, 2000)
     integer(total_ticks, 60, 1024)
     primary, variants = build_reference_circuits()
@@ -991,18 +1013,31 @@ def build(
         require(1 <= spec["rows"] <= MAX_ROWS, "row limit violated")
         require(spec["zero_hidden_layers"] is True, "hidden layers forbidden")
         require(spec["zero_external_tables"] is True, "external tables forbidden")
+        require(spec["classification"] == CLASSIFICATION, "must stay diagnostic_only")
+        require(spec["status"] == STATUS, "must stay diagnostic")
+        require(spec["evolved_through_selection"] is False, "must not claim evolved_through_selection")
+        require(spec["living_benefit_demonstrated"] is False, "must not claim living_benefit_demonstrated")
+        require(spec["promotion_gate"] == PROMOTION_GATE, "missing promotion_gate")
         require(spec["diagnostic_reference_only"] is True, "must stay diagnostic_reference_only")
         require(spec["inside_evolving_population"] is False, "must stay outside evolving population")
         require(spec["execution_authority"] is False, "execution_authority must be False")
 
-    body = dict(
+    scientific_body = dict(
         schema=SCHEMA,
+        classification=CLASSIFICATION,
+        status=STATUS,
+        evolved_through_selection=False,
+        living_benefit_demonstrated=False,
+        promotion_gate=PROMOTION_GATE,
         max_rows=MAX_ROWS,
         zero_hidden_layers=True,
         zero_external_tables=True,
         diagnostic_reference_only=True,
         inside_evolving_population=False,
         execution_authority=False,
+        input_mode="external_signed_evidence",
+        externally_supplied_computation=True,
+        external_computation="x = 127 * cue * obs_fb",
         config=dict(
             panels=panels,
             total_ticks=total_ticks,
@@ -1016,7 +1051,18 @@ def build(
         evaluations=evaluations,
         algebra_and_accessibility=algebra,
     )
-    body["sha256"] = digest(body)
+    sci_hash = digest(scientific_body)
+    exec_meta = dict(
+        elapsed_seconds=time.perf_counter() - t0,
+        timing_excluded_from_scientific_sha256=True,
+    )
+    body = dict(
+        **scientific_body,
+        scientific_sha256=sci_hash,
+        sha256=sci_hash,
+        execution_metadata=exec_meta,
+        execution_metadata_sha256=digest(exec_meta),
+    )
     return body
 
 

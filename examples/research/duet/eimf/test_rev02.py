@@ -17,11 +17,41 @@ def test_schema_and_known_positive_sixrow():
     assert kp["native_positive_triple"] == [0, 5, 5]
     assert kp["native_negative_triple"] == [0, 0, 5]
     assert kp["energy_difference_1row_solves"] is True
+    assert kp["input_mode"] == "external_signed_evidence"
+    assert kp["externally_supplied_computation"] is True
+    assert kp["external_computation"] == "x = 127 * cue * obs_fb"
+    assert kp["native_controller_input"] is False
+    assert kp["self_connections_required"] is True
+    assert kp["representable_in_strict_dag"] is False
 
     ref = rev02.diagnostic_reference_state_table()
     assert ref["diagnostic_reference_only"] is True
     assert ref["inside_evolving_population"] is False
     assert ref["table_bytes"] == 96
+
+
+def test_native_controller_input_verification_and_strict_dag_positive():
+    src = rev02.verify_native_input_absence()
+    assert src["verified_from_source"] is True
+    assert src["bilinear_cue_obs_fb_present_in_native"] is False
+    assert src["signed_harvest_multiplied_by_cue_in_native"] is False
+    assert src["feature_8_overwritten_with_cue_in_native"] is False
+
+    nat = rev02.evaluate_native_controller_inputs()
+    assert nat["input_mode"] == "native_energy"
+    assert nat["externally_supplied_computation"] is False
+    pc = nat["positive_control_strict_dag"]
+    assert pc["rows"] == 2
+    assert pc["self_connections_required"] is False
+    assert pc["representable_in_strict_dag"] is True
+    assert pc["passed"] is True
+    assert pc["lag7_counterfactual_delta"] == 0
+    lw = nat["diagonal_loop_lag7_witness"]
+    assert lw["rows"] == 1
+    assert lw["self_connections_required"] is True
+    assert lw["representable_in_strict_dag"] is False
+    assert lw["externally_supplied_computation"] is False
+    assert lw["lag7_counterfactual_delta"] > 0
 
 
 def test_negative_control_fixed_slope_impossible():
@@ -123,6 +153,29 @@ def test_calibration_100_panels_all_11_shortcuts_and_positives():
     assert ref["families"]["interventions"]["rate"] == 1.0
     assert ref["families"]["matched_recent_history"]["hits"] == 0
     assert ref["overall"]["hits"] == 0
+
+    # Item 5: native vs externally supplied signed evidence separation.
+    nat = cal["native_controller_inputs"]
+    assert nat["externally_supplied_computation"] is False
+    assert nat["input_mode"] == "native_energy"
+    assert nat["native_input_verification"]["bilinear_cue_obs_fb_present_in_native"] is False
+    assert nat["positive_control_strict_dag"]["lag7_counterfactual_delta"] == 0
+    assert nat["diagonal_loop_lag7_witness"]["lag7_counterfactual_delta"] > 0
+
+    ext = cal["externally_supplied_signed_evidence"]
+    assert ext["externally_supplied_computation"] is True
+    assert ext["external_computation"] == "x = 127 * cue * obs_fb"
+    assert ext["native_controller_input"] is False
+    assert ext["strategies"]["sixrow_known_positive"]["overall"]["hits"] >= 95
+
+    # Item 8: scientific_sha256 separated from execution metadata & byte-identical across runs.
+    assert len(cal["scientific_sha256"]) == 64
+    assert cal["sha256"] == cal["scientific_sha256"]
+    assert "elapsed_seconds" in cal["execution_metadata"]
+    assert cal["execution_metadata"]["timing_excluded_from_scientific_sha256"] is True
+    assert len(cal["execution_metadata_sha256"]) == 64
+    cal2 = rev02.calibrate(n_panels=100, base_seed=50_000)
+    assert cal2["scientific_sha256"] == cal["scientific_sha256"]
 
 
 def test_abstention_when_information_insufficient():

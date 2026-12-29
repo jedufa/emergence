@@ -14,18 +14,36 @@ def study() -> dict:
 
 def test_schema_and_safety_boundaries(study: dict) -> None:
     assert study["schema"] == cs.SCHEMA == "eimf.confidence-sixrow.v1"
+    assert study["classification"] == "diagnostic_only"
+    assert study["status"] == "diagnostic"
+    assert study["evolved_through_selection"] is False
+    assert study["living_benefit_demonstrated"] is False
+    assert study["promotion_gate"] == (
+        "Requires emergence via natural evolution and demonstrated benefit in living organisms"
+    )
     assert study["max_rows"] == 6
     assert study["zero_hidden_layers"] is True
     assert study["zero_external_tables"] is True
     assert study["diagnostic_reference_only"] is True
     assert study["inside_evolving_population"] is False
     assert study["execution_authority"] is False
-    assert len(study["sha256"]) == 64
+    assert study["input_mode"] == "external_signed_evidence"
+    assert study["externally_supplied_computation"] is True
+    assert len(study["scientific_sha256"]) == 64
+    assert study["sha256"] == study["scientific_sha256"]
+    assert "elapsed_seconds" in study["execution_metadata"]
+    assert study["execution_metadata"]["timing_excluded_from_scientific_sha256"] is True
+    assert len(study["execution_metadata_sha256"]) == 64
 
     for group in (study["primary_circuits"], study["variant_circuits"]):
         for name, spec in group.items():
             assert 1 <= spec["rows"] <= 6, f"{name} exceeded 6 rows"
             assert sa.enforce_sixrow(spec["strands"]) == spec["rows"]
+            assert spec["classification"] == "diagnostic_only"
+            assert spec["status"] == "diagnostic"
+            assert spec["evolved_through_selection"] is False
+            assert spec["living_benefit_demonstrated"] is False
+            assert spec["promotion_gate"] == cs.PROMOTION_GATE
             assert spec["zero_hidden_layers"] is True
             assert spec["zero_external_tables"] is True
             assert spec["diagnostic_reference_only"] is True
@@ -45,7 +63,10 @@ def test_fail_closed_validation() -> None:
 def test_determinism_and_seal() -> None:
     a = cs.build(panels=100, total_ticks=96, base_seed=42)
     b = cs.build(panels=100, total_ticks=96, base_seed=42)
-    assert a["sha256"] == b["sha256"]
+    assert a["scientific_sha256"] == b["scientific_sha256"]
+    assert a["sha256"] == b["sha256"] == a["scientific_sha256"]
+    assert a["execution_metadata"]["elapsed_seconds"] != b["execution_metadata"]["elapsed_seconds"]
+    assert a["execution_metadata_sha256"] != b["execution_metadata_sha256"]
     assert a["evaluations"]["primary"]["imperfect_noisy"]["hysteresis"]["active_accuracy_mean"] == (
         b["evaluations"]["primary"]["imperfect_noisy"]["hysteresis"]["active_accuracy_mean"]
     )
@@ -70,6 +91,11 @@ def test_four_families_across_five_regimes(study: dict) -> None:
         for strat, row in table.items():
             assert 1 <= row["rows"] <= 6
             assert row["panels"] == 128
+            assert row["classification"] == "diagnostic_only"
+            assert row["status"] == "diagnostic"
+            assert row["evolved_through_selection"] is False
+            assert row["living_benefit_demonstrated"] is False
+            assert row["promotion_gate"] == cs.PROMOTION_GATE
             assert row["diagnostic_reference_only"] is True
             assert row["inside_evolving_population"] is False
             if regime == "costly_information":

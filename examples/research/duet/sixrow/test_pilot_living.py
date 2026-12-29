@@ -27,6 +27,7 @@ def test_dag_net_matches_native_sixrow_engine_logits():
         arms=["active"],
         rows=6,
         init_rows=4,
+        input_mode="external_signed_evidence",
         ecology=dict(p_bad=0.55, uptake_base=8, carrying_base=80, growth_base=4, wdl_damage=0, jungle_damage_threshold=64),
         batch_width=1,
         dispatch_ticks=16,
@@ -165,6 +166,33 @@ def test_compact_pilot_schema_funnel_isolation_and_contrasts():
     for claim in report["claims"].values():
         assert claim["status"] in {"observed", "unresolved", "falsified"}
     assert report["claims"]["dag_multi_blank_retention_possible"]["status"] == "falsified"
+    assert report["claims"]["evolvable_self_connections_tested_in_pilot"]["status"] == "unresolved"
+
+    # Item 2: corrected pilot interpretation.
+    interp = report["interpretation"]
+    assert interp["topology_tested"] == "j<i"
+    assert interp["self_connections_enabled"] is False
+    assert interp["tested_evolvable_self_connections"] is False
+    assert interp["externally_supplied_computation"] is True
+    assert interp["external_computation"] == "x = 127 * cue * obs_fb"
+    assert interp["does_not_show_sixrow_evolution_fails_with_self_connections"] is True
+
+    # Item 3: representability enforcement & external diagnostic segregation.
+    ext_names = {r["name"] for r in report["external_diagnostic_references"]}
+    assert "ref_sixrow_selfloop_positive_1row" in ext_names
+    assert "arm_adaptive" in ext_names
+    assert "arm_inactive" in ext_names
+    for r in report["external_diagnostic_references"]:
+        assert r["representable_by_evolving_arm"] is False
+
+    # Item 8: deterministic scientific_sha256 separated from execution_metadata.
+    assert len(report["scientific_sha256"]) == 64
+    assert report["sha256"] == report["scientific_sha256"]
+    assert "evolving_build_sha256" in report["execution_metadata"]
+    assert "total_wall_seconds" in report["execution_metadata"]
+    assert "evolving_build_sha256" not in report["scientific_provenance"]
+    assert report["execution_metadata"]["timing_excluded_from_scientific_sha256"] is True
+    assert len(report["execution_metadata_sha256"]) == 64
 
     # Selected assay subjects include both promising and random_protected strata + diagnostic refs.
     strata = {s["stratum"] for s in subjects}
@@ -172,6 +200,96 @@ def test_compact_pilot_schema_funnel_isolation_and_contrasts():
     assert "random_protected" in strata
     assert "control_baseline" in strata
     assert "diagnostic_adaptive" in strata
+
+
+def test_scientific_sha256_byte_identical_across_runs_and_representability_gate():
+    """Item 3 & Item 8: identical scientific_sha256 across runs; reject unrepresentable controls."""
+    r1, s1 = pmod.run_pilot(
+        n_origins=2, horizon_ticks=64, sample_horizons=[0, 64], sample_size=2,
+        backend="cpu", batch_width=2, workers=1, include_diagnostics=True,
+        n_promising_assay=1, n_random_protected_assay=1,
+    )
+    r2, s2 = pmod.run_pilot(
+        n_origins=2, horizon_ticks=64, sample_horizons=[0, 64], sample_size=2,
+        backend="cpu", batch_width=2, workers=1, include_diagnostics=True,
+        n_promising_assay=1, n_random_protected_assay=1,
+    )
+    assert r1["scientific_sha256"] == r2["scientific_sha256"]
+    assert r1["sha256"] == r2["sha256"] == r1["scientific_sha256"]
+    assert r1["execution_metadata"]["total_wall_seconds"] != r2["execution_metadata"]["total_wall_seconds"]
+    assert r1["execution_metadata_sha256"] != r2["execution_metadata_sha256"]
+
+    # Living assay suite hash separation & strict representability segregation.
+    a1 = la.run_living_assay_suite(s1, arm_self_connections=False, arm_input_mode="external_signed_evidence")
+    a2 = la.run_living_assay_suite(s2, arm_self_connections=False, arm_input_mode="external_signed_evidence")
+    assert a1["scientific_sha256"] == a2["scientific_sha256"]
+    assert a1["sha256"] == a2["sha256"] == a1["scientific_sha256"]
+    assert a1["execution_metadata"]["elapsed_seconds"] != a2["execution_metadata"]["elapsed_seconds"]
+    assert a1["execution_metadata_sha256"] != a2["execution_metadata_sha256"]
+    assert a1["externally_supplied_computation"] is True
+    assert a1["external_computation"] == "x = 127 * cue * obs_fb"
+    ext_labels = {r["label"] for r in a1["external_diagnostic_references"]}
+    assert "ref_sixrow_selfloop_positive_1row" in ext_labels
+    for r in a1["external_diagnostic_references"]:
+        assert r["representable_by_evolving_arm"] is False
+
+    # Fail-closed: cannot pair j <= i self-loop control with j < i evolving arm!
+    with pytest.raises(ValueError, match="NOT representable"):
+        la.run_living_assay_suite(
+            [],
+            paired_positive_controls=[la.make_known_positive_reference()],
+            arm_self_connections=False,
+            arm_input_mode="external_signed_evidence",
+        )
+    # Fail-closed: cannot pair external signed-evidence control with native_energy arm!
+    with pytest.raises(ValueError, match="NOT representable"):
+        la.run_living_assay_suite(
+            [],
+            paired_positive_controls=[la.make_known_positive_reference()],
+            arm_self_connections=True,
+            arm_input_mode="native_energy",
+        )
+
+
+def test_self_connection_comparison_native_energy_cuda_and_parity():
+    """Item 4: opt-in native-energy self_connections False vs True comparison with CPU/CUDA parity."""
+    with pytest.raises(ValueError, match="native_energy"):
+        pmod.run_self_connection_comparison(n_origins=2, horizon_ticks=64, input_mode="external_signed_evidence")
+
+    comp = pmod.run_self_connection_comparison(
+        n_origins=4,
+        horizon_ticks=256,
+        backend="cuda",
+        batch_width=4,
+        dispatch_ticks=64,
+        parity_origins=2,
+        parity_ticks=128,
+        input_mode="native_energy",
+        growth_mode="silent_copy",
+    )
+    assert comp["schema"] == "eiel.sixrow_self_connection_comparison.v1"
+    assert comp["input_mode"] == "native_energy"
+    assert comp["externally_supplied_computation"] is False
+    assert comp["native_sensors_unchanged"] is True
+    assert comp["max_rows"] == MAX_ROWS
+    assert len(comp["scientific_sha256"]) == 64
+    assert comp["sha256"] == comp["scientific_sha256"]
+    assert comp["execution_metadata"]["timing_excluded_from_scientific_sha256"] is True
+
+    f_arm = comp["arms"]["self_connections_false"]
+    t_arm = comp["arms"]["self_connections_true"]
+    assert f_arm["architecture"] == "j<i"
+    assert f_arm["diag_nonzero_agents"] == 0
+    assert f_arm["diag_copies"] == 0
+    assert f_arm["lag7_hidden_delta"] == 0
+    assert f_arm["lag7_score_delta"] == 0
+    assert f_arm["lag7_action_delta"] == 0
+    assert t_arm["architecture"] == "j<=i"
+    assert comp["cpu_cuda_parity"]["self_connections_false"]["exact_parity"] is True
+    assert comp["cpu_cuda_parity"]["self_connections_true"]["exact_parity"] is True
+    assert comp["positive_control_checks"]["self_connections_false"]["lag7_hidden_delta"] is False
+    assert comp["positive_control_checks"]["self_connections_false"]["selfloop_witness_rejected_as_external_diagnostic"] is True
+    assert comp["positive_control_checks"]["self_connections_true"]["lag7_hidden_delta"] is True
 
 
 def test_extinction_counts_as_zero_unconditional_yield():

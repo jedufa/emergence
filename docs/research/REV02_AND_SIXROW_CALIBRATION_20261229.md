@@ -11,6 +11,19 @@ This report documents the versioned `REV-02` signed-marker measurement instrumen
 
 ## Part 1: REV-02 Measurement Architecture
 
+### Explicit Input Separation: Native Controller Inputs vs External `cue * obs_fb`
+
+`rev02.verify_native_input_absence()` checks the native W32 / `mem::Net` sources directly (`engine/perf/cuda_full_evolution_v2/native/full_evolution_v2.cu` and `examples/research/duet/experience/cuda/overlay.hpp`):
+
+- **Native `mem::Net::step(x)` input (`overlay.hpp`)**: end-of-tick energy (`field<std::int16_t>(row, kEnergyOffset)[j]`). The bilinear product `x = 127 * cue * obs_fb` does **NOT** exist in native `mem::Net` or W32 `controller_action` inputs.
+- **Native W32 `controller_action` feature 8 (`full_evolution_v2.cu`)**: `clamp_i8(static_cast<int>(scent[site]) / 4 - 16)`. It is **NOT** overwritten with `16 * cue` in native W32.
+- Accordingly, `rev02.calibrate()` separates all results and positive controls into two top-level sections:
+  1. **`native_controller_inputs` (`externally_supplied_computation = False`, `input_mode = "native_energy"`)**:
+     - `native_energy_diff_2row_positive` (`rows = 2 <= 6`, strictly lower-triangular `j < i`, zero self-loops, strand digest `e822a18657d83a93849a05089352974aa874d5d814f134fe1225819957c6a71f`): `h0' = e_t`, `h1' = clip(e_t - h0)`, gather motor `+1` on `h1` with `native_policy_weights(slope=0, other_bias=-32)` (no `feature[8]` cue override). On `[50, 57, 57, 52]`, yields `[('init', 50, [50, 50], +96, 5), ('energy_gain', 57, [57, 7], +96, 5), ('energy_flat', 57, [57, 0], 0, 0), ('energy_loss', 52, [52, -5], -96, 0)]`, and strictly **`lag7_counterfactual_delta = 0`** on `[21, 27, 27, 25, 25, 23, 23]` vs `[27, 27, 27, 25, 25, 23, 23]`.
+     - Isolated `diagonal_loop_lag7_witness` (`rows = 1 <= 6`, `self_connections_required = True`, `representable_in_strict_dag = False`, strand digest `c374d762fcbe554819276ec000922dd3b55ba98dc316db45719508d14d414127`): native energy input only, `sense = +1`, `self = -1`, producing state `[21]` vs `[27]` (`lag7_counterfactual_delta = 6 > 0`) from `[0]` under the same lag-7 replacement.
+  2. **`externally_supplied_signed_evidence` (`externally_supplied_computation = True`, `external_computation = "x = 127 * cue * obs_fb"`, `native_controller_input = False`)**:
+     - Contains the Wave 1 1-row self-loop `sixrow_known_positive` (`97/100`), `negative_control_fixed_slope_impossible`, the 11 shortcut baselines (`0/100`), and `diagnostic_reference_only_state_table` (`96B` lookup table). All entries using `x = 127 * cue * obs_fb` and `feature[8] = 16 * cue` are explicitly reported as **externally supplied preprocessing inputs**, never native controller inputs.
+
 ### Semantics and Three Capability Layers
 
 - Physical signed-marker semantics: `cue in {-1, 0, +1}`, `feedback in {-1, 0, +1}`, actions `rest = 0`, `move = 1..4`, `gather = 5`, `other = 6` (7 native actions `0..6`).
@@ -19,12 +32,12 @@ This report documents the versioned `REV-02` signed-marker measurement instrumen
   2. **Native seven-action (`native_seven_action`)**: Actual 16-entry W32 native feature vector clipped to `[-127, 127]` (`feature[0] = 32` bias, `feature[8] = 16 * cue`), `7 x 16 = 112` integer policy weights, private offsets `96 * sign(h[i]) * motor[i][action]`, and deterministic lowest-action-index tie-breaking (`scores.index(max(scores))`).
   3. **Embodied (`embodied`)**: Independent tick-by-tick physical accounting on a `32 x 32` torus tracking `energy`, `health`, `position`, `gathers`, `moves`, `controller_fees`, `net_intake`, `informative_feedback_steps`, `both_polarities_exposed`, and terminal `alive`/`death_tick`/`death_reason`.
 
-### Known Positive (`<=6` Rows) and Negative Control
+### Known Positive (`<=6` Rows, External Signed-Evidence Preprocessing) and Negative Control
 
-- **6-row known positive (`sixrow_known_positive`)**:
-  - Strictly **`rows = 1 <= 6`**, zero hidden layers, zero external tables.
+- **6-row known positive (`sixrow_known_positive`, `externally_supplied_computation = True`, `self_connections_required = True`, `representable_in_strict_dag = False`)**:
+  - Strictly **`rows = 1 <= 6`**, zero hidden layers, zero external tables; requires diagonal self-loop (`j <= i`) and externally supplied preprocessing input `x = 127 * cue * obs_fb`.
   - Diploid strands: `first = [1, 0, 0, 0, 0, 0, 0, 1, 0, 1]` (`sense = +1`, `gather motor = +1`, `self-loop = +1`), `second = [0] * 10`. Strand digest: `11a03a10ba2bda0e15db06fa1a57d5fb0fdd91cea4830e60b72cf6059f1fe85a`.
-  - Input channel: `x_t = 127 * cue_t * observed_feedback_t` (strictly inside W32's `[-127, 127]` feature range; zero leakage of polarity, switch flags, blank flags, tick, age, or UID).
+  - Input channel (**externally supplied preprocessing, NOT present in native W32 / `mem::Net` inputs**): `x_t = 127 * cue_t * observed_feedback_t` (strictly inside W32's `[-127, 127]` feature range; zero leakage of polarity, switch flags, blank flags, tick, age, or UID).
   - Verified state persistence across odd blank gaps (`pos_state = [1023]` across 19 blanks, `neg_state = [-1009]` across 47 blanks), exact Layer-(b) native seven-action threshold-shift triples (`[0, 5, 5]` positive vs `[0, 0, 5]` negative), and coexistence with the 1-row energy-difference circuit (`[1, 0, 0, 0, 0, 0, 0, 1, 0, -1]`) solving `(45, 50)` vs `(57, 50)`.
 - **Negative control (`negative_control_fixed_slope_impossible`)**:
   - Immediate binary reversal of the two extreme anchors `(-1, +1)` on a fixed-slope legacy linear readout `D(cue, h) = b + 96 * k(h) + 16 * w * cue` is mathematically impossible: polarity `+1` requires `D(+1, h+) > 0 >= D(-1, h+)` (`w > 0`), whereas polarity `-1` requires `D(-1, h-) > 0 >= D(+1, h-)` (`w < 0`).
@@ -41,9 +54,9 @@ Every calibration panel tests 6 families spanning all required controls:
 5. `matched_recent_history`: Paired histories sharing an identical 6-tick recent tail (two `-1` evidence steps followed by four `0` blanks) after opposing 12-step older evidence (`+1` vs `-1`).
 6. `interventions`: Identical disposable copies probed under `sham`, `reset` (internal state zeroed), and `restoration` (saved state restored after zeroing).
 
-## Part 2: Held-Out Calibration Results (100 Panels per Strategy)
+## Part 2: Held-Out Calibration Results (100 Panels per Strategy; `externally_supplied_signed_evidence`)
 
-`base_seed = 50_000`, `n_panels = 100` independent held-out panels per strategy. Confidence intervals and one-sided 95% upper bounds use exact outward-rounded Clopper-Pearson intervals (`yield_bounds.interval`). Abstention counts (`abs`) are `0` across all evaluated panels below; a separate unit test verifies `abstained = True` (`evaluated_probes = 0`, accuracy `None`) when a trace offers fewer than 10 non-blank opportunities.
+`base_seed = 50_000`, `n_panels = 100` independent held-out panels per strategy (`scientific_sha256 = d4f838c628c89723f292b9d5c484c90ca53206c457238d9e7f4702b5b2728338`, strictly excluding `execution_metadata` timings such as `elapsed_seconds` which carry a separate `execution_metadata_sha256`). Confidence intervals and one-sided 95% upper bounds use exact outward-rounded Clopper-Pearson intervals (`yield_bounds.interval`). Abstention counts (`abs`) are `0` across all evaluated panels below; a separate unit test verifies `abstained = True` (`evaluated_probes = 0`, accuracy `None`) when a trace offers fewer than 10 non-blank opportunities.
 
 ### Overall Calibration Summary
 
@@ -172,6 +185,6 @@ These 96-byte lookup-table figures from `controller.hpp` (`12 * states` active e
 
 ## Verification Summary
 
-- Command: `env -u PYTHONPATH <venv-python> -m pytest -q -ra -o addopts= examples/research/duet/eimf/test_rev02.py examples/research/duet/eimf/test_sixrow_accessibility.py`
-- Result: **`11 passed in 13.60s`** (covering schema, known positive `<=6` rows, negative control, EIMF statistics, 3-layer separation, feedback/intervention arms, abstention, all 11 shortcuts on 100 panels each, `sixrow_known_positive` 97/100, `diagnostic_reference_only_state_table` immediate vs multi-step split, 6-row landscape, robustness/overdose, Mendelian/crossover loss, and matched mutation opportunities).
-- Scope note: `REV-02` calibration uses synthetic strategies and held-out `v2_schedule` panels; it does not establish spontaneous evolution, physical fitness, or Qualification.
+- Command: `env -u PYTHONPATH <venv-python> -B -m pytest -q -ra -o addopts='' examples/research/duet/eimf/test_rev02.py examples/research/duet/eimf/test_confidence_sixrow.py`
+- Result: **`14 passed in 42.77s`** (covering schema, native W32 / `mem::Net` source verification confirming absence of `cue * obs_fb`, strict `j < i` 2-row native energy-difference positive control with `lag7_counterfactual_delta = 0`, isolated `j <= i` lag-7 diagonal-loop witness with delta `6`, separation of `native_controller_inputs` vs `externally_supplied_signed_evidence`, `scientific_sha256` determinism and separation from `execution_metadata`, negative control, EIMF statistics, 3-layer separation, feedback/intervention arms, abstention, all 11 shortcuts on 100 panels each, `sixrow_known_positive` `97/100`, and `diagnostic_reference_only_state_table` immediate vs multi-step split). Prior Wave 1 `test_sixrow_accessibility.py` remains untouched.
+- Scope note: `REV-02` calibration uses synthetic strategies and held-out `v2_schedule` panels; the `97/100` signed-evidence positive control uses externally supplied `x = 127 * cue * obs_fb` and a `j <= i` self-loop, so it does not establish native-input accessibility, spontaneous evolution, physical fitness, or Qualification.

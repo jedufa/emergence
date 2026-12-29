@@ -1,4 +1,4 @@
-"""P2 256-origin flagship <=6-row evolutionary pilot with 10-stage funnel.
+"""P2 flagship <=6-row evolutionary pilot with 10-stage funnel and Item 2/3/4/5/8 corrections.
 
 Runs fresh independent origins across the four evolving arms (``active``,
 ``masked``, ``uninformative``, ``baseline``) strictly within ``<= 6``
@@ -7,16 +7,33 @@ computational rows, plus isolated diagnostic references (``inactive``,
 
 Key guarantees:
 - Reuses ``examples.research.duet.sixrow`` durable CUDA/CPU execution.
-- Uses calibrated net-negative bad-marker ecology and decoupled V2 signed-marker
-  schedule (verified via ``signed_schedule.audit_leakage``).
-- Preregisters a deterministic protected random subset (>= 20% of origins).
-- Evaluates sampled descendants offline using the exact strictly lower-triangular
-  ``experience/cuda/genes.hpp`` ``mem::Net`` semantics (never adding undeclared
-  self-loops!) and Wave 1 ``rev02.py`` held-out families.
-- Counts natural extinction as ``0`` unconditional yield, technical failure as
-  ``missing``, and computes exact Clopper-Pearson bounds via ``yield_bounds.py``.
-- Reports the complete 10-stage transition funnel and identifies the first
-  blocked transition honestly (``observed`` / ``unresolved`` / ``falsified``).
+- Item 2 (corrected interpretation): Wave 2's 256-origin pilot evolved on a
+  strictly lower-triangular topology lacking self-connections (``j < i``,
+  ``self_connections=False``) using externally supplied ``x = 127 * cue * obs_fb``,
+  whereas the diagnostic references (``ref_sixrow_selfloop_positive_1row`` with
+  ``j <= i`` and ``adaptive`` with ``ref_pol``) could use self-connections /
+  persistent state. Therefore that pilot did NOT test evolvable self-connections
+  within 6 rows and MUST NOT be interpreted as showing 6-row evolution fails
+  when self-connections are evolvable.
+- Item 3 (representability enforcement): Every positive control paired with
+  an evolutionary experiment is verified representable by that arm's actual
+  inherited architecture (``j < i`` vs ``j <= i``), input mode
+  (``native_energy`` vs ``external_signed_evidence``), and native 7-action
+  decision rule via ``contract.validate_positive_control``. Any reference using
+  outside capabilities is segregated under ``external_diagnostic_references``
+  (``representable_by_evolving_arm=False``).
+- Item 4 (opt-in self-connection comparison): ``run_self_connection_comparison``
+  compares ``self_connections=False`` vs ``self_connections=True`` on matched
+  origins under ``input_mode="native_energy"`` (isolated from sensor/motor
+  changes), verifying CPU/CUDA parity, diagonal-loop presence, and lag-7
+  counterfactual sensitivity.
+- Item 5 (input separation): Explicitly distinguishes ``native_energy``
+  (end-of-tick energy, unchanged native ``features[8]`` scent) from legacy
+  ``external_signed_evidence`` (``x = 127 * cue * obs_fb``,
+  ``features[8] = 16 * cue``, ``externally_supplied_computation=True``).
+- Item 8 (hash separation): ``scientific_sha256`` hashes ONLY deterministic
+  scientific content (excluding timings, timestamps, and temp ``build_sha256``),
+  separate from ``execution_metadata`` and ``execution_metadata_sha256``.
 """
 from __future__ import annotations
 
@@ -42,9 +59,11 @@ from . import (
     EVOLVING_ARMS,
     MAX_ROWS,
     arm_metadata,
+    contract as cp,
     make_request,
     preview_schedule,
     run_sixrow_campaign,
+    runner as sr,
 )
 
 SCHEMA = "eiel.sixrow_pilot.v1"
@@ -876,8 +895,15 @@ def run_pilot(
     include_diagnostics: bool = True,
     n_promising_assay: int = 4,
     n_random_protected_assay: int = 4,
+    self_connections: bool = False,
+    input_mode: str = "external_signed_evidence",
+    growth_mode: str = "blank",
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     """Execute the full evolutionary pilot and return ``(report, assay_subjects)``."""
+    require(type(self_connections) is bool, "self_connections must be bool")
+    require(input_mode in cp.INPUT_MODES, f"invalid input_mode {input_mode!r}")
+    require(growth_mode in cp.GROWTH_MODES, f"invalid growth_mode {growth_mode!r}")
+    in_meta = cp.input_mode_metadata(input_mode)
     t0 = time.perf_counter()
     origins = build_origin_ids(n_origins, base_origin=base_origin, stride=origin_stride)
     protected = select_protected_origins(
@@ -915,6 +941,9 @@ def run_pilot(
         schedule_seed=schedule_seed,
         schedule=sched_cfg,
         ecology=eco_cfg,
+        self_connections=self_connections,
+        input_mode=input_mode,
+        growth_mode=growth_mode,
         batch_width=min(batch_width, max(1, n_origins * len(EVOLVING_ARMS))),
         dispatch_ticks=min(dispatch_ticks, horizon_ticks),
         backend=backend,
@@ -948,6 +977,9 @@ def run_pilot(
             schedule_seed=schedule_seed,
             schedule=sched_cfg,
             ecology=eco_cfg,
+            self_connections=self_connections,
+            input_mode=input_mode,
+            growth_mode=growth_mode,
             batch_width=min(batch_width, max(1, n_origins * len(DIAGNOSTIC_ARMS))),
             dispatch_ticks=min(dispatch_ticks, horizon_ticks),
             backend=backend,
@@ -1223,24 +1255,104 @@ def run_pilot(
     p_be = eco_cal.breakeven_spoilage_prob(u_base)
     require(adv_bad < 0.0, f"pilot ecology must be net-negative on bad marker, got {adv_bad}")
 
-    # Honest status labels (never overclaim!).
+    # Item 3: Enforce positive-control representability against this arm's exact architecture/input.
+    paired_representable_controls: list[dict[str, Any]] = []
+    external_diagnostic_refs: list[dict[str, Any]] = []
+    candidate_controls = [
+        cp.native_energy_diff_2row_control(),
+        cp.native_energy_selfloop_1row_control(),
+        {
+            "name": "ref_sixrow_selfloop_positive_1row",
+            "rows": 1,
+            "strand_a": [1, 0, 0, 0, 0, 0, 0, 1, 0, 1],
+            "strand_a_size": 1,
+            "strand_b": [0] * 10,
+            "strand_b_size": 1,
+            "input_mode": "external_signed_evidence",
+            "self_connections_required": True,
+            "externally_supplied_computation": True,
+            "native_sensors_unchanged": False,
+            "uses_external_cue_product": True,
+            "uses_native_controller_action": True,
+            "uses_external_tables": False,
+        },
+    ]
+    for ctrl in candidate_controls:
+        try:
+            rep = cp.validate_positive_control(
+                ctrl,
+                self_connections=self_connections,
+                input_mode=input_mode,
+                max_rows=MAX_ROWS,
+            )
+            paired_representable_controls.append({
+                "name": ctrl["name"],
+                "representable_by_evolving_arm": True,
+                "representability": rep,
+            })
+        except ValueError as exc:
+            external_diagnostic_refs.append({
+                "name": ctrl["name"],
+                "representable_by_evolving_arm": False,
+                "diagnostic_only": True,
+                "reason": str(exc),
+                "input_mode": ctrl["input_mode"],
+                "self_connections_required": ctrl["self_connections_required"],
+            })
+    if include_diagnostics:
+        for d_arm in DIAGNOSTIC_ARMS:
+            external_diagnostic_refs.append({
+                "name": f"arm_{d_arm}",
+                "representable_by_evolving_arm": False,
+                "diagnostic_only": True,
+                "reason": (
+                    "Isolated diagnostic adaptive ref_pol rule outside evolving mem::Net"
+                    if d_arm == "adaptive"
+                    else "Isolated diagnostic inactive arm (zero readout override)"
+                ),
+            })
+
+    # Honest status labels (Item 2 corrected interpretation — never overclaim!).
     active_gen_rate = active_gen_hits / n_origins
     active_vs_masked_surv = contrasts["active_vs_masked"]["metrics"]["survived"]["mean"]
     active_vs_masked_good = contrasts["active_vs_masked"]["metrics"]["good_gather_rate"]["mean"]
+    tested_self_loops = bool(self_connections)
     claims = {
         "spontaneous_sixrow_generalization_observed": {
             "status": "observed" if active_gen_hits > 0 else "unresolved",
             "detail": (
                 f"{active_gen_hits}/{n_origins} active origins passed full 6-family REV-02 generalization "
                 f"(95% one-sided upper bound = {arm_summaries['active']['funnel_chained_cp']['generalization']['one_sided_upper_95']:.6f}). "
-                "Zero hits cannot rule out rare rates below the upper bound."
+                f"self_connections={self_connections}, input_mode={input_mode!r}. "
+                + (
+                    "Because self_connections=False (strictly j < i) and input_mode used external cue*obs_fb, "
+                    "this pilot did NOT test evolvable self-connections within 6 rows and MUST NOT be interpreted "
+                    "as showing 6-row evolution fails when self-connections are evolvable."
+                    if not tested_self_loops
+                    else "Zero hits cannot rule out rare rates below the upper bound."
+                )
             ),
         },
         "dag_multi_blank_retention_possible": {
-            "status": "falsified",
+            "status": "falsified" if not tested_self_loops else "unresolved",
             "detail": (
-                "experience/cuda/genes.hpp mem::Net is strictly lower-triangular (j < i, max rows=6); "
-                "all hidden units deterministically decay to 0 after <= 5 consecutive blank ticks."
+                "Strictly lower-triangular mem::Net (j < i, self_connections=False, max rows=6) deterministically "
+                "decays to 0 after <= 5 consecutive blank ticks. This applies ONLY to the self-connection-free "
+                "j < i topology, NOT to 6-row controllers with evolvable diagonal self-connections (j <= i)."
+                if not tested_self_loops
+                else "self_connections=True (j <= i) enables persistent diagonal state; see lag7 counters."
+            ),
+        },
+        "evolvable_self_connections_tested_in_pilot": {
+            "status": "observed" if tested_self_loops else "unresolved",
+            "detail": (
+                "self_connections=True was enabled in this run."
+                if tested_self_loops
+                else (
+                    "self_connections=False (j < i). The Wave 2 256-origin pilot did NOT test evolvable "
+                    "self-connections within 6 rows; diagnostic references (ref_sixrow_selfloop_positive_1row "
+                    "with j <= i and adaptive with ref_pol) had capabilities outside the evolving arm."
+                )
             ),
         },
         "active_survival_edge_over_masked": {
@@ -1259,6 +1371,7 @@ def run_pilot(
             "status": (
                 "observed"
                 if include_diagnostics
+                and input_mode == "external_signed_evidence"
                 and contrasts["diagnostic_adaptive_vs_baseline"]["metrics"]["births"]["mean"] > 0
                 and contrasts["diagnostic_adaptive_vs_baseline"]["metrics"]["survived"]["mean"] > 0
                 else "unresolved"
@@ -1268,6 +1381,31 @@ def run_pilot(
                 "adaptive is diagnostic_only outside evolving populations."
             ),
         },
+    }
+
+    interpretation = {
+        "topology_tested": "j<=i" if tested_self_loops else "j<i",
+        "self_connections_enabled": tested_self_loops,
+        "tested_evolvable_self_connections": tested_self_loops,
+        "input_mode": input_mode,
+        "externally_supplied_computation": in_meta["externally_supplied_computation"],
+        "native_sensors_unchanged": in_meta["native_sensors_unchanged"],
+        "external_computation": (
+            rev02.EXTERNAL_SIGNED_COMPUTATION if in_meta["externally_supplied_computation"] else None
+        ),
+        "diagnostic_reference_capability_gap": (
+            "In Wave 2 (self_connections=False, input_mode='external_signed_evidence'), evolving arms used "
+            "strictly lower-triangular j < i networks lacking self-connections, whereas the diagnostic "
+            "references ref_sixrow_selfloop_positive_1row (j <= i self-loop) and adaptive (persistent ref_pol) "
+            "could use self-connections / persistent state."
+        ),
+        "does_not_show_sixrow_evolution_fails_with_self_connections": True,
+        "summary": (
+            "This pilot evolved on j < i networks lacking self-connections and MUST NOT be interpreted "
+            "as showing that 6-row evolution fails when self-connections are evolvable."
+            if not tested_self_loops
+            else "This run enabled evolvable diagonal self-connections (j <= i) within <= 6 rows."
+        ),
     }
 
     # Select descendants for P2 living controlled-exposure assays.
@@ -1281,16 +1419,30 @@ def run_pilot(
     )
 
     total_wall = time.perf_counter() - t0
-    report: dict[str, Any] = {
+    scientific_body: dict[str, Any] = {
         "schema": SCHEMA,
         "execution_authority": False,
         "experimental_status": "unqualified",
         "erg_commissioned": False,
         "max_rows": MAX_ROWS,
+        "self_connections": tested_self_loops,
+        "input_mode": input_mode,
+        "growth_mode": growth_mode,
+        "externally_supplied_computation": in_meta["externally_supplied_computation"],
+        "native_sensors_unchanged": in_meta["native_sensors_unchanged"],
         "architecture_note": (
-            "Evolving controllers use exact experience/cuda/genes.hpp mem::Net "
-            "(strictly lower-triangular j < i, zero self-loops, max delay depth 5 ticks, zero 96B tables)."
+            "Evolving controllers use opt-in j <= i diagonal self-connections within <= 6 rows "
+            "(matching experience/duplication/recurrence)."
+            if tested_self_loops
+            else (
+                "Evolving controllers use strictly lower-triangular j < i mem::Net "
+                "(zero self-loops, max delay depth 5 ticks, zero 96B tables). "
+                "This does NOT test evolvable self-connections within 6 rows."
+            )
         ),
+        "interpretation": interpretation,
+        "paired_representable_positive_controls": paired_representable_controls,
+        "external_diagnostic_references": external_diagnostic_refs,
         "design": {
             "n_origins": n_origins,
             "base_origin": base_origin,
@@ -1301,7 +1453,9 @@ def run_pilot(
             "horizon_ticks": horizon_ticks,
             "sample_horizons": sh,
             "sample_size": sample_size,
-            "backend": backend,
+            "self_connections": tested_self_loops,
+            "input_mode": input_mode,
+            "growth_mode": growth_mode,
             "protected_origins_count": len(protected),
             "protected_fraction": len(protected) / n_origins,
             "min_protected_fraction_required": MIN_PROTECTED_FRACTION,
@@ -1324,18 +1478,13 @@ def run_pilot(
             "toggle_on_blank_accuracy": toggle["accuracy"],
             "toggle_on_blank_shortcut_detected": toggle["shortcut_detected"],
         },
-        "execution_provenance": {
+        "scientific_provenance": {
             "evolving_source_sha256": evol_res["source_sha256"],
             "evolving_semantic_sha256": evol_res["semantic_sha256"],
-            "evolving_build_sha256": evol_res["build_sha256"],
-            "evolving_wall_seconds": evol_res["seconds"]["wall"],
-            "evolving_kernel_seconds": evol_res["seconds"]["execution"],
-            "evolving_world_ticks_per_second": evol_res["world_ticks_per_second"],
+            "evolving_scientific_sha256": evol_res["scientific_sha256"],
             "evolving_physical_world_ticks": evol_res["physical_world_ticks"],
-            "diagnostic_wall_seconds": diag_res["seconds"]["wall"] if diag_res else 0.0,
+            "diagnostic_scientific_sha256": diag_res["scientific_sha256"] if diag_res else None,
             "diagnostic_physical_world_ticks": diag_res["physical_world_ticks"] if diag_res else 0,
-            "offline_scoring_seconds": scoring_seconds,
-            "total_wall_seconds": total_wall,
         },
         "funnel_stages": list(FUNNEL_STAGES),
         "arms": arm_summaries,
@@ -1364,12 +1513,307 @@ def run_pilot(
         ],
     }
     _ = active_gen_rate
-    report["sha256"] = digest(report)
+    sci_hash = digest(scientific_body)
+    exec_meta = {
+        "backend": backend,
+        "workers": workers,
+        "evolving_build_sha256": evol_res["build_sha256"],
+        "evolving_wall_seconds": evol_res["seconds"]["wall"],
+        "evolving_kernel_seconds": evol_res["seconds"]["execution"],
+        "evolving_world_ticks_per_second": evol_res["world_ticks_per_second"],
+        "diagnostic_wall_seconds": diag_res["seconds"]["wall"] if diag_res else 0.0,
+        "offline_scoring_seconds": scoring_seconds,
+        "total_wall_seconds": total_wall,
+        "timing_excluded_from_scientific_sha256": True,
+    }
+    report: dict[str, Any] = {
+        **scientific_body,
+        "scientific_sha256": sci_hash,
+        "sha256": sci_hash,
+        "execution_metadata": exec_meta,
+        "execution_metadata_sha256": digest(exec_meta),
+    }
     return report, assay_subjects
 
 
+# ---------------------------------------------------------------------------
+# Item 4: Opt-in isolated native-energy self-connection comparison runner
+# ---------------------------------------------------------------------------
+
+def run_self_connection_comparison(
+    *,
+    n_origins: int = 64,
+    horizon_ticks: int = 1024,
+    backend: str = "cuda",
+    batch_width: int = 64,
+    dispatch_ticks: int = 64,
+    workers: int = 1,
+    parity_origins: int = 2,
+    parity_ticks: int = 128,
+    input_mode: str = "native_energy",
+    growth_mode: str = "silent_copy",
+    base_origin: int = 1_400_000_009,
+    origin_stride: int = DEFAULT_ORIGIN_STRIDE,
+    field_seed: int = DEFAULT_FIELD_SEED,
+    schedule_seed: int = DEFAULT_SCHEDULE_SEED,
+    ecology: dict[str, Any] | None = None,
+    schedule: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Compare ``self_connections=False`` vs ``True`` under unchanged native energy input."""
+    require(
+        input_mode == "native_energy",
+        "self-connection comparison MUST use input_mode='native_energy' to stay isolated from sensor/motor changes",
+    )
+    require(growth_mode in cp.GROWTH_MODES, f"invalid growth_mode {growth_mode!r}")
+    require(1 <= parity_origins <= n_origins, "parity_origins must be in [1, n_origins]")
+    require(1 <= parity_ticks <= horizon_ticks, "parity_ticks must be in [1, horizon_ticks]")
+    t0 = time.perf_counter()
+    origins = build_origin_ids(n_origins, base_origin=base_origin, stride=origin_stride)
+    eco_cfg = dict(DEFAULT_ECOLOGY)
+    if ecology:
+        eco_cfg.update(ecology)
+    sched_cfg = dict(DEFAULT_SCHEDULE)
+    if schedule:
+        sched_cfg.update(schedule)
+
+    arm_results: dict[str, dict[str, Any]] = {}
+    parity_checks: dict[str, dict[str, Any]] = {}
+    control_checks: dict[str, dict[str, Any]] = {}
+    worlds_map: dict[bool, dict[int, dict[str, Any]]] = {}
+    exec_timings: dict[str, Any] = {}
+
+    for sc_flag in (False, True):
+        key = "self_connections_true" if sc_flag else "self_connections_false"
+        req = make_request(
+            origins=origins,
+            horizon_ticks=horizon_ticks,
+            arms=["active"],
+            rows=MAX_ROWS,
+            init_rows=2,
+            field_seed=field_seed,
+            schedule_seed=schedule_seed,
+            schedule=sched_cfg,
+            ecology=eco_cfg,
+            self_connections=sc_flag,
+            input_mode="native_energy",
+            growth_mode=growth_mode,
+            batch_width=min(batch_width, max(1, n_origins)),
+            dispatch_ticks=min(dispatch_ticks, horizon_ticks),
+            backend=backend,
+            workers=workers,
+            sample_horizons=[0, horizon_ticks],
+            sample_size=2,
+        )
+        res = run_sixrow_campaign(req)
+        require(res["externally_supplied_computation"] is False, "must have zero external computation")
+        require(res["native_sensors_unchanged"] is True, "native sensors must stay unchanged")
+        worlds = res["worlds"]
+        worlds_map[sc_flag] = {int(w["origin"]): w for w in worlds}
+
+        # Aggregate self-connection and lag-7 counterfactual diagnostics.
+        diag_agents = sum(int(w["diag_nonzero_agents"]) for w in worlds)
+        diag_copies = sum(int(w["diag_copies"]) for w in worlds)
+        growth_elig = sum(int(w["growth_eligible"]) for w in worlds)
+        diag_pos = sum(int(w["diag_pos_edges"]) for w in worlds)
+        diag_neg = sum(int(w["diag_neg_edges"]) for w in worlds)
+        lag7_probes = sum(int(w["lag7_probes"]) for w in worlds)
+        lag7_h = sum(int(w["lag7_hidden_delta"]) for w in worlds)
+        lag7_s = sum(int(w["lag7_score_delta"]) for w in worlds)
+        lag7_a = sum(int(w["lag7_action_delta"]) for w in worlds)
+        origins_diag = sum(1 for w in worlds if int(w["diag_nonzero_agents"]) > 0)
+        origins_lag7_h = sum(1 for w in worlds if int(w["lag7_hidden_delta"]) > 0)
+        origins_lag7_a = sum(1 for w in worlds if int(w["lag7_action_delta"]) > 0)
+        survived = sum(1 for w in worlds if not w["extinct"])
+        if not sc_flag:
+            require(
+                diag_agents == 0 and diag_copies == 0 and lag7_h == 0 and lag7_s == 0 and lag7_a == 0,
+                "self_connections=False must have strictly zero diagonal loops and lag-7 deltas",
+            )
+        arm_results[key] = {
+            "self_connections": sc_flag,
+            "architecture": "j<=i" if sc_flag else "j<i",
+            "input_mode": "native_energy",
+            "growth_mode": growth_mode,
+            "externally_supplied_computation": False,
+            "native_sensors_unchanged": True,
+            "scientific_sha256": res["scientific_sha256"],
+            "semantic_sha256": res["semantic_sha256"],
+            "n_origins": n_origins,
+            "survived": survived,
+            "survival_cp": _cp_rate(survived, n_origins),
+            "physical_world_ticks": int(res["physical_world_ticks"]),
+            "mean_physical_ticks": sum(int(w["physical_ticks"]) for w in worlds) / n_origins,
+            "mean_births": sum(int(w["births"]) for w in worlds) / n_origins,
+            "mean_good_gather_rate": sum(
+                (w["good_gathers"] / (w["good_gathers"] + w["bad_gathers"]))
+                if (w["good_gathers"] + w["bad_gathers"]) else 0.0
+                for w in worlds
+            ) / n_origins,
+            "mean_net_energy": sum(int(w["intake_sum"] - w["paid"]) for w in worlds) / n_origins,
+            "growth_eligible": growth_elig,
+            "diag_copies": diag_copies,
+            "diag_nonzero_agents": diag_agents,
+            "diag_pos_edges": diag_pos,
+            "diag_neg_edges": diag_neg,
+            "origins_with_diag_nonzero": origins_diag,
+            "lag7_probes": lag7_probes,
+            "lag7_hidden_delta": lag7_h,
+            "lag7_score_delta": lag7_s,
+            "lag7_action_delta": lag7_a,
+            "origins_with_lag7_hidden_delta": origins_lag7_h,
+            "origins_with_lag7_action_delta": origins_lag7_a,
+        }
+        exec_timings[key] = {
+            "backend": backend,
+            "build_sha256": res["build_sha256"],
+            "wall_seconds": res["seconds"]["wall"],
+            "kernel_seconds": res["seconds"]["execution"],
+            "world_ticks_per_second": res["world_ticks_per_second"],
+        }
+
+        # CPU vs CUDA exact parity subset verification.
+        p_origins = origins[:parity_origins]
+        if backend == "cuda":
+            p_req_cuda = make_request(
+                origins=p_origins, horizon_ticks=parity_ticks, arms=["active"], rows=MAX_ROWS, init_rows=2,
+                field_seed=field_seed, schedule_seed=schedule_seed, schedule=sched_cfg, ecology=eco_cfg,
+                self_connections=sc_flag, input_mode="native_energy", growth_mode=growth_mode,
+                batch_width=parity_origins, dispatch_ticks=min(dispatch_ticks, parity_ticks),
+                backend="cuda", workers=1, sample_horizons=[0, parity_ticks], sample_size=2,
+            )
+            p_req_cpu = make_request(
+                origins=p_origins, horizon_ticks=parity_ticks, arms=["active"], rows=MAX_ROWS, init_rows=2,
+                field_seed=field_seed, schedule_seed=schedule_seed, schedule=sched_cfg, ecology=eco_cfg,
+                self_connections=sc_flag, input_mode="native_energy", growth_mode=growth_mode,
+                batch_width=parity_origins, dispatch_ticks=min(dispatch_ticks, parity_ticks),
+                backend="cpu", workers=1, sample_horizons=[0, parity_ticks], sample_size=2,
+            )
+            pr_cuda = run_sixrow_campaign(p_req_cuda)
+            pr_cpu = run_sixrow_campaign(p_req_cpu)
+            exact = pr_cuda["scientific_sha256"] == pr_cpu["scientific_sha256"]
+            require(exact, f"CPU vs CUDA parity mismatch for {key}")
+            parity_checks[key] = {
+                "checked": True,
+                "parity_origins": parity_origins,
+                "parity_ticks": parity_ticks,
+                "exact_parity": exact,
+                "scientific_sha256": pr_cuda["scientific_sha256"],
+            }
+        else:
+            parity_checks[key] = {"checked": False, "reason": "backend!=cuda"}
+
+        # Native representable positive-control verification (Item 3).
+        if not sc_flag:
+            c2 = cp.native_energy_diff_2row_control()
+            ev_rise = sr.evaluate_native_positive_control(
+                c2, self_connections=False, input_mode="native_energy",
+                readings=c2["rising_readings"], prefix_h=c2["prefix_h"],
+                native_scores=[0] * 7,
+            )
+            ev_fall = sr.evaluate_native_positive_control(
+                c2, self_connections=False, input_mode="native_energy",
+                readings=c2["falling_readings"], prefix_h=c2["prefix_h"],
+                native_scores=[0] * 7,
+            )
+            ev_l7 = sr.evaluate_native_positive_control(
+                c2, self_connections=False, input_mode="native_energy",
+                readings=c2["lag7_readings"], prefix_h=c2["lag7_prefix_h"],
+                replace_lag=7, replacement=c2["lag7_readings"][1],
+                origin=2936007318,
+            )
+            require(ev_rise["diag"] == [0, 0] and ev_rise["factual_h"] == [25, 3], "2-row rising state failed")
+            require(ev_fall["factual_h"] == [22, -3], "2-row falling state failed")
+            require(ev_rise["factual_action"] == c2["expected_rising_action"], "2-row rising control failed")
+            require(ev_fall["factual_action"] == c2["expected_falling_action"], "2-row falling control failed")
+            require(ev_l7["used_native_controller_action"] is True and ev_l7["native_features"][8] == -16,
+                    "lag-7 control must use unchanged native controller_action and scent feature[8]")
+            require(ev_l7["hidden_delta"] is False, "j < i control must have zero lag-7 hidden delta")
+            # Confirm 1-row self-loop control is rejected under self_connections=False!
+            rejected = False
+            try:
+                cp.validate_positive_control(
+                    cp.native_energy_selfloop_1row_control(),
+                    self_connections=False, input_mode="native_energy",
+                )
+            except ValueError:
+                rejected = True
+            require(rejected, "self-loop witness must be rejected under self_connections=False")
+            control_checks[key] = {
+                "paired_representable_control": c2["name"],
+                "rising_h": ev_rise["factual_h"],
+                "falling_h": ev_fall["factual_h"],
+                "rising_action": ev_rise["factual_action"],
+                "falling_action": ev_fall["factual_action"],
+                "lag7_hidden_delta": ev_l7["hidden_delta"],
+                "lag7_native_feature_8": ev_l7["native_features"][8],
+                "selfloop_witness_rejected_as_external_diagnostic": rejected,
+            }
+        else:
+            c1 = cp.native_energy_selfloop_1row_control()
+            ev_l7 = sr.evaluate_native_positive_control(
+                c1, self_connections=True, input_mode="native_energy",
+                readings=c1["lag7_readings"], prefix_h=c1["prefix_h"],
+                replace_lag=7, replacement=c1["lag7_readings"][1],
+                native_scores=c1["captured_native_scores"],
+            )
+            require(ev_l7["hidden_delta"] is True, "self-loop witness must show lag-7 hidden delta under True")
+            require(ev_l7["factual_h"] == c1["expected_factual_h"], "unexpected self-loop factual_h")
+            require(ev_l7["altered_h"] == c1["expected_altered_h"], "unexpected self-loop altered_h")
+            control_checks[key] = {
+                "paired_representable_control": c1["name"],
+                "factual_h": ev_l7["factual_h"],
+                "altered_h": ev_l7["altered_h"],
+                "factual_action": ev_l7["factual_action"],
+                "altered_action": ev_l7["altered_action"],
+                "lag7_hidden_delta": ev_l7["hidden_delta"],
+            }
+
+    contrast = paired_contrast(worlds_map[True], worlds_map[False], "self_connections_true - self_connections_false")
+    scientific_body: dict[str, Any] = {
+        "schema": "eiel.sixrow_self_connection_comparison.v1",
+        "execution_authority": False,
+        "experimental_status": "unqualified",
+        "erg_commissioned": False,
+        "max_rows": MAX_ROWS,
+        "input_mode": "native_energy",
+        "growth_mode": growth_mode,
+        "externally_supplied_computation": False,
+        "native_sensors_unchanged": True,
+        "isolated_intervention": "self_connections False (j<i) vs True (j<=i) only; sensors/motor/readout unchanged",
+        "design": {
+            "n_origins": n_origins,
+            "base_origin": base_origin,
+            "origin_stride": origin_stride,
+            "field_seed": field_seed,
+            "schedule_seed": schedule_seed,
+            "horizon_ticks": horizon_ticks,
+            "growth_mode": growth_mode,
+            "ecology": eco_cfg,
+            "schedule": sched_cfg,
+        },
+        "arms": arm_results,
+        "paired_contrast": contrast,
+        "cpu_cuda_parity": parity_checks,
+        "positive_control_checks": control_checks,
+    }
+    sci_hash = digest(scientific_body)
+    exec_meta = {
+        "backend": backend,
+        "arms": exec_timings,
+        "total_wall_seconds": time.perf_counter() - t0,
+        "timing_excluded_from_scientific_sha256": True,
+    }
+    return {
+        **scientific_body,
+        "scientific_sha256": sci_hash,
+        "sha256": sci_hash,
+        "execution_metadata": exec_meta,
+        "execution_metadata_sha256": digest(exec_meta),
+    }
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run P2 256-origin <=6-row evolutionary pilot (+ living assays).")
+    parser = argparse.ArgumentParser(description="Run P2 256-origin <=6-row evolutionary pilot (+ living assays / Item 4 comparison).")
     parser.add_argument("--origins", type=int, default=DEFAULT_N_ORIGINS)
     parser.add_argument("--horizon", type=int, default=DEFAULT_HORIZON)
     parser.add_argument("--backend", choices=("cpu", "cuda"), default="cuda")
@@ -1377,22 +1821,34 @@ def main() -> None:
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--sample-size", type=int, default=DEFAULT_SAMPLE_SIZE)
     parser.add_argument("--with-living-assay", action="store_true")
+    parser.add_argument("--self-connection-comparison", action="store_true")
     parser.add_argument("--out", type=Path, default=None, help="Optional JSON output path (avoid leaving files on /).")
     args = parser.parse_args()
 
-    report, subjects = run_pilot(
-        n_origins=args.origins,
-        horizon_ticks=args.horizon,
-        sample_size=args.sample_size,
-        backend=args.backend,
-        batch_width=args.batch_width,
-        workers=args.workers,
-    )
-    payload: dict[str, Any] = {"pilot": report}
-    if args.with_living_assay:
-        from .living_assay import run_living_assay_suite
+    if args.self_connection_comparison:
+        payload: dict[str, Any] = {
+            "self_connection_comparison": run_self_connection_comparison(
+                n_origins=args.origins,
+                horizon_ticks=args.horizon,
+                backend=args.backend,
+                batch_width=args.batch_width,
+                workers=args.workers,
+            )
+        }
+    else:
+        report, subjects = run_pilot(
+            n_origins=args.origins,
+            horizon_ticks=args.horizon,
+            sample_size=args.sample_size,
+            backend=args.backend,
+            batch_width=args.batch_width,
+            workers=args.workers,
+        )
+        payload = {"pilot": report}
+        if args.with_living_assay:
+            from .living_assay import run_living_assay_suite
 
-        payload["living_assay"] = run_living_assay_suite(subjects)
+            payload["living_assay"] = run_living_assay_suite(subjects)
     text = json.dumps(payload, indent=2, sort_keys=True)
     if args.out is not None:
         args.out.write_text(text, encoding="utf-8")

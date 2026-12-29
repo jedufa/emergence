@@ -2,12 +2,20 @@
 
 ## Scope and Safety Boundary
 
-This report documents the diagnostic-only P3 study implemented in `examples/research/duet/eimf/confidence_sixrow.py` (`SCHEMA = "eimf.confidence-sixrow.v1"`, canonical seal SHA-256 `5aa54c9714215c1fa7cf5f36c18b0b7ab00c3f7a1c7d3bd95b4443dbd6f431d9`) and tested in `examples/research/duet/eimf/test_confidence_sixrow.py`.
+This report documents the **diagnostic-only** P3 study implemented in `examples/research/duet/eimf/confidence_sixrow.py` (`SCHEMA = "eimf.confidence-sixrow.v1"`, canonical `scientific_sha256 = c7d8ef26e2fee79964e0a2418b3f62104f6050dd4382c42907415783929a87a7`, strictly excluding `execution_metadata` timings which carry a separate `execution_metadata_sha256`) and tested in `examples/research/duet/eimf/test_confidence_sixrow.py`.
+
+Explicit classification and promotion gate (stamped on the study output, every circuit spec, and every regime/strategy summary):
+- `classification = "diagnostic_only"`
+- `status = "diagnostic"`
+- `evolved_through_selection = false`
+- `living_benefit_demonstrated = false`
+- `promotion_gate = "Requires emergence via natural evolution and demonstrated benefit in living organisms"`
+- `input_mode = "external_signed_evidence"` (`externally_supplied_computation = true`, `external_computation = "x = 127 * cue * obs_fb"` — externally supplied preprocessing NOT present in native W32 / `mem::Net` controller inputs).
 
 Hard constraints satisfied across every circuit and regime:
-- Strictly `1 <= rows <= 6` in the exact W32 lower-triangular diploid recurrence (`sixrow_accessibility.step_hidden`, `OFFSETS = (0, 10, 22, 36, 52, 70, 90)`, `STATE_CLIP = 1023`, `ALLELE_MIN/MAX = -3/+3`).
+- Strictly `1 <= rows <= 6` in the exact W32 lower-triangular diploid recurrence (`sixrow_accessibility.step_hidden`, `OFFSETS = (0, 10, 22, 36, 52, 70, 90)`, `STATE_CLIP = 1023`, `ALLELE_MIN/MAX = -3/+3`). Note topology split: `hysteresis` (`hyst6_35`) and `hyst6_35_t1` are strictly `j < i` (finite windows), whereas `fixed_counter`, `timer`, `hyst2_iir`, and `hyst6_anc_t2` use `j <= i` diagonal self-connections.
 - Zero hidden layers, zero external lookup tables, and `execution_authority = False`.
-- Every constructed circuit is strictly **diagnostic/analytical** (`diagnostic_reference_only = True`, `inside_evolving_population = False`). No confidence update formula is programmed into evolving organisms, and these results make **no claim** that natural evolution discovers these circuits.
+- Every constructed circuit is strictly **diagnostic/analytical** (`diagnostic_reference_only = True`, `inside_evolving_population = False`). No confidence update formula is programmed into evolving organisms, and these results make **no claim** that natural evolution discovers these circuits or that they confer benefit in living organisms.
 - All five regimes use decoupled `eimf.signed-marker-schedule.v2` schedules verified clean by `signed_schedule.audit_leakage`. Existing V1 files (`controller.hpp`, `d2.py`, `full_evolution_v2.cu`) remain untouched.
 
 ## Diagnostic Reference Families (`<= 6` Rows)
@@ -136,6 +144,8 @@ Two explicit protocols separate sampling cost from saturation drag:
 
 ## Status and Limitations
 
-- **Status:** `technically verified` (deterministic diagnostic characterization of `<= 6`-row W32 reference circuits on decoupled V2 signed-marker schedules).
-- **Explicit non-claims:** Detached scalar signed-evidence evaluation does not establish embodied foraging benefit, natural evolutionary accessibility without intermediate selection, or discovery rate in live populations. Results apply strictly to the four named diagnostic families and three separated algebraic variants; no external state table or pre-programmed confidence formula enters any evolving population.
-- **Reproducibility:** run `./tools/bin/emergence-python -B -m pytest -q -o addopts='' examples/research/duet/eimf/test_confidence_sixrow.py`.
+- **Classification / Status:** `classification = "diagnostic_only"`, `status = "diagnostic"`, `evolved_through_selection = false`, `living_benefit_demonstrated = false`.
+- **Promotion gate:** `Requires emergence via natural evolution and demonstrated benefit in living organisms`.
+- **Deterministic hash separation:** `scientific_sha256` (`c7d8ef26e2fee79964e0a2418b3f62104f6050dd4382c42907415783929a87a7`, aliased as `sha256`) covers only deterministic scientific outputs; `execution_metadata` (`elapsed_seconds`) is sealed separately under `execution_metadata_sha256`.
+- **Explicit non-claims:** Detached scalar externally supplied signed-evidence evaluation (`x = 127 * cue * obs_fb`) does not establish native-input accessibility, embodied foraging benefit, natural evolutionary accessibility without intermediate selection, or discovery rate in live populations. Results apply strictly to the four named diagnostic families and three separated algebraic variants; no external state table or pre-programmed confidence formula enters any evolving population.
+- **Reproducibility:** run `env -u PYTHONPATH <venv-python> -B -m pytest -q -o addopts='' examples/research/duet/eimf/test_confidence_sixrow.py`.

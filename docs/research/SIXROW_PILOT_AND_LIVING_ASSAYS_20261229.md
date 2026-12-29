@@ -1,13 +1,18 @@
-# P2 Six-Row Evolutionary Pilot (256 Origins) and Living Controlled-Exposure Assays (2026-12-29)
+# P2 Six-Row Evolutionary Pilot (256 Origins), Living Assays, and Self-Connection Comparison (2026-12-29)
 
-This report documents the P2 flagship **256-origin** evolutionary pilot strictly within the W32 **six-row maximum computational brain constraint** (`examples/research/duet/sixrow/pilot.py`, schema `eiel.sixrow_pilot.v1`, canonical SHA-256 `29c343e1b2a5ef851860313a8b62eb9899486657a5c342a4366a5e877b3153f0`) and the paired constant-stock living controlled-exposure assays (`examples/research/duet/sixrow/living_assay.py`, schema `eiel.sixrow_living_assay.v1`, canonical SHA-256 `9b73259da080cc744e5db1a779b67cbdab67c67740fbc957fe2e5a63100bf58d`).
+This report documents:
+1. The Wave 2 **256-origin** evolutionary pilot (`examples/research/duet/sixrow/pilot.py`, schema `eiel.sixrow_pilot.v1`, legacy Wave 2 mixed hash `29c343e1b2a5ef851860313a8b62eb9899486657a5c342a4366a5e877b3153f0`) and paired constant-stock living controlled-exposure assays (`examples/research/duet/sixrow/living_assay.py`, schema `eiel.sixrow_living_assay.v1`, Wave 2 scientific hash `9b73259da080cc744e5db1a779b67cbdab67c67740fbc957fe2e5a63100bf58d`), updated with **corrected interpretation (Item 2), representability enforcement (Item 3), input-mode disclosure (Item 5), and deterministic `scientific_sha256` separation from `execution_metadata` (Item 8)**.
+2. An isolated opt-in **64-origin × 1,024-tick CUDA comparison** (`run_self_connection_comparison`, schema `eiel.sixrow_self_connection_comparison.v1`, **`scientific_sha256 = 334d18eeaf0e8319b0237ece5cd08690e4b1d014cf463a342c17d2a91b474aa8`**) comparing `self_connections=False` (`j < i`) vs `self_connections=True` (`j <= i`) on **unchanged native energy inputs** (`input_mode = "native_energy"`, `growth_mode = "silent_copy"`, **Item 4**).
 
-## Architectural Constraints and Scientific Finding
+## Architectural Constraints, Input Disclosure, and Corrected Interpretation
 
 - Every evolving computational controller is strictly constrained to **`0 <= rows <= 6`** (initialized at `init_rows = 2`, capped at `max_rows = 6`, zero hidden layers, zero external 96-byte state tables, `ref_pol == 0` across evolving arms).
-- The diagnostic references (`inactive`, `adaptive`, and the 1-row self-loop calibration control `sixrow_known_positive`) are isolated with **`diagnostic_only = True`** (`inside_evolving_population = False` for `inactive`/`adaptive`) and executed in a separate campaign pass outside evolving reference populations.
+- **Corrected pilot interpretation (Item 2):** The Wave 2 256-origin pilot evolved on a **strictly lower-triangular topology lacking self-connections (`j < i`, `self_connections = False`)** and used **externally supplied `x = 127 * cue * obs_fb` (`features[8] = 16 * cue`, `externally_supplied_computation = True`)**, whereas the diagnostic references (`ref_sixrow_selfloop_positive_1row` with `j <= i` and `adaptive` with persistent `ref_pol`) could use self-connections / persistent state. Therefore, **the Wave 2 pilot did NOT test evolvable self-connections within 6 rows and MUST NOT be interpreted as showing that 6-row evolution fails when self-connections are evolvable.**
+- **Representability enforcement (Item 3):** Both `pilot.py` and `living_assay.py` verify every candidate positive control against the evolving arm's actual inherited architecture (`j < i` vs `j <= i`), input mode (`native_energy` vs `external_signed_evidence`), and native 7-action decision rule (`contract.validate_positive_control` / `living_assay.verify_subject_representability`). Any reference using capabilities outside the evolving arm (such as `ref_sixrow_selfloop_positive_1row` during a `j < i` run, `adaptive`, or `inactive`) is segregated under **`external_diagnostic_references`** (`representable_by_evolving_arm = False`). Attempting to pass an unrepresentable reference into `paired_positive_controls` fails closed with `ValueError`.
+- **External `cue * obs_fb` disclosure (Item 5):** The bilinear input `x = 127 * cue * obs_fb` and `features[8] = 16 * cue` used by Wave 2's signed-marker pilot and 3×3 living assay are **externally supplied preprocessing inputs** NOT present in native W32 / `mem::Net` controller inputs (`overlay.hpp` feeds end-of-tick energy; `full_evolution_v2.cu` sets `features[8] = clamp_i8(scent[site] / 4 - 16)`).
+- **Hash separation (Item 8):** Updated `pilot.py`, `living_assay.py`, and `run_self_connection_comparison` emit `scientific_sha256` (aliased as `sha256`) over **deterministic scientific fields only**, strictly excluding `elapsed_seconds`, wall/kernel timings, throughput, timestamps, and temp `build_sha256`, which are placed in `execution_metadata` (`execution_metadata_sha256`). (The historical Wave 2 string `29c343e1...` mixed timings and temp `build_sha256` prior to Item 8.)
 - All outputs carry `execution_authority = False`, `experimental_status = "unqualified"`, and `erg_commissioned = False`. No historical V1 or Wave 1 file was modified.
-- **Exact `mem::Net` representation finding (`experience/cuda/genes.hpp`):** Inspection and bit-for-bit Python-vs-C++ verification confirm that the evolving `<=6`-row `mem::Net` inside `examples/research/duet/sixrow/sixrow_engine.hpp` is **strictly lower-triangular** (`j < i`, zero diagonal self-loops). Consequently, every hidden unit deterministically decays to `0` after at most `rows` consecutive blank ticks (`x = 0`), capping blank retention at **`max_blank_retention_ticks <= 5`** for `rows <= 6`. This strictly falsifies multi-blank retention across `>= 6`-tick gaps (including all REV-02 `mixed_parity_gaps`: `(8, 12)`, `(8, 19)`, `(11, 12)`, `(19, 47)`) for the current strictly lower-triangular `mem::Net` topology.
+- **Exact `j < i` `mem::Net` decay finding (`experience/cuda/genes.hpp`):** With `self_connections = False` (`j < i`, zero diagonal self-loops), every hidden unit deterministically decays to `0` after at most `rows` consecutive blank ticks (`max_blank_retention_ticks <= 5` for `rows <= 6`). This falsifies multi-blank retention (`>= 6`-tick gaps) **strictly for the `j < i` topology lacking self-connections**, NOT for `j <= i` controllers with evolvable self-connections.
 
 ## Part 1: Registered Pilot Design (256 Fresh Independent Origins)
 
@@ -127,12 +132,39 @@ Selected subjects were evaluated in isolated single-agent living copies with **c
   - `ref_sixrow_selfloop_positive_1row` (`1` row `<= 6` with diagonal self-loop, `diagnostic_only`) achieves **`detached_success = True`** (`f-s_mid = +0.50`, `f_ret = True`) and **`embodied_learning = False`** (`detached_only_no_physical_benefit`) because the fixed native linear cue slope (`slope = 7`, `7*16 = 112 > 96`) prevents binary reversal of the `(-1, +1)` anchors.
   - Across **8** sampled `active` evolving descendants (`4` promising + `4` random protected): **`0 / 8` detached success, `0 / 8` embodied learning**. Four (`3` promising, `1` random protected) display short-horizon `reactive_without_blank_retention` (notably `active_o1300032291_u10227_t4096` reaches `v_acc = 0.594` and `v-s_anc = +0.25`, yet loses both blank retention and net energy `−48.5` vs `−48.0`). Note the `uninformative` representative also produced `reactive_without_blank_retention` (`v_acc = 0.583`, `f_ret = False`), proving reactive response does not require informative evolutionary feedback.
 
+## Part 6: Item 4 — Opt-In Isolated Native-Energy Self-Connection Comparison (`64` Origins × `1,024` Ticks, CUDA)
+
+`pilot.run_self_connection_comparison(n_origins=64, horizon_ticks=1024, backend="cuda", batch_width=64, dispatch_ticks=64, parity_origins=2, parity_ticks=128, input_mode="native_energy", growth_mode="silent_copy")` compares `self_connections = False` (`j < i`) against `self_connections = True` (`j <= i`, matching `examples/research/duet/experience/duplication/recurrence/`) on matched fresh origins (`1400000009..1400063576`), strictly isolated from any sensory or motor change (`input_mode = "native_energy"`, `externally_supplied_computation = False`, `native_sensors_unchanged = True`, unchanged `features[8]` scent).
+
+- **Deterministic hash verification (Item 8):** Two independent runs produced byte-identical **`scientific_sha256 = 334d18eeaf0e8319b0237ece5cd08690e4b1d014cf463a342c17d2a91b474aa8`** while `execution_metadata_sha256` differed (`4a514781...` vs `1bfb59e6...`; `45.14s` wall).
+- **Exact CPU == CUDA parity (`2` origins × `128` ticks):**
+  - `self_connections = False`: **`exact_parity = True`** (`scientific_sha256 = 77797f985d9534f2b4057b95b2e9c4dc5d6525c4338dca6733e1588d6a34bd78`).
+  - `self_connections = True`: **`exact_parity = True`** (`scientific_sha256 = 4b03f144e6e20c94fa12cdaaf7c2c05fe0746183aab09a4d8d7d9b958e4935a0`).
+- **Representable positive controls (Item 3):**
+  - Under `self_connections = False`: `native_energy_diff_2row` verified (`rising_h = [25, 3] -> action 5`, `falling_h = [22, -3] -> action 0`, `lag7_hidden_delta = False`, `lag7_native_feature_8 = -16`); `native_energy_selfloop_1row_lag7` rejected as unrepresentable (`selfloop_witness_rejected_as_external_diagnostic = True`).
+  - Under `self_connections = True`: `native_energy_selfloop_1row_lag7` verified (`factual_h = [-2] -> action 5`, `altered_h = [4] -> action 0`, `lag7_hidden_delta = True`).
+
+| Arm (`input_mode = "native_energy"`, `growth_mode = "silent_copy"`) | Arch. | Survival (`k/64`, CP95) | Mean Phys. Ticks | Mean Births | Mean Good Gather | Mean Net E | `growth_elig.` | `diag_copies` | `diag_nonzero` (origins) | `diag +/-` edges | `lag7` probes | `lag7` hidden Δ (origins) | `lag7` score Δ | `lag7` action Δ (origins) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `self_connections = False` | `j < i` | 32/64 (50.00%, [37.23%, 62.77%]) | 811.7 | 377.8 | 0.8798 | 80,679.3 | 1,038 | **0** | **0** (0/64) | 0 / 0 | 1,776,596 | **0** (0/64) | **0** | **0** (0/64) |
+| `self_connections = True` | `j <= i` | 42/64 (65.63%, [52.70%, 77.05%]) | 877.4 | 712.7 | 0.8748 | 129,600.7 | 1,807 | **1,439** | **6,256** (42/64) | 5,065 / 6,669 | 2,951,703 | **1,968,338** (64/64) | **71,877** | **51,582** (64/64) |
+
+**Paired contrast (`self_connections_true - self_connections_false`, `n = 64` matched origins, exploratory / `unqualified`):**
+- `survived`: `+0.1563` (`95% CI [-0.0025, +0.3150]`, `19/36/9` — **unresolved**, CI crosses zero).
+- `physical_ticks`: `+65.70` (`[-7.20, +138.60]`, `25/23/16` — **unresolved**).
+- `births`: `+334.86` (`[+154.58, +515.14]`, `42/0/22`).
+- `controller_mutations`: `+137.97` (`[+57.76, +218.18]`, `43/0/21`).
+- `net_energy`: `+48,921.38` (`[+21,608.30, +76,234.45]`, `46/0/18`).
+- `good_gather_rate`: `−0.0050` (`[-0.0147, +0.0047]`, `29/0/35` — **unresolved**).
+- Interpretation: Under unchanged native energy inputs, enabling evolvable `j <= i` diagonal self-connections cleanly produces inherited loops and lag-7 temporal sensitivity (`51,582` altered actions across `64/64` origins vs strictly `0` when disabled). Survival and gather-purity differences remain unresolved at `n = 64 × 1,024` ticks; this bounded preview does not establish Qualification or durable adaptive generalization.
+
 ## Honest Status Summary
 
 | Claim | Status | Basis |
 |---|---|---|
-| `spontaneous_sixrow_generalization_observed` | **`unresolved`** | `0 / 256` active origins passed 6-family REV-02 generalization (exact one-sided 95% Clopper-Pearson upper bound `1.1634%`). Zero hits cannot rule out rare rates below `1.16%`. |
-| `dag_multi_blank_retention_possible` | **`falsified`** | `experience/cuda/genes.hpp` `mem::Net` is strictly lower-triangular (`j < i`, `rows <= 6`); all units deterministically decay to `0` after `<= 5` consecutive blanks (`0 / 1,536` worlds retained across 6 blanks). |
+| `spontaneous_sixrow_generalization_observed` | **`unresolved`** | Wave 2 (`j < i`, `external_signed_evidence`): `0 / 256` active origins passed 6-family REV-02 generalization (exact one-sided 95% CP upper bound `1.1634%`). Did NOT test evolvable self-connections. |
+| `evolvable_self_connections_tested_in_pilot` | **`unresolved`** | Wave 2 ran `self_connections = False` (`j < i`), whereas diagnostic references (`ref_sixrow_selfloop_positive_1row` with `j <= i`, `adaptive` with `ref_pol`) had outside capabilities. Item 4's `64 × 1,024` native-energy comparison now demonstrates evolvable loops and lag-7 sensitivity (`64/64` origins), while survival advantage remains unresolved (`CI [-0.0025, +0.3150]`). |
+| `dag_multi_blank_retention_possible` | **`falsified`** | Strictly lower-triangular `mem::Net` (`j < i`, `self_connections = False`, `rows <= 6`) deterministically decays to `0` after `<= 5` consecutive blanks (`0 / 1,536` worlds retained across 6 blanks). Applies ONLY to `j < i`, NOT to `j <= i` controllers with self-connections. |
 | `active_survival_edge_over_masked` | **`unresolved`** | Paired `active - masked` survival delta `−0.0469` (`[−0.1030, +0.0092]`); `good_gather_rate` `+0.0119` (`[+0.0069, +0.0169]`) coexists with `−289.4` physical ticks. |
 | `ecology_rewards_polarity_tracking` | **`observed`** | Bad-marker gather-minus-rest = `−1.80`; isolated diagnostic `adaptive` achieves `87.89%` survival vs `20.70%` `baseline` (`+6,733` births, `+1,179,217` net energy, `256/256` wins on `good_gather_rate`). |
 
@@ -143,11 +175,14 @@ env -u PYTHONPATH <venv-python> -B -m pytest -q -ra -o addopts='' \
   examples/research/duet/sixrow/test_pilot_living.py
 
 env -u PYTHONPATH <venv-python> -B -m examples.research.duet.sixrow.pilot \
-  --origins 256 --horizon 4096 --backend cuda --batch-width 128 \
-  --sample-size 6 --with-living-assay
+  --self-connection-comparison --origins 64 --horizon 1024 \
+  --backend cuda --batch-width 64
 ```
+
+(`test_pilot_living.py` post-corrections: **`9 passed in 78.00s`**.)
 
 ## Scope and Limitations
 
-- This pilot evaluates the existing strictly lower-triangular `experience/cuda/genes.hpp` `mem::Net` (`<= 6` rows, zero self-loops) paired with native linear policy readout. Testing whether **diagonal self-loops** (matching `sixrow_accessibility.py` / `rev02.sixrow_known_positive`) and/or **gated cue-slope readout** enable spontaneous `<= 6`-row evolution to pass multi-blank retention and full REV-02 generalization requires a separate future experiment outside this directive.
+- The Wave 2 256-origin pilot evaluated strictly lower-triangular `j < i` `mem::Net` (`self_connections = False`) with externally supplied `x = 127 * cue * obs_fb`, so it **cannot** be used to claim that `<= 6`-row evolution fails when self-connections are evolvable.
+- Item 4's `64 × 1,024` CUDA comparison isolates `self_connections` under unchanged `native_energy` inputs and verifies CPU/CUDA parity, loop evolution, and lag-7 sensitivity, but remains an exploratory `unqualified` preview (`n = 64`, survival CI crosses 0). A larger preregistered study is required to resolve long-horizon survival or signed-marker generalization with evolvable self-connections.
 - No qualification, production readiness, or ERG commissioning claim is made.

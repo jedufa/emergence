@@ -6,6 +6,19 @@ exact W32 <= 6-row controller mechanics, separating:
   (b) ``native_seven_action``: actual 16-feature W32 scores and tie-breaking
   (c) ``embodied``: energy, health, movement, upkeep, exposure, and survival
 
+CRITICAL INPUT SEPARATION (Item 5):
+  The bilinear input ``x = 127 * cue * obs_fb`` does NOT exist in native W32 /
+  ``mem::Net`` controller inputs. In ``experience/cuda/overlay.hpp``,
+  ``mem::Net::step(x)`` receives end-of-tick energy
+  (``field<std::int16_t>(row, kEnergyOffset)[j]``), and in
+  ``engine/perf/cuda_full_evolution_v2/native/full_evolution_v2.cu``,
+  ``controller_action`` populates ``features[8] = clamp_i8(scent[site] / 4 - 16)``.
+  Accordingly, ``calibrate()`` separates:
+    - ``native_controller_inputs`` (``externally_supplied_computation=False``)
+    - ``externally_supplied_signed_evidence``
+      (``externally_supplied_computation=True``,
+      ``external_computation="x = 127 * cue * obs_fb"``)
+
 Evolving controllers are strictly constrained to ``1 <= rows <= 6`` with zero
 hidden layers and zero external tables. The 96-byte D2 state-table adaptive
 reference from ``controller.hpp`` is isolated and tagged
@@ -17,7 +30,9 @@ from __future__ import annotations
 
 from collections import Counter
 from dataclasses import dataclass
+from pathlib import Path
 from random import Random
+import time
 
 from . import evidence
 from . import signed_schedule as sched
@@ -26,6 +41,10 @@ from . import yield_bounds
 from .records import digest, integer, require
 
 SCHEMA = "eimf.rev02.signed-marker.v1"
+REPO_ROOT = Path(__file__).resolve().parents[4]
+NATIVE_W32_PATH = REPO_ROOT / "engine/perf/cuda_full_evolution_v2/native/full_evolution_v2.cu"
+NATIVE_OVERLAY_PATH = REPO_ROOT / "examples/research/duet/experience/cuda/overlay.hpp"
+EXTERNAL_SIGNED_COMPUTATION = "x = 127 * cue * obs_fb"
 MAX_ROWS = sa.MAX_ROWS
 REST = 0
 MOVE_ACTIONS = (1, 2, 3, 4)
@@ -63,11 +82,11 @@ PARITY_GAP_PAIRS = ((8, 12), (8, 19), (11, 12), (19, 47))
 # ---------------------------------------------------------------------------
 
 def sixrow_known_positive() -> dict:
-    """1-row (<=6) W32 recurrent signed-evidence integrator; zero tables/hidden layers."""
+    """1-row (<=6) W32 self-loop signed-evidence integrator (EXTERNAL preprocessing input)."""
     first = [0] * sa.OFFSETS[1]
-    first[0] = 1   # sensory weight (+1) on signed evidence x = 127 * cue * obs_feedback
+    first[0] = 1   # sensory weight (+1) on EXTERNAL signed evidence x = 127 * cue * obs_fb
     first[7] = 1   # gather (action 5) motor weight (+1)
-    first[9] = 1   # recurrent self-link (+1)
+    first[9] = 1   # recurrent self-link (+1; requires j <= i, NOT strict j < i DAG)
     second = [0] * sa.OFFSETS[1]
     rows = sa.enforce_sixrow([first, second])
     require(rows == 1 and rows <= MAX_ROWS, "known positive must satisfy 1 <= rows <= 6")
@@ -79,9 +98,154 @@ def sixrow_known_positive() -> dict:
         zero_external_tables=True,
         diagnostic_reference_only=False,
         inside_evolving_population=True,
+        input_mode="external_signed_evidence",
+        externally_supplied_computation=True,
+        external_computation=EXTERNAL_SIGNED_COMPUTATION,
+        native_controller_input=False,
+        self_connections_required=True,
+        representable_in_strict_dag=False,
         gain=GAIN,
         input_scale=EVIDENCE_SCALE,
         strands=[first, second],
+    )
+
+
+def verify_native_input_absence() -> dict:
+    """Verify directly from native W32 / mem::Net source that cue*obs_fb does NOT exist."""
+    overlay_text = NATIVE_OVERLAY_PATH.read_text(encoding="utf-8")
+    w32_text = NATIVE_W32_PATH.read_text(encoding="utf-8")
+    # Locate the remember() body in overlay.hpp.
+    rem_start = overlay_text.index("inline void remember(")
+    rem_body = overlay_text[rem_start:]
+    has_energy_input = "field<std::int16_t>(row,kEnergyOffset)[j];" in rem_body and "a.net.step(x);" in rem_body
+    overlay_has_bilinear = any(
+        tok in overlay_text
+        for tok in ("obs_fb", "cue * obs", "cue*obs", "127 * cue", "127*cue")
+    )
+    # Locate controller_action() body in full_evolution_v2.cu.
+    ca_start = w32_text.index("int controller_action(")
+    ca_end = w32_text.index("return selected;", ca_start)
+    ca_body = w32_text[ca_start:ca_end]
+    has_scent_feat8 = "features[8] = clamp_i8(static_cast<int>(scent[site]) / 4 - 16);" in ca_body
+    ca_has_bilinear = any(
+        tok in ca_body
+        for tok in ("obs_fb", "obs_feedback", "cue * obs", "cue*obs", "127 * cue", "127*cue", "16 * cue")
+    )
+    require(has_energy_input and not overlay_has_bilinear, "unexpected overlay.hpp mem::Net input")
+    require(has_scent_feat8 and not ca_has_bilinear, "unexpected full_evolution_v2.cu controller_action input")
+    return dict(
+        verified_from_source=True,
+        overlay_source="examples/research/duet/experience/cuda/overlay.hpp",
+        native_w32_source="engine/perf/cuda_full_evolution_v2/native/full_evolution_v2.cu",
+        native_mem_net_input="end-of-tick energy (field<std::int16_t>(row,kEnergyOffset)[j])",
+        native_feature_8="clamp_i8(scent[site] / 4 - 16)",
+        signed_harvest_multiplied_by_cue_in_native=False,
+        bilinear_cue_obs_fb_present_in_native=False,
+        feature_8_overwritten_with_cue_in_native=False,
+        external_preprocessing_formula=EXTERNAL_SIGNED_COMPUTATION,
+    )
+
+
+def native_energy_diff_2row_positive() -> dict:
+    """2-row (<=6) strict j < i energy-difference comparator on native energy input."""
+    first = [0] * sa.OFFSETS[2]
+    first[0] = 1                               # row 0: sense = +1 (stores prior tick energy)
+    first[sa.OFFSETS[1] + 0] = 1               # row 1: sense = +1 (adds current tick energy)
+    first[sa.OFFSETS[1] + 2 + GATHER] = 1      # row 1: gather motor weight = +1
+    first[sa.OFFSETS[1] + 9 + 0] = -1          # row 1: edge(1, 0) = -1 (subtracts prior energy)
+    second = [0] * sa.OFFSETS[2]
+    rows = sa.enforce_sixrow([first, second])
+    # Strictly lower-triangular check: diagonal links (row 0 idx 9, row 1 idx 21) are both 0.
+    require(rows == 2 and first[9] == 0 and first[sa.OFFSETS[1] + 9 + 2] == 0,
+            "2-row native energy-diff comparator must be strictly lower-triangular (j < i)")
+    return dict(
+        name="native_energy_diff_2row_positive",
+        rows=rows,
+        max_rows=MAX_ROWS,
+        zero_hidden_layers=True,
+        zero_external_tables=True,
+        input_mode="native_energy",
+        externally_supplied_computation=False,
+        native_controller_input=True,
+        self_connections_required=False,
+        representable_in_strict_dag=True,
+        gain=GAIN,
+        strands=[first, second],
+    )
+
+
+def evaluate_native_controller_inputs() -> dict:
+    """Evaluate native-input-only positive controls (zero external cue*obs_fb)."""
+    src_check = verify_native_input_absence()
+    spec = native_energy_diff_2row_positive()
+    rows, genes = sa.decode_summed_genes(spec["strands"])
+    require(rows == 2, "expected 2-row native positive control")
+    pol = native_policy_weights(slope=0, other_bias=-32)
+
+    # Energy trajectory: init(50), gain(57), flat(57), loss(52).
+    # Uses actual native W32 feature[0]=32 bias + zeroed feature[8] cue override.
+    seq = [50, 57, 57, 52]
+    labels = ["init", "energy_gain", "energy_flat", "energy_loss"]
+    h = [0, 0]
+    steps_out = []
+    for e_val, lbl in zip(seq, labels):
+        h = sa.step_hidden(genes, h, e_val)
+        feats = native_features(0, energy=e_val)
+        offsets = sa.motor_offsets(genes, h, gain=GAIN)
+        scores = [sum(feats[f] * pol[16 * a + f] for f in range(16)) + offsets[a] for a in range(7)]
+        steps_out.append(dict(label=lbl, energy=e_val, state=h[:], gather_offset=offsets[GATHER], action=sa.winner(scores)))
+    actions = [s["action"] for s in steps_out]
+    require(actions == [GATHER, GATHER, REST, REST], f"unexpected native 2-row energy-diff actions: {actions}")
+
+    # Lag-7 counterfactual check: strictly j < i (2 rows) must have ZERO lag-7 sensitivity.
+    def _run_energy_seq(g: list[int], n_rows: int, es: list[int]) -> list[int]:
+        st = [0] * n_rows
+        for ev in es:
+            st = sa.step_hidden(g, st, ev)
+        return st
+
+    seq_a = [21, 27, 27, 25, 25, 23, 23]
+    seq_b = [27, 27, 27, 25, 25, 23, 23]  # replaces 7th most recent reading with 6th
+    dag_a = _run_energy_seq(genes, 2, seq_a)
+    dag_b = _run_energy_seq(genes, 2, seq_b)
+    require(dag_a == dag_b, "strict j < i 2-row net must have zero lag-7 sensitivity")
+
+    # Separate 1-row j <= i diagonal-loop native-energy lag-7 witness (self_connections_required=True).
+    loop_first = [1, 0, 0, 0, 0, 0, 0, 1, 0, -1]
+    loop_second = [0] * sa.OFFSETS[1]
+    _, loop_genes = sa.decode_summed_genes([loop_first, loop_second])
+    loop_a = _run_energy_seq(loop_genes, 1, seq_a)
+    loop_b = _run_energy_seq(loop_genes, 1, seq_b)
+    require(loop_a != loop_b, "diagonal-loop lag-7 witness must distinguish reading 7 from reading 6")
+
+    return dict(
+        input_mode="native_energy",
+        externally_supplied_computation=False,
+        native_input_verification=src_check,
+        positive_control_strict_dag=dict(
+            name=spec["name"],
+            rows=rows,
+            self_connections_required=False,
+            representable_in_strict_dag=True,
+            passed=True,
+            steps=steps_out,
+            lag7_counterfactual_delta=0,
+            strands_sha256=digest(spec["strands"]),
+        ),
+        diagonal_loop_lag7_witness=dict(
+            name="native_energy_lag7_selfloop_1row",
+            rows=1,
+            self_connections_required=True,
+            representable_in_strict_dag=False,
+            externally_supplied_computation=False,
+            native_controller_input=True,
+            sequence_actual=seq_a,
+            sequence_lag7_replaced=seq_b,
+            state_actual=loop_a,
+            state_replaced=loop_b,
+            lag7_counterfactual_delta=abs(loop_a[0] - loop_b[0]),
+            strands_sha256=digest([loop_first, loop_second]),
+        ),
     )
 
 
@@ -133,6 +297,12 @@ def verify_known_positive() -> dict:
         max_rows=MAX_ROWS,
         zero_hidden_layers=True,
         zero_external_tables=True,
+        input_mode="external_signed_evidence",
+        externally_supplied_computation=True,
+        external_computation=EXTERNAL_SIGNED_COMPUTATION,
+        native_controller_input=False,
+        self_connections_required=True,
+        representable_in_strict_dag=False,
         pos_state=pos_h,
         neg_state=neg_h,
         native_positive_triple=pos_tri["actions"],
@@ -805,7 +975,8 @@ def _binomial_summary(hits: int, evaluated: int, abstained: int, total: int) -> 
 
 
 def calibrate(n_panels: int = 100, base_seed: int = 50_000) -> dict:
-    """Calibrate all 11 shortcuts + 6-row known positive + diagnostic reference on >=100 panels."""
+    """Calibrate all 11 shortcuts + positives on >=100 panels, separating native vs external inputs."""
+    t0 = time.perf_counter()
     integer(n_panels, 100, 10_000)
     family_names = (
         "unseen_irregular",
@@ -866,10 +1037,26 @@ def calibrate(n_panels: int = 100, base_seed: int = 50_000) -> dict:
             ),
         )
 
+    native_inputs = evaluate_native_controller_inputs()
     known_pos = verify_known_positive()
     neg_ctrl = negative_control_fixed_slope_impossible()
     stats = eimf_statistics_summary()
-    body = dict(
+    external_signed = dict(
+        input_mode="external_signed_evidence",
+        externally_supplied_computation=True,
+        external_computation=EXTERNAL_SIGNED_COMPUTATION,
+        native_controller_input=False,
+        note=(
+            "x = 127 * cue * obs_fb and feature[8] = 16 * cue are externally supplied "
+            "preprocessing inputs NOT present in native W32 / mem::Net controller inputs."
+        ),
+        known_positive_verification=known_pos,
+        negative_control=neg_ctrl,
+        shortcut_strategies=list(SHORTCUT_STRATEGIES),
+        positive_strategies=list(POSITIVE_STRATEGIES),
+        strategies=strategies_out,
+    )
+    scientific_body = dict(
         schema=SCHEMA,
         execution_authority=False,
         max_rows=MAX_ROWS,
@@ -877,6 +1064,8 @@ def calibrate(n_panels: int = 100, base_seed: int = 50_000) -> dict:
         base_seed=base_seed,
         leakage_audit_passed=leakage["passed"],
         leakage_audit_leaked_pairs=leakage["leaked_pairs"],
+        native_controller_inputs=native_inputs,
+        externally_supplied_signed_evidence=external_signed,
         known_positive_verification=known_pos,
         negative_control=neg_ctrl,
         eimf_statistics=stats,
@@ -884,7 +1073,18 @@ def calibrate(n_panels: int = 100, base_seed: int = 50_000) -> dict:
         positive_strategies=list(POSITIVE_STRATEGIES),
         strategies=strategies_out,
     )
-    body["sha256"] = digest(body)
+    sci_hash = digest(scientific_body)
+    exec_meta = dict(
+        elapsed_seconds=time.perf_counter() - t0,
+        timing_excluded_from_scientific_sha256=True,
+    )
+    body = dict(
+        **scientific_body,
+        scientific_sha256=sci_hash,
+        sha256=sci_hash,
+        execution_metadata=exec_meta,
+        execution_metadata_sha256=digest(exec_meta),
+    )
     return body
 
 
