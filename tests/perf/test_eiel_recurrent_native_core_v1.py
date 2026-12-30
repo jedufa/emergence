@@ -7,7 +7,6 @@ import subprocess
 import sysconfig
 from pathlib import Path
 
-import pybind11
 import pytest
 import torch
 
@@ -19,13 +18,14 @@ ROOT = Path(__file__).resolve().parents[2]
 NATIVE = ROOT / "engine/perf/native/recurrent"
 BINDING = Path(__file__).with_name("test_eiel_recurrent_native_core_v1_binding.cpp")
 MANIFEST = ROOT / "engine/perf/recurrent_native/recurrent_state_capacity_epoch_manifest_v1.json"
-BUILD = Path("/tmp/emergence-test/runtime/eiel_gru_native_migration_20260720/test_build")
 
 
 @pytest.fixture(scope="session")
-def native_core():
-    BUILD.mkdir(parents=True, exist_ok=True)
-    extension = BUILD / f"_eiel_recurrent_native_core_v1{sysconfig.get_config_var('EXT_SUFFIX')}"
+def native_core(tmp_path_factory: pytest.TempPathFactory):
+    import pybind11
+
+    build = tmp_path_factory.mktemp("recurrent_native")
+    extension = build / f"_eiel_recurrent_native_core_v1{sysconfig.get_config_var('EXT_SUFFIX')}"
     command = [
         "g++",
         "-O0",
