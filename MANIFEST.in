@@ -8574,6 +8574,7 @@ include tests/regression_nightly.sh
 include tests/regression_quick.sh
 include tests/regression_strong.sh
 include tests/release/test_compact_source_manifest.py
+include tests/release/test_incremental_privacy.py
 include tests/release/test_installed_source_identity.py
 include tests/release/test_merge_identity.py
 include tests/release/test_paired_cpu_usage.py

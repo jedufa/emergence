@@ -268,6 +268,8 @@ def validate(history=False, cpu=False):
         raise ValueError("source changed during validation")
     return dict(ok=clean and all(c["ok"] for c in checks), tree=tree,
                 history=history, files=privacy["files"], privacy=privacy["status"],
+                commits=privacy["commits"], reused_commits=privacy["reused_commits"],
+                reused_files=privacy["reused_files"],
                 findings=privacy["findings"][:5], regressions=checks)
 
 

@@ -419,6 +419,38 @@ one origin, successful validation, ancestry, a guarded update and remote
 readback. `release verify --branch main --ci --wait 600` also uses the
 authenticated GitHub CLI to check the push workflow for the exact revision.
 
+### Incremental privacy checks
+
+Local publication and GitHub Actions use the same checker. A reviewed
+commit in `tools/release/privacy_guard.py` records the scope of a successful
+full scan. Each run verifies that commit is reachable and checks a digest
+covering the scanner, both exception policies, the reviewed manifest and
+the entire reviewed set of commit IDs. Missing or mismatched inputs disable
+reuse. History checks require a complete checkout without grafts.
+In an existing public clone, run `git fetch --prune --tags origin` to remove
+stale remote-tracking refs for retired branches such as `codex/inbox`.
+Local branches and tags still count toward the history check.
+
+Every tracked working file is read and hashed. The checker verifies the
+current manifest independently and rescans changed files and paths with
+exceptions. Every commit outside the verified history is checked across
+all refs and HEAD, including merge results and files deleted later. The
+second check on a pull request still scans the merged working tree.
+The report gives total and reused file and commit counts. No private cache,
+CI artifact, access token or network lookup is needed to reuse the review.
+
+Run `python3 tools/release/privacy_guard.py --full` for an independent scan
+without checkpoint reuse. To renew after a policy change or a long interval,
+select an already reviewed commit and set `REVIEWED_COMMIT` in the proposed
+checker. From that checkout run the proposed checker against an independent
+clean, full clone of the selected commit with
+`python3 tools/release/privacy_guard.py --full --root PATH_TO_CLONE`.
+The clone must have no other reachable history. Only a passing check of
+that precise revision produces a `review_seal`. Review the result, update
+`REVIEW_SEAL` in the checker, then compare the incremental and full reports
+on the proposed release before publication. Keep the existing review and
+publication requirements. The checkpoint never updates itself.
+
 ## Earlier verification notes
 
 - The ten selected suites passed locally with 117 tests, 69,629 differential
