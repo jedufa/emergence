@@ -41,7 +41,7 @@ This is a development record. The original [audit](ENGINE_DEFECT_DISCOVERY_AUDIT
 | DEF-017 | Scoped correction | One native file describes one world, so index zero is correct on this route. Fixed a separate parent-state disagreement and checked all births in a four-world replay below. |
 | DEF-018 | Covered | Independent byte layout and every policy and trait position checked against native and Python results, including the formerly unread haplotype. |
 | DEF-019 | Covered | Bind payload hashes, metadata, WAL and bundle identity. Recheck trusted external pins and roll back late application failures. |
-| DEF-020 | Covered | Propagate restore and replay failures, verify complete boundary coverage and world hashes, and preserve the original comparison log. |
+| DEF-020 | Covered | [Strict Python restore](AUDIT_CHECKPOINTS_20261230.md#def-020-follow-up-on-strict-python-restoration) propagates runner and metrics failures and rolls back nested lineage state. Verify replay boundaries and world hashes and preserve the original comparison log. |
 | DEF-021 | Covered | Carry spatial drought state, maps, events and cooldowns across bundle resumes. |
 | DEF-022 | Partial | Reject unsupported native CPU Patch combinations before simulation. Supported WDL paths preserve damage, exposures and complete continuation prefixes. An unsupported adapter still needs implementation before use. |
 | DEF-023 | Device | Apply scar constraints to parent eligibility and asexual admission, with resident birth checks. |

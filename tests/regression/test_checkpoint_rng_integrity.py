@@ -1,4 +1,4 @@
-"""Integrity checks for the RNG and recurrent memory portions of v2 bundles."""
+"""Integrity and rollback checks for v2 checkpoint bundles."""
 from __future__ import annotations
 
 import copy
@@ -22,7 +22,7 @@ from simulation.checkpoint_bundle_v2 import (
     checkpoint_bundle_v2_load,
     checkpoint_bundle_v2_save,
 )
-from tests.evolvability.phase_e.test_e1_metrics_engine import _make_sim
+from tests.evolvability.phase_e.test_e1_metrics_engine import _capture_main_fp, _make_sim
 
 
 def test_late_restore_failure_rolls_back_globals_and_numpy_islands(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -182,7 +182,6 @@ def test_strict_verification_failure_rewinds_even_after_rng_install(
 ) -> None:
     import simulation.checkpoint_bundle_v2 as bundle
     from simulation.rng_manager import MUTATION_PY_FOLDED_U32, MUTATION_PY_U64
-    from tests.evolvability.phase_e.test_e1_metrics_engine import _capture_main_fp
 
     source = _epoch_runner(tmp_path / "source", MUTATION_PY_FOLDED_U32, 71)
     source.run(start_gen=0, skip_init=False)
@@ -219,3 +218,207 @@ def test_strict_verification_failure_rewinds_even_after_rng_install(
     assert after["agents"] == before["agents"]
     for field in before["env"]:
         np.testing.assert_array_equal(after["env"][field], before["env"][field])
+
+
+@pytest.mark.parametrize("stage", [
+    "_apply_runner_state", "_apply_metrics_state", "phase_e_e1", "_apply_bank_state",
+])
+def test_strict_component_failure_rewinds_populated_target(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stage: str,
+) -> None:
+    import simulation.checkpoint_bundle_v2 as bundle
+    from simulation.metrics_pkg.metrics_logger import MetricsLogger
+    from simulation.metrics_pkg.phase_e_metrics_engine import PhaseEMetricsEngine
+
+    # A strict checkpoint must retain its guarantees even without the process flag.
+    if stage == "_apply_metrics_state":
+        monkeypatch.delenv("EIEL_STRICT_DETERMINISM", raising=False)
+    else:
+        monkeypatch.setenv("EIEL_STRICT_DETERMINISM", "1")
+    source = _make_sim(tmp_path / "source", seed=40, generations=1)
+    source.run(start_gen=0, skip_init=False)
+    source.logger = MetricsLogger(str(tmp_path / "source"))
+    source.logger.lineage.state.collapse_streak = 3
+    path = str(tmp_path / "checkpoint")
+    checkpoint_bundle_v2_save(source, path, generation_index=1, strict_replay_mode=True)
+    payload = checkpoint_bundle_v2_load(path, strict=True)
+    assert payload["metadata"]["strict_replay_mode"] is True
+    assert payload["metrics_state"]["phase_e_e1_state"]
+
+    target = _make_sim(tmp_path / "target", seed=44, generations=1)
+    target.run(start_gen=0, skip_init=False)
+    target.logger = MetricsLogger(str(tmp_path / "target"))
+    target.logger.lineage.state.collapse_streak = 93
+    target.logger._collapse_streak = 4
+    target._shock_cooldown_rem = 8
+    engine = target._phase_e_metrics_engine
+    before = _capture_main_fp(target)
+    metrics = bundle._export_metrics_state(target)
+    runner = bundle._export_runner_state(target)
+    rng = _export_rng_snapshot(target, generation_index=1)
+    bank = _export_bank_state(target)
+    reached = []
+
+    def interrupt_restore(component, *args, **kwargs):
+        reached.append(stage)
+        if stage == "phase_e_e1":
+            # Mutate previously populated state in place before the component fails.
+            component._neutrality_history.clear()
+            component._taxonomy_counts["collapse"] += 1
+        raise CheckpointStrictError("intentional restore failure")
+
+    if stage == "phase_e_e1":
+        monkeypatch.setattr(PhaseEMetricsEngine, "restore_state", interrupt_restore)
+    else:
+        monkeypatch.setattr(bundle, stage, interrupt_restore)
+    with pytest.raises(CheckpointStrictError, match="intentional restore failure"):
+        checkpoint_bundle_v2_apply(target, payload)
+
+    assert reached == [stage]
+    assert target.sim_cfg.seed == 44
+    assert target._phase_e_metrics_engine is engine
+    assert bundle._export_metrics_state(target) == metrics
+    assert bundle._export_runner_state(target) == runner
+    assert _export_rng_snapshot(target, generation_index=1) == rng
+    assert _export_bank_state(target) == bank
+    after = _capture_main_fp(target)
+    assert after["agents"] == before["agents"]
+    for field in before["env"]:
+        np.testing.assert_array_equal(after["env"][field], before["env"][field])
+
+
+def test_strict_checkpoint_continues_like_uninterrupted_run(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import simulation.checkpoint_bundle_v2 as bundle
+
+    monkeypatch.setenv("EIEL_STRICT_DETERMINISM", "1")
+    source = _make_sim(tmp_path / "source", seed=40, generations=2)
+    source.sim_cfg.checkpoint_bundle_v2_period_gen = 1
+    source.run(start_gen=0, skip_init=False)
+    checkpoints = tmp_path / "source" / "checkpoint_bundles_v2"
+    split = checkpoint_bundle_v2_load(str(checkpoints / "bundle_gen000001"), strict=True)
+    resumed = _make_sim(tmp_path / "resumed", seed=44, generations=1)
+    resumed.sim_cfg.checkpoint_bundle_v2_period_gen = 1
+    checkpoint_bundle_v2_apply(resumed, split)
+    assert resumed.sim_cfg.seed == 40
+    assert split["metrics_state"]["phase_e_e1_state"]["seen_first_gen"]
+    assert bundle._export_metrics_state(resumed) == split["metrics_state"]
+    resumed.run(start_gen=1, skip_init=True)
+
+    expected = checkpoints / "bundle_gen000002"
+    actual = tmp_path / "resumed" / "checkpoint_bundles_v2" / "bundle_gen000002"
+    for field in (
+        "world", "population", "runner_state", "metrics_state", "rng_snapshot_v2",
+        "bank_state", "resident_runtime_state_v2", "control_plane",
+    ):
+        filename = f"{field}.json"
+        assert (actual / filename).read_bytes() == (expected / filename).read_bytes(), field
+
+
+def test_strict_save_refuses_to_drop_live_phase_metrics(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    source = _make_sim(tmp_path / "source", seed=40, generations=1)
+    source.run(start_gen=0, skip_init=False)
+    path = tmp_path / "checkpoint"
+    cause = RuntimeError("metrics unavailable")
+
+    def fail():
+        raise cause
+
+    monkeypatch.setattr(source._phase_e_metrics_engine, "export_state", fail)
+    with pytest.raises(CheckpointStrictError, match="phase_e_e1_state") as exc:
+        checkpoint_bundle_v2_save(source, str(path), generation_index=1, strict_replay_mode=True)
+    assert exc.value.__cause__ is cause
+    assert not path.exists()
+
+
+def test_runtime_strictness_and_explicit_best_effort(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import simulation.checkpoint_bundle_v2 as bundle
+
+    monkeypatch.delenv("DEBUG_DETERMINISM", raising=False)
+    monkeypatch.delenv("EIEL_STRICT_DETERMINISM", raising=False)
+    source = _make_sim(tmp_path / "source", seed=40, generations=1)
+    source.run(start_gen=0, skip_init=False)
+    path = str(tmp_path / "checkpoint")
+    checkpoint_bundle_v2_save(source, path, generation_index=1, strict_replay_mode=False)
+    target = _make_sim(tmp_path / "target", seed=44, generations=1)
+    cause = RuntimeError("runner import interrupted")
+
+    def fail(*args, **kwargs):
+        raise cause
+
+    monkeypatch.setattr(bundle, "_apply_runner_state", fail)
+    monkeypatch.setenv("EIEL_STRICT_DETERMINISM", "1")
+    with pytest.raises(CheckpointStrictError, match="runner_state") as exc:
+        checkpoint_bundle_v2_apply(target, checkpoint_bundle_v2_load(path))
+    assert exc.value.__cause__ is cause
+    assert target.sim_cfg.seed == 44
+    monkeypatch.delenv("EIEL_STRICT_DETERMINISM")
+    checkpoint_bundle_v2_apply(target, checkpoint_bundle_v2_load(path))
+    assert target.sim_cfg.seed == 40
+
+
+def test_strict_phase_metrics_are_independent_of_the_logger(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import simulation.checkpoint_bundle_v2 as bundle
+    from simulation.metrics_pkg.phase_e_metrics_engine import (
+        PhaseEFailureTaxonomyEngine, PhaseEMetricsEngine,
+    )
+
+    sim = SimpleNamespace(run_dir=str(tmp_path))
+    # A legacy record without optional phase data must not create either engine.
+    bundle._apply_metrics_state(sim, {"collapse_streak": 0}, strict=True)
+    assert not hasattr(sim, "_phase_e_metrics_engine")
+    assert not hasattr(sim, "_phase_e_failure_taxonomy_engine")
+
+    e1 = PhaseEMetricsEngine(str(tmp_path))
+    e1._neutrality_history = [0.25, 0.125]
+    e2 = PhaseEFailureTaxonomyEngine(str(tmp_path))
+    e2._stagnation_streak = 3
+    saved = {"phase_e_e1_state": e1.export_state(), "phase_e_e2_state": e2.export_state()}
+    bundle._apply_metrics_state(sim, saved, strict=True)
+    assert sim._phase_e_metrics_engine.export_state() == saved["phase_e_e1_state"]
+    assert sim._phase_e_failure_taxonomy_engine.export_state() == saved["phase_e_e2_state"]
+    for engine, field in ((PhaseEMetricsEngine, "phase_e_e1_state"),
+                          (PhaseEFailureTaxonomyEngine, "phase_e_e2_state")):
+        with monkeypatch.context() as patch:
+            patch.setattr(engine, "restore_state", lambda self, state: None)
+            with pytest.raises(CheckpointStrictError, match=field):
+                bundle._apply_metrics_state(SimpleNamespace(run_dir=str(tmp_path)), saved, strict=True)
+
+
+def test_strict_runner_rejects_bad_array_digest_and_ancestry_schema() -> None:
+    import simulation.checkpoint_bundle_v2 as bundle
+
+    array = {"shape": [1], "dtype": "int8", "data_hex": "00", "sha256": "0" * 64}
+    with pytest.raises(CheckpointStrictError, match="sha256 mismatch"):
+        bundle._apply_runner_state(SimpleNamespace(), {"_drive_hunger": array}, strict=True)
+    with pytest.raises(CheckpointStrictError, match="RECOMB72_LIVE_CHECKPOINT_SCHEMA_MISMATCH"):
+        bundle._apply_runner_state(
+            SimpleNamespace(), {"recomb72_live_audit_state": {"schema_version": "wrong"}},
+            strict=True,
+        )
+
+
+def test_strict_restore_cannot_discard_saved_lineage(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import simulation.checkpoint_bundle_v2 as bundle
+    from simulation.metrics_pkg.metrics_logger import MetricsLogger
+    from simulation.metrics_pkg.noop_loggers import NoOpMetricsLogger
+
+    logger = MetricsLogger(str(tmp_path))
+    logger.lineage.state.collapse_streak = 13
+    saved = logger.export_state()
+    for incompatible in (None, NoOpMetricsLogger()):
+        with pytest.raises(CheckpointStrictError, match="restorable logger"):
+            bundle._apply_metrics_state(SimpleNamespace(logger=incompatible), saved, strict=True)
+    logger.lineage.state.collapse_streak = 0
+    monkeypatch.setattr(logger.lineage, "restore_state", lambda state: None)
+    with pytest.raises(CheckpointStrictError, match="theme5_lineage_state"):
+        bundle._apply_metrics_state(SimpleNamespace(logger=logger), saved, strict=True)
