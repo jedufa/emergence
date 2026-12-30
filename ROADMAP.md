@@ -6,6 +6,8 @@
 
 The organism's form is open. An individual, a lineage, a cooperating group or a population using traces in its surroundings could do something worth understanding. Describe which unit actually achieved it. A surprising ecological strategy is a finding even if it fails our current tests. Neither subjective experience nor consciousness can be inferred from these measurements.
 
+**Research direction, 30 December 2026.** [Can mathematics accelerate the evolution of adaptive intelligence?](docs/research/PREDICTIVE_EVOLUTION_20261230.md) Keep broad evolution and predictive EIMF research running together. Compare their yield on equal terms, including total effort, independent confirmation, transfer and inheritance. Keep the six-row brain while we build a cumulative account of how computations arise and combine. Use the same evidence standards for surprises and predictions.
+
 **Owner-agreed direction, 28 December 2026.** Adopt this roadmap provisionally as a research direction, not a frozen set of numerical acceptance requirements. Keep discovery open to unexpected phenomena. Make deterministic assessment, learning within a lifetime, cumulative evolution and the reduction of designer influence the first priorities. Use additional compute for larger samples with less assistance, protected unselected histories and deeper lineages. Test how far each can go. The proposed 72-hour benchmark below measures progress toward the goal. It is neither a biological time conversion nor a promised date for achieving intelligence.
 
 | Read next | Decision to make |
