@@ -141,17 +141,13 @@ To override (not recommended), set EIEL_ALLOW_CHECKPOINT_V1=1."
     with open(os.path.join(tmp_dir, "meta.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, indent=2, sort_keys=True)
 
-    # Atomic replace
-    if os.path.exists(final_dir):
-        # Move old out of the way first (safer than deleting in-place)
-        old_dir = final_dir + f".old_{os.getpid()}_{_rand_hex(6)}"
-        try:
-            os.replace(final_dir, old_dir)
-            shutil.rmtree(old_dir, ignore_errors=True)
-        except Exception:
-            shutil.rmtree(final_dir, ignore_errors=True)
+    from .checkpoint_bundle_v2 import _publish_durable_checkpoint_directory
 
-    os.replace(tmp_dir, final_dir)
+    try:
+        _publish_durable_checkpoint_directory(tmp_dir, final_dir)
+    except Exception:
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+        raise
     return final_dir
 
 
@@ -503,13 +499,19 @@ def _compute_manifest(dir_path: str) -> Dict[str, Dict[str, Any]]:
 
 
 def _verify_manifest(ckpt_dir: str, manifest: Dict[str, Any]) -> None:
-    for fname, info in (manifest or {}).items():
+    if not isinstance(manifest, dict) or not {"world.npz", "agents.npz", "genomes.npz"} <= manifest.keys():
+        raise ValueError("Checkpoint file manifest is missing required entries")
+    if set(manifest) != set(os.listdir(ckpt_dir)) - {"meta.json"}:
+        raise ValueError("Checkpoint file inventory differs from manifest")
+    for fname, info in manifest.items():
         fpath = os.path.join(ckpt_dir, fname)
-        if not os.path.exists(fpath):
-            raise FileNotFoundError(f"Checkpoint missing file: {fname}")
-        exp = str((info or {}).get("sha256", ""))
+        if not os.path.isfile(fpath) or os.path.islink(fpath):
+            raise ValueError(f"Checkpoint missing or linked file: {fname}")
+        exp = (info or {}).get("sha256")
+        if type(exp) is not str or len(exp) != 64 or any(c not in "0123456789abcdef" for c in exp):
+            raise ValueError(f"Checkpoint file hash is invalid for {fname}")
         got = _sha256_file(fpath)
-        if exp and exp != got:
+        if exp != got:
             raise ValueError(f"Checkpoint file hash mismatch for {fname}: expected {exp} got {got}")
 
 

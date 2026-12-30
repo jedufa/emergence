@@ -39,7 +39,7 @@ class TickRecoveryMixin:
         """
         t_rest0 = time.perf_counter()
 
-        if not getattr(self.env_cfg, "enable_rest_charge", False):
+        if not getattr(self.sim_cfg, "enable_rest_charge", False):
             return deaths_this_gen
 
         free = int(getattr(self.sim_cfg, "rest_streak_free", 0))

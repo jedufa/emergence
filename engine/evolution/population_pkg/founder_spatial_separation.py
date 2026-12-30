@@ -177,7 +177,7 @@ def _max_distance_anchors(width: int, height: int, count: int) -> list[tuple[int
 def _basin_id(env: Any, y: int, x: int) -> str:
     if env is None:
         return ""
-    for name in ("patch_region_id", "region_id_map", "tier3_region_id"):
+    for name in ("patch_region_id", "region_id_map", "tier3_region_id_grid", "tier3_region_id"):
         arr = getattr(env, name, None)
         if arr is None:
             continue
@@ -188,6 +188,34 @@ def _basin_id(env: Any, y: int, x: int) -> str:
     height = max(1, _as_int(getattr(getattr(env, "cfg", None), "height", 1), 1))
     width = max(1, _as_int(getattr(getattr(env, "cfg", None), "width", 1), 1))
     return f"coarse:{0 if y < height / 2 else 1}:{0 if x < width / 2 else 1}"
+
+
+def _patch_basin_anchors(env: Any, width: int, height: int, count: int) -> list[tuple[int, int]]:
+    if env is None:
+        raise ValueError("patch-basin founder placement requires an initialized environment")
+    basins: dict[str, list[tuple[int, int]]] = {}
+    for y in range(height):
+        for x in range(width):
+            basins.setdefault(_basin_id(env, y, x), []).append((y, x))
+
+    # Visit one site per basin each round, prioritizing sites near that basin's center.
+    for sites in basins.values():
+        center_y = sum(y for y, _ in sites) / len(sites)
+        center_x = sum(x for _, x in sites) / len(sites)
+        sites.sort(key=lambda pos: ((pos[0] - center_y) ** 2 + (pos[1] - center_x) ** 2, pos))
+    anchors = []
+    remaining = [iter(basins[key]) for key in sorted(basins)]
+    while len(anchors) < count and remaining:
+        next_round = []
+        for basin in remaining:
+            candidate = next(basin, None)
+            if candidate is not None:
+                anchors.append(candidate)
+                next_round.append(basin)
+                if len(anchors) == count:
+                    break
+        remaining = next_round
+    return anchors
 
 
 def _spiral_offsets(limit: int) -> list[tuple[int, int]]:
@@ -247,8 +275,11 @@ def build_founder_spatial_plan(*, agents: Iterable[Any], env_cfg: Any, sim_cfg: 
         anchors = [(0, 0) for _ in groups]
     elif mode == "grid_quadrants":
         anchors = _grid_quadrant_anchors(width, height, len(groups))
-    elif mode in {"max_distance", "patch_basin_round_robin"}:
+    elif mode == "max_distance":
         anchors = _max_distance_anchors(width, height, len(groups))
+    elif mode == "patch_basin_round_robin":
+        anchors = _patch_basin_anchors(env, width, height, len(groups))
+        use_patch_basins = True
     else:
         raise ValueError(f"unsupported founder spatial assignment mode: {mode!r}")
 

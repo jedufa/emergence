@@ -350,12 +350,13 @@ def test_native_scientific_control_source_has_closed_tick_bound_one_shot_abi() -
     assert "kScienceResourceMultiplierQ16Control = 17" in source
     assert "kScienceControlsApplied = 18" in source
     assert "header[kNextAbsoluteTick] != expected_next_absolute_tick" in source
-    assert "prior[kScienceControlsApplied] != 0" in source
+    assert "prior[kScienceControlsAppliedOnOwner] != 0" in source
     assert "scientific controls require a fresh owner before graph preparation" in source
     assert "science_control_abi_version_v1" in source
     assert "source[kScienceControlsApplied]" in source
-    assert "const bool default_rate = mutation_threshold ==" in source
-    assert "(mutation_draw & 7u) == 0u" in source
+    assert "(mutation_draw & 0xffffu) < mutation_threshold" in source
+    assert "(mutation_draw >> 16u) % kGenomeLoci" in source
+    assert "restore_science_controls_v1<<<B, 1, 0, stream>>>" in source
 
 
 def test_checkpoint_publication_seal_survives_payload_release_and_rejects_tamper(

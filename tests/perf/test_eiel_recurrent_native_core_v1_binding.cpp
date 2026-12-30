@@ -263,7 +263,13 @@ py::dict modular_scenario() {
     const bool flattened_routing_selection = routing_result.status == modular::Status::kOk
         && routing_result.selected_slot == duplicate_slot
         && routing_result.changed_dimension == (1U << 18U)
-        && routing_mutation.modules[duplicate_slot].input_bindings[0].gain == -0.5F;
+        && routing_mutation.modules[duplicate_slot].input_bindings[0].gain == -0.25F;
+    modular::FixedEnvelope expression_mutation = envelope;
+    const auto expression_result = modular::mutate_two_draws(&expression_mutation, 0.9F, 0.875F);
+    const bool expression_with_bindings = expression_result.status == modular::Status::kOk
+        && expression_result.selected_slot == duplicate_slot
+        && expression_result.changed_dimension == (1U << 1U)
+        && expression_mutation.modules[duplicate_slot].integrator.expression_scale == 0.5F;
 
     const int development_status = code(modular::set_module_development_state(
         &envelope, duplicate_slot, true, true, true, 0.75F));
@@ -342,6 +348,7 @@ py::dict modular_scenario() {
     result["cost_components"] = cost_before_dormancy.components;
     result["mutation_deterministic"] = mutation_deterministic;
     result["flattened_routing_selection"] = flattened_routing_selection;
+    result["expression_with_bindings"] = expression_with_bindings;
     result["checkpoint_status"] = canonicalized;
     result["development_status"] = development_status;
     result["execution_order"] = execution_order;

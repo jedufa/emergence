@@ -2932,7 +2932,7 @@ def _apply_rest_and_combat(
     rest_streaks: dict[int, int],
     injury_recover_mult: float,
 ) -> int:
-    if _as_bool(getattr(runner.env_cfg, "enable_rest_charge", False)):
+    if _as_bool(getattr(runner.sim_cfg, "enable_rest_charge", False)):
         free = _as_int(getattr(runner.sim_cfg, "rest_streak_free", 0), 0)
         base = _as_float(getattr(runner.sim_cfg, "rest_charge_energy", 0.0), 0.0)
         grow = _as_float(getattr(runner.sim_cfg, "rest_charge_growth", 0.0), 0.0)

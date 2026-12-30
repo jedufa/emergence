@@ -101,6 +101,7 @@ constexpr int kScienceMutationThresholdControl = 16;
 constexpr int kScienceResourceMultiplierQ16Control = 17;
 constexpr int kScienceControlsApplied = 18;
 constexpr int kScienceEffects = 19;
+constexpr int kScienceControlsAppliedOnOwner = 20;
 static_assert(kGenomeLoci == 32, "V2 mutation target needs exactly 32 loci");
 constexpr std::uint64_t kDefaultMutationThresholdU16 = 8192;
 constexpr std::uint64_t kDefaultResourceMultiplierQ16 = 65536;
@@ -145,6 +146,7 @@ enum HeaderWord : int {
     kFixtureFlags = 23,
     kActiveMutationThreshold = 24,
     kActiveResourceMultiplier = 25,
+    kActiveScienceControls = 26,
 };
 
 enum CapabilityBit : std::uint32_t {
@@ -1301,10 +1303,8 @@ __device__ __forceinline__ BirthCounterDeltasV2 construct_child(
         const std::uint32_t mutation_draw = addressed_rng(
             header, tick, kDomainMutation, child_id, 0, 0
         );
-        const bool default_rate = mutation_threshold == kDefaultMutationThresholdU16;
-        const bool selected = default_rate
-            ? (mutation_draw & 7u) == 0u
-            : (mutation_draw & 0xffffu) < mutation_threshold;
+        // The low word gates mutation. Use disjoint bits for the locus.
+        const bool selected = (mutation_draw & 0xffffu) < mutation_threshold;
         if (fixture || selected) {
             if (control[kScienceEffects] & effects::kMutationTarget) {
                 const auto target = effects::mutation_target(addressed_rng(
@@ -1313,7 +1313,8 @@ __device__ __forceinline__ BirthCounterDeltasV2 construct_child(
                 mutation_copy = target.copy;
                 mutation_bit = target.bit;
             } else {
-                mutation_locus = mutation_draw % kGenomeLoci;
+                mutation_locus = fixture ? mutation_draw % kGenomeLoci
+                                         : (mutation_draw >> 16u) % kGenomeLoci;
             }
         }
     }
@@ -1986,6 +1987,28 @@ __global__ void clear_derived_v2(std::uint8_t* state, std::uint8_t* scratch) {
     }
 }
 
+__global__ void restore_science_controls_v1(
+    std::uint8_t* state, std::uint8_t* scratch
+) {
+    const int world = blockIdx.x;
+    auto* row = state + static_cast<std::int64_t>(world) * kStateBytes;
+    const auto* header = field<std::uint64_t>(row, kHeaderOffset);
+    if (header[kActiveScienceControls] > 1
+        || header[kActiveEffects] > effects::kAll
+        || header[kActiveMutationThreshold] > 65536
+        || header[kActiveResourceMultiplier] > 16 * 65536) {
+        set_first_status(row, 6);
+        return;
+    }
+    auto* controls = field<std::uint64_t>(
+        scratch + static_cast<std::int64_t>(world) * kScratchBytes, kWorldControlOffset
+    );
+    controls[kScienceEffects] = header[kActiveEffects];
+    controls[kScienceMutationThresholdControl] = header[kActiveMutationThreshold];
+    controls[kScienceResourceMultiplierQ16Control] = header[kActiveResourceMultiplier];
+    controls[kScienceControlsApplied] = header[kActiveScienceControls];
+}
+
 __global__ void restore_agents_v2(std::uint8_t* state) {
     const int world = blockIdx.y;
     const int slot = blockIdx.x * blockDim.x + threadIdx.x;
@@ -2000,7 +2023,7 @@ __global__ void restore_agents_v2(std::uint8_t* state) {
     }
 }
 
-__global__ void validate_active_order_v2(std::uint8_t* state, std::uint8_t* scratch) {
+__global__ void validate_active_order_v2(std::uint8_t* state) {
     const int world = blockIdx.y;
     if (threadIdx.x != 0) return;
     std::uint8_t* row = state + static_cast<std::int64_t>(world) * kStateBytes;
@@ -2026,21 +2049,6 @@ __global__ void validate_active_order_v2(std::uint8_t* state, std::uint8_t* scra
     std::uint64_t observed_alive = 0;
     for (int slot = 0; slot < kCapacity; ++slot) observed_alive += alive[slot] != 0;
     if (observed_alive != active_count) set_first_status(row, 8);
-    // Rehydrate V2 controls before any advance, including overflow rollback.
-    // The branch owner may still apply one explicit override at this frontier.
-    if (header[kActiveEffects]) {
-        if (header[kActiveEffects] > effects::kAll ||
-            header[kActiveMutationThreshold] > 65536 ||
-            header[kActiveResourceMultiplier] > 16 * 65536) {
-            set_first_status(row, 9);
-            return;
-        }
-        auto* work = scratch + static_cast<std::int64_t>(world) * kScratchBytes;
-        auto* target = field<std::uint64_t>(work, kWorldControlOffset);
-        target[kScienceEffects] = header[kActiveEffects];
-        target[kScienceMutationThresholdControl] = header[kActiveMutationThreshold];
-        target[kScienceResourceMultiplierQ16Control] = header[kActiveResourceMultiplier];
-    }
 }
 
 void validate_tensors(
@@ -2744,16 +2752,19 @@ __global__ void apply_science_controls_kernel(
         static_cast<std::uint64_t>(controls[world * control_stride]);
     target[kScienceResourceMultiplierQ16Control] =
         static_cast<std::uint64_t>(controls[world * control_stride + 1]);
+    auto* header = field<std::uint64_t>(
+        state + static_cast<std::int64_t>(world) * kStateBytes, kHeaderOffset
+    );
+    header[kActiveMutationThreshold] = target[kScienceMutationThresholdControl];
+    header[kActiveResourceMultiplier] = target[kScienceResourceMultiplierQ16Control];
     if (control_stride == 3) {
-        auto* row = state + static_cast<std::int64_t>(world) * kStateBytes;
-        auto* header = field<std::uint64_t>(row, kHeaderOffset);
         target[kScienceEffects] = static_cast<std::uint64_t>(controls[world * control_stride + 2]);
         header[kActiveEffects] = target[kScienceEffects];
-        header[kActiveMutationThreshold] = target[kScienceMutationThresholdControl];
-        header[kActiveResourceMultiplier] = target[kScienceResourceMultiplierQ16Control];
     }
+    header[kActiveScienceControls] = 1;
     __threadfence();
     target[kScienceControlsApplied] = 1;
+    target[kScienceControlsAppliedOnOwner] = 1;
 }
 
 __global__ void validate_science_controls_v1_kernel(
@@ -2775,7 +2786,7 @@ __global__ void validate_science_controls_v1_kernel(
     std::int64_t status = 0;
     if (header[kNextAbsoluteTick] != expected_next_absolute_tick) status = 1;
     else if (header[kStatus] != 0) status = 2;
-    else if (prior[kScienceControlsApplied] != 0) status = 3;
+    else if (prior[kScienceControlsAppliedOnOwner] != 0) status = 3;
     else if (controls[world * control_stride] < 0 ||
              controls[world * control_stride] > 65536) status = 4;
     else if (controls[world * control_stride + 1] < 0 ||
@@ -2921,11 +2932,14 @@ void restore_derived(torch::Tensor state, torch::Tensor scratch) {
     clear_derived_v2<<<dim3(kEnvironmentTiles, B, 1), kThreads, 0, stream>>>(
         state.data_ptr<std::uint8_t>(), scratch.data_ptr<std::uint8_t>()
     );
+    restore_science_controls_v1<<<B, 1, 0, stream>>>(
+        state.data_ptr<std::uint8_t>(), scratch.data_ptr<std::uint8_t>()
+    );
     restore_agents_v2<<<dim3(kAgentTiles, B, 1), kThreads, 0, stream>>>(
         state.data_ptr<std::uint8_t>()
     );
     validate_active_order_v2<<<dim3(1, B, 1), kThreads, 0, stream>>>(
-        state.data_ptr<std::uint8_t>(), scratch.data_ptr<std::uint8_t>()
+        state.data_ptr<std::uint8_t>()
     );
     C10_CUDA_KERNEL_LAUNCH_CHECK();
     // Restore is an explicit, non-timed owner boundary. Surface validation

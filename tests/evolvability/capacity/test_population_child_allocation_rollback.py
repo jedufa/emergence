@@ -10,6 +10,7 @@ import torch
 
 import simulation.checkpoint_bundle_v2 as checkpoint_bundle
 from agents.agent import AgentStats
+from agents.modular_genome_v1 import det_fail
 from env.env_config import EnvConfig
 from env.gridworld_pkg.state import StateMixin
 from env.gridworld_pkg.world import GridWorld
@@ -17,6 +18,7 @@ from evolution.population_pkg import spawn
 from evolution.population_pkg.core import Population
 from evolution.population_pkg.slots import SlotPool
 from simulation.runner_pkg.runner_envsync import EnvSyncMixin
+from simulation.rng_manager import RNGManager
 from simulation.checkpoint_bundle_v2 import (
     CheckpointStrictError,
     _export_world,
@@ -102,6 +104,44 @@ def test_crossover_failure_does_not_reserve_identity_slot_or_env_capacity(
     assert owner.env.agent_pos_x is env_arrays_before[1]
     assert owner.env.agent_alive is env_arrays_before[2]
     assert tuple(array.shape for array in env_arrays_before) == ((3,), (3,), (3,))
+
+
+def test_structural_capacity_rejection_leaves_birth_allocation_available(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    owner = _owner()
+    parents = (_parent(1), _parent(2))
+    allocation_before = _allocation_state(owner)
+
+    def over_budget(*args: object, **kwargs: object) -> object:
+        det_fail("DET_GENOME_B2_BUDGET_EXCEEDED", "scope=modules;max=8;observed=9")
+
+    monkeypatch.setattr(spawn, "crossover_genome", over_budget)
+    assert owner.make_child_row_spec(*parents, child_energy=4.0) is None
+    assert owner.next_id == 3
+    assert _allocation_state(owner) == allocation_before
+
+
+@pytest.mark.parametrize("use_gru", [False, True])
+def test_child_controller_family_initialization_uses_tracked_rng(use_gru: bool) -> None:
+    with torch.random.fork_rng(devices=[]):
+        managers = [RNGManager(seed) for seed in (123, 123, 124)]
+        state_before = torch.get_rng_state()
+        first, repeated, changed = (
+            spawn._initialize_child_policy_family(
+                use_gru=use_gru, obs_size=4, hidden_size=4,
+                rng=random.Random(1), rng_manager=manager,
+            )
+            for manager in managers
+        )
+        assert torch.equal(state_before, torch.get_rng_state())
+    assert isinstance(first, spawn.GRUPolicy if use_gru else spawn.MLPPolicy)
+    for left, right in zip(first.parameters(), repeated.parameters(), strict=True):
+        assert torch.equal(left, right) and torch.isfinite(left).all()
+    assert any(
+        not torch.equal(left, right)
+        for left, right in zip(first.parameters(), changed.parameters(), strict=True)
+    )
 
 
 def test_finalization_failure_rolls_back_slot_token_identity_and_env_growth(

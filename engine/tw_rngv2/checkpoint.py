@@ -74,8 +74,36 @@ def restore_checkpoint(payload: dict[str, Any] | SemanticCheckpoint) -> Semantic
     document = payload.to_dict() if isinstance(payload, SemanticCheckpoint) else payload
     if document.get("pending_work") != "none":
         raise ValueError("checkpoint pending_work must be none")
-    if document.get("contract_hash") != CONTRACT_HASH:
-        raise ValueError("checkpoint contract hash does not match this prototype")
+    if (
+        document.get("contract_hash") != CONTRACT_HASH
+        or document.get("contract_identity") != CONTRACT_IDENTITY
+        or document.get("twdmath_identity") != TWDMATH_IDENTITY
+        or document.get("algorithm", "Philox4x32-10") != "Philox4x32-10"
+    ):
+        raise ValueError("checkpoint RNG contract identity does not match this runtime")
+    for field, maximum in (
+        ("rng_namespace_key64", (1 << 64) - 1),
+        ("semantic_epoch", (1 << 16) - 1),
+        ("absolute_tick", (1 << 48) - 1),
+    ):
+        value = document.get(field)
+        if type(value) is not int or not 0 <= value <= maximum:
+            raise ValueError(f"checkpoint {field} is out of range")
+    if document["semantic_epoch"] != SEMANTIC_EPOCH:
+        raise ValueError("checkpoint RNG semantic epoch does not match this runtime")
+    worlds = document.get("world_uids")
+    cursors = document.get("next_entity_uid")
+    if not isinstance(worlds, (tuple, list)) or not isinstance(cursors, (tuple, list)) or len(worlds) != len(cursors):
+        raise ValueError("checkpoint world and entity cursor rows must align")
+    if any(type(uid) is not int or not 0 <= uid < (1 << 32) for uid in worlds) or len(set(worlds)) != len(worlds):
+        raise ValueError("checkpoint world identities must be unique uint32 values")
+    if any(type(uid) is not int or not 0 <= uid <= (1 << 48) for uid in cursors):
+        raise ValueError("checkpoint next entity identities are out of range")
+    config_digest = document.get("config_digest", "0" * 64)
+    if not isinstance(config_digest, str) or len(config_digest) != 64 or any(
+        char not in "0123456789abcdef" for char in config_digest
+    ):
+        raise ValueError("checkpoint config digest must be lowercase SHA-256")
     return SemanticCheckpoint(
         contract_identity=str(document["contract_identity"]),
         contract_hash=str(document["contract_hash"]),
@@ -86,6 +114,6 @@ def restore_checkpoint(payload: dict[str, Any] | SemanticCheckpoint) -> Semantic
         absolute_tick=int(document["absolute_tick"]),
         next_entity_uid=tuple(int(value) for value in document["next_entity_uid"]),
         pending_work="none",
-        config_digest=str(document.get("config_digest") or "0" * 64),
+        config_digest=config_digest,
         algorithm=str(document.get("algorithm") or "Philox4x32-10"),
     )

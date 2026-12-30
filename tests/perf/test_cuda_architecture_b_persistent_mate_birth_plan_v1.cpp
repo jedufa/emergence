@@ -421,6 +421,35 @@ bool test_b64_and_failure_are_transactional() {
     return true;
 }
 
+bool test_cooldown_ages_for_immature_parents_and_after_slot_exhaustion() {
+    Fixture fixture;
+    fixture.add_agent(1, 1, 1, 1);
+    fixture.add_agent(3, 2, 1, 3);
+    fixture.add_agent(5, 3, 3, 3);
+    fixture.cooldown[1] = 2;
+    fixture.cooldown[5] = 3;
+    fixture.survival_steps[3] = 10;
+    fixture.survival_steps[5] = 10;
+    auto birth_config = config(1, false);
+    birth_config.life_history_mode = 1;
+    birth_config.maturity_start_ticks = 5;
+
+    mate_plan::plan_births_serial_v1(
+        fixture.state(),
+        fixture.buffers(),
+        birth_config
+    );
+
+    CHECK(fixture.status == mate_plan::kStatusOk);
+    CHECK(fixture.planned_count == 0);
+    CHECK(fixture.decision_count == 2);
+    CHECK(fixture.decision_reasons[0] == mate_plan::kReasonNoMate);
+    CHECK(fixture.decision_reasons[1] == mate_plan::kReasonNoFreeSlot);
+    CHECK(fixture.cooldown[1] == 1);
+    CHECK(fixture.cooldown[5] == 2);
+    return true;
+}
+
 bool test_asexual_rows_are_the_only_negative_mates() {
     Fixture fixture;
     fixture.add_agent(0, 1, 1, 1);
@@ -476,6 +505,9 @@ int main() {
     }
     if (!test_asexual_rows_are_the_only_negative_mates()) {
         return 7;
+    }
+    if (!test_cooldown_ages_for_immature_parents_and_after_slot_exhaustion()) {
+        return 8;
     }
     return 0;
 }

@@ -966,6 +966,65 @@ class PolicyMixin:
 
         except Exception:
             return
+    def _identity_gated_temperature(self, agent, temperature: float) -> float:
+        """Apply the identity gate on both single-tick and cached policy evaluation."""
+        try:
+            scfg = self.sim_cfg
+            if getattr(scfg, "identity_gate_enable", False):
+                mode = str(getattr(scfg, "identity_gate_mode", "none") or "none").strip().lower()
+                if mode in ("action_noise", "temperature", "temp"):
+                    adult_only = bool(getattr(scfg, "identity_gate_adult_only", True))
+                    st = getattr(agent, "stats", None)
+                    is_adult = False
+                    if st is not None:
+                        fr = getattr(st, "first_repro_step", None)
+                        if fr is not None:
+                            try:
+                                is_adult = int(getattr(st, "survival_steps", 0)) > int(fr)
+                            except Exception:
+                                is_adult = True
+                    if (not adult_only) or is_adult:
+                        drift = float(getattr(st, "identity_drift_ema", 0.0)) if st is not None else 0.0
+                        cap = float(getattr(scfg, "identity_drift_cap", 3.0) or 3.0)
+                        if cap <= 0.0:
+                            cap = 3.0
+                        norm = drift / cap
+                        if norm < 0.0:
+                            norm = 0.0
+                        elif norm > 1.0:
+                            norm = 1.0
+                        coherence = 1.0 - norm
+                        strength = float(getattr(scfg, "identity_gate_strength", 0.0) or 0.0)
+                        if strength > 0.0 and coherence > 0.0:
+                            mult = 1.0 - strength * coherence
+                            if mult < 0.05:
+                                mult = 0.05
+                            return temperature * mult
+        except Exception:
+            pass
+        return temperature
+
+    def _mask_policy_observations(self, alive, local, energy_norm, health_norm) -> None:
+        if (
+            bool(getattr(self.sim_cfg, "enable_evolvable_sensor_channel_mask", False))
+            or bool(getattr(self.sim_cfg, "ablate_sensor_channel_mask", False))
+            or bool(getattr(self.sim_cfg, "force_all_sensor_channels_enabled", False))
+            or bool(getattr(self.sim_cfg, "force_minimal_sensor_channels_enabled", False))
+            or bool(getattr(self.sim_cfg, "enable_evolvable_sensor_radius", False))
+            or bool(getattr(self.sim_cfg, "ablate_sensor_radius", False))
+            or bool(getattr(self.sim_cfg, "force_min_sensor_radius", False))
+            or bool(getattr(self.sim_cfg, "force_max_sensor_radius", False))
+            or bool(getattr(self.sim_cfg, "force_default_sensor_radius", False))
+        ):
+            apply_perception_masks(
+                local=local,
+                energy_norm=energy_norm,
+                health_norm=health_norm,
+                agents=alive,
+                env_cfg=self.env_cfg,
+                sim_cfg=self.sim_cfg,
+            )
+
     def _batched_actions(self, alive, buckets: Optional[Dict[str, float]] = None) -> np.ndarray:
         """Compute one action per alive agent using batched inference.
 
@@ -1102,55 +1161,7 @@ class PolicyMixin:
                     _eff = _dev.get("effective", {}) if isinstance(_dev, dict) else {}
                     aggr_np[i] = float(_eff.get("aggression_bias", getattr(g, "aggression_bias", 0.0)))
                     temp_np[i] = float(_eff.get("action_temperature", getattr(g, "action_temperature", 1.0)))
-                # ---------------------------------------------------------
-                # Chaos Week 2: Identity Gate (minimal v1)
-                # ---------------------------------------------------------
-                # Goal: If an agent is "coherent" (low identity drift), reduce
-                # exploratory randomness by lowering its action temperature.
-                #
-                # Implementation notes:
-                # - Coherence is derived from AgentStats.identity_drift_ema.
-                # - We normalize drift by sim_cfg.identity_drift_cap and map to
-                #   coherence in [0,1] as: coherence = 1 - clamp(drift/cap).
-                # - When enabled, we scale temperature by (1 - strength*coherence).
-                # - identity_gate_adult_only gates this to post-first-reproduction.
-                #
-                # This is intentionally simple and deterministic: the smoke tests
-                # need a directional signal, not a dissertation.
-                try:
-                    scfg = self.sim_cfg
-                    if getattr(scfg, "identity_gate_enable", False):
-                        mode = str(getattr(scfg, "identity_gate_mode", "none") or "none").strip().lower()
-                        if mode in ("action_noise", "temperature", "temp"):
-                            adult_only = bool(getattr(scfg, "identity_gate_adult_only", True))
-                            st = getattr(a, "stats", None)
-                            is_adult = False
-                            if st is not None:
-                                fr = getattr(st, "first_repro_step", None)
-                                if fr is not None:
-                                    try:
-                                        is_adult = int(getattr(st, "survival_steps", 0)) > int(fr)
-                                    except Exception:
-                                        is_adult = True
-                            if (not adult_only) or is_adult:
-                                drift = float(getattr(st, "identity_drift_ema", 0.0)) if st is not None else 0.0
-                                cap = float(getattr(scfg, "identity_drift_cap", 3.0) or 3.0)
-                                if cap <= 0.0:
-                                    cap = 3.0
-                                norm = drift / cap
-                                if norm < 0.0:
-                                    norm = 0.0
-                                elif norm > 1.0:
-                                    norm = 1.0
-                                coherence = 1.0 - norm
-                                strength = float(getattr(scfg, "identity_gate_strength", 0.0) or 0.0)
-                                if strength > 0.0 and coherence > 0.0:
-                                    mult = 1.0 - strength * coherence
-                                    if mult < 0.05:
-                                        mult = 0.05
-                                    temp_np[i] = float(temp_np[i]) * float(mult)
-                except Exception:
-                    pass
+                temp_np[i] = self._identity_gated_temperature(a, float(temp_np[i]))
 
                 try:
                     if _scalars is not None:
@@ -1225,25 +1236,7 @@ class PolicyMixin:
                 mlp_tokens_list.append(token_i)
 
         self._apply_a3_observation_coupling(alive, local, energy_norm, health_norm)
-        if (
-            bool(getattr(self.sim_cfg, "enable_evolvable_sensor_channel_mask", False))
-            or bool(getattr(self.sim_cfg, "ablate_sensor_channel_mask", False))
-            or bool(getattr(self.sim_cfg, "force_all_sensor_channels_enabled", False))
-            or bool(getattr(self.sim_cfg, "force_minimal_sensor_channels_enabled", False))
-            or bool(getattr(self.sim_cfg, "enable_evolvable_sensor_radius", False))
-            or bool(getattr(self.sim_cfg, "ablate_sensor_radius", False))
-            or bool(getattr(self.sim_cfg, "force_min_sensor_radius", False))
-            or bool(getattr(self.sim_cfg, "force_max_sensor_radius", False))
-            or bool(getattr(self.sim_cfg, "force_default_sensor_radius", False))
-        ):
-            apply_perception_masks(
-                local=local,
-                energy_norm=energy_norm,
-                health_norm=health_norm,
-                agents=alive,
-                env_cfg=self.env_cfg,
-                sim_cfg=self.sim_cfg,
-            )
+        self._mask_policy_observations(alive, local, energy_norm, health_norm)
         obs_np[:, :local_size] = local
         obs_np[:, local_size] = energy_norm
         obs_np[:, local_size + 1] = health_norm
@@ -2371,6 +2364,7 @@ class PolicyMixin:
                     _eff = _dev.get("effective", {}) if isinstance(_dev, dict) else {}
                     aggr_np[i] = float(_eff.get("aggression_bias", getattr(g, "aggression_bias", 0.0)))
                     temp_np[i] = float(_eff.get("action_temperature", getattr(g, "action_temperature", 1.0)))
+                temp_np[i] = self._identity_gated_temperature(a, float(temp_np[i]))
                 try:
                     if _scalars is not None:
                         gain_np[i] = float(_scalars[2])
@@ -2441,6 +2435,7 @@ class PolicyMixin:
                 mlp_tokens_list.append(token_i)
 
         self._apply_a3_observation_coupling(alive, local, energy_norm, health_norm)
+        self._mask_policy_observations(alive, local, energy_norm, health_norm)
         obs_np[:, :local_size] = local
         obs_np[:, local_size] = energy_norm
         obs_np[:, local_size + 1] = health_norm
@@ -3155,7 +3150,11 @@ class PolicyMixin:
                 temp_np[i] = 1.0
 
             slot_i = int(getattr(a, "slot", -1))
-            if self._is_gru_policy(getattr(a, "policy", None)):
+            is_gru = (
+                bool(g.use_gru) if g is not None and hasattr(g, "use_gru")
+                else self._is_gru_policy(getattr(a, "policy", None))
+            )
+            if is_gru:
                 gru_idx.append(i)
                 gru_slots_list.append(slot_i)
             else:

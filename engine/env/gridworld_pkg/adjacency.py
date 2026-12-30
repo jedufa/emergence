@@ -90,7 +90,9 @@ class AdjacencyMixin:
         # NOTE: out is a reusable scratch buffer. Only the first n slots are valid.
         return out[: int(n)].tolist()
 
-    def find_adjacent_empty(self, agent_id: int) -> Optional[Tuple[int, int]]:
+    def find_adjacent_empty(
+        self, agent_id: int, *, excluded: set[Tuple[int, int]] | None = None,
+    ) -> Optional[Tuple[int, int]]:
         slot, _ = self._resolve_world_slot(int(agent_id), require_alive=True)
         y = int(self.agent_pos_y_by_slot[slot])
         x = int(self.agent_pos_x_by_slot[slot])
@@ -99,7 +101,7 @@ class AdjacencyMixin:
             candidates = [(y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)]
             self.rng.shuffle(candidates)
             for ny, nx in candidates:
-                if self.in_bounds(ny, nx) and self.agent_grid[ny, nx] == -1:
+                if self.in_bounds(ny, nx) and self.agent_grid[ny, nx] == -1 and (not excluded or (ny, nx) not in excluded):
                     return (ny, nx)
             return None
 
@@ -125,5 +127,8 @@ class AdjacencyMixin:
         for j in range(int(n)):
             idx[j] = j
         self.rng.shuffle(idx[: int(n)])
-        j = int(idx[0])
-        return (int(out_xy[j, 0]), int(out_xy[j, 1]))
+        for j in idx[:int(n)]:
+            position = (int(out_xy[j, 0]), int(out_xy[j, 1]))
+            if not excluded or position not in excluded:
+                return position
+        return None

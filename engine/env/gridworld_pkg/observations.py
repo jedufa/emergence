@@ -129,6 +129,9 @@ class ObservationsMixin:
         return np.where(occ_view, -1.0, food_view.astype(np.float32, copy=False))
 
     def get_local_observations(self, agent_ids: np.ndarray) -> np.ndarray:
+        raw_ids = np.asarray(agent_ids)
+        if not np.issubdtype(raw_ids.dtype, np.integer):
+            raise ValueError("agent_ids must use an integer dtype")
         if self._views_dirty or self._occ_p is None or self._food_p is None:
             self._refresh_padded_views()
 
@@ -142,9 +145,6 @@ class ObservationsMixin:
         if n == 0:
             return np.empty((0, k * k * channel_count), dtype=np.float32)
 
-        raw_ids = np.asarray(agent_ids)
-        if not np.issubdtype(raw_ids.dtype, np.integer):
-            raise ValueError("agent_ids must use an integer dtype")
         ids = raw_ids.astype(np.int64, copy=False)
         slots = np.empty((n,), dtype=np.int32)
         for index, agent_id in enumerate(ids):

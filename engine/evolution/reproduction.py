@@ -1134,6 +1134,9 @@ def _snap_memory_dim(d: int) -> int:
 def _mutate_memory_dim_step(d: int, rng: random.Random, mut_rate: float) -> int:
     """Slow discrete step mutation on the ladder."""
     d = _snap_memory_dim(d)
+    if mut_rate <= 0.0:
+        rng.random()  # Preserve the following draws at a zero mutation rate.
+        return d
     p = 0.25 * float(mut_rate)
     p = float(np.clip(p, 0.002, 0.05))  # slow, bounded
     if rng.random() >= p:
@@ -1343,6 +1346,7 @@ def crossover_genome(
     *,
     rng_manager: Optional[Any] = None,
     sim_cfg: Optional[Any] = None,
+    env_cfg: Optional[Any] = None,
     buckets: Optional[Dict[str, float]] = None,
     return_typed_projection: bool = False,
     structural_identity_context: Optional[Dict[str, Any]] = None,
@@ -1379,11 +1383,7 @@ def crossover_genome(
         if bool(getattr(sim_cfg, "mutation_weather_apply_to_scalar_sigma", True)) and bool(weather.active)
         else 1.0
     )
-    weather_count_multiplier = (
-        float(weather.scalar_multiplier)
-        if bool(getattr(sim_cfg, "mutation_weather_apply_to_mutation_probability", False)) and bool(weather.active)
-        else 1.0
-    )
+    weather_count_multiplier = float(weather.count_multiplier)
     inheritance_profile = active_inheritance_profile(sim_cfg)
     linkage_context: dict[str, Any] | None = None
     diploid_inheritance = inheritance_profile == DIPLOID_INHERITANCE_PROFILE
@@ -1678,11 +1678,14 @@ def crossover_genome(
         )
 
     if flat_linkage_component:
-        memory_dim = _mutate_memory_dim_step(
-            int(getattr(linkage_context["donors"]["memory_controller_architecture_v1"], "memory_dim", 0)),
-            rng,
-            mut_rate,
-        )
+        donor_dim = int(getattr(
+            linkage_context["donors"]["memory_controller_architecture_v1"], "memory_dim", 0
+        ))
+        memory_dim = _mutate_memory_dim_step(donor_dim, rng, mut_rate)
+        # Linked reproduction copies the donor's controller, so a width
+        # mutation can only express within that controller family.
+        if (donor_dim > 0) != (memory_dim > 0):
+            memory_dim = donor_dim
     else:
         memory_dim = _inherit_memory_dim(g1, g2, rng, mut_rate)
     use_gru = bool(memory_dim > 0)
@@ -1707,12 +1710,16 @@ def crossover_genome(
             preserve_basic=preserve_basic_sensor,
         )
 
+    radius_evolves = bool(getattr(sim_cfg, "enable_evolvable_sensor_radius", False))
+    radius_config = getattr(sim_cfg, "env_cfg", None)
+    if radius_evolves and env_cfg is not None:
+        radius_config = env_cfg
     try:
-        max_sensor_radius = int(getattr(getattr(sim_cfg, "env_cfg", None), "view_radius", 0) or 0)
-    except Exception:
+        max_sensor_radius = int(getattr(radius_config, "view_radius", 0) or 0)
+    except (TypeError, ValueError, OverflowError):
         max_sensor_radius = 0
     max_sensor_radius = max_sensor_radius if max_sensor_radius > 0 else None
-    if bool(getattr(sim_cfg, "enable_evolvable_sensor_radius", False)) if sim_cfg is not None else False:
+    if radius_evolves:
         sensor_radius = recombine_sensor_radius(
             getattr(g1, "sensor_radius", DEFAULT_SENSOR_RADIUS),
             getattr(g2, "sensor_radius", DEFAULT_SENSOR_RADIUS),

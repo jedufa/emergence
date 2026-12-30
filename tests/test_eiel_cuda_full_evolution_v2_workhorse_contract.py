@@ -941,7 +941,7 @@ def test_truthful_workhorse_semantic_law_invalidates_all_fifteen_identities() ->
     semantic = workhorse_semantic_contract_v2()
     law = semantic["contract"]
     assert semantic["semantic_transition_sha256"] == (
-        "f5abe56a2519f5b9b16b52559c27b19d34a1ad7a8bbe2c9f87dfb09e3c4773c8"
+        "bd079febb10751e0beaf542a6f10a25cbacc24b6e6ab671630b5237b691c46d7"
     )
     assert (
         "046e45859028e2fd2d966e68bcda1527b60506145dc23cdbf95c49177b13e854"

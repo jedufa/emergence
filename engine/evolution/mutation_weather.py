@@ -126,7 +126,7 @@ def mutation_weather_state(sim_cfg: Any, generation: int) -> MutationWeatherStat
             generation=generation,
             severity="fixed_control",
             scalar_multiplier=fixed,
-            count_multiplier=1.0,
+            count_multiplier=max_multiplier if bool(getattr(sim_cfg, "mutation_weather_apply_to_mutation_probability", False)) else 1.0,
             structural_enabled=structural_enabled,
             affected_offspring=1,
         )
@@ -171,7 +171,7 @@ def mutation_weather_state(sim_cfg: Any, generation: int) -> MutationWeatherStat
         generation=generation,
         severity=severity,
         scalar_multiplier=float(multiplier),
-        count_multiplier=1.0,
+        count_multiplier=float(multiplier) if bool(getattr(sim_cfg, "mutation_weather_apply_to_mutation_probability", False)) else 1.0,
         structural_enabled=structural_enabled,
         affected_offspring=1,
     )

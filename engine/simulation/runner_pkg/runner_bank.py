@@ -663,6 +663,7 @@ class BankMixin:
         # If GRU bank/memory was initialized, grow it too.
         if bool(getattr(self, '_gru_inited', False)):
             Hm = int(self._gru_hidden)
+            self._gru_pack = _grow_tensor(self._gru_pack, (need, self._gru_pack.shape[1]))
             self._Hmem = _grow_tensor(self._Hmem, (need, Hm))
             self._encW = _grow_tensor(self._encW, (need, Hm, O))
             self._encb = _grow_tensor(self._encb, (need, Hm))
@@ -1107,15 +1108,15 @@ class BankMixin:
                 try:
                     if mismatch_slots and (
                         getattr(self, "_gru_pack", None) is not None
-                        or getattr(self, "_gru_Hmem", None) is not None
-                        or getattr(self, "_gru_Wih", None) is not None
-                        or getattr(self, "_gru_Whh", None) is not None
+                        or getattr(self, "_Hmem", None) is not None
+                        or getattr(self, "_Wih", None) is not None
+                        or getattr(self, "_Whh", None) is not None
                     ):
                         self._ensure_gru_bank()
                         _uniq = sorted({int(s) for s in mismatch_slots if int(s) >= 0})
                         if _uniq:
                             _idx = torch.tensor(_uniq, dtype=torch.long, device=self._gru_pack.device)
-                            for _tname in ("_gru_pack", "_gru_Wih", "_gru_Whh", "_gru_Hmem"):
+                            for _tname in ("_gru_pack", "_Wih", "_Whh", "_Hmem"):
                                 _t = getattr(self, _tname, None)
                                 if _t is None:
                                     continue

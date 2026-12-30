@@ -29,6 +29,7 @@ from emergence_contracts import (
     full_genome_state_id_v1,
     materialization_profile_id_v1,
     tracked_genotype_state_id_v1,
+    tracked_genotype_state_id_v2,
     validate_hereditary_attribution_configuration_v1,
 )
 from engine.campaigns.science_cuda_v2_native_world_v1 import (
@@ -175,6 +176,32 @@ def test_tick_zero_reference_is_full_state_and_source_authenticated(tmp_path: Pa
         bytes.fromhex(ref["genome"]["policy_hex"] + ref["genome"]["trait_hex"])
     )
     assert len(bank["refs"]) == 2
+
+
+def test_tracked_trait_identity_reads_both_signed_alleles() -> None:
+    for locus in (0, 7, 15):
+        traits = [0] * 32
+        traits[locus] = -258
+        traits[16 + locus] = 1234
+        genome = struct.pack("<224b32h", *([0] * 224 + traits))
+        expected = b"tg2\x00" + struct.pack("<HHHhh", 0, 1, locus, -258, 1234)
+        digest = tracked_genotype_state_id_v2(genome, policy_loci=(), trait_loci=(locus,))
+        assert digest == "sha256:" + hashlib.sha256(expected).hexdigest()
+
+
+@pytest.mark.parametrize("linked_locus", [1, 113, 127])
+def test_birth_replay_preserves_odd_locus_mutations(linked_locus: int) -> None:
+    packed = bytearray(68)
+    packed[linked_locus // 2] = 0x10
+    expanded = expand_packed_birth_provenance_v1(bytes(packed))
+    assert expanded[linked_locus] == 1
+    assert sum(expanded) == 1
+    parent = {"policy": [0] * 224, "trait": [0] * 32}
+    replay = reconstruct_exact_natural_birth_v1(
+        parent_a=parent, parent_b=parent,
+        packed_birth_provenance=bytes(packed), mutation_step=1,
+    )
+    assert replay["mutation_origin_count"] == 1
 
 
 def test_authenticated_replay_recovers_later_natural_child_without_editing() -> None:

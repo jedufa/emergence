@@ -155,10 +155,6 @@ def expand_packed_birth_provenance_v1(value: bytes) -> bytes:
         )
     result = bytearray(_FULL_BIRTH_PROVENANCE_WIDTH_V1)
     for index, packed in enumerate(value[:64]):
-        if packed & 0xF0:
-            raise ExactNaturalSourceStateRecoveryError(
-                "packed birth provenance uses reserved mutation bits"
-            )
         result[2 * index] = packed & 0x0F
         result[2 * index + 1] = packed >> 4
     result[128:132] = value[64:68]

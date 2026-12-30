@@ -131,7 +131,7 @@ class Population(SpawnMixin, EffectiveFitnessMixin):
         # Optional: runner may attach sim_cfg here for coherent penalty weights
         self.sim_cfg = None  # type: ignore[assignment]
 
-    def init_random(self):
+    def init_random(self, *, preserve_agent_ids: bool = False):
         # A founder reinitialization resets the SlotPool token epoch.  Keep the
         # slot-authoritative world in the same epoch before reserving the new
         # founder rows; otherwise a later bind observes the previous epoch's
@@ -141,7 +141,8 @@ class Population(SpawnMixin, EffectiveFitnessMixin):
         if callable(reset_env):
             reset_env()
         self.agents.clear()
-        self.next_id = 1
+        if not preserve_agent_ids:
+            self.next_id = 1
         self._slots.reset()
 
         for _ in range(self.pop_cfg.population_size):
@@ -657,7 +658,7 @@ class Population(SpawnMixin, EffectiveFitnessMixin):
                 "reporting_only": True,
             }
         if len(alive) < 2:
-            self.init_random()
+            self.init_random(preserve_agent_ids=True)
             if funnel_on:
                 self._lineage_reproduction_funnel_turnover_gen.update(
                     {
@@ -693,7 +694,7 @@ class Population(SpawnMixin, EffectiveFitnessMixin):
             ]
         alive = survivors
         if len(alive) < 2:
-            self.init_random()
+            self.init_random(preserve_agent_ids=True)
             if funnel_on:
                 self._lineage_reproduction_funnel_turnover_gen.update(
                     {
@@ -746,7 +747,7 @@ class Population(SpawnMixin, EffectiveFitnessMixin):
                 self._structural_selection_funnel_turnover_gen["actual_refill_parent_pool_ids"] = [
                     int(getattr(a, "agent_id", -1)) for a in parents
                 ]
-            if not parents:
+            if len(parents) < 2:
                 # A nonempty population can have zero or one home-eligible
                 # parent. Preserve survivors and retry after the next tick.
                 if funnel_on:

@@ -68,6 +68,11 @@ def validate_fields(
     draw_block: int,
     require_known_domain: bool = True,
 ) -> Status:
+    if any(type(value) is not int for value in (
+        world_uid, domain_id, semantic_epoch, subject_uid, absolute_tick,
+        operation_id, draw_block,
+    )):
+        return Status.RNG_FIELD_OVERFLOW
     if not (0 <= world_uid <= MASK32):
         return Status.RNG_FIELD_OVERFLOW
     if not (0 <= domain_id <= MASK16):
@@ -125,6 +130,8 @@ def encode_counter(
 
 
 def decode_counter(ctr: Sequence[int]) -> dict[str, int]:
+    if len(ctr) != 4 or any(type(word) is not int or not 0 <= word <= MASK32 for word in ctr):
+        raise AddressError(Status.RNG_FIELD_OVERFLOW, "counter requires four uint32 words")
     packed = (
         int(ctr[0])
         | (int(ctr[1]) << 32)
@@ -216,6 +223,8 @@ def pair_event_rank(
         (tuple(sorted(int(uid) for uid in parents)), int(occ))
         for parents, occ in peers
     )
+    if len(set(ordered)) != len(ordered):
+        raise AddressError(Status.RNG_FIELD_OVERFLOW, "duplicate canonical pair event")
     try:
         return ordered.index(canonical)
     except ValueError as exc:

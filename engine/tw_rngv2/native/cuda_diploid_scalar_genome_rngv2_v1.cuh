@@ -162,6 +162,9 @@ EIEL_DIPLOID_HD EIEL_DIPLOID_FORCEINLINE StatusV1 stage_child_v2(
     if (!valid_layout(planes) || staged == nullptr) {
         return StatusV1::invalid_layout;
     }
+    if (!finite_double(mutation_sigma_multiplier) || mutation_sigma_multiplier < 0.0) {
+        return StatusV1::invalid_allele;
+    }
     if (
         canonical_parent_0_slot < 0
         || canonical_parent_0_slot >= planes.slot_count

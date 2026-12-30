@@ -1068,10 +1068,11 @@ def _validate_request_document(value: object) -> dict[str, object]:
         )
     replicate_marker = _PLACEHOLDER_OPEN + replicate_dimension + "}"
     if continuation is None and not any(
-        value == replicate_marker for value in seed_template.values()
+        value == replicate_marker for owner, value in seed_template.items()
+        if owner != "intervention"
     ):
         _fail(
-            "replicate_dimension must bind at least one seed owner",
+            "replicate_dimension must bind at least one runtime seed owner",
             field="replicate_dimension",
         )
 

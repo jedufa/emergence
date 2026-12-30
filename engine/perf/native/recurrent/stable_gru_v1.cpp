@@ -387,6 +387,7 @@ EIEL_RECURRENT_HOST_DEVICE StatusV1 stable_gru_forward_one(
                 input.observation[column]
             );
         }
+        if (!finite_f32(value)) return StatusV1::kNonFinite;
         scratch.encoder[row] = ::tanhf(value);
     }
     for (std::int64_t row = 0; row < 3 * hidden; ++row) {
@@ -407,6 +408,7 @@ EIEL_RECURRENT_HOST_DEVICE StatusV1 stable_gru_forward_one(
                 previous
             );
         }
+        if (!finite_f32(input_value) || !finite_f32(hidden_value)) return StatusV1::kNonFinite;
         scratch.input_projection[row] = input_value;
         scratch.hidden_projection[row] = hidden_value;
     }
@@ -421,6 +423,7 @@ EIEL_RECURRENT_HOST_DEVICE StatusV1 stable_gru_forward_one(
             scratch.input_projection[hidden + index],
             scratch.hidden_projection[hidden + index]
         );
+        if (!finite_f32(reset_sum) || !finite_f32(update_sum)) return StatusV1::kNonFinite;
         const float reset = sigmoid_f32(reset_sum);
         const float update = sigmoid_f32(update_sum);
         const float reset_hidden = ordered_multiply(
@@ -429,6 +432,7 @@ EIEL_RECURRENT_HOST_DEVICE StatusV1 stable_gru_forward_one(
         const float candidate_sum = ordered_add(
             scratch.input_projection[2 * hidden + index], reset_hidden
         );
+        if (!finite_f32(candidate_sum)) return StatusV1::kNonFinite;
         const float candidate = ::tanhf(candidate_sum);
         const float one_minus_update = ordered_subtract(1.0F, update);
         const float left = ordered_multiply(one_minus_update, candidate);
@@ -454,11 +458,12 @@ EIEL_RECURRENT_HOST_DEVICE StatusV1 stable_gru_forward_one(
     for (std::int64_t action = 0; action < actions; ++action) {
         scratch.logits[action] = ordered_divide(scratch.logits[action], temperature);
     }
+    const float gain = input.gain < 0.0F ? 0.0F : input.gain;
     const float hunger_term = ordered_multiply(
         input.hunger_gather_weight, input.drives[0]
     );
     scratch.logits[4] = ordered_add(
-        scratch.logits[4], ordered_multiply(input.gain, hunger_term)
+        scratch.logits[4], ordered_multiply(gain, hunger_term)
     );
     const float pain_rest_term = ordered_multiply(
         input.pain_rest_weight, input.drives[1]
@@ -468,7 +473,7 @@ EIEL_RECURRENT_HOST_DEVICE StatusV1 stable_gru_forward_one(
     );
     scratch.logits[5] = ordered_add(
         scratch.logits[5],
-        ordered_multiply(input.gain, ordered_add(pain_rest_term, fatigue_rest_term))
+        ordered_multiply(gain, ordered_add(pain_rest_term, fatigue_rest_term))
     );
     const float pain_attack_term = ordered_multiply(
         input.pain_attack_weight, input.drives[1]
@@ -478,7 +483,7 @@ EIEL_RECURRENT_HOST_DEVICE StatusV1 stable_gru_forward_one(
     );
     scratch.logits[6] = ordered_subtract(
         scratch.logits[6],
-        ordered_multiply(input.gain, ordered_add(pain_attack_term, fear_attack_term))
+        ordered_multiply(gain, ordered_add(pain_attack_term, fear_attack_term))
     );
     status = validate_finite_array(scratch.hidden_after, hidden);
     if (!ok(status)) return status;

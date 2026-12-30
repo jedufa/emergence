@@ -143,37 +143,44 @@ std::uint64_t SlabPool::copy_tensor_chunks(
             copied_bytes_ += static_cast<std::uint64_t>(length);
         };
 
-        std::size_t most_recent_slab = 0;
-        for (std::int64_t offset = 0; offset < total_bytes; offset += chunk_bytes_) {
-            const auto length = std::min<std::int64_t>(
-                chunk_bytes_,
-                total_bytes - offset
-            );
-            const auto slab_index = static_cast<std::size_t>(
-                next_slab_ % slabs_.size()
-            );
-            // The slab's prior file write completed before it can be reused.
-            TORCH_CHECK(
-                !pending[slab_index],
-                "native checkpoint attempted to reuse a pending slab"
-            );
-            auto source_slice = bytes.slice(0, offset, offset + length);
-            slabs_[slab_index]
-                .slice(0, 0, length)
-                .copy_(source_slice, true);
-            ready_events[slab_index].attr("record")(stream);
-            pending[slab_index] = true;
-            pending_lengths[slab_index] = length;
-            most_recent_slab = slab_index;
-            next_slab_ = (next_slab_ + 1) % slabs_.size();
+        try {
+            std::size_t most_recent_slab = 0;
+            for (std::int64_t offset = 0; offset < total_bytes; offset += chunk_bytes_) {
+                const auto length = std::min<std::int64_t>(
+                    chunk_bytes_,
+                    total_bytes - offset
+                );
+                const auto slab_index = static_cast<std::size_t>(
+                    next_slab_ % slabs_.size()
+                );
+                // The slab's prior file write completed before it can be reused.
+                TORCH_CHECK(
+                    !pending[slab_index],
+                    "native checkpoint attempted to reuse a pending slab"
+                );
+                auto source_slice = bytes.slice(0, offset, offset + length);
+                slabs_[slab_index]
+                    .slice(0, 0, length)
+                    .copy_(source_slice, true);
+                ready_events[slab_index].attr("record")(stream);
+                pending[slab_index] = true;
+                pending_lengths[slab_index] = length;
+                most_recent_slab = slab_index;
+                next_slab_ = (next_slab_ + 1) % slabs_.size();
 
-            // Once the current D2H is queued, the preceding slab can be
-            // written while that transfer progresses.  The event wait is
-            // slab-local; it never synchronizes the producer/device stream.
-            const auto preceding = (slab_index + 1) % slabs_.size();
-            flush_slab(preceding);
+                // Once the current D2H is queued, the preceding slab can be
+                // written while that transfer progresses.  The event wait is
+                // slab-local; it never synchronizes the producer/device stream.
+                const auto preceding = (slab_index + 1) % slabs_.size();
+                flush_slab(preceding);
+            }
+            flush_slab(most_recent_slab);
+        } catch (...) {
+            // A sink failure can leave the other slab in flight. Drain this
+            // capture stream before source/slab ownership can unwind.
+            stream.attr("synchronize")();
+            throw;
         }
-        flush_slab(most_recent_slab);
         ++final_cuda_fence_count_;
     } else {
         for (std::int64_t offset = 0; offset < total_bytes; offset += chunk_bytes_) {

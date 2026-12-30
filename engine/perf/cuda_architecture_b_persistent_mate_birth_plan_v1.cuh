@@ -773,6 +773,7 @@ EIEL_PERSISTENT_MATE_BIRTH_PLAN_V1_HD void plan_births_serial_v1(
     constexpr int32_t kDy[kAdjacentDirectionCount] = {-1, 1, 0, 0};
     constexpr int32_t kDx[kAdjacentDirectionCount] = {0, 0, -1, 1};
 
+    bool free_slots_exhausted = false;
     for (int64_t order = 0; order < alive_count; ++order) {
         if (planned_count >= config.max_births) {
             break;
@@ -863,6 +864,14 @@ EIEL_PERSISTENT_MATE_BIRTH_PLAN_V1_HD void plan_births_serial_v1(
         previous_slot = parent_slot;
         previous_neutral_rank = parent_neutral_rank;
 
+        // Later parents still age their cooldown after the birth queue fills.
+        if (free_slots_exhausted) {
+            if (buffers.planned_repro_cooldown[parent_slot] > 0) {
+                --buffers.planned_repro_cooldown[parent_slot];
+            }
+            continue;
+        }
+
         const int64_t decision = decision_count++;
         buffers.decision_parent_slots[decision] = parent_slot;
         int32_t reason = kReasonAccepted;
@@ -872,15 +881,12 @@ EIEL_PERSISTENT_MATE_BIRTH_PLAN_V1_HD void plan_births_serial_v1(
                 config
             );
 
-        if (parent_fertility_scale <= 0.0) {
-            reason = kReasonNoMate;
-        } else if (buffers.planned_repro_cooldown[parent_slot] > 0) {
+        if (buffers.planned_repro_cooldown[parent_slot] > 0) {
             --buffers.planned_repro_cooldown[parent_slot];
         }
-        if (
-            reason == kReasonAccepted
-            && buffers.planned_repro_cooldown[parent_slot] != 0
-        ) {
+        if (parent_fertility_scale <= 0.0) {
+            reason = kReasonNoMate;
+        } else if (buffers.planned_repro_cooldown[parent_slot] != 0) {
             reason = kReasonCooldown;
         } else if (detail::slot_is_mated(
                        parent_slot,
@@ -1457,7 +1463,7 @@ EIEL_PERSISTENT_MATE_BIRTH_PLAN_V1_HD void plan_births_serial_v1(
             ++buffers.reason_counts[reason];
         }
         if (reason == kReasonNoFreeSlot) {
-            break;
+            free_slots_exhausted = true;
         }
     }
 

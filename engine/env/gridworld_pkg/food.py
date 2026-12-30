@@ -109,6 +109,8 @@ class FoodMixin:
                 except Exception:
                     pass
 
+            if weights is not None:
+                weights[~np.isfinite(weights)] = 0.0
             if weights is None or float(weights.sum()) <= 1e-12:
                 # Legacy uniform spawn
                 for _ in range(to_spawn):
@@ -182,6 +184,9 @@ class FoodMixin:
                 spawn_map = np.maximum(self.resource_spawn_density_map.astype(np.float64, copy=False), 0.0)
             except Exception:
                 spawn_map = None
+
+        if spawn_map is not None:
+            spawn_map[~np.isfinite(spawn_map)] = 0.0
 
         ys_safe, xs_safe = self._biome_cells.get(
             "safe",

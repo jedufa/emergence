@@ -707,7 +707,14 @@ struct ReducerState {
     return sha256_bytes(canonical.data(), canonical.size());
 }
 
-[[nodiscard]] std::int16_t read_i16_le(const std::uint8_t* source) noexcept;
+[[nodiscard]] std::int16_t read_i16_le(const std::uint8_t* const source) noexcept {
+    const std::uint16_t bits = static_cast<std::uint16_t>(source[0])
+        | static_cast<std::uint16_t>(
+            static_cast<std::uint16_t>(source[1]) << 8U);
+    std::int16_t value = 0;
+    std::memcpy(&value, &bits, sizeof(value));
+    return value;
+}
 
 [[nodiscard]] Digest256 tracked_genotype_state_digest(
     const std::array<std::uint8_t, kGenomeBytes>& genome,
@@ -723,10 +730,7 @@ struct ReducerState {
     }
     std::array<std::uint8_t, 1024U> canonical{};
     std::size_t cursor = 0U;
-    static constexpr std::array<std::uint8_t, 4U> kPrefix{{
-        static_cast<std::uint8_t>('t'), static_cast<std::uint8_t>('g'),
-        static_cast<std::uint8_t>('1'), 0U,
-    }};
+    constexpr std::array<std::uint8_t, 4U> kPrefix{{'t', 'g', '1', 0U}};
     const auto append_u16 = [&](const std::uint16_t value) noexcept {
         canonical[cursor++] = static_cast<std::uint8_t>(value & 0xffU);
         canonical[cursor++] = static_cast<std::uint8_t>(value >> 8U);
@@ -1049,7 +1053,7 @@ struct ParsedSnapshotRow {
     if (cursor == nullptr || output == nullptr) return false;
     const char first = cursor->peek();
     if (first != '-' && (first < '0' || first > '9')) {
-        return cursor->skip_value();
+        return first == 'n' && cursor->skip_value();
     }
     std::string_view token;
     if (!cursor->parse_number_span(&token)) return false;
@@ -1103,6 +1107,11 @@ template <std::size_t Count>
     JsonCursor cursor(begin, end);
     if (!cursor.consume('{') || cursor.consume('}')) return false;
     bool tick_present = false;
+    bool agent_present = false;
+    bool energy_present = false;
+    bool health_present = false;
+    bool injury_present = false;
+    bool policy_id_present = false;
     bool cell_present = false;
     std::string_view kind;
     std::array<std::int64_t, 224U> policy{};
@@ -1116,16 +1125,18 @@ template <std::size_t Count>
             }
             tick_present = true;
         } else if (key == "agent_id") {
-            if (output->agent_id != 0U || !cursor.parse_u64(&output->agent_id)) {
+            if (agent_present || !cursor.parse_u64(&output->agent_id)) {
                 return false;
             }
+            agent_present = true;
         } else if (key == "cell_id") {
             if (cell_present || !cursor.parse_plain_string(&output->cell_id)) {
                 return false;
             }
             cell_present = true;
         } else if (key == "energy") {
-            if (!parse_snapshot_number(&cursor, &output->energy)) return false;
+            if (energy_present || !parse_snapshot_number(&cursor, &output->energy)) return false;
+            energy_present = true;
         } else if (key == "genome_state_id") {
             std::string_view value;
             if (output->genome_digest_present
@@ -1135,9 +1146,11 @@ template <std::size_t Count>
             }
             output->genome_digest_present = true;
         } else if (key == "health") {
-            if (!parse_snapshot_number(&cursor, &output->health)) return false;
+            if (health_present || !parse_snapshot_number(&cursor, &output->health)) return false;
+            health_present = true;
         } else if (key == "injury") {
-            if (!parse_snapshot_number(&cursor, &output->injury)) return false;
+            if (injury_present || !parse_snapshot_number(&cursor, &output->injury)) return false;
+            injury_present = true;
         } else if (key == "lifetime_metrics") {
             if (output->metrics_present
                 || !parse_metric_object(&cursor, &output->metrics)) {
@@ -1169,7 +1182,8 @@ template <std::size_t Count>
             }
         } else if (key == "policy_id") {
             std::string_view value;
-            if (output->policy_digest_present) return false;
+            if (policy_id_present) return false;
+            policy_id_present = true;
             if (cursor.peek() == 'n') {
                 if (!cursor.skip_value()) return false;
             } else if (!cursor.parse_plain_string(&value)
@@ -1978,15 +1992,6 @@ template <typename Function>
     return EIEL_NATIVE_COMPACT_REDUCER_SUCCESS_V1;
 }
 
-[[nodiscard]] std::int16_t read_i16_le(const std::uint8_t* const source) noexcept {
-    const std::uint16_t bits = static_cast<std::uint16_t>(source[0])
-        | static_cast<std::uint16_t>(
-            static_cast<std::uint16_t>(source[1]) << 8U);
-    std::int16_t value = 0;
-    std::memcpy(&value, &bits, sizeof(value));
-    return value;
-}
-
 [[nodiscard]] Status process_snapshot_segment(
     ReducerState* const state,
     const SnapshotSegment& segment,
@@ -2093,7 +2098,7 @@ template <typename Function>
     projection->catalog_count = static_cast<std::uint64_t>(catalogs.size());
     const bool initializing = !world.initialized;
     if (initializing) {
-        if (absolute_tick != world.next_absolute_tick || catalogs.empty()) {
+        if (absolute_tick != world.next_absolute_tick) {
             return fail(
                 EIEL_NATIVE_COMPACT_REDUCER_NONCONTIGUOUS_TICK_V1,
                 segment.first_row);
@@ -2567,6 +2572,7 @@ template <typename Function>
                 - mutation_origin_count_before);
             const std::uint32_t recombination_pattern = read_u32_le(
                 birth_provenance + 64U);
+            // The sink publishes one world per file with a one-entry world table.
             if (!world.hereditary_birth_sink->write_record(
                     0U, tick, agent_id,
                     parent_a_id, parent_b_id, parent_a.genome_digest,
@@ -2744,7 +2750,10 @@ std::int32_t eiel_native_compact_state_initialize_world_v1(
             agent.genome.data(),
             packed_genomes + static_cast<std::size_t>(index) * kGenomeBytes,
             kGenomeBytes);
-        agent.genome_digest_present = false;
+        agent.genome_digest_present = world.hereditary_birth_sink != nullptr;
+        if (agent.genome_digest_present) {
+            agent.genome_digest = genome_state_digest(agent.genome);
+        }
         if (!world.active_map.insert(agent_id, slot)) {
             state->poisoned = true;
             return EIEL_NATIVE_COMPACT_REDUCER_INVALID_STATE_V1;

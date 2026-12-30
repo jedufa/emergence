@@ -840,6 +840,12 @@ def run_workhorse_indexed_continuation_v2(
             raise WorkhorseIndexedContinuationError(
                 "continuation did not reach its exact terminal frontier"
             )
+        if control_application is not None:
+            terminal_rows = loaded.module.science_controls_readback_v1(owner.scratch).detach().cpu().tolist()
+            if terminal_rows != raw_readback_rows:
+                raise WorkhorseIndexedContinuationError(
+                    "Workhorse scientific controls changed during continuation"
+                )
         restored_world_uids = list(owner.world_uids)
     finally:
         _release_graph(loaded)

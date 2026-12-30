@@ -669,7 +669,9 @@ __device__ __forceinline__ bool mutate_descendant_parameter_v1(
     std::int64_t changed_dimension = 0;
     if (eligible_count > 0) {
         const double module_scaled = draw1 * static_cast<double>(eligible_count);
-        const std::int64_t selected_ordinal = static_cast<std::int64_t>(module_scaled);
+        const std::int64_t unbounded_ordinal = static_cast<std::int64_t>(module_scaled);
+        const std::int64_t selected_ordinal = unbounded_ordinal < eligible_count
+            ? unbounded_ordinal : eligible_count - 1;
         const double module_fraction =
             module_scaled - static_cast<double>(selected_ordinal);
         std::int64_t ordinal = 0;
@@ -715,14 +717,14 @@ __device__ __forceinline__ bool mutate_descendant_parameter_v1(
         ));
         float* const value =
             parameters + selected_module * field_count + field;
-        const double replacement =
-            lower + value_fraction * (upper - lower);
-        if (replacement == static_cast<double>(*value)) {
+        const float replacement =
+            static_cast<float>(lower + value_fraction * (upper - lower));
+        if (replacement == *value) {
             status = 4;
             reason = 4;
             selected_module = -1;
         } else {
-            *value = static_cast<float>(replacement);
+            *value = replacement;
             const std::int32_t* const instance_indexes =
                 reinterpret_cast<const std::int32_t*>(lifecycle_row_v2(
                     context, kModuleInstanceIdIndexV1, shadow, cell, child_slot
@@ -771,7 +773,7 @@ __device__ __forceinline__ bool mutate_descendant_parameter_v1(
     receipt[17] = selected_instance;
     receipt[18] = selected_homology;
     receipt[19] = changed_dimension;
-    receipt[20] = 1;
+    receipt[20] = changed_dimension != 0;
     if (ordinary_birth) {
         if (!write_ordinary_birth_rowv1_receipt_v3(
                 context,
@@ -1206,12 +1208,10 @@ __device__ __noinline__ bool action_residuals_exact_v1(
         }
     }
     legacy_rest = clamp_f32(legacy_rest, -0.25F, 0.25F);
+    residuals[5] += legacy_rest;
     for (std::int64_t action = 0; action < kActionWidthV1; ++action) {
         residuals[action] = clamp_f32(residuals[action], -0.25F, 0.25F);
     }
-    residuals[5] = residuals[5] == 0.0F
-        ? legacy_rest
-        : clamp_f32(legacy_rest + residuals[5], -0.25F, 0.25F);
     return true;
 }
 

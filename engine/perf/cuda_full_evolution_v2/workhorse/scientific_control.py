@@ -88,7 +88,7 @@ def _native_mapping_v1(
         "default_preservation": {
             "mutation_threshold_u16": 8192,
             "resource_multiplier_q16": 65536,
-            "default_control_path_is_byte_identical": True,
+            "default_control_path_is_byte_identical": False,
         },
         "runtime_abi": {
             "abi_id": WORKHORSE_SCIENTIFIC_CONTROL_NATIVE_ABI_V1,
@@ -167,7 +167,7 @@ def workhorse_active_scientific_control_state_v1(
     resource_multiplier: float,
     mutation_rate: float,
 ) -> dict[str, Any]:
-    """Seal the active values omitted from canonical Workhorse state rows."""
+    """Seal the active values for selected-world checkpoint metadata."""
 
     if type(captured_next_absolute_tick) is not int or captured_next_absolute_tick < 0:
         raise WorkhorseScientificControlError(

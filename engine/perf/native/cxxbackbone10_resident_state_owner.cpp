@@ -5490,6 +5490,11 @@ class ResidentRuntimeStateV10 {
             : py::none();
         const bool has_injury_gate = !injury_gate_obj.is_none();
         const double injury_gate = has_injury_gate ? py::cast<double>(injury_gate_obj) : 0.0;
+        const py::object scar_gate_obj = metadata_.contains("scar_repro_block")
+            ? py::reinterpret_borrow<py::object>(metadata_[py::str("scar_repro_block")])
+            : py::none();
+        const bool has_scar_gate = meta_bool(metadata_, "enable_scar", false) && !scar_gate_obj.is_none();
+        const double scar_gate = has_scar_gate ? py::cast<double>(scar_gate_obj) : 0.0;
         const double injury_repro_k_injury = meta_double(metadata_, "injury_repro_k_injury", 0.0);
         const double injury_repro_k_scar = meta_double(metadata_, "injury_repro_k_scar", 0.0);
         const double injury_birth_fail_scar = meta_double(metadata_, "injury_birth_fail_scar", 0.0);
@@ -5699,6 +5704,10 @@ class ResidentRuntimeStateV10 {
                 return false;
             }
             if (energy_a[slot] < threshold_a[slot]) {
+                return false;
+            }
+            if ((has_injury_gate && injury_a[slot] > injury_gate)
+                || (has_scar_gate && scar_a[slot] > scar_gate)) {
                 return false;
             }
             return true;
@@ -6447,6 +6456,10 @@ class ResidentRuntimeStateV10 {
                     injury_blocked_births += 1;
                     birth_pre_injury_gate += 1;
                     birth_fail_injury_gate += 1;
+                    continue;
+                }
+                if (!generation_turnover_refill && has_scar_gate && parent_scar > scar_gate) {
+                    birth_fail_scar_gate += 1;
                     continue;
                 }
                 int64_t mate_slot = -1;

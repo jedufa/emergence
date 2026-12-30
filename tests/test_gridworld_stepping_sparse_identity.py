@@ -172,3 +172,27 @@ def test_add_agent_rejects_agent_id_above_signed_int32_before_grid_write() -> No
         )
 
     np.testing.assert_array_equal(env.agent_grid, before)
+
+
+def test_invalid_batch_cannot_update_occupancy() -> None:
+    env, _, _ = _combat_step((0, 1))
+    original = env.agent_grid.copy()
+    values = np.ones(2, dtype=np.float32)
+    actions = np.zeros(2, dtype=np.int32)
+    with pytest.raises(ValueError, match="unique"):
+        env.step_agents_batch(np.array([0, 0]), actions, values, values, values)
+    with pytest.raises(ValueError, match="actions must have shape"):
+        env.step_agents_batch(np.array([0, 1]), actions[:1], values, values, values)
+    np.testing.assert_array_equal(env.agent_grid, original)
+
+
+def test_dead_attacker_cannot_take_a_combat_turn() -> None:
+    env, _, _ = _combat_step((0, 1))
+    died, _, health, *_ = env.step_agents_batch(
+        np.array([0, 1]), np.array([ACT_ATTACK, ACT_REST]),
+        np.full(2, 10.0, dtype=np.float32),
+        np.array([0.0, 0.5], dtype=np.float32),
+        np.zeros(2, dtype=np.float32),
+    )
+    assert died.tolist() == [True, False]
+    assert health[1] == 0.5

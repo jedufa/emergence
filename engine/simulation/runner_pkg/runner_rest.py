@@ -35,7 +35,7 @@ class RestMixin:
         base = float(getattr(self.sim_cfg, "rest_charge_energy", 0.0))
         growth = float(getattr(self.sim_cfg, "rest_charge_growth", 0.0))
 
-        charge = base + growth * float(over)
+        charge = base + growth * float(over - 1)
 
         agent.energy -= charge
         died = False

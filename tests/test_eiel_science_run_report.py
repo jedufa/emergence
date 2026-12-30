@@ -28,7 +28,12 @@ def executor(request, **options):
     run.mkdir(parents=True)
     mat.mkdir(parents=True)
     aggregate = run / 'aggregate.json'
-    aggregate.write_text(json.dumps({'decision': 'VALID_NEGATIVE', 'worlds': [{'raw': 'not retained'}], 'summary': {'surviving': 0}}))
+    aggregate.write_text(json.dumps({
+        'decision': 'VALID_NEGATIVE',
+        'worlds': [{'raw': 'not retained'}],
+        'world_results': [{'world_id': f'arm-a-{index}', 'measurements': [index]} for index in range(65)],
+        'summary': {'surviving': 0},
+    }))
     (run / 'checkpoint.bin').write_bytes(b'checkpoint')
     resolved = {}
     for key in ('base_campaign_plan', 'science_context'):
@@ -49,6 +54,7 @@ def test_full_owner_cleanup_keeps_only_report_and_pending_pointer(setup):
     report = Path(result['report_path']).read_text()
     assert 'VALID_NEGATIVE' in report
     assert '"raw"' not in report
+    assert '"arm-a-64"' in report
     assert 'total_ticks' in report
     assert 'Cleanup' in report
     assert len(list(options['pending_root'].glob('*.json'))) == 1
@@ -123,6 +129,7 @@ def test_public_science_command_uses_report_owner(monkeypatch, tmp_path):
         calls.append((path, kwargs))
         return {'ok': True, 'status': 'COMPLETED', 'report_path': '/reports/run.md'}
     monkeypatch.setattr(reporting, 'run_science_with_report_v1', owned)
+    (tmp_path / 'request.json').write_text('{"schema_version":"EIEL_SCIENCE_REQUEST_V1"}')
     assert cli.main(['run', str(tmp_path / 'request.json'), '--compact-reducer-workers', '2']) == 0
     assert len(calls) == 1
     assert calls[0][1]['compact_reducer_workers'] == 2

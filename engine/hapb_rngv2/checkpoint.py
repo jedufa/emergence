@@ -97,7 +97,21 @@ def restore_hapb_rngv2_checkpoint(payload: dict[str, Any]) -> HapbRngv2Checkpoin
         raise HapbRngv2ContractError("HAPB RNGV2 checkpoint contract hash mismatch")
     if payload.get("parent_tw_contract_hash") != PARENT_TW_HASH:
         raise HapbRngv2ContractError("HAPB RNGV2 parent TW hash mismatch")
+    if (
+        payload.get("route_id") != V2_HAPB_FRAG_ROUTE_ID
+        or payload.get("contract_identity") != CONTRACT_IDENTITY
+        or payload.get("parent_tw_contract_identity") != PARENT_TW_IDENTITY
+        or payload.get("pending_work") != "none"
+    ):
+        raise HapbRngv2ContractError("HAPB RNGV2 route or pending frontier differs")
     semantic = restore_checkpoint(payload["semantic"])
+    identity = HapbIdentityMap.restore(payload["identity"])
+    if (
+        identity.cells != len(semantic.world_uids)
+        or tuple(identity.next_entity_uid) != semantic.next_entity_uid
+        or payload["host_page_mapping"] != identity.snapshot()["page_of_slot"]
+    ):
+        raise HapbRngv2ContractError("HAPB RNGV2 checkpoint identity rows disagree")
     return HapbRngv2Checkpoint(
         schema_version=CHECKPOINT_SCHEMA,
         hapb_rng_semantics_version=RNG_SEMANTICS_V2,

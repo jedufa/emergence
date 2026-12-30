@@ -508,7 +508,9 @@ def express_perception(
         active_radius = int(min(SENSOR_RADIUS_LADDER))
     elif force_max_radius:
         active_radius = int(max_radius)
-    elif force_default_radius or radius_ablate or not radius_feature_enabled:
+    elif force_default_radius:
+        active_radius = default_radius
+    elif radius_ablate or not radius_feature_enabled:
         active_radius = int(max_radius)
     else:
         active_radius = int(genome_radius)
@@ -628,14 +630,12 @@ def apply_perception_masks(
     agents_list = list(agents)
     if not agents_list:
         return
-    patch_enabled = _patch_observation_enabled(env_cfg)
-    channel_count = 8 if patch_enabled else 1
     max_radius = int(max(1, getattr(env_cfg, "view_radius", DEFAULT_SENSOR_RADIUS)))
     k = int(2 * max_radius + 1)
     cells = int(k * k)
-    expected = int(cells * channel_count)
-    if int(local.shape[1]) != expected:
-        return
+    channel_count, remainder = divmod(local.shape[1], cells)
+    if remainder:
+        raise ValueError("local observations must contain complete sensor channels")
     cell_visible_cache: dict[int, np.ndarray] = {}
 
     for i, agent in enumerate(agents_list):

@@ -36,3 +36,37 @@ def test_legacy_v1_checkpoint_requires_explicit_trust_even_with_env_override(tmp
 
     with pytest.raises(UntrustedCheckpointArtifactError, match="checkpoint v1 legacy loader"):
         checkpoint_load(str(ckpt))
+
+
+
+def test_v2_python_random_state_reads_portable_and_historical_primitive_rows() -> None:
+    import pickle
+    import random
+
+    from simulation.checkpoint_bundle_v2 import _decode_python_random_state
+
+    version, words, gaussian = random.Random(135).getstate()
+    row = {
+        "schema_version": "python_random_state_v1",
+        "version": version,
+        "words": list(words),
+        "gaussian": gaussian,
+    }
+    assert _decode_python_random_state({"python_random_state_v1": row}) == (version, words, gaussian)
+    legacy = {
+        "schema_version": "python_random_state_v1",
+        "pickle_hex": pickle.dumps((version, words, gaussian), protocol=5).hex(),
+    }
+    assert _decode_python_random_state({"python_random_state_v1": legacy}) == (version, words, gaussian)
+
+
+def test_v2_python_random_state_rejects_non_state_legacy_rows() -> None:
+    import pickle
+
+    from simulation.checkpoint_bundle_v2 import CheckpointStrictError, _decode_python_random_state
+
+    with pytest.raises(CheckpointStrictError, match="invalid Python random state"):
+        _decode_python_random_state({"python_random_state_v1": {
+            "schema_version": "python_random_state_v1",
+            "pickle_hex": pickle.dumps({"not": "an MT state"}, protocol=5).hex(),
+        }})

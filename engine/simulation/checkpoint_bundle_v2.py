@@ -3936,7 +3936,7 @@ def _reuse_identical_architecture_b_publication(
         )
 
 
-def _renameat2_noreplace_errno(source: str, destination: str) -> int:
+def _renameat2_errno(source: str, destination: str, flags: int) -> int:
     import ctypes
     import errno
 
@@ -3957,9 +3957,13 @@ def _renameat2_noreplace_errno(source: str, destination: str) -> int:
         os.fsencode(source),
         -100,
         os.fsencode(destination),
-        1,
+        flags,
     )
     return 0 if result == 0 else int(ctypes.get_errno())
+
+
+def _renameat2_noreplace_errno(source: str, destination: str) -> int:
+    return _renameat2_errno(source, destination, 1)
 
 
 def _publish_directory_absent(source: str, destination: str) -> None:
@@ -4024,6 +4028,34 @@ def _publish_directory_absent(source: str, destination: str) -> None:
     raise OSError(error_number, os.strerror(error_number), destination)
 
 
+def _publish_durable_checkpoint_directory(source: str, destination: str) -> None:
+    """Flush staged files and atomically publish a complete checkpoint."""
+    for current, _dirs, files in os.walk(source, followlinks=False):
+        for name in sorted(files):
+            path = os.path.join(current, name)
+            if os.path.islink(path):
+                raise CheckpointStrictError(f"checkpoint staging contains a link: {path}")
+            with open(path, "rb") as stream:
+                os.fsync(stream.fileno())
+    _fsync_staged_directory_tree(source)
+    if os.path.islink(destination):
+        raise CheckpointStrictError(f"checkpoint destination is a link: {destination}")
+    try:
+        _publish_directory_absent(source, destination)
+    except FileExistsError:
+        # Keep the old checkpoint visible until the single atomic exchange.
+        # Filesystems without directory exchange fail with the prior copy intact.
+        if not os.path.isdir(destination) or os.path.islink(destination):
+            raise
+        error_number = _renameat2_errno(source, destination, 2)
+        if error_number:
+            raise OSError(error_number, os.strerror(error_number), destination)
+    _fsync_directory(os.path.dirname(destination), context="publication parent")
+    if os.path.exists(source):
+        # After an exchange the staging name holds the superseded checkpoint.
+        _rm_tree_best_effort(source)
+
+
 def _serialize_checkpoint_bundle_v2_transaction(
     sim: Any,
     *,
@@ -4037,27 +4069,16 @@ def _serialize_checkpoint_bundle_v2_transaction(
     metrics_logger_state: Optional[Mapping[str, Any]] = None,
 ) -> Tuple[Dict[str, float], bool]:
     bdir = os.path.abspath(str(bundle_dir))
+    import tempfile
+
     previous = bdir + ".previous"
     projection_input_mode = native_checkpoint_projection is not None
-    if projection_input_mode:
-        import tempfile
-
-        publication_parent = os.path.dirname(bdir)
-        os.makedirs(publication_parent, exist_ok=True)
-        tmp = tempfile.mkdtemp(
-            prefix=f".{os.path.basename(bdir)}.tmp-",
-            dir=publication_parent,
-        )
-    else:
-        tmp = bdir + ".tmp"
-    if not projection_input_mode and os.path.exists(previous):
-        if os.path.exists(bdir):
-            _rm_tree_best_effort(previous)
-        else:
-            os.replace(previous, bdir)
-    if not projection_input_mode and os.path.exists(tmp):
-        _rm_tree_best_effort(tmp)
-    os.makedirs(tmp, exist_ok=projection_input_mode)
+    if not projection_input_mode and not os.path.lexists(bdir) and os.path.isdir(previous):
+        # Recover an interrupted publication by a historical writer.
+        _publish_directory_absent(previous, bdir)
+    publication_parent = os.path.dirname(bdir)
+    os.makedirs(publication_parent, exist_ok=True)
+    tmp = tempfile.mkdtemp(prefix=f".{os.path.basename(bdir)}.tmp-", dir=publication_parent)
     os.makedirs(os.path.join(tmp, "weights"), exist_ok=True)
     transaction_started = time.perf_counter()
     perf = {
@@ -4076,7 +4097,6 @@ def _serialize_checkpoint_bundle_v2_transaction(
         "checkpoint_total": 0.0,
     }
     native_authority = projection_input_mode or getattr(sim, "_native_eiel_engine", None) is not None
-    moved_previous = False
     try:
         serialize_started = time.perf_counter()
         if native_authority:
@@ -4284,6 +4304,8 @@ def _serialize_checkpoint_bundle_v2_transaction(
             wal_hash=wal_hash,
             weights_info=weights_info,
         )
+        meta_obj["control_plane_hash"] = control_plane_hash
+        meta_obj["metrics_state_hash"] = metrics_state_hash
         if canonical_storage_manifest is not None:
             meta_obj.update(
                 {
@@ -4312,8 +4334,6 @@ def _serialize_checkpoint_bundle_v2_transaction(
                     "python_materialized_during_save": False,
                     "native_projection_capture_count": 1,
                     "bundle_complete_marker_required": True,
-                    "control_plane_hash": control_plane_hash,
-                    "metrics_state_hash": metrics_state_hash,
                 }
             )
             if completion_context is not None:
@@ -4494,32 +4514,13 @@ def _serialize_checkpoint_bundle_v2_transaction(
             perf["checkpoint_atomic_replace"] = time.perf_counter() - atomic_started
             perf["checkpoint_total"] = time.perf_counter() - transaction_started
             return perf, native_authority
-        if os.path.exists(previous):
-            _rm_tree_best_effort(previous)
-        if os.path.exists(bdir):
-            os.replace(bdir, previous)
-            moved_previous = True
-        try:
-            os.replace(tmp, bdir)
-        except Exception:
-            if moved_previous and os.path.exists(previous) and not os.path.exists(bdir):
-                os.replace(previous, bdir)
-                moved_previous = False
-            raise
-        if moved_previous and os.path.exists(previous):
-            _rm_tree_best_effort(previous)
-            moved_previous = False
+        _publish_durable_checkpoint_directory(tmp, bdir)
         perf["checkpoint_atomic_replace"] = time.perf_counter() - atomic_started
         perf["checkpoint_total"] = time.perf_counter() - transaction_started
         return perf, native_authority
     except Exception:
         if os.path.lexists(tmp):
             _rm_tree_best_effort(tmp)
-        if moved_previous and os.path.exists(previous):
-            if not os.path.exists(bdir):
-                os.replace(previous, bdir)
-            else:
-                _rm_tree_best_effort(previous)
         raise
 
 
@@ -4899,7 +4900,10 @@ def checkpoint_bundle_v2_load(
     if not os.path.exists(meta_p):
         raise FileNotFoundError(f"missing metadata.json in bundle: {bdir}")
 
-    meta = _read_json(meta_p)
+    def read_payload_json(path: str) -> Any:
+        return _read_json(path, strict=strict)
+
+    meta = read_payload_json(meta_p)
     _validate_metadata(meta, strict=strict)
     authoritative_state_admission = (
         _validate_authoritative_state_checkpoint_metadata(meta)
@@ -4918,7 +4922,7 @@ def checkpoint_bundle_v2_load(
             "rng_snapshot_v2.json",
             "control_plane.json",
             # Determinism-critical metrics internal state (required when strict_replay_mode=True).
-            "metrics_state.json" if (bool(meta.get("strict_replay_mode", False)) and not bool(int(os.environ.get("EIEL_ALLOW_LEGACY_METRICS_STATE", "0") or "0"))) else "__optional__",
+            "metrics_state.json" if meta.get("strict_replay_mode", False) else "__optional__",
             "events_hash.txt",
         ]
 
@@ -4987,7 +4991,7 @@ def checkpoint_bundle_v2_load(
         exp = str(expected_commit_hash or "").strip() if expected_commit_hash is not None else ""
         if exp:
             got = str(meta.get("code_commit_hash", "") or "")
-            if got and got != "unknown" and got != exp:
+            if got != exp:
                 raise CheckpointStrictError(f"commit mismatch (strict): expected {exp} got {got}")
 
     # Environment mismatch gate (strict replay only)
@@ -5003,11 +5007,11 @@ def checkpoint_bundle_v2_load(
             exp_py = str(meta.get("python_version", "") or "")
             exp_np = str(meta.get("numpy_version", "") or "")
             exp_torch = str(meta.get("torch_version", "") or "")
-            if exp_py and exp_py != cur_py:
+            if exp_py != cur_py:
                 raise CheckpointStrictError(f"python version mismatch (strict): expected {exp_py} got {cur_py}")
-            if exp_np and exp_np != cur_np:
+            if exp_np != cur_np:
                 raise CheckpointStrictError(f"numpy version mismatch (strict): expected {exp_np} got {cur_np}")
-            if exp_torch and exp_torch != cur_torch:
+            if exp_torch != cur_torch:
                 raise CheckpointStrictError(f"torch version mismatch (strict): expected {exp_torch} got {cur_torch}")
         except CheckpointStrictError:
             raise
@@ -5015,25 +5019,25 @@ def checkpoint_bundle_v2_load(
             # If we cannot introspect versions, do not silently pass in strict mode.
             raise CheckpointStrictError("unable to validate python/numpy/torch versions in strict mode")
 
-    world = _read_json(os.path.join(bdir, "world.json"))
-    pop = _read_json(os.path.join(bdir, "population.json"))
-    rng = _read_json(os.path.join(bdir, "rng_snapshot_v2.json"))
-    cp = _read_json(os.path.join(bdir, "control_plane.json"))
+    world = read_payload_json(os.path.join(bdir, "world.json"))
+    pop = read_payload_json(os.path.join(bdir, "population.json"))
+    rng = read_payload_json(os.path.join(bdir, "rng_snapshot_v2.json"))
+    cp = read_payload_json(os.path.join(bdir, "control_plane.json"))
     metrics_state_p = os.path.join(bdir, "metrics_state.json")
-    metrics_state = _read_json(metrics_state_p) if os.path.exists(metrics_state_p) else {"schema_version": "metrics_state_v1", "collapse_streak": 0}
+    metrics_state = read_payload_json(metrics_state_p) if os.path.exists(metrics_state_p) else {"schema_version": "metrics_state_v1", "collapse_streak": 0}
     runner_state_p = os.path.join(bdir, "runner_state.json")
-    runner_state = _read_json(runner_state_p) if os.path.exists(runner_state_p) else {"schema_version": "runner_state_v1"}
+    runner_state = read_payload_json(runner_state_p) if os.path.exists(runner_state_p) else {"schema_version": "runner_state_v1"}
     bank_state_p = os.path.join(bdir, "bank_state.json")
-    bank_state = _read_json(bank_state_p) if os.path.exists(bank_state_p) else {"schema_version": "bank_state_v1"}
+    bank_state = read_payload_json(bank_state_p) if os.path.exists(bank_state_p) else {"schema_version": "bank_state_v1"}
     resident_runtime_state_p = os.path.join(bdir, "resident_runtime_state_v2.json")
     resident_runtime_state = (
-        _read_json(resident_runtime_state_p)
+        read_payload_json(resident_runtime_state_p)
         if os.path.exists(resident_runtime_state_p)
         else {"schema_version": "resident_runtime_state_v2", "export_status": "missing"}
     )
     native_runtime_checkpoint_p = _native_runtime_checkpoint_projection_path_for_load(bdir)
     native_runtime_checkpoint = (
-        _read_json(native_runtime_checkpoint_p)
+        read_payload_json(native_runtime_checkpoint_p)
         if os.path.exists(native_runtime_checkpoint_p)
         else {"schema_version": "native_runtime_checkpoint_projection_v1", "status": "missing"}
     )
@@ -5048,9 +5052,9 @@ def checkpoint_bundle_v2_load(
         or sidecar_projection_input_schema is not None
     )
     coherence_report_p = os.path.join(bdir, "native_checkpoint_bundle_coherence_report.json")
-    coherence_report = _read_json(coherence_report_p) if os.path.exists(coherence_report_p) else {}
+    coherence_report = read_payload_json(coherence_report_p) if os.path.exists(coherence_report_p) else {}
     bundle_complete_p = os.path.join(bdir, "bundle_complete.json")
-    bundle_complete = _read_json(bundle_complete_p) if os.path.exists(bundle_complete_p) else {}
+    bundle_complete = read_payload_json(bundle_complete_p) if os.path.exists(bundle_complete_p) else {}
     architecture_b_resume_envelope: Optional[Dict[str, Any]] = None
 
     events_hash_txt = ""
@@ -5063,14 +5067,13 @@ def checkpoint_bundle_v2_load(
         # Strict: events_hash.txt must match metadata.event_log_hash
     if strict:
         mh = str(meta.get("event_log_hash", "") or "")
-        if events_hash_txt and mh and events_hash_txt != mh:
+        if not events_hash_txt or events_hash_txt != mh:
             raise CheckpointStrictError(f"events_hash.txt mismatch: metadata={mh} file={events_hash_txt}")
 
 # Strict required hashes presence
     if strict:
-        for k in ["population_hash", "world_hash", "rng_snapshot_hash", "event_log_hash", "wal_hash"]:
-            if not str(meta.get(k, "") or ""):
-                raise CheckpointStrictError(f"missing required hash field in metadata: {k}")
+        for k in ["population_hash", "world_hash", "rng_snapshot_hash", "event_log_hash", "wal_hash", "control_plane_hash"]:
+            _strict_lowercase_sha256(meta.get(k), f"metadata.{k}")
         payload_hash_specs = (
             ("world_hash", "world", world, canonical_json_bytes),
             ("population_hash", "population", pop, canonical_json_bytes),
@@ -5103,6 +5106,10 @@ def checkpoint_bundle_v2_load(
                     f"{payload_name} hash mismatch: "
                     f"metadata={expected_hash} file={computed_hash}"
                 )
+        _decode_python_random_state(rng)
+        _verify_bundle_weights(os.path.join(bdir, "weights"), pop)
+        if "_Hmem" in bank_state:
+            _decode_checkpoint_hidden_memory(bank_state["_Hmem"])
         _validate_canonical_checkpoint_storage_manifest(
             meta,
             native_runtime_checkpoint,
@@ -5906,6 +5913,8 @@ def checkpoint_bundle_v2_apply(
     validate_capacity_epoch_checkpoint_compatibility(sim, payload)
     validate_inheritance_checkpoint_compatibility(sim, payload)
     meta = payload.get("metadata", {}) if isinstance(payload.get("metadata", {}), dict) else {}
+    if restore_rng:
+        _decode_python_random_state(payload.get("rng_snapshot_v2", {}))
     if bool(meta.get("strict_replay_mode", False)):
         expected_scale = float(meta.get("structural_live_effect_scale", 1.0))
         actual_scale = float(getattr(getattr(sim, "sim_cfg", None), "structural_live_effect_scale", 1.0))
@@ -6546,6 +6555,9 @@ def checkpoint_bundle_v2_apply(
         }
         setattr(sim, "_resident_runtime_state_v2_apply_verification", verification)
         return
+    bank_state = payload.get("bank_state") or {}
+    if "_Hmem" in bank_state:
+        _decode_checkpoint_hidden_memory(bank_state["_Hmem"])
     normalized_world = _normalize_checkpoint_world_authority(
         sim,
         payload.get("world", {}),
@@ -6614,10 +6626,7 @@ def checkpoint_bundle_v2_apply(
         pass
 
     # Apply bank state LAST so restored GRU memory wins.
-    try:
-        _apply_bank_state(sim, payload.get("bank_state", {}) or {})
-    except Exception:
-        pass
+    _apply_bank_state(sim, bank_state)
 
         # ------------------------------------------------------------------
     # Phase 3 determinism: on resume, rebuild parameter banks but preserve GRU memory.
@@ -6707,10 +6716,7 @@ def checkpoint_bundle_v2_apply(
         except Exception:
             pass
         # Re-apply bank state after forced rebuild so restored GRU memory wins.
-        try:
-            _apply_bank_state(sim, payload.get("bank_state", {}) or {})
-        except Exception:
-            pass
+        _apply_bank_state(sim, bank_state)
 
         # Reset only the GRU slots that were mismatched at the checkpoint boundary.
         # This matches fresh-run tick0 behavior for new agents or slot reassignment.
@@ -7486,14 +7492,11 @@ def _export_population_and_weights(sim: Any, *, weights_dir: str) -> Tuple[Dict[
             structural_development_enabled=structural_development_enabled,
             structural_development_sim_cfg=sim_cfg,
         )
+        weights_path = os.path.join(weights_dir, f"agent_{int(a.agent_id)}.bin")
+        _save_agent_weights(a, weights_path, obs_size=int(getattr(sim, "_obs_size", 0) or 0), n_actions=int(getattr(sim, "_out", 0) or 0))
+        ad["weights_sha256"] = _bundle_file_sha256(weights_path)
         agents.append(ad)
-        # weights
-        try:
-            _save_agent_weights(a, os.path.join(weights_dir, f"agent_{int(a.agent_id)}.bin"), obs_size=int(getattr(sim, "_obs_size", 0) or 0), n_actions=int(getattr(sim, "_out", 0) or 0))
-            weights_info["count"] = int(weights_info["count"]) + 1
-        except Exception:
-            # Keep bundle write robust; missing weights will be caught in strict validation if needed.
-            pass
+        weights_info["count"] += 1
 
     # Slot pool
     slots = getattr(pop, "_slots", None)
@@ -7635,19 +7638,20 @@ def _export_rng_snapshot(sim: Any, generation_index: int) -> Dict[str, Any]:
 
 
 
-    # Python global RNG state (legacy `random` module) -- important if any code uses random.random/choices
-    try:
-        import random as _random  # noqa: WPS433
-        import pickle as _pickle  # noqa: WPS433
-        ps = _random.getstate()
-        snap = dict(snap) if isinstance(snap, dict) else {"schema_version": "rng_snapshot_v2", "generation_index": int(generation_index)}
-        snap["python_random_state_v1"] = {
-            "schema_version": "python_random_state_v1",
-            # pickle for Python's random state is stable across identical python versions; hex-encode for JSON
-            "pickle_hex": _pickle.dumps(ps, protocol=_pickle.HIGHEST_PROTOCOL).hex(),
-        }
-    except Exception:
-        pass
+    # Keep Python's MT state in the portable JSON representation.
+    import random
+
+    version, words, gaussian = random.getstate()
+    snap = dict(snap) if isinstance(snap, dict) else {
+        "schema_version": "rng_snapshot_v2",
+        "generation_index": int(generation_index),
+    }
+    snap["python_random_state_v1"] = {
+        "schema_version": "python_random_state_v1",
+        "version": version,
+        "words": list(words),
+        "gaussian": gaussian,
+    }
 
     return snap
 
@@ -9672,6 +9676,20 @@ def _export_bank_state(sim: Any) -> Optional[Dict[str, Any]]:
     return payload
 
 
+def _decode_checkpoint_hidden_memory(payload: Dict[str, Any]) -> np.ndarray:
+    try:
+        data = bytes.fromhex(payload["data_hex"])
+        sha = payload.get("sha256")
+        if sha and hashlib.sha256(data).hexdigest() != sha:
+            raise CheckpointStrictError("bank_state _Hmem sha256 mismatch")
+        dtype = np.dtype(payload["dtype"])
+        if dtype.kind != "f":
+            raise ValueError("the recurrent bank requires floating-point memory")
+        return np.frombuffer(data, dtype=dtype).reshape(tuple(payload["shape"])).copy()
+    except (TypeError, ValueError, KeyError) as error:
+        raise CheckpointStrictError("invalid checkpoint recurrent bank memory") from error
+
+
 def _apply_bank_state(sim: Any, state: Dict[str, Any]) -> None:
     """Apply GRU memory/bank state back into the current runner/sim."""
     if torch is None:
@@ -9683,28 +9701,12 @@ def _apply_bank_state(sim: Any, state: Dict[str, Any]) -> None:
     if "_Hmem" not in state:
         return
 
+    arr = _decode_checkpoint_hidden_memory(state["_Hmem"])
     targets = _runner_targets(sim)
-
-    # Ensure GRU bank exists before setting memory
-    for t in targets:
-        try:
-            if hasattr(t, "_ensure_gru_bank"):
-                t._ensure_gru_bank()  # type: ignore[attr-defined]
-        except Exception:
-            pass
-
-    h_payload = state.get("_Hmem", {})
-    try:
-        data = bytes.fromhex(str(h_payload["data_hex"]))
-        sha = str(h_payload.get("sha256", ""))
-        if sha and hashlib.sha256(data).hexdigest() != sha:
-            raise CheckpointStrictError("bank_state _Hmem sha256 mismatch")
-        dt = np.dtype(str(h_payload["dtype"]))
-        arr = np.frombuffer(data, dtype=dt)
-        shape = tuple(int(x) for x in h_payload["shape"])
-        arr = arr.reshape(shape, order="C")
-    except Exception:
-        return
+    for target in targets:
+        ensure_bank = getattr(target, "_ensure_gru_bank", None)
+        if callable(ensure_bank):
+            ensure_bank()
 
     # Convert to torch on bank device
     for t in targets:
@@ -10684,6 +10686,8 @@ def _apply_population(sim: Any, pop_obj: Dict[str, Any], *, weights_dir: str) ->
         pol = None
         try:
             wpath = os.path.join(weights_dir, f"agent_{aid}.bin")
+            if ad.get("weights_sha256") and _bundle_file_sha256(wpath) != ad["weights_sha256"]:
+                raise CheckpointStrictError(f"checkpoint weight integrity check failed: agent_{aid}.bin")
             if os.path.exists(wpath):
                 pol = _policy_from_weights_blob(
                     wpath,
@@ -10706,7 +10710,7 @@ def _apply_population(sim: Any, pop_obj: Dict[str, Any], *, weights_dir: str) ->
                 pol = MLPPolicy(obs_size=obs_size, hidden_size=int(getattr(g, "hidden_size", 64) or 64), n_actions=n_actions)
             _load_agent_weights_into_policy(wpath, pol)
         except Exception as e:
-            if "DETERMINISM_VIOLATION" in str(e) or "DET_OBSERVATION_SCHEMA_MISMATCH" in str(e):
+            if ad.get("weights_sha256") or "DETERMINISM_VIOLATION" in str(e) or "DET_OBSERVATION_SCHEMA_MISMATCH" in str(e):
                 raise
             pol = None
 
@@ -10979,6 +10983,55 @@ def _apply_control_plane(sim: Any, cp: Dict[str, Any]) -> None:
             pass
 
 
+def _decode_python_random_state(rng: Dict[str, Any]) -> tuple | None:
+    """Validate the portable state or a historical primitive-only MT tuple."""
+    import math
+    import pickle
+    import pickletools
+
+    row = rng.get("python_random_state_v1")
+    if row is None:
+        return None
+    try:
+        if not isinstance(row, dict) or row.get("schema_version") != "python_random_state_v1":
+            raise ValueError("invalid Python RNG state schema")
+        if set(row) == {"schema_version", "pickle_hex"}:
+            encoded = row["pickle_hex"]
+            if not isinstance(encoded, str) or len(encoded) > 16384:
+                raise ValueError("invalid legacy Python RNG state extent")
+            raw = bytes.fromhex(encoded)
+            # Old writers only emitted integers, one optional float, and tuples.
+            # Reject every other opcode before passing the bytes to the decoder.
+            allowed = {
+                "PROTO", "FRAME", "MARK", "BININT", "BININT1", "BININT2",
+                "LONG1", "LONG4", "BINFLOAT", "NONE", "TUPLE", "TUPLE3",
+                "MEMOIZE", "STOP",
+            }
+            for opcode, _, offset in pickletools.genops(raw):
+                if opcode.name not in allowed:
+                    raise ValueError("invalid legacy Python RNG state opcode")
+                if opcode.name == "STOP" and offset != len(raw) - 1:
+                    raise ValueError("trailing legacy Python RNG state bytes")
+            version, words, gaussian = pickle.loads(raw)
+        elif set(row) == {"schema_version", "version", "words", "gaussian"}:
+            version, words, gaussian = row["version"], row["words"], row["gaussian"]
+        else:
+            raise ValueError("invalid Python RNG state fields")
+        if type(version) is not int or version != 3:
+            raise ValueError("unsupported Python RNG state version")
+        if not isinstance(words, (tuple, list)) or len(words) != 625:
+            raise ValueError("invalid Python RNG word count")
+        if any(type(word) is not int or not 0 <= word <= 0xffffffff for word in words):
+            raise ValueError("invalid Python RNG state word")
+        if words[-1] > 624:
+            raise ValueError("invalid Python RNG cursor")
+        if gaussian is not None and (type(gaussian) is not float or not math.isfinite(gaussian)):
+            raise ValueError("invalid Python RNG Gaussian cache")
+        return version, tuple(words), gaussian
+    except (ValueError, TypeError, OverflowError, EOFError, pickle.UnpicklingError) as error:
+        raise CheckpointStrictError("invalid Python random state in checkpoint") from error
+
+
 def _apply_rng_snapshot(sim: Any, rng: Dict[str, Any]) -> None:
     """Restore RNG snapshot.
 
@@ -10993,6 +11046,8 @@ def _apply_rng_snapshot(sim: Any, rng: Dict[str, Any]) -> None:
     This function MUST be pure with respect to RNG consumption (i.e., it must
     not call any RNG draw APIs). It only sets state.
     """
+    python_state = _decode_python_random_state(rng)
+
     # ------------------------------------------------------------------
     # Phase 1: RNGManager streams (authoritative engine RNG)
     # ------------------------------------------------------------------
@@ -11082,18 +11137,10 @@ def _apply_rng_snapshot(sim: Any, rng: Dict[str, Any]) -> None:
     except Exception:
         pass
 
-    # Python global RNG restore (legacy `random` module)
-    # ------------------------------------------------------------------
-    try:
-        ps = rng.get("python_random_state_v1", None) if isinstance(rng, dict) else None
-        if isinstance(ps, dict) and str(ps.get("schema_version", "")) == "python_random_state_v1":
-            import pickle as _pickle  # noqa: WPS433 (std)
-            import random as _random  # noqa: WPS433 (std)
-            hx = str(ps.get("pickle_hex", "") or "")
-            if hx:
-                _random.setstate(_pickle.loads(bytes.fromhex(hx)))
-    except Exception:
-        pass
+    if python_state is not None:
+        import random
+
+        random.setstate(python_state)
 
 
 # ---------------------------------------------------------------------
@@ -11536,12 +11583,36 @@ def _validate_metadata(
             raise CheckpointStrictError(f"metadata missing required field: {k}")
 
     # Basic type sanity (avoid silent schema drift)
-    if not isinstance(meta.get("generation_index"), int):
+    if type(meta.get("generation_index")) is not int:
         raise CheckpointStrictError("metadata.generation_index must be int")
-    if not isinstance(meta.get("submission_sequence_number"), int):
+    if type(meta.get("submission_sequence_number")) is not int:
         raise CheckpointStrictError("metadata.submission_sequence_number must be int")
     if not isinstance(meta.get("strict_replay_mode"), bool):
         raise CheckpointStrictError("metadata.strict_replay_mode must be bool")
+
+
+def _bundle_file_sha256(path: str) -> str:
+    with open(path, "rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def _verify_bundle_weights(weights_dir: str, population: Dict[str, Any]) -> None:
+    if os.path.islink(weights_dir):
+        raise CheckpointStrictError("checkpoint weights directory is a link")
+    expected = {}
+    for agent in population.get("agents", ()):
+        name = f"agent_{int(agent['agent_id'])}.bin"
+        if name in expected:
+            raise CheckpointStrictError(f"duplicate checkpoint weight entry: {name}")
+        expected[name] = _strict_lowercase_sha256(
+            agent.get("weights_sha256"), f"population.{name}.weights_sha256"
+        )
+    if set(os.listdir(weights_dir)) != expected.keys():
+        raise CheckpointStrictError("checkpoint weight inventory differs from population")
+    for name, digest in expected.items():
+        path = os.path.join(weights_dir, name)
+        if os.path.islink(path) or not os.path.isfile(path) or _bundle_file_sha256(path) != digest:
+            raise CheckpointStrictError(f"checkpoint weight integrity check failed: {name}")
 
 
 def _reject_pickle_artifacts(bundle_dir: str) -> None:
@@ -11638,7 +11709,7 @@ def _native_runtime_checkpoint_projection_exists(bundle_dir: str) -> bool:
     return os.path.exists(_native_runtime_checkpoint_projection_path_for_load(bundle_dir))
 
 
-def _read_json(path: str) -> Any:
+def _read_json(path: str, *, strict: bool = False) -> Any:
     """Read JSON with support for lossless numpy ndarray encoding.
 
     The checkpoint bundles may encode ndarrays as:
@@ -11658,11 +11729,24 @@ def _read_json(path: str) -> Any:
             return arr
         return obj
 
-    if path.endswith(".gz"):
-        with gzip.open(path, "rt", encoding="utf-8") as f:
-            return json.load(f, object_hook=_hook)
-    with open(path, "r", encoding="utf-8") as f:
-        return json.load(f, object_hook=_hook)
+    def _checked_float(token: str) -> float:
+        value = float(token)
+        if not np.isfinite(value):
+            raise CheckpointStrictError(f"non-finite checkpoint JSON number in {path}")
+        return value
+
+    def _strict_pairs(pairs: list[tuple[str, Any]]) -> Any:
+        obj = dict(pairs)
+        if len(obj) != len(pairs):
+            raise CheckpointStrictError(f"duplicate checkpoint JSON key in {path}")
+        return _hook(obj)
+
+    opener = gzip.open if path.endswith(".gz") else open
+    with opener(path, "rt", encoding="utf-8") as stream:
+        if strict:
+            return json.load(stream, object_pairs_hook=_strict_pairs,
+                             parse_constant=_checked_float, parse_float=_checked_float)
+        return json.load(stream, object_hook=_hook)
 
 
 

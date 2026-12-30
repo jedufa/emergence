@@ -20,7 +20,7 @@ but with less overhead per tick.
 from typing import Tuple
 import numpy as np
 
-from env.gridworld_pkg.constants import FOOD, EMPTY, ACT_ATTACK, ACT_REST, ACT_GATHER
+from env.gridworld_pkg.constants import FOOD, EMPTY, ACT_ATTACK, ACT_REST, ACT_GATHER, N_ACTIONS
 from env.gridworld_pkg.state import BIOME_WILD
 
 try:
@@ -89,8 +89,10 @@ if _NUMBA_OK:
                                injury_action_cost_penalty, injury_max, scar_max, scar_cost_weight, penalty_curve_power):
         if enable_injury == 0 or injury_action_cost_penalty <= 0.0:
             return
-        if injury_max <= 0.0:
+        if not np.isfinite(injury_max) or injury_max <= 0.0:
             injury_max = 1.0
+        if not np.isfinite(scar_max) or scar_max <= 0.0:
+            scar_max = injury_max
         if penalty_curve_power <= 0.0:
             penalty_curve_power = 1.0
 
@@ -284,7 +286,8 @@ if _NUMBA_OK:
             if int(actions[i]) != ACT_ATTACK:
                 continue
             tape_attempted_damage[i] = dmg
-            if new_energy[i] <= 0.0:
+            if (not np.isfinite(new_energy[i]) or new_energy[i] <= 0.0
+                    or not np.isfinite(new_health[i]) or new_health[i] <= 0.0):
                 tape_reject_code[i] = 2
                 continue
 
@@ -292,7 +295,7 @@ if _NUMBA_OK:
             x = int(xs[i])
 
             best_idx = -1
-            best_h = 1e30
+            best_h = np.inf
 
             # Check 4-neighborhood. We keep this explicit because numba likes it.
             if y > 0:
@@ -482,7 +485,21 @@ class SteppingMixin:
             died_mask, new_energy, new_health, food_gained, new_injury, new_scar
         """
 
-        n = int(agent_ids.size)
+        raw_ids = np.asarray(agent_ids)
+        n = raw_ids.size
+        if raw_ids.ndim != 1 or not np.issubdtype(raw_ids.dtype, np.integer):
+            raise ValueError("agent_ids must be a one-dimensional integer array")
+        for name, vector in (
+            ("actions", actions), ("energies", energies), ("healths", healths),
+            ("injuries", injuries), ("scars", scars), ("move_cost_mults", move_cost_mults),
+            ("juvenile_hazard_mults", juvenile_hazard_mults),
+            ("juvenile_harvest_mults", juvenile_harvest_mults),
+            ("resource_handling_axes", resource_handling_axes),
+        ):
+            if vector is not None and np.shape(vector) != (n,):
+                raise ValueError(f"{name} must have shape ({n},)")
+        if not np.issubdtype(actions.dtype, np.integer) or np.any((actions < 0) | (actions >= N_ACTIONS)):
+            raise ValueError("actions must contain valid integer action IDs")
         if n == 0:
             if bool(getattr(self, "patch_world_enable", False)):
                 self.patch_food_harvest_total_last = 0.0
@@ -506,9 +523,6 @@ class SteppingMixin:
 
         # Public APIs/reporting remain biological-ID based. The occupancy grid
         # stores resident slot handles and resolves IDs through slot_to_agent_id.
-        raw_ids = np.asarray(agent_ids)
-        if not np.issubdtype(raw_ids.dtype, np.integer):
-            raise ValueError("agent_ids must use an integer dtype")
         ids_i64 = raw_ids.astype(np.int64, copy=False)
         if bool(np.any(ids_i64 < 0)) or bool(
             np.any(ids_i64 > np.iinfo(np.int32).max)
@@ -540,6 +554,9 @@ class SteppingMixin:
         # Env resolution (movement, collisions, attacks, gather) can be order-sensitive.
         # Make it invariant by sorting by agent_id and then un-permuting outputs.
         order = np.argsort(ids_i32, kind="mergesort")
+        sorted_ids = ids_i32[order]
+        if np.any(sorted_ids[1:] == sorted_ids[:-1]):
+            raise ValueError("agent_ids must be unique in a step batch")
         # IMPORTANT: endpoint checks are insufficient (a permuted order can still have
         # 0 at head and n-1 at tail). Use full equality to decide whether to permute.
         is_identity = bool(np.array_equal(order, np.arange(n, dtype=order.dtype)))
@@ -583,6 +600,36 @@ class SteppingMixin:
             "extra_move_cost_sum": 0.0,
             "extra_move_cost_max": 0.0,
         }
+        # Validate Tier 3 configuration before updating occupancy or food.
+        region_grid = getattr(self, "tier3_region_id_grid", None)
+        region_count = int(getattr(self, "tier3_region_count", 1) or 1) if region_grid is not None else 1
+        cc = getattr(cfg, "tier3_regional_carrying_capacity", {}) or {}
+        mc = getattr(cfg, "tier3_movement_cost_map", {}) or {}
+        tier3_tr = getattr(cfg, "tier3_region_transition_risk", {}) or {}
+        if tier3_enabled:
+            if cc.get("enable", False):
+                capacities = np.asarray(cc.get("capacity_by_region", []), dtype=np.float32)
+                if capacities.shape != (region_count,) or np.any(~np.isfinite(capacities) | (capacities <= 0.0)):
+                    raise ValueError(f"Tier 3 carrying capacity requires {region_count} finite positive values")
+                gamma = float(cc.get("ema_gamma", 1.0))
+                scarcity_alpha = float(cc.get("scarcity_alpha", 0.0))
+                yield_floor = float(cc.get("yield_floor", 0.0))
+                hazard_beta = float(cc.get("hazard_beta", 0.0))
+                cap = cc.get("hazard_mult_cap")
+                cap = float(cap) if cap is not None else None
+            if mc.get("enable", False):
+                mult_by_region = np.asarray(mc.get("cost_by_region", []), dtype=np.float32)
+                if mult_by_region.shape != (region_count,) or not np.all(np.isfinite(mult_by_region)):
+                    raise ValueError(f"Tier 3 movement cost map requires {region_count} finite values")
+                base = float(mc.get("base_move_cost", 1.0))
+            if tier3_tr.get("enable", False):
+                base_risk = float(tier3_tr.get("crossing_risk_base", 0.0))
+                crossing_damage = float(tier3_tr.get("crossing_damage", 0.1))
+                matrix = tier3_tr.get("transition_risk_matrix")
+                mat_np = np.asarray(matrix, dtype=np.float32) if matrix is not None else None
+                if mat_np is not None and (mat_np.shape != (region_count, region_count) or not np.all(np.isfinite(mat_np))):
+                    raise ValueError(f"Tier 3 transition risk matrix must have shape {(region_count, region_count)} and finite values")
+
         # Runner reads this each tick (even when Tier 3 is disabled).
         self.tier3_last_step_stats = tier3_stats
         # === Tier 3 change: end per-tick init ===
@@ -675,8 +722,7 @@ class SteppingMixin:
 
 
         # === Tier 3 change: transition risk kernel (capture origin positions) ===
-        tier3_tr = getattr(cfg, "tier3_region_transition_risk", {}) or {}
-        tier3_tr_enable = tier3_enabled and bool(tier3_tr.get("enable", False)) and float(tier3_tr.get("crossing_risk_base", 0.0)) > 0.0
+        tier3_tr_enable = tier3_enabled and bool(tier3_tr.get("enable", False)) and base_risk > 0.0
         prev_ys = self._step_prev_ys_buf[:n]
         prev_xs = self._step_prev_xs_buf[:n]
         if tier3_tr_enable:
@@ -771,9 +817,6 @@ class SteppingMixin:
         # === Tier 3 change: compute per-step region signals (CC + move cost + crossings) ===
         tier3_hazard_mults = self._step_tier3_hazard_mults_buf[:n]
         if tier3_enabled:
-            region_grid = getattr(self, "tier3_region_id_grid", None)
-            region_count = int(getattr(self, "tier3_region_count", 1) or 1)
-
             if region_grid is None:
                 region_ids = np.zeros((n,), dtype=np.int32)
                 region_count = 1
@@ -781,23 +824,14 @@ class SteppingMixin:
                 region_ids = region_grid[ys, xs].astype(np.int32, copy=False)
 
             # Carrying capacity (crowding multipliers)
-            cc = getattr(cfg, "tier3_regional_carrying_capacity", {}) or {}
             cc_enable = bool(cc.get("enable", False))
 
             yield_mult_by_region = None
             hazard_mult_by_region = None
 
             if cc_enable and region_count > 0:
-                K = cc.get("capacity_by_region", [])
-                if not isinstance(K, (list, tuple)) or len(K) != region_count:
-                    raise ValueError(f"Tier 3 carrying_capacity capacity_by_region must have length {region_count}")
-                K = np.asarray(K, dtype=np.float32)
-                if np.any(K <= 0.0):
-                    raise ValueError("Tier 3 carrying_capacity forbids K<=0; use hazard/cost to make regions uninhabitable")
-
                 N = np.bincount(region_ids, minlength=region_count).astype(np.float32)
-
-                gamma = float(cc.get("ema_gamma", 1.0))
+                K = capacities
                 if gamma <= 0.0:
                     gamma = 1.0
                 if gamma > 1.0:
@@ -817,8 +851,6 @@ class SteppingMixin:
                 tier3_stats["overcrowd_mean"] = float(np.mean(over)) if over.size else 0.0
                 tier3_stats["overcrowd_max"] = float(np.max(over)) if over.size else 0.0
 
-                scarcity_alpha = float(cc.get("scarcity_alpha", 0.0))
-                yield_floor = float(cc.get("yield_floor", 0.0))
                 if scarcity_alpha > 0.0:
                     yield_mult_by_region = 1.0 / (1.0 + scarcity_alpha * over)
                     if yield_floor > 0.0:
@@ -826,10 +858,8 @@ class SteppingMixin:
                     else:
                         yield_mult_by_region = yield_mult_by_region.astype(np.float32)
 
-                hazard_beta = float(cc.get("hazard_beta", 0.0))
                 if hazard_beta > 0.0:
                     hazard_mult_by_region = (1.0 + hazard_beta * over).astype(np.float32)
-                    cap = cc.get("hazard_mult_cap", None)
                     if cap is not None:
                         hazard_mult_by_region = np.minimum(hazard_mult_by_region, float(cap)).astype(np.float32)
 
@@ -844,14 +874,8 @@ class SteppingMixin:
                 tier3_hazard_mults.fill(1.0)
 
             # Movement cost (successful move only; destination-region lookup; extra beyond baseline)
-            mc = getattr(cfg, "tier3_movement_cost_map", {}) or {}
             mc_enable = bool(mc.get("enable", False))
             if mc_enable and moved_any:
-                cost_by_region = mc.get("cost_by_region", [])
-                if not isinstance(cost_by_region, (list, tuple)) or len(cost_by_region) != region_count:
-                    raise ValueError(f"Tier 3 movement_cost_map cost_by_region must have length {region_count}")
-                base = float(mc.get("base_move_cost", 1.0))
-                mult_by_region = np.asarray(cost_by_region, dtype=np.float32)
                 dest_mult = mult_by_region[region_ids]
                 extra = base * (dest_mult - 1.0)
                 mm = moved_mask.astype(bool)
@@ -888,6 +912,7 @@ class SteppingMixin:
 
         eff_max = self._effective_max_energy_vec(injuries_f32, scars_f32).astype(np.float32, copy=False)
         new_energy = energies_f32 - costs + food_gained
+        new_energy[~np.isfinite(energies_f32) | ~np.isfinite(new_energy)] = 0.0
         new_energy = np.minimum(new_energy, eff_max)
         new_energy = np.maximum(new_energy, 0.0).astype(np.float32, copy=False)
 
@@ -898,42 +923,32 @@ class SteppingMixin:
 
 
         # === Tier 3 change: transition risk kernel (apply crossing hazard events) ===
-        if tier3_enabled and (getattr(cfg, "tier3_region_transition_risk", {}) or {}).get("enable", False):
-            if tier3_stats.get("crossings", 0) > 0:
-                tier3_tr = getattr(cfg, "tier3_region_transition_risk", {}) or {}
-                base_risk = float(tier3_tr.get("crossing_risk_base", 0.0))
-                dmg = float(tier3_tr.get("crossing_damage", 0.1))
-                if base_risk > 0.0 and dmg > 0.0:
-                    cross_buf = self._step_tier3_crossing_mask_buf[:n].astype(bool)
-                    origin_buf = self._step_tier3_origin_regions_buf[:n]
-                    dest_buf = self._step_tier3_dest_regions_buf[:n]
-                    region_count = int(getattr(self, "tier3_region_count", 1) or 1)
+        if tier3_tr_enable and tier3_stats["crossings"] > 0 and crossing_damage > 0.0:
+            dmg = crossing_damage
+            cross_buf = self._step_tier3_crossing_mask_buf[:n].astype(bool)
+            origin_buf = self._step_tier3_origin_regions_buf[:n]
+            dest_buf = self._step_tier3_dest_regions_buf[:n]
+            if mat_np is None:
+                p = np.full((n,), base_risk, dtype=np.float32)
+            else:
+                p = base_risk * mat_np[origin_buf, dest_buf]
+            p = np.clip(p, 0.0, 1.0)
 
-                    mat = tier3_tr.get("transition_risk_matrix", None)
-                    if mat is None:
-                        p = np.full((n,), base_risk, dtype=np.float32)
-                    else:
-                        mat_np = np.asarray(mat, dtype=np.float32)
-                        if mat_np.shape != (region_count, region_count):
-                            raise ValueError(f"Tier 3 transition_risk_matrix must be shape {(region_count, region_count)}, got {mat_np.shape}")
-                        p = base_risk * mat_np[origin_buf, dest_buf].astype(np.float32, copy=False)
-                    p = np.clip(p, 0.0, 1.0)
-
-                    r_cross = self.rng.random(n, dtype=np.float32)
-                    event_mask = cross_buf & (r_cross < p)
-                    events = int(np.sum(event_mask))
-                    tier3_stats["cross_events"] = events
-                    if events > 0:
-                        new_health[event_mask] -= dmg
-                        if enable_injury != 0:
-                            inj_per = float(getattr(cfg, "injury_per_damage", 0.0))
-                            inj_max = float(getattr(cfg, "injury_max", 10.0))
-                            if inj_max <= 0.0:
-                                inj_max = 10.0
-                            if inj_per > 0.0:
-                                v = new_injury[event_mask] + (dmg * inj_per)
-                                v = np.minimum(v, inj_max)
-                                new_injury[event_mask] = v.astype(np.float32, copy=False)
+            r_cross = self.rng.random(n, dtype=np.float32)
+            event_mask = cross_buf & (r_cross < p)
+            events = int(np.sum(event_mask))
+            tier3_stats["cross_events"] = events
+            if events > 0:
+                new_health[event_mask] -= dmg
+                if enable_injury != 0:
+                    inj_per = float(getattr(cfg, "injury_per_damage", 0.0))
+                    inj_max = float(getattr(cfg, "injury_max", 10.0))
+                    if inj_max <= 0.0:
+                        inj_max = 10.0
+                    if inj_per > 0.0:
+                        v = new_injury[event_mask] + (dmg * inj_per)
+                        v = np.minimum(v, inj_max)
+                        new_injury[event_mask] = v.astype(np.float32, copy=False)
         # === Tier 3 change: end transition risk kernel (apply crossing hazard events) ===
 
         _hazard_kernel(
@@ -1047,7 +1062,9 @@ class SteppingMixin:
         else:
             self.last_attack_consequence_events = []
 
-        died_mask = ((new_energy <= 0.0) | (new_health <= 0.0)).astype(bool, copy=False)
+        new_energy[~np.isfinite(new_energy)] = 0.0
+        new_health[~np.isfinite(new_health)] = 0.0
+        died_mask = (new_energy <= 0.0) | (new_health <= 0.0)
 
         # Commit updated positions back into state arrays (only where moved)
         if moved_any:

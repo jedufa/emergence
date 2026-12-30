@@ -78,10 +78,11 @@ WORKHORSE_REJECTED_SEMANTIC_HASHES_V2: Final[frozenset[str]] = frozenset(
     {
         "6def8b2365870ebbfcab99897b3321f40706c76666112d2fc10d37d53370768e",
         "046e45859028e2fd2d966e68bcda1527b60506145dc23cdbf95c49177b13e854",
+        "f5abe56a2519f5b9b16b52559c27b19d34a1ad7a8bbe2c9f87dfb09e3c4773c8",
     }
 )
 _TRANSITION_SEMANTICS_V2: Final[dict[str, Any]] = {
-    "schema_version": "eiel_full_evolution_workhorse_semantics_v2_revision_3",
+    "schema_version": "eiel_full_evolution_workhorse_semantics_v2_revision_4",
     "transition_id": WORKHORSE_TRANSITION_ID_V2,
     "authority_scope": "workhorse_v2_only_no_micro_semantic_inheritance",
     "compatibility_obligation": "none",
@@ -134,10 +135,12 @@ _TRANSITION_SEMANTICS_V2: Final[dict[str, Any]] = {
         "wins a contested empty spawn; accepted births truncate to free-slot count"
     ),
     "mutation_law": (
-        "one addressed draw per child selects no mutation unless fixture mode or "
-        "draw&7==0; when selected, draw%32 flips bit 7 of child homolog A after "
-        "recombination; expressed=floor((homolog_A+homolog_B)/2) is recomputed"
+        "one addressed draw per child selects mutation when (draw&65535) is below "
+        "the active threshold (default 8192); (draw>>16)%32 selects the locus "
+        "whose bit 7 flips on child homolog A; the force-mutation fixture uses "
+        "draw%32; expressed=floor((homolog_A+homolog_B)/2) is recomputed"
     ),
+    "scientific_control_state": "active mutation and resource controls are checkpointed",
     "recombination_law": (
         "for every one of 32 loci, child homolog A independently selects parent-A "
         "homolog A or B with the recombination-A addressed draw, while child homolog B "

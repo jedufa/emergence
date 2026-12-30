@@ -611,8 +611,8 @@ EIEL_GV2_HD EIEL_GV2_INLINE RuntimeProjectionV1 project_runtime_traits_v1(
     const int64_t ladder_index = clamp_i64(
         (
             (memory_q10 + kScale)
-            * (kRuntimeMemoryLadderCount - 1)
-        ) / (2 * kScale),
+            * kRuntimeMemoryLadderCount
+        ) / (2 * kScale + 1),
         0,
         kRuntimeMemoryLadderCount - 1
     );

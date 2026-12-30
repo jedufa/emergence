@@ -472,46 +472,51 @@ class NativeCaptureGroupSession:
             raise ACSNativeCheckpointError(
                 f"native capture group is cancelled: {self.cancel_reason}"
             )
-        if self._native_pool is not None:
-            if self._stream is not None:
-                with torch.cuda.stream(self._stream):
+        try:
+            if self._native_pool is not None:
+                if self._stream is not None:
+                    with torch.cuda.stream(self._stream):
+                        count = self._native_pool.copy_tensor_chunks(tensor, sink)
+                    self._stream.synchronize()
+                else:
                     count = self._native_pool.copy_tensor_chunks(tensor, sink)
-                self._stream.synchronize()
             else:
-                count = self._native_pool.copy_tensor_chunks(tensor, sink)
-        else:
-            native_copy = _native_chunk_copy()
-            if native_copy is None and self._fallback_pool is not None:
-                count = 0
-                for raw in _iter_tensor_chunks(
-                    tensor,
-                    chunk_bytes=self.chunk_bytes,
-                    slab_pool=self._fallback_pool,
-                ):
-                    sink.write(raw)
-                    count += 1
-            elif native_copy is None:
-                raise ACSNativeCheckpointError(
-                    "native capture group has no verified native copy primitive"
-                )
-            elif self._stream is not None:
-                with torch.cuda.stream(self._stream):
+                native_copy = _native_chunk_copy()
+                if native_copy is None and self._fallback_pool is not None:
+                    count = 0
+                    for raw in _iter_tensor_chunks(
+                        tensor,
+                        chunk_bytes=self.chunk_bytes,
+                        slab_pool=self._fallback_pool,
+                    ):
+                        sink.write(raw)
+                        count += 1
+                elif native_copy is None:
+                    raise ACSNativeCheckpointError(
+                        "native capture group has no verified native copy primitive"
+                    )
+                elif self._stream is not None:
+                    with torch.cuda.stream(self._stream):
+                        count = native_copy(tensor, sink, self.chunk_bytes)
+                    self._stream.synchronize()
+                else:
                     count = native_copy(tensor, sink, self.chunk_bytes)
-                self._stream.synchronize()
-            else:
-                count = native_copy(tensor, sink, self.chunk_bytes)
-        pool_telemetry = (
-            self._native_pool.telemetry() if self._native_pool is not None else {}
-        )
-        self._current_cell["slab_ownership_events"].append(
-            {
-                "sequence": len(self._current_cell["slab_ownership_events"]),
-                "event": "slab_returned_to_writer",
-                "last_slab_index": pool_telemetry.get("last_slab_index"),
-                "chunk_count": int(count),
-            }
-        )
-        return int(count)
+            pool_telemetry = (
+                self._native_pool.telemetry() if self._native_pool is not None else {}
+            )
+            self._current_cell["slab_ownership_events"].append(
+                {
+                    "sequence": len(self._current_cell["slab_ownership_events"]),
+                    "event": "slab_returned_to_writer",
+                    "last_slab_index": pool_telemetry.get("last_slab_index"),
+                    "chunk_count": int(count),
+                }
+            )
+            return int(count)
+        except Exception:
+            self.cancel("checkpoint_field_copy_failed")
+            raise
+
 
     def end_cell(self) -> dict[str, Any]:
         if self._current_cell is None:
@@ -534,12 +539,18 @@ class NativeCaptureGroupSession:
         return dict(row)
 
     def cancel(self, reason: str) -> None:
+        if self.cancelled:
+            return
         if not isinstance(reason, str) or not reason:
             reason = "unspecified_native_capture_failure"
         self.cancelled = True
         self.cancel_reason = reason
         if self._current_cell is not None:
-            self._current_cell["status"] = "cancelled"
+            row = self._current_cell
+            row.pop("owner_boundary_event", None)
+            row["status"] = "cancelled"
+            self._cells.append(row)
+            self._current_cell = None
 
     def receipt(self) -> dict[str, Any]:
         if self._current_cell is not None:
@@ -587,10 +598,7 @@ class NativeCaptureGroupSession:
 def _tensor_raw_view(tensor: torch.Tensor) -> Any:
     """Return a one-dimensional byte view without materializing the field."""
 
-    try:
-        return tensor.numpy().view(np.uint8).reshape(-1)
-    except (TypeError, RuntimeError, ValueError):
-        return tensor.view(torch.uint8).reshape(-1)
+    return tensor.reshape(-1).view(torch.uint8).numpy()
 
 
 def _tensor_from_bytes(raw: bytes, *, dtype_name: str, shape: tuple[int, ...]) -> torch.Tensor:
@@ -1081,6 +1089,8 @@ def write_acs_native_streamed_checkpoint(
             payload_stream.flush()
             os.fsync(payload_stream.fileno())
     except Exception:
+        if native_capture_session is not None:
+            native_capture_session.cancel("checkpoint_payload_write_failed")
         payload_temporary.unlink(missing_ok=True)
         raise
 
@@ -1196,6 +1206,8 @@ def write_acs_native_streamed_checkpoint(
             finally:
                 os.close(directory_fd)
     except Exception:
+        if native_capture_session is not None:
+            native_capture_session.cancel("checkpoint_publication_failed")
         temporary.unlink(missing_ok=True)
         payload_temporary.unlink(missing_ok=True)
         raise

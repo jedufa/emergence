@@ -182,6 +182,13 @@ TWRNGV2_MATH_HD inline void rem_pio2(double x, int* n_out, double* y0, double* y
         return;
     }
     double fn = ax * invpio2 + 0.5;
+    if (!(fn < 2147483648.0)) {
+        // This reducer owns a signed 32-bit quadrant count.
+        *n_out = 0;
+        *y0 = from_words(0x7FF80000u, 0u);
+        *y1 = 0.0;
+        return;
+    }
     int n = static_cast<int>(fn);
     fn = static_cast<double>(n);
     double r = ax - fn * pio2_1;

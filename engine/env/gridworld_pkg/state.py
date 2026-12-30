@@ -82,7 +82,7 @@ class StateMixin:
                 fv = float(v)
             except Exception:
                 fv = lo
-            if fv < lo:
+            if np.isnan(fv) or fv < lo:
                 return lo
             if fv > hi:
                 return hi

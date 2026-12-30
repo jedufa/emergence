@@ -483,7 +483,7 @@ def _op_duplicate_with_decay(
     jitter = 0.90 + 0.20 * float(draws[2])  # [0.90, 1.10]
     params = deepcopy(dict(src.get("params", {})))
     for k, v in list(params.items()):
-        if isinstance(v, (int, float)):
+        if type(v) in (int, float):
             params[k] = canon_float(float(v) * decay * jitter, field=f"c1.dup.params.{k}")
     gated_duplicate = str(params.get("live_operator", "")) == GATED_OPERATOR
     if gated_duplicate:
@@ -710,7 +710,7 @@ def _op_motif_duplication(
         decay = 0.80 + 0.15 * float(draws[1 + (j % 2)])
         params = deepcopy(dict(src.get("params", {})))
         for k, v in list(params.items()):
-            if isinstance(v, (int, float)):
+            if type(v) in (int, float):
                 params[k] = canon_float(float(v) * decay, field=f"c1.motif.params.{k}")
         if str(params.get("live_operator", "")) == GATED_OPERATOR:
             params = normalize_gated_module_params(params)
@@ -1370,7 +1370,6 @@ def apply_operator_pipeline(
             else:
                 with scope:
                     _take_draws(rng, int(spec.py_draws))
-            applied.append(spec.op_id)
             noop += 1
             noop_normalize_skipped += 1
 
@@ -1521,7 +1520,8 @@ def apply_operator_pipeline(
                     "draw_count": int(spec.py_draws),
                 }
             )
-        applied.append(spec.op_id)
+        if ok:
+            applied.append(spec.op_id)
         if not ok:
             noop += 1
             reason = operator_reason or (f"capacity_blocked:{blocked_reason}" if blocked_reason else "unclassified_noop")

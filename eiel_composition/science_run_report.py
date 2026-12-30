@@ -28,7 +28,7 @@ MAX_REPORT_BYTES = 1024 * 1024
 
 
 def _json(value: Any) -> str:
-    return json.dumps(value, indent=2, sort_keys=True) + '\n'
+    return json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + '\n'
 
 
 def _block(value: Any, language: str = 'json') -> str:
@@ -37,10 +37,27 @@ def _block(value: Any, language: str = 'json') -> str:
     return f'{fence}{language}\n{text}\n{fence}\n'
 
 
-def _read(path: Path, *, max_bytes: int = MAX_REPORT_BYTES) -> dict:
-    if path.is_symlink() or not path.is_file() or path.stat().st_size > max_bytes:
-        raise ArtifactLifecycleError(f'missing, linked, or oversized report input: {path}')
-    value = json.loads(path.read_text())
+def _read_bytes(path: Path, *, max_bytes: int, root: Path | None = None) -> bytes:
+    exact = path.absolute()
+    if (root is not None and root.absolute() not in exact.parents) or (
+        exact.resolve() != exact or not exact.is_file()
+    ):
+        raise ArtifactLifecycleError(f'missing, linked, or out-of-scope report input: {path}')
+    with exact.open('rb') as stream:
+        raw = stream.read(max_bytes + 1)
+    if len(raw) > max_bytes:
+        raise ArtifactLifecycleError(f'oversized report input: {path}')
+    return raw
+
+
+def _read(
+    path: Path, *, max_bytes: int = MAX_REPORT_BYTES, root: Path | None = None,
+    expected_sha256: str | None = None,
+) -> dict:
+    raw = _read_bytes(path, max_bytes=max_bytes, root=root)
+    if expected_sha256 is not None and hashlib.sha256(raw).hexdigest() != expected_sha256:
+        raise ArtifactLifecycleError(f'report input binding differs: {path}')
+    value = json.loads(raw)
     if not isinstance(value, dict):
         raise ArtifactLifecycleError(f'report input must be an object: {path}')
     return value
@@ -78,18 +95,6 @@ def _source_context(repo: Path) -> dict:
     return value
 
 
-def _summary(value: Any) -> Any:
-    """Keep aggregate decisions/metrics, not raw per-world or per-event rows."""
-    if isinstance(value, dict):
-        return {k: _summary(v) for k, v in value.items()
-                if k not in {'worlds', 'world_results', 'world_rows', 'events', 'records', 'artifacts', 'snapshots'}}
-    if isinstance(value, list):
-        if len(value) > 64:
-            return {'row_count': len(value), 'detail': 'raw rows deliberately not retained'}
-        return [_summary(x) for x in value]
-    return value
-
-
 def build_science_report_v1(*, owner: Path, request: Mapping[str, Any], result: Mapping[str, Any], source: Mapping[str, Any]) -> str:
     runtime = Path(str(result['runtime_root']))
     materialization = Path(str(result['materialization_root']))
@@ -102,12 +107,16 @@ def build_science_report_v1(*, owner: Path, request: Mapping[str, Any], result: 
         raise ArtifactLifecycleError('science lifecycle is not sealed and complete')
     aggregate = result.get('aggregate')
     results = result.get('host_observation_closeout')
-    if isinstance(aggregate, dict) and isinstance(aggregate.get('result'), dict):
-        reference = aggregate['result']
-        path = Path(reference['path'])
-        if runtime not in path.parents or hashlib.sha256(path.read_bytes()).hexdigest() != reference['file_sha256']:
-            raise ArtifactLifecycleError('aggregate report input binding differs')
-        results = _summary(_read(path, max_bytes=64 * 1024 * 1024))
+    if aggregate is not None:
+        reference = aggregate.get('result') if isinstance(aggregate, dict) else None
+        if not isinstance(reference, dict) or not reference.get('file_sha256') or not reference.get('path'):
+            raise ArtifactLifecycleError('completed science aggregate lacks its result binding')
+        results = _read(
+            Path(reference['path']), max_bytes=64 * MAX_REPORT_BYTES, root=runtime,
+            expected_sha256=reference['file_sha256'],
+        )
+        # The legacy aggregate can include a separate raw world inventory.
+        results.pop('worlds', None)
     if not isinstance(results, dict) or not results:
         raise ArtifactLifecycleError('completed science lacks aggregate or observation results')
     plan = _read(materialization / 'science_request_plan_receipt.json')
@@ -116,24 +125,27 @@ def build_science_report_v1(*, owner: Path, request: Mapping[str, Any], result: 
         ref = plan.get('resolved_inputs', {}).get(key)
         if not isinstance(ref, dict):
             raise ArtifactLifecycleError(f'missing resolved reproduction input: {key}')
-        path = Path(ref['path'])
-        if materialization not in path.parents or hashlib.sha256(path.read_bytes()).hexdigest() != ref['file_sha256']:
-            raise ArtifactLifecycleError('resolved reproduction input binding differs')
-        resolved[key] = _read(path)
+        if not ref.get('path') or not ref.get('file_sha256'):
+            raise ArtifactLifecycleError(f'incomplete resolved reproduction binding: {key}')
+        resolved[key] = _read(
+            Path(ref['path']), root=materialization, expected_sha256=ref['file_sha256'],
+        )
     input_files = {}
     # Small initial-condition banks are inputs, not output checkpoints. Keep the
     # exact author-authored values in the recipe when this request uses one.
     bank = request.get('exact_natural_source_state_bank')
     if isinstance(bank, dict) and isinstance(bank.get('path'), str):
         path = Path(bank['path'])
-        raw = path.read_bytes()
-        if len(raw) > 256 * 1024 or hashlib.sha256(raw).hexdigest() != bank.get('file_sha256'):
+        raw = _read_bytes(path, max_bytes=256 * 1024)
+        if hashlib.sha256(raw).hexdigest() != bank.get('file_sha256'):
             raise ArtifactLifecycleError('initial-condition bank needs a bounded regeneration recipe')
         input_files[bank['path']] = json.loads(raw)
     if request.get('continuation'):
         raise ArtifactLifecycleError('historical-state run needs an authored regeneration report before cleanup')
     report = (
-        f"# Science run: {request.get('campaign_id')}\n\n{request.get('question', '')}\n\n"
+        "# Science run\n\n" + _block({
+            "campaign_id": request.get("campaign_id"), "question": request.get("question", ""),
+        }) + "\n"
         '## Inputs\n\nSave this complete authoring request as `request.json`.\n\n' + _block(dict(request)) +
         '\nInitial-condition input files (recreate these paths or rebind their path and digest):\n\n' + _block(input_files) +
         '\n## Settings\n\nSource, software, and hardware identity at launch:\n\n' + _block(dict(source)) +

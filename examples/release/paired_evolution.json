@@ -63,7 +63,7 @@
       "policy": "${seed}",
       "mutation": "${seed}",
       "task_environment": "${seed}",
-      "initialization": "${seed}",
+      "initialization": "${replicate}",
       "intervention": "${replicate}"
     }
   },

@@ -66,6 +66,35 @@ from knobs_override import apply_genome_overrides_to_instance
 _FIXED_GRU_HIDDEN = 64
 
 
+def _initialize_child_policy_family(
+    *, use_gru: bool, obs_size: int, hidden_size: int, rng: Any, rng_manager: Any,
+) -> GRUPolicy | MLPPolicy:
+    with torch.device("meta"):
+        if use_gru:
+            policy = GRUPolicy(obs_size, _FIXED_GRU_HIDDEN, N_ACTIONS)
+        else:
+            policy = MLPPolicy(obs_size, hidden_size, N_ACTIONS)
+    policy.to_empty(device="cpu")
+    tracked_rng = rng_manager.torch_rng("mutation", "cpu") if rng_manager is not None else None
+    local_rng = torch.Generator().manual_seed(rng.getrandbits(64)) if tracked_rng is None else None
+    with torch.no_grad():
+        for layer in policy.modules():
+            if isinstance(layer, torch.nn.Linear):
+                width = layer.in_features
+            elif isinstance(layer, torch.nn.GRUCell):
+                width = layer.hidden_size
+            else:
+                continue
+            bound = width ** -0.5
+            for parameter in layer.parameters(recurse=False):
+                if tracked_rng is not None:
+                    draw = tracked_rng.rand(tuple(parameter.shape), device=parameter.device, dtype=parameter.dtype)
+                    parameter.copy_(draw.mul_(2 * bound).sub_(bound))
+                else:
+                    parameter.uniform_(-bound, bound, generator=local_rng)
+    return policy
+
+
 def _policy_controller_digest(policy: object) -> str:
     """Stable no-RNG digest used only to break equal-genome parent ties."""
 
@@ -786,23 +815,34 @@ class SpawnMixin:
         )
 
         _t_genome0 = time.perf_counter()
-        child_genome = crossover_genome(
-            p1.genome,
-            p2.genome,
-            self.rng,
-            rng_manager=getattr(self, "rng_manager", None),
-            sim_cfg=sim_cfg,
-            buckets=b,
-            return_typed_projection=runnercore11_typed_projection,
-            structural_identity_context={
-                "campaign_id": str(getattr(sim_cfg, "campaign_id", "") or "") if sim_cfg is not None else "",
-                "branch_id": str(getattr(sim_cfg, "branch_id", "default") or "default") if sim_cfg is not None else "default",
-                "generation": int(getattr(self, "_eiel_current_generation_index", 0) or 0),
-                "tick": int(_lineage_tick_context(self)),
-                "child_agent_id": int(cid),
-                "parent_agent_ids": [int(getattr(p1, "agent_id", -1)), int(getattr(p2, "agent_id", -1))],
-            },
-        )
+        try:
+            child_genome = crossover_genome(
+                p1.genome,
+                p2.genome,
+                self.rng,
+                rng_manager=getattr(self, "rng_manager", None),
+                sim_cfg=sim_cfg,
+                env_cfg=self.env_cfg,
+                buckets=b,
+                return_typed_projection=runnercore11_typed_projection,
+                structural_identity_context={
+                    "campaign_id": str(getattr(sim_cfg, "campaign_id", "") or "") if sim_cfg is not None else "",
+                    "branch_id": str(getattr(sim_cfg, "branch_id", "default") or "default") if sim_cfg is not None else "default",
+                    "generation": int(getattr(self, "_eiel_current_generation_index", 0) or 0),
+                    "tick": int(_lineage_tick_context(self)),
+                    "child_agent_id": int(cid),
+                    "parent_agent_ids": [int(getattr(p1, "agent_id", -1)), int(getattr(p2, "agent_id", -1))],
+                },
+            )
+        except RuntimeError as error:
+            message = str(error)
+            capacity_code = (
+                "\ncode=DET_GENOME_B2_BUDGET_EXCEEDED\n" in message
+                or "\ncode=DET_C2_ESCAP8_PROSPECTIVE_CAP_EXCEEDED\n" in message
+            )
+            if capacity_code and ("scope=modules" in message or "scope=connections" in message):
+                return None
+            raise
         _force_fixed_policy_family_genome_if_requested(child_genome, sim_cfg)
         if b is not None:
             b["make_child_genome"] = b.get("make_child_genome", 0.0) + (time.perf_counter() - _t_genome0)
@@ -833,7 +873,7 @@ class SpawnMixin:
                 policy_construction_kind = "recomb1_linked_gru_controller_copy"
             else:
                 policy_construction_kind = "recomb1_linked_mlp_controller_copy"
-        elif child_use_gru or p1_is_gru or p2_is_gru:
+        elif child_use_gru:
             if p1_is_gru and p2_is_gru:
                 chosen = p1 if self.rng.random() < 0.5 else p2
             elif p1_is_gru:
@@ -864,12 +904,34 @@ class SpawnMixin:
                 child_policy = chosen.policy
                 policy_construction_kind = "gru_parent_alias"
             else:
-                child_policy = GRUPolicy(self.obs_size, _FIXED_GRU_HIDDEN, N_ACTIONS)
                 if isinstance(getattr(chosen, "policy", None), GRUPolicy):
+                    child_policy = GRUPolicy(self.obs_size, _FIXED_GRU_HIDDEN, N_ACTIONS)
                     _copy_gru_into_fixed64(chosen.policy, child_policy)
+                else:
+                    child_policy = _initialize_child_policy_family(
+                        use_gru=True, obs_size=self.obs_size, hidden_size=_FIXED_GRU_HIDDEN,
+                        rng=self.rng, rng_manager=getattr(self, "rng_manager", None),
+                    )
+                    policy_donor_parent = None
+                    policy_construction_kind = "gru_initialized_for_family_transition"
 
             if hasattr(child_genome, "use_gru"):
                 _set_genome_projection_gene(child_genome, "use_gru", True)
+            _refresh_genome_payload_cache(child_genome)
+        elif p1_is_gru or p2_is_gru:
+            if p1_is_gru and p2_is_gru:
+                child_policy = _initialize_child_policy_family(
+                    use_gru=False, obs_size=self.obs_size, hidden_size=int(child_genome.hidden_size),
+                    rng=self.rng, rng_manager=getattr(self, "rng_manager", None),
+                )
+                policy_construction_kind = "mlp_initialized_for_family_transition"
+            else:
+                policy_donor_parent = p2 if p1_is_gru else p1
+                child_policy = copy.deepcopy(policy_donor_parent.policy)
+                _set_genome_projection_gene(
+                    child_genome, "hidden_size", int(policy_donor_parent.genome.hidden_size)
+                )
+                policy_construction_kind = "mlp_single_parent_copy"
             _refresh_genome_payload_cache(child_genome)
         else:
             if p1.genome.hidden_size != p2.genome.hidden_size:

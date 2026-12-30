@@ -27,6 +27,7 @@ from agents.cognition import (
     get_cognitive_trait,
 )
 from env.env_config import EnvConfig
+from evolution.reproduction import crossover_genome
 from simulation.metrics_pkg.cognitive_status import compute_cognitive_status_metrics
 from simulation.runner_pkg.runner_config import SimConfig
 
@@ -128,6 +129,19 @@ def test_sensor_genes_serialize_recombine_and_mutate_deterministically() -> None
     rng_h = random.Random(999)
     assert mutate_sensor_radius(2, rng_g, 1.0) == mutate_sensor_radius(2, rng_h, 1.0)
     assert mutate_sensor_radius(3, random.Random(5), 1.0) in SENSOR_RADIUS_LADDER
+
+
+def test_crossover_uses_environment_radius_for_evolvable_sensors() -> None:
+    env_cfg = EnvConfig(width=8, height=8, view_radius=1)
+    sim_cfg = SimConfig(seed=1)
+    sim_cfg.enable_evolvable_sensor_radius = True
+    sim_cfg.sensor_radius_mutation_rate = 1.0
+    parent = _genome(sensor_radius=3)
+
+    child = crossover_genome(
+        parent, parent, random.Random(42), sim_cfg=sim_cfg, env_cfg=env_cfg
+    )
+    assert child.sensor_radius == 1
 
 
 def test_phenotype_and_budget_reflect_channel_and_radius_capacity() -> None:

@@ -512,8 +512,8 @@ def project_runtime_traits_v1(
     ladder_index = _clamp(
         _trunc_div(
             (memory_q10 + Q10_SCALE)
-            * (len(RUNTIME_MEMORY_LADDER) - 1),
-            2 * Q10_SCALE,
+            * len(RUNTIME_MEMORY_LADDER),
+            2 * Q10_SCALE + 1,
         ),
         0,
         len(RUNTIME_MEMORY_LADDER) - 1,

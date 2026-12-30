@@ -81,6 +81,12 @@ def restore_v2_checkpoint(payload: dict[str, Any]) -> TensorWorldV2CheckpointV1:
         raise TensorWorldContractError("V2 checkpoint cannot carry host tape bytes")
     if payload.get("production_contract_hash") != production_contract_hash():
         raise TensorWorldContractError("V2 checkpoint contract hash mismatch")
+    if (
+        payload.get("production_contract_identity") != production_contract_identity()
+        or payload.get("route_id") != V2_ROUTE_ID
+        or payload.get("pending_work") != "none"
+    ):
+        raise TensorWorldContractError("V2 checkpoint route or pending frontier differs")
     semantic = restore_checkpoint(payload["semantic"])
     return TensorWorldV2CheckpointV1(
         schema_version=CHECKPOINT_SCHEMA,

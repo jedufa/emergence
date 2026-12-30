@@ -173,6 +173,8 @@ def _rem_pio2(x: float) -> tuple[int, float, float]:
     if ix <= 0x3FE921FB:
         return 0, float(x), 0.0
     fn = ax * INVPIO2 + HALF
+    if not fn < 2147483648.0:
+        return 0, _from_words(0x7FF80000, 0), 0.0
     n = int(fn)
     fn = float(n)
     r = ax - fn * PIO2_1

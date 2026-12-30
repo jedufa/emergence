@@ -231,6 +231,7 @@ def test_modular_activation_routing_neutrality_mutation_inheritance_and_epoch(na
     assert result["cost_total"] == 16
     assert result["mutation_deterministic"]
     assert result["flattened_routing_selection"]
+    assert result["expression_with_bindings"]
     assert result["checkpoint_status"] == 0
     assert result["development_status"] == 0
     assert result["execution_order"] == [0, 1]

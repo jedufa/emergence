@@ -712,10 +712,10 @@ class TickReproductionMixin:
             if lro1_reproductive_opportunity_mode != LRO1_REPRODUCTIVE_OPPORTUNITY_MODE:
                 raise ValueError(f"unsupported lro1_reproductive_opportunity_mode: {lro1_reproductive_opportunity_mode}")
         lro1_reproductive_opportunity_min_multiplier = float(
-            getattr(getattr(self, "sim_cfg", None), "lro1_reproductive_opportunity_min_multiplier", 0.35) or 0.35
+            getattr(getattr(self, "sim_cfg", None), "lro1_reproductive_opportunity_min_multiplier", 0.35)
         )
         lro1_reproductive_opportunity_max_multiplier = float(
-            getattr(getattr(self, "sim_cfg", None), "lro1_reproductive_opportunity_max_multiplier", 1.0) or 1.0
+            getattr(getattr(self, "sim_cfg", None), "lro1_reproductive_opportunity_max_multiplier", 1.0)
         )
         lro1_reproductive_opportunity_weights = (
             parse_lro1_reproductive_opportunity_weights(
@@ -752,10 +752,10 @@ class TickReproductionMixin:
         if lro4_offspring_dispersal_enabled and lro4_offspring_dispersal_max_radius > 8:
             raise ValueError("lro4_offspring_dispersal_max_radius must be <= 8")
         lro4_offspring_dispersal_density_threshold = float(
-            getattr(getattr(self, "sim_cfg", None), "lro4_offspring_dispersal_density_threshold", 4.0) or 4.0
+            getattr(getattr(self, "sim_cfg", None), "lro4_offspring_dispersal_density_threshold", 4.0)
         )
         lro4_offspring_dispersal_waste_threshold = float(
-            getattr(getattr(self, "sim_cfg", None), "lro4_offspring_dispersal_waste_threshold", 0.25) or 0.25
+            getattr(getattr(self, "sim_cfg", None), "lro4_offspring_dispersal_waste_threshold", 0.25)
         )
         lro4_offspring_dispersal_no_space_trigger = bool(
             getattr(getattr(self, "sim_cfg", None), "lro4_offspring_dispersal_no_space_trigger_enable", True)
@@ -1782,8 +1782,8 @@ class TickReproductionMixin:
 
             candidates: list[Tuple[int, int]] = []
             if mate is None:
-                pos = self.env.find_adjacent_empty(agent.agent_id)
-                if pos is not None and pos not in reserved_tiles:
+                pos = self.env.find_adjacent_empty(agent.agent_id, excluded=reserved_tiles)
+                if pos is not None:
                     candidates = [pos]
             else:
                 aid = int(agent.agent_id)
@@ -1904,9 +1904,9 @@ class TickReproductionMixin:
                 continue
 
             lro1_try_fields = _lro1_parent_fields(agent, base_try_prob=float(try_prob))
-            effective_try_prob = float(lro1_try_fields.get("lro1_opportunity_effective_try_prob", try_prob) or try_prob)
+            effective_try_prob = float(lro1_try_fields.get("lro1_opportunity_effective_try_prob", try_prob))
 
-            if effective_try_prob < 1.0 and float(self.np_rng.random()) > effective_try_prob:
+            if effective_try_prob < 1.0 and float(self.np_rng.random()) >= effective_try_prob:
                 if funnel_scan_action_events_on:
                     ctx = _scan_context(
                         agent,
@@ -2007,6 +2007,12 @@ class TickReproductionMixin:
                         continue
 
             reserved_tiles.add(spawn_pos)
+            parents = (agent,) if mate is None else (agent, mate)
+            parent_before = [
+                (parent, parent.energy, parent.repro_cooldown,
+                 parent.stats.offspring_count, parent.stats.first_repro_step)
+                for parent in parents
+            ]
 
             if mate is None:
                 agent.energy -= give1
@@ -2068,7 +2074,7 @@ class TickReproductionMixin:
                     if checkpoint_event_tape_capture_on:
                         _append_funnel_event_context(ctx)
                         child._lineage_reproduction_funnel_event_context_emitted = True
-                births.append((child, spawn_pos))
+                births.append((child, spawn_pos, parent_before, lro4_placement_fields))
 
                 agent.stats.offspring_count += 1
 
@@ -2149,7 +2155,7 @@ class TickReproductionMixin:
                     if checkpoint_event_tape_capture_on:
                         _append_funnel_event_context(ctx)
                         child._lineage_reproduction_funnel_event_context_emitted = True
-                births.append((child, spawn_pos))
+                births.append((child, spawn_pos, parent_before, lro4_placement_fields))
 
                 agent.stats.offspring_count += 1
                 mate.stats.offspring_count += 1
@@ -2181,34 +2187,75 @@ class TickReproductionMixin:
 
         t_birth0 = time.perf_counter()
         newborns = []
-        for child, pos in births:
+        for child, pos, parent_before, placement_fields in births:
             try:
                 self.env.add_agent(child.agent_id, pos=pos)
-                successful_births += 1
-                newborns.append(child)
-                if runnercore25_birth_row_spec_bridge:
-                    try:
-                        runnercore25_successful_ids.append(int(child.agent_id))
-                    except Exception:
-                        pass
-                if funnel_events_on:
-                    try:
-                        if not hasattr(self, "_lineage_reproduction_funnel_birth_contexts_gen"):
-                            self._lineage_reproduction_funnel_birth_contexts_gen = []
-                        ctx = dict(getattr(child, "_lineage_reproduction_funnel_birth_context", {}) or {})
-                        if ctx:
-                            self._lineage_reproduction_funnel_birth_contexts_gen.append(ctx)
-                            if not bool(getattr(child, "_lineage_reproduction_funnel_event_context_emitted", False)):
-                                _append_funnel_event_context(ctx)
-                    except Exception:
-                        pass
-                if bool(getattr(self.env, "patch_world_enable", False)):
-                    try:
-                        from env.gridworld_pkg.patch_world import sample_patch_context  # noqa: WPS433
+            except ValueError:
+                failed_births += 1
+                self._birth_fail_no_space_gen += 1
+                for parent, energy, cooldown, offspring_count, first_repro_step in parent_before:
+                    parent.energy = energy
+                    parent.repro_cooldown = cooldown
+                    parent.stats.offspring_count = offspring_count
+                    parent.stats.first_repro_step = first_repro_step
+                child.alive = False
+                self.pop.remove_dead()
+                continue
+            successful_births += 1
+            newborns.append(child)
+            if runnercore25_birth_row_spec_bridge:
+                try:
+                    runnercore25_successful_ids.append(int(child.agent_id))
+                except Exception:
+                    pass
+            if funnel_events_on:
+                try:
+                    if not hasattr(self, "_lineage_reproduction_funnel_birth_contexts_gen"):
+                        self._lineage_reproduction_funnel_birth_contexts_gen = []
+                    ctx = dict(getattr(child, "_lineage_reproduction_funnel_birth_context", {}) or {})
+                    if ctx:
+                        self._lineage_reproduction_funnel_birth_contexts_gen.append(ctx)
+                        if not bool(getattr(child, "_lineage_reproduction_funnel_event_context_emitted", False)):
+                            _append_funnel_event_context(ctx)
+                except Exception:
+                    pass
+            if bool(getattr(self.env, "patch_world_enable", False)):
+                try:
+                    from env.gridworld_pkg.patch_world import sample_patch_context  # noqa: WPS433
 
-                        if not hasattr(self, "_patch_birth_contexts_gen"):
-                            self._patch_birth_contexts_gen = []
-                        self._patch_birth_contexts_gen.append(
+                    if not hasattr(self, "_patch_birth_contexts_gen"):
+                        self._patch_birth_contexts_gen = []
+                    self._patch_birth_contexts_gen.append(
+                        sample_patch_context(
+                            self.env,
+                            int(pos[0]),
+                            int(pos[1]),
+                            agent=child,
+                        )
+                    )
+                except Exception:
+                    pass
+                try:
+                    from env.gridworld_pkg.jungle import queue_jungle_birth_emission  # noqa: WPS433
+
+                    scent_emit, waste_emit = queue_jungle_birth_emission(
+                        self.env,
+                        int(pos[0]),
+                        int(pos[1]),
+                    )
+                    if (scent_emit > 0.0) or (waste_emit > 0.0):
+                        self._jungle_birth_emission_count_gen = int(
+                            getattr(self, "_jungle_birth_emission_count_gen", 0)
+                        ) + 1
+                        self._jungle_birth_scent_emitted_total_gen = float(
+                            getattr(self, "_jungle_birth_scent_emitted_total_gen", 0.0)
+                        ) + float(scent_emit)
+                        self._jungle_birth_waste_emitted_total_gen = float(
+                            getattr(self, "_jungle_birth_waste_emitted_total_gen", 0.0)
+                        ) + float(waste_emit)
+                        if not hasattr(self, "_jungle_birth_emission_contexts_gen"):
+                            self._jungle_birth_emission_contexts_gen = []
+                        self._jungle_birth_emission_contexts_gen.append(
                             sample_patch_context(
                                 self.env,
                                 int(pos[0]),
@@ -2216,72 +2263,32 @@ class TickReproductionMixin:
                                 agent=child,
                             )
                         )
-                    except Exception:
-                        pass
-                    try:
-                        from env.gridworld_pkg.jungle import queue_jungle_birth_emission  # noqa: WPS433
-
-                        scent_emit, waste_emit = queue_jungle_birth_emission(
-                            self.env,
-                            int(pos[0]),
-                            int(pos[1]),
-                        )
-                        if (scent_emit > 0.0) or (waste_emit > 0.0):
-                            self._jungle_birth_emission_count_gen = int(
-                                getattr(self, "_jungle_birth_emission_count_gen", 0)
-                            ) + 1
-                            self._jungle_birth_scent_emitted_total_gen = float(
-                                getattr(self, "_jungle_birth_scent_emitted_total_gen", 0.0)
-                            ) + float(scent_emit)
-                            self._jungle_birth_waste_emitted_total_gen = float(
-                                getattr(self, "_jungle_birth_waste_emitted_total_gen", 0.0)
-                            ) + float(waste_emit)
-                            if not hasattr(self, "_jungle_birth_emission_contexts_gen"):
-                                self._jungle_birth_emission_contexts_gen = []
-                            self._jungle_birth_emission_contexts_gen.append(
-                                sample_patch_context(
-                                    self.env,
-                                    int(pos[0]),
-                                    int(pos[1]),
-                                    agent=child,
-                                )
-                            )
-                    except Exception:
-                        pass
-
-                try:
-                    bo = getattr(self, "branch_observability", None)
-                    if bo is not None:
-                        parent_ids = tuple(getattr(getattr(child, "stats", None), "parent_ids", ()) or ())
-                        primary_parent = agent
-                        secondary_parent = mate
-                        if parent_ids:
-                            primary_parent = self.pop.agents.get(int(parent_ids[0]), agent)
-                            if len(parent_ids) > 1:
-                                secondary_parent = self.pop.agents.get(int(parent_ids[1]), mate)
-                        bo.record_successful_birth(
-                            generation=int(gen),
-                            tick=int(tick),
-                            child=child,
-                            primary_parent=primary_parent,
-                            secondary_parent=secondary_parent,
-                            child_pos=(int(pos[0]), int(pos[1])),
-                            placement_fields=lro4_placement_fields,
-                            env=self.env,
-                        )
                 except Exception:
                     pass
 
-                self.behavior_logger.register_agent(
-                    child.agent_id,
-                    cohort="born",
-                    injuries={int(child.agent_id): float(getattr(child, "injury", 0.0))},
-                )
-            except ValueError:
-                failed_births += 1
-                self._birth_fail_no_space_gen += 1
-                child.alive = False
-                self.pop.agents.pop(child.agent_id, None)
+            try:
+                bo = getattr(self, "branch_observability", None)
+                if bo is not None:
+                    primary_parent = parent_before[0][0]
+                    secondary_parent = parent_before[1][0] if len(parent_before) > 1 else None
+                    bo.record_successful_birth(
+                        generation=int(gen),
+                        tick=int(tick),
+                        child=child,
+                        primary_parent=primary_parent,
+                        secondary_parent=secondary_parent,
+                        child_pos=(int(pos[0]), int(pos[1])),
+                        placement_fields=placement_fields,
+                        env=self.env,
+                    )
+            except Exception:
+                pass
+
+            self.behavior_logger.register_agent(
+                child.agent_id,
+                cohort="born",
+                injuries={int(child.agent_id): float(getattr(child, "injury", 0.0))},
+            )
 
         if newborns:
             self._sync_bank_for_agents(newborns, buckets=buckets)

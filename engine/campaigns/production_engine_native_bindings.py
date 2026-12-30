@@ -815,6 +815,8 @@ def _cpu_capability_mask_for_runner_v1(runner: Any) -> Mapping[str, bool]:
         mask = dict(_PATCH_FIXED_CPU_CAPABILITY_MASK_V1)
     if bool(getattr(sim_cfg, "genome_upgrade_v2_enable", False)):
         mask["genome_v2"] = True
+    if bool(getattr(env_cfg, "eed_resource_impact_enable", False)):
+        mask["eed"] = True
     return mask
 
 
@@ -1143,76 +1145,14 @@ def _patch_fixed_cpu_execute_adapter(
         max_births = 0
     generation_turnover_enabled = bool(prepared.generation_turnover_enabled)
     population_size = int(prepared.population_size)
-    source_projections = tuple(getattr(prepared, "source_projections", ()))
-    source_metadata = (
-        source_projections[0].get("metadata")
-        if source_projections and isinstance(source_projections[0], Mapping)
-        else None
-    )
-    mate_required = (
-        bool(source_metadata.get("reproduce_requires_mate", False))
-        if isinstance(source_metadata, Mapping)
-        else False
-    )
     raw_results: list[dict[str, Any]] = []
     for offset in range(int(logical_generation_count)):
         generation = initial_generation + offset
-        if mate_required:
-            context_result = dict(owner.execute_wdl_jungle_context_cpu())
-            if context_result.get("hidden_fallback") is not False:
-                raise CampaignProviderError(
-                    "CPU-native WDL/Jungle context did not prove no hidden fallback"
-                )
-            birth = dict(
-                owner.execute_population_asexual_resident_birth_commit_cpu(
-                    max_births
-                )
+        raw = dict(
+            owner.execute_generation_patch_with_population_birth_commit_cpu(
+                generation, ticks_per_generation, max_births
             )
-            if birth.get("hidden_fallback") is not False:
-                raise CampaignProviderError(
-                    "CPU-native mate-required birth did not prove no hidden fallback"
-                )
-            turnover = dict(owner.execute_population_generation_turnover_cpu())
-            if turnover.get("hidden_fallback") is not False:
-                raise CampaignProviderError(
-                    "CPU-native mate-required hardcap turnover did not prove no "
-                    "hidden fallback"
-                )
-            if _strict_nonnegative_int_mapping_value_v1(
-                turnover, "next_generation"
-            ) != generation + 1 or _strict_nonnegative_int_mapping_value_v1(
-                turnover, "next_tick"
-            ) != 0:
-                raise CampaignProviderError(
-                    "CPU-native mate-required hardcap turnover advanced to an "
-                    "invalid boundary"
-                )
-            alive_after = _strict_nonnegative_int_mapping_value_v1(
-                turnover, "alive_after"
-            )
-            if population_size > 0 and alive_after != population_size:
-                raise CampaignProviderError(
-                    "CPU-native mate-required hardcap turnover did not restore "
-                    "population size"
-                )
-            raw = {
-                **birth,
-                "generation_index": generation,
-                "alive_count": alive_after,
-                "death_rows": _strict_nonnegative_int_mapping_value_v1(
-                    turnover, "culled_rows"
-                ),
-                "wdl_jungle_context": context_result,
-                "population_generation_turnover": turnover,
-            }
-        else:
-            raw = dict(
-                owner.execute_generation_patch_with_population_birth_commit_cpu(
-                    generation,
-                    ticks_per_generation,
-                    max_births,
-                )
-            )
+        )
         if raw.get("hidden_fallback") is not False:
             raise CampaignProviderError(
                 "CPU-native Patch owner did not prove no hidden fallback"
@@ -1224,7 +1164,7 @@ def _patch_fixed_cpu_execute_adapter(
             raise CampaignProviderError(
                 "CPU-native Patch turnover-only execution committed ordinary births"
             )
-        if generation_turnover_enabled and not mate_required:
+        if generation_turnover_enabled:
             turnover = dict(owner.execute_population_generation_turnover_cpu())
             if turnover.get("hidden_fallback") is not False:
                 raise CampaignProviderError(
@@ -1365,6 +1305,12 @@ def _patch_fixed_cpu_project_adapter(
         row.get("turnover_refill_child_count", 0) for row in generation_rows
     )
     alive_total = sum(row["alive"] for row in generation_rows)
+    wdl_lethal_exposures = sum(
+        int(row.get("wdl_delayed_hazard_lethal_exposure_count", 0)) for row in raw_results
+    )
+    wdl_damage = sum(
+        float(row.get("wdl_delayed_hazard_damage_total", 0.0)) for row in raw_results
+    )
     rows = tuple(
         {
             "cell_id": cell_id,
@@ -1381,8 +1327,8 @@ def _patch_fixed_cpu_project_adapter(
                     _strict_nonnegative_int_mapping_value_v1(raw, "death_rows")
                     for raw in raw_results
                 ),
-                "wdl.lethal_exposure_total": 0,
-                "wdl.damage_total": 0.0,
+                "wdl.lethal_exposure_total": wdl_lethal_exposures,
+                "wdl.damage_total": wdl_damage,
             },
             **({"generation_metrics": generation_rows} if reporting_enabled else {}),
         }

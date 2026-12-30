@@ -204,11 +204,14 @@ def _value_at_tick(row: Mapping[str, Any], absolute_tick: int) -> object:
     if kind == "static":
         return value
     if kind == "piecewise_constant_absolute_ticks":
+        previous_tick = -1
         for segment in schedule["segments"]:
-            if segment["start_absolute_tick"] <= absolute_tick:
+            start_tick = segment["start_absolute_tick"]
+            if type(start_tick) is not int or start_tick <= previous_tick:
+                raise ScienceNativeWorldRuntimeError("piecewise control ticks must be nonnegative and strictly increasing")
+            if start_tick <= absolute_tick:
                 value = segment["value"]
-            else:
-                break
+            previous_tick = start_tick
         return value
     if kind == "switch_absolute_tick":
         if type(value) is not bool:
@@ -265,7 +268,9 @@ def _control_values(
 def _q16(value: object, *, field: str) -> int:
     if not isinstance(value, (int, float)) or isinstance(value, bool):
         raise ScienceNativeWorldRuntimeError(f"{field} must be numeric")
-    result = int(round(float(value) * 65536.0))
+    if not 0 <= value < (1 << 15):
+        raise ScienceNativeWorldRuntimeError(f"{field} exceeds Q16 range")
+    result = int(round(value * 65536.0))
     if not 0 <= result < 1 << 31:
         raise ScienceNativeWorldRuntimeError(f"{field} exceeds Q16 range")
     return result
@@ -274,9 +279,18 @@ def _q16(value: object, *, field: str) -> int:
 def _seed(seeds: Mapping[str, object], *names: str) -> int:
     for name in names:
         value = seeds.get(name)
-        if type(value) is int:
+        if value is not None:
+            if type(value) is not int or not 0 <= value < (1 << 63):
+                raise ScienceNativeWorldRuntimeError(f"{name} seed is outside signed int64 range")
             return value
     return 0
+
+
+def _native_integer(values: Mapping[str, object], name: str, *, minimum: int = 0, maximum: int = 65535) -> int:
+    value = values[name]
+    if type(value) is not int or not minimum <= value <= maximum:
+        raise ScienceNativeWorldRuntimeError(f"{name} must be an integer in [{minimum}, {maximum}]")
+    return value
 
 
 def _runtime_row(
@@ -300,24 +314,26 @@ def _runtime_row(
     mutation_rate = values["mutation.rate"]
     if not isinstance(mutation_rate, (int, float)) or isinstance(mutation_rate, bool):
         raise ScienceNativeWorldRuntimeError("mutation.rate must be numeric")
-    threshold = min(65536, max(0, int(round(float(mutation_rate) * 65536.0))))
+    if not 0 <= mutation_rate <= 1:
+        raise ScienceNativeWorldRuntimeError("mutation.rate must be in [0, 1]")
+    threshold = int(round(mutation_rate * 65536.0))
     seeds = world.payload["seed_bindings"]
     row = (
         mask,
         threshold,
-        int(values["mutation.step"]),
-        int(values["environment.resource.carrying_base"]),
-        int(values["environment.resource.carrying_variation"]),
-        int(values["environment.resource.growth_base"]),
-        int(values["environment.resource.growth_variation"]),
+        _native_integer(values, "mutation.step", minimum=1, maximum=32767),
+        _native_integer(values, "environment.resource.carrying_base"),
+        _native_integer(values, "environment.resource.carrying_variation"),
+        _native_integer(values, "environment.resource.growth_base"),
+        _native_integer(values, "environment.resource.growth_variation"),
         _q16(values["environment.resource.multiplier"], field="resource multiplier"),
-        int(values["environment.movement.cost"]),
-        int(values["environment.resource.uptake_base"]),
-        int(values["environment.wdl.damage"]),
-        int(values["environment.jungle.damage_threshold"]),
-        int(values["environment.eed.loss_shift"]),
-        int(values["reproduction.energy_threshold"]),
-        int(values["reproduction.energy_cost"]),
+        _native_integer(values, "environment.movement.cost"),
+        _native_integer(values, "environment.resource.uptake_base"),
+        _native_integer(values, "environment.wdl.damage"),
+        _native_integer(values, "environment.jungle.damage_threshold"),
+        _native_integer(values, "environment.eed.loss_shift", maximum=31),
+        _native_integer(values, "reproduction.energy_threshold", minimum=1, maximum=32767),
+        _native_integer(values, "reproduction.energy_cost", minimum=1, maximum=16383),
         _q16(values["selection.pressure"], field="selection pressure"),
         _seed(seeds, "ecology"),
         _seed(seeds, "founder"),
@@ -811,10 +827,14 @@ class ScienceNativeWorldRuntimeProjectionV1:
         )
         # The canonical initializer creates P256.  Per-world populations below
         # that carrier maximum are reduced in place without changing geometry.
-        occupancy = state[:, 192:2240].view(torch.uint16).reshape(len(self.worlds), 1024)
-        positions = state[:, 23744:24768].view(torch.uint16).reshape(
+        occupancy = state[:, 192:2240].view(torch.int16).reshape(len(self.worlds), 1024)
+        positions = state[:, 23744:24768].view(torch.int16).reshape(
             len(self.worlds), RESIDENT_CAPACITY_C_V2
         )
+        energies = state[:, 24768:25792].view(torch.int16)
+        health = state[:, 25792:26816].view(torch.int16)
+        birth_ticks = state[:, 27840:31936].view(torch.int64)
+        ids = state[:, 32000:36096].view(torch.int64)
         alive = state[:, 31936:32000].view(torch.int32).reshape(len(self.worlds), 16)
         header = state[:, :192].view(torch.int64).reshape(len(self.worlds), 24)
         alive_words = []
@@ -846,7 +866,14 @@ class ScienceNativeWorldRuntimeProjectionV1:
                 inactive_sites = positions[
                     world_index, live:INITIAL_POPULATION_V2
                 ].to(torch.int64)
-                occupancy[world_index, inactive_sites] = 65535
+                occupancy[world_index, inactive_sites] = -1
+            if live < INITIAL_POPULATION_V2:
+                inactive = slice(live, INITIAL_POPULATION_V2)
+                positions[world_index, inactive].zero_()
+                energies[world_index, inactive].zero_()
+                health[world_index, inactive].zero_()
+                birth_ticks[world_index, inactive].zero_()
+                ids[world_index, inactive].zero_()
             header[world_index, 2] = live + 1
             header[world_index, 3] = live
         binding = self.founder_binding_v1()

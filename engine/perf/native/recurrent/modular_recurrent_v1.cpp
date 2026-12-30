@@ -101,7 +101,10 @@ constexpr std::uint16_t kInvalidSlot = std::numeric_limits<std::uint16_t>::max()
     if (module.op == Operator::kGatedScalar) {
         if (!finite(module.integrator.expression_scale)
             || module.integrator.expression_scale < -2.0F
-            || module.integrator.expression_scale > 2.0F) {
+            || module.integrator.expression_scale > 2.0F
+            || module.integrator.retention < 0.0F || module.integrator.retention > 1.0F
+            || module.integrator.input_gain < -2.0F || module.integrator.input_gain > 2.0F
+            || module.integrator.output_gain < -2.0F || module.integrator.output_gain > 2.0F) {
             return false;
         }
         for (std::size_t index = 0; index + 1U < gated.size(); ++index) {
@@ -230,6 +233,7 @@ void clear_connection_slot(FixedEnvelope* envelope, const std::size_t slot) noex
 }
 
 [[nodiscard]] std::uint64_t hash_f32(std::uint64_t hash, const float value) noexcept {
+    if (value == 0.0F) return hash_u32(hash, 0U);
     std::uint32_t bits = 0U;
     static_assert(sizeof(bits) == sizeof(value));
     std::memcpy(&bits, &value, sizeof(bits));
@@ -335,6 +339,12 @@ Status validate(const FixedEnvelope& envelope) noexcept {
                 return Status::kInvalidSemantic;
             }
         }
+        for (std::size_t i = module.input_binding_count; i < kBindingsPerModule; ++i) {
+            if (!input_binding_zero(module.input_bindings[i])) return Status::kInvalidMask;
+        }
+        for (std::size_t i = module.output_binding_count; i < kBindingsPerModule; ++i) {
+            if (!output_binding_zero(module.output_bindings[i])) return Status::kInvalidMask;
+        }
         for (std::size_t i = 0; i < module.prerequisite_count; ++i) {
             const std::uint64_t prerequisite = module.prerequisite_homology_ids[i];
             bool found = false;
@@ -415,15 +425,17 @@ Status canonicalize_checkpoint(FixedEnvelope* envelope) noexcept {
                   canonical.modules[next].input_bindings.begin()
                       + canonical.modules[next].input_binding_count,
                   [](const InputBinding& left, const InputBinding& right) noexcept {
-                      return static_cast<std::uint8_t>(left.semantic)
-                          < static_cast<std::uint8_t>(right.semantic);
+                      if (left.semantic != right.semantic) return left.semantic < right.semantic;
+                      if (left.gain != right.gain) return left.gain < right.gain;
+                      return left.enabled < right.enabled;
                   });
         std::sort(canonical.modules[next].output_bindings.begin(),
                   canonical.modules[next].output_bindings.begin()
                       + canonical.modules[next].output_binding_count,
                   [](const OutputBinding& left, const OutputBinding& right) noexcept {
-                      return static_cast<std::uint8_t>(left.semantic)
-                          < static_cast<std::uint8_t>(right.semantic);
+                      if (left.semantic != right.semantic) return left.semantic < right.semantic;
+                      if (left.gain != right.gain) return left.gain < right.gain;
+                      return left.enabled < right.enabled;
                   });
         std::sort(canonical.modules[next].prerequisite_homology_ids.begin(),
                   canonical.modules[next].prerequisite_homology_ids.begin()
@@ -569,6 +581,7 @@ Status restore_checkpoint(FixedEnvelope* fresh_owner, const FixedEnvelope& check
         || fresh_owner->capacity_epoch_generation != 0U) {
         return Status::kInvalidArgument;
     }
+    if (fresh_owner->profile != checkpoint.profile) return Status::kInvalidProfile;
     FixedEnvelope candidate = checkpoint;
     const Status status = canonicalize_checkpoint(&candidate);
     if (status != Status::kOk) {
@@ -740,10 +753,12 @@ Status prune_module(FixedEnvelope* envelope, const std::uint16_t slot) noexcept 
         clear_connection_slot(target, i);
     }
     target->connection_count = next_connection;
+    const std::uint16_t removed_rank = target->module_execution_order[slot];
     for (std::uint16_t i = slot; i + 1U < target->module_count; ++i) {
         target->modules[i] = target->modules[i + 1U];
         target->modules[i].local_id = i;
         target->module_occupied[i] = true;
+        target->module_execution_order[i] = target->module_execution_order[i + 1U];
         target->module_dormant[i] = target->module_dormant[i + 1U];
         target->module_state_present[i] = target->module_state_present[i + 1U];
         target->module_output_present[i] = target->module_output_present[i + 1U];
@@ -759,7 +774,9 @@ Status prune_module(FixedEnvelope* envelope, const std::uint16_t slot) noexcept 
     --target->module_count;
     clear_module_slot(target, target->module_count);
     for (std::uint16_t i = 0; i < target->module_count; ++i) {
-        target->module_execution_order[i] = i;
+        if (target->module_execution_order[i] > removed_rank) {
+            --target->module_execution_order[i];
+        }
     }
     const Status status = canonicalize_checkpoint(target);
     if (status != Status::kOk) {
@@ -819,7 +836,7 @@ MutationResult mutate_two_draws(FixedEnvelope* envelope, const float draw0, cons
         std::uint8_t kind;
         std::uint8_t binding_slot;
     };
-    std::array<RoutingProposal, kPhysicalModuleSlots * kBindingsPerModule * 2U> proposals{};
+    std::array<RoutingProposal, kPhysicalModuleSlots * (kBindingsPerModule * 2U + 1U)> proposals{};
     std::uint16_t proposal_count = 0U;
     if (result.operation == MutationOperation::kRefineRoutingOrExpression) {
         for (std::uint16_t eligible_index = 0; eligible_index < count; ++eligible_index) {
@@ -831,11 +848,7 @@ MutationResult mutate_two_draws(FixedEnvelope* envelope, const float draw0, cons
             for (std::uint8_t binding = 0; binding < candidate_module.output_binding_count; ++binding) {
                 proposals[proposal_count++] = {module_slot, 1U, binding};
             }
-        }
-        if (proposal_count == 0U) {
-            for (std::uint16_t eligible_index = 0; eligible_index < count; ++eligible_index) {
-                proposals[proposal_count++] = {eligible[eligible_index], 2U, 0U};
-            }
+            proposals[proposal_count++] = {module_slot, 2U, 0U};
         }
         const std::uint16_t proposal = select_ordinal(draw1, proposal_count);
         slot = proposals[proposal].module_slot;
@@ -939,7 +952,7 @@ MutationResult mutate_two_draws(FixedEnvelope* envelope, const float draw0, cons
         value_before = module.integrator.expression_scale;
         module.integrator.expression_scale = -2.0F + 4.0F * fraction;
         value_after = module.integrator.expression_scale;
-        result.changed_dimension = 1U << 5U;
+        result.changed_dimension = 1U << 1U;
     }
     if (value_before == value_after) {
         result.value_before = value_before;
@@ -1037,23 +1050,24 @@ Status step_module(FixedEnvelope* envelope, const std::uint16_t slot, const floa
     candidate.state_before = previous;
     if (envelope->module_dormant[slot]) {
         candidate.state_after = previous;
-        envelope->module_previous_output[slot] = 0.0F;
-        envelope->module_output_present[slot] = true;
         *result = candidate;
         return Status::kOk;
     }
     const ModuleRecord& module = envelope->modules[slot];
     const float developmental_gain = envelope->development_effective_gain_present[slot]
         ? envelope->development_effective_gain[slot] : 1.0F;
-    const float aggregate = clipped(external_input + routed_previous, -1.0F, 1.0F);
+    const float combined_input = external_input + routed_previous;
+    if (!finite(combined_input)) return Status::kInvalidNumeric;
+    const float aggregate = clipped(combined_input, -1.0F, 1.0F);
     candidate.routed_input = aggregate;
     float state_after = 0.0F;
     float output = 0.0F;
     if (module.op == Operator::kIntegrator) {
         const float retained = module.integrator.retention * previous;
         const float external_term = module.integrator.input_gain * external_input;
-        const float state_sum_1 = retained + external_term;
-        state_after = clipped(state_sum_1 + routed_previous, -1.0F, 1.0F);
+        const float state_sum = (retained + external_term) + routed_previous;
+        if (!finite(state_sum)) return Status::kInvalidNumeric;
+        state_after = clipped(state_sum, -1.0F, 1.0F);
         const float expression_product = module.integrator.expression_scale
             * module.integrator.output_gain;
         const float base_output = clipped(expression_product * state_after, -1.0F, 1.0F);
@@ -1241,7 +1255,7 @@ CapacityEpochReceipt expand_capacity_epoch(FixedEnvelope* envelope,
         receipt.status = Status::kInvalidProfile;
         return receipt;
     }
-    if (request.rng_digest_before != request.rng_digest_after) {
+    if (request.rng_digest_before == 0U || request.rng_digest_before != request.rng_digest_after) {
         receipt.status = Status::kRngChanged;
         return receipt;
     }

@@ -3737,7 +3737,7 @@ def build_import_projection(
         "move_cost": float(getattr(env_cfg, "move_cost", 1.0)),
         "gather_cost": float(getattr(env_cfg, "gather_cost", 1.0)),
         "rest_cost": float(getattr(env_cfg, "rest_cost", 0.25)),
-        "enable_rest_charge": bool(getattr(env_cfg, "enable_rest_charge", False)),
+        "enable_rest_charge": bool(getattr(sim_cfg, "enable_rest_charge", False)),
         "rest_streak_free": int(getattr(sim_cfg, "rest_streak_free", 0) or 0),
         "rest_charge_energy": float(getattr(sim_cfg, "rest_charge_energy", 0.0) or 0.0),
         "rest_charge_growth": float(getattr(sim_cfg, "rest_charge_growth", 0.0) or 0.0),

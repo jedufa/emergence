@@ -234,6 +234,8 @@ __global__ void fill_fixed_mlp_cache_batched_kernel(
     }
     const int64_t cell = flat_row / row_count;
     const int64_t row = flat_row - cell * row_count;
+    const uint64_t cell_seed = cell == 0 ? rng_seed
+        : splitmix64(rng_seed ^ static_cast<uint64_t>(cell));
     if (row >= bounded_active_count_cuda(active_count + cell, row_count)) {
         return;
     }
@@ -250,7 +252,7 @@ __global__ void fill_fixed_mlp_cache_batched_kernel(
         if (!deterministic) {
             const uint64_t first_draw = rng_counter
                 + static_cast<uint64_t>((row * cache_width + cache_index) * action_count);
-            best_score += -logf(-logf(counter_uniform_float32(rng_seed, first_draw)));
+            best_score += -logf(-logf(counter_uniform_float32(cell_seed, first_draw)));
         }
         for (int64_t action = 1; action < action_count; ++action) {
             float score = logits[flat_row * action_count + action];
@@ -259,7 +261,7 @@ __global__ void fill_fixed_mlp_cache_batched_kernel(
                     + static_cast<uint64_t>(
                         (row * cache_width + cache_index) * action_count + action
                     );
-                score += -logf(-logf(counter_uniform_float32(rng_seed, draw_index)));
+                score += -logf(-logf(counter_uniform_float32(cell_seed, draw_index)));
             }
             if (score > best_score) {
                 best_score = score;
@@ -320,7 +322,7 @@ __global__ void fill_fixed_mlp_cache_pcg64_batched_kernel(
         const int32_t slot = slots[flat_row];
         if (slot < 0 || static_cast<int64_t>(slot) >= capacity) {
             row_actions[flat_row] = -1;
-            return;
+            continue;
         }
         const int64_t slot_index = slot_offset + static_cast<int64_t>(slot);
         const int64_t cache_offset = slot_index * cache_capacity;

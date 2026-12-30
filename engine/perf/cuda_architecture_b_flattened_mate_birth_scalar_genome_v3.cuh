@@ -136,12 +136,10 @@ __device__ __forceinline__ float inherited_scalar_gene_v1(
 __device__ __forceinline__ bool
 linked_scalar_birth_rng_exceeds_gauss_tape_v1(
     scalar::DeviceCpythonRandom& rng,
-    const float selected_mutation_rate
+    const double selected_mutation_rate
 ) {
     const double scalar_mutation_rate = scalar::clamp_double(
-        scalar::canon_genome_double(
-            static_cast<double>(selected_mutation_rate)
-        ),
+        scalar::canon_genome_double(selected_mutation_rate),
         0.0,
         1.0
     );
@@ -420,7 +418,7 @@ stage_ordinary_fixed_mlp_child_scalar_genomes_with_mates_external_scratch_impl_v
                 inheritance->canonical_parent_0_slots[birth];
             const int64_t canonical_1 =
                 inheritance->canonical_parent_1_slots[birth];
-            const float selected_mutation_rate = inherited_scalar_gene_double_v1(
+            const double selected_mutation_rate = inherited_scalar_gene_double_v1(
                 state.genome_mutation_rate,
                 parent_slot,
                 genetic_mate_slot,

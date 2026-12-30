@@ -13,6 +13,7 @@ from typing import Any
 
 from agents.developmental_program_v1 import (
     canonicalize_developmental_program,
+    default_program,
     module_structure_signature,
     resolve_module_active,
     resolve_stage_id,
@@ -188,7 +189,7 @@ class Genome:
     c2_linked_component_count: int = field(default=0)
     modules: list[dict[str, Any]] = field(default_factory=list)
     connections: list[dict[str, Any]] = field(default_factory=list)
-    developmental_program: dict[str, Any] = field(default_factory=canonicalize_developmental_program)
+    developmental_program: dict[str, Any] = field(default_factory=default_program)
     resource_handling_axis: float = field(default=RESOURCE_HANDLING_AXIS_NEUTRAL)
     family_head_residuals: dict[str, Any] | None = field(default=None)
 

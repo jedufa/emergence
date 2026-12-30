@@ -10,6 +10,7 @@ from typing import Any
 from emergence_contracts import (
     ExactNaturalSourceStateError,
     authenticate_exact_natural_source_state_ref_v1,
+    canonical_sha256,
     load_exact_natural_source_state_bank_v1,
     materialization_profile_id_v1,
     validate_exact_natural_source_state_ref_v1,
@@ -140,6 +141,11 @@ def materialize_exact_natural_source_initialization_v1(
         or bank_binding.get("schema_version")
         != "eiel_exact_natural_source_state_bank_binding_v1"
         or bank_binding.get("bank_id") != bank.get("bank_id")
+        or bank_binding.get("bank_sha256") != canonical_sha256({
+            key: value for key, value in bank.items() if key != "bank_sha256"
+        }).to_dict()
+        or bank_binding.get("bank_sha256") != bank.get("bank_sha256")
+        or bank_binding.get("file_sha256") != canonical_sha256(dict(bank)).hex
         or bank_binding.get("authenticated_ref_count") != len(refs_by_id)
         or not isinstance(panels, Mapping)
     ):

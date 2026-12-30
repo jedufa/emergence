@@ -184,20 +184,33 @@ class HapbIdentityMap:
 
     @classmethod
     def restore(cls, payload: dict[str, object]) -> "HapbIdentityMap":
-        cells = int(payload["cells"])
-        slots = int(payload["slots"])
+        cells = payload["cells"]
+        slots = payload["slots"]
+        cursors = payload["next_entity_uid"]
         raw_slots = payload["slot_to_uid"]
-        slot_to_uid = [
-            [None if int(uid) < 0 else int(uid) for uid in row] for row in raw_slots
-        ]
+        pages = payload["page_of_slot"]
+        if type(cells) is not int or type(slots) is not int or cells < 1 or slots < 1:
+            raise HapbIdentityError("checkpoint identity dimensions must be positive integers")
+        if not all(isinstance(rows, list) and len(rows) == cells for rows in (cursors, raw_slots, pages)):
+            raise HapbIdentityError("checkpoint identity world counts differ")
+        for cursor, uid_row, page_row in zip(cursors, raw_slots, pages, strict=True):
+            if type(cursor) is not int or not 1 <= cursor <= MASK48 + 1:
+                raise HapbIdentityError("checkpoint identity cursor is out of range")
+            if not isinstance(uid_row, list) or not isinstance(page_row, list) or len(uid_row) != slots or len(page_row) != slots:
+                raise HapbIdentityError("checkpoint identity slot counts differ")
+            if any(type(uid) is not int or (uid != -1 and not 1 <= uid < cursor) for uid in uid_row):
+                raise HapbIdentityError("checkpoint agent identity is out of range")
+            live_ids = [uid for uid in uid_row if uid != -1]
+            if len(set(live_ids)) != len(live_ids):
+                raise HapbIdentityError("checkpoint has duplicate live agent identities")
+            if any(type(page) is not int or page < 0 for page in page_row):
+                raise HapbIdentityError("checkpoint page identity is out of range")
         return cls(
             cells=cells,
             slots=slots,
-            next_entity_uid=[int(value) for value in payload["next_entity_uid"]],
-            slot_to_uid=slot_to_uid,
-            page_of_slot=[
-                [int(page) for page in row] for row in payload["page_of_slot"]
-            ],
+            next_entity_uid=list(cursors),
+            slot_to_uid=[[None if uid == -1 else uid for uid in row] for row in raw_slots],
+            page_of_slot=[list(row) for row in pages],
         )
 
     def _check(self, cell: int, slot: int) -> None:
