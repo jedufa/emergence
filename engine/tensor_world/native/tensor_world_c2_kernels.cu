@@ -4,6 +4,7 @@
 #include <c10/cuda/CUDAException.h>
 #include <c10/cuda/CUDAGuard.h>
 #include <cuda_runtime.h>
+#include <math_constants.h>
 
 #include "cuda_architecture_b_jungle_primitives.cuh"
 #include "cuda_architecture_b_persistent_patch_p2.cuh"
