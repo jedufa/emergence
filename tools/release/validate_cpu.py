@@ -20,6 +20,15 @@ AUDIT_TARGETS = (
     "tests/test_eiel_report_only_closeout.py",
     "tests/regression/test_checkpoint_rng_integrity.py",
     "tests/test_recomb72_live_cell.py",
+    "tests/evolvability/capacity/test_escap6_boundary_lifecycle.py",
+    "tests/evolvability/patch_world/test_patch_world_schema_shell.py"
+    "::test_patch_world_observation_enabled_rejects_old_observation_checkpoint",
+    "tests/evolvability/patch_world/test_patch_world_schema_shell.py"
+    "::test_patch_world_observation_enabled_checkpoint_resume_preserves_continuation",
+    "tests/evolvability/phase_b/test_b1_modular_genome_canonicalization.py"
+    "::test_b1_integration_legacy_checkpoint_genome_migrates_rng_neutral",
+    "tests/evolvability/phase_b/test_b1_modular_genome_canonicalization.py"
+    "::test_b1_non_strict_bundle_apply_malformed_schema_never_silently_defaults",
     "tests/regression/test_checkpoint_spatial_droughts.py",
     "tests/test_cpu_patch_execution_audit.py",
     "tests/test_gridworld_stepping_sparse_identity.py",

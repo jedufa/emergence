@@ -6,7 +6,9 @@ import numpy as np
 import pytest
 
 from agents.agent import Agent
+from agents.agent_policy import MLPPolicy
 from agents.genome import Genome
+from agents.gru_policy import GRUPolicy
 from agents.structural_identity_v1 import new_native_identity
 from env.env_config import EnvConfig
 from evolution.population import PopConfig
@@ -113,8 +115,8 @@ def _cfg() -> SimConfig:
 
 def _real_runner(root) -> SimulationRunner:
     cfg = _cfg()
-    # This frozen seed gives the four-agent fixture both policy families.
-    cfg.seed = 18105
+    # After one generation this seed retains three MLPs and one GRU.
+    cfg.seed = 18106
     cfg.generations = 1
     cfg.steps_per_generation = 1
     cfg.behavior_log_enable = False
@@ -254,6 +256,10 @@ def test_real_runner_boundaries_checkpoint_resume_exact_for_mlp_and_gru(
 
     source_alive = _set_age_and_fatigue(source, end_age)
     restored_alive = _set_age_and_fatigue(restored, end_age)
+    for group in (source_alive, restored_alive):
+        assert {type(agent.policy) for agent in group} == {MLPPolicy, GRUPolicy}
+        for agent in group:
+            assert isinstance(agent.policy, GRUPolicy if agent.genome.use_gru else MLPPolicy)
     source_actions = source._batched_actions(source_alive)
     restored_actions = restored._batched_actions(restored_alive)
     assert source_actions.tobytes() == restored_actions.tobytes()

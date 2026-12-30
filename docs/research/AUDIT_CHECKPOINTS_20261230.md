@@ -36,6 +36,10 @@ Strict replay metadata or runtime determinism checks now require the component f
 
 The [CPU regression tests](../../tests/regression/test_checkpoint_rng_integrity.py) exercise a populated target, a partially mutated E1 engine, the original error and a successful continuation. Separate command-line runs compared uninterrupted generation two with a generation-one restart under both mutation seed derivations. The 12 recorded hashes, eight state JSON objects, all 1,231 fields in the final metrics row and the E1 outputs matched in each pair. The rollback evidence covers in-memory Python state. It excludes external file writes and device faults.
 
+Additional checkpoint checks exposed two assumptions. A controller reconstructed from saved weights already has the saved input width. Validate that width against the receiving runner before construction so incompatible Patch World observations fail and the target rolls back. The RECOMB72 verifier also used the process working directory when a weights path was missing. It now resolves omitted and empty paths to the bundle's own weights directory.
+
+The lifecycle fixture now verifies both real policy families at the developmental boundaries. The legacy genome fixture separately checks that changing a sealed population fails integrity validation and that records serialized in the older form before sealing still migrate without consuming random draws.
+
 ## Which checkpoint readers can run
 
 - The standard CLI and tick-native reference resume use `checkpoint_load` and `checkpoint_apply`. A v2 directory goes through strict load. Ordinary Python ownership, native single-projection authority and an Architecture B resume envelope have different payloads. An Architecture B envelope requires its dedicated loader and controller. A generic apply rejects it. A native projection stores diagnostic event and WAL markers, so the Python boundary log cannot prove the native event history.

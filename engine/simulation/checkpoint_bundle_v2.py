@@ -11549,6 +11549,14 @@ def _policy_from_weights_blob(
     policy_class = str(header.get("policy_class", "") or "")
     saved_obs = int(header.get("obs_size", 0) or 0)
     saved_actions = int(header.get("n_actions", 0) or 0)
+    # The blob selects the policy family, but the live environment supplies
+    # the inputs. Checking only the newly built policy compares the saved
+    # width to itself. Legacy blobs without a width use the runner's value.
+    if saved_obs > 0 and obs_size > 0 and saved_obs != obs_size:
+        raise CheckpointStrictError(
+            "DET_OBSERVATION_SCHEMA_MISMATCH "
+            f"checkpoint_obs_size={saved_obs} runtime_obs_size={obs_size}"
+        )
     effective_obs = saved_obs if saved_obs > 0 else int(obs_size)
     effective_actions = saved_actions if saved_actions > 0 else int(n_actions)
     shapes = _weights_blob_tensor_shapes(header)
