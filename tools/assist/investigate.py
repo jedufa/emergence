@@ -306,6 +306,8 @@ def register(subparsers):
     from . import inheritance, lifetime, reversal
     p = subparsers.add_parser("investigate", help="audit evidence or explicitly run CPU investigations")
     modes = p.add_subparsers(dest="study", required=True)
+    from examples.research.duet.eimf import retrospect
+    retrospect.configure(modes.add_parser("retrospect", help="reconstruct historical EIMF rules on CPU"))
     lifetime.register(modes)
     reversal.register(modes)
     inheritance.register(modes)

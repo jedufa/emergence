@@ -21,6 +21,8 @@ CAMPAIGN_PYTHON = (sys.executable, "-B")
 MANIFESTS = ("MANIFEST.in", "SOURCE_MANIFEST.json")
 # Explicit commands only. No shell or commands from logs, plans or filenames.
 SUITES = {
+    "retrospect": (".", (*PYTHON, "-m", "unittest", "discover", "-v",
+                         "-s", DUET+"eimf/retrospect", "-t", ".")),
     "assist": (".", (*PYTHON, "-m", "unittest", "discover", "-v", "-s", "tests/assist")),
     "overnight": (CUDA+"overnight", (*PYTHON, "-m", "unittest", "-v", "test_run")),
     "archive": (CUDA, (*PYTHON, "verify.py", "--jobs", "3", "--integration")),
@@ -98,6 +100,8 @@ def select(paths):
                 suites.add("archive")
             if path.startswith(CUDA+"overnight/") or path.endswith(("vector4_provider.py", "five_hour.py", "budget_campaign.py", "budget_manifest.py", "test_budget_campaign.py", "five_hour_plan.py", "five_hour_analysis.py")):
                 suites.update(("admission", "budget"))
+        elif path.startswith(DUET+"eimf/"):
+            suites.update(("assist", "retrospect"))
         elif path.startswith(DUET+"d4/"):
             suites.update(("assist", "autopilot", "d4", "lifetime", "cpu"))
         elif path.startswith(DUET+"autopilot/"):

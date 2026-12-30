@@ -22,6 +22,27 @@ Use `--full` before the command to expand details. An explicit failed check
 returns 1. Invalid inputs and execution errors return 2. A successful status
 read can still describe a failed campaign. Check the state and verdicts.
 
+## Historical EIMF investigation
+
+Use [Retrospect](../../examples/research/duet/eimf/retrospect/README.md)
+to reconstruct decision rules and follow an extinct family offline.
+The first command needs only the Python standard library. The second runs
+a pinned historical population locally with a C++17 compiler.
+
+```sh
+emergence_assist investigate retrospect explain
+emergence_assist investigate retrospect d2 discover --pool 7000984 --rule tracker --condition birth
+```
+
+The [full CPU study](../../examples/research/duet/eimf/retrospect/BATCH.md)
+runs with `emergence_assist investigate retrospect batch DIRECTORY --jobs 4`.
+Use a directory outside the checkout. Add `--check` for saved records only
+or `--resume` to reuse completed steps.
+
+Check the scope, denominators and payload status. Sealed results have no
+execution authority. Run `emergence_assist regress --suite retrospect`
+for the focused historical tests.
+
 ## CPU and GPU peer status
 
 Use the [shared scientific lifecycle](../../docs/release/CPU_GPU_RESEARCH_TRACKS.md).

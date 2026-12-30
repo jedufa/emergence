@@ -1,5 +1,9 @@
 # Reconstruct the historical W32 evidence
 
+For individual explanations, extinct lineages and historical formula search,
+see [Retrospect](retrospect/README.md). This reader preserves the earlier
+aggregate evidence and its original definition of a history effect.
+
 The [historical reader](history.py) assembles the starting evidence for
 [EIMF](../../../../docs/research/Emergence_EIMF_Design_v1.md#2-starting-evidence-and-limits)
 from archived CPU results. It reads local files in
