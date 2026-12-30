@@ -10,6 +10,8 @@
 > **Historical scope.** The findings and recommendations describe the audited source as of 2026-12-30. Public `main` already included engine repairs in [`854cc6314f59095c4c2e94a573f662c4fdd1e73b`](https://github.com/jedufa/emergence/commit/854cc6314f59095c4c2e94a573f662c4fdd1e73b) and a checkpoint migration fix in [`163290fdafcf4516253bd4b14de42c0c16b814e7`](https://github.com/jedufa/emergence/commit/163290fdafcf4516253bd4b14de42c0c16b814e7) when this report was integrated. Check the target revision before treating a finding as open or resolved. This report makes no Qualification decision.
 
 
+[Public reproductions and matching source revisions](../../examples/engine_audit/README.md) include CPU examples for all seven claims and a comparison of three critical findings.
+
 ### Campaign Totals at a Glance
 
 | Metric | Count |

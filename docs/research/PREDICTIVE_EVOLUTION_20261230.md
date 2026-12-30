@@ -49,3 +49,25 @@ The first useful prediction is local. For a target absent from a parent, if k of
 - **D8 across both tracks.** Keep forecasts, exposures, misses, counterexamples and decisions visible to EIMF and Autopilot. Verify live grants, exact source, timing, checkpoint and audit support before dispatch. Use historical GPU panels for distinct scientific contrasts within their admitted scope. Run fresh discovery only on a route with fresh assignments and the required evidence. Pause on conflicting evidence or a decision that could change the next study.
 
 At each round, identify the first demonstrated failure and change one relevant factor. Lack of advantage calls for an ecology test. Advantage without access calls for mutation-path analysis. Frequent arrivals without establishment call for competition tests. Establishment without continuity calls for inheritance tests. If the model predicts the wrong ordering, retain the failed forecast and test a revised explanation on new data.
+
+## A first mathematical comparison
+
+Use the [four-row food process](../../examples/research/duet/eimf/retrospect/d2/fixtures/sim.cpp) as a small example. Let b be the probability that a signed offer schedules a blank. With probability q on a blank, the rule changes. The updated rule controls whether the paying sign flips. No blank follows another. Offers are fair. The [reference actions](../../examples/research/duet/eimf/retrospect/d2/machine.py) define a tracker and a sampler. A simple switcher eats the preferred sign and changes preference on harm, with no blank update.
+
+For positive b and q strictly below one, the following are testable stationary predictions for a single controller without death, reproduction or crowding. Write H for harmful meals per signed offer. For a selective policy eating half the offers, each meal can yield seven more units than refusal, with a sixteen-unit loss if harmful. There are 1+b ticks per offer. The sampler eats either offer after a blank, so its acceptance rate is (1+b)/2.
+
+| Policy | H | Mean energy change per tick |
+| --- | --- | --- |
+| Simple switcher | b(1+2bq) / (2(1+2b+2b²q)) | −1 + (7/2 − 16H)/(1+b) |
+| Tracker | bq / (1+2bq) | −1 + (7/2 − 16H)/(1+b) |
+| Sampler | b/2 | −1 + (7/2 − 9b/2)/(1+b) |
+
+For the tracker a harmful meal corrects both an erroneous preference and the prediction of what a blank will do. In stationarity the chance of arriving at a signed offer with the wrong preference is 2bq/(1+2bq). Half those offers expose it. The sampler pays for one fair probe after each blank. Equality of tracker and sampler payoffs gives q = 9/(32−18b). At b = 1/5 the boundary is 45/142. That is a hypothesis for where to look for a change in family success. It does not specify which mechanism evolution will reach first.
+
+For any named mechanism absent from the founders, define A as at least one entry by the horizon, E as an entry with an opportunity to act and R as a retained, expressed episode. With R contained in E and E contained in A, the exact accounting identity is
+
+    P(R) = P(A) × P(E | A) × P(R | E).
+
+This is useful for prediction only when the terms can be estimated before observing the test outcome. Forecast them on separate cohorts. Changes in the distribution of accessible parents can alter the first term. Replacement at birth can alter the second. Competition, interference, mutation and the time left can all alter the third. For an endpoint that does not require expression, keep silent transmissions in a separate branch. Treat extinction as an assigned outcome. Estimate rate per effort using the total cost of the same stream, including failures.
+
+When comparing mechanisms, distinguish unrestricted action histories from histories attainable in the stated ecology. A paying sign that changes without an intervening blank cannot distinguish mechanisms in this particular process. Use the broader grammar to test transfer. A silent edit can change the set of useful later mutations. To establish a compositional effect, evaluate all combinations on a common background and predict which combinations will change behavior and where their benefit will reverse.
