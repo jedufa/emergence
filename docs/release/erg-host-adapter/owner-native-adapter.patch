@@ -1,0 +1,2155 @@
+diff --git a/examples/research/duet/autopilot/gateway/README.md b/examples/research/duet/autopilot/gateway/README.md
+index 2117ea020..452ca8edc 100644
+--- a/examples/research/duet/autopilot/gateway/README.md
++++ b/examples/research/duet/autopilot/gateway/README.md
+@@ -5,4 +5,3 @@ from a source checkout. It runs synthetic matched panels and allowlisted
+-analysis, and exposes approved stopped vector4 evidence through a read-only
+-projection. The native GPU execution capability is disabled. Read
+-the [implementation plan](../REMOTE_RESEARCH_GATEWAY_IMPLEMENTATION.md)
+-for the remaining commissioning gates.
++analysis and exposes approved stopped vector4 evidence. A workstation with
++a current owner grant and a verified rehearsal can also execute a bounded
++native Duet panel.
+@@ -84,2 +83,3 @@ returns a cursor at the page boundary for later deltas. Fixture results are
+-labelled synthetic. Setting `admission_enabled` false closes new admission.
+-Setting `emergency_stop` true holds queued and running work at the worker
++labelled synthetic. Setting `admission_enabled` false closes fixture admission.
++Setting `native_enabled` false closes native admission. Setting `emergency_stop`
++true holds queued and running work at the worker
+@@ -187,0 +188,78 @@ checkpoint payloads require a separately approved projection.
++
++## Request and approve a native grant
++
++Call `request_grant` through the authenticated API to submit a purpose, expiry,
++GPU seconds, elapsed seconds, storage, and attempt and queue limits. The
++request returns an ID. Poll `get_grant_request` with that ID and use the returned
++`grant_id` for `submit_experiment` once the request is approved. A repeated
++submission with the same request ID and body returns the current decision.
++
++Run the owner commands on the gateway workstation.
++
++```bash
++erg-grant list
++erg-grant approve REQUEST_ID
++erg-grant deny REQUEST_ID
++erg-grant revoke REQUEST_ID
++```
++
++Manual approval issues the limits shown in the request. The script updates
++the running gateway's ledger, and the decision takes effect immediately.
++
++Auto-approval is opt-in. Point it at an existing owner-approved native grant.
++Eligible requests must come from that grant's principal and fit its scope,
++expiry and limits. Approved requests draw from the parent grant's shared
++budget and queue. Turning auto-approval off sends future requests to manual
++review. Use `revoke` to withdraw a grant already issued.
++
++```bash
++erg-grant auto-on erg-duet-native-commissioning-v1
++erg-grant auto-off erg-operator
++```
++
++## Native commissioning grant
++
++A local `native_grants` entry owns its cumulative GPU seconds, elapsed seconds,
++storage bytes, physical worker attempts, queue bound and expiry. The gateway
++admits one native GPU worker at a time through the same coordinator.
++`native_enabled` and a locally verified `native_rehearsal` receipt enable the
++commissioned template. Read the current grant and remaining reservations from
++`research_resume`. Scope and limits are owner-local policy.
++
++The initial scientific route accepts exploratory panels on up to 8192 founders
++from the public rehearsal cohort, one matched field per founder, the existing
++13 conditions, 57,600 development ticks and 14,400 challenge ticks.
++Batch width is at most 128. A request reserves at least four GiB of canonical
++storage and 120 seconds for startup and execution. Every panel must include
++a matched control and its scientific question, hypothesis and falsifier.
++This cohort has been used previously. Fresh-founder replication is held pending
++reconciliation of the private allocation inventory.
++
++Native status and dispatch use the Resource Manager's fresh compute inventory
++and VRAM measurements. The Launchpad memory check reads those measurements
++without opening a CUDA context in the gateway. A compute context outside the
++managed controller tree reserves the device even during zero-utilization gaps.
++Graphics-only processes remain outside compute admission.
++
++The coordinator checks the owner reservation before dispatch, after taking the
++device lease, and before launching the controller. An owner-local rehearsal
++announces demand before waiting on that same lease. Active canonical Scheduler
++GPU leases also hold dispatch. A running remote controller drains at its
++committed-batch boundary when a hold appears. Owner tools using a different
++launcher must coordinate their GPU lease before starting. The gateway detects
++uncoordinated compute through telemetry, so that detection occurs after launch.
++
++Pause and cancel act at the native batch boundary. After a worker restart or
++an interrupted native panel, the gateway holds the saved job for explicit
++local evidence reconciliation. Native remote resume is currently unavailable.
++Rehearsal restart uses the original native controller and a frozen plan.
++
++Successful native results pass the original verifier and retain their paired
++denominators and controls. The report-only closeout publishes a self-contained
++Markdown report and retires the exact native root before exposing the terminal
++summary. Physical worker time includes compilation and startup in the
++conservative GPU charge. Native results remain explicitly unqualified.
++
++The owner can set a principal’s `requests_per_minute` to zero to allow unlimited
++authenticated request attempts. Omission retains the standard request quota.
++The physical worker remains bounded by its admitted batch width and storage.
+diff --git a/examples/research/duet/autopilot/gateway/__main__.py b/examples/research/duet/autopilot/gateway/__main__.py
+index 13aaa2559..0de60c513 100644
+--- a/examples/research/duet/autopilot/gateway/__main__.py
++++ b/examples/research/duet/autopilot/gateway/__main__.py
+@@ -28,3 +28 @@ def key_bytes(path):
+-def schedule(coordinator, halt):
+-    from . import history, monitor
+-
++def schedule(coordinator, halt, history, monitor, native):
+@@ -53,0 +52 @@ def schedule(coordinator, halt):
++            native.tick(coordinator)
+@@ -82,0 +82,3 @@ def serve(args):
++    # Resolve the shared Launchpad imports before either the scheduler or
++    # a request thread tries to initialize them.
++    from . import history, monitor, native
+@@ -89 +91 @@ def serve(args):
+-            worker = threading.Thread(target=schedule, args=(coordinator, stop), name="erg-coordinator")
++            worker = threading.Thread(target=schedule, args=(coordinator, stop, history, monitor, native), name="erg-coordinator")
+@@ -126,0 +129,9 @@ def main(argv=None):
++    grant_cmd = commands.add_parser("grant", help="Owner-local grant administration")
++    grant_cmd.add_argument("--policy", type=Path, default=Path.home()/".config/emergence-gateway/policy.json")
++    grant_cmd.add_argument("--state", type=Path, default=Path.home()/".local/state/emergence-gateway")
++    choices = grant_cmd.add_subparsers(dest="action", required=True)
++    choices.add_parser("list")
++    for action in ("approve", "deny", "revoke", "auto-on", "auto-off"):
++        item = choices.add_parser(action)
++        item.add_argument("identifier", metavar={"auto-on": "POOL_GRANT_ID",
++                          "auto-off": "PRINCIPAL"}.get(action, "REQUEST_ID"))
+@@ -135,0 +147,5 @@ def main(argv=None):
++        if args.command == "grant":
++            from .grants import manage
++            result = manage(args.state, args.policy, args.action, getattr(args, "identifier", None), time.time())
++            print(json.dumps(result, indent=2))
++            return 0
+diff --git a/examples/research/duet/autopilot/gateway/coordinator.py b/examples/research/duet/autopilot/gateway/coordinator.py
+index e0a032a90..330458ef4 100644
+--- a/examples/research/duet/autopilot/gateway/coordinator.py
++++ b/examples/research/duet/autopilot/gateway/coordinator.py
+@@ -19 +19 @@ import time
+-from . import panel, wire
++from . import gpu_access, grants, native, panel, wire
+@@ -49,0 +50,4 @@ CREATE TABLE IF NOT EXISTS artifacts (
++CREATE TABLE IF NOT EXISTS native_attempts (
++  id TEXT PRIMARY KEY, grant_id TEXT NOT NULL, job_id TEXT NOT NULL, started REAL NOT NULL,
++  reserved_gpu REAL NOT NULL, reserved_wall REAL NOT NULL, charged_gpu REAL, elapsed REAL,
++  status TEXT NOT NULL, reserved_storage INTEGER NOT NULL);
+@@ -69,0 +74 @@ CREATE INDEX IF NOT EXISTS cursors_expiry ON cursors(expires);
++SCHEMA += grants.SCHEMA
+@@ -108,0 +114,2 @@ class Coordinator:
++        self.native_worker = None
++        self.native_process = None
+@@ -173,0 +181,2 @@ class Coordinator:
++            base_policy = policy
++            policy = grants.active_policy(self.db, policy, now)
+@@ -175,0 +185,2 @@ class Coordinator:
++                    if operation == "request_grant":
++                        return 202, grants.request_grant(self.db, base_policy, principal.id, body, now)
+@@ -207,3 +218,5 @@ class Coordinator:
+-            self.check_admission(policy)
+-            if body["proposal"]["template"] != panel.FIXTURE:
+-                wire.fail(422, "capability_unavailable", "Native GPU admission is disabled.")
++            if body["proposal"]["template"] == panel.REAL:
++                if not native.enabled(policy, now):
++                    wire.fail(422, "capability_unavailable", "Native GPU admission is disabled.")
++            else:
++                self.check_admission(policy)
+@@ -236,3 +249,16 @@ class Coordinator:
+-            self.check_admission(policy)
+-            self.reserve(owner, policy, body["grant_id"], budget, now)
+-            job = self.add_job(owner, body["grant_id"], plan, details, budget, now)
++            if plan is not None and plan["proposal"]["template"] == panel.REAL:
++                native.reserve(self, owner, policy, body["grant_id"], budget, now)
++                job = self.add_job(owner, body["grant_id"], plan, details, budget, now)
++                # Native admission has its own owner-approved cumulative limits.
++                grant = None
++            else:
++                self.check_admission(policy)
++                grant = grant_for(policy, owner, body["grant_id"], now)
++            if operation == "submit_experiment" and grant is not None:
++                if plan["proposal"]["template"] not in grant.get("templates", [panel.FIXTURE]):
++                    wire.fail(403, "grant_template", "The owner grant excludes this template.")
++            elif grant is not None and panel.FIXTURE not in grant.get("templates", [panel.FIXTURE]):
++                wire.fail(403, "grant_template", "This grant requires a native execution route.")
++            if grant is not None:
++                self.reserve(owner, policy, body["grant_id"], budget, now)
++                job = self.add_job(owner, body["grant_id"], plan, details, budget, now)
+@@ -284 +310 @@ class Coordinator:
+-                   template_or_analysis=panel.FIXTURE if plan else analysis["analysis_id"], state="queued",
++                   template_or_analysis=plan["proposal"]["template"] if plan else analysis["analysis_id"], state="queued",
+@@ -288 +314 @@ class Coordinator:
+-                   engine_sha256=panel.ENGINE if plan else None,
++                   engine_sha256=plan["engine_sha256"] if plan else None,
+@@ -313 +339,3 @@ class Coordinator:
+-        grant_for(policy, owner, row["grant_id"], now)
++        is_native = job["template_or_analysis"] == panel.REAL
++        (native.approved(policy, owner, row["grant_id"], now) if is_native
++         else grant_for(policy, owner, row["grant_id"], now))
+@@ -316,0 +345,2 @@ class Coordinator:
++        if is_native and action == "resume":
++            wire.fail(409, "native_recovery_required", "This native prefix requires verified local reconciliation.")
+@@ -329 +359 @@ class Coordinator:
+-        if job["state"] in {"paused", "cancelled"} and job["progress"]["committed_rows"]:
++        if not is_native and job["state"] in {"paused", "cancelled"} and job["progress"]["committed_rows"]:
+@@ -348 +378 @@ class Coordinator:
+-            policy = self.policy.load()
++            policy = grants.active_policy(self.db, self.policy.load(), now)
+@@ -355,0 +386 @@ class Coordinator:
++                                     AND json_extract(payload,'$.template_or_analysis') != 'duet.vector4.panel.v1'
+@@ -359,0 +391 @@ class Coordinator:
++                                     AND json_extract(payload,'$.template_or_analysis') != 'duet.vector4.panel.v1'
+@@ -372 +404,4 @@ class Coordinator:
+-            self.check_admission(policy)
++            if proposal["template"] == panel.FIXTURE:
++                self.check_admission(policy)
++            elif not native.enabled(policy, now):
++                wire.fail(503, "native_disabled", "Native GPU admission is disabled.")
+@@ -382 +417,5 @@ class Coordinator:
+-            plan, native, next_seed = panel.compile_fixture(proposal, first, plan_id, now, self.revision)
++            if proposal["template"] == panel.REAL:
++                plan, native_bytes = native.compile_plan(proposal, plan_id, now, self.revision)
++                next_seed = first
++            else:
++                plan, native_bytes, next_seed = panel.compile_fixture(proposal, first, plan_id, now, self.revision)
+@@ -388 +427 @@ class Coordinator:
+-                            (plan_id, owner, now + 600, wire.encode(plan), native))
++                            (plan_id, owner, now + 600, wire.encode(plan), native_bytes))
+@@ -574,0 +614,4 @@ class Coordinator:
++        if (job["grant_id"] and payload["template_or_analysis"] == panel.REAL
++                and not policy.get("native_grants", {}).get(job["grant_id"], {})
++                .get("native_limits", {}).get("summary_export")):
++            wire.fail(404, "not_found", "Resource unavailable.")
+@@ -595,0 +639,6 @@ class Coordinator:
++        if operation == "get_grant_request":
++            row = grants.find(self.db, identifier, owner)
++            result = grants.public_request(row, now)
++            if result["status"] == "approved" and result["id"] not in policy["native_grants"]:
++                result.update(status="revoked", grant_id=None)
++            return result
+@@ -637,5 +686,16 @@ class Coordinator:
+-        resources = dict(gpu_available=False, gpu_lease_state="disabled", gpu_utilization_pct=None,
+-                         gpu_temperature_c=None, vram_free_bytes=None, disk_available_bytes=None,
+-                         disk_reserve_bytes=None, gpu_seconds_remaining=None, admission_enabled=enabled,
+-                         fixture_admission_enabled=enabled, native_admission_enabled=False,
+-                         holds=[hold("native_disabled", "Native GPU admission is disabled.")])
++        native_enabled = native.enabled(policy, now)
++        resources = dict(gpu_available=False, gpu_lease_state="unknown" if native_enabled else "disabled",
++                         gpu_utilization_pct=None, gpu_temperature_c=None, vram_free_bytes=None,
++                         disk_available_bytes=None, disk_reserve_bytes=None, gpu_seconds_remaining=None,
++                         admission_enabled=enabled, fixture_admission_enabled=enabled,
++                         native_admission_enabled=native_enabled,
++                         holds=[] if native_enabled else [hold("native_disabled", "Native GPU admission is disabled.")])
++        if native_enabled:
++            managed = self.native_worker is not None and self.native_worker.is_alive()
++            reason = gpu_access.decision(self.root, lease_held=managed, worker=self.native_process)
++            resources["gpu_lease_state"] = (
++                ("unknown" if reason == gpu_access.UNKNOWN else "busy") if reason
++                else ("owned" if managed else "free")
++            )
++            if reason:
++                resources["holds"].append(hold(reason, gpu_access.HOLD_MESSAGES[reason]))
+@@ -643,2 +702,0 @@ class Coordinator:
+-            if self.monitoring["processes"]:
+-                resources["holds"].append(hold("local_gpu_in_use", "Local GPU work is visible to the Resource Manager."))
+@@ -662 +720 @@ class Coordinator:
+-                    reason="No canonical native adapter is registered.", execution_kind="gpu",
++                    reason="Native admission is closed by the local commissioning policy.", execution_kind="gpu",
+@@ -673 +731,6 @@ class Coordinator:
+-                    templates=[dict(base, template=panel.REAL), fixture], analysis_ids=[panel.SURVIVAL, panel.TICKS])
++                    templates=[dict(base, template=panel.REAL, enabled=native.enabled(policy, now),
++                        engine_sha256=native.engine(),
++                        reason="Exploratory public rehearsal cohort, at most 8192 founders, S2400 and 128-wide batches."
++                               if native.enabled(policy, now) else base["reason"],
++                        control_actions=["pause","cancel"] if native.enabled(policy, now) else [],
++                        rehearsal_state="passed" if native.enabled(policy, now) else "required"), fixture], analysis_ids=[panel.SURVIVAL, panel.TICKS])
+@@ -760,0 +824,11 @@ class Coordinator:
++        native_quotas = []
++        for grant_id, rule in policy.get("native_grants", {}).items():
++            if rule["principal"] != owner or now >= deadline(rule["expires_at"]):
++                continue
++            remaining = native.grant_remaining(self.db, policy, grant_id)
++            native_quotas.append(dict(id=grant_id, expires_at=rule["expires_at"],
++                attempts_remaining=remaining["attempts"],
++                remaining_gpu_seconds=remaining["max_gpu_seconds"],
++                remaining_wall_seconds=remaining["max_elapsed_seconds"],
++                remaining_storage_bytes=remaining["max_artifact_bytes"],
++                limits=rule["native_limits"], pool_id=rule.get("pool_id")))
+@@ -764,2 +838,2 @@ class Coordinator:
+-                    native_admission_enabled=False, holds=status["resources"]["holds"],
+-                    recent_jobs=recent, grants=quotas[:16])
++                    native_admission_enabled=native.enabled(policy, now), holds=status["resources"]["holds"],
++                    recent_jobs=recent, grants=quotas[:16], native_grants=native_quotas[:16])
+diff --git a/examples/research/duet/autopilot/gateway/gpu_access.py b/examples/research/duet/autopilot/gateway/gpu_access.py
+new file mode 100644
+index 000000000..1f4b4f280
+--- /dev/null
++++ b/examples/research/duet/autopilot/gateway/gpu_access.py
+@@ -0,0 +1,170 @@
++"""Owner-first device arbitration for the native Duet worker."""
++from contextlib import contextmanager
++from datetime import datetime, timezone
++import fcntl
++import math
++import logging
++import os
++from pathlib import Path
++import time
++
++from tools import resource_monitor
++
++DEVICE_LOCK = "native-device.lock"
++OWNER_LOCK = "native-device-owner.lock"
++NATIVE_VRAM_BYTES = 4 * 1024**3
++HOLD_MESSAGES = {
++    "owner_gpu_reservation": "An owner GPU reservation is active or waiting.",
++    "gpu_active_process": "A compute process outside the managed native worker holds the device.",
++    "gpu_telemetry_unknown": "Complete, current GPU ownership and memory telemetry is unavailable.",
++    "gpu_insufficient_vram": "Free GPU memory is below the native execution envelope.",
++}
++UNKNOWN = "gpu_telemetry_unknown"
++
++
++def device_lock(root, name):
++    return os.fdopen(os.open(root / name, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600), "r+b")
++
++
++@contextmanager
++def owner_device(root):
++    """Announce owner demand before waiting for the current batch to drain."""
++    with device_lock(root, OWNER_LOCK) as demand, device_lock(root, DEVICE_LOCK) as lease:
++        fcntl.flock(demand, fcntl.LOCK_SH)
++        fcntl.flock(lease, fcntl.LOCK_EX)
++        yield
++
++
++def locked(root, name):
++    with device_lock(root, name) as handle:
++        try:
++            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
++        except BlockingIOError:
++            return True
++    return False
++
++
++def start_ticks(pid):
++    try:
++        return resource_monitor._process_start_ticks(Path("/proc") / str(pid))
++    except OSError:
++        return None
++
++
++def descendant(pid, worker):
++    """Only exempt the exact native controller and its current descendants."""
++    worker_pid, worker_start = worker
++    if worker_start is None or start_ticks(worker_pid) != worker_start:
++        return False
++    for _ in range(64):
++        if pid == worker_pid:
++            return start_ticks(worker_pid) == worker_start
++        try:
++            stat = (Path("/proc") / str(pid) / "stat").read_text()
++            pid = int(stat.rsplit(") ", 1)[1].split()[1])
++        except (OSError, ValueError, IndexError):
++            return False
++        if pid <= 1:
++            return False
++    return False
++
++
++def inventory():
++    began = time.monotonic()
++    report = resource_monitor.collect_gpu()
++    if time.monotonic() - began > 4:
++        raise ValueError(UNKNOWN)
++    devices, processes = report["gpus"], report["processes"]
++    # This route holds one host-wide lock. Require an unambiguous physical
++    # device, including alignment with the controller's visibility.
++    if (report["available"] is not True or report["device_query_complete"] is not True
++            or report["process_query_complete"] is not True
++            or len(devices) != 1 or len(processes) > 128):
++        raise ValueError(UNKNOWN)
++    gpu = devices[0]
++    uuid = gpu.get("uuid")
++    if (not isinstance(uuid, str) or not uuid.startswith("GPU-")
++            or os.environ.get("CUDA_VISIBLE_DEVICES", "0").split(",")[0].strip() not in ("0", uuid)):
++        raise ValueError(UNKNOWN)
++    free, total = gpu.get("vram_free_bytes"), gpu.get("vram_total_bytes")
++    if type(free) is not int or type(total) is not int or not 0 <= free <= total or total == 0:
++        raise ValueError(UNKNOWN)
++    return uuid, free, total, processes
++
++
++def memory():
++    """Give Launchpad physical VRAM telemetry without opening a CUDA context."""
++    _, free, total, _ = inventory()
++    return free, total
++
++
++def preflight(plan, **kwargs):
++    from engine.campaigns.preflight import preflight_campaign
++
++    return preflight_campaign(plan, cuda_memory_detector=memory, **kwargs)
++
++
++def scheduler_owner_demand():
++    from tools.scheduler.contracts import canonical_host_actor_state_root, scheduler_root
++    from tools.scheduler.programme_driver import ResourceStartLeaseLedgerV1
++    from tools.actors.common import ActorError
++
++    ledger = ResourceStartLeaseLedgerV1(scheduler_root(canonical_host_actor_state_root()))
++    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
++    try:
++        # The installed gateway has one GPU. Any canonical GPU reservation
++        # on this host may conflict, including a not-yet-started lane lease.
++        return any(resource.startswith("gpu:")
++                   for lease in ledger.active_leases(at_utc=now)
++                   for resource in lease.resource_ids)
++    except ActorError as error:
++        raise ValueError(UNKNOWN) from error
++
++
++def decision(root, *, lease_held=False, worker=None, owner=False, _resample=True):
++    """Return one hold reason from fresh authoritative ownership and GPU observations."""
++    try:
++        if not owner and locked(root, OWNER_LOCK):
++            return "owner_gpu_reservation"
++        if not lease_held and locked(root, DEVICE_LOCK):
++            return "owner_gpu_reservation"
++        uuid, free, total, processes = inventory()
++        occupied = False
++        for process in processes:
++            pid = process.get("pid")
++            used = process.get("vram_used_bytes")
++            if (process.get("gpu_uuid") != uuid or type(pid) is not int or pid <= 0
++                    or type(used) is not int or not 0 <= used <= total):
++                logging.warning("GPU admission telemetry unresolved: process_row")
++                return UNKNOWN
++            observed = start_ticks(pid)
++            if observed is None:
++                # The controller launches a short-lived native process for
++                # each committed batch. NVIDIA can return it just before exit.
++                # Require a fresh complete inventory, with every owner/lease
++                # check repeated, instead of treating the old row as absent.
++                if _resample and not (Path("/proc") / str(pid)).exists():
++                    return decision(root, lease_held=lease_held, worker=worker,
++                                    owner=owner, _resample=False)
++                logging.warning("GPU admission telemetry unresolved: process_identity")
++                return UNKNOWN
++            managed = worker is not None and descendant(pid, worker)
++            if start_ticks(pid) != observed:
++                logging.warning("GPU admission telemetry unresolved: identity_changed")
++                return UNKNOWN
++            occupied |= not managed
++        # A reservation may have arrived while nvidia-smi was sampling.
++        if (not owner and locked(root, OWNER_LOCK)) or scheduler_owner_demand():
++            return "owner_gpu_reservation"
++        if occupied:
++            return "gpu_active_process"
++        from engine.campaigns.preflight import CUDA_HEADROOM_FRACTION
++
++        headroom = math.ceil(total * CUDA_HEADROOM_FRACTION)
++        if free < headroom + (NATIVE_VRAM_BYTES if worker is None else 0):
++            return "gpu_insufficient_vram"
++    except (OSError, ValueError, KeyError, TypeError) as error:
++        logging.warning("GPU admission telemetry unresolved: inventory_or_lease_%s",
++                        type(error).__name__)
++        return UNKNOWN
++    return None
+diff --git a/examples/research/duet/autopilot/gateway/grants.py b/examples/research/duet/autopilot/gateway/grants.py
+new file mode 100644
+index 000000000..350bef5f8
+--- /dev/null
++++ b/examples/research/duet/autopilot/gateway/grants.py
+@@ -0,0 +1,186 @@
++"""Researcher requests and owner-local grant decisions in the gateway ledger."""
++from contextlib import closing
++import json
++import os
++from pathlib import Path
++import secrets
++import sqlite3
++
++from . import wire
++from .policy import Policy, deadline
++
++SCHEMA = """
++CREATE TABLE IF NOT EXISTS native_grant_requests (
++    id TEXT PRIMARY KEY, owner TEXT NOT NULL, request_id TEXT NOT NULL,
++    body BLOB NOT NULL, status TEXT NOT NULL, created REAL NOT NULL, expires REAL NOT NULL,
++    decided REAL, approval TEXT, pool_id TEXT,
++    UNIQUE (owner, request_id)
++);
++CREATE INDEX IF NOT EXISTS native_grant_requests_owner
++    ON native_grant_requests(owner, created);
++CREATE INDEX IF NOT EXISTS native_grant_requests_pool
++    ON native_grant_requests(pool_id);
++CREATE INDEX IF NOT EXISTS native_grant_requests_status
++    ON native_grant_requests(status, expires);
++CREATE TABLE IF NOT EXISTS native_grant_auto_approval (
++    owner TEXT PRIMARY KEY, pool_id TEXT NOT NULL
++);
++"""
++
++BUDGET_KEYS = ("max_gpu_seconds", "max_elapsed_seconds", "max_artifact_bytes")
++LIMIT_KEYS = ("max_attempts_per_job", "max_attempts", "max_queued_jobs")
++PAGE_LIMIT = 32
++
++
++def grant_rule(owner, body):
++    return dict(principal=owner, templates=["duet.vector4.panel.v1"],
++                expires_at=body["expires_at"], max_jobs=body["limits"]["max_attempts"],
++                budgets=body["budgets"], native_limits=dict(
++                    body["limits"], owner_priority="always", max_concurrent_gpu_campaigns=1))
++
++
++def fits_pool(rule, pool, now):
++    if (pool is None or rule["principal"] != pool["principal"]
++            or not now < deadline(rule["expires_at"]) <= deadline(pool["expires_at"])):
++        return False
++    limits, pool_limits = rule["native_limits"], pool["native_limits"]
++    return (all(rule["budgets"][key] <= pool["budgets"][key] for key in BUDGET_KEYS)
++            and all(limits[key] <= pool_limits[key] for key in LIMIT_KEYS)
++            and all(not limits[key] or pool_limits[key] for key in ("autonomous_followup", "summary_export")))
++
++
++def public_request(row, now):
++    request = json.loads(row["body"])
++    status = row["status"]
++    if status in {"pending", "approved"} and row["expires"] <= now:
++        status = "expired"
++    return dict(id=row["id"], status=status, grant_id=row["id"] if status == "approved" else None,
++                approval=row["approval"], pool_id=row["pool_id"], request=request)
++
++
++def find(db, identifier, owner=None):
++    if owner is None:
++        row = db.execute("SELECT * FROM native_grant_requests WHERE id=?", (identifier,)).fetchone()
++    else:
++        row = db.execute("SELECT * FROM native_grant_requests WHERE id=? AND owner=?",
++                         (identifier, owner)).fetchone()
++    if row is None:
++        wire.fail(404, "not_found", "Grant request unavailable.")
++    return row
++
++
++def request_grant(db, policy, owner, body, now):
++    encoded = wire.encode(body)
++    prior = db.execute("SELECT * FROM native_grant_requests WHERE owner=? AND request_id=?",
++                       (owner, body["request_id"])).fetchone()
++    if prior is not None:
++        if prior["body"] != encoded:
++            wire.fail(409, "conflicting_replay", "The request ID already binds a different grant request.")
++        return current_request(db, policy, prior, now)
++    try:
++        expiry = deadline(body["expires_at"])
++    except (ValueError, OverflowError):
++        wire.fail(422, "invalid_grant_expiry", "Provide a valid expiry with a time zone.")
++    if expiry <= now or body["limits"]["max_attempts_per_job"] > body["limits"]["max_attempts"]:
++        wire.fail(422, "invalid_grant_limits", "The expiry and attempt limits must allow a future grant.")
++    unresolved = db.execute("""
++        SELECT count(*) FROM native_grant_requests WHERE owner=? AND status='pending' AND expires>?
++        """, (owner, now)).fetchone()[0]
++    if unresolved >= PAGE_LIMIT:
++        wire.fail(429, "grant_request_limit", "Too many pending grant requests.")
++    automatic = db.execute("SELECT pool_id FROM native_grant_auto_approval WHERE owner=?",
++                           (owner,)).fetchone()
++    pool_id = automatic["pool_id"] if automatic is not None else None
++    pool = policy.get("native_grants", {}).get(pool_id)
++    auto = fits_pool(grant_rule(owner, body), pool, now)
++    if auto:
++        from .native import remaining
++
++        capacity = remaining(db, pool_id, pool, include_pool=True)
++        auto = (capacity["attempts"] >= body["limits"]["max_attempts"]
++                and capacity["queue"] >= body["limits"]["max_queued_jobs"]
++                and all(capacity[key] >= body["budgets"][key] for key in BUDGET_KEYS))
++    identifier = "grant-" + secrets.token_hex(16)
++    db.execute("""INSERT INTO native_grant_requests
++        (id,owner,request_id,body,status,created,expires,decided,approval,pool_id) VALUES(?,?,?,?,?,?,?,?,?,?)""",
++        (identifier, owner, body["request_id"], encoded, "approved" if auto else "pending", now, expiry,
++         now if auto else None, "automatic" if auto else None, pool_id if auto else None))
++    return public_request(find(db, identifier, owner), now)
++
++
++def current_request(db, policy, row, now):
++    result = public_request(row, now)
++    if result["status"] == "approved":
++        rule = active_policy(db, policy, now)["native_grants"].get(row["id"])
++        if rule is None:
++            result.update(status="revoked", grant_id=None)
++    return result
++
++
++def active_policy(db, policy, now):
++    static = policy.get("native_grants", {})
++    active = dict(static)
++    for row in db.execute("SELECT * FROM native_grant_requests WHERE status='approved' AND expires>?", (now,)):
++        rule = grant_rule(row["owner"], json.loads(row["body"]))
++        if (row["owner"] not in policy["principals"]
++                or row["id"] in static or row["id"] in policy["grants"]):
++            continue
++        if row["pool_id"] is not None:
++            if not fits_pool(rule, static.get(row["pool_id"]), now):
++                continue
++            rule["pool_id"] = row["pool_id"]
++        active[row["id"]] = rule
++    return dict(policy, native_grants=active)
++
++
++def manage(state, policy_path, action, identifier, now):
++    """Use the host's owner-only SQLite ledger without stopping its service."""
++    root = Path(state)
++    info = root.lstat()
++    path = root / "gateway.sqlite"
++    if (root.is_symlink() or info.st_uid != os.getuid() or info.st_mode & 0o077
++            or path.is_symlink() or not path.is_file() or path.stat().st_uid != os.getuid()):
++        wire.fail(403, "invalid_state", "Use the existing owner-only gateway ledger.")
++    with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=rw", uri=True)) as db:
++        db.row_factory = sqlite3.Row
++        db.execute("PRAGMA synchronous=FULL")
++        db.execute("BEGIN IMMEDIATE")
++        with db:
++            policy = Policy(policy_path).load()
++            if action == "list":
++                rows = db.execute("""SELECT * FROM native_grant_requests
++                    ORDER BY (status='pending' AND expires>?) DESC, created DESC LIMIT ?""",
++                    (now, PAGE_LIMIT))
++                settings = db.execute("SELECT owner,pool_id FROM native_grant_auto_approval ORDER BY owner")
++                return dict(requests=[dict(public_request(row, now), principal=row["owner"]) for row in rows],
++                            automatic=[dict(row) for row in settings])
++            if action == "auto-on":
++                pool = policy.get("native_grants", {}).get(identifier)
++                if (pool is None or now >= deadline(pool["expires_at"])
++                        or "submit" not in policy["principals"][pool["principal"]]["scopes"]):
++                    wire.fail(422, "invalid_grant_pool", "Select an active owner-local native grant with submit scope.")
++                db.execute("""INSERT INTO native_grant_auto_approval VALUES (?,?)
++                    ON CONFLICT(owner) DO UPDATE SET pool_id=excluded.pool_id""",
++                    (pool["principal"], identifier))
++                return dict(principal=pool["principal"], automatic=True, pool_id=identifier)
++            if action == "auto-off":
++                if identifier not in policy["principals"]:
++                    wire.fail(404, "not_found", "Principal unavailable.")
++                db.execute("DELETE FROM native_grant_auto_approval WHERE owner=?", (identifier,))
++                return dict(principal=identifier, automatic=False)
++            row = find(db, identifier)
++            before, after = {"approve": ("pending", "approved"), "deny": ("pending", "denied"),
++                             "revoke": ("approved", "revoked")}[action]
++            if row["status"] == after:
++                return public_request(row, now)
++            if row["status"] != before or (action == "approve" and
++                    (public_request(row, now)["status"] == "expired"
++                     or "submit" not in policy["principals"].get(row["owner"], {}).get("scopes", ()))):
++                wire.fail(409, "grant_request_state", "This grant request cannot make that transition.")
++            if action == "revoke":
++                db.execute("UPDATE native_grant_requests SET status=?, decided=? WHERE id=?",
++                           (after, now, identifier))
++            else:
++                db.execute("UPDATE native_grant_requests SET status=?, decided=?, approval=? WHERE id=?",
++                           (after, now, "manual", identifier))
++            return public_request(find(db, identifier), now)
+diff --git a/examples/research/duet/autopilot/gateway/native.py b/examples/research/duet/autopilot/gateway/native.py
+new file mode 100644
+index 000000000..5174b8701
+--- /dev/null
++++ b/examples/research/duet/autopilot/gateway/native.py
+@@ -0,0 +1,366 @@
++"""Bounded native admission and a single worker using canonical Launchpad."""
++import fcntl
++import json
++import math
++import os
++from pathlib import Path
++import sys
++import threading
++import time
++import uuid
++
++from . import gpu_access, grants, observe, panel, wire
++from .policy import deadline
++
++GIB = 1024**3
++
++
++def approved(policy, owner, grant_id, now):
++    row = policy.get("native_grants", {}).get(grant_id)
++    if row is None or row["principal"] != owner or now >= deadline(row["expires_at"]):
++        wire.fail(403, "invalid_grant", "A current owner-local native grant is required.")
++    return row
++
++
++def enabled(policy, now=None):
++    receipt = policy.get("native_rehearsal", {})
++    return (policy.get("native_enabled") is True and not policy["emergency_stop"]
++            and receipt.get("status") == "SUCCESS"
++            and receipt.get("engine_sha256") == engine()
++            and (now is None or any(now < deadline(rule["expires_at"])
++                                    for rule in policy.get("native_grants", {}).values())))
++
++
++def engine():
++    from engine.campaigns.registry import DUET_VECTOR4_SOURCE_SHA256
++    return DUET_VECTOR4_SOURCE_SHA256
++
++
++def compile_plan(proposal, plan_id, now, revision):
++    p = proposal["parameters"]
++    if (proposal["engine_sha256"] != engine() or proposal["design_role"] != "exploratory"
++            or proposal["parent_job_id"] is not None
++            or p["founders"] > 8192 or p["prefix_ticks"] != 57600
++            or p["challenge_ticks"] != 14400 or p["max_batch_width"] > 128
++            or proposal["budget"]["max_gpu_seconds"] < 120
++            or proposal["budget"]["max_elapsed_seconds"] < 120):
++        wire.fail(422, "unsupported_native_design", "Use an exploratory historical cohort, at most 8192 founders, S2400, and width at most 128.")
++    conditions = {(m, law, action) for m in range(3)
++                  for law, action in [(0, 0), (2, 0), (0, 4)] + ([(0, 1), (0, 2)] if m else [])}
++    if any((a["mode"], a["law"], a["intervention"]) not in conditions for a in p["arms"]):
++        wire.fail(422, "unsupported_native_design", "The condition is outside the commissioned vector4 inventory.")
++    budget = proposal["budget"]
++    if budget["max_artifact_bytes"] < 4 * GIB:
++        wire.fail(422, "insufficient_budget", "The canonical native envelope requires four GiB of reserved storage.")
++    # Reuse the public historical rehearsal cohort. No fresh-founder or
++    # confirmatory replication claim is admitted by this initial route.
++    native = "".join(
++        f"{2738000000 + (717217*i+18941) % 1000000} {a['mode']} {a['law']} {a['intervention']} "
++        f"{2738500000+i} 57600 14400\n"
++        for i in range(p["founders"]) for a in p["arms"]
++    ).encode()
++    structural = dict(proposal, template=panel.FIXTURE, engine_sha256=panel.ENGINE)
++    plan, _, _ = panel.compile_fixture(structural, 0, plan_id, now, revision,
++                                               max_rows=8192 * 16)
++    plan.update(proposal=proposal, engine_sha256=engine(), native_plan_sha256=wire.sha(native))
++    plan["estimate"].update(reserved_bytes=4*GIB, estimate_method="S2400 logical ceiling; reused public rehearsal cohort")
++    core = {k:v for k,v in plan.items() if k != "plan_sha256"}
++    return dict(core, plan_sha256=wire.sha(wire.encode(core))), native
++
++
++def remaining(db, grant_id, rule, *, include_pool=False, exclude_job=None):
++    account = """
++        WITH account(id) AS (
++            SELECT ? UNION SELECT id FROM native_grant_requests WHERE pool_id=?
++        )
++    """
++    group = (grant_id, grant_id if include_pool else None)
++    spent = db.execute(account + """SELECT count(*),
++        coalesce(sum(coalesce(charged_gpu,reserved_gpu)),0),
++        coalesce(sum(coalesce(elapsed,reserved_wall)),0), coalesce(sum(reserved_storage),0)
++        FROM native_attempts WHERE grant_id IN (SELECT id FROM account)""", group).fetchone()
++    reserved = [json.loads(row[0]) for row in db.execute(account + """
++        SELECT budget FROM jobs AS job WHERE grant_id IN (SELECT id FROM account)
++        AND (? IS NULL OR job.id != ?) AND state IN ('queued','running','held','paused')
++        AND NOT EXISTS (SELECT 1 FROM native_attempts WHERE job_id=job.id)
++        """, (*group, exclude_job, exclude_job))]
++    queued = db.execute(account + """
++        SELECT count(*) FROM jobs WHERE grant_id IN (SELECT id FROM account)
++        AND state='queued'""", group).fetchone()[0]
++    limits = rule["native_limits"]
++    return dict(attempts=max(0, limits["max_attempts"] - spent[0] - len(reserved)),
++                queue=max(0, limits["max_queued_jobs"] - queued), **{
++        key: max(0, math.floor(rule["budgets"][key] - amount - sum(b[key] for b in reserved)))
++        for key, amount in zip(grants.BUDGET_KEYS, spent[1:])
++    })
++
++
++def grant_remaining(db, policy, grant_id, *, exclude_job=None):
++    rules = policy["native_grants"]
++    rule = rules[grant_id]
++    pool_id = rule.get("pool_id")
++    own = remaining(db, grant_id, rule, include_pool=pool_id is None, exclude_job=exclude_job)
++    if pool_id is not None:
++        pooled = remaining(db, pool_id, rules[pool_id], include_pool=True, exclude_job=exclude_job)
++        return {key: min(own[key], pooled[key]) for key in own}
++    return own
++
++
++def reserve(service, owner, policy, grant_id, budget, now, *, exclude_job=None):
++    approved(policy, owner, grant_id, now)
++    if not enabled(policy, now):
++        wire.fail(503, "native_disabled", "Native commissioning is unavailable.")
++    available = grant_remaining(service.db, policy, grant_id, exclude_job=exclude_job)
++    if exclude_job is None and available["queue"] < 1:
++        wire.fail(429, "queue_full", "The native grant queue is full.")
++    if available["attempts"] < 1 or any(budget[key] > available[key] for key in grants.BUDGET_KEYS):
++        wire.fail(429, "grant_budget", "The native cumulative grant budget is exhausted.")
++
++
++def tick(service):
++    if getattr(service, "native_worker", None) is not None and service.native_worker.is_alive():
++        return
++    with service.transaction():
++        policy = grants.active_policy(service.db, service.policy.load(), service.clock())
++        row = service.db.execute("""SELECT * FROM jobs WHERE grant_id IS NOT NULL
++            AND json_extract(payload,'$.template_or_analysis')=? AND state IN ('queued','running')
++            ORDER BY seq LIMIT 1""", (panel.REAL,)).fetchone()
++        if row is None:
++            return
++        job = json.loads(row["payload"])
++        if row["state"] == "running":
++            job.update(state="held", holds=[dict(code="recovery_required",
++                message="The worker restarted. Retained native evidence requires reconciliation.", retryable=False)])
++            service.save_job(row, job, service.clock(), "hold")
++            return
++        now = service.clock()
++        if now >= row["deadline"]:
++            job.update(state="failed", terminal_reason="deadline_expired")
++            service.save_job(row, job, now)
++            return
++        try:
++            approved(policy, row["owner"], row["grant_id"], now)
++        except wire.Error:
++            job.update(state="held", terminal_reason="invalid_grant")
++            service.save_job(row, job, now, "hold")
++            return
++        if not enabled(policy, now):
++            return
++        if gpu_access.decision(service.root):
++            return
++        job.update(state="running", generation=job["generation"]+1)
++        service.save_job(row, job, service.clock())
++        service.native_worker = threading.Thread(target=work, args=(service, row["id"]), daemon=True)
++    service.native_worker.start()
++
++
++def retire_completed(root, report, content, revision, identifier):
++    from engine.campaigns.report_only_closeout import closeout_report_only_run_v1
++    from engine.campaigns.root_retirement import RootRetirementError
++
++    # A supervised relay can still be releasing its references after the
++    # native receipt becomes terminal. Retry only this transient guard.
++    until = time.monotonic() + 30
++    while True:
++        try:
++            return closeout_report_only_run_v1(
++                report_path=report, report_markdown=content, roots=[root],
++                source_commit=revision, run_id=identifier, apply=True,
++            )
++        except RootRetirementError as error:
++            if "live process references block retirement" not in str(error) or time.monotonic() >= until:
++                raise
++            time.sleep(1)
++
++
++def work(service, identifier):
++    began = time.monotonic()
++    stop_reason = None
++    attempt = None
++    root = None
++    try:
++        # The same device lease also covers the owner-local hardware rehearsal.
++        with gpu_access.device_lock(service.root, gpu_access.DEVICE_LOCK) as lease:
++            try:
++                fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
++            except BlockingIOError:
++                raise ValueError("owner_gpu_reservation") from None
++            with service.transaction():
++                row = service.db.execute("SELECT * FROM jobs WHERE id=?", (identifier,)).fetchone()
++                job = json.loads(row["payload"])
++                policy = grants.active_policy(service.db, service.policy.load(), service.clock())
++                rule = approved(policy, row["owner"], row["grant_id"], service.clock())
++                now = service.clock()
++                if job["state"] != "running":
++                    return
++                hold = gpu_access.decision(service.root, lease_held=True)
++                if hold:
++                    raise ValueError(hold)
++                frozen = service.row("plans", row["owner"], row["plan_id"])
++                plan, data = json.loads(frozen["payload"]), frozen["native"]
++                if not service.plan_valid(plan,data) or plan["source_revision"] != service.revision:
++                    raise ValueError("plan_integrity")
++                budget = json.loads(row["budget"])
++                reserve(service, row["owner"], policy, row["grant_id"], budget, now,
++                        exclude_job=identifier)
++                hard_limit = min(
++                    began + budget["max_gpu_seconds"],
++                    began + budget["max_elapsed_seconds"],
++                    time.monotonic() + min(row["deadline"], deadline(rule["expires_at"])) - now,
++                )
++                if hard_limit - time.monotonic() <= 60:
++                    raise ValueError("deadline_expired")
++                attempt = "attempt-" + uuid.uuid4().hex
++                service.db.execute("""INSERT INTO native_attempts VALUES(?,?,?,?,?,?,NULL,NULL,?,?)""",
++                    (attempt,row["grant_id"],identifier,service.clock(),budget["max_gpu_seconds"],
++                     budget["max_elapsed_seconds"],"reserved",budget["max_artifact_bytes"]))
++            checkout = Path(__file__).resolve().parents[5]
++            sys.path.insert(0,str(checkout/"examples/research/duet/experience/cuda"))
++            from vector4_provider import DuetProvider, panel_spec
++            from engine.campaigns.baseline_v1 import BASELINE_PROFILE_ID, BaselineDeclarationV1, BaselineDeviationV1
++            from engine.campaigns.execution_front_door_v1 import ExecutionRequestV2, execute_request_v2
++            from engine.campaigns.providers import ExecutionProviderRegistryV1
++            from engine.campaigns.root_retirement import CANONICAL_RUNTIME_ROOTS
++            parent = Path(policy["native_runtime_root"])
++            if parent.resolve()!=parent or not any(p in parent.parents for p in CANONICAL_RUNTIME_ROOTS):
++                raise ValueError("invalid_native_root")
++            root = parent/identifier
++            root.mkdir(mode=0o700,parents=True,exist_ok=False)
++            assignments = root/"assignments.txt"
++            assignments.write_bytes(data)
++            spec = root/"campaign.json"
++            spec.write_bytes(wire.encode(panel_spec(root/"run","followup",assignments,budget["max_elapsed_seconds"])))
++            declarations = {
++                "authority.device_fallback":"The Duet device is pinned with no fallback.",
++                "checkpoint.acs_two_slot":"Duet retains a committed assignment prefix.",
++                "checkpoint.native_streamed":"Duet retains immutable committed chunks.",
++                "evolution.full_evolution":"Duet uses its distinct ecological assay.",
++                "runtime.production_cuda":"Duet uses its registered vector4 implementation.",
++                "science.wrc_variability":"Duet uses the fixed S2400 observation profile.",
++            }
++            request = ExecutionRequestV2(purpose="simulation",campaign_spec=str(spec),
++                baseline=BaselineDeclarationV1(BASELINE_PROFILE_ID,"development",
++                    tuple(BaselineDeviationV1(k,v) for k,v in declarations.items())))
++
++            def guard(run, pid):
++                nonlocal stop_reason
++                with service.mutex:
++                    if pid is not None and service.native_process is None:
++                        service.native_process = (pid, gpu_access.start_ticks(pid))
++                    if pid is None:
++                        service.native_process = None
++                try:
++                    with service.mutex:
++                        current = grants.active_policy(service.db, service.policy.load(), service.clock())
++                        approved(current, row["owner"], row["grant_id"], service.clock())
++                        state=service.db.execute("SELECT state FROM jobs WHERE id=?",(identifier,)).fetchone()[0]
++                    if state!="running":
++                        stop_reason="researcher_control"
++                    elif not enabled(current):
++                        stop_reason="operator_hold"
++                    elif not stop_reason:
++                        stop_reason = gpu_access.decision(service.root, lease_held=True,
++                                                          worker=service.native_process)
++                    if pid is not None and (run/"status.json").is_file():
++                        from .monitor import native_status
++                        observed=native_status(run,None)
++                        if observed is not None:
++                            progress=observed[0]["progress"]
++                            with service.transaction():
++                                active=service.db.execute("SELECT * FROM jobs WHERE id=?", (identifier,)).fetchone()
++                                view=json.loads(active["payload"])
++                                if view["state"]=="running":
++                                    view["progress"].update(
++                                        assigned_rows=progress["total"],committed_rows=progress["completed"],
++                                        committed_batches=progress["batches"],in_flight_rows=progress["in_flight"],
++                                        logical_world_ticks=progress["logical_world_ticks"],
++                                        physical_world_ticks=progress["physical_world_ticks"],
++                                        active_batch_seconds=progress["batch_seconds"],
++                                        eta_seconds=math.ceil(progress["remaining_seconds"]) if progress["remaining_seconds"] is not None else None,
++                                        eta_method="native_status",elapsed_seconds=time.monotonic()-began)
++                                    if view["progress"] != json.loads(active["payload"])["progress"]:
++                                        service.save_job(active,view,service.clock(),"progress")
++                except (ValueError,wire.Error):
++                    stop_reason="policy_or_inventory_unavailable"
++                if time.monotonic()-began >= budget["max_gpu_seconds"]-60:
++                    stop_reason="budget_drain"
++                if stop_reason:
++                    if pid is None:
++                        raise ValueError(stop_reason)
++                    if run.is_dir():
++                        (run/"STOP").touch()
++            registry=ExecutionProviderRegistryV1()
++            registry.register(DuetProvider(hard_limit,60,boundary_guard=guard,
++                max_width=plan["proposal"]["parameters"]["max_batch_width"]))
++            result=execute_request_v2(request,repo_root=checkout,provider_registry=registry,
++                                     preflight_fn=gpu_access.preflight,
++                                     before_execute_fn=lambda:guard(root/"run/durable/vector4/run",None))
++            if not result.get("ok"):
++                raise ValueError(stop_reason or "native_execution_failed")
++            native_root=root/"run/durable/vector4/run"
++            manifest_bytes = (native_root / "inputs/manifest.json").read_bytes()
++            with observe.directory(None, str(native_root)) as folder:
++                manifest, rows, receipts = observe.inventory(folder, data, wire.sha(manifest_bytes))
++            if manifest.get("commit") != service.revision or manifest.get("source") != engine():
++                raise ValueError("plan_integrity")
++            # The provider has already run the original native verifier.
++            if len(rows)!=plan["estimate"]["assigned_rows"]:
++                raise ValueError(stop_reason or "native_audit_incomplete")
++            fields=panel.summary_values(plan["proposal"],rows)
++            fields.update(assigned_rows=len(rows),committed_rows=len(rows))
++            native_status=json.loads((native_root/"status.json").read_bytes())
++            report = root.with_suffix(".md")
++            content = ("# ERG Duet matched panel\n\n## Inputs\n\nFrozen gateway plan " +
++                plan["plan_sha256"] + " and native assignment vector " + wire.sha(data) +
++                ". The cohort reuses the public rehearsal founders.\n\n## Settings\n\n" +
++                "Canonical ExecutionRequestV2, Duet vector4 sm_75, S2400. Source " + service.revision +
++                ".\n\n## Results\n\n" + json.dumps({**fields,
++                    "logical_world_ticks": native_status["logical_world_ticks"],
++                    "physical_world_ticks": native_status["physical_world_ticks"]}, sort_keys=True) +
++                "\n\n## Limitations\n\nThis exploratory panel uses a repeated historical cohort. " +
++                "Uncertainty is unavailable. No fresh-founder or confirmatory replication claim.\n\n" +
++                "## Reproduction\n\nUse the pinned source and the gateway proposal with " +
++                json.dumps(plan["proposal"]["parameters"], sort_keys=True) +
++                ". The public rehearsal cohort and frozen arm order regenerate the exact native assignments.\n")
++            retire_completed(root, report, content, service.revision, identifier)
++            with service.transaction():
++                service.db.execute("UPDATE native_attempts SET reserved_storage=0 WHERE id=?", (attempt,))
++                row=service.db.execute("SELECT * FROM jobs WHERE id=?",(identifier,)).fetchone()
++                job=json.loads(row["payload"])
++                job["progress"].update(committed_rows=len(rows),committed_batches=len(receipts),
++                    logical_world_ticks=native_status["logical_world_ticks"],
++                    physical_world_ticks=native_status["physical_world_ticks"],
++                    active_batch_seconds=native_status["batch_seconds"])
++                charge = math.ceil(time.monotonic() - began)
++                job["progress"].update(charged_gpu_seconds=charge, attempted_gpu_seconds=charge,
++                                       elapsed_seconds=charge, in_flight_rows=0,
++                                       eta_seconds=None, eta_method=None)
++                service.publish(row,job,service.clock(),fields,wire.sha(wire.encode(receipts)),
++                    ["Real CUDA result on the reused public rehearsal cohort. No fresh-founder replication claim.",
++                     "The exact native provider audit passed against the frozen assignment vector."],complete=True)
++    except Exception as error:
++        # Keep raw diagnostics locally. Public errors use fixed reason codes.
++        blockers = gpu_access.HOLD_MESSAGES.keys()
++        code = str(error) if str(error) in blockers | {"operator_hold", "researcher_control",
++            "policy_or_inventory_unavailable", "budget_drain", "plan_integrity", "deadline_expired"} else "native_execution_failed"
++        if root is not None and root.is_dir():
++            (root/"worker-diagnostic.txt").write_text(type(error).__name__+": "+str(error))
++        with service.transaction():
++            row=service.db.execute("SELECT * FROM jobs WHERE id=?",(identifier,)).fetchone()
++            job=json.loads(row["payload"])
++            if job["state"] not in {"paused","cancelled"}:
++                if code in blockers and attempt is None:
++                    # No attempt or output root was bound. Retry the same queued job.
++                    job.update(state="queued", terminal_reason=None, holds=[])
++                else:
++                    job.update(state="held" if code in blockers | {"operator_hold", "budget_drain"} else "failed",
++                               terminal_reason=code, holds=[dict(code=code, message="Native execution requires reconciliation.", retryable=False)])
++                service.save_job(row,job,service.clock())
++    finally:
++        with service.mutex:
++            service.native_process = None
++        if attempt:
++            elapsed=math.ceil(time.monotonic()-began)
++            with service.transaction():
++                service.db.execute("UPDATE native_attempts SET charged_gpu=?,elapsed=?,status=? WHERE id=?",
++                                   (elapsed,elapsed,"settled",attempt))
+diff --git a/examples/research/duet/autopilot/gateway/native_commission.py b/examples/research/duet/autopilot/gateway/native_commission.py
+new file mode 100644
+index 000000000..d13d262d1
+--- /dev/null
++++ b/examples/research/duet/autopilot/gateway/native_commission.py
+@@ -0,0 +1,171 @@
++"""Owner-local, grant-accounted vector4 device rehearsal through Launchpad."""
++import argparse
++import json
++import math
++import os
++from pathlib import Path
++import sqlite3
++import sys
++import time
++import uuid
++
++from .policy import Policy, deadline
++from . import gpu_access, wire
++
++GRANT = "erg-duet-native-commissioning-v1"
++
++
++def grant(policy):
++    row = policy.load().get("native_grants", {}).get(GRANT)
++    if row is None or time.time() >= deadline(row["expires_at"]):
++        raise ValueError("A current owner-local native commissioning grant is required.")
++    limits = row["native_limits"]
++    if (row["templates"] != ["duet.vector4.panel.v1"]
++            or limits["max_concurrent_gpu_campaigns"] != 1
++            or limits["owner_priority"] != "always"):
++        raise ValueError("The native grant requires the supported template and owner priority.")
++    return row
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--policy", type=Path, required=True)
++    parser.add_argument("--state", type=Path, required=True)
++    args = parser.parse_args()
++    policy = Policy(args.policy)
++    grant(policy)
++    state = args.state.resolve()
++    if not state.is_dir() or state.is_symlink() or state.stat().st_mode & 0o077:
++        raise ValueError("Expected the existing owner-only gateway state directory.")
++    with gpu_access.owner_device(state):
++        reason = gpu_access.decision(state, lease_held=True, owner=True)
++        if reason:
++            raise SystemExit(gpu_access.HOLD_MESSAGES[reason])
++        execute(policy, grant(policy), state)
++
++
++def execute(policy, rule, state):
++    checkout = Path(__file__).resolve().parents[5]
++    cuda = checkout / "examples/research/duet/experience/cuda"
++    sys.path.insert(0, str(cuda))
++    from vector4_provider import DuetProvider, SOURCE, panel_spec, production, rehearsal_rows
++    from engine.campaigns.baseline_v1 import (
++        BASELINE_PROFILE_ID, BaselineDeclarationV1, BaselineDeviationV1,
++    )
++    from engine.campaigns.execution_front_door_v1 import ExecutionRequestV2, execute_request_v2
++    from engine.campaigns.providers import ExecutionProviderRegistryV1
++    from engine.campaigns.orchestration import atomic_write_json
++
++    if production.source_id() != SOURCE:
++        raise ValueError("The native production source differs from its pinned identity.")
++    attempt = "rehearsal-" + uuid.uuid4().hex
++    from engine.campaigns.root_retirement import CANONICAL_RUNTIME_ROOTS
++    runtime_parent = Path(policy.load()["native_runtime_root"])
++    if (runtime_parent.resolve() != runtime_parent
++            or not any(parent in runtime_parent.parents for parent in CANONICAL_RUNTIME_ROOTS)):
++        raise ValueError("The native run root requires a canonical lifecycle namespace.")
++    root = runtime_parent / attempt
++    root.mkdir(mode=0o700, parents=True)
++    db = sqlite3.connect(state / "gateway.sqlite")
++    db.execute("PRAGMA synchronous=FULL")
++    db.execute("""CREATE TABLE IF NOT EXISTS native_attempts (
++        id TEXT PRIMARY KEY, grant_id TEXT NOT NULL, job_id TEXT NOT NULL,
++        started REAL NOT NULL, reserved_gpu REAL NOT NULL, reserved_wall REAL NOT NULL,
++        charged_gpu REAL, elapsed REAL, status TEXT NOT NULL, reserved_storage INTEGER NOT NULL)""")
++    # The original rehearsal controller has a 3,600-second deadline. Reserve
++    # that full bound before starting, including the native startup checks.
++    gpu_cap = 3600
++    wall_cap = 3600
++    with db:
++        db.execute("BEGIN IMMEDIATE")
++        sums = db.execute("""SELECT count(*),
++            coalesce(sum(coalesce(charged_gpu,reserved_gpu)),0),
++            coalesce(sum(coalesce(elapsed,reserved_wall)),0), coalesce(sum(reserved_storage),0)
++            FROM native_attempts WHERE grant_id=?""", (GRANT,)).fetchone()
++        limits, budget = rule["native_limits"], rule["budgets"]
++        if (sums[0] >= limits["max_attempts"]
++                or sums[1] + gpu_cap > budget["max_gpu_seconds"]
++                or sums[2] + wall_cap > budget["max_elapsed_seconds"]
++                or sums[3] + 4 * 1024**3 > budget["max_artifact_bytes"]):
++            raise ValueError("Insufficient cumulative grant budget for the device rehearsal.")
++        db.execute("INSERT INTO native_attempts VALUES(?,?,?,?,?,?,NULL,NULL,?,?)",
++                   (attempt, GRANT, attempt, time.time(), gpu_cap, wall_cap, "reserved", 4 * 1024**3))
++    assignments = root / "assignments.txt"
++    assignments.write_text("\n".join(rehearsal_rows()) + "\n")
++    spec = root / "campaign.json"
++    runtime = root / "run"
++    atomic_write_json(spec, panel_spec(runtime, "rehearsal", assignments, wall_cap))
++    deviations = {
++        "authority.device_fallback": "Vector4 is fixed to the supported CUDA architecture.",
++        "checkpoint.acs_two_slot": "The rehearsal recovers a committed assignment prefix.",
++        "checkpoint.native_streamed": "The rehearsal resumes from immutable committed chunks.",
++        "evolution.full_evolution": "Duet rehearses one ecological assay with a fixed native protocol.",
++        "runtime.production_cuda": "The rehearsal uses the separate Duet CUDA implementation.",
++        "science.wrc_variability": "The Duet rehearsal uses the bounded S2400 observation profile.",
++    }
++    declaration = BaselineDeclarationV1(
++        BASELINE_PROFILE_ID, "development",
++        tuple(BaselineDeviationV1(key, reason) for key, reason in deviations.items()),
++    )
++    request = ExecutionRequestV2(
++        purpose="engineering", campaign_spec=str(spec), baseline=declaration,
++    )
++    started = time.monotonic()
++    stop_reason = None
++    worker = None
++
++    def guard(run, pid):
++        nonlocal stop_reason, worker
++        if pid is None:
++            worker = None
++        elif worker is None:
++            worker = (pid, gpu_access.start_ticks(pid))
++        reason = None
++        try:
++            grant(policy)
++            current = policy.load()
++            if current["emergency_stop"]:
++                reason = "operator_hold"
++            else:
++                reason = gpu_access.decision(state, lease_held=True, worker=worker, owner=True)
++        except (ValueError, wire.Error):
++            reason = "policy_or_inventory_unavailable"
++        if time.monotonic() - started >= gpu_cap - 60:
++            reason = "budget_drain"
++        if reason is None:
++            return
++        stop_reason = reason
++        if pid is None:
++            raise ValueError("Native start held by " + reason)
++        if run.is_dir():
++            (run / "STOP").touch()
++        # The controller finishes its current native batch and commits it.
++
++    providers = ExecutionProviderRegistryV1()
++    providers.register(DuetProvider(started + wall_cap, 60, boundary_guard=guard))
++    result = None
++    status = "failed"
++    try:
++        result = execute_request_v2(
++            request, repo_root=checkout, provider_registry=providers,
++            preflight_fn=gpu_access.preflight, before_execute_fn=lambda: guard(runtime / "durable/vector4/run", None),
++        )
++        status = "completed" if result.get("ok") else result.get("status", "failed")
++        print(json.dumps(dict(attempt=attempt, status=status,
++                              result_class=result.get("result_class"), stop_reason=stop_reason)), flush=True)
++    finally:
++        elapsed = math.ceil(time.monotonic() - started)
++        # Conservatively charge all worker time as GPU time, including compilation.
++        with db:
++            db.execute("UPDATE native_attempts SET charged_gpu=?,elapsed=?,status=? WHERE id=?",
++                       (elapsed, elapsed, status, attempt))
++        atomic_write_json(root / "commissioning-result.json",
++                          dict(attempt=attempt, grant=GRANT, status=status, stop_reason=stop_reason,
++                               charged_gpu_seconds=elapsed, elapsed_seconds=elapsed,
++                               charge_method="worker elapsed including compiler and startup",
++                               result=result))
++        db.close()
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/examples/research/duet/autopilot/gateway/observe.py b/examples/research/duet/autopilot/gateway/observe.py
+index 68ab7b9c7..afde5fe09 100644
+--- a/examples/research/duet/autopilot/gateway/observe.py
++++ b/examples/research/duet/autopilot/gateway/observe.py
+@@ -19,3 +19,3 @@ BATCH = re.compile(r"[0-9]{12}-[a-f0-9]{64}", re.ASCII)
+-MAX_ROWS = 8192
+-MAX_BYTES = 64 * 1024 * 1024
+-MAX_CONTROL = 256 * 1024
++MAX_ROWS = 8192 * 16
++MAX_BYTES = 256 * 1024 * 1024
++MAX_CONTROL = 8 * 1024 * 1024
+diff --git a/examples/research/duet/autopilot/gateway/panel.py b/examples/research/duet/autopilot/gateway/panel.py
+index 68d2f6ef6..903bff706 100644
+--- a/examples/research/duet/autopilot/gateway/panel.py
++++ b/examples/research/duet/autopilot/gateway/panel.py
+@@ -28 +28 @@ def source_revision():
+-def compile_fixture(proposal, first, plan_id, now, revision):
++def compile_fixture(proposal, first, plan_id, now, revision, *, max_rows=MAX_ROWS):
+@@ -38 +38 @@ def compile_fixture(proposal, first, plan_id, now, revision):
+-    if rows > MAX_ROWS:
++    if rows > max_rows:
+diff --git a/examples/research/duet/autopilot/gateway/policy.py b/examples/research/duet/autopilot/gateway/policy.py
+index 1a0c49cf8..bcaac8440 100644
+--- a/examples/research/duet/autopilot/gateway/policy.py
++++ b/examples/research/duet/autopilot/gateway/policy.py
+@@ -58,0 +59,2 @@ class Policy:
++            if "requests_per_minute" in auth and (type(auth["requests_per_minute"]) is not int or auth["requests_per_minute"] < 0):
++                raise ValueError("invalid principal request quota")
+@@ -84,0 +87,17 @@ class Policy:
++        if type(data.get("native_enabled", False)) is not bool:
++            raise ValueError("invalid native admission switch")
++        for identifier, rule in data.get("native_grants", {}).items():
++            if (not ID.fullmatch(identifier) or rule["principal"] not in data["principals"]
++                    or rule["templates"] != ["duet.vector4.panel.v1"]
++                    or set(rule["budgets"]) != {"max_gpu_seconds", "max_elapsed_seconds", "max_artifact_bytes"}
++                    or any(type(v) is not int or v <= 0 for v in rule["budgets"].values())):
++                raise ValueError("invalid native grant")
++            deadline(rule["expires_at"])
++            limits = rule["native_limits"]
++            if (limits["owner_priority"] != "always" or limits["max_concurrent_gpu_campaigns"] != 1
++                    or any(type(limits[k]) is not int or limits[k] <= 0 for k in (
++                        "max_attempts_per_job", "max_attempts", "max_queued_jobs"))
++                    or limits["max_attempts_per_job"] > limits["max_attempts"]
++                    or type(limits["summary_export"]) is not bool
++                    or type(limits["autonomous_followup"]) is not bool):
++                raise ValueError("invalid native limits")
+@@ -95,0 +115,20 @@ class Policy:
++            templates = rule.get("templates", ["duet.vector4.fixture.v1"])
++            if (not isinstance(templates, list) or not templates or len(templates) != len(set(templates))
++                    or set(templates) - {"duet.vector4.fixture.v1", "duet.vector4.panel.v1"}):
++                raise ValueError("invalid grant templates")
++            if "duet.vector4.panel.v1" in templates:
++                limits = rule["native_limits"]
++                expected = {"max_attempts_per_job", "max_attempts", "max_queued_jobs",
++                            "max_concurrent_gpu_campaigns", "owner_priority", "autonomous_followup",
++                            "summary_export"}
++                if set(limits) != expected or any(
++                        type(limits[k]) is not int or limits[k] <= 0 for k in (
++                            "max_attempts_per_job", "max_attempts", "max_queued_jobs",
++                            "max_concurrent_gpu_campaigns")):
++                    raise ValueError("invalid native grant limits")
++                if (limits["max_attempts_per_job"] > limits["max_attempts"]
++                        or limits["max_concurrent_gpu_campaigns"] != 1
++                        or limits["owner_priority"] != "always"
++                        or type(limits["autonomous_followup"]) is not bool
++                        or type(limits["summary_export"]) is not bool):
++                    raise ValueError("unsupported native grant policy")
+@@ -124 +163 @@ def grant_for(policy, owner, grant_id, now):
+-    grant = policy["grants"].get(grant_id)
++    grant = policy["grants"].get(grant_id) or policy.get("native_grants", {}).get(grant_id)
+diff --git a/examples/research/duet/autopilot/gateway/test_gpu_access.py b/examples/research/duet/autopilot/gateway/test_gpu_access.py
+new file mode 100644
+index 000000000..3dc5e3d22
+--- /dev/null
++++ b/examples/research/duet/autopilot/gateway/test_gpu_access.py
+@@ -0,0 +1,122 @@
++"""Owner demand and telemetry use the same gate before and during dispatch."""
++import fcntl
++import threading
++
++import pytest
++
++from . import gpu_access
++
++
++@pytest.fixture
++def gpu(monkeypatch):
++    report = dict(available=True, device_query_complete=True, process_query_complete=True, gpus=[dict(
++        uuid="GPU-test", utilization_percent=0, vram_free_bytes=5 * 1024**3,
++        vram_total_bytes=6 * 1024**3)], processes=[])
++    monkeypatch.delenv("CUDA_VISIBLE_DEVICES", raising=False)
++    monkeypatch.setattr(gpu_access.resource_monitor, "collect_gpu", lambda: report)
++    monkeypatch.setattr(gpu_access, "scheduler_owner_demand", lambda: False)
++    return report
++
++
++def process(pid=42):
++    return dict(pid=pid, gpu_uuid="GPU-test", vram_used_bytes=72 * 1024**2)
++
++
++def test_coordinated_owner_demand_survives_zero_utilization(gpu, tmp_path, monkeypatch):
++    assert gpu_access.decision(tmp_path) is None
++    monkeypatch.setattr(gpu_access, "scheduler_owner_demand", lambda: True)
++    assert gpu_access.decision(tmp_path) == "owner_gpu_reservation"
++
++
++def test_owner_can_signal_before_acquiring_remote_lease(gpu, tmp_path, monkeypatch):
++    announced = threading.Event()
++    real_flock = fcntl.flock
++
++    def flock(handle, mode):
++        real_flock(handle, mode)
++        if threading.current_thread() is owner and mode == fcntl.LOCK_SH:
++            announced.set()
++
++    def owner_work():
++        with gpu_access.owner_device(tmp_path):
++            assert gpu_access.decision(tmp_path) == "owner_gpu_reservation"
++
++    owner = threading.Thread(target=owner_work)
++    monkeypatch.setattr(fcntl, "flock", flock)
++    with gpu_access.device_lock(tmp_path, gpu_access.DEVICE_LOCK) as lease:
++        real_flock(lease, fcntl.LOCK_EX)
++        owner.start()
++        assert announced.wait(2)
++        assert gpu_access.decision(tmp_path, lease_held=True) == "owner_gpu_reservation"
++    owner.join(2)
++    assert not owner.is_alive()
++    assert gpu_access.decision(tmp_path) is None
++
++
++def test_context_size_and_zero_samples_never_authorize_unmanaged_compute(gpu, tmp_path, monkeypatch):
++    gpu["processes"] = [process()]
++    monkeypatch.setattr(gpu_access, "start_ticks", lambda pid: 24)
++    for utilization in (0, 0, 57, 0, 0, 0):
++        gpu["gpus"][0]["utilization_percent"] = utilization
++        assert gpu_access.decision(tmp_path) == "gpu_active_process"
++    gpu["processes"] = []  # The CUDA context was released by its owning service.
++    assert gpu_access.decision(tmp_path) is None
++
++
++def test_verified_remote_process_and_pid_reuse(gpu, tmp_path, monkeypatch):
++    gpu["processes"] = [process()]
++    monkeypatch.setattr(gpu_access, "start_ticks", lambda pid: 24)
++    assert gpu_access.decision(tmp_path, lease_held=True, worker=(42, 24)) is None
++    assert gpu_access.decision(tmp_path, lease_held=True, worker=(42, 23)) == "gpu_active_process"
++    observations = iter((24, 25))
++    monkeypatch.setattr(gpu_access, "start_ticks", lambda pid: next(observations))
++    assert gpu_access.decision(tmp_path) == gpu_access.UNKNOWN
++
++
++@pytest.mark.parametrize("defect", ["unsupported", "partial_device", "missing_vram", "truncated", "unknown_pid", "stale"])
++def test_unreliable_inventory_holds(gpu, tmp_path, monkeypatch, defect):
++    monkeypatch.setattr(gpu_access, "start_ticks", lambda pid: None)
++    if defect == "unsupported":
++        gpu["process_query_complete"] = False
++    elif defect == "partial_device":
++        gpu["device_query_complete"] = False
++    elif defect == "missing_vram":
++        gpu["gpus"][0]["vram_free_bytes"] = None
++    elif defect == "truncated":
++        gpu["processes"] = [process(i) for i in range(129)]
++    elif defect == "unknown_pid":
++        gpu["processes"] = [process()]
++    else:
++        samples = iter((0, 5))
++        monkeypatch.setattr(gpu_access.time, "monotonic", lambda: next(samples))
++    assert gpu_access.decision(tmp_path) == gpu_access.UNKNOWN
++
++
++def test_low_vram_holds(gpu, tmp_path):
++    gpu["gpus"][0]["vram_free_bytes"] = gpu_access.NATIVE_VRAM_BYTES
++    assert gpu_access.decision(tmp_path) == "gpu_insufficient_vram"
++
++
++def test_exited_process_requires_new_complete_inventory(gpu, tmp_path, monkeypatch):
++    first = ("GPU-test", 5 * 1024**3, 6 * 1024**3, [process(99999999)])
++    fresh = ("GPU-test", 5 * 1024**3, 6 * 1024**3, [])
++    samples = iter((first, fresh))
++    monkeypatch.setattr(gpu_access, "inventory", lambda: next(samples))
++    monkeypatch.setattr(gpu_access, "start_ticks", lambda pid: None)
++    assert gpu_access.decision(tmp_path) is None
++
++
++def test_exited_process_never_bypasses_owner_arrival(gpu, tmp_path, monkeypatch):
++    first = ("GPU-test", 5 * 1024**3, 6 * 1024**3, [process(99999999)])
++    fresh = ("GPU-test", 5 * 1024**3, 6 * 1024**3, [])
++    samples = iter((first, fresh))
++    monkeypatch.setattr(gpu_access, "inventory", lambda: next(samples))
++    monkeypatch.setattr(gpu_access, "start_ticks", lambda pid: None)
++    monkeypatch.setattr(gpu_access, "scheduler_owner_demand", lambda: True)
++    assert gpu_access.decision(tmp_path) == "owner_gpu_reservation"
++
++
++def test_exited_process_retry_is_bounded(gpu, tmp_path, monkeypatch):
++    monkeypatch.setattr(gpu_access, "start_ticks", lambda pid: None)
++    gpu["processes"] = [process(99999999)]
++    assert gpu_access.decision(tmp_path) == gpu_access.UNKNOWN
+diff --git a/examples/research/duet/autopilot/gateway/test_grants.py b/examples/research/duet/autopilot/gateway/test_grants.py
+new file mode 100644
+index 000000000..b4817e45e
+--- /dev/null
++++ b/examples/research/duet/autopilot/gateway/test_grants.py
+@@ -0,0 +1,89 @@
++"""Grant decisions share the native scheduler's durable ledger and limits."""
++from copy import deepcopy
++
++import pytest
++
++from . import grants, native, panel, wire
++from .coordinator import Coordinator
++from .policy import Policy
++from .test_gateway import NOW, REVISION, http, owner_policy
++
++
++def request_body(request_id="grant-request-0001", gpu_seconds=300):
++    return dict(request_id=request_id, purpose="Matched Duet commissioning panel",
++                expires_at=panel.utc(NOW + 400),
++                budgets=dict(max_gpu_seconds=gpu_seconds, max_elapsed_seconds=600,
++                             max_artifact_bytes=4 * 1024**3),
++                limits=dict(max_attempts_per_job=1, max_attempts=2, max_queued_jobs=1,
++                            autonomous_followup=False, summary_export=True))
++
++
++def test_api_request_waits_for_owner_and_preserves_audited_decision(tmp_path):
++    cfg = tmp_path / "policy.json"
++    owner_policy(cfg)
++    root = tmp_path / "state"
++    body = request_body()
++    with Coordinator(root, Policy(cfg), clock=lambda: NOW, revision=REVISION) as service, http(service) as (client, other):
++        status, pending = client.call("request_grant", body=body)
++        assert status == 202 and pending["status"] == "pending" and pending["grant_id"] is None
++        identifier = pending["id"]
++        assert client.call("request_grant", body=body) == (202, pending)
++        assert client.call("request_grant", body=dict(body, purpose="Changed"))[0] == 409
++        assert other.call("get_grant_request", resource_id=identifier)[0] == 404
++
++        approved = grants.manage(root, cfg, "approve", identifier, NOW)
++        assert approved["grant_id"] == identifier and approved["approval"] == "manual"
++        assert client.call("get_grant_request", resource_id=identifier) == (200, approved)
++        resume = client.call("research_resume")[1]
++        assert resume["native_grants"][0]["remaining_gpu_seconds"] == 300
++        assert client.call("request_grant", body=body) == (202, approved)
++
++        revoked = grants.manage(root, cfg, "revoke", identifier, NOW)
++        assert revoked["grant_id"] is None and revoked["status"] == "revoked"
++        assert client.call("get_grant_request", resource_id=identifier) == (200, revoked)
++        assert client.call("research_resume")[1]["native_grants"] == []
++    with Coordinator(root, Policy(cfg), clock=lambda: NOW, revision=REVISION) as service, http(service) as (client, _):
++        assert client.call("request_grant", body=body) == (202, revoked)
++
++
++def test_auto_approval_shares_owner_pool_and_never_resets_usage(tmp_path):
++    cfg = tmp_path / "policy.json"
++    policy = owner_policy(cfg)
++    policy["native_enabled"] = True
++    policy["native_rehearsal"] = dict(status="SUCCESS", engine_sha256=native.engine())
++    pool = grants.grant_rule("researcher", request_body(gpu_seconds=400))
++    pool["native_limits"]["max_queued_jobs"] = 4
++    policy["native_grants"] = {"pool": pool}
++    cfg.write_bytes(wire.encode(policy))
++    root = tmp_path / "state"
++    with Coordinator(root, Policy(cfg), clock=lambda: NOW, revision=REVISION) as service, http(service) as (client, other):
++        grants.manage(root, cfg, "auto-on", "pool", NOW)
++        first = client.call("request_grant", body=request_body())[1]
++        second = client.call("request_grant", body=request_body("grant-request-0002"))[1]
++        assert first["approval"] == second["approval"] == "automatic"
++        assert first["pool_id"] == second["pool_id"] == "pool"
++        assert other.call("request_grant", body=request_body())[1]["status"] == "pending"
++        assert client.call("request_grant", body=request_body("grant-request-0003", 401))[1]["status"] == "pending"
++
++        with service.transaction():
++            service.db.execute("INSERT INTO native_attempts VALUES(?,?,?,?,?,?,?,?,?,?)",
++                               ("attempt-1", first["id"], "actual-job", NOW, 300, 600, 250, 100, "settled", 0))
++        grants.manage(root, cfg, "revoke", first["id"], NOW)
++        with service.transaction():
++            effective = grants.active_policy(service.db, policy, NOW)
++            assert native.grant_remaining(service.db, effective, second["id"])["max_gpu_seconds"] == 150
++            assert native.grant_remaining(service.db, effective, "pool")["attempts"] == 1
++            with pytest.raises(wire.Error, match="cumulative grant budget"):
++                native.reserve(service, "researcher", effective, second["id"],
++                               request_body()["budgets"], NOW)
++        exhausted = client.call("request_grant", body=request_body("grant-request-0005"))[1]
++        assert exhausted["status"] == "pending" and exhausted["grant_id"] is None
++        grants.manage(root, cfg, "auto-off", "researcher", NOW)
++        assert client.call("request_grant", body=request_body("grant-request-0004"))[1]["status"] == "pending"
++        assert client.call("get_grant_request", resource_id=second["id"])[1]["status"] == "approved"
++
++        policy = deepcopy(policy)
++        del policy["native_grants"]["pool"]
++        cfg.write_bytes(wire.encode(policy))
++        assert client.call("get_grant_request", resource_id=second["id"])[1]["status"] == "revoked"
++        assert client.call("request_grant", body=request_body("grant-request-0002"))[1]["status"] == "revoked"
+diff --git a/examples/research/duet/autopilot/gateway/test_history.py b/examples/research/duet/autopilot/gateway/test_history.py
+index beae28ea1..24879024f 100644
+--- a/examples/research/duet/autopilot/gateway/test_history.py
++++ b/examples/research/duet/autopilot/gateway/test_history.py
+@@ -156,0 +157,110 @@ def test_terminal_status_after_process_exit_is_bounded_to_known_manifest(tmp_pat
++
++
++def test_native_grant_limits_are_explicit_and_never_implicitly_fixture(tmp_path):
++    import pytest
++    from .policy import BUDGETS
++
++    cfg = tmp_path / "policy.json"
++    policy = owner_policy(cfg)
++    policy["grants"]["native-grant"] = dict(
++        principal="researcher", expires_at=panel.utc(NOW + 1000), max_jobs=12,
++        budgets=dict.fromkeys(BUDGETS, 7200), templates=[panel.REAL],
++        native_limits=dict(max_attempts_per_job=3, max_attempts=12, max_queued_jobs=4,
++                           max_concurrent_gpu_campaigns=1, owner_priority="always",
++                           autonomous_followup=True, summary_export=True))
++    cfg.write_bytes(wire.encode(policy))
++    assert Policy(cfg).load()["grants"]["native-grant"]["templates"] == [panel.REAL]
++    for key, invalid in (("max_attempts", 2), ("max_attempts_per_job", 0),
++                         ("max_queued_jobs", True), ("max_concurrent_gpu_campaigns", 2),
++                         ("owner_priority", "never")):
++        bad = deepcopy(policy)
++        bad["grants"]["native-grant"]["native_limits"][key] = invalid
++        cfg.write_bytes(wire.encode(bad))
++        with pytest.raises(wire.Error, match="Owner policy is unavailable or invalid"):
++            Policy(cfg).load()
++
++
++def test_native_commission_requires_current_grant(tmp_path, monkeypatch):
++    from . import native_commission
++    from pytest import raises
++
++    cfg = tmp_path / "policy.json"
++    policy = owner_policy(cfg)
++    policy["native_grants"] = {
++        native_commission.GRANT: dict(
++            principal="researcher", expires_at=panel.utc(NOW + 100), templates=[panel.REAL],
++            budgets=dict(max_gpu_seconds=7200,max_elapsed_seconds=28800,max_artifact_bytes=20*1024**3),
++            native_limits=dict(max_concurrent_gpu_campaigns=1, owner_priority="always",
++                               max_attempts_per_job=3,max_attempts=12,max_queued_jobs=4,
++                               summary_export=True,autonomous_followup=True))
++    }
++    cfg.write_bytes(wire.encode(policy))
++    monkeypatch.setattr(native_commission.time, "time", lambda: NOW)
++    assert native_commission.grant(Policy(cfg))["templates"] == [panel.REAL]
++    monkeypatch.setattr(native_commission.time, "time", lambda: NOW + 100)
++    with raises(ValueError, match="current owner-local"):
++        native_commission.grant(Policy(cfg))
++
++
++def test_native_preflight_submission_is_scoped_durable_and_idempotent(tmp_path):
++    from . import native
++    from .test_gateway import proposal
++
++    cfg=tmp_path/"policy.json"
++    policy=owner_policy(cfg)
++    policy["native_enabled"]=True
++    policy["native_rehearsal"]=dict(status="SUCCESS",engine_sha256=native.engine())
++    policy["native_grants"]={"native":dict(
++        principal="researcher",expires_at=panel.utc(NOW+1000),templates=[panel.REAL],max_jobs=12,
++        budgets=dict(max_gpu_seconds=7200,max_elapsed_seconds=28800,max_artifact_bytes=20*1024**3),
++        native_limits=dict(max_attempts_per_job=3,max_attempts=12,max_queued_jobs=4,
++                           max_concurrent_gpu_campaigns=1,owner_priority="always",
++                           autonomous_followup=True,summary_export=True))}
++    cfg.write_bytes(wire.encode(policy))
++    with Coordinator(tmp_path/"state",Policy(cfg),clock=lambda:NOW,revision=REVISION) as service, http(service) as (client, other):
++        p=proposal()
++        p.update(template=panel.REAL,engine_sha256=native.engine())
++        p["parameters"].update(prefix_ticks=57600,challenge_ticks=14400,max_batch_width=128)
++        p["budget"].update(max_gpu_seconds=600,max_elapsed_seconds=600,
++                           max_logical_world_ticks=576000,max_artifact_bytes=4*1024**3)
++        body=dict(request_id="native-preflight-0001",proposal=p)
++        status, receipt=client.call("preflight_experiment",body=body)
++        assert status==202
++        service.tick()
++        command=client.call("get_command",resource_id=receipt["command_id"])[1]
++        plan=client.call("get_plan",resource_id=command["plan_id"])[1]
++        submit=dict(request_id="native-submit-00001",plan_id=plan["id"],
++                    plan_sha256=plan["plan_sha256"],grant_id="native")
++        status, accepted=client.call("submit_experiment",body=submit)
++        assert status==202 and accepted["job_id"]
++        assert client.call("submit_experiment",body=submit)==(202,accepted)
++        service.tick()  # Fixture scheduler must never run the native job.
++        job=client.call("get_job",resource_id=accepted["job_id"])[1]
++        assert job["state"]=="queued" and job["template_or_analysis"]==panel.REAL
++        assert other.call("get_job",resource_id=job["id"])[0]==404
++        assert client.call("submit_experiment",body=dict(submit,request_id="duplicate-plan-new-id"))[0]==409
++        policy["native_grants"].clear()
++        cfg.write_bytes(wire.encode(policy))
++        assert client.call("submit_experiment",body=submit)[0]==403
++
++
++def test_native_closeout_retries_live_reference_guard_without_rerunning(tmp_path, monkeypatch):
++    from engine.campaigns import report_only_closeout
++    from engine.campaigns.root_retirement import RootRetirementError
++    from . import native
++
++    calls = []
++
++    def closeout(**kwargs):
++        calls.append(kwargs)
++        if len(calls) == 1:
++            raise RootRetirementError("live process references block retirement")
++        return {"status": "COMPLETED"}
++
++    monkeypatch.setattr(report_only_closeout, "closeout_report_only_run_v1", closeout)
++    monkeypatch.setattr(native.time, "sleep", lambda seconds: None)
++    root = tmp_path / "run"
++    report = tmp_path / "run.md"
++    assert native.retire_completed(root, report, "exact body", REVISION, "job-id")["status"] == "COMPLETED"
++    assert calls[0] == calls[1]
++    assert calls[1]["roots"] == [root]
+diff --git a/examples/research/duet/autopilot/gateway/test_monitor.py b/examples/research/duet/autopilot/gateway/test_monitor.py
+index c28e095d9..1a1ec69fb 100644
+--- a/examples/research/duet/autopilot/gateway/test_monitor.py
++++ b/examples/research/duet/autopilot/gateway/test_monitor.py
+@@ -40,0 +41,27 @@ def test_read_only_monitoring_is_independent_of_submission(tmp_path):
++
++
++def test_gateway_own_context_is_not_owner_work(tmp_path, monkeypatch):
++    from . import gpu_access, native
++
++    path = tmp_path / "policy.json"
++    policy = owner_policy(path)
++    with Coordinator(tmp_path / "state", Policy(path), clock=lambda: NOW, revision=REVISION) as service:
++        service.monitoring = dict(
++            available=True, process_query_complete=True, processes_truncated=False,
++            observed_at=monitor.panel.utc(NOW), campaigns=[],
++            devices=[dict(utilization_percent=0, temperature_c=24, vram_free_bytes=5 * 1024**3)],
++            processes=[dict(id="gateway-context", name="python", vram_used_bytes=72 * 1024**2)],
++        )
++        # Monitoring retains its prior observation. Admission uses a fresh
++        # sample taken after the service no longer creates the context.
++        monkeypatch.setattr(gpu_access, "scheduler_owner_demand", lambda: False)
++        monkeypatch.setattr(gpu_access, "inventory", lambda: ("GPU-test", 5 * 1024**3, 6 * 1024**3, []))
++        with patch.object(native, "enabled", return_value=True):
++            resources = service.status("researcher", policy, NOW)["resources"]
++            assert resources["gpu_lease_state"] == "free"
++            assert not resources["holds"]
++            with gpu_access.owner_device(service.root):
++                resources = service.status("researcher", policy, NOW)["resources"]
++                assert resources["gpu_lease_state"] == "busy"
++                assert [hold["code"] for hold in resources["holds"]] == ["owner_gpu_reservation"]
++                assert gpu_access.decision(service.root) == "owner_gpu_reservation"
+diff --git a/examples/research/duet/autopilot/gateway/test_owner_expanded_limits.py b/examples/research/duet/autopilot/gateway/test_owner_expanded_limits.py
+new file mode 100644
+index 000000000..e48b9a052
+--- /dev/null
++++ b/examples/research/duet/autopilot/gateway/test_owner_expanded_limits.py
+@@ -0,0 +1,31 @@
++"""Owner settings expand quota while preserving native and fixture boundaries."""
++from . import native, panel, transport, wire
++from .test_gateway import NOW, REVISION, proposal
++import pytest
++
++
++def test_unlimited_authenticated_requests():
++    with transport.Server(("127.0.0.1", 0), transport.Handler) as server:
++        config = {"principals": {"owner": {"requests_per_minute": 0}}}
++        for _ in range(120):
++            server.limit("owner", "POST", config)
++        for _ in range(30):
++            server.limit("other", "POST", config)
++        with pytest.raises(wire.Error):
++            server.limit("other", "POST", config)
++
++
++def test_native_founder_ceiling_preserves_fixture_limit():
++    p = proposal()
++    p.update(template=panel.REAL, engine_sha256=native.engine())
++    p["parameters"].update(founders=8192, prefix_ticks=57600, challenge_ticks=14400, max_batch_width=128)
++    p["budget"].update(max_gpu_seconds=604800, max_elapsed_seconds=604800,
++                       max_logical_world_ticks=10**12, max_artifact_bytes=10**12)
++    plan, assignments = native.compile_plan(p, "expanded-plan", NOW, REVISION)
++    assert plan["estimate"]["independent_founders"] == 8192
++    assert len(assignments.splitlines()) == 8192 * len(p["parameters"]["arms"])
++    first_founder = assignments.splitlines()[0].split()[0]
++    assert first_founder == b"2738018941"
++    fixture = dict(p, template=panel.FIXTURE, engine_sha256=panel.ENGINE)
++    with pytest.raises(wire.Error):
++        panel.compile_fixture(fixture, 0, "fixture-plan", NOW, REVISION)
+diff --git a/examples/research/duet/autopilot/gateway/transport.py b/examples/research/duet/autopilot/gateway/transport.py
+index 50ffb36b2..f930f345d 100644
+--- a/examples/research/duet/autopilot/gateway/transport.py
++++ b/examples/research/duet/autopilot/gateway/transport.py
+@@ -105 +105,4 @@ class Server(ThreadingHTTPServer):
+-    def limit(self, principal, method):
++    def limit(self, principal, method, policy=None):
++        configured = (policy or {}).get("principals", {}).get(principal, {}).get("requests_per_minute")
++        if configured == 0:
++            return
+@@ -113 +116 @@ class Server(ThreadingHTTPServer):
+-            if count > (30 if method == "POST" else 60):
++            if count > (configured if configured is not None else (30 if method == "POST" else 60)):
+@@ -242 +245 @@ def host_dispatch(coordinator, key):
+-            handler.server.limit(principal.id, handler.command)
++            handler.server.limit(principal.id, handler.command, policy)
+@@ -249 +252 @@ def host_dispatch(coordinator, key):
+-            handler.server.limit(principal.id, handler.command)
++            handler.server.limit(principal.id, handler.command, policy)
+@@ -268 +271 @@ def relay_dispatch(policy, key, upstream):
+-        handler.server.limit(current.id, handler.command)
++        handler.server.limit(current.id, handler.command, loaded)
+diff --git a/examples/research/duet/autopilot/remote_gateway.openapi.json b/examples/research/duet/autopilot/remote_gateway.openapi.json
+index 5a1fe7282..677ac9195 100644
+--- a/examples/research/duet/autopilot/remote_gateway.openapi.json
++++ b/examples/research/duet/autopilot/remote_gateway.openapi.json
+@@ -1242,0 +1243,103 @@
++    },
++    "/grant-requests": {
++      "post": {
++        "operationId": "request_grant",
++        "summary": "Request an owner-approved native GPU grant",
++        "x-required-scope": "submit",
++        "parameters": [],
++        "requestBody": {
++          "required": true,
++          "content": {
++            "application/json": {
++              "schema": {
++                "$ref": "#/components/schemas/NativeGrantProposal"
++              }
++            }
++          }
++        },
++        "responses": {
++          "202": {
++            "description": "Recorded. The response indicates pending or approved.",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/NativeGrantRequest"
++                }
++              }
++            }
++          },
++          "400": {
++            "$ref": "#/components/responses/Error400"
++          },
++          "401": {
++            "$ref": "#/components/responses/Error401"
++          },
++          "403": {
++            "$ref": "#/components/responses/Error403"
++          },
++          "409": {
++            "$ref": "#/components/responses/Error409"
++          },
++          "413": {
++            "$ref": "#/components/responses/Error413"
++          },
++          "422": {
++            "$ref": "#/components/responses/Error422"
++          },
++          "429": {
++            "$ref": "#/components/responses/Error429"
++          },
++          "503": {
++            "$ref": "#/components/responses/Error503"
++          }
++        }
++      }
++    },
++    "/grant-requests/{id}": {
++      "get": {
++        "operationId": "get_grant_request",
++        "summary": "Read the current decision on your grant request",
++        "x-required-scope": "read",
++        "parameters": [
++          {
++            "name": "id",
++            "in": "path",
++            "required": true,
++            "schema": {
++              "type": "string",
++              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$"
++            },
++            "description": ""
++          }
++        ],
++        "responses": {
++          "200": {
++            "description": "Current owner decision",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/NativeGrantRequest"
++                }
++              }
++            }
++          },
++          "400": {
++            "$ref": "#/components/responses/Error400"
++          },
++          "401": {
++            "$ref": "#/components/responses/Error401"
++          },
++          "403": {
++            "$ref": "#/components/responses/Error403"
++          },
++          "404": {
++            "$ref": "#/components/responses/Error404"
++          },
++          "429": {
++            "$ref": "#/components/responses/Error429"
++          },
++          "503": {
++            "$ref": "#/components/responses/Error503"
++          }
++        }
++      }
+@@ -4172,0 +4276,88 @@
++          },
++          "native_grants": {
++            "type": "array",
++            "maxItems": 16,
++            "items": {
++              "type": "object",
++              "additionalProperties": false,
++              "properties": {
++                "id": {
++                  "type": "string",
++                  "maxLength": 256
++                },
++                "expires_at": {
++                  "type": "string",
++                  "format": "date-time"
++                },
++                "attempts_remaining": {
++                  "type": "integer",
++                  "minimum": 0
++                },
++                "remaining_gpu_seconds": {
++                  "type": "integer",
++                  "minimum": 0
++                },
++                "remaining_wall_seconds": {
++                  "type": "integer",
++                  "minimum": 0
++                },
++                "remaining_storage_bytes": {
++                  "type": "integer",
++                  "minimum": 0
++                },
++                "limits": {
++                  "type": "object",
++                  "additionalProperties": false,
++                  "properties": {
++                    "max_attempts_per_job": {
++                      "type": "integer",
++                      "minimum": 1
++                    },
++                    "max_attempts": {
++                      "type": "integer",
++                      "minimum": 1
++                    },
++                    "max_queued_jobs": {
++                      "type": "integer",
++                      "minimum": 1
++                    },
++                    "max_concurrent_gpu_campaigns": {
++                      "const": 1
++                    },
++                    "owner_priority": {
++                      "const": "always"
++                    },
++                    "autonomous_followup": {
++                      "type": "boolean"
++                    },
++                    "summary_export": {
++                      "type": "boolean"
++                    }
++                  },
++                  "required": [
++                    "max_attempts_per_job",
++                    "max_attempts",
++                    "max_queued_jobs",
++                    "max_concurrent_gpu_campaigns",
++                    "owner_priority",
++                    "autonomous_followup",
++                    "summary_export"
++                  ]
++                },
++                "pool_id": {
++                  "type": [
++                    "string",
++                    "null"
++                  ]
++                }
++              },
++              "required": [
++                "id",
++                "expires_at",
++                "attempts_remaining",
++                "remaining_gpu_seconds",
++                "remaining_wall_seconds",
++                "remaining_storage_bytes",
++                "limits"
++              ]
++            }
+@@ -4183,0 +4375,135 @@
++      },
++      "NativeGrantProposal": {
++        "type": "object",
++        "additionalProperties": false,
++        "properties": {
++          "request_id": {
++            "type": "string",
++            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{15,95}$"
++          },
++          "purpose": {
++            "type": "string",
++            "minLength": 1,
++            "maxLength": 1024
++          },
++          "expires_at": {
++            "type": "string",
++            "format": "date-time"
++          },
++          "budgets": {
++            "type": "object",
++            "additionalProperties": false,
++            "properties": {
++              "max_gpu_seconds": {
++                "type": "integer",
++                "minimum": 1,
++                "maximum": 604800
++              },
++              "max_elapsed_seconds": {
++                "type": "integer",
++                "minimum": 1,
++                "maximum": 604800
++              },
++              "max_artifact_bytes": {
++                "type": "integer",
++                "minimum": 1,
++                "maximum": 1000000000000
++              }
++            },
++            "required": [
++              "max_gpu_seconds",
++              "max_elapsed_seconds",
++              "max_artifact_bytes"
++            ]
++          },
++          "limits": {
++            "type": "object",
++            "additionalProperties": false,
++            "properties": {
++              "max_attempts_per_job": {
++                "type": "integer",
++                "minimum": 1,
++                "maximum": 10000
++              },
++              "max_attempts": {
++                "type": "integer",
++                "minimum": 1,
++                "maximum": 10000
++              },
++              "max_queued_jobs": {
++                "type": "integer",
++                "minimum": 1,
++                "maximum": 10000
++              },
++              "autonomous_followup": {
++                "type": "boolean"
++              },
++              "summary_export": {
++                "type": "boolean"
++              }
++            },
++            "required": [
++              "max_attempts_per_job",
++              "max_attempts",
++              "max_queued_jobs",
++              "autonomous_followup",
++              "summary_export"
++            ]
++          }
++        },
++        "required": [
++          "request_id",
++          "purpose",
++          "expires_at",
++          "budgets",
++          "limits"
++        ]
++      },
++      "NativeGrantRequest": {
++        "type": "object",
++        "additionalProperties": false,
++        "properties": {
++          "id": {
++            "type": "string",
++            "pattern": "^grant-[a-f0-9]{32}$"
++          },
++          "status": {
++            "enum": [
++              "pending",
++              "approved",
++              "denied",
++              "revoked",
++              "expired"
++            ]
++          },
++          "grant_id": {
++            "type": [
++              "string",
++              "null"
++            ]
++          },
++          "approval": {
++            "enum": [
++              "manual",
++              "automatic",
++              null
++            ]
++          },
++          "pool_id": {
++            "type": [
++              "string",
++              "null"
++            ]
++          },
++          "request": {
++            "$ref": "#/components/schemas/NativeGrantProposal"
++          }
++        },
++        "required": [
++          "id",
++          "status",
++          "grant_id",
++          "approval",
++          "pool_id",
++          "request"
++        ]
+diff --git a/examples/research/duet/experience/cuda/vector4_provider.py b/examples/research/duet/experience/cuda/vector4_provider.py
+index e41ddc62d..2f0160449 100644
+--- a/examples/research/duet/experience/cuda/vector4_provider.py
++++ b/examples/research/duet/experience/cuda/vector4_provider.py
+@@ -4,0 +5,2 @@ import json
++import os
++import signal
+@@ -14,2 +15,0 @@ from engine.campaigns.contracts import (
+-    ParameterContractV1,
+-    RuntimeProfileV1,
+@@ -21 +21,6 @@ from engine.campaigns.qualification import EXECUTION_ROUTE_CONTRACT_SCHEMA_VERSI
+-from engine.campaigns.registry import ProfileRegistryV1
++from engine.campaigns.registry import (
++    DUET_VECTOR4_PROFILE_ID as PROFILE,
++    DUET_VECTOR4_SOURCE_SHA256 as SOURCE,
++    duet_vector4_profile_registry_v1,
++    duet_vector4_profile_v1 as profile,
++)
+@@ -28,2 +32,0 @@ HERE = Path(__file__).resolve().parent
+-PROFILE = "duet_vector4_panel_sm75_v1"
+-SOURCE = "134232be2ef8b2263668a2ec01992acc9f1bfad4fc58f1644ffa36100cc4ef51"
+@@ -34 +36,0 @@ SCOPE = "engineering_unqualified_real_use"
+-STAGES = ("rehearsal", "calibration", "primary", "replication", "followup")
+@@ -42,38 +43,0 @@ def file_hash(path):
+-def profile():
+-    return RuntimeProfileV1(
+-        profile_id=PROFILE,
+-        profile_version=1,
+-        backend="cuda_resident",
+-        world_base="duet_w32_s2400",
+-        world_overlays=frozenset(),
+-        policy_family="duet_ordered_memory_six",
+-        selection_modes=frozenset({"standard"}),
+-        observation_contract="duet_43_columns_v1",
+-        state_components=("duet_panel",),
+-        checkpoint_components=("committed_chunks",),
+-        parameter_contracts={
+-            "stage": ParameterContractV1("stage", str, STAGES.__contains__, "Panel purpose"),
+-            "assignments": ParameterContractV1(
+-                "assignments",
+-                int,
+-                lambda n: 1 <= n <= 917504,
+-                "Number of seven-field assignment rows",
+-            ),
+-        },
+-        uniform_batch_parameters=(),
+-        metric_families=(),
+-        execution_owner="duet_vector4",
+-        arbitrary_positive_generations=False,
+-        continuation_supported=False,
+-        cancellation_supported=True,
+-        batch_min=1,
+-        batch_max=1,
+-        qualified_batch_min=1,
+-        qualified_batch_max=1,
+-        generation_counter_bits=64,
+-        qualification_invariants={"architecture": "sm_75", "source": SOURCE},
+-        qualification_status="unqualified",
+-        limitations=("A cell is a panel. Only committed chunk boundaries are recoverable.",),
+-    )
+-
+-
+@@ -86 +50 @@ def rehearsal_rows():
+-def compile_panel(root, stage, path, seconds):
++def panel_spec(root, stage, path, seconds):
+@@ -95,2 +58,0 @@ def compile_panel(root, stage, path, seconds):
+-    registry = ProfileRegistryV1()
+-    registry.register(profile())
+@@ -106,2 +68,5 @@ def compile_panel(root, stage, path, seconds):
+-        files.update(manifest=HERE / "budget_manifest.py", scheduler=HERE / "budget_campaign.py")
+-    spec = {
++        files.update(
++            budget_manifest=HERE / "budget_manifest.py",
++            scheduler=HERE / "budget_campaign.py",
++        )
++    return {
+@@ -149 +114,7 @@ def compile_panel(root, stage, path, seconds):
+-    return compile_campaign(spec, registry=registry).payload()
++
++
++def compile_panel(root, stage, path, seconds):
++    return compile_campaign(
++        panel_spec(root, stage, path, seconds),
++        registry=duet_vector4_profile_registry_v1(),
++    ).payload()
+@@ -156 +127 @@ class DuetProvider:
+-    def __init__(self, deadline, drain):
++    def __init__(self, deadline, drain, *, boundary_guard=None, max_width=WIDTH):
+@@ -158,0 +130,4 @@ class DuetProvider:
++        self.boundary_guard = boundary_guard
++        if type(max_width) is not int or not 1 <= max_width <= WIDTH:
++            raise ValueError("invalid native batch width")
++        self.max_width = max_width
+@@ -173 +148 @@ class DuetProvider:
+-                    "width": WIDTH,
++                    "width": self.max_width,
+@@ -236 +211 @@ class DuetProvider:
+-        cmd = [*prefix, "--root", run, "--plan", rows, "--max-width", str(WIDTH)]
++        cmd = [*prefix, "--root", run, "--plan", rows, "--max-width", str(self.max_width)]
+@@ -238,0 +214,2 @@ class DuetProvider:
++        if self.boundary_guard is not None:
++            self.boundary_guard(run, None)
+@@ -241 +218 @@ class DuetProvider:
+-        with subprocess.Popen(cmd) as child:
++        with subprocess.Popen(cmd, start_new_session=self.boundary_guard is not None) as child:
+@@ -244,0 +222,2 @@ class DuetProvider:
++                    if self.boundary_guard is not None:
++                        self.boundary_guard(run, child.pid)
+@@ -246,0 +226,6 @@ class DuetProvider:
++                        if self.boundary_guard is not None:
++                            # Only this invocation's process group owns this GPU attempt.
++                            try:
++                                os.killpg(child.pid, signal.SIGKILL)
++                            except ProcessLookupError:
++                                pass
+@@ -252 +237 @@ class DuetProvider:
+-                        child.wait(timeout=min(20, remaining))
++                        child.wait(timeout=min(1 if self.boundary_guard else 20, remaining))
