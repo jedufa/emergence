@@ -352,3 +352,27 @@ def test_live_executor_rejects_out_of_envelope_specs(
             Recomb72LiveCellSpec(**values),
             tmp_path / "bad",
         )
+
+
+@pytest.mark.parametrize("payload", [{}, {"weights_dir": ""}])
+def test_checkpoint_digest_uses_bundle_weights_only(tmp_path: Path, monkeypatch, payload):
+    from engine.campaigns.recomb72_live_cell import _authoritative_bundle_projection_sha256
+
+    bundle = tmp_path / "bundle"
+    weights = bundle / "weights"
+    weights.mkdir(parents=True)
+    scratch = tmp_path / "unrelated"
+    scratch.mkdir()
+    monkeypatch.chdir(scratch)
+
+    def digest():
+        return _authoritative_bundle_projection_sha256(payload, bundle_path=bundle)
+
+    initial = digest()
+    (scratch / "transient").write_bytes(b"unrelated")
+    assert digest() == initial
+    (weights / "agent_1.bin").write_bytes(b"checkpoint")
+    assert digest() != initial
+    assert digest() == _authoritative_bundle_projection_sha256(
+        {"weights_dir": str(weights)}, bundle_path=bundle
+    )

@@ -19,6 +19,7 @@ AUDIT_TARGETS = (
     "tests/harnesses/phase3_resume/verify/test_phase3_checkpoint_replay.py",
     "tests/test_eiel_report_only_closeout.py",
     "tests/regression/test_checkpoint_rng_integrity.py",
+    "tests/test_recomb72_live_cell.py",
     "tests/regression/test_checkpoint_spatial_droughts.py",
     "tests/test_cpu_patch_execution_audit.py",
     "tests/test_gridworld_stepping_sparse_identity.py",
