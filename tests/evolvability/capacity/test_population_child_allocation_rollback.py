@@ -655,11 +655,17 @@ def test_world_state_v3_sparse_high_ids_keep_fixed_capacity() -> None:
     assert sim.env.agent_alive.shape == (4,)
 
 
+def _legacy_world_checkpoint_fixture() -> tuple[SimpleNamespace, dict[str, object], dict[str, object]]:
+    sim, world, population = _world_checkpoint_fixture((0, 1))
+    world["schema_version"] = "world_state_v2"
+    world.pop("world_membership_authority")
+    # Legacy occupied cells contain agent IDs, even when slots are reversed.
+    world["agent_grid"] = [[-1, 0, -1], [-1, -1, -1], [-1, 1, -1]]
+    return sim, world, population
+
+
 def test_world_state_v2_strict_migration_materializes_reversed_slots() -> None:
-    sim, world_v3, population = _world_checkpoint_fixture((0, 1))
-    world_v2 = copy.deepcopy(world_v3)
-    world_v2["schema_version"] = "world_state_v2"
-    world_v2.pop("world_membership_authority")
+    sim, world_v2, population = _legacy_world_checkpoint_fixture()
 
     normalized = _normalize_checkpoint_world_authority(sim, world_v2, population)
     binding = normalized["world_membership_authority"]
@@ -668,14 +674,24 @@ def test_world_state_v2_strict_migration_materializes_reversed_slots() -> None:
     assert binding["world_alive_by_slot"] == [True, True]
     assert binding["pos_y_by_slot"] == [2, 0]
     assert binding["pos_x_by_slot"] == [1, 1]
+    assert world_v2["agent_grid"][0][1] == 0
+    assert normalized["agent_grid"] == [[-1, 1, -1], [-1, -1, -1], [-1, 0, -1]]
+    assert _normalize_checkpoint_world_authority(sim, normalized, population) == normalized
+    checkpoint_bundle._apply_world(sim, normalized)
+    assert _export_world(sim)["agent_grid"] == normalized["agent_grid"]
+
+
+def test_world_state_v2_rejects_mislabeled_slot_grid() -> None:
+    sim, world, population = _world_checkpoint_fixture((0, 1))
+    world["schema_version"] = "world_state_v2"
+    world.pop("world_membership_authority")
+    with pytest.raises(CheckpointStrictError, match="dense position mismatch"):
+        _normalize_checkpoint_world_authority(sim, world, population)
 
 
 def test_world_state_v2_respec_cursor_migration_joins_reversed_slots() -> None:
-    sim, world_v3, population = _world_checkpoint_fixture((0, 1))
+    sim, world_v2, population = _legacy_world_checkpoint_fixture()
     sim.env.cfg.respec0b_resource_specialization_enable = True
-    world_v2 = copy.deepcopy(world_v3)
-    world_v2["schema_version"] = "world_state_v2"
-    world_v2.pop("world_membership_authority")
     world_v2["patch_world"] = {
         "respec0b_resource_handling_state": {
             "active_y": [0, 2, -1, -1],
@@ -715,10 +731,7 @@ def test_world_state_v3_respec_cursor_rejects_slot_token_contradiction() -> None
 
 
 def test_world_state_v2_migration_rejects_dense_position_contradiction() -> None:
-    sim, world_v3, population = _world_checkpoint_fixture((0, 1))
-    world_v2 = copy.deepcopy(world_v3)
-    world_v2["schema_version"] = "world_state_v2"
-    world_v2.pop("world_membership_authority")
+    sim, world_v2, population = _legacy_world_checkpoint_fixture()
     world_v2["agent_pos_y"][0] = 2
 
     with pytest.raises(CheckpointStrictError, match="dense position mismatch"):

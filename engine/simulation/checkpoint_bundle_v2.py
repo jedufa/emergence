@@ -10239,6 +10239,12 @@ def _normalize_checkpoint_world_authority(
     normalized = dict(world)
     normalized["schema_version"] = "world_state_v3"
     normalized["world_membership_authority"] = binding
+    if schema == "world_state_v2":
+        # The validated legacy grid holds IDs. V3 occupancy uses slot handles.
+        slot_grid = [row.copy() for row in world["agent_grid"]]
+        for agent_id, (y, x) in positions.items():
+            slot_grid[y][x] = int(population["by_id"][agent_id]["slot"])
+        normalized["agent_grid"] = slot_grid
     if respec_enabled:
         assert respec_cursor_arrays is not None
         cursor_y, cursor_x, cursor_class, cursor_progress = respec_cursor_arrays
