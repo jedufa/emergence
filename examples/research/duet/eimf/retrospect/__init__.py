@@ -57,6 +57,24 @@ def configure(parser):
     p = commands.add_parser('fresh', help='test persistence on 1,024 new pairs of four-row origins')
     p.add_argument('--jobs', type=int, default=1)
     p.add_argument('--details', action='store_true')
+    p = commands.add_parser('decompose', help='decompose four-row tracker causal mechanisms across 9 arms')
+    p.add_argument('--mode', choices=('pilot', 'fresh'), default='pilot')
+    p.add_argument('--count', type=int, default=64)
+    p.add_argument('--reps', type=int, default=16)
+    p.add_argument('--jobs', type=int, default=4)
+    p.add_argument('--inheritance', choices=('normal', 'held', 'both'), default='both')
+    p.add_argument('--details', action='store_true')
+    p = commands.add_parser('decompose-algebra', help='exact (p,v) edit taxonomy and algebraic equivalence check')
+    p.add_argument('--fresh-receipt', type=Path, help='optional sealed fresh.json receipt')
+    p = commands.add_parser('discover-scale', help='Week 3 multi-domain historical discovery and 3-axis inventory')
+    p.add_argument('--evidence-dir', type=Path)
+    p.add_argument('--week1-dir', type=Path)
+    p.add_argument('--week2-dir', type=Path)
+    p.add_argument('--week3-dir', type=Path)
+    p.add_argument('--followup-receipt', type=Path)
+    p = commands.add_parser('ecology-followup', help='Week 3 5-regime unrewarded V2 ecological follow-up')
+    p.add_argument('--origins', type=int, default=128)
+    p.add_argument('--ticks', type=int, default=1024)
     commands.add_parser('lost', help='derive and check the leading recurrent lost formula')
     p = commands.add_parser('vanished', help='test the recurrent lost rule under new futures')
     p.add_argument('--jobs', type=int, default=1)
@@ -130,6 +148,25 @@ def _compute(args):
     if args.reader == 'fresh':
         from .timing import fresh
         return fresh.build(jobs=args.jobs, details=args.details)
+    if args.reader == 'decompose':
+        from .d2 import decompose
+        return decompose.build(args.mode, args.count, reps=args.reps, jobs=args.jobs,
+                               inheritance=args.inheritance, details=args.details)
+    if args.reader == 'decompose-algebra':
+        from .d2 import decompose
+        return decompose.algebra_report(args.fresh_receipt)
+    if args.reader == 'discover-scale':
+        from . import discover_scale
+        return discover_scale.build_mechanism_inventory(
+            evidence_dir=args.evidence_dir,
+            week1_dir=args.week1_dir,
+            week2_dir=args.week2_dir,
+            week3_dir=args.week3_dir,
+            followup_receipt=args.followup_receipt,
+        )
+    if args.reader == 'ecology-followup':
+        from . import ecology_followup
+        return ecology_followup.build(n_origins=args.origins, ticks=args.ticks)
     if args.reader == 'lost':
         from .d2 import lost_rule
         return lost_rule.build()

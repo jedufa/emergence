@@ -5132,6 +5132,7 @@ include examples/research/duet/eimf/D2.md
 include examples/research/duet/eimf/DESIGN.md
 include examples/research/duet/eimf/DISCOVERY.md
 include examples/research/duet/eimf/EVIDENCE.md
+include examples/research/duet/eimf/EXPERIENCE_SEEKING.md
 include examples/research/duet/eimf/GPU.md
 include examples/research/duet/eimf/HISTORY.md
 include examples/research/duet/eimf/INHERITANCE.md
@@ -5160,6 +5161,7 @@ include examples/research/duet/eimf/diagnostics.py
 include examples/research/duet/eimf/discovery.py
 include examples/research/duet/eimf/ecology_calibration.py
 include examples/research/duet/eimf/evidence.py
+include examples/research/duet/eimf/experience_seeking.py
 include examples/research/duet/eimf/explore.py
 include examples/research/duet/eimf/functional_memory.py
 include examples/research/duet/eimf/gpu.py
@@ -5177,9 +5179,13 @@ include examples/research/duet/eimf/records.py
 include examples/research/duet/eimf/report.py
 include examples/research/duet/eimf/retrospect/ARCHITECTURE.md
 include examples/research/duet/eimf/retrospect/BATCH.md
+include examples/research/duet/eimf/retrospect/CAMPAIGN_REPORT.md
+include examples/research/duet/eimf/retrospect/CONTINUATION_HANDOVER.md
 include examples/research/duet/eimf/retrospect/EXPLAIN.md
 include examples/research/duet/eimf/retrospect/FINDINGS.md
+include examples/research/duet/eimf/retrospect/INGREDIENTS_LEDGER.md
 include examples/research/duet/eimf/retrospect/Lost_Lineages.html
+include examples/research/duet/eimf/retrospect/MECHANISMS_INVENTORY.md
 include examples/research/duet/eimf/retrospect/README.md
 include examples/research/duet/eimf/retrospect/RESEARCH.md
 include examples/research/duet/eimf/retrospect/__init__.py
@@ -5187,6 +5193,7 @@ include examples/research/duet/eimf/retrospect/__main__.py
 include examples/research/duet/eimf/retrospect/batch.py
 include examples/research/duet/eimf/retrospect/check_native.py
 include examples/research/duet/eimf/retrospect/d2/CENSUS.md
+include examples/research/duet/eimf/retrospect/d2/DECOMPOSITION.md
 include examples/research/duet/eimf/retrospect/d2/DISPLACEMENT.md
 include examples/research/duet/eimf/retrospect/d2/EXPRESSION.md
 include examples/research/duet/eimf/retrospect/d2/EXPRESSION_PLAN.md
@@ -5198,6 +5205,8 @@ include examples/research/duet/eimf/retrospect/d2/census.hpp
 include examples/research/duet/eimf/retrospect/d2/census.py
 include examples/research/duet/eimf/retrospect/d2/census_audit.py
 include examples/research/duet/eimf/retrospect/d2/cli.py
+include examples/research/duet/eimf/retrospect/d2/decompose.cpp
+include examples/research/duet/eimf/retrospect/d2/decompose.py
 include examples/research/duet/eimf/retrospect/d2/discover.py
 include examples/research/duet/eimf/retrospect/d2/expression.hpp
 include examples/research/duet/eimf/retrospect/d2/expression.py
@@ -5215,9 +5224,12 @@ include examples/research/duet/eimf/retrospect/d2/replay.py
 include examples/research/duet/eimf/retrospect/d2/sweep.py
 include examples/research/duet/eimf/retrospect/d2/test_census.py
 include examples/research/duet/eimf/retrospect/d2/test_d2.py
+include examples/research/duet/eimf/retrospect/d2/test_decompose.py
 include examples/research/duet/eimf/retrospect/d2/test_expression.py
 include examples/research/duet/eimf/retrospect/d2/test_fork.py
 include examples/research/duet/eimf/retrospect/d2/test_lost_rule.py
+include examples/research/duet/eimf/retrospect/discover_scale.py
+include examples/research/duet/eimf/retrospect/ecology_followup.py
 include examples/research/duet/eimf/retrospect/eight/OPPORTUNITIES.md
 include examples/research/duet/eimf/retrospect/eight/OPPORTUNITIES_PLAN.md
 include examples/research/duet/eimf/retrospect/eight/README.md
@@ -5233,9 +5245,12 @@ include examples/research/duet/eimf/retrospect/eight/test_eight.py
 include examples/research/duet/eimf/retrospect/eight/test_opportunity.py
 include examples/research/duet/eimf/retrospect/eight/witness.py
 include examples/research/duet/eimf/retrospect/explain.py
+include examples/research/duet/eimf/retrospect/mechanisms_inventory_v1.json
 include examples/research/duet/eimf/retrospect/receipts.sha256
 include examples/research/duet/eimf/retrospect/suffix.py
 include examples/research/duet/eimf/retrospect/test_batch.py
+include examples/research/duet/eimf/retrospect/test_discover_scale.py
+include examples/research/duet/eimf/retrospect/test_ecology_followup.py
 include examples/research/duet/eimf/retrospect/test_explain.py
 include examples/research/duet/eimf/retrospect/test_retrospect.py
 include examples/research/duet/eimf/retrospect/timing/DISPLACEMENT.md
@@ -5296,6 +5311,7 @@ include examples/research/duet/eimf/study.py
 include examples/research/duet/eimf/test_archive_investigator.py
 include examples/research/duet/eimf/test_confidence_sixrow.py
 include examples/research/duet/eimf/test_ecology_calibration.py
+include examples/research/duet/eimf/test_experience_seeking.py
 include examples/research/duet/eimf/test_functional_memory.py
 include examples/research/duet/eimf/test_native_confidence.py
 include examples/research/duet/eimf/test_rev02.py

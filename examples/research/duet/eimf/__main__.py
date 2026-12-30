@@ -1,6 +1,7 @@
 """Entrypoint for the independent, offline EIMF readers."""
 import argparse
 from contextlib import nullcontext
+from pathlib import Path
 import sys
 
 from . import (attribution, captures, characterize, diagnostics, evidence, explore, lab, observation,
@@ -21,6 +22,12 @@ def parser():
         return p
 
     reader("report", "combined historical scientific report")
+    p = commands.add_parser("experience-seeking", help="Week 2 staged learning, autonomous sampling, and confidence battery")
+    p.add_argument("--episodes", type=int, default=64)
+    p.add_argument("--origins", type=int, default=128)
+    p.add_argument("--ticks", type=int, default=1024)
+    p.add_argument("--pop-size", type=int, default=64)
+    p.add_argument("--fresh-receipt", type=Path, help="optional sealed fresh.json or detailed decompose receipt")
     commands.add_parser("explore", help="write the standalone interactive HTML report to stdout")
     reader("profile", "time-specific 28-capability registry").add_argument(
         "file", nargs="?", help="sealed profile input, default to the archived W32 sample")
@@ -87,6 +94,13 @@ def main():
         return
     if command == "explore":
         print(explore.render())
+        return
+    if command == "experience-seeking":
+        from . import experience_seeking
+        emit(seal(command, experience_seeking.build(
+            n_episodes=args.episodes, n_origins=args.origins, ticks=args.ticks,
+            pop_size=args.pop_size, fresh_receipt_path=args.fresh_receipt,
+        )))
         return
     if command == "assess":
         data = loads(sys.stdin.read()) if args.file == "-" else load(args.file)
