@@ -151,7 +151,9 @@ def _authoritative_bundle_projection_sha256(
     # checkpoint-parent provenance legitimately differ across fresh-owner
     # segments and must not redefine simulation-state parity.
     runner_state.pop("scientific_chronicle_state", None)
-    weights_root = Path(str(payload.get("weights_dir", "")))
+    # Path("") means the process working directory. Legacy projections
+    # without a path must use the same bundle-local root as the v2 loader.
+    weights_root = Path(payload.get("weights_dir") or bundle_path / "weights")
     weight_hashes: dict[str, str] = {}
     if weights_root.is_dir():
         for path in sorted(item for item in weights_root.rglob("*") if item.is_file()):

@@ -2,10 +2,12 @@ from __future__ import annotations
 
 import json
 import random
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
 
+import simulation.checkpoint_bundle_v2 as checkpoints
 from agents.genome import Genome
 from agents.modular_genome_v1 import MODULAR_GENOME_SCHEMA_VERSION, canon_float
 from env.env_config import EnvConfig
@@ -242,25 +244,52 @@ def test_b1_functional_fresh_vs_resume_parity_with_v1_schema(tmp_path: Path, mon
     assert rng_a == rng_b
 
 
-def test_b1_integration_legacy_checkpoint_genome_migrates_rng_neutral(tmp_path: Path) -> None:
+def _genome_checkpoint_fixture(
+    sim: SimulationRunner, run_dir: Path, monkeypatch: pytest.MonkeyPatch,
+    transform: Callable[[list[dict]], None],
+) -> dict:
+    # Editing the regular generation-one checkpoint after publication must fail.
+    original = run_dir / "checkpoint_bundles_v2" / "bundle_gen000001"
+    checkpoint_bundle_v2_load(original, strict=True)
+    pop_path = original / "population.json"
+    pop = json.loads(pop_path.read_text(encoding="utf-8"))
+    assert pop["agents"]
+    transform(pop["agents"])
+    pop_path.write_text(json.dumps(pop, sort_keys=True, separators=(",", ":")), encoding="utf-8")
+    with pytest.raises(checkpoints.CheckpointStrictError, match="population hash mismatch"):
+        checkpoint_bundle_v2_load(original, strict=True)
+
+    # Apply the same change to the serialized records before the writer seals
+    # a separate bundle. Neither strict loading nor migration uses the hook.
+    export = checkpoints._export_population_and_weights
+
+    def export_fixture(source, *, weights_dir):
+        population, weights = export(source, weights_dir=weights_dir)
+        transform(population["agents"])
+        return population, weights
+
+    fixture = run_dir / "genome_fixture"
+    with monkeypatch.context() as patch:
+        patch.setattr(checkpoints, "_export_population_and_weights", export_fixture)
+        checkpoint_bundle_v2_save(sim, str(fixture), generation_index=1, strict_replay_mode=True)
+    written = json.loads((fixture / "population.json").read_text(encoding="utf-8"))
+    assert written["agents"] == pop["agents"]
+    return checkpoint_bundle_v2_load(fixture, strict=True)
+
+
+def test_b1_integration_legacy_checkpoint_genome_migrates_rng_neutral(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
     run_a = tmp_path / "b1_legacy_load"
     sim_a = _make_sim(run_a, seed=9104, generations=1, steps=3, pop_size=8)
     sim_a.run(start_gen=0, skip_init=False)
-    bundle = run_a / "checkpoint_bundles_v2" / "bundle_gen000001"
-    checkpoint_bundle_v2_save(sim_a, str(bundle), generation_index=1, strict_replay_mode=True)
 
-    pop_path = bundle / "population.json"
-    pop = json.loads(pop_path.read_text(encoding="utf-8"))
-    for ad in pop.get("agents", []):
-        gd = ad.get("genome") or {}
-        if isinstance(gd, dict):
-            gd.pop("schema_version", None)
-            gd.pop("modules", None)
-            gd.pop("connections", None)
-            ad["genome"] = gd
-    pop_path.write_text(json.dumps(pop, sort_keys=True, separators=(",", ":")), encoding="utf-8")
+    def legacy(agents: list[dict]) -> None:
+        for agent in agents:
+            for field in ("schema_version", "modules", "connections"):
+                agent["genome"].pop(field)
 
-    payload = checkpoint_bundle_v2_load(bundle, strict=True)
+    payload = _genome_checkpoint_fixture(sim_a, run_a, monkeypatch, legacy)
     run_b = tmp_path / "b1_legacy_load_b"
     sim_b = _make_sim(run_b, seed=9104, generations=1, steps=3, pop_size=8)
     pre = sim_b.rng_manager.capture_snapshot(generation_index=10)
@@ -279,16 +308,11 @@ def test_b1_non_strict_bundle_apply_malformed_schema_never_silently_defaults(tmp
     run_a = tmp_path / "b1_bad_schema_bundle"
     sim_a = _make_sim(run_a, seed=9105, generations=1, steps=3, pop_size=6)
     sim_a.run(start_gen=0, skip_init=False)
-    bundle = run_a / "checkpoint_bundles_v2" / "bundle_gen000001"
-    checkpoint_bundle_v2_save(sim_a, str(bundle), generation_index=1, strict_replay_mode=True)
 
-    pop_path = bundle / "population.json"
-    pop = json.loads(pop_path.read_text(encoding="utf-8"))
-    if pop.get("agents"):
-        pop["agents"][0]["genome"] = {"schema_version": "modular_genome_v999"}
-    pop_path.write_text(json.dumps(pop, sort_keys=True, separators=(",", ":")), encoding="utf-8")
+    def unsupported(agents: list[dict]) -> None:
+        agents[0]["genome"] = {"schema_version": "modular_genome_v999"}
 
-    payload = checkpoint_bundle_v2_load(bundle, strict=True)
+    payload = _genome_checkpoint_fixture(sim_a, run_a, monkeypatch, unsupported)
     sim_b = _make_sim(tmp_path / "b1_bad_schema_bundle_b", seed=9105, generations=1, steps=3, pop_size=6)
     with pytest.raises(RuntimeError, match="DET_GENOME_MIGRATION_ERROR"):
         checkpoint_bundle_v2_apply(sim_b, payload, restore_rng=False)

@@ -40,6 +40,7 @@ This module assumes the existing runner can:
 
 """
 
+from contextlib import contextmanager
 from dataclasses import asdict, is_dataclass
 import copy
 import gzip
@@ -50,10 +51,11 @@ import hashlib
 import struct
 import time
 from types import SimpleNamespace
-from typing import Any, Dict, List, Mapping, Optional, Tuple
+from typing import Any, Dict, Iterator, List, Mapping, Optional, Tuple
 
 import numpy as np
 
+from simulation.determinism_enforcer import strict_enabled
 from simulation.state_dump import maybe_dump_state
 from evolution.inheritance_registry_v1 import (
     LINKED_INHERITANCE_PROFILE,
@@ -4118,6 +4120,7 @@ def _serialize_checkpoint_bundle_v2_transaction(
     bdir = os.path.abspath(str(bundle_dir))
     import tempfile
 
+    strict_metrics = strict_replay_mode or strict_enabled()
     projection_input_mode = native_checkpoint_projection is not None
     if not projection_input_mode:
         _recover_legacy_staging_paths(bdir)
@@ -4261,7 +4264,7 @@ def _serialize_checkpoint_bundle_v2_transaction(
                 cp_obj = dict(_export_control_plane(sim))
                 cp_obj.update(source_authority)
                 cp_obj["authority_classification"] = "configuration_only"
-                metrics_state_obj = dict(_export_metrics_state(sim))
+                metrics_state_obj = dict(_export_metrics_state(sim, strict=strict_metrics))
                 metrics_state_obj.update(
                     {
                         **source_authority,
@@ -4301,7 +4304,7 @@ def _serialize_checkpoint_bundle_v2_transaction(
                 sim,
                 generation_index=int(generation_index),
             )
-            metrics_state_obj = _export_metrics_state(sim)
+            metrics_state_obj = _export_metrics_state(sim, strict=strict_metrics)
             bank_state_obj = _export_bank_state(sim)
             events_hash = _event_log_sha256(sim)
             wal_hash = _wal_dir_sha256(sim)
@@ -6601,10 +6604,16 @@ def checkpoint_bundle_v2_apply(
         for name in (
             "env", "pop", "sim_cfg", "control_plane", "logger",
             "_phase_e_metrics_engine", "_phase_e_failure_taxonomy_engine",
+            "pressure_autopilot", "scientific_chronicle", "gen1_f1_capture",
         ):
             owner = getattr(target, name, None)
             if owner is not None and all(owner is not old for old in owners):
                 owners.append(owner)
+        # MetricsLogger restores an existing writer in place. Restoring only
+        # the reference on the logger would leave the new lineage installed.
+        lineage = getattr(getattr(target, "logger", None), "lineage", None)
+        if lineage is not None and all(lineage is not old for old in owners):
+            owners.append(lineage)
     snapshots = [
         (owner, _snapshot_checkpoint_object(owner))
         for owner in owners if hasattr(owner, "__dict__")
@@ -6635,6 +6644,18 @@ def checkpoint_bundle_v2_apply(
         raise
 
 
+@contextmanager
+def _restore_component(name: str, *, strict: bool) -> Iterator[None]:
+    """Preserve best-effort imports only for explicitly non-strict replays."""
+    try:
+        yield
+    except Exception as error:
+        if strict:
+            if isinstance(error, CheckpointStrictError):
+                raise
+            raise CheckpointStrictError(f"{name} restore failed") from error
+
+
 def _install_validated_checkpoint_bundle_v2(
     sim: Any,
     payload: Dict[str, Any],
@@ -6643,6 +6664,7 @@ def _install_validated_checkpoint_bundle_v2(
     restore_rng: bool,
     native_runtime_extension_path: str | os.PathLike[str] | None,
 ) -> None:
+    strict = bool(meta.get("strict_replay_mode")) or strict_enabled()
     native_authority_bundle = (
         str(meta.get("checkpoint_authority_schema_version", "") or "")
         == NATIVE_SINGLE_PROJECTION_AUTHORITY
@@ -6656,7 +6678,7 @@ def _install_validated_checkpoint_bundle_v2(
         # materialization. Legacy world/population/RNG/bank payloads are never
         # allowed to overwrite it.
         _apply_control_plane(sim, payload.get("control_plane", {}))
-        _apply_metrics_state(sim, payload.get("metrics_state", {}) or {})
+        _apply_metrics_state(sim, payload.get("metrics_state", {}), strict=strict)
         _apply_native_runtime_checkpoint_projection(
             sim,
             payload,
@@ -6709,27 +6731,21 @@ def _install_validated_checkpoint_bundle_v2(
     _apply_control_plane(sim, payload.get("control_plane", {}))
 
     # Apply runner-level state (shock counters, identity probe arrays, gen counters, etc.)
-    try:
-        _apply_runner_state(sim, payload.get("runner_state", {}) or {})
-    except Exception:
-        pass
-    try:
+    with _restore_component("runner_state", strict=strict):
+        _apply_runner_state(sim, payload.get("runner_state", {}), strict=strict)
+    with _restore_component("scientific chronicle parent", strict=strict):
         checkpoint_id = str(meta.get("checkpoint_id", "") or "")
         for target in _runner_targets(sim):
             recorder = getattr(target, "scientific_chronicle", None)
             if recorder is not None and hasattr(recorder, "set_parent_checkpoint"):
                 recorder.set_parent_checkpoint(checkpoint_id)
                 break
-    except Exception:
-        pass
     _apply_resident_generation_counters(sim, payload.get("resident_runtime_state_v2", {}) or {})
 
     # Restore determinism-critical metrics logger internal state BEFORE the first
     # post-resume metrics.csv row is written.
-    try:
-        _apply_metrics_state(sim, payload.get("metrics_state", {}) or {})
-    except Exception:
-        pass
+    with _restore_component("metrics_state", strict=strict):
+        _apply_metrics_state(sim, payload.get("metrics_state", {}), strict=strict)
 
     # Ensure parameter banks exist and are structurally synced BEFORE restoring bank_state,
     # so that the restored bank (especially GRU _Hmem) is not overwritten by sync.
@@ -9104,7 +9120,7 @@ def _verify_resident_runtime_state_v2_against_sim(
     }
 
 
-def _export_metrics_state(sim: Any) -> Dict[str, Any]:
+def _export_metrics_state(sim: Any, *, strict: bool = False) -> Dict[str, Any]:
     """Export determinism-critical MetricsLogger internal state.
 
     Why this exists
@@ -9122,69 +9138,59 @@ def _export_metrics_state(sim: Any) -> Dict[str, Any]:
         "collapse_streak": 0,
     }
 
-    try:
-        logger = getattr(sim, "logger", None)
-        if logger is None:
-            # Some integrations attach logger to sim.runner; check runner targets.
-            for t in _runner_targets(sim):
-                logger = getattr(t, "logger", None)
-                if logger is not None:
-                    break
+    logger = getattr(sim, "logger", None)
+    if logger is None:
+        logger = getattr(getattr(sim, "runner", None), "logger", None)
+    if hasattr(logger, "export_state"):
+        try:
+            st = logger.export_state()
+            if not isinstance(st, dict):
+                raise TypeError("expected an object from logger.export_state")
+            out.update(_to_jsonable(st))
+            out["collapse_streak"] = int(st.get("collapse_streak", 0) or 0)
+        except Exception as error:
+            if strict:
+                raise CheckpointStrictError("metrics logger export failed") from error
 
-        if logger is None:
-            return out
+    if hasattr(logger, "_collapse_streak"):
+        try:
+            out["collapse_streak"] = int(logger._collapse_streak or 0)
+        except Exception as error:
+            if strict:
+                raise CheckpointStrictError("collapse streak export failed") from error
+            out["collapse_streak"] = 0
 
-        if hasattr(logger, "export_state"):
-            try:
-                st = logger.export_state()  # type: ignore[attr-defined]
-                if isinstance(st, dict):
-                    for key, value in st.items():
-                        out[str(key)] = _to_jsonable(value)
-                    if "schema_version" in st and st.get("schema_version"):
-                        out["schema_version"] = str(st.get("schema_version"))
-                    if "collapse_streak" in st:
-                        out["collapse_streak"] = int(st.get("collapse_streak", 0) or 0)
-            except Exception:
-                pass
-
-        # Fallback: direct private attribute.
-        if hasattr(logger, "_collapse_streak"):
-            try:
-                out["collapse_streak"] = int(getattr(logger, "_collapse_streak", 0) or 0)
-            except Exception:
-                out["collapse_streak"] = 0
-    except Exception:
-        return out
-
-    # Optional Phase E1 state (metrics-only, replay-critical when enabled).
-    try:
-        e1 = getattr(sim, "_phase_e_metrics_engine", None)
-        if e1 is not None and hasattr(e1, "export_state"):
-            st = e1.export_state()
-            if isinstance(st, dict):
-                out["phase_e_e1_state"] = _to_jsonable(st)
-    except Exception:
-        pass
-
-    # Optional Phase E2 state (metrics-only, replay-critical when enabled).
-    try:
-        e2 = getattr(sim, "_phase_e_failure_taxonomy_engine", None)
-        if e2 is not None and hasattr(e2, "export_state"):
-            st = e2.export_state()
-            if isinstance(st, dict):
-                out["phase_e_e2_state"] = _to_jsonable(st)
-    except Exception:
-        pass
+    # A missing lazy engine is valid. Losing a live engine's state would
+    # produce a perfectly sealed checkpoint with an incomplete history.
+    for attr, key in (
+        ("_phase_e_metrics_engine", "phase_e_e1_state"),
+        ("_phase_e_failure_taxonomy_engine", "phase_e_e2_state"),
+    ):
+        engine = getattr(sim, attr, None)
+        if engine is None:
+            continue
+        try:
+            st = engine.export_state()
+            if not isinstance(st, dict) or not st:
+                raise TypeError(f"expected a nonempty object for {key}")
+            out[key] = _to_jsonable(st)
+        except Exception as error:
+            if strict:
+                raise CheckpointStrictError(f"{key} export failed") from error
 
     return out
 
 
-def _apply_runner_state(sim: Any, state: Dict[str, Any]) -> None:
+def _apply_runner_state(sim: Any, state: Dict[str, Any], *, strict: bool = False) -> None:
     """Apply runner-level state back into the current runner/sim.
 
     We apply onto both `sim.runner` (if present) and `sim` itself, after forcing
     lazy initialization hooks so attributes exist.
     """
+    if not isinstance(state, dict):
+        if strict:
+            raise CheckpointStrictError("runner_state must be an object")
+        return
     targets = _runner_targets(sim)
 
     chronicle_state = state.get("scientific_chronicle_state")
@@ -9256,33 +9262,25 @@ def _apply_runner_state(sim: Any, state: Dict[str, Any]) -> None:
 
     # Force lazy init prior to setattr
     for t in targets:
-        try:
+        with _restore_component("shock state", strict=strict):
             if hasattr(t, "_ensure_shock_state"):
                 t._ensure_shock_state()  # type: ignore[attr-defined]
-        except Exception:
-            pass
-        try:
+        with _restore_component("identity arrays", strict=strict):
             if hasattr(t, "_ensure_identity_arrays"):
                 t._ensure_identity_arrays()  # type: ignore[attr-defined]
-        except Exception:
-            pass
 
     # Shock counters
     for k in ["_shock_active_rem", "_shock_cooldown_rem", "_shock_last_active", "_shock_last_kind"]:
         if k in state:
             for t in targets:
-                try:
+                with _restore_component(k, strict=strict):
                     setattr(t, k, state[k])
-                except Exception:
-                    pass
 
     for k in ["_dev_stage_transition_count_gen", "_dev_stage_eval_stage_counts_gen", "_dev_d2_lock_event_count_gen"]:
         if k in state:
             for t in targets:
-                try:
+                with _restore_component(k, strict=strict):
                     setattr(t, k, state[k])
-                except Exception:
-                    pass
 
     def _unpack_ndarray(payload: Any) -> Optional[np.ndarray]:
         if not isinstance(payload, dict):
@@ -9304,18 +9302,20 @@ def _apply_runner_state(sim: Any, state: Dict[str, Any]) -> None:
                     raise CheckpointStrictError("runner_state ndarray sha256 mismatch")
             return arr
         except Exception:
+            if strict:
+                raise
             return None
 
     for k in ["_idprobe_baseline_probs", "_idprobe_baseline_token", "_idprobe_drift_ema"]:
         if k in state:
             arr = _unpack_ndarray(state[k])
             if arr is None:
+                if strict:
+                    raise CheckpointStrictError(f"invalid runner array {k}")
                 continue
             for t in targets:
-                try:
+                with _restore_component(k, strict=strict):
                     setattr(t, k, arr)
-                except Exception:
-                    pass
 
     for k in [
         "_structural_action_opportunity_gen",
@@ -9338,16 +9338,12 @@ def _apply_runner_state(sim: Any, state: Dict[str, Any]) -> None:
             payload = state.get(k)
             if isinstance(payload, dict):
                 for t in targets:
-                    try:
+                    with _restore_component(k, strict=strict):
                         setattr(t, k, dict(payload))
-                    except Exception:
-                        pass
             elif isinstance(payload, list):
                 for t in targets:
-                    try:
+                    with _restore_component(k, strict=strict):
                         setattr(t, k, list(payload))
-                    except Exception:
-                        pass
 
 
     # ---- Runner drive arrays (authoritative) ----
@@ -9355,35 +9351,29 @@ def _apply_runner_state(sim: Any, state: Dict[str, Any]) -> None:
         if k in state:
             arr = _unpack_ndarray(state[k])
             if arr is None:
+                if strict:
+                    raise CheckpointStrictError(f"invalid runner array {k}")
                 continue
             for t in targets:
-                try:
+                with _restore_component(k, strict=strict):
                     setattr(t, k, arr)
-                except Exception:
-                    pass
 
     # After restoring runner drive arrays, refresh agent mirrors for alive agents (if available)
-    try:
+    with _restore_component("drive mirror", strict=strict):
         pop = getattr(sim, "pop", None)
         sync_fn = getattr(sim, "_sync_drive_slot", None)
         if pop is not None and callable(sync_fn):
             alive_fn = getattr(pop, "alive_agents", None)
             if callable(alive_fn):
                 for a in alive_fn():
-                    try:
+                    with _restore_component("drive mirror", strict=strict):
                         sync_fn(a)
-                    except Exception:
-                        pass
-    except Exception:
-        pass
 
     for k in ["_idprobe_last_tick", "_pred_tick"]:
         if k in state:
             for t in targets:
-                try:
+                with _restore_component(k, strict=strict):
                     setattr(t, k, int(state[k]))
-                except Exception:
-                    pass
 
 
 
@@ -9392,7 +9382,7 @@ def _apply_runner_state(sim: Any, state: Dict[str, Any]) -> None:
         payload = state.get("_policy_action_cache")
         for t in targets:
             if hasattr(t, "_policy_action_cache"):
-                try:
+                with _restore_component("policy action cache", strict=strict):
                     if payload is None:
                         setattr(t, "_policy_action_cache", None)
                     elif isinstance(payload, dict) and payload.get("schema_version") == "policy_action_cache_v1":
@@ -9402,19 +9392,13 @@ def _apply_runner_state(sim: Any, state: Dict[str, Any]) -> None:
                             Older bundles serialized keys as strings; resume must
                             restore int keys so cache.get(aid:int) hits.
                             """
-                            try:
-                                if isinstance(x, (int, np.integer)):
-                                    return int(x)
-                            except Exception:
-                                pass
-                            try:
-                                if isinstance(x, str):
-                                    s = x.strip()
-                                    if s and (s.isdigit() or (s.startswith("-") and s[1:].isdigit())):
-                                        return int(s)
-                                    return s
-                            except Exception:
-                                pass
+                            if isinstance(x, (int, np.integer)):
+                                return int(x)
+                            if isinstance(x, str):
+                                s = x.strip()
+                                if s and (s.isdigit() or (s.startswith("-") and s[1:].isdigit())):
+                                    return int(s)
+                                return s
                             try:
                                 return int(x)
                             except Exception:
@@ -9423,6 +9407,8 @@ def _apply_runner_state(sim: Any, state: Dict[str, Any]) -> None:
                         rebuilt = {}
                         for ent in payload.get("entries", []) or []:
                             if not isinstance(ent, dict) or "k" not in ent:
+                                if strict:
+                                    raise CheckpointStrictError("invalid policy cache entry")
                                 continue
                             k_dec = _decode_cache_key(ent.get("k"))
                             v = ent.get("v")
@@ -9439,21 +9425,18 @@ def _apply_runner_state(sim: Any, state: Dict[str, Any]) -> None:
                                     rebuilt[k_dec] = [tok, acts, cur]
                                     continue
                                 except Exception:
-                                    pass
+                                    if strict:
+                                        raise
                             rebuilt[k_dec] = v
                         setattr(t, "_policy_action_cache", rebuilt)
                     else:
                         setattr(t, "_policy_action_cache", payload)
-                except Exception:
-                    pass
     if "_cxxrewrite1_lifecycle_captures" in state:
         captures = state.get("_cxxrewrite1_lifecycle_captures")
         if isinstance(captures, list):
             for t in targets:
-                try:
+                with _restore_component("lifecycle captures", strict=strict):
                     setattr(t, "_cxxrewrite1_lifecycle_captures", _to_jsonable(captures))
-                except Exception:
-                    pass
     # ---- Apply reproduction / birth counters (if present) ----
     for k in [
         "_injury_blocked_births_gen",
@@ -9612,13 +9595,11 @@ def _apply_runner_state(sim: Any, state: Dict[str, Any]) -> None:
     ]:
         if k in state:
             for t in targets:
-                try:
+                with _restore_component(k, strict=strict):
                     if isinstance(state[k], (int, np.integer)):
                         setattr(t, k, int(state[k]))
                     else:
                         setattr(t, k, float(state[k]))
-                except Exception:
-                    pass
             # first-set wins; all targets receive same scalar
 
     for k in [
@@ -9631,104 +9612,97 @@ def _apply_runner_state(sim: Any, state: Dict[str, Any]) -> None:
     ]:
         if k in state:
             for t in targets:
-                try:
+                with _restore_component(k, strict=strict):
                     setattr(t, k, list(state.get(k) or []))
-                except Exception:
-                    pass
 
     if "_a3_recovery_taxonomy_last_gen" in state:
         for t in targets:
-            try:
+            with _restore_component("recovery taxonomy", strict=strict):
                 setattr(t, "_a3_recovery_taxonomy_last_gen", _to_jsonable(state["_a3_recovery_taxonomy_last_gen"]))
-            except Exception:
-                pass
 
 
     # ---- Phase 6 (draft): PressureAutopilot state restore ----
-    try:
+    with _restore_component("pressure autopilot", strict=strict):
         ap_state = state.get("pressure_autopilot_state", None)
         ap = getattr(sim, "pressure_autopilot", None)
         if ap_state is not None and ap is not None and hasattr(ap, "restore_state"):
             ap.restore_state(ap_state)
-    except Exception:
-        pass
 
 
-def _apply_metrics_state(sim: Any, state: Dict[str, Any]) -> None:
-    """Apply determinism-critical MetricsLogger internal state.
+def _restore_phase_metrics(engine: Any, state: dict, name: str, *, strict: bool) -> None:
+    # The engines also support permissive imports. A return without an
+    # exception alone cannot establish that the saved counters were applied.
+    expected = canonical_json_bytes_lossless(state) if strict else None
+    engine.restore_state(state)
+    if strict and canonical_json_bytes_lossless(engine.export_state()) != expected:
+        raise CheckpointStrictError(f"{name} differs after restore")
 
-    Must be applied BEFORE the first post-resume metrics row is written.
-    """
+
+def _apply_metrics_state(sim: Any, state: Dict[str, Any], *, strict: bool = False) -> None:
+    """Install logger and independent Phase E state before the next metrics row."""
     if not isinstance(state, dict):
+        if strict:
+            raise CheckpointStrictError("metrics_state must be an object")
         return
 
     logger = getattr(sim, "logger", None)
     if logger is None:
-        # Some integrations attach logger to sim.runner; check runner targets.
-        try:
-            for t in _runner_targets(sim):
-                logger = getattr(t, "logger", None)
-                if logger is not None:
-                    break
-        except Exception:
-            logger = None
+        logger = getattr(getattr(sim, "runner", None), "logger", None)
+    # Simple checkpoints have only the schema and collapse counter. A
+    # lineage history cannot be restored by a counter-only logger.
+    saved_fields = _ARCHITECTURE_B_METRICS_LOGGER_STATE_FIELDS.intersection(state)
+    if strict and saved_fields.difference({"schema_version", "collapse_streak"}):
+        if not callable(getattr(logger, "restore_state", None)) or not callable(
+            getattr(logger, "export_state", None)
+        ):
+            raise CheckpointStrictError("saved metrics history requires a restorable logger")
+    if logger is not None:
+        with _restore_component("metrics logger", strict=strict):
+            if hasattr(logger, "restore_state"):
+                logger.restore_state(state)
+                if strict and hasattr(logger, "export_state"):
+                    actual = _to_jsonable(logger.export_state())
+                    for key in sorted(saved_fields):
+                        if key not in actual or actual[key] != state[key]:
+                            raise CheckpointStrictError(f"metrics logger {key} differs after restore")
 
-    if logger is None:
-        return
+        # Legacy and no-op loggers may expose only the collapse counter.
+        if "collapse_streak" in state:
+            with _restore_component("collapse streak", strict=strict):
+                setattr(logger, "_collapse_streak", int(state.get("collapse_streak", 0) or 0))
 
-    if hasattr(logger, "restore_state"):
-        try:
-            logger.restore_state(state)  # type: ignore[attr-defined]
-        except Exception:
-            pass
-
-    # Fallback: direct private attribute.
-    if "collapse_streak" in state:
-        try:
-            setattr(logger, "_collapse_streak", int(state.get("collapse_streak", 0) or 0))
-        except Exception:
-            pass
-
-    # Optional Phase E1 metrics state restore.
-    try:
-        e1_state = state.get("phase_e_e1_state", None)
-        if isinstance(e1_state, dict):
+    # These engines are lazy. Older bundles and pre-initialization checkpoints
+    # may omit them. A present record must survive even without a logger.
+    if "phase_e_e1_state" in state:
+        with _restore_component("phase_e_e1_state", strict=strict):
+            e1_state = state["phase_e_e1_state"]
+            if not isinstance(e1_state, dict):
+                raise CheckpointStrictError("phase_e_e1_state must be an object")
             e1 = getattr(sim, "_phase_e_metrics_engine", None)
             if e1 is None:
-                try:
-                    from simulation.metrics_pkg.phase_e_metrics_engine import PhaseEMetricsEngine  # noqa: WPS433
-                except Exception:
-                    from engine.simulation.metrics_pkg.phase_e_metrics_engine import PhaseEMetricsEngine  # type: ignore  # noqa: WPS433
+                from simulation.metrics_pkg.phase_e_metrics_engine import PhaseEMetricsEngine
 
+                cfg = getattr(sim, "sim_cfg", None)
                 e1 = PhaseEMetricsEngine(
                     run_dir=str(getattr(sim, "run_dir", ".")),
-                    retention_k=max(1, int(getattr(getattr(sim, "sim_cfg", None), "phase_e_e1_retention_k_gen", 3) or 3)),
-                    neutrality_window=max(2, int(getattr(getattr(sim, "sim_cfg", None), "phase_e_e1_neutrality_window", 8) or 8)),
+                    retention_k=max(1, int(getattr(cfg, "phase_e_e1_retention_k_gen", 3) or 3)),
+                    neutrality_window=max(2, int(getattr(cfg, "phase_e_e1_neutrality_window", 8) or 8)),
                 )
                 setattr(sim, "_phase_e_metrics_engine", e1)
-            if hasattr(e1, "restore_state"):
-                e1.restore_state(e1_state)
-    except Exception:
-        pass
+            _restore_phase_metrics(e1, e1_state, "phase_e_e1_state", strict=strict)
 
-    # Optional Phase E2 metrics state restore.
-    try:
-        e2_state = state.get("phase_e_e2_state", None)
-        if isinstance(e2_state, dict):
+    if "phase_e_e2_state" in state:
+        with _restore_component("phase_e_e2_state", strict=strict):
+            e2_state = state["phase_e_e2_state"]
+            if not isinstance(e2_state, dict):
+                raise CheckpointStrictError("phase_e_e2_state must be an object")
             e2 = getattr(sim, "_phase_e_failure_taxonomy_engine", None)
             if e2 is None:
-                try:
-                    from simulation.metrics_pkg.phase_e_metrics_engine import PhaseEFailureTaxonomyEngine  # noqa: WPS433
-                except Exception:
-                    from engine.simulation.metrics_pkg.phase_e_metrics_engine import PhaseEFailureTaxonomyEngine  # type: ignore  # noqa: WPS433
+                from simulation.metrics_pkg.phase_e_metrics_engine import PhaseEFailureTaxonomyEngine
 
                 e2 = PhaseEFailureTaxonomyEngine(run_dir=str(getattr(sim, "run_dir", ".")))
                 setattr(sim, "_phase_e_failure_taxonomy_engine", e2)
-            if hasattr(e2, "restore_state"):
-                e2.restore_state(e2_state)
-    except Exception:
-        pass
-
+            _restore_phase_metrics(e2, e2_state, "phase_e_e2_state", strict=strict)
 
 
 def _export_bank_state(sim: Any) -> Optional[Dict[str, Any]]:
@@ -11575,6 +11549,14 @@ def _policy_from_weights_blob(
     policy_class = str(header.get("policy_class", "") or "")
     saved_obs = int(header.get("obs_size", 0) or 0)
     saved_actions = int(header.get("n_actions", 0) or 0)
+    # The blob selects the policy family, but the live environment supplies
+    # the inputs. Checking only the newly built policy compares the saved
+    # width to itself. Legacy blobs without a width use the runner's value.
+    if saved_obs > 0 and obs_size > 0 and saved_obs != obs_size:
+        raise CheckpointStrictError(
+            "DET_OBSERVATION_SCHEMA_MISMATCH "
+            f"checkpoint_obs_size={saved_obs} runtime_obs_size={obs_size}"
+        )
     effective_obs = saved_obs if saved_obs > 0 else int(obs_size)
     effective_actions = saved_actions if saved_actions > 0 else int(n_actions)
     shapes = _weights_blob_tensor_shapes(header)

@@ -1609,8 +1609,13 @@ def test_patch_world_observation_enabled_rejects_old_observation_checkpoint(tmp_
         perf=False,
     )
 
+    assert restored.obs_size != sim.obs_size
+    grid = restored.env.grid.copy()
+    agents = dict(restored.pop.agents)
     with pytest.raises(RuntimeError, match="DET_OBSERVATION_SCHEMA_MISMATCH"):
         checkpoint_bundle_v2_apply(restored, payload, restore_rng=True)
+    np.testing.assert_array_equal(restored.env.grid, grid)
+    assert restored.pop.agents == agents
 
 
 def test_patch_world_metrics_columns_are_zero_when_disabled_and_active_when_enabled(tmp_path: Path) -> None:
