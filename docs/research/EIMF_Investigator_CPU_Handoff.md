@@ -1,6 +1,7 @@
 # CPU EIMF Investigator handoff · 29 December 2026
 
-**Resume from the tip of `codex/eimf-investigator-cpu` containing this file.**
+Resume from the CPU handoff at
+[`9e45cb740753195ce5f24a0209e2d1880f6d308a`](https://github.com/jedufa/emergence/commit/9e45cb740753195ce5f24a0209e2d1880f6d308a).
 The first working path is committed. A final run of the revised wrapper and
 the broader regression suites are still pending. No ZIP is needed in this checkout.
 

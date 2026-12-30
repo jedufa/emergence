@@ -4,9 +4,19 @@
 
 ## 1. Verified Git Provenance (Public vs Local)
 
-- **Public `github/main` base:** `c76f6a93c289eddd3efb2302fde87df9827e9253`
-- **Public `github/research/eimf-retrospect` merged:** `03db892aa48b45b4d8e94f6d54ddc7ab00275df1` (tree `8eba007e6b9d4cf91614747fb6514e4bffa1fa80`)
-- **Publication status:** Prepared on branch `research/eimf-3week-20261229` integrating `github/main` (`c76f6a93c`) and `github/research/eimf-retrospect` (`03db892aa`). Independently verify the remote branch ref via `git ls-remote`. Keep private evidence archives, ZIPs, and Git bundles strictly outside public Git refs.
+The campaign at [`6026948c23095a865e480fd8653d84839681cb0d`](https://github.com/jedufa/emergence/commit/6026948c23095a865e480fd8653d84839681cb0d)
+combined the public base [`c76f6a93c289eddd3efb2302fde87df9827e9253`](https://github.com/jedufa/emergence/commit/c76f6a93c289eddd3efb2302fde87df9827e9253)
+and the retrospective studies at [`03db892aa48b45b4d8e94f6d54ddc7ab00275df1`](https://github.com/jedufa/emergence/commit/03db892aa48b45b4d8e94f6d54ddc7ab00275df1).
+
+To verify that the campaign is included in GitHub main, run the following
+from a public clone with GitHub as `origin`.
+
+```sh
+git fetch origin main
+git merge-base --is-ancestor 6026948c23095a865e480fd8653d84839681cb0d origin/main
+```
+
+Keep private evidence archives, ZIPs, and Git bundles outside public Git refs.
 
 ## 2. Delivered Code, Docs, and Inventories
 

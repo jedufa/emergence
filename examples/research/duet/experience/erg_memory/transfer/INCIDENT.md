@@ -49,7 +49,7 @@ dispatch after this incident pending host reconciliation. Authenticated
 status at 05:02 showed an online host, free lease, empty queue and
 no global holds. Those facts do not establish worker readiness.
 
-The public [adapter snapshot](https://github.com/jedufa/emergence/tree/codex/erg-native-adapter-source/docs/release/erg-host-adapter)
+The public [adapter snapshot](https://github.com/jedufa/emergence/tree/825ab97b110ca20e75927829d20967ee7765f3a5/docs/release/erg-host-adapter)
 maps different worker errors to the same reason. It need not match
 the deployed version exactly. Check the original worker diagnostic,
 process exit and journal for each job and reconcile only the original

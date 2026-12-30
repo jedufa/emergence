@@ -258,7 +258,9 @@ the checkout.
 
 ## ERG research branch · 28 December 2026
 
-On `research/erg-memory-20261228`, start with the
+For the ERG memory study at
+[`adbf0077583becac7df491277f69586f7a2a1d14`](https://github.com/jedufa/emergence/commit/adbf0077583becac7df491277f69586f7a2a1d14),
+start with the
 [GPU comparisons and individual replays](examples/research/duet/experience/erg_memory/SESSION.md).
 This checkpoint follows the earlier main-branch work below. Keep the
 two architectures separate. The GPU growth results and the long
