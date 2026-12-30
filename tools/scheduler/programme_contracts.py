@@ -10,6 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from enum import Enum
+import math
 from typing import Iterable, Mapping
 
 from tools.scheduler.contracts import canonical_sha256 as _canonical_sha256_hex
@@ -1613,7 +1614,7 @@ def gpu_uuid_equal_v1(left: object, right: object) -> bool:
 def shared_gpu_lane_resource_id_v1(device_id: str, lane: int) -> str:
     """Return one Scheduler-owned child resource of a physical GPU."""
 
-    if not isinstance(device_id, str) or not device_id or "/lane/" in device_id:
+    if not isinstance(device_id, str) or not device_id.strip() or device_id != device_id.strip() or "/" in device_id:
         raise GpuResourceTopologyError("shared GPU device ID is invalid")
     if type(lane) is not int or not 0 <= lane < SHARED_W32_GPU_LANE_COUNT_V1:
         raise GpuResourceTopologyError("shared GPU lane is out of range")
@@ -1646,46 +1647,83 @@ def validate_shared_w32_gpu_policy_binding_v1(value: object) -> dict[str, object
     return dict(value)
 
 
-def _gpu_parent_resource_id_v1(resource_id: str) -> str | None:
-    """Return the canonical parent for one scheduler-managed GPU lane."""
-
-    if not isinstance(resource_id, str) or "/lane/" not in resource_id:
+def _gpu_identity(resource_id: str) -> tuple[str, str | None] | None:
+    """A malformed child can never create another independent GPU."""
+    if not resource_id.startswith("gpu:"):
         return None
-    parent, lane = resource_id.split("/lane/", 1)
-    lane_parts = lane.split("/")
-    if (
-        not parent.startswith("gpu:")
-        or len(parent) <= len("gpu:")
-        or len(lane_parts) != 2
-        or not lane_parts[0]
-        or not lane_parts[1].isdigit()
-    ):
-        return None
-    return parent
+    device, _, suffix = resource_id[4:].partition("/")
+    canonical = device.strip().lower().removeprefix("gpu-")
+    for lane in range(SHARED_W32_GPU_LANE_COUNT_V1):
+        if suffix == f"lane/{SHARED_W32_GPU_LANE_TOPOLOGY_V1}/{lane}":
+            return canonical, suffix
+    return canonical, None
 
 
 def resource_ids_conflict_v1(
     left: Iterable[str], right: Iterable[str]
 ) -> bool:
-    """Apply exact-resource and parent-GPU/child-lane exclusion."""
-
+    """Only distinct, admitted lanes may share one physical device."""
     left_ids = set(left)
     right_ids = set(right)
     if left_ids.intersection(right_ids):
         return True
-    left_parents = {
-        parent
-        for resource_id in left_ids
-        if (parent := _gpu_parent_resource_id_v1(resource_id)) is not None
-    }
-    right_parents = {
-        parent
-        for resource_id in right_ids
-        if (parent := _gpu_parent_resource_id_v1(resource_id)) is not None
-    }
-    return bool(left_ids.intersection(right_parents)) or bool(
-        right_ids.intersection(left_parents)
-    )
+    for first in left_ids:
+        a = _gpu_identity(first)
+        if a is None:
+            continue
+        for second in right_ids:
+            b = _gpu_identity(second)
+            if b is not None and a[0] == b[0] and (not a[1] or not b[1] or a[1] == b[1]):
+                return True
+    return False
+
+
+def shared_gpu_budget_fits_v1(
+    resource_ids: tuple[str, ...],
+    active: Iterable[ResourceStartLeaseV1 | LaunchpadResourceStartLeaseV1],
+    observed: Mapping[str, object] | None,
+    peak_gib: float | None,
+) -> bool:
+    """Reserve peaks for leases which the last device observation cannot see.
+
+    The caller holds the Scheduler ledger lock. An observed run may account
+    for at most one lease. Unknown owners never earn a credit.
+    """
+    if len(resource_ids) != 1 or not isinstance(observed, Mapping):
+        return False
+    candidate = _gpu_identity(resource_ids[0])
+    if not candidate or not candidate[1]:
+        return False
+    capacity = observed.get("usable_vram_gib")
+    declared = observed.get("candidate_peak_vram_gib")
+    occupants = observed.get("gpu_occupants")
+    if (any(type(x) not in (int, float) or not math.isfinite(x) or x <= 0
+            for x in (capacity, peak_gib, declared))
+            # Shared v1 has a single signed policy. No other lane class
+            # can be charged at a cheaper candidate's reservation.
+            or declared != peak_gib or peak_gib != 1.25 or not isinstance(occupants, list)
+            or type(observed.get("gpu_compute_process_count")) is not int
+            or observed.get("gpu_compute_process_count") != len(occupants)
+            or observed.get("gpu_admission_mode") != "shared_functional"):
+        return False
+    total = peak_gib
+    credited: dict[str, float] = {}
+    for occupant in occupants:
+        if not isinstance(occupant, Mapping):
+            return False
+        peak = occupant.get("peak_vram_gib")
+        if (type(peak) not in (int, float) or not math.isfinite(peak) or peak <= 0
+                or occupant.get("mode") != "shared_functional"):
+            return False
+        total += peak
+        run_id = occupant.get("run_id")
+        if isinstance(run_id, str) and run_id and run_id != "UNKNOWN":
+            credited[run_id] = credited.get(run_id, 0.0) + peak
+    for lease in active:
+        if any((gpu := _gpu_identity(resource)) and gpu[0] == candidate[0] for resource in lease.resource_ids):
+            credit = credited.pop(getattr(lease, "run_id", None), 0.0)
+            total += max(0.0, peak_gib - credit)
+    return total <= capacity
 
 
 def require_exclusive_resource_start_lease_v1(
@@ -1696,6 +1734,10 @@ def require_exclusive_resource_start_lease_v1(
 ) -> None:
     """Reject overlapping live start windows for any exact resource ID."""
 
+    for resource_id in candidate.resource_ids:
+        gpu = _gpu_identity(resource_id)
+        if gpu and (not gpu[0] or ("/" in resource_id and gpu[1] is None)):
+            raise ProgrammeContractError("GPU start-lease resource has a noncanonical lane or device")
     candidate_start = _utc(candidate.issued_at_utc, field="issued_at_utc")
     candidate_end = _utc(candidate.expires_at_utc, field="expires_at_utc")
     for current in active_leases:
@@ -2280,6 +2322,7 @@ __all__ = [
     "project_unified_status_v1",
     "resource_ids_conflict_v1",
     "require_exclusive_resource_start_lease_v1",
+    "shared_gpu_budget_fits_v1",
     "shared_gpu_lane_candidate_sets_v1",
     "shared_gpu_lane_resource_id_v1",
     "validate_shared_w32_gpu_policy_binding_v1",

@@ -2123,6 +2123,8 @@ class SchedulerLaunchpadAttemptIssuerV1:
                 resource_lease, _resource_lease_path = (
                     self.resource_ledger.grant_first_available_launchpad(
                         candidate_resource_ids=resource_candidate_sets,
+                        shared_gpu_observation=resource_recommendation.get("observed"),
+                        shared_gpu_peak_gib=policy["peak_vram_gib"],
                         at_utc=at_utc,
                         lease_factory=resource_lease_factory,
                     )

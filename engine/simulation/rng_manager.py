@@ -37,6 +37,7 @@ from dataclasses import dataclass
 from collections import defaultdict
 import hashlib
 import json
+import math
 import os
 import random
 import threading
@@ -1214,21 +1215,23 @@ class TrackedTorchRNG:
 
     def _get_state_hex(self) -> str:
         try:
-            st = self._inner_gen().get_state()
-            # ByteTensor -> bytes
-            b = bytes(st.detach().to('cpu').numpy().tobytes())
-            return b.hex()
-        except Exception:
-            return ''
+            state = self._inner_gen().get_state().detach().cpu()
+            return state.numpy().tobytes().hex()
+        except Exception as error:
+            _det_fail("DET_RNG_SNAPSHOT_STATE_INVALID", f"capture {self._key}: {error}")
 
     def _set_state_hex(self, hx: str) -> None:
+        import torch
         try:
-            import torch
-            b = bytes.fromhex(str(hx)) if hx else b''
-            # torch expects ByteTensor
-            self._inner_gen().set_state(torch.tensor(list(b), dtype=torch.uint8))
-        except Exception:
-            return
+            if not isinstance(hx, str) or not hx:
+                raise ValueError("missing generator state")
+            raw = bytes.fromhex(hx)
+            generator = self._inner_gen()
+            if len(raw) != generator.get_state().numel():
+                raise ValueError("wrong generator state length")
+            generator.set_state(torch.tensor(list(raw), dtype=torch.uint8, device="cpu"))
+        except Exception as error:
+            _det_fail("DET_RNG_SNAPSHOT_STATE_INVALID", f"restore {self._key}: {error}")
 
 
 @dataclass
@@ -1241,6 +1244,9 @@ class _StreamStateV2:
     torch_cuda: Dict[str, TrackedTorchRNG]
 
 
+_PUBLIC_DRAW_BUDGET = "public_engine_20261230_v1"
+
+
 class _BudgetScope:
     def __init__(self, rm: 'RNGManager', label: str, expected_delta: Optional[dict[str, int]]):
         self._rm = rm
@@ -1248,7 +1254,15 @@ class _BudgetScope:
         self._expected = expected_delta
         self._start = None
 
+    def _declared_public_boundary(self) -> bool:
+        return (
+            self._rm._budget_contract_version == _PUBLIC_DRAW_BUDGET
+            and self._label in self._rm._budget_contract["boundaries"]
+        )
+
     def __enter__(self):
+        if not self._expected and _strict_enabled() and self._declared_public_boundary():
+            _det_fail("DET_RNG_BUDGET_CONTEXT_MISSING", f"label={self._label} expected_delta")
         self._start = self._rm.indices_snapshot()
         return self
 
@@ -1262,6 +1276,13 @@ class _BudgetScope:
         if self._expected is not None and _strict_enabled() and exc is None:
             observed = {k: int(delta.get(k, 0)) for k in self._expected.keys()}
             mismatched = [k for k, v in self._expected.items() if int(observed.get(k, 0)) != int(v)]
+            if self._declared_public_boundary():
+                # A public boundary declares its entire tracked draw budget.
+                # A manual partial check retains its named-stream semantics.
+                for key in sorted(delta.keys() - self._expected.keys()):
+                    if delta[key]:
+                        observed[key] = delta[key]
+                        mismatched.append(key)
             if mismatched:
                 _det_fail(
                     'DET_RNG_BUDGET_MISMATCH',
@@ -1273,6 +1294,10 @@ class _BudgetScope:
                     ),
                 )
         return False
+
+
+MUTATION_PY_U64 = "mutation_py_domain_u64_v2"
+MUTATION_PY_FOLDED_U32 = "mutation_py_folded_u32_v1"
 
 
 class RNGManager:
@@ -1290,6 +1315,10 @@ class RNGManager:
     - `evolution_*` maps to mutation stream.
     """
 
+    # Whole-runner diagnostic snapshots predating the epoch tag carry the
+    # historical generator state. Every new manager sets its own label.
+    mutation_py_derivation = MUTATION_PY_FOLDED_U32
+
     # Fixed registry (P0-B)
     _ALLOWED_STREAMS = ('policy', 'mutation', 'metrics', 'stress')
 
@@ -1299,7 +1328,12 @@ class RNGManager:
         'evolution': 'mutation',
     }
 
-    def __init__(self, global_seed: int):
+    def __init__(
+        self, global_seed: int, *, mutation_py_derivation: str = MUTATION_PY_U64
+    ):
+        if mutation_py_derivation not in (MUTATION_PY_U64, MUTATION_PY_FOLDED_U32):
+            raise ValueError("unrecognized mutation Python seed derivation")
+        self.mutation_py_derivation = mutation_py_derivation
         self.global_seed = int(global_seed)
         self._streams: Dict[str, _StreamStateV2] = {}
         self._registry_frozen = False
@@ -1320,9 +1354,18 @@ class RNGManager:
             self._ensure_stream(nm)
         self._registry_frozen = True
 
+    def bind_seed_configuration(self, config: Any) -> None:
+        """Keep run evidence aligned with the actual restored stream authority."""
+        if config is not None and hasattr(config, "mutation_py_derivation"):
+            config.seed = self.global_seed
+            config.mutation_py_derivation = self.mutation_py_derivation
+
     def _load_budget_contract(self) -> None:
         """Load and validate governance-backed RNG budget contract."""
-        repo_root = Path(__file__).resolve().parents[2]
+        # Wheels also expose the legacy simulation package directly. Resolve
+        # only the adjacent installed contract, never a working-directory copy.
+        package_root = Path(__file__).resolve().parents[1]
+        repo_root = package_root.parent if package_root.name == "engine" else package_root
         contract_path = repo_root / "governance" / "rng_budget_contract.json"
         lock_path = repo_root / "governance" / "rng_budget_contract.lock.json"
 
@@ -1365,11 +1408,19 @@ class RNGManager:
         try:
             lock = json.loads(lock_path.read_text(encoding="utf-8"))
             expected_sha = str(lock.get("contract_sha256", "") or "")
+            if _strict_enabled() and self._budget_contract_version == _PUBLIC_DRAW_BUDGET:
+                if (
+                    lock.get("schema_version") != "rng_budget_contract_lock_v1"
+                    or lock.get("contract_version") != self._budget_contract_version
+                ):
+                    _det_fail("DET_RNG_BUDGET_CONTRACT_LOCK_MISMATCH", "public_contract_version")
             if expected_sha != self._budget_contract_sha256 and _strict_enabled():
                 _det_fail(
                     "DET_RNG_BUDGET_CONTRACT_LOCK_MISMATCH",
                     f"expected_sha={expected_sha} got_sha={self._budget_contract_sha256}",
                 )
+        except DeterminismViolationError:
+            raise
         except Exception as e:
             if _strict_enabled():
                 _det_fail("DET_RNG_BUDGET_CONTRACT_LOCK_INVALID", f"path={lock_path} err={type(e).__name__}:{e}")
@@ -1397,6 +1448,12 @@ class RNGManager:
                 k = str(raw[4:])
                 if k not in c and _strict_enabled():
                     _det_fail("DET_RNG_BUDGET_CONTEXT_MISSING", f"label={label} ctx_key={k}")
+                if (
+                    self._budget_contract_version == _PUBLIC_DRAW_BUDGET
+                    and _strict_enabled()
+                    and (type(c.get(k)) is not int or c[k] < 0)
+                ):
+                    _det_fail("DET_RNG_BUDGET_CONTEXT_INVALID", f"label={label} ctx_key={k}")
                 out[str(key)] = int(c.get(k, 0))
                 continue
             if _strict_enabled():
@@ -1469,10 +1526,7 @@ class RNGManager:
     def _ensure_stream(self, name: str) -> _StreamStateV2:
         nm = self._resolve_stream_name(name)
         if nm not in self._ALLOWED_STREAMS:
-            if _strict_enabled():
-                _det_fail('DET_RNG_UNKNOWN_STREAM', f'stream={nm}')
-            # non-strict: map unknown to policy to avoid explosions in exploratory runs
-            nm = 'policy'
+            _det_fail('DET_RNG_UNKNOWN_STREAM', f'stream={nm}')
         if nm in self._streams:
             return self._streams[nm]
         if self._registry_frozen and _strict_enabled():
@@ -1487,9 +1541,12 @@ class RNGManager:
 
         # Underlying RNGs
         if nm == 'mutation':
-            # Keep existing forensic TracedRandom behavior for the old evolution stream.
+            # random.Random consumes all integer bits. Only explicit historical
+            # reconstruction uses the original folded domain seed.
+            if self.mutation_py_derivation == MUTATION_PY_FOLDED_U32:
+                py_seed = (py_seed ^ (py_seed >> 32)) & 0xFFFFFFFF
             inner_py = TracedRandom(
-                int((py_seed ^ (py_seed >> 32)) & 0xFFFFFFFF),
+                int(py_seed),
                 name=f'{nm}_py',
                 ledger_enabled=bool(getattr(self, '_evopy_ledger_enabled', False) or _EVOPY_LEDGER_ENABLED),
                 ledger_failfast=bool(_EVOPY_LEDGER_FAILFAST),
@@ -1531,9 +1588,9 @@ class RNGManager:
                     g = _call_original_if_patched(torch, 'Generator', device=dev)
                     g.manual_seed(int(_seed_for_domain(stream_seed, 'torch', dev)))
                     torch_cuda[dev] = TrackedTorchRNG(g, index_ref=idx_ref, key=f'{nm}.torch_cuda.{dev}')
-        except Exception:
-            # torch missing or CPU-only; ok
-            pass
+        except Exception as error:
+            if _strict_enabled():
+                _det_fail("DET_RNG_STREAM_INIT_FAILED", f"stream={nm}: {error}")
 
         st = _StreamStateV2(name=nm, stream_seed=int(stream_seed), py=py, np=ng, torch_cpu=torch_cpu, torch_cuda=torch_cuda)
         self._streams[nm] = st
@@ -1637,6 +1694,7 @@ class RNGManager:
             'schema_version': 'rng_snapshot_v2',
             'generation_index': int(generation_index) if generation_index is not None else None,
             'global_seed': int(self.global_seed),
+            'mutation_py_derivation': self.mutation_py_derivation,
             'device_list': self._device_list(),
             'streams': {},
         }
@@ -1667,85 +1725,103 @@ class RNGManager:
         return snap
 
     def apply_snapshot_dict(self, snapshot: Dict[str, Any]) -> None:
-        """Restore rng_snapshot_v2.
+        """Restore v2 in place, retaining every stream handle held by callers.
 
-        Accepts older snapshot dicts best-effort, but strict mode enforces schema.
+        A malformed later stream must not leave earlier streams advanced or
+        partially rewound. Only historical, non-strict inputs may omit fields.
         """
         if not isinstance(snapshot, dict):
-            return
-
-        schema = str(snapshot.get('schema_version', '') or '')
-        if schema and schema != 'rng_snapshot_v2' and _strict_enabled():
-            _det_fail('DET_RNG_SNAPSHOT_SCHEMA_MISMATCH', f'schema={schema}')
-
-        streams = snapshot.get('streams', {})
+            _det_fail("DET_RNG_SNAPSHOT_SCHEMA_MISMATCH", "expected object")
+        schema = snapshot.get("schema_version")
+        current = schema == "rng_snapshot_v2"
+        if not current and (_strict_enabled() or schema not in (None, "rng_snapshot_v1")):
+            _det_fail("DET_RNG_SNAPSHOT_SCHEMA_MISMATCH", f"schema={schema}")
+        streams = snapshot.get("streams")
         if not isinstance(streams, dict):
-            if _strict_enabled():
-                _det_fail('DET_RNG_SNAPSHOT_SCHEMA_MISMATCH', 'missing_streams')
-            return
+            _det_fail("DET_RNG_SNAPSHOT_SCHEMA_MISMATCH", "missing_streams")
+        unknown = set(streams) - set(self._ALLOWED_STREAMS)
+        if unknown and (current or any(name not in self._ALIASES for name in unknown)):
+            _det_fail("DET_RNG_UNKNOWN_STREAM", f"streams={sorted(map(str, unknown))}")
+        if current:
+            if set(streams) != set(self._ALLOWED_STREAMS):
+                _det_fail("DET_RNG_SNAPSHOT_SCHEMA_MISMATCH", "incomplete stream set")
+            if snapshot.get("device_list") != self._device_list():
+                _det_fail("DET_RNG_SNAPSHOT_STATE_INVALID", "device list mismatch")
+            derivation = snapshot.get("mutation_py_derivation", MUTATION_PY_FOLDED_U32)
+            if derivation not in (MUTATION_PY_U64, MUTATION_PY_FOLDED_U32):
+                _det_fail("DET_RNG_SNAPSHOT_STATE_INVALID", "unknown mutation seed derivation")
+            if type(snapshot.get("global_seed")) is not int:
+                _det_fail("DET_RNG_SNAPSHOT_STATE_INVALID", "missing or invalid global_seed")
 
-        for raw_name, payload in streams.items():
-            nm = self._resolve_stream_name(str(raw_name))
-            if nm not in self._ALLOWED_STREAMS:
-                if _strict_enabled():
-                    _det_fail('DET_RNG_UNKNOWN_STREAM', f'stream={nm}')
-                continue
-            if not isinstance(payload, dict):
-                continue
+        before = self.capture_snapshot()
+        previous_indices = self.indices_snapshot()
+        try:
+            self._restore_streams(streams, current=current)
+            if current:
+                # Detect values silently coerced by Python, NumPy or Torch.
+                restored = self.capture_snapshot()["streams"]
+                if json.dumps(restored, sort_keys=True, allow_nan=False) != json.dumps(
+                    streams, sort_keys=True, allow_nan=False
+                ):
+                    raise ValueError("stream state did not round-trip exactly")
+                # A snapshot's full generator state always wins over construction
+                # seeds. Preserve its derivation for evidence and future captures.
+                self.global_seed = snapshot["global_seed"]
+                self.mutation_py_derivation = derivation
+                for name, stream in self._streams.items():
+                    stream.stream_seed = _seed_for_stream(self.global_seed, name)
+        except Exception as error:
+            try:
+                self._restore_streams(before["streams"], current=True)
+            finally:
+                self._indices.clear()
+                self._indices.update(previous_indices)
+            _det_fail("DET_RNG_SNAPSHOT_STATE_INVALID", f"restore: {error}")
 
-            st = self._ensure_stream(nm)
-            # indices
-            idxp = payload.get('indices', {})
-            if isinstance(idxp, dict):
-                try:
-                    self._indices[f'{nm}.py'] = int(idxp.get('py', 0) or 0)
-                    self._indices[f'{nm}.np'] = int(idxp.get('np', 0) or 0)
-                    self._indices[f'{nm}.torch_cpu'] = int(idxp.get('torch_cpu', 0) or 0)
-                    tc = idxp.get('torch_cuda', {})
-                    if isinstance(tc, dict):
-                        for dev, v in tc.items():
-                            self._indices[f'{nm}.torch_cuda.{dev}'] = int(v or 0)
-                except Exception:
-                    if _strict_enabled():
-                        _det_fail('DET_RNG_SNAPSHOT_STATE_INVALID', f'bad_indices stream={nm}')
-
-            # states
-            stp = payload.get('states', payload)  # allow earlier shape
-            if isinstance(stp, dict):
-                try:
-                    py_state = stp.get('py_state', None)
-                    if py_state is not None:
-                        st.py._setstate(_norm_py_state_from_jsonable(py_state))
-                except Exception:
-                    if _strict_enabled():
-                        _det_fail('DET_RNG_SNAPSHOT_STATE_INVALID', f'py stream={nm}')
-
-                try:
-                    np_state = stp.get('np_state', None)
-                    if np_state is not None:
-                        st.np._set_bitgen_state(np_state)
-                except Exception:
-                    if _strict_enabled():
-                        _det_fail('DET_RNG_SNAPSHOT_STATE_INVALID', f'np stream={nm}')
-
-                # torch
-                try:
-                    if st.torch_cpu is not None:
-                        st.torch_cpu._set_state_hex(str(stp.get('torch_cpu_state', '') or ''))
-                except Exception:
-                    if _strict_enabled():
-                        _det_fail('DET_RNG_SNAPSHOT_STATE_INVALID', f'torch_cpu stream={nm}')
-
-                try:
-                    tcs = stp.get('torch_cuda_state', {})
-                    if isinstance(tcs, dict):
-                        for dev, hx in tcs.items():
-                            tg = st.torch_cuda.get(str(dev))
-                            if tg is not None:
-                                tg._set_state_hex(str(hx or ''))
-                except Exception:
-                    if _strict_enabled():
-                        _det_fail('DET_RNG_SNAPSHOT_STATE_INVALID', f'torch_cuda stream={nm}')
+    def _restore_streams(self, streams: Dict[str, Any], *, current: bool) -> None:
+        for name, payload in streams.items():
+            stream = self._ensure_stream(name)
+            if not isinstance(payload, dict) or (current and payload.get("stream_id") != name):
+                raise ValueError(f"invalid stream record: {name}")
+            indices = payload.get("indices", {})
+            states = payload.get("states", payload)
+            if not isinstance(indices, dict) or not isinstance(states, dict):
+                raise ValueError(f"invalid stream indices/states: {name}")
+            cuda_indices = indices.get("torch_cuda", {})
+            cuda_states = states.get("torch_cuda_state", {})
+            if current and (
+                set(cuda_indices) != set(stream.torch_cuda) or
+                set(cuda_states) != set(stream.torch_cuda)
+            ):
+                raise ValueError(f"CUDA stream inventory mismatch: {name}")
+            for domain in ("py", "np", "torch_cpu"):
+                value = indices[domain] if current else indices.get(domain, 0)
+                if type(value) is not int or value < 0:
+                    raise ValueError(f"invalid counter: {name}.{domain}")
+                self._indices[f"{stream.name}.{domain}"] = value
+            for device, value in cuda_indices.items():
+                if type(value) is not int or value < 0:
+                    raise ValueError(f"invalid CUDA counter: {name}.{device}")
+                self._indices[f"{stream.name}.torch_cuda.{device}"] = value
+            if current or "py_state" in states:
+                py_state = _norm_py_state_from_jsonable(states["py_state"])
+                if current:
+                    version, words, gaussian = py_state
+                    if (
+                        type(version) is not int or version != 3 or len(words) != 625
+                        or any(type(word) is not int or not 0 <= word <= 0xffffffff for word in words)
+                        or words[-1] > 624
+                        or (gaussian is not None and
+                            (type(gaussian) is not float or not math.isfinite(gaussian)))
+                    ):
+                        raise ValueError(f"invalid MT state: {name}")
+                stream.py._setstate(py_state)
+            if current or "np_state" in states:
+                stream.np._set_bitgen_state(states["np_state"])
+            if stream.torch_cpu is not None and (current or states.get("torch_cpu_state")):
+                stream.torch_cpu._set_state_hex(states["torch_cpu_state"])
+            for device, state in cuda_states.items():
+                stream.torch_cuda[device]._set_state_hex(state)
 
     # -----------------------------
     # FDP v3 compatibility hooks

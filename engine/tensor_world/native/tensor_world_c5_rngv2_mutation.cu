@@ -1,5 +1,6 @@
 #include "../../tw_rngv2/native/tw_rngv2.cuh"
 
+#include "../../tw_rngv2/native/launch_guard.cuh"
 #include <cuda_runtime.h>
 #include <torch/extension.h>
 
@@ -142,15 +143,25 @@ std::vector<torch::Tensor> tensor_world_c5_rngv2_mutate_cuda(
     uint64_t namespace_key,
     int64_t semantic_epoch
 ) {
-    const int64_t count = world.size(0);
+    namespace launch = tw_rngv2::launch;
+    const auto count = launch::batch(world, 1);
+    const auto device = world.device();
+    TORCH_CHECK(semantic_epoch >= 0 && semantic_epoch <= 65535, "semantic_epoch must fit uint16");
+    launch::check(world, "world", device, torch::kUInt32, count);
+    launch::check(tick, "tick", device, torch::kUInt64, count);
+    launch::check(subject, "subject", device, torch::kUInt64, count);
+    launch::check(parent_genes, "parent_genes", device, torch::kFloat64, count, 8);
+    launch::check(mate_genes, "mate_genes", device, torch::kFloat64, count, 8);
+    launch::check(parent_rate, "parent_rate", device, torch::kFloat64, count);
+    launch::check(mate_rate, "mate_rate", device, torch::kFloat64, count);
+    const c10::cuda::CUDAGuard guard(device);
+    const auto stream = c10::cuda::getCurrentCUDAStream(device.index()).stream();
     auto child_genes = torch::empty({count, 8}, parent_genes.options());
     auto child_rate = torch::empty({count}, parent_rate.options());
     auto retries = torch::empty({count, 8}, world.options().dtype(torch::kInt32));
     auto status = torch::empty({count}, world.options().dtype(torch::kInt32));
-    const int threads = 128;
-    const int blocks = static_cast<int>((count + threads - 1) / threads);
     if (count > 0) {
-        mutate_kernel<<<blocks, threads>>>(
+        mutate_kernel<<<launch::blocks(count), launch::threads, 0, stream>>>(
             world.data_ptr<uint32_t>(),
             tick.data_ptr<uint64_t>(),
             subject.data_ptr<uint64_t>(),
@@ -166,6 +177,7 @@ std::vector<torch::Tensor> tensor_world_c5_rngv2_mutate_cuda(
             retries.data_ptr<int32_t>(),
             status.data_ptr<int32_t>()
         );
+        C10_CUDA_KERNEL_LAUNCH_CHECK();
     }
     return {child_genes, child_rate, retries, status};
 }

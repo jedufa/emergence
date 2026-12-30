@@ -132,8 +132,7 @@ def reconstruct_compact_birth_genome_v1(
     pre_trait = [0] * 32
     child_policy = [0] * 224
     child_trait = [0] * 32
-    changes: list[dict[str, Any]] = []
-    mutation_origin_count = 0
+    attempts: list[dict[str, Any]] = []
     saturated_noop_count = 0
     for linked_locus in range(128):
         block = linked_locus // 8
@@ -176,10 +175,9 @@ def reconstruct_compact_birth_genome_v1(
             after = max(minimum, min(maximum, before + direction * mutation_step))
             child[index] = after
             if direction:
-                mutation_origin_count += 1
                 saturated = after == before
                 saturated_noop_count += int(saturated)
-                changes.append(
+                attempts.append(
                     {
                         "domain": domain,
                         "locus": locus,
@@ -192,13 +190,18 @@ def reconstruct_compact_birth_genome_v1(
                         "saturated_noop": saturated,
                     }
                 )
+    # The wire format records accepted mutation draws, including saturation.
+    # An origin requires an actual difference from the inherited allele.
+    changes = [record for record in attempts if not record["saturated_noop"]]
     return {
-        "schema_version": "eiel_compact_birth_genome_reconstruction_v1",
+        "schema_version": "eiel_compact_birth_genome_reconstruction_v2",
         "birth_provenance_encoding": COMPACT_SCIENCE_BIRTH_PROVENANCE_ENCODING_V1,
         "recombination_choice_u32le": recombination,
         "pre_mutation_genome": {"policy": pre_policy, "trait": pre_trait},
         "child_genome": {"policy": child_policy, "trait": child_trait},
-        "mutation_origin_count": mutation_origin_count,
+        "mutation_attempt_count": len(attempts),
+        "attempted_alleles": attempts,
+        "mutation_origin_count": len(changes),
         "changed_alleles": changes,
         "saturated_noop_count": saturated_noop_count,
     }

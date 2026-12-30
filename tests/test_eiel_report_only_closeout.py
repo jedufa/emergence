@@ -375,3 +375,35 @@ def test_terminal_relay_uses_live_proc_probe_without_self_fd_false_positive(fixt
     assert len(result["removed_links"]) == 1
     assert not any(path.is_symlink() for path in source_view_paths)
     assert [path.read_bytes() for path in source_files] == original_bytes
+
+
+def test_headings_in_code_are_not_evidence(fixture):
+    fixture['report_markdown'] = '```md\n' + REPORT + '```\n'
+    with pytest.raises(retirement.RootRetirementError, match='nonempty Inputs'):
+        module.closeout_report_only_run_v1(**fixture, apply=True)
+    assert fixture['roots'][0].is_dir()
+
+
+def test_oversized_completion_preserves_source(fixture):
+    fixture['report_markdown'] += 'x' * (1024 * 1024 - 512)
+    with pytest.raises(retirement.RootRetirementError, match='budget'):
+        module.closeout_report_only_run_v1(**fixture, apply=True)
+    assert fixture['roots'][0].is_dir()
+
+
+@pytest.mark.parametrize("prepared", [False, True])
+def test_unverified_source_leaves_even_temporary_canopy_links_intact(fixture, monkeypatch, prepared):
+    _, sources, links = _terminal_relay(fixture, monkeypatch)
+    if prepared:
+        module.closeout_report_only_run_v1(**fixture, apply=False)
+    (sources[0].parent / "run_passport.json").write_text("{}")
+    with pytest.raises(retirement.RootRetirementError, match="required lifecycle authority missing"):
+        module.closeout_report_only_run_v1(**fixture, apply=True)
+    assert links[0].is_symlink() and links[0].resolve() == sources[0]
+
+
+def test_new_retirement_condition_requires_implementation(fixture, monkeypatch):
+    monkeypatch.setattr(retirement, "REQUIRED_PREDICATES", (*retirement.REQUIRED_PREDICATES, "new"))
+    with pytest.raises(retirement.RootRetirementError):
+        module.closeout_report_only_run_v1(**fixture, apply=True)
+    assert fixture["roots"][0].exists()

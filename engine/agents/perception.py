@@ -625,9 +625,13 @@ def apply_perception_masks(
     sim_cfg: Any,
 ) -> None:
     """Apply deterministic in-place perception masks to fixed-shape observations."""
-    if local.size <= 0:
-        return
     agents_list = list(agents)
+    rows = len(agents_list)
+    if (
+        local.ndim != 2 or local.shape[0] != rows
+        or energy_norm.shape != (rows,) or health_norm.shape != (rows,)
+    ):
+        raise ValueError("perception inputs must have one row per agent")
     if not agents_list:
         return
     max_radius = int(max(1, getattr(env_cfg, "view_radius", DEFAULT_SENSOR_RADIUS)))

@@ -2,10 +2,12 @@
 
 #include <ATen/cuda/CUDAContext.h>
 #include <c10/cuda/CUDAException.h>
+#include <c10/cuda/CUDAGuard.h>
 #include <cuda_runtime.h>
 
 #include "cuda_architecture_b_flattened_birth_identity_v2.cuh"
 
+#include <cmath>
 #include <cstdint>
 #include <vector>
 
@@ -230,17 +232,22 @@ std::vector<torch::Tensor> tensor_world_c4_identity_preflight_cuda(
     TORCH_CHECK(slot_to_agent_id.dim() == 2, "C4 identity state must be rank two");
     const int64_t batch = slot_to_agent_id.size(0);
     const int64_t capacity = slot_to_agent_id.size(1);
-    TORCH_CHECK(batch > 0 && capacity > 0, "C4 identity dimensions must be positive");
+    TORCH_CHECK(batch > 0 && batch <= INT32_MAX && capacity > 0,
+        "C4 identity dimensions outside launch bounds");
     TORCH_CHECK(agent_grid.dim() == 3, "agent_grid must be rank three");
     const int64_t grid_height = agent_grid.size(1);
     const int64_t grid_width = agent_grid.size(2);
     check_inputs(inputs, batch, capacity, grid_height, grid_width);
+    TORCH_CHECK(grid_height > 0 && grid_width > 0, "C4 identity grid must not be empty");
+    const c10::cuda::CUDAGuard guard(slot_to_agent_id.device());
     TORCH_CHECK(
         parent_energy_share >= 0.0 && parent_energy_share <= 1.0,
         "parent_energy_share must be in [0, 1]");
-    TORCH_CHECK(minimum_energy_buffer >= 0.0, "minimum_energy_buffer must be nonnegative");
-    TORCH_CHECK(start_health >= 0.0f, "start_health must be nonnegative");
-    TORCH_CHECK(cooldown_steps >= 0 && generation >= 0 && tick >= 0,
+    TORCH_CHECK(std::isfinite(minimum_energy_buffer) && minimum_energy_buffer >= 0.0, "minimum_energy_buffer must be nonnegative");
+    TORCH_CHECK(std::isfinite(start_health) && start_health >= 0.0f, "start_health must be nonnegative");
+    TORCH_CHECK(cooldown_steps >= 0 && cooldown_steps <= INT32_MAX
+                && generation >= 0 && generation <= INT32_MAX
+                && tick >= 0 && tick <= INT32_MAX,
                 "C4 identity scalar configuration is invalid");
 
     auto options_i64 = slot_to_agent_id.options().dtype(torch::kInt64);
@@ -259,7 +266,7 @@ std::vector<torch::Tensor> tensor_world_c4_identity_preflight_cuda(
         static_cast<unsigned int>(batch),
         1,
         0,
-        at::cuda::getDefaultCUDAStream(slot_to_agent_id.device().index())>>>(
+        at::cuda::getCurrentCUDAStream(slot_to_agent_id.device().index())>>>(
         slot_to_agent_id.data_ptr<int64_t>(),
         alive_mask.data_ptr<bool>(),
         agent_grid.data_ptr<int32_t>(),

@@ -29,7 +29,7 @@ def test_mem_max_24_selects_memory_capable_gru_focal(tmp_path: Path) -> None:
 def test_mem_max_24_mid_generation_continuation_executes_env_and_consequence(tmp_path: Path) -> None:
     _sim, snap = _snapshot(tmp_path)
     result = execute_mid_generation_branch_continuation(
-        snap["snapshot_path"],
+        snap["snapshot_path"], trusted_sha256=snap["snapshot_sha256"],
         forced_correct_target=1,
         focal_agent_id=2,
         label="test_gru_target_a",
@@ -49,20 +49,20 @@ def test_mem_max_24_mid_generation_continuation_executes_env_and_consequence(tmp
 
 def test_mem_max_24_exact_gru_pair_and_controls(tmp_path: Path) -> None:
     _sim, snap = _snapshot(tmp_path)
-    normal = execute_exact_mid_generation_pair(snap["snapshot_path"], focal_agent_id=2, label="normal_gru")
+    normal = execute_exact_mid_generation_pair(snap["snapshot_path"], trusted_sha256=snap["snapshot_sha256"], focal_agent_id=2, label="normal_gru")
     ablated = execute_exact_mid_generation_pair(
-        snap["snapshot_path"],
+        snap["snapshot_path"], trusted_sha256=snap["snapshot_sha256"],
         focal_agent_id=2,
         memory_ablated=True,
         label="ablated_gru",
     )
     cue_off = execute_exact_mid_generation_pair(
-        snap["snapshot_path"],
+        snap["snapshot_path"], trusted_sha256=snap["snapshot_sha256"],
         focal_agent_id=2,
         cue_enabled=False,
         label="cue_off_gru",
     )
-    mlp = execute_exact_mid_generation_pair(snap["snapshot_path"], focal_agent_id=3, label="mlp_control")
+    mlp = execute_exact_mid_generation_pair(snap["snapshot_path"], trusted_sha256=snap["snapshot_sha256"], focal_agent_id=3, label="mlp_control")
 
     assert normal["hidden_state_separation"] == 1.0
     assert normal["logit_divergence"] == 1.0
@@ -70,3 +70,28 @@ def test_mem_max_24_exact_gru_pair_and_controls(tmp_path: Path) -> None:
     assert cue_off["logit_divergence"] == 0.0
     assert mlp["hidden_state_separation"] == 0.0
     assert normal["chosen_action_differs"] is False
+
+
+def test_mem_max_24_current_and_archive_epochs_are_distinct(tmp_path: Path) -> None:
+    from copy import copy
+    from dataclasses import asdict
+    from simulation.metrics_pkg.lineage import _scenario_config_hash
+    from simulation.rng_manager import MUTATION_PY_FOLDED_U32, MUTATION_PY_U64
+    from simulation.runner_pkg.runner_config import SimConfig
+
+    new = _make_sim(tmp_path / "new", historical=False)
+    old = _make_sim(tmp_path / "old")
+    assert deterministic_focal_policy_sample(new)["agents"][0]["effective_memory_dim"] == 8
+    assert deterministic_focal_policy_sample(old)["agents"][0]["effective_memory_dim"] == 16
+    for runner, epoch in ((new, MUTATION_PY_U64), (old, MUTATION_PY_FOLDED_U32)):
+        assert runner.sim_cfg.mutation_py_derivation == epoch
+        assert runner.rng_manager.capture_snapshot()["mutation_py_derivation"] == epoch
+    assert SimConfig().mutation_py_derivation == MUTATION_PY_U64
+    assert "mutation_py_derivation" not in asdict(SimConfig())
+    # Hold the run path and all other fields fixed when testing hash coverage.
+    same_input = copy(new.sim_cfg)
+    current_hash = _scenario_config_hash(same_input)
+    assert current_hash is not None
+    same_input.mutation_py_derivation = MUTATION_PY_FOLDED_U32
+    assert _scenario_config_hash(same_input) != current_hash
+    assert _scenario_config_hash(new.sim_cfg) == current_hash

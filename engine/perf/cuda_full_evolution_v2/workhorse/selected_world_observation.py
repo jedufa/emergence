@@ -19,7 +19,11 @@ import stat
 import struct
 from typing import Any, Final
 
-from .contract import FullEvolutionCudaWorkhorseContractV2, canonical_sha256
+from .contract import (
+    WORKHORSE_RNG_EPOCH_V2,
+    FullEvolutionCudaWorkhorseContractV2,
+    canonical_sha256,
+)
 from .continuation import validate_workhorse_indexed_continuation_result_v2
 from .indexed_checkpoint import inspect_workhorse_indexed_checkpoint_set_v1
 from .layout import WorkhorseFieldV2, workhorse_layout_v2
@@ -277,7 +281,7 @@ def _world_observation(
         header[0] != world_uid
         or header[1] != contract.start_next_tick + contract.total_ticks
         or header[4] != 0
-        or header[14] != 4
+        or header[14] != WORKHORSE_RNG_EPOCH_V2
     ):
         _fail("selected-world host observation has another identity/frontier")
     alive = fields["alive"]
@@ -371,9 +375,8 @@ def _world_observation(
             }
         )
     counters = {name: header[index] for name, index in _HEADER_COUNTERS}
-    if header[20]:
-        counters["delayed_damage_units"] = header[21]
-        counters["empty_gather_count"] = header[22]
+    counters["delayed_damage_units"] = header[21]
+    counters["empty_gather_count"] = header[22]
     site_totals = {f"{name}_total": sum(fields[name]) for name in _SITE_FIELDS}
     occupied_site_count = sum(value != 0xFFFFFFFF for value in fields["occupancy"])
     body = {
@@ -531,11 +534,17 @@ def _build_observation(
     if not isinstance(control, Mapping):
         _fail("selected-world observation lacks authenticated control readback")
     header = struct.unpack_from("<32Q", state)
-    if header[20] or "effects_mask" in (control.get("ordered_native_fields") or ()):
-        if not header[20] or control.get("readback_native_rows") != [
-            [header[24], header[25], header[20]]
-        ]:
-            _fail("selected-world V2 state disagrees with control readback")
+    expected_fields = ["mutation_threshold_u16", "resource_multiplier_q16"]
+    expected_row = [header[24], header[25]]
+    if header[20]:
+        expected_fields.append("effects_mask")
+        expected_row.append(header[20])
+    if (
+        header[26] != 1
+        or control.get("ordered_native_fields") != expected_fields
+        or control.get("readback_native_rows") != [expected_row]
+    ):
+        _fail("selected-world state disagrees with control readback")
     control_projection = {
         "control_contract_sha256": control.get("control_contract_sha256"),
         "applied_next_absolute_tick": control.get("applied_next_absolute_tick"),

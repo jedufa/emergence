@@ -53,6 +53,9 @@ _STATUS_NAMES: Final[dict[int, str]] = {
     7: "invalid_predicate",
     8: "invalid_predicate_source",
     9: "host_tape_exhausted",
+    10: "invalid_operation_count",
+    11: "invalid_cursor",
+    12: "invalid_counter",
 }
 _GAUSSIAN_STRATEGIES: Final[dict[str, int]] = {
     "disabled": 0,

@@ -42,7 +42,7 @@ def philox4x32_10(
 ) -> tuple[int, int, int, int]:
     """Return official Philox4x32-R output words (lane0..lane3)."""
 
-    if rounds < 0 or rounds > 16:
+    if type(rounds) is not int or not 0 <= rounds <= 16:
         raise ValueError("Philox rounds must be in 0..16")
     ctr = (
         int(counter[0]) & _MASK32,

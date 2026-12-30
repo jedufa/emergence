@@ -53,7 +53,7 @@ PIPELINE_PROBE: Final[Path] = (
 FIXTURE_SOURCE: Final[Path] = ROOT / "tests/test_eiel_compact_summary_cpu.py"
 MODULE_NAME: Final[str] = "eiel_cuda_compact_summary_boundary_v1"
 PLANE_NAMES: Final[tuple[str, ...]] = torch_abi.PLANE_NAMES
-RESULT_BYTES: Final[int] = 208
+RESULT_BYTES: Final[int] = 456
 
 TYPED_FIELDS: Final[tuple[str, ...]] = (
     "event_type",
@@ -90,17 +90,6 @@ TYPED_DTYPES: Final[tuple[torch.dtype, ...]] = (
     torch.int32,
     torch.int8,
     torch.float32,
-)
-CURSOR_FIELDS: Final[tuple[str, ...]] = (
-    "active_event_count",
-    "typed_active_count",
-    "tape_active_count",
-    "event_cursor",
-    "cursor_start",
-    "cursor_pre_turnover",
-    "cursor_end",
-    "authoritative_cursor",
-    "event_row_count",
 )
 IDENTITY_FIELDS: Final[tuple[str, ...]] = (
     "active_agent_count",
@@ -278,8 +267,12 @@ def _reduction_inputs(
     generation: int,
     device: torch.device,
     *,
+    generations: int,
     malformed_cursor_cell: int | None = None,
-) -> tuple[list[torch.Tensor], list[torch.Tensor], torch.Tensor, list[torch.Tensor]]:
+) -> tuple[
+    list[torch.Tensor], torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor,
+    torch.Tensor, list[torch.Tensor],
+]:
     cells = 3
     capacity = 2
     rows = [_event(1 if generation == 0 else 4, generation=generation, cell=cell) for cell in range(cells)]
@@ -289,14 +282,18 @@ def _reduction_inputs(
         for cell, row in enumerate(rows):
             values[cell, 0] = row[field]
         typed.append(values.to(device=device))
-    cursors = {field: [1, 1, 1] for field in CURSOR_FIELDS}
-    cursors["cursor_start"] = [0, 0, 0]
+    active_count = torch.ones(cells, dtype=torch.int64, device=device)
     if malformed_cursor_cell is not None:
-        cursors["typed_active_count"][malformed_cursor_cell] = 0
-    cursor_tensors = [
-        torch.tensor(cursors[field], dtype=torch.int64, device=device)
-        for field in CURSOR_FIELDS
-    ]
+        active_count[malformed_cursor_cell] = 0
+    summary = torch.zeros((generations, cells, 31), dtype=torch.float64, device=device)
+    summary[generation, :, 0] = generation
+    summary[generation, :, 2:4] = 1
+    summary[generation, :, 6 if generation == 0 else 7] = 1
+    decisions = torch.zeros((cells, 1), dtype=torch.int64, device=device)
+    reasons = torch.zeros((cells, 1, 10), dtype=torch.int64, device=device)
+    if generation == 0:
+        decisions[:, 0] = 1
+        reasons[:, 0, 0] = 1
     active_rows: list[list[int]] = []
     counts = [1, 2, 3]
     next_ids: list[int] = []
@@ -311,7 +308,7 @@ def _reduction_inputs(
         torch.tensor(next_ids, dtype=torch.int64, device=device),
         torch.tensor([4 - count for count in counts], dtype=torch.int64, device=device),
     ]
-    return typed, cursor_tensors, active_ids, identity
+    return typed, active_count, summary, decisions, reasons, active_ids, identity
 
 
 def _checkpoint_inputs(
@@ -356,8 +353,9 @@ def _invoke(
     checkpoint_fault: int = 0,
 ) -> dict[str, Any]:
     device = runtime["producer_status"].device
-    typed, cursors, active_ids, identity = _reduction_inputs(
-        generation, device, malformed_cursor_cell=malformed_cursor_cell
+    reduction_inputs = _reduction_inputs(
+        generation, device, generations=runtime["reduction"].shape[0],
+        malformed_cursor_cell=malformed_cursor_cell,
     )
     if checkpoint_count:
         fields, modes, capacities, alive, active = _checkpoint_inputs(generation, device)
@@ -365,10 +363,7 @@ def _invoke(
         fields, modes, capacities, alive, active = [], [], [], [], []
     return dict(
         module.run_into(
-            typed,
-            cursors,
-            active_ids,
-            identity,
+            *reduction_inputs,
             4,
             fields,
             modes,

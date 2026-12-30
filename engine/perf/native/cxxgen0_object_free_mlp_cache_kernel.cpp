@@ -42,11 +42,20 @@ extern "C" int cxxgen0_object_free_mlp_cache_execute_v1(
     if (agents < 0 || obs_cols < 0 || hidden <= 0 || actions <= 0 || stride <= 0) {
         return 2;
     }
+    // Row and action IDs are int32. Bound the six square gate blocks
+    // and all byte offsets before any allocation or pointer arithmetic.
+    if (agents > INT32_MAX || obs_cols > INT32_MAX || hidden > INT32_MAX / 4
+        || actions > INT32_MAX || stride > INT32_MAX
+        || agents > INT64_MAX / 4 / stride / actions
+        || (obs_cols && agents > INT64_MAX / 4 / obs_cols)) {
+        return 2;
+    }
     if (actions < 7) {
         return 3;
     }
 
     const int64_t pack_width = hidden * obs_cols + hidden + hidden * hidden + hidden + actions * hidden + actions;
+    if (agents > INT64_MAX / 4 / pack_width) return 2;
     std::vector<float> h1(static_cast<size_t>(hidden), 0.0f);
     std::vector<float> h2(static_cast<size_t>(hidden), 0.0f);
     std::vector<float> logits(static_cast<size_t>(actions), 0.0f);
@@ -74,7 +83,7 @@ extern "C" int cxxgen0_object_free_mlp_cache_execute_v1(
         }
 
         const int32_t slot = slots[i];
-        if (slot < 0) {
+        if (slot < 0 || slot >= agents) {
             return 11;
         }
         const float* pack = mlp_pack + static_cast<int64_t>(slot) * pack_width;

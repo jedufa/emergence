@@ -20,6 +20,7 @@ import numpy as np
 import torch
 
 from engine.env.env_config import EnvConfig
+from engine.env.wdl_dropout import WDL_DROPOUT_ALGORITHM
 from engine.evolution.population_pkg.population_config import PopConfig
 from engine.evolution.diploid_inheritance_v1 import (
     DIPLOID_INHERITANCE_PROFILE,
@@ -1875,14 +1876,11 @@ def _configure_eed_overlay_v1(
     env_cfg.max_food = 0
     env_cfg.patch_scent_gather_emit = 0.0
     env_cfg.patch_waste_consume_emit = 0.0
-    if execution_backend == "cpu_native":
-        env_cfg.respec0b_resource_specialization_enable = False
-        env_cfg.respec0b_resource_class_mode = ""
-        env_cfg.respec0b_resource_equalized_sham_enable = False
-    else:
-        env_cfg.respec0b_resource_specialization_enable = True
-        env_cfg.respec0b_resource_class_mode = "vertical_split_ab"
-        env_cfg.respec0b_resource_equalized_sham_enable = False
+    # CPU source preparation must describe the same ecology as CUDA, even
+    # while production admission for integrated EED execution is closed.
+    env_cfg.respec0b_resource_specialization_enable = True
+    env_cfg.respec0b_resource_class_mode = "vertical_split_ab"
+    env_cfg.respec0b_resource_equalized_sham_enable = False
     env_cfg.eed_resource_impact_enable = True
     env_cfg.eed_resource_impact_apply_enable = impact_applied
     env_cfg.eed_ecology_frozen_enable = ecology_frozen
@@ -2038,6 +2036,7 @@ def _configure_wdl_overlay_v1(
         "event_period_steps": env_cfg.wdl_delayed_hazard_event_period_steps,
         "radius": env_cfg.wdl_delayed_hazard_radius,
         "observation_dropout_rate": env_cfg.wdl_delayed_hazard_observation_dropout_rate,
+        "observation_dropout_algorithm": WDL_DROPOUT_ALGORITHM,
         "primitive_controls": primitive_controls,
     }
 

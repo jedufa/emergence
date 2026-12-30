@@ -58,7 +58,7 @@ def _projection() -> dict[str, object]:
     }
 
 
-def _write(projection: dict[str, object], destination: Path) -> str:
+def _write(projection: dict[str, object], destination: Path, **options) -> str:
     return write_acs_native_streamed_checkpoint(
         projection,
         destination,
@@ -72,6 +72,7 @@ def _write(projection: dict[str, object], destination: Path) -> str:
         architecture_b_identity={"snapshot": "one"},
         observer_continuation={"cursor": 1},
         chunk_bytes=7,
+        **options,
     )
 
 
@@ -341,3 +342,87 @@ def test_native_and_legacy_publications_preserve_logical_digest_layers(
     assert packed["header"]["cell_id"] == "cell-0"
     assert packed["header"]["generation"] == 4
     assert packed["architecture_b_identity"]["snapshot_digest_sha256"] == expected_digest
+
+
+def _group():
+    return native_checkpoint.NativeCaptureGroupSession(
+        cell_ids=("cell-0",), group_start=0, chunk_bytes=7,
+        cuda=False, require_native_extension=False,
+    )
+
+
+def test_bfloat16_scalars_metadata_and_tensor_slabs_are_bit_exact(tmp_path: Path) -> None:
+    projection = _projection()
+    values = torch.arange(24, dtype=torch.float32).reshape(4, 6).t().to(torch.bfloat16)
+    scalar = torch.tensor(1.25, dtype=torch.bfloat16)
+    projection["metadata"]["bfloat"] = scalar
+    projection["tensors"].update(scalar=scalar, bfloat=values)
+    group = _group()
+    saved = _write(projection, tmp_path / "brain.acsnative", native_capture_session=group)
+    loaded = load_acs_native_streamed_checkpoint(saved)["projection"]
+    assert torch.equal(loaded["metadata"]["bfloat"], scalar)
+    assert torch.equal(loaded["tensors"]["scalar"], scalar)
+    assert torch.equal(loaded["tensors"]["bfloat"], values)
+    assert group.receipt()["ownership_events"][0]["status"] == "complete"
+
+    # Host byte tensors follow the same branch as a pinned slab without CUDA.
+    slabs = native_checkpoint._TwoSlabPool(7, cuda=False)
+    slabs._slabs = tuple(torch.empty(7, dtype=torch.uint8) for _ in range(2))
+    actual = b"".join(native_checkpoint._iter_tensor_chunks(values, chunk_bytes=7, slab_pool=slabs))
+    assert actual == values.contiguous().view(torch.uint8).numpy().tobytes()
+
+
+@pytest.mark.parametrize("stage", ["header", "digest", "publication", "completion"])
+def test_open_capture_is_cancelled_and_staging_closed_on_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stage: str
+) -> None:
+    group = _group()
+    destination = tmp_path / "cell.acsnative"
+
+    def fail(*args, **kwargs):
+        raise OSError("forced failure")
+
+    if stage == "header":
+        monkeypatch.setattr(native_checkpoint, "MAX_HEADER_BYTES", 1)
+    elif stage == "digest":
+        monkeypatch.setattr(native_checkpoint, "_hash_file", fail)
+    elif stage == "publication":
+        monkeypatch.setattr(native_checkpoint.os, "link", fail)
+    else:
+        monkeypatch.setattr(group, "end_cell", fail)
+    with pytest.raises((ACSNativeCheckpointError, OSError)):
+        _write(_projection(), destination, native_capture_session=group)
+    assert group.cancelled
+    assert group.receipt()["ownership_events"][0]["status"] == "cancelled"
+    assert not list(tmp_path.glob(".*.tmp"))
+    if stage == "completion":
+        assert load_acs_native_streamed_checkpoint(destination)["footer"]["status"] == "complete"
+    else:
+        assert not destination.exists()
+
+
+@pytest.mark.parametrize("chunk_bytes", [0, -1, True, 2**63 - 1])
+def test_slab_allocation_bound_precedes_native_dispatch(chunk_bytes: int) -> None:
+    with pytest.raises(ACSNativeCheckpointError, match="chunk_bytes"):
+        native_checkpoint.NativeCaptureGroupSession(
+            cell_ids=("cell-0",), group_start=0, chunk_bytes=chunk_bytes,
+            cuda=False, require_native_extension=False,
+        )
+
+
+def test_chunk_sink_rejects_short_writes_before_counting_bytes() -> None:
+    class ShortWriter:
+        def write(self, data: bytes) -> int:
+            return len(data) - 1
+
+    sink = native_checkpoint._ChunkSink(ShortWriter(), offset=0)
+    with pytest.raises(ACSNativeCheckpointError, match="short write"):
+        sink.write(b"some bytes")
+    assert not sink.chunks and sink.bytes == 0
+
+
+def test_unavailable_cuda_keeps_resource_samples_unmeasured(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+    monkeypatch.setattr(torch.cuda, "mem_get_info", lambda *_: pytest.fail("CUDA queried"))
+    sample = ProductionEngineLifecycleV1._acs_gpu_resource_sample_v1("cuda:0")
+    assert all(value is None for key, value in sample.items() if key.endswith("_bytes"))

@@ -20,6 +20,8 @@ from typing import Any, Mapping, Sequence
 
 import numpy as np
 
+from perf.cxxcore2_state_backend import _retire_rows
+
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA_VERSION = "cxxwave1h_capability_live_backbone_v1"
@@ -391,8 +393,9 @@ def run_flat_mlp_python_reference(inputs: FlatMlpGenerationInputV1) -> FlatMlpGe
     food_total = np.zeros((n,), dtype=np.float32)
     moved = np.zeros((n,), dtype=bool)
     died = np.zeros((n,), dtype=bool)
+    _retire_rows(died, energy, health, ids, pos_y, pos_x, occ)
     cursor = np.asarray(inputs.action_cache_cursor, dtype=np.int32).copy()
-    actions_by_tick = np.zeros((int(inputs.ticks), n), dtype=np.int32)
+    actions_by_tick = np.full((int(inputs.ticks), n), -1, dtype=np.int32)
     logits_by_tick = np.zeros((int(inputs.ticks), n, int(inputs.actions)), dtype=np.float32)
     order = np.argsort(ids, kind="mergesort")
 
@@ -400,6 +403,8 @@ def run_flat_mlp_python_reference(inputs: FlatMlpGenerationInputV1) -> FlatMlpGe
         tick_actions = np.zeros((n,), dtype=np.int32)
         costs = np.zeros((n,), dtype=np.float32)
         for src in order.tolist():
+            if died[src]:
+                continue
             obs = _flat_observation(occ, grid, int(pos_y[int(ids[src])]), int(pos_x[int(ids[src])]), int(inputs.view_radius))
             logits = _mlp_logits(inputs, src, obs)
             logits_by_tick[tick, src, :] = logits
@@ -421,6 +426,8 @@ def run_flat_mlp_python_reference(inputs: FlatMlpGenerationInputV1) -> FlatMlpGe
             costs[src] = np.float32(cost)
         food_gained = np.zeros((n,), dtype=np.float32)
         for src in order.tolist():
+            if died[src]:
+                continue
             action = int(tick_actions[src])
             aid = int(ids[src])
             y = int(pos_y[aid])
@@ -438,11 +445,14 @@ def run_flat_mlp_python_reference(inputs: FlatMlpGenerationInputV1) -> FlatMlpGe
             elif action == 4 and int(grid[y, x]) == 1:
                 grid[y, x] = np.int8(0)
                 food_gained[src] = np.float32(float(inputs.food_energy) * float(inputs.juvenile_harvest_mults[src]))
-        cost_total = np.ascontiguousarray(cost_total + inputs.scalar_costs.astype(np.float32, copy=False))
+        tick_cost = np.where(died, np.float32(0.0), inputs.scalar_costs.astype(np.float32, copy=False))
+        cost_total = np.ascontiguousarray(cost_total + tick_cost)
         food_total = np.ascontiguousarray(food_total + food_gained)
-        energy = energy - costs + food_gained - inputs.scalar_costs.astype(np.float32, copy=False)
+        before = energy
+        energy = energy - costs + food_gained - tick_cost
         energy = np.maximum(np.minimum(energy, np.float32(float(inputs.max_energy))), np.float32(0.0)).astype(np.float32, copy=False)
-        died = ((energy <= 0.0) | (health <= 0.0)).astype(bool, copy=False)
+        energy[died] = before[died]
+        _retire_rows(died, energy, health, ids, pos_y, pos_x, occ)
 
     output = {
         "new_energy": np.ascontiguousarray(energy),
@@ -455,7 +465,7 @@ def run_flat_mlp_python_reference(inputs: FlatMlpGenerationInputV1) -> FlatMlpGe
         "food_gained": np.ascontiguousarray(food_total),
         "moved_mask": np.ascontiguousarray(moved),
         "died_mask": np.ascontiguousarray(died),
-        "views_dirty": np.asarray([bool(np.any(moved) or np.any(food_total > 0.0))], dtype=bool),
+        "views_dirty": np.asarray([bool(np.any(died) or np.any(moved) or np.any(food_total > 0.0))], dtype=bool),
     }
     return FlatMlpGenerationResultV1(
         output=output,

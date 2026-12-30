@@ -20,7 +20,11 @@ extern "C" int cxxgen0_policy_execute_v1(
         !out_actions || !out_logits || !out_hmem || !out_action_cache_cursor) {
         return 1;
     }
-    if (agents < 0 || obs_cols < 0 || drive_cols < 0 || hmem_cols < 0) {
+    if (agents < 0 || obs_cols < 0 || drive_cols < 0 || hmem_cols < 0
+        || agents > INT32_MAX || obs_cols > INT32_MAX || drive_cols > INT32_MAX
+        || hmem_cols > INT32_MAX || cache_stride > INT32_MAX || cache_stride < 0
+        || (agents && (obs_cols > INT64_MAX / 4 / agents || drive_cols > INT64_MAX / 4 / agents
+                        || hmem_cols > INT64_MAX / 4 / agents))) {
         return 2;
     }
 
@@ -63,6 +67,9 @@ extern "C" int cxxgen0_policy_execute_v1(
                 value += 0.05 * static_cast<double>(best_value);
             }
             out_hmem[i * hmem_cols + j] = static_cast<float>(value);
+        }
+        if (action_cache_cursor[i] < 0 || (cache_stride == 0 && action_cache_cursor[i] == INT32_MAX)) {
+            return 3;
         }
         if (cache_stride > 0) {
             out_action_cache_cursor[i] = static_cast<int32_t>((static_cast<int64_t>(action_cache_cursor[i]) + 1) % cache_stride);

@@ -22,8 +22,6 @@ Stateful: should be called once per generation.
 
 from __future__ import annotations
 
-import random
-
 
 class ShockMixin:
     def _ensure_shock_state(self) -> None:
@@ -69,59 +67,39 @@ class ShockMixin:
             span = (high_i - low_i) + 1
             return low_i + (int(raw) % int(span))
 
-        # --- Pulsed calm/brutal mode (Path A) ---
-        if bool(getattr(self.sim_cfg, "shock_pulsed", False)):
-            self._shock_last_kind = "pulsed"
-
-            if self._shock_active_rem > 0:
-                self._shock_active_rem -= 1
-                self._shock_last_active = True
-                if self._shock_active_rem == 0:
-                    cmin = int(getattr(self.sim_cfg, "shock_calm_min", 20))
-                    cmax = int(getattr(self.sim_cfg, "shock_calm_max", 60))
-                    self._shock_cooldown_rem = _pick_int(i1, cmin, cmax)
-                return True
-
-            if self._shock_cooldown_rem > 0:
-                self._shock_cooldown_rem -= 1
-                self._shock_last_active = False
-                return False
-
-            dmin = int(getattr(self.sim_cfg, "shock_brutal_min", 2))
-            dmax = int(getattr(self.sim_cfg, "shock_brutal_max", 6))
-            self._shock_active_rem = _pick_int(i2, dmin, dmax)
-            self._shock_last_active = True
-            return True
-
-        # --- Stochastic mode ---
+        # Onset is the first active generation. Keep the remaining count
+        # literal, including across checkpoint/resume. A one-generation
+        # shock enters cooldown at the end of its onset generation.
+        pulsed = bool(getattr(self.sim_cfg, "shock_pulsed", False))
         p_start = getattr(self.sim_cfg, "shock_start_prob", None)
-        if p_start is not None and float(p_start) > 0.0:
-            self._shock_last_kind = "stochastic"
-
-            if self._shock_active_rem > 0:
+        if pulsed or (p_start is not None and float(p_start) > 0.0):
+            self._shock_last_kind = "pulsed" if pulsed else "stochastic"
+            if self._shock_active_rem <= 0:
+                if self._shock_cooldown_rem > 0:
+                    self._shock_cooldown_rem -= 1
+                    self._shock_last_active = False
+                    return False
+                if pulsed:
+                    dmin = int(getattr(self.sim_cfg, "shock_brutal_min", 2))
+                    dmax = int(getattr(self.sim_cfg, "shock_brutal_max", 6))
+                    self._shock_active_rem = max(0, _pick_int(i2, dmin, dmax))
+                elif r1 < float(p_start):
+                    dmin = int(getattr(self.sim_cfg, "shock_duration_min", 1))
+                    dmax = int(getattr(self.sim_cfg, "shock_duration_max", 1))
+                    self._shock_active_rem = max(0, _pick_int(i4, dmin, dmax))
+            self._shock_last_active = self._shock_active_rem > 0
+            if self._shock_last_active:
                 self._shock_active_rem -= 1
-                self._shock_last_active = True
                 if self._shock_active_rem == 0:
-                    cd_min = int(getattr(self.sim_cfg, "shock_cooldown_min", 0))
-                    cd_max = int(getattr(self.sim_cfg, "shock_cooldown_max", 0))
-                    if cd_max > 0:
-                        self._shock_cooldown_rem = _pick_int(i3, cd_min, cd_max)
-                return True
-
-            if self._shock_cooldown_rem > 0:
-                self._shock_cooldown_rem -= 1
-                self._shock_last_active = False
-                return False
-
-            if r1 < float(p_start):
-                dmin = int(getattr(self.sim_cfg, "shock_duration_min", 1))
-                dmax = int(getattr(self.sim_cfg, "shock_duration_max", 1))
-                self._shock_active_rem = _pick_int(i4, dmin, dmax)
-                self._shock_last_active = True
-                return True
-
-            self._shock_last_active = False
-            return False
+                    if pulsed:
+                        cmin = int(getattr(self.sim_cfg, "shock_calm_min", 20))
+                        cmax = int(getattr(self.sim_cfg, "shock_calm_max", 60))
+                        self._shock_cooldown_rem = max(0, _pick_int(i1, cmin, cmax))
+                    else:
+                        cmin = int(getattr(self.sim_cfg, "shock_cooldown_min", 0))
+                        cmax = int(getattr(self.sim_cfg, "shock_cooldown_max", 0))
+                        self._shock_cooldown_rem = max(0, _pick_int(i3, cmin, cmax))
+            return self._shock_last_active
 
         # --- Periodic legacy mode ---
         self._shock_last_kind = "periodic"

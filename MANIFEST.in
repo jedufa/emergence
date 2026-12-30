@@ -422,6 +422,9 @@ include docs/release/modules/runtime.md
 include docs/release/modules/worldkit.md
 include docs/release/source-to-module.json
 include docs/research/ARCHIVE_D5_ERGMEMORY_AUDIT_20261229.md
+include docs/research/AUDIT_CHECKPOINTS_20261230.md
+include docs/research/AUDIT_CUDA_CORE_20261230.md
+include docs/research/AUDIT_SIMULATION_20261230.md
 include docs/research/CONFIDENCE_GENERALIZATION_SIXROW_20261229.md
 include docs/research/D2_CONTINUATION_PROMPT_20261229.md
 include docs/research/DIRECTIVE_LEDGER_20261229.md
@@ -430,6 +433,7 @@ include docs/research/ECOLOGY_AND_FITNESS_METRICS_20261229.md
 include docs/research/EIMF_Investigator_CPU_Handoff.md
 include docs/research/EIMF_SELFLOOP_HISTORY_AND_FUNCTIONAL_MEMORY_20261229.md
 include docs/research/ENGINE_DEFECT_DISCOVERY_AUDIT_20261230.md
+include docs/research/ENGINE_DEFECT_REPAIRS_20261230.md
 include docs/research/Emergence_EIMF_Design_v1.md
 include docs/research/NATIVE_SIXROW_CONFIDENCE_20261229.md
 include docs/research/REV02_AND_SIXROW_CALIBRATION_20261229.md
@@ -710,6 +714,7 @@ include engine/campaigns/qualification_framework.py
 include engine/campaigns/recomb72_gpu_telemetry.py
 include engine/campaigns/recomb72_live_cell.py
 include engine/campaigns/registry.py
+include engine/campaigns/report_disposition.py
 include engine/campaigns/report_only_closeout.py
 include engine/campaigns/resident_prepared_owner_resource_audit_v1.py
 include engine/campaigns/resources.py
@@ -729,6 +734,8 @@ include engine/campaigns/tick_native.py
 include engine/campaigns/tick_native_control.py
 include engine/campaigns/tick_native_performance_timeline_v1.py
 include engine/campaigns/tw_rngv2_graph_fusion_provider.py
+include engine/campaigns/w32_execution_history_v1.py
+include engine/campaigns/w32_execution_proof_v1.py
 include engine/campaigns/wrc_adapters.py
 include engine/campaigns/wrc_adaptive_rebinding.py
 include engine/campaigns/wrc_atlas_resume.py
@@ -771,6 +778,7 @@ include engine/env/gridworld_pkg/state.py
 include engine/env/gridworld_pkg/stepping.py
 include engine/env/gridworld_pkg/types.py
 include engine/env/gridworld_pkg/world.py
+include engine/env/wdl_dropout.py
 include engine/evolution/__init__.py
 include engine/evolution/canonical_hereditary_digest_template_v1.py
 include engine/evolution/capacity_contract.py
@@ -963,6 +971,7 @@ include engine/native_runtime/wdl/wdl_cpu_oracle_shared_build_manifest_v1.json
 include engine/native_runtime/wdl/wdl_native_contract.cpp
 include engine/native_runtime/wdl/wdl_native_contract.hpp
 include engine/native_runtime/wdl/wdl_native_manifest_v1.json
+include engine/native_runtime/wdl/wdl_numeric.hpp
 include engine/option_d/__init__.py
 include engine/option_d/benchmark.py
 include engine/option_d/checkpoint.py
@@ -1086,6 +1095,7 @@ include engine/perf/cuda_architecture_b_flattened_wdl_controller_v2_kernels.cu
 include engine/perf/cuda_architecture_b_generation.py
 include engine/perf/cuda_architecture_b_generation_birth_state.py
 include engine/perf/cuda_architecture_b_generation_progress_v1.py
+include engine/perf/cuda_architecture_b_generation_reset.cuh
 include engine/perf/cuda_architecture_b_gmnw_control_matrix_v1.hpp
 include engine/perf/cuda_architecture_b_hapb_policy_context_v1.cpp
 include engine/perf/cuda_architecture_b_hapb_policy_context_v1.hpp
@@ -1184,15 +1194,20 @@ include engine/perf/cuda_full_evolution_v2/contract.py
 include engine/perf/cuda_full_evolution_v2/direct_sparse_autotune.py
 include engine/perf/cuda_full_evolution_v2/direct_sparse_runtime.py
 include engine/perf/cuda_full_evolution_v2/direct_sparse_sustained_benchmark.py
+include engine/perf/cuda_full_evolution_v2/effective_execution_v1.py
 include engine/perf/cuda_full_evolution_v2/layout.py
 include engine/perf/cuda_full_evolution_v2/native/full_evolution_v2.cu
+include engine/perf/cuda_full_evolution_v2/native/full_evolution_v2_rev2.cu
+include engine/perf/cuda_full_evolution_v2/native/serial_host_rev2.hpp
 include engine/perf/cuda_full_evolution_v2/native/serial_host_v1.hpp
+include engine/perf/cuda_full_evolution_v2/native/tensor_regions_v2.hpp
 include engine/perf/cuda_full_evolution_v2/native_loader.py
 include engine/perf/cuda_full_evolution_v2/runtime.py
 include engine/perf/cuda_full_evolution_v2/science_extension.py
 include engine/perf/cuda_full_evolution_v2/science_native_world_runtime_v1.py
 include engine/perf/cuda_full_evolution_v2/sparse_sustained_benchmark.py
 include engine/perf/cuda_full_evolution_v2/variant_aliases.py
+include engine/perf/cuda_full_evolution_v2/w32_transition_revision_2.json
 include engine/perf/cuda_full_evolution_v2/workhorse/__init__.py
 include engine/perf/cuda_full_evolution_v2/workhorse/attempt_authority.py
 include engine/perf/cuda_full_evolution_v2/workhorse/authority.py
@@ -1213,6 +1228,7 @@ include engine/perf/cuda_full_evolution_v2/workhorse/selected_world_observation.
 include engine/perf/cuda_full_evolution_v2/workhorse/semantic_cases.py
 include engine/perf/cuda_full_evolution_v2/workhorse/semantic_evidence.py
 include engine/perf/cuda_genome_upgrade_v2_state_bank.py
+include engine/perf/cuda_mutable_views_v1.hpp
 include engine/perf/cxxbackbone10_resident_state_owner.py
 include engine/perf/cxxbackbone1_environment_surfaces.py
 include engine/perf/cxxbackbone1_integrated_surfaces.py
@@ -1258,6 +1274,7 @@ include engine/perf/cxxrewrite4_upstream_resident.py
 include engine/perf/cxxwave1f_cpp_backbone.py
 include engine/perf/cxxwave1g_full_live_backbone.py
 include engine/perf/cxxwave1h_capability_live_backbone.py
+include engine/perf/eed_resource_axis_v1.hpp
 include engine/perf/eed_resource_impact_native_v1.hpp
 include engine/perf/eed_resource_impact_native_v1_binding.cpp
 include engine/perf/eed_resource_impact_native_v1_kernels.cu
@@ -1362,6 +1379,7 @@ include engine/perf/native/cxxcore5_tick_island_kernel.cpp
 include engine/perf/native/cxxcore6_authoritative_pilot_kernel.cpp
 include engine/perf/native/cxxcore7_rng_precompute_kernel.cpp
 include engine/perf/native/cxxcore_env_apply_shadow_kernel.cpp
+include engine/perf/native/cxxcore_liveness.hpp
 include engine/perf/native/cxxgen0_cuda_event_summary_kernel.cu
 include engine/perf/native/cxxgen0_event_tape_kernel.cpp
 include engine/perf/native/cxxgen0_object_free_gru_cache_kernel.cpp
@@ -1437,6 +1455,7 @@ include engine/simulation/branch_observability.py
 include engine/simulation/capacity_epoch.py
 include engine/simulation/checkpoint.py
 include engine/simulation/checkpoint_bundle_v2.py
+include engine/simulation/checkpoint_droughts.py
 include engine/simulation/checkpoint_trust.py
 include engine/simulation/chronicle/__init__.py
 include engine/simulation/chronicle/analytics.py
@@ -1686,6 +1705,7 @@ include engine/tw_rngv2/cuda.py
 include engine/tw_rngv2/native/LICENSING.md
 include engine/tw_rngv2/native/cuda_diploid_scalar_genome_rngv2_v1.cuh
 include engine/tw_rngv2/native/genome_upgrade_v2_q10_rngv2_v1.cuh
+include engine/tw_rngv2/native/launch_guard.cuh
 include engine/tw_rngv2/native/philox.cuh
 include engine/tw_rngv2/native/tw_rngv2.cuh
 include engine/tw_rngv2/native/tw_rngv2_binding.cpp
@@ -1740,7 +1760,12 @@ include examples/engine_audit/claims/v01_claim4_seeds_and_wdl_dropout.py
 include examples/engine_audit/claims/v02_claim5_repro.py
 include examples/engine_audit/claims/v02_claim6_repro.py
 include examples/engine_audit/claims/v02_claim7_python_repro.py
+include examples/engine_audit/reconcile.py
 include examples/engine_audit/replay.py
+include examples/engine_audit/replay_sixrow.py
+include examples/engine_audit/secondary_device_cases.py
+include examples/engine_audit/verify_device.py
+include examples/engine_audit/verify_host.py
 include examples/release/component_smoke.py
 include examples/release/paired_cpu_reproduction.py
 include examples/release/paired_evolution.json
@@ -7925,6 +7950,9 @@ include experiments_shared/checkpoint_branching.py
 include experiments_shared/runner_utils.py
 include governance/EIEL_Run_Artifact_Lifecycle_Runbook.md
 include governance/EIEL_Tick_Native_Authority_and_Generation_Era_Supersession_Index.md
+include governance/__init__.py
+include governance/rng_budget_contract.json
+include governance/rng_budget_contract.lock.json
 include infra/__init__.py
 include infra/webui/__init__.py
 include infra/webui/canopy_library.py
@@ -8042,9 +8070,11 @@ include tests/determinism/harnesses/determinism_foundations_e2e.sh
 include tests/determinism/harnesses/phase0_determinism_e2e.sh
 include tests/determinism/harnesses/rng_foundations_e2e.sh
 include tests/determinism/p0/__init__.py
+include tests/determinism/p0/test_p0_checkpoint_rng_restore.py
 include tests/determinism/p0/test_p0c_torch_rng_migration.py
 include tests/determinism/p0/test_p0d_numpy_python_rng_migration.py
 include tests/determinism/p0/test_p0e_rng_budget_enforcement.py
+include tests/determinism/p0/test_public_rng_draw_budget.py
 include tests/determinism/test_checkpoint_rng_authority.py
 include tests/determinism/test_no_rng_islands_runtime.py
 include tests/determinism/test_static_rng_scan.py
@@ -8332,7 +8362,9 @@ include tests/perf/eiel_cuda_architecture_b_compact_summary_source_projection_v1
 include tests/perf/genome_upgrade_v2_host_sanitizer_probe.cpp
 include tests/perf/genome_upgrade_v2_sanitizer_probe.cu
 include tests/perf/modular_recurrent_cpu_oracle_probe_v1.cpp
+include tests/perf/recurrent_activation_reference.cpp
 include tests/perf/stable_gru_cpu_oracle_probe_v1.cpp
+include tests/perf/test_audit_secondary_cuda.py
 include tests/perf/test_cuda_architecture_b_active_identity_pairs_v1_compile.cu
 include tests/perf/test_cuda_architecture_b_compact_summary_host_canonical_v1_binding.cpp
 include tests/perf/test_cuda_architecture_b_flattened_birth_scratch_v2.cpp
@@ -8340,6 +8372,7 @@ include tests/perf/test_cuda_architecture_b_flattened_mate_birth_scalar_genome_v
 include tests/perf/test_cuda_architecture_b_flattened_mate_birth_scalar_genome_v3_compile.cu
 include tests/perf/test_cuda_architecture_b_flattened_turnover_v1_compile.cu
 include tests/perf/test_cuda_architecture_b_flattened_turnover_v1_kernels_compile.cu
+include tests/perf/test_cuda_architecture_b_generation_reset.cpp
 include tests/perf/test_cuda_architecture_b_jungle_primitives.cpp
 include tests/perf/test_cuda_architecture_b_jungle_primitives_compile.cu
 include tests/perf/test_cuda_architecture_b_persistent_birth_action_history_compile.cu
@@ -8370,6 +8403,7 @@ include tests/perf/test_cuda_architecture_b_wdl_compact_history_v3_compile.cu
 include tests/perf/test_cuda_diploid_scalar_genome_v1.py
 include tests/perf/test_cuda_diploid_state_bank_v1.py
 include tests/perf/test_cuda_genome_upgrade_v2_state_bank.py
+include tests/perf/test_cxxbackbone8r_input_contract.py
 include tests/perf/test_eiel_acs_checkpoint_report_v1.py
 include tests/perf/test_eiel_acs_gpu_gate_v1.py
 include tests/perf/test_eiel_aggressive_performance_profile.py
@@ -8524,7 +8558,9 @@ include tests/perf/test_eiel_flat_reporting_contract_inventory.py
 include tests/perf/test_eiel_flat_reporting_source_adapter.py
 include tests/perf/test_eiel_four_path_benchmark_gates.py
 include tests/perf/test_eiel_four_way_interchange_digest_verdicts.py
+include tests/perf/test_eiel_gen0_native_regressions.py
 include tests/perf/test_eiel_gmnw_cpu_owner_v1.py
+include tests/perf/test_eiel_island_density.py
 include tests/perf/test_eiel_modular_lifecycle_rebind_v1.py
 include tests/perf/test_eiel_modular_mutation_sequence_checkpoint_rebind_v1.py
 include tests/perf/test_eiel_modular_recurrent_cpu_oracle_adapter_v1.py
@@ -8584,6 +8620,7 @@ include tests/perf/test_eiel_stable_gru_cpu_production_parity_v1.py
 include tests/perf/test_eiel_typed_lifecycle_events.py
 include tests/perf/test_genome_upgrade_v2_c1_artifact_endpoint_v1.py
 include tests/perf/test_genome_upgrade_v2_native_parity.py
+include tests/perf/test_hapb_mapped_input_guard_v1.py
 include tests/perf/test_inheritance_linkage_selection_v1.py
 include tests/perf/test_p12_cuda_modular_rowv1_device_writer_v1.cu
 include tests/perf/test_p12_cuda_modular_rowv1_device_writer_v1.py
@@ -8594,10 +8631,13 @@ include tests/perf/test_recomb72_gpu_native.py
 include tests/perf/test_recomb72_gpu_native_compile.cu
 include tests/regression/__init__.py
 include tests/regression/test_checkpoint_bundle_contracts.py
+include tests/regression/test_checkpoint_rng_integrity.py
+include tests/regression/test_checkpoint_spatial_droughts.py
 include tests/regression/test_e1_schema_lock.py
 include tests/regression_nightly.sh
 include tests/regression_quick.sh
 include tests/regression_strong.sh
+include tests/release/test_audit_device_evidence.py
 include tests/release/test_compact_source_manifest.py
 include tests/release/test_incremental_privacy.py
 include tests/release/test_installed_source_identity.py
@@ -8627,6 +8667,7 @@ include tests/scientific_chronicle/test_schema_and_episodes.py
 include tests/scientific_chronicle/test_trace.py
 include tests/scientific_chronicle/test_webui_run_discovery.py
 include tests/security/test_checkpoint_trust_boundary.py
+include tests/security/test_checkpoint_v1_integrity.py
 include tests/security/test_report_redaction_checker.py
 include tests/simulation/test_env_hotpath_expression_diagnostics.py
 include tests/simulation/test_envdevconsume1_consumption_decision.py
@@ -8650,6 +8691,7 @@ include tests/test_authoritative_state_runtime_abi_v1.py
 include tests/test_b48_r2_seed1708_localization_prereg_v1.py
 include tests/test_b48_r2_seed1708_terminal_closure_v1.py
 include tests/test_codex_session_token_report.py
+include tests/test_cpu_patch_execution_audit.py
 include tests/test_cuda_architecture_b_compact_summary_boundary_v1.py
 include tests/test_cuda_architecture_b_packed_controller.py
 include tests/test_cuda_architecture_b_persistent_chemistry.cu
@@ -8743,6 +8785,7 @@ include tests/test_eiel_campaign_source_cache_v1.py
 include tests/test_eiel_capacity_profiles.py
 include tests/test_eiel_codex_storage_retention_v1.py
 include tests/test_eiel_compact_science_async_publication_v1.py
+include tests/test_eiel_compact_science_lifecycle_accounting.py
 include tests/test_eiel_compact_science_snapshot_v1.py
 include tests/test_eiel_compact_summary_authority_adapter.py
 include tests/test_eiel_compact_summary_checkpoint_descriptor_plan.py
@@ -9110,7 +9153,13 @@ include tests/test_eiel_tick_native_qualification_authority_v1.py
 include tests/test_eiel_tick_native_rolling_storage_v1.py
 include tests/test_eiel_tick_native_sampling_v1.py
 include tests/test_eiel_torch_rng_state_pack_v1.py
+include tests/test_eiel_w32_economy_oracle.py
+include tests/test_eiel_w32_effective_execution_v1.py
+include tests/test_eiel_w32_execution_history.py
 include tests/test_eiel_w32_research_controls.py
+include tests/test_eiel_w32_resume_evidence.py
+include tests/test_eiel_w32_selection_window_projection.py
+include tests/test_eiel_w32_transition_rev2.py
 include tests/test_eiel_week_analysis.py
 include tests/test_eiel_week_campaign.py
 include tests/test_eiel_week_extension.py
@@ -9121,6 +9170,8 @@ include tests/test_eiel_work_manager_v1_4.py
 include tests/test_eiel_work_package_v1.py
 include tests/test_eiel_work_package_v1_14.py
 include tests/test_eiel_work_package_v1_8.py
+include tests/test_eiel_workhorse_control_restore.py
+include tests/test_eiel_workhorse_independent_oracle.py
 include tests/test_eiel_workhorse_science_effects_v2.py
 include tests/test_eiel_workhorse_selected_world_observation_v1.py
 include tests/test_eiel_workspace_v1_4.py
@@ -9209,6 +9260,10 @@ include tests/test_qualification_review.py
 include tests/test_recomb72_gpu_telemetry.py
 include tests/test_recomb72_live_cell.py
 include tests/test_resident_prepared_owner_resource_audit_v1.py
+include tests/test_runner_birth_audit.py
+include tests/test_runner_policy_audit.py
+include tests/test_runner_recovery_audit.py
+include tests/test_structural_event_observations.py
 include tests/test_tick_native_performance_timeline_v1.py
 include tests/test_tw_b136_science_readiness_contract_v1.py
 include tests/test_webui_canopy_library.py
@@ -9233,10 +9288,14 @@ include tests/tw_rngv2/test_bounded_v1.py
 include tests/tw_rngv2/test_checkpoint_v1.py
 include tests/tw_rngv2/test_contract_v1.py
 include tests/tw_rngv2/test_cuda_v1.py
+include tests/tw_rngv2/test_launch_guard_v1.py
 include tests/tw_rngv2/test_normal_v1.py
 include tests/tw_rngv2/test_philox_v1.py
 include tests/tw_rngv2/test_stats_v1.py
+include tests/w32_observer_rev2.cpp
 include tests/w32_reference_fixture.cpp
+include tests/w32_transition_rev2.cpp
+include tests/workhorse_independent_oracle.py
 include tests/wrc/test_atlas_adapters.py
 include tests/wrc/test_atlas_completion.py
 include tests/wrc/test_atlas_resume.py

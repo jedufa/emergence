@@ -12,7 +12,8 @@ from typing import Any, Final
 import torch
 from torch.utils.cpp_extension import load
 
-from engine.tw_rngv2.contract import NAMESPACE_DEFAULT, SEMANTIC_EPOCH
+from engine.tw_rngv2.address import validate_namespace
+from engine.tw_rngv2.contract import MASK32, MASK48, NAMESPACE_DEFAULT, SEMANTIC_EPOCH
 from engine.tw_rngv2.status import Status
 
 from .c5_rngv2_cpu import V2BirthMutation, mutate_planned_births_v2, proposal_subject
@@ -28,6 +29,7 @@ _SOURCES: Final[tuple[Path, ...]] = (
     _NATIVE / "tensor_world_c5_rngv2_mutation.cu",
 )
 _BINDING_FILES: Final[tuple[Path, ...]] = _SOURCES + (
+    _V2_NATIVE / "launch_guard.cuh",
     _V2_NATIVE / "philox.cuh",
     _V2_NATIVE / "twdmath.cuh",
     _V2_NATIVE / "tw_rngv2.cuh",
@@ -97,7 +99,12 @@ def mutate_planned_births_cuda_v2(
 ) -> list[V2BirthMutation]:
     if not plans:
         return []
-    peers = [((int(row[0]), int(row[1])), int(row[6])) for row in plans]
+    validate_namespace(namespace)
+    if type(world_uid) is not int or not 0 <= world_uid <= MASK32:
+        raise TensorWorldContractError("V2 mutation requires a uint32 world UID")
+    if type(absolute_tick) is not int or not 0 <= absolute_tick <= MASK48:
+        raise TensorWorldContractError("V2 mutation requires a uint48 absolute tick")
+    peers = [((row[0], row[1]), row[6]) for row in plans]
     subjects = [
         proposal_subject(row[0], row[1], row[6], peers) for row in plans
     ]
@@ -119,7 +126,7 @@ def mutate_planned_births_cuda_v2(
         mate_genes,
         parent_rate,
         mate_rate,
-        int(namespace) & ((1 << 64) - 1),
+        namespace,
         SEMANTIC_EPOCH,
     )
     results: list[V2BirthMutation] = []

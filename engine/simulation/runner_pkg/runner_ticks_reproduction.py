@@ -26,6 +26,9 @@ from agents.chemistry_coupling import reproduction_viability_scale_from_chem_row
 from agents.developmental_program_v1 import default_program, module_structure_signature
 from agents.agent import assign_child_lineage, format_lineage_id, normalize_lineage_stats
 from env.gridworld_pkg.corridor_cp0 import corridor_cp0_agent_home_eligible, corridor_cp0_central_place_eligibility_enabled
+from .runner_ticks_common import (
+    birth_parent_snapshot, birth_position, discard_unplaced_child, refund_birth_parents, world_position,
+)
 from simulation.metrics_pkg.metrics_logger_genome import parent_child_genome_distance_summary
 
 # ============================================================
@@ -340,6 +343,7 @@ class TickReproductionMixin:
         _t_birth_scan0 = time.perf_counter()
         _t_make_child_sum = 0.0
         births = []
+        pending_birth_events = {}
         mated_this_tick: Set[int] = set()
         reserved_tiles: Set[Tuple[int, int]] = set()
 
@@ -602,13 +606,6 @@ class TickReproductionMixin:
         self._birth_precheck_scar_gate_gen = int(getattr(self, "_birth_precheck_scar_gate_gen", 0))
         self._birth_precheck_injury_gate_gen = int(getattr(self, "_birth_precheck_injury_gate_gen", 0))
 
-        # Array-state accessors (replaces removed env.agent_pos)
-        env_alive = getattr(self.env, "agent_alive", None)
-        pos_y = getattr(self.env, "agent_pos_y", None)
-        pos_x = getattr(self.env, "agent_pos_x", None)
-        if env_alive is None or pos_y is None or pos_x is None:
-            raise AttributeError("env missing agent_alive/agent_pos_y/agent_pos_x; reproduction requires array-based env state")
-        cap = int(env_alive.shape[0])
         agent_grid = getattr(self.env, "agent_grid", None)
         runnercore32_inline_grid_scan = bool(
             getattr(self.sim_cfg, "runnercore32_full_birth_inline_grid_scan_enable", False)
@@ -635,13 +632,17 @@ class TickReproductionMixin:
             )
         )
         funnel_on = bool(getattr(getattr(self, "sim_cfg", None), "lineage_reproduction_funnel_reporting_enable", False))
-        funnel_events_on = bool(
+        structural_ticks = bool(getattr(self.sim_cfg, "structural_tick_reproduction_funnel_reporting_enable", False))
+        structural_events = structural_ticks or bool(
+            getattr(self.sim_cfg, "structural_selection_funnel_reporting_enable", False)
+        )
+        funnel_events_on = structural_events or bool(
             funnel_on and getattr(getattr(self, "sim_cfg", None), "lineage_reproduction_funnel_write_events", False)
         ) or checkpoint_event_tape_capture_on
         funnel_event_schema_version = int(
             getattr(getattr(self, "sim_cfg", None), "lineage_reproduction_funnel_event_schema_version", 3) or 3
         )
-        funnel_scan_action_events_on = bool(
+        funnel_scan_action_events_on = structural_ticks or bool(
             funnel_events_on
             and funnel_event_schema_version >= 4
             and getattr(getattr(self, "sim_cfg", None), "lineage_reproduction_funnel_write_scan_action_events", False)
@@ -957,20 +958,6 @@ class TickReproductionMixin:
                 return 0 <= int(y) < int(grid_h) and 0 <= int(x) < int(grid_w)
             return bool(self.env.in_bounds(int(y), int(x)))
 
-        def _birth_adjacent_agent_ids(agent_id: int) -> list[int]:
-            aid = int(agent_id)
-            if not runnercore32_inline_grid_scan or agent_grid is None:
-                return self.env.adjacent_agent_ids(aid)
-            y = int(pos_y[aid])
-            x = int(pos_x[aid])
-            adj: list[int] = []
-            for ny, nx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
-                if 0 <= int(ny) < int(grid_h) and 0 <= int(nx) < int(grid_w):
-                    other = int(agent_grid[int(ny), int(nx)])
-                    if other != -1 and other != aid:
-                        adj.append(other)
-            return adj
-
         corridor_cp0_birth_gate_on = corridor_cp0_central_place_eligibility_enabled(self.env_cfg, self.sim_cfg)
 
         def _lineage_id(agent_obj: object) -> str:
@@ -984,13 +971,7 @@ class TickReproductionMixin:
             return str(getattr(stats, "lineage_id", "") or format_lineage_id(aid))
 
         def _pos_for(agent_obj: object) -> tuple[int, int]:
-            try:
-                aid = int(getattr(agent_obj, "agent_id", -1))
-                if 0 <= aid < cap and bool(env_alive[aid]):
-                    return int(pos_y[aid]), int(pos_x[aid])
-            except Exception:
-                pass
-            return -1, -1
+            return world_position(self.env, int(getattr(agent_obj, "agent_id", -1))) or (-1, -1)
 
         def _grid_float(name: str, y: int, x: int) -> float:
             try:
@@ -1163,6 +1144,15 @@ class TickReproductionMixin:
                 selected_from_expanded=bool(expanded and merged and merged[0] == expanded[0]),
             )
 
+        def _snapshot_structural_event(ctx, parent, mate_obj, child=None):
+            if not structural_events:
+                return
+            from simulation.metrics_pkg.structural_tick_reproduction_funnel import event_snapshot
+
+            for role, subject in (("parent", parent), ("mate", mate_obj), ("child", child)):
+                if subject is not None:
+                    ctx[f"structural_{role}"] = event_snapshot(self, subject, stage=role)
+
         def _funnel_birth_context(
             parent: object,
             mate_obj: object | None,
@@ -1278,17 +1268,20 @@ class TickReproductionMixin:
                     child_x=cx,
                 )
             )
+            _snapshot_structural_event(ctx, parent, mate_obj, child_obj)
             return ctx
 
-        def _append_funnel_event_context(ctx: dict) -> None:
+        def _append_funnel_event_context(ctx: dict) -> dict | None:
             if not funnel_events_on:
                 return
             try:
                 if not hasattr(self, "_lineage_reproduction_funnel_event_contexts_gen"):
                     self._lineage_reproduction_funnel_event_contexts_gen = []
-                self._lineage_reproduction_funnel_event_contexts_gen.append(dict(ctx))
+                row = dict(ctx)
+                self._lineage_reproduction_funnel_event_contexts_gen.append(row)
+                return row
             except Exception:
-                pass
+                return None
 
         def _append_funnel_scan_action_context(ctx: dict) -> None:
             if not funnel_scan_action_events_on:
@@ -1393,6 +1386,7 @@ class TickReproductionMixin:
             ctx["agent_patch_scent"] = ctx.get("scent_parent_site", 0.0)
             ctx["agent_patch_shelter"] = ctx.get("parent_patch_shelter", 0.0)
             ctx["agent_patch_cover"] = ctx.get("parent_patch_cover", 0.0)
+            _snapshot_structural_event(ctx, parent, mate_obj)
             return ctx
 
         def _funnel_failed_birth_context(
@@ -1461,6 +1455,7 @@ class TickReproductionMixin:
             if placement_fields:
                 ctx.update(placement_fields)
             ctx.update(_path2_roz_context(parent_y=py, parent_x=px, mate_y=my, mate_x=mx))
+            _snapshot_structural_event(ctx, parent, mate_obj)
             return ctx
 
         scan_sequence = 0
@@ -1663,7 +1658,9 @@ class TickReproductionMixin:
             viability_mate = 1.0
 
             if self.env_cfg.reproduce_requires_mate:
-                adj = _birth_adjacent_agent_ids(agent.agent_id)
+                # The grid holds slot handles. Use the same slot-to-ID
+                # resolver even when inlining the empty-cell bounds scan.
+                adj = self.env.adjacent_agent_ids(int(agent.agent_id))
                 if trace_on and trace_lines < trace_max:
                     payload = {"stage": "mate_adj_pre", "gen": gen, "tick": tick, "parent": int(agent.agent_id), "adj": list(map(int, adj))}
                     _emit_jsonl("birth_internal_trace.jsonl", "[BIRTH_INTERNAL_TRACE]", payload)
@@ -1782,7 +1779,7 @@ class TickReproductionMixin:
 
             candidates: list[Tuple[int, int]] = []
             if mate is None:
-                pos = self.env.find_adjacent_empty(agent.agent_id, excluded=reserved_tiles)
+                pos = birth_position(self.env, agent.agent_id, reserved_tiles)
                 if pos is not None:
                     candidates = [pos]
             else:
@@ -1790,7 +1787,8 @@ class TickReproductionMixin:
                 mid = int(mate.agent_id)
 
                 # Ensure both are actually in env (defensive)
-                if not (0 <= aid < cap and 0 <= mid < cap and bool(env_alive[aid]) and bool(env_alive[mid])):
+                parent_pos, mate_pos = world_position(self.env, aid), world_position(self.env, mid)
+                if parent_pos is None or mate_pos is None:
                     self._birth_pre_no_mate_gen += 1
                     self._birth_precheck_no_mate_gen += 1
                     self._birth_fail_no_mate_gen += 1
@@ -1816,8 +1814,8 @@ class TickReproductionMixin:
                         )
                     continue
 
-                ay = int(pos_y[aid]); ax = int(pos_x[aid])
-                my = int(pos_y[mid]); mx = int(pos_x[mid])
+                ay, ax = parent_pos
+                my, mx = mate_pos
 
                 cand = [
                     (ay - 1, ax), (ay + 1, ax), (ay, ax - 1), (ay, ax + 1),
@@ -2008,11 +2006,7 @@ class TickReproductionMixin:
 
             reserved_tiles.add(spawn_pos)
             parents = (agent,) if mate is None else (agent, mate)
-            parent_before = [
-                (parent, parent.energy, parent.repro_cooldown,
-                 parent.stats.offspring_count, parent.stats.first_repro_step)
-                for parent in parents
-            ]
+            parent_before = birth_parent_snapshot(*parents)
 
             if mate is None:
                 agent.energy -= give1
@@ -2072,7 +2066,7 @@ class TickReproductionMixin:
                     )
                     child._lineage_reproduction_funnel_birth_context = ctx
                     if checkpoint_event_tape_capture_on:
-                        _append_funnel_event_context(ctx)
+                        pending_birth_events[int(child.agent_id)] = _append_funnel_event_context(ctx)
                         child._lineage_reproduction_funnel_event_context_emitted = True
                 births.append((child, spawn_pos, parent_before, lro4_placement_fields))
 
@@ -2153,7 +2147,7 @@ class TickReproductionMixin:
                     )
                     child._lineage_reproduction_funnel_birth_context = ctx
                     if checkpoint_event_tape_capture_on:
-                        _append_funnel_event_context(ctx)
+                        pending_birth_events[int(child.agent_id)] = _append_funnel_event_context(ctx)
                         child._lineage_reproduction_funnel_event_context_emitted = True
                 births.append((child, spawn_pos, parent_before, lro4_placement_fields))
 
@@ -2193,13 +2187,24 @@ class TickReproductionMixin:
             except ValueError:
                 failed_births += 1
                 self._birth_fail_no_space_gen += 1
-                for parent, energy, cooldown, offspring_count, first_repro_step in parent_before:
-                    parent.energy = energy
-                    parent.repro_cooldown = cooldown
-                    parent.stats.offspring_count = offspring_count
-                    parent.stats.first_repro_step = first_repro_step
-                child.alive = False
-                self.pop.remove_dead()
+                refund_birth_parents(parent_before)
+                discard_unplaced_child(self.pop, child)
+                if funnel_events_on:
+                    failure = _funnel_failed_birth_context(
+                        parent_before[0][0],
+                        parent_before[1][0] if len(parent_before) > 1 else None,
+                        failure_reason="birth_fail_no_space",
+                        free_spawn_cell_count=0,
+                        placement_fields=placement_fields,
+                    )
+                    event = pending_birth_events.get(int(child.agent_id))
+                    if event is None:
+                        _append_funnel_event_context(failure)
+                    else:
+                        # Keep the checkpoint tape in scan order.
+                        failure["scan_id"] = event.get("scan_id", "")
+                        event.clear()
+                        event.update(failure)
                 continue
             successful_births += 1
             newborns.append(child)

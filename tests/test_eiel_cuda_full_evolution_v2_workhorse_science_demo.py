@@ -192,7 +192,7 @@ def test_science_checkpoint_uses_canonical_absolute_tick_occurrence(
         },
         "world_uids": [11, 12],
         "rng_keys": [21, 22],
-        "rng_epoch": 4,
+        "rng_epoch": 5,
         "attempt_authority_binding": parent,
         "artifact": {
             "path": "/immutable/workhorse.so",
@@ -311,7 +311,7 @@ def test_row_checkpoint_occurrence_streams_without_full_state_materialization(
         },
         "world_uids": [11, 12],
         "rng_keys": [21, 22],
-        "rng_epoch": 4,
+        "rng_epoch": 5,
         "attempt_authority_binding": parent,
         "artifact": {
             "path": "/immutable/workhorse.so",

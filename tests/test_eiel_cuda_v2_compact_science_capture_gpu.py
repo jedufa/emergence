@@ -47,7 +47,11 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-def _world(index: int, profile: str, pressure: float) -> dict[str, object]:
+def _world(
+    index: int, profile: str, pressure: float, *,
+    live: int = 256, ticks: int = 512, vary_seed: str | None = None,
+    placement: str | None = None,
+) -> dict[str, object]:
     descriptor = {"algorithm": "sha256", "hex": "1" * 64}
     controls = [
         {
@@ -58,7 +62,7 @@ def _world(index: int, profile: str, pressure: float) -> dict[str, object]:
         }
         for control_id, value in (
             ("reproduction.energy_threshold", 1),
-            ("reproduction.energy_cost", 0),
+            ("reproduction.energy_cost", 30),
             ("environment.resource.uptake_base", 32),
             ("mutation.rate", 0.125),
             ("mutation.step", 3),
@@ -72,11 +76,11 @@ def _world(index: int, profile: str, pressure: float) -> dict[str, object]:
             "resident_capacity": 512,
         },
         "initialization": {
-            "initial_population": 256,
-            "initial_live_count": 256,
+            "initial_population": live,
+            "initial_live_count": live,
             "founder_profiles": [profile],
             "exact_founder_composition": [
-                {"founder_profile_id": profile, "count": 256}
+                {"founder_profile_id": profile, "count": live}
             ],
         },
         "dimension_bindings": {},
@@ -92,14 +96,18 @@ def _world(index: int, profile: str, pressure: float) -> dict[str, object]:
         "time": {
             "authority": "absolute_tick_v1",
             "start_next_tick": 0,
-            "total_ticks": 512,
-            "checkpoint_ticks": [512],
+            "total_ticks": ticks,
+            "checkpoint_ticks": [ticks],
         },
         "initial_state_identity": {
             "algorithm": "sha256",
             "hex": canonical_sha256({"generic_world": index}),
         },
     }
+    if vary_seed is not None:
+        semantic["seed_bindings"][vary_seed] += 1 << 40
+    if placement is not None:
+        semantic["initialization"]["spatial_placement_profile"] = placement
     science = {
         "test_id": f"GENERIC-{index}",
         "test_version": "1",
@@ -136,6 +144,43 @@ def _ack(owner, dispatch, step: int) -> None:
             )
         finally:
             envelope.close()
+
+
+def test_detachment_failure_rolls_back_before_sparse_publication(monkeypatch) -> None:
+    from engine.perf.cuda_full_evolution_v2 import direct_sparse_runtime as direct
+
+    owner = CudaFullEvolutionDirectSparseOwnerV3.initialize(
+        CudaFullEvolutionNativeContractV2(
+            B=1, total_ticks=8, temporal_k=8, start_next_tick=0
+        ),
+        seed=7001,
+        artifact_path=Path(str(_PREBUILT)),
+        device="cuda:0",
+        world_uids=(101,),
+        initial_capacity_rows=1024,
+        native_world_controls=(_world(1, "founder-neutral-v1", 0.5),),
+        compact_science_capture=True,
+    )
+
+    def fail_copy(**_fields):
+        raise RuntimeError("injected capture failure")
+
+    try:
+        resident = owner._CudaFullEvolutionDirectSparseOwnerV3__state
+        metrics = owner._CudaFullEvolutionDirectSparseOwnerV3__science_agent_metrics
+        before = resident.clone()
+        before_metrics = metrics.clone()
+        monkeypatch.setattr(direct, "CudaFullEvolutionCompactScienceCaptureV1", fail_copy)
+        with pytest.raises(direct.CudaFullEvolutionRuntimeError, match="injected capture failure"):
+            owner.advance_and_drain_compact_science_v1(8)
+        assert not owner.has_pending_dispatch
+        assert owner.committed_next_absolute_tick == 0
+        assert torch.equal(before, resident)
+        assert torch.equal(before_metrics, metrics)
+        with pytest.raises(direct.CudaFullEvolutionRuntimeError, match="poisoned"):
+            owner.advance_and_drain_compact_science_v1(8)
+    finally:
+        owner.close()
 
 
 def test_mixed_world_compact_metrics_align_with_sparse_events() -> None:
@@ -177,7 +222,7 @@ def test_mixed_world_compact_metrics_align_with_sparse_events() -> None:
             }
             for agent_id, agent in founders.items()
         }
-    mutation_origins = {101: 0, 202: 0}
+    mutation_attempts = {101: 0, 202: 0}
     try:
         for step in range(8):
             dispatch, capture = owner.advance_and_drain_compact_science_v1(64)
@@ -224,8 +269,8 @@ def test_mixed_world_compact_metrics_align_with_sparse_events() -> None:
                         mutation_step=3,
                     )
                     genomes[world_uid][child_id] = reconstruction["child_genome"]
-                    mutation_origins[world_uid] += int(
-                        reconstruction["mutation_origin_count"]
+                    mutation_attempts[world_uid] += int(
+                        reconstruction["mutation_attempt_count"]
                     )
             _ack(owner, dispatch, step)
             current_state = owner.state_projection()
@@ -247,7 +292,7 @@ def test_mixed_world_compact_metrics_align_with_sparse_events() -> None:
                     assert list(projection["trait"]) == genomes[world_uid][agent_id][
                         "trait"
                     ]
-                assert int(headers[world_index][17]) == mutation_origins[world_uid]
+                assert int(headers[world_index][17]) == mutation_attempts[world_uid]
         active = owner.compact_science_active_metrics_projection_v1()
         binding = owner.native_world_control_binding_v1
         receipt = owner.execution_receipt_v3()
@@ -258,6 +303,11 @@ def test_mixed_world_compact_metrics_align_with_sparse_events() -> None:
     assert event_count > 0
     assert birth_event_count > 0
     assert event_metric_sum > 0 or int(active["tensor"].sum().item()) > 0
+    effective = receipt["effective_execution_v1"]
+    assert effective["unique_founder_state_count"] >= 1
+    assert effective["unique_initial_state_count"] >= 1
+    assert effective["control_readback_bytes"] == receipt["B"] * 22 * 8
+    assert effective["effective_profiles"][0]["scope"] == "projected"
     assert binding["control_set_sha256"] == (
         receipt["native_world_control"]["control_set_sha256"]
     )
@@ -359,5 +409,53 @@ def test_native_snapshot_capture_detaches_exact_resident_state_to_pinned_host() 
             + canonical_capture["active_science_metrics_bytes"]
         )
         assert canonical_capture["cuda_event_time_ns"] >= 0
+    finally:
+        owner.close()
+
+
+@pytest.mark.parametrize("placement", [None, "deterministic_seeded_shuffle_v1"])
+def test_sparse_founder_and_replicate_trajectories_on_device(placement) -> None:
+    """Compare actual physical rows, excluding all seed, counter and UID metadata."""
+    roles = (None, None, "founder", "initialization", "ecology", "task_environment")
+    uids = tuple(range(101, 101 + len(roles)))
+    controls = tuple(
+        _world(1, "founder-neutral-v1", 0.0, live=17, ticks=8, vary_seed=role, placement=placement)
+        for role in roles
+    )
+    owner = CudaFullEvolutionDirectSparseOwnerV3.initialize(
+        CudaFullEvolutionNativeContractV2(B=len(roles), total_ticks=8, temporal_k=4),
+        seed=7001,
+        artifact_path=Path(str(_PREBUILT)),
+        device="cuda:0",
+        world_uids=uids,
+        initial_capacity_rows=1024,
+        native_world_controls=controls,
+        compact_science_capture=True,
+    )
+    try:
+        for tick in (0, 4, 8):
+            if tick:
+                dispatch, _ = owner.advance_and_drain_compact_science_v1(4)
+                _ack(owner, dispatch, tick)
+                effective = owner.execution_receipt_v3()["effective_execution_v1"]
+                assert effective["unique_initial_state_count"] == 5
+                assert effective["distinct_stream_set_count"] == 3
+                assert effective["distinct_executed_rng_key_count"] == 7
+                profile, = effective["effective_profiles"]
+                assert profile["effective_repro_threshold"] == 31
+                assert profile["effective_child_energy"] == 60
+            raw = _tensor_bytes(owner.state_projection(), field="sparse W32 founders")
+            physical = []
+            for index, uid in enumerate(uids):
+                row = _world_segment(raw, world_index=index)
+                physical.append(row[192:191744])
+                agents = _agent_rows(row, world_uid=uid, tick=tick)
+                assert struct.unpack_from("<Q", row, 8)[0] == tick
+                if tick == 0:
+                    assert set(agents) == set(range(1, 18))
+                    assert struct.unpack_from("<QQ", row, 16) == (18, 17)
+                    assert not any(row[32000 + 17 * 8:36096])
+            assert physical[0] == physical[1]
+            assert len(set(physical)) == 5
     finally:
         owner.close()

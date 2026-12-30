@@ -250,6 +250,7 @@ from evolution.inheritance_registry_v1 import (
     LEGACY_INHERITANCE_PROFILE,
 )
 from simulation.runner import SimConfig, SimulationRunner
+from simulation.rng_manager import MUTATION_PY_FOLDED_U32, MUTATION_PY_U64
 from simulation.metrics import MetricsLogger
 from simulation.checkpoint import checkpoint_load, checkpoint_apply
 from knobs_override import apply_knob_overrides, verify_knob_override_readback
@@ -666,6 +667,12 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         ),
     )
     p.add_argument("--seed", type=int, default=42)
+    p.add_argument(
+        "--mutation-py-derivation",
+        choices=(MUTATION_PY_U64, MUTATION_PY_FOLDED_U32),
+        default=None,
+        help="Python mutation seed derivation for fresh runs. Resume uses the checkpoint's recorded state.",
+    )
     p.add_argument(
         "--inheritance_profile",
         "--inheritance-profile",
@@ -2012,7 +2019,19 @@ def _build_run_context_from_plan_unpreserved(plan: RunPlan) -> RunContext:
             except Exception:
                 pass
 
-# Persist run config
+    # Select the actual epoch before this configuration is recorded and before
+    # any Python owner is created. A checkpoint's saved generator state wins.
+    selected_derivation = getattr(args, "mutation_py_derivation", None)
+    saved_rng = (payload or {}).get("rng_snapshot_v2") or {}
+    if "streams" in saved_rng:
+        saved_derivation = saved_rng.get("mutation_py_derivation", MUTATION_PY_FOLDED_U32)
+        if selected_derivation is not None and selected_derivation != saved_derivation:
+            raise SystemExit("--mutation-py-derivation differs from the saved checkpoint")
+        selected_derivation = saved_derivation
+        sim_cfg.seed = saved_rng["global_seed"]
+    sim_cfg.mutation_py_derivation = selected_derivation or MUTATION_PY_U64
+
+    # Persist run config
     with open(os.path.join(run_dir, "config.json"), "w", encoding="utf-8") as f:
         json.dump(
             {

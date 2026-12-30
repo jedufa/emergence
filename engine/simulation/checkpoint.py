@@ -14,7 +14,7 @@ This module provides a minimal, robust checkpoint system that can:
 Design notes
 ------------
 - We store large numeric state in NPZ files (NumPy arrays).
-- We store RNG state in a pickle because RNG implementations expose Python objects.
+- We prefer tracked RNG snapshots in JSON. Legacy globals require trusted pickle input.
 - We optionally store parameter banks (torch tensors) via torch.save.
 
 Atomicity
@@ -117,33 +117,30 @@ To override (not recommended), set EIEL_ALLOW_CHECKPOINT_V1=1."
     parent = os.path.dirname(final_dir)
     os.makedirs(parent, exist_ok=True)
 
-    tmp_dir = final_dir + f".tmp_{os.getpid()}_{_rand_hex(8)}"
-    if os.path.exists(tmp_dir):
-        shutil.rmtree(tmp_dir, ignore_errors=True)
-    os.makedirs(tmp_dir, exist_ok=True)
-
-    # Write payload files
-    meta: Dict[str, Any] = _build_meta(sim=sim, include_rng=include_rng, include_banks=include_banks, label=label)
-    _save_world_npz(sim, os.path.join(tmp_dir, "world.npz"))
-    _save_agents_npz(sim, os.path.join(tmp_dir, "agents.npz"))
-    _save_genomes_npz(sim, os.path.join(tmp_dir, "genomes.npz"))
-
-    if include_rng:
-        _save_rng(sim, os.path.join(tmp_dir, "rng.pkl"))
-
-    if include_banks:
-        _save_banks(sim, os.path.join(tmp_dir, "banks.pt"))
-
-    # Compute manifest checksums (after files exist)
-    manifest = _compute_manifest(tmp_dir)
-    meta["file_manifest"] = manifest
-
-    with open(os.path.join(tmp_dir, "meta.json"), "w", encoding="utf-8") as f:
-        json.dump(meta, f, indent=2, sort_keys=True)
-
+    import tempfile
     from .checkpoint_bundle_v2 import _publish_durable_checkpoint_directory
 
+    tmp_dir = tempfile.mkdtemp(prefix=f".{os.path.basename(final_dir)}.tmp-", dir=parent)
     try:
+        # Write payload files
+        meta: Dict[str, Any] = _build_meta(sim=sim, include_rng=include_rng, include_banks=include_banks, label=label)
+        _save_world_npz(sim, os.path.join(tmp_dir, "world.npz"))
+        _save_agents_npz(sim, os.path.join(tmp_dir, "agents.npz"))
+        _save_genomes_npz(sim, os.path.join(tmp_dir, "genomes.npz"))
+
+        if include_rng:
+            _save_rng(sim, os.path.join(tmp_dir, "rng.pkl"))
+
+        if include_banks:
+            _save_banks(sim, os.path.join(tmp_dir, "banks.pt"))
+
+        # Compute manifest checksums (after files exist)
+        manifest = _compute_manifest(tmp_dir)
+        meta["file_manifest"] = manifest
+
+        with open(os.path.join(tmp_dir, "meta.json"), "w", encoding="utf-8") as f:
+            json.dump(meta, f, indent=2, sort_keys=True)
+
         _publish_durable_checkpoint_directory(tmp_dir, final_dir)
     except Exception:
         shutil.rmtree(tmp_dir, ignore_errors=True)
@@ -215,6 +212,8 @@ or set EIEL_ALLOW_CHECKPOINT_V1=1 to override."
         reason="v1 uses NumPy object arrays, pickle, and optional torch checkpoint loading",
     )
 
+    if os.path.islink(meta_path):
+        raise ValueError("Checkpoint metadata must not be a link")
     with open(meta_path, "r", encoding="utf-8") as f:
         meta = json.load(f)
 
@@ -223,6 +222,11 @@ or set EIEL_ALLOW_CHECKPOINT_V1=1 to override."
     # Integrity verification
     manifest = meta.get("file_manifest", {})
     _verify_manifest(ckpt_dir, manifest)
+    includes = meta["includes"]
+    if includes["rng"] != bool({"rng.pkl", "rng_snapshot_v2.json"} & manifest.keys()):
+        raise ValueError("Checkpoint RNG inventory differs from includes")
+    if includes["banks"] != ("banks.pt" in manifest):
+        raise ValueError("Checkpoint bank inventory differs from includes")
 
     world = dict(np.load(os.path.join(ckpt_dir, "world.npz"), allow_pickle=False))
     agents = dict(np.load(os.path.join(ckpt_dir, "agents.npz"), allow_pickle=True))
@@ -238,17 +242,24 @@ or set EIEL_ALLOW_CHECKPOINT_V1=1 to override."
     rng_snapshot_v2 = None
     rng_snapshot_path = os.path.join(ckpt_dir, "rng_snapshot_v2.json")
     if os.path.exists(rng_snapshot_path):
-        try:
-            import json
-            with open(rng_snapshot_path, "r", encoding="utf-8") as f:
-                rng_snapshot_v2 = json.loads(f.read())
-        except Exception:
-            rng_snapshot_v2 = None
+        from .checkpoint_bundle_v2 import _read_json
+
+        rng_snapshot_v2 = _read_json(rng_snapshot_path, strict=True)
+        if not isinstance(rng_snapshot_v2, dict) or rng_snapshot_v2.get("schema_version") != "rng_snapshot_v2":
+            raise ValueError("Checkpoint RNG snapshot schema mismatch")
+        if rng:
+            raise ValueError("Checkpoint has competing RNG authorities")
+    elif includes["rng"] and (not isinstance(rng, dict) or not rng):
+        raise ValueError("Checkpoint RNG payload is empty")
 
     banks = None
     banks_path = os.path.join(ckpt_dir, "banks.pt")
-    if os.path.exists(banks_path) and torch is not None:
-        banks = torch.load(banks_path, map_location="cpu")
+    if os.path.exists(banks_path):
+        if torch is None:
+            raise RuntimeError("Checkpoint banks require Torch")
+        banks = torch.load(banks_path, map_location="cpu", weights_only=True)
+        if not isinstance(banks, dict):
+            raise ValueError("Checkpoint banks must be a mapping")
 
     return {
         "meta": meta,
@@ -315,44 +326,28 @@ def checkpoint_apply(sim: Any, payload: Dict[str, Any], *, restore_rng: bool = T
     if restore_rng:
         # Phase 1: prefer rng_snapshot_v2 when RNGManager is present.
         snap = payload.get("rng_snapshot_v2")
-        if snap is not None and getattr(sim, "rng_manager", None) is not None:
-            try:
-                sim.rng_manager.apply_snapshot_dict(snap)
-            except Exception:
-                pass
+        if snap is not None:
+            if getattr(sim, "rng_manager", None) is None:
+                raise ValueError("Checkpoint requires RNGManager")
+            sim.rng_manager.apply_snapshot_dict(snap)
+            bind = getattr(sim.rng_manager, "bind_seed_configuration", None)
+            if callable(bind):
+                bind(getattr(sim, "sim_cfg", None))
         elif payload.get("rng") is not None:
             _apply_rng(sim, payload["rng"])
 
-    # Safety: refuse to proceed with missing policies (will crash on next birth).
-
-    # -----------------------------
-    # Phase 2: ControlPlane submission sequence persistence
-    # -----------------------------
-    try:
-        cp_meta = (payload.get("meta", {}) or {}).get("control_plane", {}) or {}
-        ssn = int(cp_meta.get("submission_sequence_number", 0) or 0)
-        # Runner keeps a mirror field; ControlPlane (if present) is authoritative runtime state.
-        setattr(sim, "_control_plane_submission_sequence_number", ssn)
-        cp = getattr(sim, "control_plane", None)
-        if cp is not None:
-            try:
-                cp.set_submission_sequence_number(ssn)
-            except Exception:
-                pass
-    except Exception:
-        pass
-
-    # -----------------------------
-    # Phase 6 (draft): PressureAutopilot state restore
-    # -----------------------------
-    try:
-        meta = payload.get("meta", {}) or {}
-        ap_state = meta.get("pressure_autopilot_state", None)
-        ap = getattr(sim, "pressure_autopilot", None)
-        if ap_state is not None and ap is not None and hasattr(ap, "restore_state"):
-            ap.restore_state(ap_state)
-    except Exception:
-        pass
+    meta = payload.get("meta", {}) or {}
+    cp_meta = meta.get("control_plane", {}) or {}
+    ssn = cp_meta.get("submission_sequence_number", 0)
+    if type(ssn) is not int or ssn < 0:
+        raise ValueError("Invalid checkpoint submission sequence")
+    setattr(sim, "_control_plane_submission_sequence_number", ssn)
+    cp = getattr(sim, "control_plane", None)
+    if cp is not None:
+        cp.set_submission_sequence_number(ssn)
+    ap_state = meta.get("pressure_autopilot_state")
+    if ap_state is not None:
+        sim.pressure_autopilot.restore_state(ap_state)
 
     missing = [a.agent_id for a in getattr(getattr(sim, "pop", None), "agents", {}).values() if getattr(a, "policy", None) is None]
     if missing:
@@ -431,7 +426,7 @@ def _build_meta(sim: Any, *, include_rng: bool, include_banks: bool, label: str)
 
     meta: Dict[str, Any] = {
         "checkpoint_version": CHECKPOINT_VERSION,
-        "created_utc": _dt.datetime.utcnow().replace(microsecond=0).isoformat() + "Z",
+        "created_utc": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
         "run_dir": run_dir,
         "label": str(label or ""),
         "git_commit": _git_commit_if_available(sim),
@@ -461,26 +456,30 @@ def _build_meta(sim: Any, *, include_rng: bool, include_banks: bool, label: str)
         "file_manifest": {},
     }
 
-    # Phase 6 (draft): PressureAutopilot state (checkpoint/resume equivalence).
-    try:
-        ap = getattr(sim, "pressure_autopilot", None)
-        if ap is not None and hasattr(ap, "export_state"):
-            meta["pressure_autopilot_state"] = ap.export_state()
-    except Exception:
-        pass
+    ap = getattr(sim, "pressure_autopilot", None)
+    if ap is not None and hasattr(ap, "export_state"):
+        meta["pressure_autopilot_state"] = ap.export_state()
     return meta
 
 
 def _validate_meta(meta: Dict[str, Any]) -> None:
-    if int(meta.get("checkpoint_version", -1)) != CHECKPOINT_VERSION:
+    if not isinstance(meta, dict) or type(meta.get("checkpoint_version")) is not int:
+        raise ValueError("Invalid checkpoint_version")
+    if meta["checkpoint_version"] != CHECKPOINT_VERSION:
         raise ValueError(f"Unsupported checkpoint_version: {meta.get('checkpoint_version')}")
-    sv = meta.get("schema_versions", {}) or {}
-    if int(sv.get("world_schema_version", -1)) != WORLD_SCHEMA_VERSION:
-        raise ValueError(f"Unsupported world_schema_version: {sv.get('world_schema_version')}")
-    if int(sv.get("agent_schema_version", -1)) != AGENT_SCHEMA_VERSION:
-        raise ValueError(f"Unsupported agent_schema_version: {sv.get('agent_schema_version')}")
-    if int(sv.get("genome_schema_version", -1)) != GENOME_SCHEMA_VERSION:
-        raise ValueError(f"Unsupported genome_schema_version: {sv.get('genome_schema_version')}")
+    sv = meta.get("schema_versions")
+    includes = meta.get("includes")
+    if not isinstance(includes, dict) or any(type(includes.get(k)) is not bool for k in ("rng", "banks")):
+        raise ValueError("Invalid checkpoint includes")
+    for key, version in (
+        ("world_schema_version", WORLD_SCHEMA_VERSION),
+        ("agent_schema_version", AGENT_SCHEMA_VERSION),
+        ("genome_schema_version", GENOME_SCHEMA_VERSION),
+        ("rng_schema_version", RNG_SCHEMA_VERSION),
+        ("bank_schema_version", BANK_SCHEMA_VERSION),
+    ):
+        if not isinstance(sv, dict) or type(sv.get(key)) is not int or sv[key] != version:
+            raise ValueError(f"Invalid {key}")
 
 
 def _compute_manifest(dir_path: str) -> Dict[str, Dict[str, Any]]:
@@ -507,7 +506,12 @@ def _verify_manifest(ckpt_dir: str, manifest: Dict[str, Any]) -> None:
         fpath = os.path.join(ckpt_dir, fname)
         if not os.path.isfile(fpath) or os.path.islink(fpath):
             raise ValueError(f"Checkpoint missing or linked file: {fname}")
-        exp = (info or {}).get("sha256")
+        if (
+            not isinstance(info, dict) or type(info.get("bytes")) is not int
+            or info["bytes"] != os.path.getsize(fpath)
+        ):
+            raise ValueError(f"Checkpoint byte count mismatch for {fname}")
+        exp = info.get("sha256")
         if type(exp) is not str or len(exp) != 64 or any(c not in "0123456789abcdef" for c in exp):
             raise ValueError(f"Checkpoint file hash is invalid for {fname}")
         got = _sha256_file(fpath)
@@ -521,10 +525,6 @@ def _sha256_file(path: str) -> str:
         for chunk in iter(lambda: f.read(1024 * 1024), b""):
             h.update(chunk)
     return h.hexdigest()
-
-
-def _rand_hex(n: int) -> str:
-    return os.urandom(max(1, int(n))).hex()[: int(n)]
 
 
 def _parse_gen_from_name(name: str) -> Optional[int]:
@@ -705,8 +705,8 @@ def _save_agents_npz(sim: Any, out_path: str) -> None:
                 stats_json[i] = json.dumps(st.__dict__)
             else:
                 stats_json[i] = json.dumps({})
-        except Exception:
-            stats_json[i] = json.dumps({})
+        except (TypeError, ValueError) as error:
+            raise ValueError(f"Cannot serialize stats for agent {aid}") from error
 
     # Slot pool
     slots = getattr(pop, "_slots", None)
@@ -775,8 +775,8 @@ def _save_genomes_npz(sim: Any, out_path: str) -> None:
                 genome_json[i] = json.dumps(g.__dict__, sort_keys=True)
             else:
                 genome_json[i] = json.dumps({}, sort_keys=True)
-        except Exception:
-            genome_json[i] = json.dumps({}, sort_keys=True)
+        except Exception as error:
+            raise ValueError(f"Cannot serialize genome for agent {aid}") from error
 
     np.savez(out_path, agent_id=agent_id, genome_json=genome_json)
 
@@ -790,9 +790,11 @@ def _decode_genomes(genomes_npz: Dict[str, Any]) -> Dict[int, Dict[str, Any]]:
             s = genome_json[i]
             if isinstance(s, bytes):
                 s = s.decode("utf-8")
-            gd = json.loads(s) if s else {}
-        except Exception:
-            gd = {}
+            gd = json.loads(s)
+        except (IndexError, ValueError, TypeError) as error:
+            raise ValueError(f"Invalid genome for agent {aid}") from error
+        if not isinstance(gd, dict) or int(aid) in out:
+            raise ValueError(f"Malformed or duplicate genome for agent {aid}")
         out[int(aid)] = gd
     return out
 
@@ -801,148 +803,70 @@ def _decode_genomes(genomes_npz: Dict[str, Any]) -> Dict[int, Dict[str, Any]]:
 # Save/load RNG
 # -----------------------------
 def _save_rng(sim: Any, out_path: str) -> None:
-    rng_payload: Dict[str, Any] = {}
+    import random
 
-    # Phase 1 strict rule:
-    # - If rng_snapshot_v2 is available (boundary-aligned), it is the authoritative RNG state.
-    # - Legacy pickle RNG payload is written ONLY when v2 is not available, to avoid multiple sources of truth.
-    wrote_v2 = False
-    try:
-        rm = getattr(sim, "rng_manager", None)
-        # Prefer the boundary-aligned snapshot produced by SafeBoundary at G+1.
-        snap = getattr(sim, "_last_rng_snapshot_v2", None)
-        if snap is None and rm is not None:
-            # Fallback: capture using boundary next_gen if present.
-            next_gen = int(getattr(sim, "_last_safe_boundary_next_gen", -1))
-            if next_gen >= 0:
-                snap = rm.capture_snapshot(generation_index=next_gen)
-        if snap is not None:
-            import os
-            import json
-            json_path = os.path.join(os.path.dirname(out_path), "rng_snapshot_v2.json")
-            with open(json_path, "w", encoding="utf-8") as jf:
-                jf.write(json.dumps(snap, sort_keys=True, separators=(",", ":"), ensure_ascii=False))
-            wrote_v2 = True
-    except Exception:
-        wrote_v2 = False
-
-    # If we wrote v2, do not write legacy RNG payload (prevents ambiguous restore precedence).
-    if wrote_v2:
-        with open(out_path, "wb") as f:
-            pickle.dump(rng_payload, f, protocol=pickle.HIGHEST_PROTOCOL)
+    # A boundary-aligned snapshot has priority. Never fall back to a
+    # different authority if its capture or serialization fails.
+    manager = getattr(sim, "rng_manager", None)
+    snap = getattr(sim, "_last_rng_snapshot_v2", None)
+    if snap is None and manager is not None:
+        next_gen = int(getattr(sim, "_last_safe_boundary_next_gen", -1))
+        snap = manager.capture_snapshot(generation_index=next_gen if next_gen >= 0 else None)
+    if manager is not None or snap is not None:
+        if not isinstance(snap, dict) or snap.get("schema_version") != "rng_snapshot_v2":
+            raise ValueError("invalid RNG snapshot on save")
+        json_path = os.path.join(os.path.dirname(out_path), "rng_snapshot_v2.json")
+        with open(json_path, "w", encoding="utf-8") as stream:
+            json.dump(snap, stream, sort_keys=True, separators=(",", ":"), allow_nan=False)
         return
 
-    import random as _random
-
-    # Global Python RNG (in case any module uses it)
-    try:
-        rng_payload["python_random_global"] = _random.getstate()
-    except Exception:
-        pass
-
-    # Global NumPy RNG (legacy RandomState)
-    try:
-        rng_payload["numpy_random_global"] = np.random.get_state()
-    except Exception:
-        pass
-
-    # Runner and component RNGs
-    env = getattr(sim, "env", None)
-    pop = getattr(sim, "pop", None)
-
-    try:
-        if env is not None and hasattr(env, "rng"):
-            rng_payload["env_rng_state"] = getattr(env.rng, "bit_generator").state
-    except Exception:
-        pass
-
-    try:
-        if pop is not None and hasattr(pop, "rng"):
-            rng_payload["pop_py_rng_state"] = pop.rng.getstate()
-    except Exception:
-        pass
-
-    try:
-        if pop is not None and hasattr(pop, "np_rng"):
-            rng_payload["pop_np_rng_state"] = pop.np_rng.bit_generator.state
-    except Exception:
-        pass
-
-    try:
-        if hasattr(sim, "np_rng"):
-            rng_payload["runner_np_rng_state"] = sim.np_rng.bit_generator.state
-    except Exception:
-        pass
-
-    # Torch RNGs
+    rng_payload = {
+        "python_random_global": random.getstate(),
+        "numpy_random_global": np.random.get_state(),
+    }
+    env, pop = getattr(sim, "env", None), getattr(sim, "pop", None)
+    if getattr(env, "rng", None) is not None:
+        rng_payload["env_rng_state"] = env.rng.bit_generator.state
+    if getattr(pop, "rng", None) is not None:
+        rng_payload["pop_py_rng_state"] = pop.rng.getstate()
+    if getattr(pop, "np_rng", None) is not None:
+        rng_payload["pop_np_rng_state"] = pop.np_rng.bit_generator.state
+    if getattr(sim, "np_rng", None) is not None:
+        rng_payload["runner_np_rng_state"] = sim.np_rng.bit_generator.state
     if torch is not None:
-        try:
-            rng_payload["torch_cpu_rng_state"] = torch.random.get_rng_state().cpu()
-        except Exception:
-            pass
-        try:
-            if torch.cuda.is_available():
-                rng_payload["torch_cuda_rng_states"] = [t.cpu() for t in torch.cuda.get_rng_state_all()]
-        except Exception:
-            pass
-
-    with open(out_path, "wb") as f:
-        pickle.dump(rng_payload, f, protocol=pickle.HIGHEST_PROTOCOL)
+        rng_payload["torch_cpu_rng_state"] = torch.random.get_rng_state().cpu()
+        if torch.cuda.is_available():
+            rng_payload["torch_cuda_rng_states"] = [t.cpu() for t in torch.cuda.get_rng_state_all()]
+    with open(out_path, "wb") as stream:
+        pickle.dump(rng_payload, stream, protocol=pickle.HIGHEST_PROTOCOL)
 
 
 def _apply_rng(sim: Any, rng_payload: Dict[str, Any]) -> None:
-    import random as _random
+    import random
 
-    try:
-        if "python_random_global" in rng_payload:
-            _random.setstate(rng_payload["python_random_global"])
-    except Exception:
-        pass
-
-    try:
-        if "numpy_random_global" in rng_payload:
-            np.random.set_state(rng_payload["numpy_random_global"])
-    except Exception:
-        pass
-
-    env = getattr(sim, "env", None)
-    pop = getattr(sim, "pop", None)
-
-    try:
-        if env is not None and hasattr(env, "rng") and "env_rng_state" in rng_payload:
-            env.rng.bit_generator.state = rng_payload["env_rng_state"]
-    except Exception:
-        pass
-
-    try:
-        if pop is not None and hasattr(pop, "rng") and "pop_py_rng_state" in rng_payload:
-            pop.rng.setstate(rng_payload["pop_py_rng_state"])
-    except Exception:
-        pass
-
-    try:
-        if pop is not None and hasattr(pop, "np_rng") and "pop_np_rng_state" in rng_payload:
-            pop.np_rng.bit_generator.state = rng_payload["pop_np_rng_state"]
-    except Exception:
-        pass
-
-    try:
-        if hasattr(sim, "np_rng") and "runner_np_rng_state" in rng_payload:
-            sim.np_rng.bit_generator.state = rng_payload["runner_np_rng_state"]
-    except Exception:
-        pass
-
-    if torch is not None:
-        try:
-            if "torch_cpu_rng_state" in rng_payload:
-                torch.random.set_rng_state(rng_payload["torch_cpu_rng_state"])
-        except Exception:
-            pass
-        try:
-            if torch.cuda.is_available() and "torch_cuda_rng_states" in rng_payload:
-                torch.cuda.set_rng_state_all(rng_payload["torch_cuda_rng_states"])
-        except Exception:
-            pass
+    if not isinstance(rng_payload, dict) or not {
+        "python_random_global", "numpy_random_global"
+    } <= rng_payload.keys():
+        raise ValueError("incomplete legacy RNG payload")
+    if torch is None and any(key.startswith("torch_") for key in rng_payload):
+        raise RuntimeError("Torch is required to restore the saved RNG state")
+    if "torch_cuda_rng_states" in rng_payload:
+        cuda_states = rng_payload["torch_cuda_rng_states"]
+        if len(cuda_states) != torch.cuda.device_count():
+            raise ValueError("CUDA RNG inventory mismatch")
+        torch.cuda.set_rng_state_all(cuda_states)
+    if "torch_cpu_rng_state" in rng_payload:
+        torch.random.set_rng_state(rng_payload["torch_cpu_rng_state"])
+    random.setstate(rng_payload["python_random_global"])
+    np.random.set_state(rng_payload["numpy_random_global"])
+    if "env_rng_state" in rng_payload:
+        sim.env.rng.bit_generator.state = rng_payload["env_rng_state"]
+    if "pop_py_rng_state" in rng_payload:
+        sim.pop.rng.setstate(rng_payload["pop_py_rng_state"])
+    if "pop_np_rng_state" in rng_payload:
+        sim.pop.np_rng.bit_generator.state = rng_payload["pop_np_rng_state"]
+    if "runner_np_rng_state" in rng_payload:
+        sim.np_rng.bit_generator.state = rng_payload["runner_np_rng_state"]
 
 
 # -----------------------------
@@ -971,19 +895,13 @@ def _bank_attr_names() -> List[str]:
 
 def _save_banks(sim: Any, out_path: str) -> None:
     if torch is None:
-        return
+        raise RuntimeError("Torch is required to save banks")
     payload: Dict[str, Any] = {}
     for name in _bank_attr_names():
         t = getattr(sim, name, None)
         if t is None:
             continue
-        try:
-            if hasattr(t, "detach"):
-                payload[name] = t.detach().to("cpu")
-            else:
-                payload[name] = t
-        except Exception:
-            continue
+        payload[name] = t.detach().to("cpu") if hasattr(t, "detach") else t
 
     # Also save internal bank flags if present
     for name in ["_gru_inited", "_gru_hidden"]:
@@ -995,36 +913,20 @@ def _save_banks(sim: Any, out_path: str) -> None:
 
 def _apply_banks(sim: Any, banks_payload: Dict[str, Any]) -> None:
     if torch is None:
-        return
-    # Restore tensors to current bank device if possible, else keep on CPU.
+        raise RuntimeError("Torch is required to restore banks")
     bank_dev = getattr(sim, "bank_device", None) or getattr(sim, "device", None)
     for name in _bank_attr_names():
-        if name not in banks_payload:
-            continue
-        t = banks_payload[name]
-        try:
-            if hasattr(t, "to") and bank_dev is not None:
-                setattr(sim, name, t.to(bank_dev))
-            else:
-                setattr(sim, name, t)
-        except Exception:
-            setattr(sim, name, t)
-
-    for name in ["_gru_inited", "_gru_hidden"]:
         if name in banks_payload:
-            try:
-                setattr(sim, name, banks_payload[name])
-            except Exception:
-                pass
-
-    # Mark banks as clean if runner supports the dirty flags
+            tensor = banks_payload[name]
+            if hasattr(tensor, "to") and bank_dev is not None:
+                tensor = tensor.to(bank_dev)
+            setattr(sim, name, tensor)
+    for name in ("_gru_inited", "_gru_hidden"):
+        if name in banks_payload:
+            setattr(sim, name, banks_payload[name])
     if hasattr(sim, "_mark_bank_dirty"):
-        # We loaded explicit banks so they should be consistent.
-        try:
-            setattr(sim, "_bank_dirty_mlp", True)
-            setattr(sim, "_bank_dirty_gru", True)
-        except Exception:
-            pass
+        sim._bank_dirty_mlp = True
+        sim._bank_dirty_gru = True
 
 
 def _ensure_gru_pack_exists(sim: Any) -> None:
@@ -1076,9 +978,8 @@ def _ensure_gru_pack_exists(sim: Any) -> None:
         dev = getattr(sim, "_bank_device", None) or getattr(sim, "device", None) or "cpu"
         dt = getattr(sim, "_bank_dtype", None) or getattr(W1, "dtype", torch.float32)
         sim._gru_pack = torch.empty((max_slots, P_gru), device=dev, dtype=dt)
-    except Exception:
-        # If something is off, fail soft; caller will hit a clearer error later.
-        return
+    except Exception as error:
+        raise ValueError("Invalid GRU bank dimensions or allocation") from error
 
 
 def _rehydrate_agent_policies_from_banks(sim: Any) -> None:
@@ -1192,19 +1093,8 @@ def _rehydrate_agent_policies_from_banks(sim: Any) -> None:
             except Exception:
                 pass
 
-    # Policies now match the restored banks; skip immediate resync.
-    try:
-        setattr(sim, "_bank_dirty_mlp", True)
-        setattr(sim, "_bank_dirty_gru", True)
-    except Exception:
-        pass
-
-    # After reconstruction, banks are consistent with these policies by construction.
-    try:
-        setattr(sim, "_bank_dirty_mlp", True)
-        setattr(sim, "_bank_dirty_gru", True)
-    except Exception:
-        pass
+    sim._bank_dirty_mlp = True
+    sim._bank_dirty_gru = True
 
 
 # -----------------------------
@@ -1220,16 +1110,12 @@ def _apply_world(sim: Any, world: Dict[str, Any]) -> None:
         if name in world:
             setattr(env, name, np.asarray(world[name]))
 
-    # Multipliers
-    try:
-        if "food_spawn_mult" in world:
-            env.food_spawn_mult = float(np.asarray(world["food_spawn_mult"]).reshape(-1)[0])
-        if "action_cost_mult" in world:
-            env.action_cost_mult = float(np.asarray(world["action_cost_mult"]).reshape(-1)[0])
-        if "rest_cost_mult" in world:
-            env.rest_cost_mult = float(np.asarray(world["rest_cost_mult"]).reshape(-1)[0])
-    except Exception:
-        pass
+    for name in ("food_spawn_mult", "action_cost_mult", "rest_cost_mult"):
+        if name in world:
+            value = np.asarray(world[name])
+            if value.size != 1 or not np.isfinite(value).all():
+                raise ValueError(f"Invalid legacy world multiplier: {name}")
+            setattr(env, name, float(value.item()))
 
 
 def _apply_agents_and_genomes(sim: Any, agents_npz: Dict[str, Any], genomes: Dict[int, Dict[str, Any]]) -> None:
@@ -1238,34 +1124,15 @@ def _apply_agents_and_genomes(sim: Any, agents_npz: Dict[str, Any], genomes: Dic
     if pop is None or env is None:
         raise ValueError("sim.pop or sim.env missing")
 
-    # Restore next_id
-    try:
-        pop.next_id = int(np.asarray(agents_npz.get("population_next_id", [0])).reshape(-1)[0])
-    except Exception:
-        pass
+    from collections import deque
 
-    # Restore slot pool
+    pop.next_id = int(np.asarray(agents_npz["population_next_id"]).item())
     slots = getattr(pop, "_slots", None)
     if slots is not None:
-        try:
-            slots.max_slots = int(np.asarray(agents_npz.get("slotpool_max_slots", [slots.max_slots])).reshape(-1)[0])
-            free = list(np.asarray(agents_npz.get("slotpool_free_slots", []), dtype=np.int32).tolist())
-            tokens = list(np.asarray(agents_npz.get("slotpool_slot_tokens", []), dtype=np.int32).tolist())
-            # Preserve deque type on free_slots
-            try:
-                from collections import deque
-                slots.free_slots = deque(int(x) for x in free)
-            except Exception:
-                slots.free_slots = free  # type: ignore
-            slots.slot_tokens = [int(x) for x in tokens]
-        except Exception:
-            pass
-
-    # Runner aux
-    try:
-        sim._pred_tick = int(np.asarray(agents_npz.get("runner_pred_tick", [0])).reshape(-1)[0])
-    except Exception:
-        pass
+        slots.max_slots = int(np.asarray(agents_npz["slotpool_max_slots"]).item())
+        slots.free_slots = deque(int(x) for x in agents_npz["slotpool_free_slots"])
+        slots.slot_tokens = [int(x) for x in agents_npz["slotpool_slot_tokens"]]
+    sim._pred_tick = int(np.asarray(agents_npz.get("runner_pred_tick", [0])).item())
 
     # Rebuild agents dict
     # We intentionally avoid constructing new policies here; the Population/Runner can rebuild banks later.
@@ -1294,7 +1161,7 @@ def _apply_agents_and_genomes(sim: Any, agents_npz: Dict[str, Any], genomes: Dic
 
     new_agents = {}
     for i, aid in enumerate(agent_ids):
-        gd = genomes.get(int(aid), {})
+        gd = genomes[int(aid)]
         # Genome reconstruction with defaults for missing fields
         g = _genome_from_dict(gd, Genome)
 
@@ -1315,55 +1182,26 @@ def _apply_agents_and_genomes(sim: Any, agents_npz: Dict[str, Any], genomes: Dic
         a.repro_cooldown = int(repro_cooldown[i]) if i < len(repro_cooldown) else 0
         a.slot = int(slot[i]) if i < len(slot) else -1
         a.slot_token = int(slot_token[i]) if i < len(slot_token) else 0
-        try:
-            a.drives = np.asarray(drives[i], dtype=np.float32).copy()
-        except Exception:
-            pass
-        try:
-            a.chemistry = np.asarray(chemistry[i], dtype=np.float32).copy()
-        except Exception:
-            pass
-        try:
-            a.maintenance = np.asarray(maintenance[i], dtype=np.float32).copy()
-        except Exception:
-            pass
-
-        # Stats
-        try:
-            s = stats_json[i]
-            if isinstance(s, bytes):
-                s = s.decode("utf-8")
-            sd = json.loads(s) if s else {}
-            st = AgentStats()
-            for k, v in (sd or {}).items():
-                try:
-                    setattr(st, k, v)
-                except Exception:
-                    pass
-            normalize_lineage_stats(st, int(aid), generation=0, tick=0)
-            a.stats = st
-        except Exception:
-            normalize_lineage_stats(getattr(a, "stats", None), int(aid), generation=0, tick=0)
-            pass
-
+        a.drives = np.asarray(drives[i], dtype=np.float32).copy()
+        a.chemistry = np.asarray(chemistry[i], dtype=np.float32).copy()
+        a.maintenance = np.asarray(maintenance[i], dtype=np.float32).copy()
+        stats = AgentStats()
+        for key, value in json.loads(stats_json[i]).items():
+            setattr(stats, key, value)
+        normalize_lineage_stats(stats, int(aid), generation=0, tick=0)
+        a.stats = stats
         new_agents[int(aid)] = a
 
     pop.agents = new_agents
 
     # Mark banks dirty so runner can rebuild policies/banks for these agents on next generation start.
     if hasattr(sim, "_mark_bank_dirty"):
-        try:
-            sim._mark_bank_dirty()
-        except Exception:
-            pass
+        sim._mark_bank_dirty()
 
 
 def _genome_from_dict(gd: Dict[str, Any], GenomeCls: Any) -> Any:
     if hasattr(GenomeCls, "from_dict") and callable(getattr(GenomeCls, "from_dict")):
-        try:
-            return GenomeCls.from_dict(gd if isinstance(gd, dict) else {})
-        except Exception:
-            pass
+        return GenomeCls.from_dict(gd)
 
     # Required fields in Genome constructor:
     # hidden_size, exploration_bias, aggression_bias, reproduction_threshold, mutation_rate,

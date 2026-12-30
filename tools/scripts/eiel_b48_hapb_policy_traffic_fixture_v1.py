@@ -79,7 +79,7 @@ def _load_source_canonical(
             raise RuntimeError("current-source projection escapes its root") from exc
         if not path.is_file() or _sha256(path) != expected:
             raise RuntimeError("current-source projection digest differs")
-        projection = torch.load(path, map_location="cpu", weights_only=False)
+        projection = torch.load(path, map_location="cpu", weights_only=True)
         if not isinstance(projection, Mapping):
             raise RuntimeError("current-source projection is not a mapping")
         tensors = projection.get("tensors")

@@ -1496,8 +1496,9 @@ def test_provider_rejects_worker_source_digest_mismatch_before_bundle_binding(
         pipeline.close()
 
 
+@pytest.mark.parametrize("finalize_before_dispatch", [False, True])
 def test_tick_native_provider_uses_detached_slots_for_two_checkpoint_frontiers(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, finalize_before_dispatch: bool
 ) -> None:
     # Reuse the provider's strict filesystem harness so the test exercises the
     # real aggregate capture branch, not only the slot state machine.
@@ -1513,6 +1514,12 @@ def test_tick_native_provider_uses_detached_slots_for_two_checkpoint_frontiers(
         providers,
         "_mark_native_streamed_capture_owner_v1",
         lambda _prepared: None,
+    )
+    # Exercise both FIFO schedules independently of host load. Force either
+    # a blocking result before dispatch or deferred acknowledgement at drain.
+    # The worker, source leases and durable receipts are real in both cases.
+    monkeypatch.setattr(
+        ACSNativeDetachedSlotsV1, "ready", lambda _self, _token: finalize_before_dispatch
     )
     provider, _state = _strict_filesystem_provider_harness()
     provider._checkpoint_digest = lambda projection: (
@@ -1564,7 +1571,10 @@ def test_tick_native_provider_uses_detached_slots_for_two_checkpoint_frontiers(
     telemetry = result["result"]["acs_checkpoint_staging"]
     assert telemetry["capture_mode"] == "detached_file_backed_native_v1"
     assert telemetry["slots"] == 2
-    assert telemetry["queue_occupancy_high_water"] == 2
+    assert telemetry["queue_occupancy_high_water"] == (1 if finalize_before_dispatch else 2)
+    first = result["result"]["acs_capture_measurements"][0]
+    assert first["successor_dispatch_coordinate"] == 320
+    assert first["successor_dispatch_started_perf_ns"] <= first["successor_dispatch_completed_perf_ns"]
     assert telemetry["worker_accepts_cuda_objects"] is False
     assert telemetry["worker_accepts_callbacks"] is False
     assert telemetry["capture_pool_count"] == 1

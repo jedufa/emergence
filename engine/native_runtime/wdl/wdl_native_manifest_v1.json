@@ -75,13 +75,15 @@
     "footprint": "axis-aligned square [y-radius,y+radius] x [x-radius,x+radius], clipped to grid; not a Euclidean circle",
     "collision_rule": "schedule only cells whose timer<0; a logical event may schedule a partial footprint or zero cells",
     "event_count_semantics": "count of newly scheduled cells, not count of logical event ids",
-    "base_seed_fallback": "Normal GridWorld stores base_seed. If absent, live Python hashes the stringified RNG bit-generator state with process-salted Python hash; this fallback is not guaranteed cross-process deterministic."
+    "base_seed_fallback": "Normal GridWorld stores base_seed. If absent, cache the lower 63 bits of the first big-endian uint64 of SHA-256 over the initial canonical JSON bit-generator state (sorted keys, compact, arrays as lists). Zero if no RNG is present."
   },
   "dropout": {
     "mutable_rng_draw_count": 0,
     "input": "clip cue to [0,1] and replace non-finite values with 0",
     "edge_cases": {"dropout_le_zero": "return cue", "dropout_ge_one": "return 0"},
-    "formula": "mixed=(y*1103515245 + x*12345 + (base_seed & 0xffffffff) + 0x9e3779b9) & 0xffffffff; unit=mixed/2^32; keep=unit>=dropout; output=cue if keep else 0",
+    "algorithm": "static_site_splitmix64_v2",
+    "formula": "mix is the SplitMix64 finalizer in wdl_numeric.hpp. Compute key=mix(uint64(base_seed) + 0x9E3779B97F4A7C15), cell=(uint64(y)<<32)|uint32(x), code=mix(key XOR cell)>>32. Keep if code/2^32 >= float32(dropout). All arithmetic wraps at 64 bits.",
+    "replay": "Partial dropout changes the observation field. Replay historical runs with their original engine revision. The checkpoint payload contains the seed and physical fields only.",
     "temporal_semantics": "mask is fixed per cell and base seed because abs_step and event_id are not salted into the formula"
   },
   "phase_contract": {
@@ -121,7 +123,7 @@
       "apply WDL damage using post-action positions against the pre-policy active map",
       "apply MEM-MAX consequence and remaining internal-state/reproduction phases"
     ],
-    "damage_order": "iterate alive environment ids in ascending numeric order; skip invalid positions/non-active cells/missing-dead population agents; apply optional shared PATH1 refuge adjustment; subtract bounded effective damage; update metrics/context; remove agent on health<=0",
+    "damage_order": "iterate alive environment ids in ascending numeric order; skip invalid positions/non-active cells/missing-dead population agents; apply optional shared PATH1 refuge adjustment; subtract bounded effective damage; record sub-ULP exposure with no damage if float32 health would be unchanged; update metrics/context; remove agent on health<=0",
     "source": "engine/simulation/runner_pkg/runner_ticks_loop.py:2931-2967,3317-3339,3638-3647,3702-3721,3799-3805; engine/env/gridworld_pkg/state.py:252-279"
   },
   "observation_schema": {

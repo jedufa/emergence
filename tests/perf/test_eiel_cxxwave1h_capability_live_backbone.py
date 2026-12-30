@@ -89,3 +89,22 @@ def test_cxxwave1h_t0_native_flat_mlp_generation_parity(tmp_path: Path) -> None:
     assert payload["decision"] == "CXXWAVE1H-T0-A/FLAT-MLP-LIVE-NATIVE-PARITY"
     assert payload["parity"]["ok"] is True
     assert payload["python_digest"] == payload["native_digest"]
+
+
+def test_dead_slots_do_not_dispatch_policy_or_advance_cache(tmp_path: Path) -> None:
+    inputs = make_flat_mlp_fixture(population=4, grid=8, ticks=3, seed=183, hidden=8)
+    inputs.initial_energy[0] = 0
+    inputs.initial_health[1] = 0
+    inputs.initial_energy[2] = 0.01
+    inputs.scalar_costs[2] = 50
+    expected = run_flat_mlp_python_reference(inputs)
+    assert expected.output["died_mask"][:3].all()
+    assert (expected.actions_by_tick[:, :2] == -1).all()
+    assert (expected.actions_by_tick[1:, 2] == -1).all()
+    assert (expected.logits_by_tick[1:, :3] == 0).all()
+    assert (expected.action_cache_cursor[:2] == inputs.action_cache_cursor[:2]).all()
+    assert expected.output["cost_total_by_agent"][2] == 50
+    compile_info = compile_flat_mlp_kernel(tmp_path / "build")
+    assert compile_info["ok"], compile_info
+    native = load_flat_mlp_native_backend(Path(str(compile_info["library_path"])))
+    assert compare_flat_mlp_results(expected, native(inputs))["ok"]

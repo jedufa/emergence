@@ -109,6 +109,9 @@ struct OrdinaryBirthIdentityConfig {
 // native/cuda_architecture_b_lifecycle.cu's controlled identity transaction.
 // Exactly one device thread invokes this allocation-free function for one
 // simulation cell. No synchronization is performed.
+// The legacy stackless and phased owners index live rows by ID only.
+// Their ordered_slots buffer is an observation of pre-action order.
+template <bool EmitAliveSlots = true>
 __device__ __forceinline__ void commit_ordinary_birth_identity_serial(
     const FlatOrdinaryBirthIdentityState state,
     const FlatOrdinaryBirthPlan plan,
@@ -122,7 +125,9 @@ __device__ __forceinline__ void commit_ordinary_birth_identity_serial(
     }
     for (int64_t slot = 0; slot < config.slot_count; ++slot) {
         outputs.alive_agent_ids_by_order[slot] = -1;
-        outputs.alive_agent_slots_by_order[slot] = -1;
+        if constexpr (EmitAliveSlots) {
+            outputs.alive_agent_slots_by_order[slot] = -1;
+        }
     }
     outputs.committed_count[0] = 0;
     outputs.alive_count[0] = 0;
@@ -374,8 +379,10 @@ __device__ __forceinline__ void commit_ordinary_birth_identity_serial(
             break;
         }
         outputs.alive_agent_ids_by_order[remaining_alive] = selected_agent_id;
-        outputs.alive_agent_slots_by_order[remaining_alive] =
-            static_cast<int32_t>(selected_slot);
+        if constexpr (EmitAliveSlots) {
+            outputs.alive_agent_slots_by_order[remaining_alive] =
+                static_cast<int32_t>(selected_slot);
+        }
         ++remaining_alive;
         previous_agent_id = selected_agent_id;
         previous_slot = selected_slot;

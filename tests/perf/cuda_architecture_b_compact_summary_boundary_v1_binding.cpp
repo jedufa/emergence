@@ -23,7 +23,6 @@ namespace {
 namespace abi = eiel::cuda_architecture_b::compact_summary_v2;
 
 constexpr std::int64_t kTypedColumnCountV1 = 16;
-constexpr std::int64_t kCursorSourceCountV1 = 9;
 constexpr std::int64_t kIdentityScalarCountV1 = 3;
 constexpr std::int32_t kMaximumProbeBatchesV1 = 4;
 
@@ -157,15 +156,19 @@ abi::CompactSummaryViewV2 make_output_view(
 
 reductions::ReductionInputsV1 make_reduction_inputs(
     const std::vector<torch::Tensor>& typed_columns,
-    const std::vector<torch::Tensor>& cursor_sources,
+    const torch::Tensor& active_event_count,
+    const torch::Tensor& generation_summary_scalar,
+    const torch::Tensor& birth_decision_count,
+    const torch::Tensor& birth_reason_counts,
     const torch::Tensor& active_agent_ids,
     const std::vector<torch::Tensor>& identity_scalars,
     const std::int64_t slot_capacity,
     const torch::Device& device,
-    const std::int64_t cells
+    const std::int64_t cells,
+    const std::int64_t generations,
+    const std::int64_t generation_index
 ) {
     require_size(typed_columns.size(), kTypedColumnCountV1, "typed_columns");
-    require_size(cursor_sources.size(), kCursorSourceCountV1, "cursor_sources");
     require_size(identity_scalars.size(), kIdentityScalarCountV1, "identity_scalars");
     TORCH_CHECK(typed_columns[0].dim() == 2, "typed columns must be [C,E]");
     const std::int64_t event_capacity = typed_columns[0].size(1);
@@ -178,15 +181,19 @@ reductions::ReductionInputsV1 make_reduction_inputs(
             "typed column " + std::to_string(index)
         );
     }
-    for (std::int64_t index = 0; index < kCursorSourceCountV1; ++index) {
-        require_tensor(
-            cursor_sources[index],
-            device,
-            c10::ScalarType::Long,
-            {cells},
-            "cursor source " + std::to_string(index)
-        );
-    }
+    require_tensor(active_event_count, device, c10::ScalarType::Long,
+        {cells}, "active_event_count");
+    require_tensor(generation_summary_scalar, device, c10::ScalarType::Double,
+        {generations, cells, reductions::kGenerationSummaryScalarWidthV1},
+        "generation_summary_scalar");
+    TORCH_CHECK(birth_decision_count.dim() == 2, "birth decisions must be [C,T]");
+    const std::int64_t ticks = birth_decision_count.size(1);
+    TORCH_CHECK(ticks > 0 && ticks <= INT64_MAX / reductions::kBirthPlanReasonCountV1,
+        "birth tick extent is invalid");
+    require_tensor(birth_decision_count, device, c10::ScalarType::Long, {cells, ticks},
+        "birth_decision_count");
+    require_tensor(birth_reason_counts, device, c10::ScalarType::Long,
+        {cells, ticks, reductions::kBirthPlanReasonCountV1}, "birth_reason_counts");
     TORCH_CHECK(active_agent_ids.dim() == 2, "active ids must be [C,A]");
     const std::int64_t active_capacity = active_agent_ids.size(1);
     require_tensor(
@@ -205,48 +212,56 @@ reductions::ReductionInputsV1 make_reduction_inputs(
             "identity scalar " + std::to_string(index)
         );
     }
-    TORCH_CHECK(slot_capacity > 0, "slot_capacity must be positive");
+    TORCH_CHECK(slot_capacity > 0 && slot_capacity == active_capacity,
+        "slot capacity must match active id storage");
     return {
         {
-            typed_columns[0].data_ptr<std::int32_t>(),
-            typed_columns[1].data_ptr<std::int64_t>(),
-            typed_columns[2].data_ptr<std::int64_t>(),
-            typed_columns[3].data_ptr<std::int64_t>(),
-            typed_columns[4].data_ptr<std::int64_t>(),
-            typed_columns[5].data_ptr<std::int64_t>(),
-            typed_columns[6].data_ptr<std::int64_t>(),
-            typed_columns[7].data_ptr<std::int64_t>(),
-            typed_columns[8].data_ptr<std::int64_t>(),
-            typed_columns[9].data_ptr<std::int64_t>(),
-            typed_columns[10].data_ptr<std::int64_t>(),
-            typed_columns[11].data_ptr<std::int32_t>(),
-            typed_columns[12].data_ptr<std::int32_t>(),
-            typed_columns[13].data_ptr<std::int32_t>(),
-            typed_columns[14].data_ptr<std::int8_t>(),
-            typed_columns[15].data_ptr<float>(),
-            event_capacity,
-            event_capacity,
+            {
+                typed_columns[0].data_ptr<std::int32_t>(),
+                typed_columns[1].data_ptr<std::int64_t>(),
+                typed_columns[2].data_ptr<std::int64_t>(),
+                typed_columns[3].data_ptr<std::int64_t>(),
+                typed_columns[4].data_ptr<std::int64_t>(),
+                typed_columns[5].data_ptr<std::int64_t>(),
+                typed_columns[6].data_ptr<std::int64_t>(),
+                typed_columns[7].data_ptr<std::int64_t>(),
+                typed_columns[8].data_ptr<std::int64_t>(),
+                typed_columns[9].data_ptr<std::int64_t>(),
+                typed_columns[10].data_ptr<std::int64_t>(),
+                typed_columns[11].data_ptr<std::int32_t>(),
+                typed_columns[12].data_ptr<std::int32_t>(),
+                typed_columns[13].data_ptr<std::int32_t>(),
+                typed_columns[14].data_ptr<std::int8_t>(),
+                typed_columns[15].data_ptr<float>(),
+                event_capacity,
+                event_capacity,
+            },
+            active_event_count.data_ptr<std::int64_t>(),
         },
         {
-            cursor_sources[0].data_ptr<std::int64_t>(),
-            cursor_sources[1].data_ptr<std::int64_t>(),
-            cursor_sources[2].data_ptr<std::int64_t>(),
-            cursor_sources[3].data_ptr<std::int64_t>(),
-            cursor_sources[4].data_ptr<std::int64_t>(),
-            cursor_sources[5].data_ptr<std::int64_t>(),
-            cursor_sources[6].data_ptr<std::int64_t>(),
-            cursor_sources[7].data_ptr<std::int64_t>(),
-            cursor_sources[8].data_ptr<std::int64_t>(),
+            generation_summary_scalar.data_ptr<double>(),
+            generations,
+            cells,
+            generation_summary_scalar.size(2),
         },
         {
             active_agent_ids.data_ptr<std::int64_t>(),
             identity_scalars[0].data_ptr<std::int64_t>(),
             identity_scalars[1].data_ptr<std::int64_t>(),
             identity_scalars[2].data_ptr<std::int64_t>(),
-            active_capacity,
-            active_capacity,
+            slot_capacity,
             slot_capacity,
         },
+        {
+            birth_decision_count.data_ptr<std::int64_t>(),
+            birth_reason_counts.data_ptr<std::int64_t>(),
+            ticks,
+            ticks,
+            ticks * reductions::kBirthPlanReasonCountV1,
+            reductions::kBirthPlanReasonCountV1,
+            reductions::kBirthPlanReasonCountV1,
+        },
+        generation_index,
         cells,
     };
 }
@@ -404,7 +419,10 @@ pybind11::dict receipt_dict(
 
 pybind11::dict run_into(
     const std::vector<torch::Tensor>& typed_columns,
-    const std::vector<torch::Tensor>& cursor_sources,
+    const torch::Tensor& active_event_count,
+    const torch::Tensor& generation_summary_scalar,
+    const torch::Tensor& birth_decision_count,
+    const torch::Tensor& birth_reason_counts,
     torch::Tensor active_agent_ids,
     const std::vector<torch::Tensor>& identity_scalars,
     const std::int64_t slot_capacity,
@@ -518,12 +536,17 @@ pybind11::dict run_into(
 
     const reductions::ReductionInputsV1 reduction_inputs = make_reduction_inputs(
         typed_columns,
-        cursor_sources,
+        active_event_count,
+        generation_summary_scalar,
+        birth_decision_count,
+        birth_reason_counts,
         active_agent_ids,
         identity_scalars,
         slot_capacity,
         device,
-        cells
+        cells,
+        generations,
+        generation_index
     );
     const ProbeCheckpointBatchesV1 checkpoint_batches = make_checkpoint_batches(
         checkpoint_fields,
@@ -550,7 +573,6 @@ pybind11::dict run_into(
     reductions::ReductionResultV1* const reduction_output =
         reinterpret_cast<reductions::ReductionResultV1*>(
             reduction_result_bytes.data_ptr<std::uint8_t>()
-            + generation_index * cells * sizeof(reductions::ReductionResultV1)
         );
     const abi::CompactSummaryViewV2 scratch_view =
         make_scratch_view(scratch_planes, cells);
@@ -560,7 +582,7 @@ pybind11::dict run_into(
         generation_index,
         cells,
         reduction_inputs,
-        reduction_output,
+        {reduction_output, generations, cells},
         checkpoint_batches.batch_count == 0
             ? nullptr
             : checkpoint_batches.batches.data(),

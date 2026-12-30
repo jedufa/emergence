@@ -196,3 +196,114 @@ def test_dead_attacker_cannot_take_a_combat_turn() -> None:
     )
     assert died.tolist() == [True, False]
     assert health[1] == 0.5
+
+
+def _crossing():
+    cfg = EnvConfig(
+        width=4, height=4, enable_biomes=False, move_cost=0.2,
+        migration_pressure_enable=True,
+        tier3_regions_spec={"mode": "grid", "grid": {"region_rows": 1, "region_cols": 2}},
+        tier3_movement_cost_map={"enable": True, "base_move_cost": 1.0, "cost_by_region": [1.0, 0.0]},
+    )
+    env = GridWorld(cfg, seed=17, rng=np.random.default_rng(17))
+    env.add_agent(0, pos=(1, 1))
+    return env
+
+
+def _step_east(env):
+    return env.step_agents_batch(
+        np.array([0]), np.array([ACT_MOVE_E]), np.array([50.0]), np.array([10.0]), np.zeros(1),
+    )
+
+
+def test_tier3_discount_cannot_pay_more_than_move_cost():
+    env = _crossing()
+    _, energy, _, food_gained, *_ = _step_east(env)
+    assert env.agent_pos_x[0] == 2
+    assert food_gained[0] == 0.0
+    assert energy[0] == 50.0
+    assert env.tier3_last_step_stats["extra_move_cost_sum"] == pytest.approx(-0.2)
+
+
+@pytest.mark.parametrize("case", ["nan_base", "negative", "invalid_region", "shape"])
+def test_tier3_invalid_region_or_price_rejected_before_move(case):
+    env = _crossing()
+    grid = env.agent_grid.copy()
+    if case == "nan_base":
+        env.cfg.tier3_movement_cost_map["base_move_cost"] = np.nan
+    elif case == "negative":
+        env.cfg.tier3_movement_cost_map["cost_by_region"] = [1.0, -1.0]
+    elif case == "invalid_region":
+        env.tier3_region_id_grid[1, 2] = 2
+    else:
+        env.tier3_region_id_grid = np.zeros((1, 1), dtype=np.int32)
+    with pytest.raises(ValueError, match="Tier 3"):
+        _step_east(env)
+    np.testing.assert_array_equal(env.agent_grid, grid)
+    assert env.agent_pos_x[0] == 1
+
+
+@pytest.mark.parametrize("biomes", [True, False])
+@pytest.mark.parametrize("entire_grid", [True, False])
+def test_spawn_respects_drought_exclusion_in_every_biome(biomes, entire_grid):
+    from env.gridworld_pkg.constants import EMPTY, FOOD
+    cfg = EnvConfig(
+        width=16, height=16, enable_biomes=biomes, food_spawn_per_step=100, max_food=256,
+        spatial_droughts_enable=True,
+    )
+    env = GridWorld(cfg, seed=42, rng=np.random.default_rng(42))
+    env.grid.fill(EMPTY)
+    env.drought_spawn_mult_map = np.ones_like(env.grid, dtype=np.float32)
+    width = 16 if entire_grid else 8
+    env.drought_spawn_mult_map[:, :width] = 0.0
+    env.spawn_food()
+    assert not np.any(env.grid[:, :width] == FOOD)
+    if not entire_grid:
+        assert np.any(env.grid[:, width:] == FOOD)
+
+
+@pytest.mark.parametrize("allow_gt1, expected", [(False, 1.0), (True, 4.0)])
+def test_explicit_drought_target_respects_composition(allow_gt1, expected):
+    from env.gridworld_pkg.spatial_droughts import SpatialDroughtSystem
+    spec = {
+        "composition": {"stack_rule": "multiply", "allow_gt1": allow_gt1},
+        "regions": [{"id": "all", "affects": ["regrowth", "spawn"]}],
+        "schedule": {"mode": "explicit", "explicit": [{
+            "region_id": "all", "start_step": 0, "duration_steps": 10,
+            "target_regrowth": 4.0, "target_spawn": 4.0,
+        }]},
+    }
+    system = SpatialDroughtSystem(width=4, height=4, enabled=True, spec=spec, base_seed=7, run_dir=None)
+    for multiplier in system.step(0):
+        assert np.all(multiplier == expected)
+
+
+@pytest.mark.parametrize("frozen", [False, True])
+def test_binary_spawn_cannot_overwrite_authoritative_eed_stocks(frozen):
+    from env.gridworld_pkg.constants import EMPTY, FOOD
+    cfg = EnvConfig(
+        width=4, height=4, enable_biomes=False, food_spawn_per_step=16, max_food=16,
+        patch_world_enable=True, respec0b_resource_specialization_enable=True,
+        eed_resource_impact_enable=True, eed_ecology_frozen_enable=frozen,
+        eed_resource_a_initial_amount=0.0, eed_resource_b_initial_amount=0.0,
+    )
+    env = GridWorld(cfg, seed=17, rng=np.random.default_rng(17))
+    env.grid.fill(EMPTY)
+    env.patch_food_amount.fill(0.0)
+    before = env.rng.bit_generator.state
+    env.spawn_food()
+    assert not np.any(env.grid == FOOD)
+    assert not np.any(env.patch_food_amount)
+    assert env.rng.bit_generator.state == before
+
+
+def test_nonfinite_energy_and_health_cannot_survive_or_attack():
+    env, _, _ = _combat_step((0, 1))
+    env.cfg.injury_max = np.inf
+    env.cfg.enable_injury = True
+    died, energy, health, *_ = env.step_agents_batch(
+        np.array([0, 1]), np.array([ACT_ATTACK, ACT_REST]),
+        np.array([np.nan, 10.0]), np.array([5.0, np.nan]), np.zeros(2),
+    )
+    assert died.tolist() == [True, True]
+    assert np.all(np.isfinite(energy)) and np.all(np.isfinite(health))

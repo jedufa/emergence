@@ -1,10 +1,12 @@
 #include "eed_resource_impact_native_v1.hpp"
+#include "eed_resource_axis_v1.hpp"
 
 #include <torch/extension.h>
 
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <limits>
 #include <vector>
 
 namespace eiel::eed_resource_impact_native_v1 {
@@ -55,24 +57,57 @@ Config validated_config(
     };
 }
 
-float fixed_axis(const Config config, const std::int64_t index) {
-    if (config.fixed_axis_mode == 0) {
-        return 0.0F;
+// Call only on contiguous tensors from one device. Tensor storage identities
+// alone miss overlapping from_numpy / from_blob buffers with distinct owners.
+void validate_disjoint_state(
+    const std::vector<torch::Tensor>& state,
+    std::initializer_list<torch::Tensor> inputs
+) {
+    auto range = [](const torch::Tensor& tensor) {
+        const auto start = reinterpret_cast<std::uintptr_t>(tensor.data_ptr());
+        TORCH_CHECK(
+            !tensor.is_neg() && !tensor.is_conj()
+                && start % tensor.element_size() == 0
+                && static_cast<std::uint64_t>(tensor.numel())
+                    <= (std::numeric_limits<std::uintptr_t>::max() - start)
+                        / tensor.element_size(),
+            "EED requires aligned direct tensor storage"
+        );
+        return std::make_pair(start, start + tensor.nbytes());
+    };
+    for (std::size_t i = 0; i < state.size(); ++i) {
+        // Capacity, renewal and resource class planes are immutable.
+        if ((i >= 2 && i <= 5) || i == 10) {
+            continue;
+        }
+        const auto output = range(state[i]);
+        auto check = [&](const torch::Tensor& tensor) {
+            if (!tensor.defined() || tensor.numel() == 0) {
+                return;
+            }
+            const auto other = range(tensor);
+            TORCH_CHECK(
+                output.second <= other.first || other.second <= output.first,
+                "EED mutable tensor ", i, " overlaps another state or input"
+            );
+        };
+        for (std::size_t j = 0; j < state.size(); ++j) {
+            if (i != j) {
+                check(state[j]);
+            }
+        }
+        for (const auto& tensor : inputs) {
+            check(tensor);
+        }
     }
-    if (config.fixed_axis_mode == 1) {
-        return 1.0F;
-    }
-    if (config.fixed_axis_mode == 2) {
-        return -1.0F;
-    }
-    return index % 2 == 0 ? 1.0F : -1.0F;
 }
 
 void validate_inputs(
     const std::vector<torch::Tensor>& state,
     const torch::Tensor& resource_classes,
     const torch::Tensor& flat_indices,
-    const torch::Tensor& handling_axes
+    const torch::Tensor& handling_axes,
+    const torch::Tensor& local_slots
 ) {
     TORCH_CHECK(
         state.size() == kStateTensorCount,
@@ -80,7 +115,8 @@ void validate_inputs(
     );
     const auto& reference = state.front();
     TORCH_CHECK(
-        reference.scalar_type() == torch::kFloat32
+        (reference.is_cuda() || reference.device().is_cpu())
+            && reference.scalar_type() == torch::kFloat32
             && reference.dim() == 3 && reference.is_contiguous()
             && !reference.requires_grad(),
         "EED state tensors must be contiguous float32[cells,height,width]"
@@ -119,6 +155,29 @@ void validate_inputs(
             "EED successful-gather event tensors must share the state device"
         );
     }
+    if (local_slots.defined()) {
+        TORCH_CHECK(
+            local_slots.device() == reference.device()
+                && local_slots.scalar_type() == torch::kInt64
+                && local_slots.is_contiguous()
+                && local_slots.sizes() == flat_indices.sizes(),
+            "EED local slots must be contiguous int64[event] on the state device"
+        );
+    }
+    validate_disjoint_state(
+        state, {resource_classes, flat_indices, handling_axes, local_slots}
+    );
+    TORCH_CHECK(
+        !local_slots.defined() || local_slots.numel() == 0
+            || local_slots.min().item<std::int64_t>() >= 0,
+        "EED local slots must be nonnegative"
+    );
+    // The CUDA transition launches 256 threads per block in one grid dimension.
+    TORCH_CHECK(
+        !reference.is_cuda()
+            || reference.numel() <= 256LL * std::numeric_limits<std::int32_t>::max(),
+        "EED state exceeds the one-dimensional CUDA grid limit"
+    );
     const auto classes_cpu =
         resource_classes.to(torch::kCPU).contiguous();
     const auto indices_cpu = flat_indices.to(torch::kCPU).contiguous();
@@ -151,6 +210,7 @@ void transition_cpu_v1(
     const torch::Tensor& resource_classes,
     const torch::Tensor& flat_indices,
     const torch::Tensor& handling_axes,
+    const torch::Tensor& local_slots,
     const Config config
 ) {
     const auto total = state.front().numel();
@@ -159,6 +219,8 @@ void transition_cpu_v1(
     const auto* const classes = resource_classes.data_ptr<std::int32_t>();
     const auto* const indices = flat_indices.data_ptr<std::int64_t>();
     const auto* const axes = handling_axes.data_ptr<float>();
+    const auto* const slots = local_slots.defined()
+        ? local_slots.data_ptr<std::int64_t>() : nullptr;
     for (std::int64_t event = 0; event < resource_classes.numel(); ++event) {
         const auto index = indices[event];
         TORCH_CHECK(
@@ -176,7 +238,7 @@ void transition_cpu_v1(
         );
         if (config.impact_applied && !config.ecology_frozen) {
             const float axis = config.phenotype_fixed
-                ? fixed_axis(config, index)
+                ? fixed_axis_v1(config.fixed_axis_mode, slots ? slots[event] : 0)
                 : axes[event];
             const float signed_axis = resource_class == kResourceA
                 ? axis
@@ -223,13 +285,23 @@ pybind11::dict transition(
     torch::Tensor resource_classes,
     torch::Tensor flat_indices,
     torch::Tensor handling_axes,
-    const pybind11::dict& raw_config
+    const pybind11::dict& raw_config,
+    const pybind11::object& successful_local_slots
 ) {
-    validate_inputs(state, resource_classes, flat_indices, handling_axes);
     const auto config = validated_config(raw_config);
+    torch::Tensor local_slots;
+    if (!successful_local_slots.is_none()) {
+        local_slots = pybind11::cast<torch::Tensor>(successful_local_slots);
+    }
+    validate_inputs(state, resource_classes, flat_indices, handling_axes, local_slots);
+    TORCH_CHECK(
+        !config.phenotype_fixed || config.fixed_axis_mode != 3
+            || resource_classes.numel() == 0 || local_slots.defined(),
+        "EED symmetric_mix requires successful_local_slots for each gather"
+    );
     if (state.front().is_cuda()) {
         transition_cuda_v1(
-            state, resource_classes, flat_indices, handling_axes, config
+            state, resource_classes, flat_indices, handling_axes, local_slots, config
         );
     } else {
         TORCH_CHECK(
@@ -237,7 +309,7 @@ pybind11::dict transition(
             "EED native transition supports CPU or CUDA only"
         );
         transition_cpu_v1(
-            state, resource_classes, flat_indices, handling_axes, config
+            state, resource_classes, flat_indices, handling_axes, local_slots, config
         );
     }
     pybind11::dict out;
@@ -304,8 +376,14 @@ ResidentContextV1 validated_resident_context_v1(
             "EED resident grid tensors must share CUDA dtype and shape"
         );
     }
+    TORCH_CHECK(tensors.at(11).dim() == 2, "EED handling cursors must be [B,K]");
     const auto capacity = tensors.at(11).size(1);
-    TORCH_CHECK(capacity > 0, "EED resident agent capacity must be positive");
+    constexpr auto max_index = std::numeric_limits<std::int32_t>::max();
+    TORCH_CHECK(
+        capacity > 0 && capacity <= max_index && cells <= max_index
+            && height <= max_index / width,
+        "EED resident grid or capacity exceeds signed cursor range"
+    );
     for (std::size_t index = 11; index <= 13; ++index) {
         const auto& tensor = tensors.at(index);
         TORCH_CHECK(
@@ -336,14 +414,6 @@ ResidentContextV1 validated_resident_context_v1(
             && !fixed_axis_mode_by_cell.requires_grad(),
         "EED fixed-axis modes must be contiguous CUDA int32[B]"
     );
-    const auto minimum_fixed_axis_mode =
-        fixed_axis_mode_by_cell.min().item<std::int32_t>();
-    const auto maximum_fixed_axis_mode =
-        fixed_axis_mode_by_cell.max().item<std::int32_t>();
-    TORCH_CHECK(
-        minimum_fixed_axis_mode >= 0 && maximum_fixed_axis_mode <= 3,
-        "EED per-cell fixed-axis modes must be in [0,3]"
-    );
     torch::Tensor gather_amount_by_cell;
     if (raw_config.contains("gather_amount_by_cell")) {
         gather_amount_by_cell = pybind11::cast<torch::Tensor>(
@@ -354,9 +424,7 @@ ResidentContextV1 validated_resident_context_v1(
                 && gather_amount_by_cell.device() == reference.device()
                 && gather_amount_by_cell.scalar_type() == torch::kFloat64
                 && gather_amount_by_cell.sizes() == torch::IntArrayRef({cells})
-                && gather_amount_by_cell.is_contiguous()
-                && torch::isfinite(gather_amount_by_cell).all().item<bool>()
-                && torch::all(gather_amount_by_cell > 0.0).item<bool>(),
+                && gather_amount_by_cell.is_contiguous(),
             "EED gather_amount_by_cell must be positive finite float64[B]"
         );
     }
@@ -370,13 +438,38 @@ ResidentContextV1 validated_resident_context_v1(
                 && regrow_amount_by_cell.device() == reference.device()
                 && regrow_amount_by_cell.scalar_type() == torch::kFloat64
                 && regrow_amount_by_cell.sizes() == torch::IntArrayRef({cells})
-                && regrow_amount_by_cell.is_contiguous()
-                && torch::isfinite(regrow_amount_by_cell).all().item<bool>()
-                && torch::all(regrow_amount_by_cell >= 0.0).item<bool>(),
+                && regrow_amount_by_cell.is_contiguous(),
             "EED regrow_amount_by_cell must be nonnegative finite float64[B]"
         );
     }
 
+    validate_disjoint_state(
+        tensors, {fixed_axis_mode_by_cell, gather_amount_by_cell, regrow_amount_by_cell}
+    );
+    // Reductions are device reads too. Validate alignment, view bits
+    // and overlap before any value-dependent checks.
+    const auto minimum_fixed_axis_mode =
+        fixed_axis_mode_by_cell.min().item<std::int32_t>();
+    const auto maximum_fixed_axis_mode =
+        fixed_axis_mode_by_cell.max().item<std::int32_t>();
+    TORCH_CHECK(
+        minimum_fixed_axis_mode >= 0 && maximum_fixed_axis_mode <= 3,
+        "EED per-cell fixed-axis modes must be in [0,3]"
+    );
+    if (gather_amount_by_cell.defined()) {
+        TORCH_CHECK(
+            torch::isfinite(gather_amount_by_cell).all().item<bool>()
+                && torch::all(gather_amount_by_cell > 0.0).item<bool>(),
+            "EED gather_amount_by_cell must be positive finite float64[B]"
+        );
+    }
+    if (regrow_amount_by_cell.defined()) {
+        TORCH_CHECK(
+            torch::isfinite(regrow_amount_by_cell).all().item<bool>()
+                && torch::all(regrow_amount_by_cell >= 0.0).item<bool>(),
+            "EED regrow_amount_by_cell must be nonnegative finite float64[B]"
+        );
+    }
     const auto impact = validated_config(
         raw_config, kResidentSchemaVersion
     );
@@ -449,7 +542,8 @@ void bind_eed_resource_impact_native_v1(pybind11::module_& module) {
         pybind11::arg("successful_resource_classes"),
         pybind11::arg("successful_flat_indices"),
         pybind11::arg("successful_handling_axes"),
-        pybind11::arg("config")
+        pybind11::arg("config"),
+        pybind11::arg("successful_local_slots") = pybind11::none()
     );
     module.def(
         "eiel_eed_resource_impact_capability_v1",

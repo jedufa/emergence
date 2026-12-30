@@ -212,3 +212,18 @@ def test_prediction_demand_metrics_csv_columns_are_emitted(tmp_path: Path) -> No
     assert float(row["prediction_demand_cue_to_consequence_delay_mean"]) >= float(cfg.prediction_demand_delay_min)
     assert float(row["prediction_demand_direct_prediction_reward_active"]) == 0.0
     assert float(row["prediction_demand_direct_error_reward_active"]) == 0.0
+
+
+def test_prediction_event_expires_only_after_full_active_window() -> None:
+    cfg = _env_cfg(enabled=True)
+    env = _make_env(cfg)
+    apply_prediction_demand_step(env, 0)
+    delay = int(env.patch_prediction_demand_delay.max())
+    for step in range(1, delay + cfg.prediction_demand_active_duration + 1):
+        apply_prediction_demand_step(env, step)
+        active = delay <= step < delay + cfg.prediction_demand_active_duration
+        assert np.count_nonzero(env.patch_prediction_demand_active) == int(active)
+        assert np.count_nonzero(env.patch_prediction_demand_cue) == int(step < delay)
+    assert np.all(env.patch_prediction_demand_timer == -1)
+    for suffix in ("event_id", "age", "trend", "prior_cue", "transition_sign", "delay"):
+        assert not getattr(env, "patch_prediction_demand_" + suffix).any()

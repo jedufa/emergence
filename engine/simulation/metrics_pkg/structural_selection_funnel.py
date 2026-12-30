@@ -14,7 +14,12 @@ from hashlib import sha256
 from typing import Any
 
 
-SCHEMA_VERSION = "structural_selection_funnel_v1"
+from .structural_tick_reproduction_funnel import (
+    _event_observation, _event_participants, _participant_rows, _rate, event_snapshot,
+)
+
+
+SCHEMA_VERSION = "structural_selection_funnel_v2"
 ACTION_REACHABLE_FIELDS = ("aggression_bias", "action_temperature", "drive_logit_gain", "drive_inertia")
 BASELINE_EFFECT = {
     "aggression_bias": 0.0,
@@ -100,7 +105,9 @@ def write_generation(
         int(row.get("agent_id", -1)): dict(row)
         for row in list(pre.get("alive_end", []) or [])
     }
-    for event in list(pre.get("birth_contexts", []) or []):
+    birth_events = list(pre.get("birth_contexts", []) or [])
+    parent_snaps = _event_participants(birth_events)
+    for event in birth_events:
         pa = int(event.get("parent_id", -1))
         pb = int(event.get("mate_id", -1))
         cid = int(event.get("child_id", -1))
@@ -108,7 +115,7 @@ def write_generation(
             reproduced_ids.add(pa)
         if pb >= 0:
             reproduced_ids.add(pb)
-        child_snapshot = dict(alive_end_by_id.get(cid, {}))
+        child_snapshot = _event_observation(event, "child", cid)
         if child_snapshot:
             child_snapshot["stage"] = "child_inheritance"
             child_snapshots.append(child_snapshot)
@@ -118,7 +125,8 @@ def write_generation(
                 "parent_a_id": pa,
                 "parent_b_id": pb,
                 "child_alive_at_generation_end": int(cid in alive_end_by_id),
-                "child_live_effect_present": int(bool(child_snapshot.get("live_effect_present", False))),
+                "child_snapshot_available": child_snapshot["observed"],
+                "child_live_effect_present": int(bool(child_snapshot.get("live_effect_present"))) if child_snapshot["observed"] else None,
                 "child_effect_signature": str(child_snapshot.get("effect_signature", "")),
                 "child_changed_effective_fields": list(child_snapshot.get("changed_effective_fields", []) or []),
                 "source": "tick_loop_successful_birth",
@@ -128,9 +136,16 @@ def write_generation(
         pa = int(event.get("parent_a_id", -1))
         pb = int(event.get("parent_b_id", -1))
         cid = int(event.get("child_id", -1))
-        reproduced_ids.update([pa, pb])
+        for parent_id in (pa, pb):
+            if parent_id >= 0:
+                reproduced_ids.add(parent_id)
+                if parent_id in alive_end_by_id:
+                    parent_snaps.setdefault(parent_id, alive_end_by_id[parent_id])
         child = post_by_id.get(cid)
-        child_snapshot = _agent_snapshot(runner, child, stage="child_inheritance") if child is not None else {}
+        child_snapshot = (
+            event_snapshot(runner, child, stage="child_inheritance") if child is not None
+            else {"agent_id": cid, "observed": False}
+        )
         if child_snapshot:
             child_snapshots.append(child_snapshot)
         child_links.append(
@@ -139,7 +154,8 @@ def write_generation(
                 "parent_a_id": pa,
                 "parent_b_id": pb,
                 "child_alive_post_refill": int(cid in post_by_id),
-                "child_live_effect_present": int(bool(child_snapshot.get("live_effect_present", False))),
+                "child_snapshot_available": child_snapshot["observed"],
+                "child_live_effect_present": int(bool(child_snapshot.get("live_effect_present"))) if child_snapshot["observed"] else None,
                 "child_effect_signature": str(child_snapshot.get("effect_signature", "")),
                 "child_changed_effective_fields": list(child_snapshot.get("changed_effective_fields", []) or []),
                 "source": "generation_end_refill",
@@ -153,7 +169,7 @@ def write_generation(
     stage_rows.extend(_stage_rows_for_ids(pre.get("alive_end", []), metric_selected_ids, "selected_parent_metric_pool"))
     stage_rows.extend(_stage_rows_for_ids(pre.get("alive_end", []), actual_parent_ids, "actual_refill_parent_pool"))
     stage_rows.extend(_stage_rows_for_ids(pre.get("alive_end", []), sampled_ids, "sampled_parent_draw"))
-    stage_rows.extend(_stage_rows_for_ids(pre.get("alive_end", []), reproduced_ids, "successful_reproducer"))
+    stage_rows.extend(_stage_rows_from_snapshots(_participant_rows(parent_snaps, reproduced_ids), "successful_reproducer"))
     stage_rows.extend(_stage_rows_from_snapshots(child_snapshots, "child_inheritance"))
     stage_rows.extend(
         _stage_rows_from_snapshots(
@@ -189,7 +205,7 @@ def write_generation(
         "generation_end_refill_child_count": sum(1 for r in child_links if r.get("source") == "generation_end_refill"),
         "prior_child_retained_count": len(retained),
         "turnover_status": str(turnover.get("status", "")),
-        "child_links": child_links[:256],
+        "child_links": child_links,
         "reporting_only": True,
     }
     _record_total(runner, summary)
@@ -199,50 +215,7 @@ def write_generation(
 
 
 def _agent_snapshot(runner: Any, agent: Any, *, stage: str) -> dict[str, Any]:
-    if agent is None:
-        return {"stage": stage, "agent_id": -1, "live_graph_valid": False, "live_effect_present": False}
-    aid = int(getattr(agent, "agent_id", -1))
-    changed: list[str] = []
-    graph_digest = ""
-    effect: dict[str, Any] = {}
-    stage_id = ""
-    live_graph_valid = False
-    try:
-        expr = runner.resolve_developmental_expression_for_agent(agent)
-        if isinstance(expr, dict):
-            stage_id = str(expr.get("stage_id", "") or "")
-            effect = dict(expr.get("effective", {}) or {})
-            summary = dict(expr.get("structural_live_semantics", {}) or {})
-            changed = sorted(str(v) for v in list(summary.get("changed_effective_fields", []) or []))
-            graph_digest = str(summary.get("graph_digest", "") or "")
-            live_graph_valid = bool(graph_digest and not str(graph_digest).startswith("unsupported"))
-    except Exception:
-        pass
-    action_changed = [f for f in changed if f in ACTION_REACHABLE_FIELDS]
-    effect_score = 0.0
-    for field in ACTION_REACHABLE_FIELDS:
-        if field in effect:
-            try:
-                effect_score += abs(float(effect.get(field)) - float(BASELINE_EFFECT.get(field, 0.0)))
-            except Exception:
-                pass
-    signature_payload = {
-        "graph_digest": graph_digest,
-        "changed": action_changed,
-        "effect": {k: effect.get(k) for k in ACTION_REACHABLE_FIELDS if k in effect},
-    }
-    return {
-        "stage": stage,
-        "agent_id": aid,
-        "live_graph_valid": bool(live_graph_valid),
-        "live_effect_present": bool(action_changed),
-        "changed_effective_fields": action_changed,
-        "effect_score": float(effect_score),
-        "effect_signature": _stable_hash(signature_payload) if action_changed else "",
-        "graph_digest": graph_digest,
-        "developmental_stage_id": stage_id,
-        "alive": int(bool(getattr(agent, "alive", True))),
-    }
+    return event_snapshot(runner, agent, stage=stage)
 
 
 def _stage_rows_from_snapshots(rows: Any, stage: str) -> list[dict[str, Any]]:
@@ -271,7 +244,8 @@ def _summarize_stage_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         by.setdefault(str(row.get("stage", "")), []).append(row)
     out = []
     for stage, group in sorted(by.items()):
-        live = [r for r in group if bool(r.get("live_effect_present", False))]
+        observed = [r for r in group if r.get("observed", True)]
+        live = [r for r in observed if bool(r.get("live_effect_present", False))]
         graphs = [r for r in group if bool(r.get("live_graph_valid", False))]
         scores = [float(r.get("effect_score", 0.0) or 0.0) for r in live]
         fields = Counter()
@@ -281,9 +255,10 @@ def _summarize_stage_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             {
                 "stage": stage,
                 "agent_count": len(group),
+                "observation_count": len(observed),
                 "live_graph_valid_count": len(graphs),
                 "live_effect_present_count": len(live),
-                "live_effect_fraction": (float(len(live)) / float(len(group))) if group else None,
+                "live_effect_fraction": _rate(len(live), len(group)) if len(observed) == len(group) else None,
                 "mean_effect_score_live": (sum(scores) / len(scores)) if scores else None,
                 "changed_effective_field_counts": dict(sorted(fields.items())),
             }
@@ -310,6 +285,8 @@ def _first_loss_stage(stage_summary: list[dict[str, Any]]) -> str | None:
         row = by.get(stage)
         if row is None:
             continue
+        if row.get("observation_count") != row.get("agent_count") or not row.get("agent_count"):
+            return None
         count = int(row.get("live_effect_present_count", 0) or 0)
         if count > 0:
             seen_positive = True
@@ -319,12 +296,12 @@ def _first_loss_stage(stage_summary: list[dict[str, Any]]) -> str | None:
 
 
 def _opportunity_conditioned_rates(opp: dict[str, Any]) -> dict[str, Any]:
-    evaluated = max(1, int(opp.get("evaluated_decisions", 0) or 0))
-    potential = max(1, int(opp.get("potential_linked_opportunity_count", 0) or 0))
-    attack_exec = max(1, int(opp.get("attack_executable_count", 0) or 0))
-    gather_exec = max(1, int(opp.get("gather_executable_count", 0) or 0))
-    rest_need = max(1, int(opp.get("rest_need_present_count", 0) or 0))
-    move_multi = max(1, int(opp.get("decisions_with_multiple_moves", 0) or 0))
+    evaluated = int(opp.get("evaluated_decisions", 0) or 0)
+    potential = int(opp.get("potential_linked_opportunity_count", 0) or 0)
+    attack_exec = int(opp.get("attack_executable_count", 0) or 0)
+    gather_exec = int(opp.get("gather_executable_count", 0) or 0)
+    rest_need = int(opp.get("rest_need_present_count", 0) or 0)
+    move_multi = int(opp.get("decisions_with_multiple_moves", 0) or 0)
     chosen_total = (
         int(opp.get("attack_chosen_count", 0) or 0)
         + int(opp.get("gather_chosen_count", 0) or 0)
@@ -334,12 +311,12 @@ def _opportunity_conditioned_rates(opp: dict[str, Any]) -> dict[str, Any]:
     return {
         "evaluated_decisions": int(opp.get("evaluated_decisions", 0) or 0),
         "potential_linked_opportunity_count": int(opp.get("potential_linked_opportunity_count", 0) or 0),
-        "chosen_action_rate_per_decision": float(chosen_total) / float(evaluated),
-        "chosen_action_rate_per_potential_linked_opportunity": float(chosen_total) / float(potential),
-        "attack_chosen_per_attack_executable": float(int(opp.get("attack_chosen_count", 0) or 0)) / float(attack_exec),
-        "gather_chosen_per_gather_executable": float(int(opp.get("gather_chosen_count", 0) or 0)) / float(gather_exec),
-        "rest_chosen_per_rest_need": float(int(opp.get("rest_chosen_count", 0) or 0)) / float(rest_need),
-        "move_chosen_per_multi_move_decision": float(int(opp.get("move_chosen_count", 0) or 0)) / float(move_multi),
+        "chosen_action_rate_per_decision": _rate(chosen_total, evaluated),
+        "chosen_action_rate_per_potential_linked_opportunity": _rate(chosen_total, potential),
+        "attack_chosen_per_attack_executable": _rate(opp.get("attack_chosen_count"), attack_exec),
+        "gather_chosen_per_gather_executable": _rate(opp.get("gather_chosen_count"), gather_exec),
+        "rest_chosen_per_rest_need": _rate(opp.get("rest_chosen_count"), rest_need),
+        "move_chosen_per_multi_move_decision": _rate(opp.get("move_chosen_count"), move_multi),
     }
 
 

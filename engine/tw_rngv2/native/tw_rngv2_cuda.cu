@@ -1,5 +1,6 @@
 #include "tw_rngv2.cuh"
 
+#include "launch_guard.cuh"
 #include <cuda_runtime.h>
 #include <torch/extension.h>
 
@@ -122,7 +123,18 @@ std::vector<torch::Tensor> tw_rngv2_generate_cuda(
     torch::Tensor n_values,
     uint64_t namespace_key
 ) {
-    const int64_t count = world.size(0);
+    namespace launch = tw_rngv2::launch;
+    const auto count = launch::batch(world, 1);
+    const auto device = world.device();
+    launch::check(world, "world", device, torch::kUInt32, count);
+    launch::check(domain, "domain", device, torch::kUInt32, count);
+    launch::check(epoch, "epoch", device, torch::kUInt32, count);
+    launch::check(subject, "subject", device, torch::kUInt64, count);
+    launch::check(tick, "tick", device, torch::kUInt64, count);
+    launch::check(operation, "operation", device, torch::kUInt32, count);
+    launch::check(n_values, "n_values", device, torch::kUInt64, count);
+    const c10::cuda::CUDAGuard guard(device);
+    const auto stream = c10::cuda::getCurrentCUDAStream(device.index()).stream();
     auto opts32 = world.options().dtype(torch::kUInt32);
     auto opts64 = world.options().dtype(torch::kUInt64);
     auto optsi = world.options().dtype(torch::kInt32);
@@ -138,10 +150,8 @@ std::vector<torch::Tensor> tw_rngv2_generate_cuda(
     auto z1 = torch::empty({count}, opts64);
     auto mix = torch::empty({count}, opts64);
     auto status = torch::empty({count}, optsi);
-    const int threads = 128;
-    const int blocks = static_cast<int>((count + threads - 1) / threads);
     if (count > 0) {
-        generate_kernel<<<blocks, threads>>>(
+        generate_kernel<<<launch::blocks(count), launch::threads, 0, stream>>>(
             world.data_ptr<uint32_t>(),
             domain.data_ptr<uint32_t>(),
             epoch.data_ptr<uint32_t>(),
@@ -164,6 +174,7 @@ std::vector<torch::Tensor> tw_rngv2_generate_cuda(
             mix.data_ptr<uint64_t>(),
             status.data_ptr<int32_t>()
         );
+        C10_CUDA_KERNEL_LAUNCH_CHECK();
     }
     return {w0, w1, w2, w3, bounded, accepted, u32_bits, u64_bits, z0, z1, mix, status};
 }
@@ -199,18 +210,24 @@ torch::Tensor tw_rngv2_philox_cuda(
     torch::Tensor keys,
     int64_t rounds
 ) {
+    namespace launch = tw_rngv2::launch;
+    const auto count = launch::batch(counters, 2);
+    const auto device = counters.device();
+    launch::check(counters, "counters", device, torch::kUInt32, count, 4);
+    launch::check(keys, "keys", device, torch::kUInt32, count, 2);
+    TORCH_CHECK(rounds >= 0 && rounds <= 16, "Philox rounds must be in 0..16");
+    const c10::cuda::CUDAGuard guard(device);
+    const auto stream = c10::cuda::getCurrentCUDAStream(device.index()).stream();
     auto output = torch::empty_like(counters);
-    const int64_t count = counters.size(0);
-    const int threads = 128;
-    const int blocks = static_cast<int>((count + threads - 1) / threads);
     if (count > 0) {
-        philox_kernel<<<blocks, threads>>>(
+        philox_kernel<<<launch::blocks(count), launch::threads, 0, stream>>>(
             counters.data_ptr<uint32_t>(),
             keys.data_ptr<uint32_t>(),
             rounds,
             count,
             output.data_ptr<uint32_t>()
         );
+        C10_CUDA_KERNEL_LAUNCH_CHECK();
     }
     return output;
 }

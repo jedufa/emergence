@@ -3,15 +3,67 @@
 #include <array>
 #include <algorithm>
 #include <cstring>
+#include <limits>
 
 namespace eiel::native::acs_native_streamed_checkpoint_v1 {
+
+namespace {
+
+// Same bound as the container writer. Reject invalid requests before allocating
+// either slab, including requests made directly through the Python binding.
+constexpr std::int64_t kMaxChunkBytes = 256LL * 1024 * 1024;
+
+void check_chunk_size(const std::int64_t bytes) {
+    TORCH_CHECK(
+        bytes > 0 && bytes <= kMaxChunkBytes,
+        "native checkpoint chunk_bytes must be in [1, 268435456]"
+    );
+}
+
+torch::Tensor source_bytes(const torch::Tensor& source) {
+    TORCH_CHECK(
+        source.device().is_cpu() || source.device().is_cuda(),
+        "native checkpoint requires CPU or CUDA source storage"
+    );
+    TORCH_CHECK(
+        source.numel() <= std::numeric_limits<std::int64_t>::max() / source.element_size(),
+        "native checkpoint tensor byte extent overflow"
+    );
+    // Reinterpret storage after flattening, including scalar and bfloat16 fields.
+    return source.reshape({-1}).view(torch::kUInt8);
+}
+
+void write_chunk(
+    const pybind11::object& sink,
+    const pybind11::bytes& raw,
+    const std::int64_t length
+) {
+    auto written = sink.attr("write")(raw);
+    TORCH_CHECK(
+        PyLong_CheckExact(written.ptr()) && written.cast<std::int64_t>() == length,
+        "native checkpoint sink short write"
+    );
+}
+
+// Entry and exit run under the Python GIL. The sink and CUDA waits can release
+// it, so a second call must not borrow the slabs until this scope has exited.
+struct CaptureScope {
+    explicit CaptureScope(bool& active) : active_(active) {
+        TORCH_CHECK(!active_, "native checkpoint slab pool is busy");
+        active_ = true;
+    }
+    ~CaptureScope() { active_ = false; }
+    bool& active_;
+};
+
+}  // namespace
 
 std::uint64_t copy_tensor_chunks(
     torch::Tensor tensor,
     pybind11::object sink,
     const std::int64_t chunk_bytes
 ) {
-    TORCH_CHECK(chunk_bytes > 0, "native checkpoint chunk_bytes must be positive");
+    check_chunk_size(chunk_bytes);
     TORCH_CHECK(tensor.defined(), "native checkpoint tensor must be defined");
     TORCH_CHECK(
         sink && pybind11::hasattr(sink, "write"),
@@ -22,7 +74,7 @@ std::uint64_t copy_tensor_chunks(
     if (!source.is_contiguous()) {
         source = source.contiguous();
     }
-    auto bytes = source.view(torch::kUInt8).reshape({-1});
+    auto bytes = source_bytes(source);
     const auto total_bytes = bytes.numel();
     if (total_bytes == 0) {
         return 0;
@@ -37,7 +89,7 @@ std::uint64_t copy_tensor_chunks(
         torch::empty({chunk_bytes}, slab_options),
     };
     std::uint64_t chunk_count = 0;
-    for (std::int64_t offset = 0; offset < total_bytes; offset += chunk_bytes) {
+    for (std::int64_t offset = 0; offset < total_bytes;) {
         const auto length = std::min<std::int64_t>(chunk_bytes, total_bytes - offset);
         auto slab = slabs[chunk_count % slabs.size()];
         auto source_slice = bytes.slice(0, offset, offset + length);
@@ -54,7 +106,8 @@ std::uint64_t copy_tensor_chunks(
             reinterpret_cast<const char*>(slab.data_ptr<std::uint8_t>()),
             static_cast<pybind11::ssize_t>(length)
         );
-        sink.attr("write")(raw);
+        write_chunk(sink, raw, length);
+        offset += length;
         ++chunk_count;
     }
     return chunk_count;
@@ -62,7 +115,7 @@ std::uint64_t copy_tensor_chunks(
 
 SlabPool::SlabPool(const std::int64_t chunk_bytes, const bool pinned)
     : chunk_bytes_(chunk_bytes), pinned_(pinned) {
-    TORCH_CHECK(chunk_bytes > 0, "native checkpoint slab chunk_bytes must be positive");
+    check_chunk_size(chunk_bytes);
     auto options = torch::TensorOptions()
         .dtype(torch::kUInt8)
         .device(torch::kCPU);
@@ -83,6 +136,8 @@ std::uint64_t SlabPool::copy_tensor_chunks(
     torch::Tensor tensor,
     pybind11::object sink
 ) {
+    CaptureScope scope(active_);
+    TORCH_CHECK(!poisoned_, "native checkpoint CUDA slab pool failed to drain");
     TORCH_CHECK(tensor.defined(), "native checkpoint tensor must be defined");
     TORCH_CHECK(
         sink && pybind11::hasattr(sink, "write"),
@@ -99,8 +154,14 @@ std::uint64_t SlabPool::copy_tensor_chunks(
         );
     }
     source_device_ = source.device().str();
-    auto bytes = source.view(torch::kUInt8).reshape({-1});
+    auto bytes = source_bytes(source);
     const auto total_bytes = bytes.numel();
+    constexpr auto max_counter = std::numeric_limits<std::int64_t>::max();
+    TORCH_CHECK(
+        copied_bytes_ <= static_cast<std::uint64_t>(max_counter - total_bytes)
+            && field_count_ < static_cast<std::uint64_t>(max_counter),
+        "native checkpoint telemetry counter overflow"
+    );
     if (total_bytes == 0) {
         ++field_count_;
         return 0;
@@ -112,9 +173,10 @@ std::uint64_t SlabPool::copy_tensor_chunks(
         // private CUDA runtime ABI.  Torch's public Python CUDA event objects
         // still bind the exact current stream and provide slab-local waits.
         auto torch_cuda = pybind11::module_::import("torch").attr("cuda");
-        auto stream = torch_cuda.attr("current_stream")(
-            pybind11::arg("device") = source.device().str()
-        );
+        const auto current_stream = [&]() {
+            return torch_cuda.attr("current_stream")(pybind11::arg("device") = source_device_);
+        };
+        auto stream = current_stream();
         std::array<pybind11::object, 2> ready_events{
             torch_cuda.attr("Event")(),
             torch_cuda.attr("Event")(),
@@ -134,7 +196,7 @@ std::uint64_t SlabPool::copy_tensor_chunks(
                 reinterpret_cast<const char*>(slab.data_ptr<std::uint8_t>()),
                 static_cast<pybind11::ssize_t>(length)
             );
-            sink.attr("write")(raw);
+            write_chunk(sink, raw, length);
             pending[slab_index] = false;
             pending_lengths[slab_index] = 0;
             last_slab_index_ = slab_index;
@@ -145,7 +207,7 @@ std::uint64_t SlabPool::copy_tensor_chunks(
 
         try {
             std::size_t most_recent_slab = 0;
-            for (std::int64_t offset = 0; offset < total_bytes; offset += chunk_bytes_) {
+            for (std::int64_t offset = 0; offset < total_bytes;) {
                 const auto length = std::min<std::int64_t>(
                     chunk_bytes_,
                     total_bytes - offset
@@ -158,6 +220,9 @@ std::uint64_t SlabPool::copy_tensor_chunks(
                     !pending[slab_index],
                     "native checkpoint attempted to reuse a pending slab"
                 );
+                // A Python sink may change the thread's current stream. Never
+                // record a readiness event on a different stream from the copy.
+                TORCH_CHECK(current_stream().equal(stream), "native checkpoint capture stream changed");
                 auto source_slice = bytes.slice(0, offset, offset + length);
                 slabs_[slab_index]
                     .slice(0, 0, length)
@@ -173,17 +238,21 @@ std::uint64_t SlabPool::copy_tensor_chunks(
                 // slab-local; it never synchronizes the producer/device stream.
                 const auto preceding = (slab_index + 1) % slabs_.size();
                 flush_slab(preceding);
+                offset += length;
             }
             flush_slab(most_recent_slab);
         } catch (...) {
             // A sink failure can leave the other slab in flight. Drain this
             // capture stream before source/slab ownership can unwind.
+            // If draining itself fails, disallow further use of these slabs.
+            poisoned_ = true;
             stream.attr("synchronize")();
+            poisoned_ = false;
             throw;
         }
         ++final_cuda_fence_count_;
     } else {
-        for (std::int64_t offset = 0; offset < total_bytes; offset += chunk_bytes_) {
+        for (std::int64_t offset = 0; offset < total_bytes;) {
             const auto length = std::min<std::int64_t>(
                 chunk_bytes_,
                 total_bytes - offset
@@ -202,7 +271,8 @@ std::uint64_t SlabPool::copy_tensor_chunks(
                 reinterpret_cast<const char*>(slab.data_ptr<std::uint8_t>()),
                 static_cast<pybind11::ssize_t>(length)
             );
-            sink.attr("write")(raw);
+            write_chunk(sink, raw, length);
+            offset += length;
             last_slab_index_ = slab_index;
             next_slab_ = (next_slab_ + 1) % slabs_.size();
             ++chunk_count_;
@@ -210,7 +280,7 @@ std::uint64_t SlabPool::copy_tensor_chunks(
             copied_bytes_ += static_cast<std::uint64_t>(length);
         }
     }
-    return (total_bytes + chunk_bytes_ - 1) / chunk_bytes_;
+    return static_cast<std::uint64_t>(1 + (total_bytes - 1) / chunk_bytes_);
 }
 
 pybind11::dict SlabPool::telemetry() const {

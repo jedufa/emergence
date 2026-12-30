@@ -690,6 +690,11 @@ def _validate_resolved_template(
             "at least one control is required",
             field="expanded_world.world_template.controls",
         )
+    if {"environment.resource.multiplier", "environment.resource_multiplier"} <= controls.keys():
+        _fail(
+            "resource multiplier aliases cannot bind the same control twice",
+            field="expanded_world.world_template.controls",
+        )
     for control_id in controls:
         _text(
             control_id,
@@ -710,6 +715,13 @@ def _validate_resolved_template(
                 field=f"expanded_world.world_template.seeds.{owner}",
                 minimum=0,
             )
+        if (
+            template["initialization"].get("spatial_placement_profile")
+            in ("w32_uniform_sites_mt19937_v1", "w32_uniform_sites_mt19937_v2")
+            and seeds["founder"] >= 1 << 32
+        ):
+            _fail("MT19937 placement requires a 32-bit founder seed",
+                  field="expanded_world.world_template.seeds.founder")
     _validate_resolved_absolute_ticks(
         template,
         field="expanded_world.world_template",
@@ -1069,10 +1081,13 @@ def _validate_request_document(value: object) -> dict[str, object]:
     replicate_marker = _PLACEHOLDER_OPEN + replicate_dimension + "}"
     if continuation is None and not any(
         value == replicate_marker for owner, value in seed_template.items()
-        if owner != "intervention"
+        # Intervention is metadata. Mutation and policy draws can be absent
+        # for the whole run, e.g. clonal founders with reproduction disabled.
+        if owner in {"ecology", "task_environment", "initialization", "founder"}
     ):
         _fail(
-            "replicate_dimension must bind at least one runtime seed owner",
+            "replicate_dimension must bind at least one runtime seed owner "
+            "used at initialization (ecology, task_environment, initialization or founder)",
             field="replicate_dimension",
         )
 

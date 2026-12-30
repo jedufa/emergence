@@ -10,7 +10,8 @@ namespace {
 
 __global__ void compact_summary_reductions_kernel_v1(
     const ReductionInputsV1 inputs,
-    const ReductionOutputViewV1 output
+    const ReductionOutputViewV1 output,
+    const BirthPlanSourceV1 source
 ) {
     const std::int64_t cell =
         static_cast<std::int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
@@ -20,7 +21,7 @@ __global__ void compact_summary_reductions_kernel_v1(
     const std::int64_t output_row = generation_major_row_index_v1(
         inputs.generation_index, inputs.cell_count, cell
     );
-    ReductionResultV1 result = reduce_cell(inputs, cell);
+    ReductionResultV1 result = reduce_cell(inputs, cell, source);
     const bool valid = result.status == kReductionSuccessV1;
     result.valid = 0;
     output.rows[output_row] = result;
@@ -38,27 +39,37 @@ ReductionLaunchStatusV1 launch_compact_summary_reductions_v1(
     const ReductionOutputViewV1 output,
     cudaStream_t stream
 ) {
+    return launch_compact_summary_reductions_v1(
+        inputs, output, stream, BirthPlanSourceV1::archived_flat
+    );
+}
+
+ReductionLaunchStatusV1 launch_compact_summary_reductions_v1(
+    const ReductionInputsV1 inputs,
+    const ReductionOutputViewV1 output,
+    cudaStream_t stream,
+    const BirthPlanSourceV1 source
+) {
     if (
-        inputs.generation_summary_scalar.width
+        !valid_birth_plan_source_v1(source)
+        || inputs.generation_summary_scalar.width
             != kGenerationSummaryScalarWidthV1
         || inputs.generation_summary_scalar.cell_count != inputs.cell_count
-        || !valid_generation_shape_v1(
+        || !valid_launch_extents_v1(
             inputs.generation_index,
             inputs.generation_summary_scalar.generation_count,
             inputs.cell_count
         )
-        || inputs.generation_summary_scalar.generation_count
-                * inputs.cell_count
-            > kInt64MaximumV1 / kGenerationSummaryScalarWidthV1
     ) {
         return kReductionLaunchInvalidRequestShapeV1;
     }
     if (
         output.rows == nullptr
+        || reinterpret_cast<std::uintptr_t>(output.rows) % alignof(ReductionResultV1) != 0
         || output.generation_count
             != inputs.generation_summary_scalar.generation_count
         || output.cell_count != inputs.cell_count
-        || !valid_generation_shape_v1(
+        || !valid_launch_extents_v1(
             inputs.generation_index,
             output.generation_count,
             output.cell_count
@@ -74,8 +85,10 @@ ReductionLaunchStatusV1 launch_compact_summary_reductions_v1(
         kThreadsPerBlockV1,
         0,
         stream
-    >>>(inputs, output);
-    return kReductionLaunchSuccessV1;
+    >>>(inputs, output, source);
+    return cudaPeekAtLastError() == cudaSuccess
+        ? kReductionLaunchSuccessV1
+        : kReductionLaunchFailureV1;
 }
 
 KernelResourceReceiptV1 query_compact_summary_reductions_v1_resources() {

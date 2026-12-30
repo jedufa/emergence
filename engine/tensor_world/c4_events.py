@@ -235,7 +235,7 @@ def _birth_event_count_for_world(
             success_ordinal += 1
         elif (1 <= reason <= 3) or (5 <= reason <= 6):
             count += 1
-        elif reason == 4 or 7 <= reason <= 11:
+        elif reason == 4 or 7 <= reason <= 12:
             continue
         else:
             return None

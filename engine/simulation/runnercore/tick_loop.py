@@ -26,6 +26,7 @@ from agents.chemistry import (
 )
 from agents.chemistry_coupling import reproduction_viability_scale_from_chem_row
 from agents.maintenance import (
+    validate_maintenance_schedule,
     MAINT_SLOT_DUE_TICK,
     MAINT_SLOT_LAST_SCHEDULE_TICK,
     MAINT_SLOT_PENDING_STRENGTH,
@@ -35,7 +36,10 @@ from agents.maintenance import (
 from agents.cognition import prediction_ablation_flags
 from agents.developmental_program_v1 import default_program, module_structure_signature
 from env.gridworld_pkg.constants import FOOD
-from simulation.runner_pkg.runner_ticks_common import ACT_ATTACK, ACT_GATHER, ACT_REST
+from simulation.runner_pkg.runner_ticks_common import (
+    ACT_ATTACK, ACT_GATHER, ACT_REST, birth_parent_snapshot, birth_position,
+    discard_unplaced_child, maintenance_payment, refund_birth_parents, rest_recovery_amounts, world_position,
+)
 from simulation.runnercore.action_cache import runnercore1_actions_strided
 from simulation.runnercore.tick_state import (
     RunnerCore1TickState,
@@ -484,6 +488,11 @@ def _support_blockers(runner: Any) -> list[str]:
         blockers.append("birth_refill_churn_not_array_authoritative")
     if is_v2 and _as_bool(getattr(env_cfg, "reproduce_requires_mate", False)) and not runnercore22_birth_bridge:
         blockers.append("runnercore2_mate_reproduction_not_array_authoritative")
+    if any(_as_bool(getattr(cfg, name, False)) for name in (
+        "structural_tick_reproduction_funnel_reporting_enable",
+        "structural_selection_funnel_reporting_enable",
+    )):
+        blockers.append("structural_birth_snapshots_require_event_owner")
     if is_v2 and _as_bool(getattr(cfg, "lineage_reproduction_funnel_reporting_enable", False)):
         blockers.append("runnercore2_lineage_reproduction_funnel_reporting_not_array_authoritative")
     if (
@@ -896,6 +905,8 @@ def _cxxwave1f_apply_scalar_backbone(
         return False
     t0 = time.perf_counter()
     cfg_obj = getattr(runner, "sim_cfg", None)
+    if _as_bool(getattr(cfg_obj, "maintenance_enable", False)) and np.any(actions == ACT_REST):
+        validate_maintenance_schedule(tick_index, _as_int(getattr(cfg_obj, "maintenance_delay_ticks", 0), 0))
     summary = _cxxwave1f_summary(runner)
     fail_closed = _as_bool(getattr(cfg_obj, "cxxwave1f_scalar_backbone_fail_closed", True))
     library_path = str(getattr(cfg_obj, "cxxwave1f_scalar_backbone_library_path", "") or "")
@@ -2387,9 +2398,7 @@ def _apply_env_tick_arrays(
     early_w = _as_float(getattr(runner.sim_cfg, "early_life_weight", 1.0), 1.0)
     patch_world_enabled = _as_bool(getattr(runner.env, "patch_world_enable", False))
     agents = getattr(getattr(runner, "pop", None), "agents", {})
-    env_agent_alive = getattr(runner.env, "agent_alive", None)
-    env_pos_y = getattr(runner.env, "agent_pos_y", None)
-    env_pos_x = getattr(runner.env, "agent_pos_x", None)
+    died_mask = np.logical_or(died_mask, np.asarray(new_energy) <= 0.0)
     biome_grid = getattr(runner.env, "biome_grid", None)
     for i, slot_raw in enumerate(slots.tolist()):
         slot = int(slot_raw)
@@ -2421,9 +2430,8 @@ def _apply_env_tick_arrays(
         state.early_life_weight[slot] = np.float32(early_w)
         biome_id = 0
         try:
-            if env_agent_alive is not None and bool(env_agent_alive[aid]) and biome_grid is not None:
-                by = int(env_pos_y[aid])
-                bx = int(env_pos_x[aid])
+            if biome_grid is not None:
+                by, bx = world_position(runner.env, aid)
                 biome_id = int(biome_grid[by, bx])
         except Exception:
             biome_id = 0
@@ -2448,8 +2456,7 @@ def _apply_env_tick_arrays(
                 try:
                     from env.gridworld_pkg.patch_world import sample_patch_context  # noqa: WPS433
 
-                    y = int(env_pos_y[aid])
-                    x = int(env_pos_x[aid])
+                    y, x = world_position(runner.env, aid)
                     if not hasattr(runner, "_patch_death_contexts_gen"):
                         runner._patch_death_contexts_gen = []
                     runner._patch_death_contexts_gen.append(
@@ -2764,8 +2771,7 @@ def _maintenance_opportunity_score(runner: Any, agent_id: int) -> float:
         return 0.0
     try:
         aid = int(agent_id)
-        y = int(ys[aid])
-        x = int(xs[aid])
+        y, x = world_position(env, aid) or (-1, -1)
         h, w = int(grid.shape[0]), int(grid.shape[1])
         if y < 0 or x < 0 or y >= h or x >= w:
             return 0.0
@@ -2805,6 +2811,8 @@ def _update_maintenance(
         return
 
     delay_ticks = max(0, _as_int(getattr(runner.sim_cfg, "maintenance_delay_ticks", 0), 0))
+    if np.any(actions == ACT_REST):
+        validate_maintenance_schedule(tick_index, delay_ticks)
     base_effect = maint_clamp01(_as_float(getattr(runner.sim_cfg, "maintenance_base_effect", 0.0), 0.0))
     diminishing = max(0.0, _as_float(getattr(runner.sim_cfg, "maintenance_diminishing_factor", 0.0), 0.0))
     decay = maint_clamp01(_as_float(getattr(runner.sim_cfg, "maintenance_recent_decay", 1.0), 1.0))
@@ -2832,7 +2840,7 @@ def _update_maintenance(
             schedule_requests += 1
             opportunity = _maintenance_opportunity_score(runner, aid)
             opp_cost = float(opp_coeff) * float(opportunity)
-            total_cost = float(energy_cost) + float(opp_cost)
+            total_cost, opp_cost = maintenance_payment(float(state.energy[slot]), energy_cost, opp_cost)
             if total_cost > 0.0:
                 state.energy[slot] = np.float32(max(0.0, float(state.energy[slot]) - float(total_cost)))
                 schedule_energy_cost_sum += float(total_cost)
@@ -2922,6 +2930,29 @@ def _update_maintenance(
     buckets["maintenance_apply_count"] = buckets.get("maintenance_apply_count", 0.0) + float(apply_count)
 
 
+def _retire_maintenance_deaths(state, runner, agent_ids, tick):
+    """Settle energy exhausted by array or native maintenance before reproduction."""
+    deaths = 0
+    for aid in agent_ids.tolist():
+        slot = state.slot_for_agent_id(int(aid))
+        if slot < 0 or not state.alive[slot] or state.energy[slot] > 0.0:
+            continue
+        state.alive[slot] = False
+        state.counters.death_events_applied += 1
+        deaths += 1
+        invalidate_action_cache_slot(state, slot, reason="maintenance_death", agent_id=int(aid))
+        record_churn_event(
+            state, event_type="death", generation=int(getattr(runner, "gen", 0)),
+            tick=int(tick), slot=slot, agent_id=int(aid), reason="maintenance",
+        )
+        agent = runner.pop.agents.get(int(aid))
+        if agent is not None:
+            agent.alive = False
+            agent.energy = float(state.energy[slot])
+        runner.env.remove_agent(int(aid))
+    return deaths
+
+
 def _apply_rest_and_combat(
     state: RunnerCore1TickState,
     runner: Any,
@@ -2932,7 +2963,10 @@ def _apply_rest_and_combat(
     rest_streaks: dict[int, int],
     injury_recover_mult: float,
 ) -> int:
-    if _as_bool(getattr(runner.sim_cfg, "enable_rest_charge", False)):
+    charge_enabled = _as_bool(getattr(runner.sim_cfg, "enable_rest_charge", True))
+    if charge_enabled or _as_bool(getattr(runner.env_cfg, "enable_injury", False)):
+        charge_this_tick = 0.0
+        deaths_before = deaths_this_gen
         free = _as_int(getattr(runner.sim_cfg, "rest_streak_free", 0), 0)
         base = _as_float(getattr(runner.sim_cfg, "rest_charge_energy", 0.0), 0.0)
         grow = _as_float(getattr(runner.sim_cfg, "rest_charge_growth", 0.0), 0.0)
@@ -2946,9 +2980,10 @@ def _apply_rest_and_combat(
             else:
                 state.rest_streak[slot] = np.int32(0)
             rest_streaks[int(aid_raw)] = int(state.rest_streak[slot])
-            if int(state.rest_streak[slot]) > free:
+            if charge_enabled and int(state.rest_streak[slot]) > free:
                 over = int(state.rest_streak[slot]) - free
                 charge = base + grow * float(over - 1)
+                charge_this_tick += charge
                 state.energy[slot] -= np.float32(charge)
                 state.idle_charge_paid[slot] += np.float32(charge)
                 if float(state.energy[slot]) < 0.0:
@@ -2972,24 +3007,22 @@ def _apply_rest_and_combat(
                             runner.env.remove_agent(int(aid_raw))
                         except Exception:
                             pass
-        if _as_bool(getattr(runner.env_cfg, "enable_injury", False)):
-            recover = _as_float(
-                getattr(runner.env_cfg, "injury_recover_per_rest_step", getattr(runner.env_cfg, "injury_recover_per_rest", 0.0)),
-                0.0,
-            ) * float(injury_recover_mult)
-            if recover > 0.0:
-                rest_slots = [
-                    state.slot_for_agent_id(int(aid))
-                    for aid in agent_ids.tolist()
-                    if int(actions[list(agent_ids).index(aid)]) == int(ACT_REST)
-                ]
-                for slot in rest_slots:
-                    if slot >= 0 and bool(state.alive[slot]) and float(state.injury[slot]) > 0.0:
-                        state.injury[slot] = np.float32(max(0.0, float(state.injury[slot]) - recover))
+            if bool(state.alive[slot]) and int(state.rest_streak[slot]) > 0:
+                recovery, scar_recovery = rest_recovery_amounts(
+                    runner.env_cfg, int(state.rest_streak[slot]), injury_recover_mult,
+                )
+                if recovery > 0:
+                    state.injury[slot] = np.float32(max(0.0, float(state.injury[slot]) - recovery))
+                if scar_recovery > 0:
+                    state.scar[slot] = np.float32(max(0.0, float(state.scar[slot]) - scar_recovery))
+        runner._idle_charge_total_gen = float(getattr(runner, "_idle_charge_total_gen", 0.0)) + charge_this_tick
+        runner._idle_charge_deaths_gen = int(getattr(runner, "_idle_charge_deaths_gen", 0)) + (
+            deaths_this_gen - deaths_before
+        )
     if _as_bool(getattr(runner.env_cfg, "enable_combat", False)):
         for i, aid_raw in enumerate(agent_ids.tolist()):
             slot = state.slot_for_agent_id(int(aid_raw))
-            if slot >= 0 and bool(state.alive[slot]) and int(actions[i]) == int(ACT_ATTACK):
+            if slot >= 0 and int(actions[i]) == int(ACT_ATTACK):
                 state.attacks[slot] += np.int32(1)
     return int(deaths_this_gen)
 
@@ -3334,7 +3367,7 @@ def _runnercore3_handle_no_mate_births_fast_boundary(
     t_repro0 = time.perf_counter()
     t_birth_scan0 = time.perf_counter()
     t_make_child_sum = 0.0
-    births: list[tuple[Any, tuple[int, int], Any]] = []
+    births: list[tuple[Any, tuple[int, int], Any, list]] = []
     reserved_tiles: set[tuple[int, int]] = set()
     changed_parent_ids: set[int] = set()
     r18_full_refresh_skipped_no_slot = 0
@@ -3480,13 +3513,7 @@ def _runnercore3_handle_no_mate_births_fast_boundary(
             _record_birth_event(parent=agent, event_type="failed_birth", failure_reason="birth_fail_scar_gate")
             continue
 
-        pos = runner.env.find_adjacent_empty(int(agent.agent_id))
-        candidates = [pos] if pos is not None and pos not in reserved_tiles else []
-        spawn_pos = None
-        for p in candidates:
-            if p not in reserved_tiles:
-                spawn_pos = p
-                break
+        spawn_pos = birth_position(runner.env, int(agent.agent_id), reserved_tiles)
         if spawn_pos is None:
             runner._birth_pre_no_space_gen = int(getattr(runner, "_birth_pre_no_space_gen", 0)) + 1
             runner._birth_precheck_no_space_gen = int(getattr(runner, "_birth_precheck_no_space_gen", 0)) + 1
@@ -3532,6 +3559,7 @@ def _runnercore3_handle_no_mate_births_fast_boundary(
                 continue
 
         reserved_tiles.add(spawn_pos)
+        parent_before = birth_parent_snapshot(agent)
         agent.energy -= give1
         child_energy = give1
         if (p_fail_scar > 0.0) or (p_fail_inj > 0.0):
@@ -3571,7 +3599,7 @@ def _runnercore3_handle_no_mate_births_fast_boundary(
         child.injury = 0.0
         child.scar = 0.0
         child.rest_streak = 0
-        births.append((child, spawn_pos, agent))
+        births.append((child, spawn_pos, agent, parent_before))
         agent.stats.offspring_count += 1
         try:
             st = agent.stats
@@ -3604,33 +3632,34 @@ def _runnercore3_handle_no_mate_births_fast_boundary(
     r6_successful_birth_rows: list[tuple[Any, tuple[int, int], Any]] = []
     r6_attached_mlp_ids: set[int] = set()
     r7_attached_gru_ids: set[int] = set()
-    for child, pos, parent in births:
+    for child, pos, parent, parent_before in births:
         try:
             runner.env.add_agent(int(child.agent_id), pos=pos)
-            successful_births += 1
-            _record_birth_event(parent=parent, event_type="birth_success", child=child)
-            if r11_typed_rows:
-                _runnercore11_stat_add(runner, "birth_success_count", 1)
-            if r6_resident_attach:
-                r6_successful_birth_rows.append((child, pos, parent))
-                continue
-            newborns.append(child)
-            if not r6_resident_attach:
-                newborn_birth_rows.append((child, pos, parent))
-            try:
-                runner.behavior_logger.register_agent(
-                    int(child.agent_id),
-                    cohort="born",
-                    injuries={int(child.agent_id): float(getattr(child, "injury", 0.0))},
-                )
-            except Exception:
-                pass
         except ValueError:
             failed_births += 1
             runner._birth_fail_no_space_gen = int(getattr(runner, "_birth_fail_no_space_gen", 0)) + 1
             _record_birth_event(parent=parent, event_type="failed_birth", failure_reason="birth_fail_no_space")
-            child.alive = False
-            runner.pop.agents.pop(int(child.agent_id), None)
+            refund_birth_parents(parent_before)
+            discard_unplaced_child(runner.pop, child)
+            continue
+        successful_births += 1
+        _record_birth_event(parent=parent, event_type="birth_success", child=child)
+        if r11_typed_rows:
+            _runnercore11_stat_add(runner, "birth_success_count", 1)
+        if r6_resident_attach:
+            r6_successful_birth_rows.append((child, pos, parent))
+            continue
+        newborns.append(child)
+        if not r6_resident_attach:
+            newborn_birth_rows.append((child, pos, parent))
+        try:
+            runner.behavior_logger.register_agent(
+                int(child.agent_id),
+                cohort="born",
+                injuries={int(child.agent_id): float(getattr(child, "injury", 0.0))},
+            )
+        except Exception:
+            pass
 
     if r6_successful_birth_rows:
         assert state is not None
@@ -4311,14 +4340,10 @@ def _runnercore34_handle_mate_births_resident_decision(
             runner._runnercore25_full_birth_row_spec_newborn_ids = []
         except Exception:
             pass
-    env_alive = getattr(env, "agent_alive", None)
-    pos_y = getattr(env, "agent_pos_y", None)
-    pos_x = getattr(env, "agent_pos_x", None)
     agent_grid = getattr(env, "agent_grid", None)
-    if env_alive is None or pos_y is None or pos_x is None or agent_grid is None:
-        raise RunnerCore1UnsupportedError("RUNNERCORE34-UNSUPPORTED: array env position/grid state missing")
+    if agent_grid is None:
+        raise RunnerCore1UnsupportedError("RUNNERCORE34-UNSUPPORTED: array env grid state missing")
 
-    cap = int(np.asarray(env_alive).shape[0])
     candidate_set = {int(aid) for aid in candidate_ids}
     missing_agents = [aid for aid in sorted(candidate_set) if agents.get(int(aid)) is None]
     if missing_agents:
@@ -4327,7 +4352,7 @@ def _runnercore34_handle_mate_births_resident_decision(
     t_repro0 = time.perf_counter()
     t_birth_scan0 = time.perf_counter()
     t_make_child_sum = 0.0
-    births: list[tuple[Any, tuple[int, int], Any]] = []
+    births: list[tuple[Any, tuple[int, int], Any, list]] = []
     newborn_birth_rows: list[tuple[Any, tuple[int, int], Any]] = []
     mated_this_tick: set[int] = set()
     reserved_tiles: set[tuple[int, int]] = set()
@@ -4393,7 +4418,7 @@ def _runnercore34_handle_mate_births_resident_decision(
         slot = state.slot_for_agent_id(int(aid))
         if slot < 0 or not bool(state.alive[slot]):
             return -1
-        if not (0 <= int(aid) < cap and bool(env_alive[int(aid)])):
+        if world_position(env, aid) is None:
             return -1
         return int(slot)
 
@@ -4569,10 +4594,11 @@ def _runnercore34_handle_mate_births_resident_decision(
                 continue
             mate_selected_rows += 1
 
-            ay = int(pos_y[aid])
-            ax = int(pos_x[aid])
-            my = int(pos_y[mate_id])
-            mx = int(pos_x[mate_id])
+            parent_pos, mate_pos = world_position(env, aid), world_position(env, mate_id)
+            if parent_pos is None or mate_pos is None:
+                raise RuntimeError("selected parent no longer occupies a world slot")
+            ay, ax = parent_pos
+            my, mx = mate_pos
             cand = [
                 (ay - 1, ax),
                 (ay + 1, ax),
@@ -4676,6 +4702,7 @@ def _runnercore34_handle_mate_births_resident_decision(
                 reserved_tiles.discard(spawn_pos)
                 raise RunnerCore1UnsupportedError("RUNNERCORE34-UNSUPPORTED: selected parent mirror missing")
 
+            parent_before = birth_parent_snapshot(agent, mate)
             _set_agent_energy(aid, slot, e1 - give1)
             _set_agent_energy(mate_id, mate_slot, e2 - give2)
             child_energy = give1 + give2
@@ -4704,7 +4731,7 @@ def _runnercore34_handle_mate_births_resident_decision(
             child.injury = 0.0
             child.scar = 0.0
             child.rest_streak = 0
-            births.append((child, spawn_pos, agent))
+            births.append((child, spawn_pos, agent, parent_before))
 
             try:
                 agent.stats.offspring_count += 1
@@ -4764,106 +4791,107 @@ def _runnercore34_handle_mate_births_resident_decision(
             raise RunnerCore1UnsupportedError(
                 f"RUNNERCORE42-UNSUPPORTED: patch birth context cache unavailable: {exc}"
             ) from exc
-    for child, pos, parent in births:
+    for child, pos, parent, parent_before in births:
         try:
             env.add_agent(int(child.agent_id), pos=pos)
-            successful_births += 1
-            newborns.append(child)
-            newborn_birth_rows.append((child, pos, parent))
-            if runnercore25_birth_row_spec_bridge:
+        except ValueError:
+            failed_births += 1
+            runner._birth_fail_no_space_gen = int(getattr(runner, "_birth_fail_no_space_gen", 0)) + 1
+            refund_birth_parents(parent_before, state=state)
+            discard_unplaced_child(runner.pop, child)
+            continue
+        successful_births += 1
+        newborns.append(child)
+        newborn_birth_rows.append((child, pos, parent))
+        if runnercore25_birth_row_spec_bridge:
+            try:
+                runnercore25_successful_ids.append(int(child.agent_id))
+            except Exception:
+                pass
+        if bool(getattr(env, "patch_world_enable", False)):
+            runnercore42_birth_context = None
+            if runnercore42_patch_context_cache is not None:
                 try:
-                    runnercore25_successful_ids.append(int(child.agent_id))
-                except Exception:
-                    pass
-            if bool(getattr(env, "patch_world_enable", False)):
-                runnercore42_birth_context = None
-                if runnercore42_patch_context_cache is not None:
-                    try:
-                        _runnercore42_update_density_counts_for_birth(
-                            runnercore42_patch_context_cache,
-                            int(pos[0]),
-                            int(pos[1]),
-                        )
-                        if not hasattr(runner, "_patch_birth_contexts_gen"):
-                            runner._patch_birth_contexts_gen = []
-                        runnercore42_birth_context = _runnercore42_context_from_cache(
-                            runnercore42_patch_context_cache,
+                    _runnercore42_update_density_counts_for_birth(
+                        runnercore42_patch_context_cache,
+                        int(pos[0]),
+                        int(pos[1]),
+                    )
+                    if not hasattr(runner, "_patch_birth_contexts_gen"):
+                        runner._patch_birth_contexts_gen = []
+                    runnercore42_birth_context = _runnercore42_context_from_cache(
+                        runnercore42_patch_context_cache,
+                        int(pos[0]),
+                        int(pos[1]),
+                        agent=child,
+                    )
+                    runner._patch_birth_contexts_gen.append(runnercore42_birth_context)
+                    _runnercore34_stat_add(runner, "runnercore42_patch_birth_context_cache_rows", 1)
+                except Exception as exc:
+                    raise RunnerCore1UnsupportedError(
+                        f"RUNNERCORE42-UNSUPPORTED: patch birth context cache failed: {exc}"
+                    ) from exc
+            else:
+                try:
+                    from env.gridworld_pkg.patch_world import sample_patch_context  # noqa: WPS433
+
+                    if not hasattr(runner, "_patch_birth_contexts_gen"):
+                        runner._patch_birth_contexts_gen = []
+                    runner._patch_birth_contexts_gen.append(
+                        sample_patch_context(
+                            env,
                             int(pos[0]),
                             int(pos[1]),
                             agent=child,
                         )
-                        runner._patch_birth_contexts_gen.append(runnercore42_birth_context)
-                        _runnercore34_stat_add(runner, "runnercore42_patch_birth_context_cache_rows", 1)
-                    except Exception as exc:
-                        raise RunnerCore1UnsupportedError(
-                            f"RUNNERCORE42-UNSUPPORTED: patch birth context cache failed: {exc}"
-                        ) from exc
+                    )
+                except Exception:
+                    pass
+            try:
+                if runnercore42_patch_context_cache is not None:
+                    queue_jungle_birth_emission = runnercore42_patch_context_cache[
+                        "queue_jungle_birth_emission"
+                    ]
                 else:
-                    try:
-                        from env.gridworld_pkg.patch_world import sample_patch_context  # noqa: WPS433
+                    from env.gridworld_pkg.jungle import queue_jungle_birth_emission  # noqa: WPS433
 
-                        if not hasattr(runner, "_patch_birth_contexts_gen"):
-                            runner._patch_birth_contexts_gen = []
-                        runner._patch_birth_contexts_gen.append(
-                            sample_patch_context(
-                                env,
+                scent_emit, waste_emit = queue_jungle_birth_emission(env, int(pos[0]), int(pos[1]))
+                if (scent_emit > 0.0) or (waste_emit > 0.0):
+                    runner._jungle_birth_emission_count_gen = int(
+                        getattr(runner, "_jungle_birth_emission_count_gen", 0)
+                    ) + 1
+                    runner._jungle_birth_scent_emitted_total_gen = float(
+                        getattr(runner, "_jungle_birth_scent_emitted_total_gen", 0.0)
+                    ) + float(scent_emit)
+                    runner._jungle_birth_waste_emitted_total_gen = float(
+                        getattr(runner, "_jungle_birth_waste_emitted_total_gen", 0.0)
+                    ) + float(waste_emit)
+                    if not hasattr(runner, "_jungle_birth_emission_contexts_gen"):
+                        runner._jungle_birth_emission_contexts_gen = []
+                    if runnercore42_patch_context_cache is not None:
+                        if runnercore42_birth_context is None:
+                            runnercore42_birth_context = _runnercore42_context_from_cache(
+                                runnercore42_patch_context_cache,
                                 int(pos[0]),
                                 int(pos[1]),
                                 agent=child,
                             )
-                        )
-                    except Exception:
-                        pass
-                try:
-                    if runnercore42_patch_context_cache is not None:
-                        queue_jungle_birth_emission = runnercore42_patch_context_cache[
-                            "queue_jungle_birth_emission"
-                        ]
+                        runner._jungle_birth_emission_contexts_gen.append(dict(runnercore42_birth_context))
+                        _runnercore34_stat_add(runner, "runnercore42_jungle_birth_context_cache_rows", 1)
                     else:
-                        from env.gridworld_pkg.jungle import queue_jungle_birth_emission  # noqa: WPS433
-
-                    scent_emit, waste_emit = queue_jungle_birth_emission(env, int(pos[0]), int(pos[1]))
-                    if (scent_emit > 0.0) or (waste_emit > 0.0):
-                        runner._jungle_birth_emission_count_gen = int(
-                            getattr(runner, "_jungle_birth_emission_count_gen", 0)
-                        ) + 1
-                        runner._jungle_birth_scent_emitted_total_gen = float(
-                            getattr(runner, "_jungle_birth_scent_emitted_total_gen", 0.0)
-                        ) + float(scent_emit)
-                        runner._jungle_birth_waste_emitted_total_gen = float(
-                            getattr(runner, "_jungle_birth_waste_emitted_total_gen", 0.0)
-                        ) + float(waste_emit)
-                        if not hasattr(runner, "_jungle_birth_emission_contexts_gen"):
-                            runner._jungle_birth_emission_contexts_gen = []
-                        if runnercore42_patch_context_cache is not None:
-                            if runnercore42_birth_context is None:
-                                runnercore42_birth_context = _runnercore42_context_from_cache(
-                                    runnercore42_patch_context_cache,
-                                    int(pos[0]),
-                                    int(pos[1]),
-                                    agent=child,
-                                )
-                            runner._jungle_birth_emission_contexts_gen.append(dict(runnercore42_birth_context))
-                            _runnercore34_stat_add(runner, "runnercore42_jungle_birth_context_cache_rows", 1)
-                        else:
-                            runner._jungle_birth_emission_contexts_gen.append(
-                                sample_patch_context(env, int(pos[0]), int(pos[1]), agent=child)
-                            )
-                except Exception:
-                    pass
-            try:
-                runner.behavior_logger.register_agent(
-                    int(child.agent_id),
-                    cohort="born",
-                    injuries={int(child.agent_id): float(getattr(child, "injury", 0.0))},
-                )
+                        runner._jungle_birth_emission_contexts_gen.append(
+                            sample_patch_context(env, int(pos[0]), int(pos[1]), agent=child)
+                        )
             except Exception:
                 pass
-        except ValueError:
-            failed_births += 1
-            runner._birth_fail_no_space_gen = int(getattr(runner, "_birth_fail_no_space_gen", 0)) + 1
-            child.alive = False
-            pop.agents.pop(int(child.agent_id), None)
+        try:
+            runner.behavior_logger.register_agent(
+                int(child.agent_id),
+                cohort="born",
+                injuries={int(child.agent_id): float(getattr(child, "injury", 0.0))},
+            )
+        except Exception:
+            pass
 
     if runnercore42_patch_context_cache is not None:
         _runnercore42_finalize_patch_context_cache(runnercore42_patch_context_cache, env)
@@ -6221,6 +6249,8 @@ def run_array_tick_authority(
                     runnercore3_profile_add(state, "maintenance_update_ms", time.perf_counter() - t_maint)
             elif profile_enabled:
                 runnercore3_profile_add(state, "maintenance_update_ms", float(buckets.get("cxxwave1f_scalar_backbone_last", 0.0)))
+            if _as_bool(getattr(runner.sim_cfg, "maintenance_enable", False)):
+                deaths_this_gen += _retire_maintenance_deaths(state, runner, ids, tick)
             _cxx26b_maybe_dump_tick_detail(runner, state, gen=int(gen), tick=int(tick), stage="post_drives")
             deaths_this_gen = _apply_rest_and_combat(
                 state,

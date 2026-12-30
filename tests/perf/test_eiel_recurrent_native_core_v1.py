@@ -360,3 +360,21 @@ def test_native_sources_are_framework_free_cxx17_warning_clean() -> None:
         capture_output=True,
         text=True,
     )
+
+
+def test_stable_activation_matches_reference_to_one_float_step(tmp_path):
+    exe = tmp_path / "activation"
+    subprocess.run(
+        ["g++", "-O2", "-std=c++17", f"-I{NATIVE}",
+         str(BINDING.with_name("recurrent_activation_reference.cpp")), "-o", str(exe)],
+        check=True,
+    )
+    subprocess.run([str(exe)], check=True)
+
+
+def test_modular_residuals_digest_pruning_and_unchanged_parameters(native_core):
+    result = native_core.modular_boundaries()
+    assert result["rest"] == pytest.approx(-0.15)
+    assert result["stable_digest"]
+    assert result["remaining_ranks"] == [1, 0]
+    assert result["noop_dimension"] == 0

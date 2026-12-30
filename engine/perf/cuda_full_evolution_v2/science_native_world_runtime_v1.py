@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 from dataclasses import dataclass
 import hashlib
 import json
@@ -49,7 +50,7 @@ NATIVE_FOUNDER_REGISTRY_RELATIVE_PATH_V1: Final[str] = (
     "_spec/science_instrument/v1/native_founder_profile_registry_v1.json"
 )
 NATIVE_WORLD_SCHEMA_VERSION_V1: Final[str] = (
-    "eiel_science_cuda_v2_native_world_v1"
+    "eiel_science_cuda_v2_native_world_v1_revision_2"
 )
 NATIVE_WORLD_CONTROL_SET_SCHEMA_VERSION_V1: Final[str] = (
     "eiel_science_cuda_v2_native_world_control_set_v1"
@@ -63,10 +64,12 @@ _DEFAULTS: Final[dict[str, int | float | bool]] = {
     "reproduction.enabled": True,
     "mutation.enabled": True,
     "recombination.enabled": True,
-    "reproduction.balanced_transfer.enabled": False,
+    "reproduction.balanced_transfer.enabled": True,
     "inheritance.whole_copy.enabled": False,
-    "environment.jungle.symmetric.enabled": False,
-    "policy.random_ties.enabled": False,
+    "environment.jungle.symmetric.enabled": True,
+    "policy.random_ties.enabled": True,
+    "policy.compass_occupancy.enabled": True,
+    "environment.random_conflicts.enabled": True,
     "mutation.rate": 2048.0 / 65536.0,
     "mutation.step": 1,
     "environment.resource.carrying_base": 96,
@@ -96,6 +99,8 @@ _CAPABILITY_BITS: Final[dict[str, int]] = {
     "inheritance.whole_copy.enabled": 1 << 8,
     "environment.jungle.symmetric.enabled": 1 << 9,
     "policy.random_ties.enabled": 1 << 10,
+    "policy.compass_occupancy.enabled": 1 << 11,
+    "environment.random_conflicts.enabled": 1 << 12,
 }
 
 
@@ -111,7 +116,9 @@ class _NativeWorldRuntimeRowV1:
 
     @classmethod
     def from_dict(cls, value: Mapping[str, Any]) -> "_NativeWorldRuntimeRowV1":
-        raw = dict(value)
+        # Owner dispatches may occur long after the caller reuses the input
+        # mapping. Detach schedules and seeds before checking the digest.
+        raw = deepcopy(dict(value))
         required = {
             "schema_version",
             "semantic_inputs_sha256",
@@ -200,28 +207,43 @@ def _native_world_control_set_sha256_v1(
 def _value_at_tick(row: Mapping[str, Any], absolute_tick: int) -> object:
     value = row["resolved_value"]
     schedule = row["schedule"]
-    kind = schedule["kind"]
-    if kind == "static":
+    if type(absolute_tick) is not int or absolute_tick < 0 or not isinstance(schedule, Mapping):
+        raise ScienceNativeWorldRuntimeError("control evaluation requires a schedule and nonnegative tick")
+    kind = schedule.get("kind")
+    if kind == "static" and set(schedule) == {"kind"}:
         return value
-    if kind == "piecewise_constant_absolute_ticks":
+    if kind == "piecewise_constant_absolute_ticks" and set(schedule) == {"kind", "segments"}:
+        if not isinstance(schedule["segments"], list) or not schedule["segments"]:
+            raise ScienceNativeWorldRuntimeError("piecewise control requires nonempty segments")
         previous_tick = -1
         for segment in schedule["segments"]:
+            if not isinstance(segment, Mapping) or set(segment) != {"start_absolute_tick", "value"}:
+                raise ScienceNativeWorldRuntimeError("invalid piecewise control segment")
             start_tick = segment["start_absolute_tick"]
             if type(start_tick) is not int or start_tick <= previous_tick:
-                raise ScienceNativeWorldRuntimeError("piecewise control ticks must be nonnegative and strictly increasing")
+                raise ScienceNativeWorldRuntimeError(
+                    "piecewise control ticks must be nonnegative and strictly increasing"
+                )
             if start_tick <= absolute_tick:
                 value = segment["value"]
             previous_tick = start_tick
         return value
-    if kind == "switch_absolute_tick":
+    if kind == "switch_absolute_tick" and set(schedule) == {"kind", "absolute_tick"}:
+        if type(schedule["absolute_tick"]) is not int or schedule["absolute_tick"] < 0:
+            raise ScienceNativeWorldRuntimeError("invalid control switch tick")
         if type(value) is not bool:
             raise ScienceNativeWorldRuntimeError(
                 f"{row['control_id']} uses a non-boolean switch"
             )
         return not value if absolute_tick >= schedule["absolute_tick"] else value
-    if kind == "pulse_absolute_ticks":
+    if kind == "pulse_absolute_ticks" and set(schedule) == {
+        "kind", "start_absolute_tick", "duration_ticks"
+    }:
         start = schedule["start_absolute_tick"]
-        if start <= absolute_tick < start + schedule["duration_ticks"]:
+        duration = schedule["duration_ticks"]
+        if type(start) is not int or start < 0 or type(duration) is not int or duration < 1:
+            raise ScienceNativeWorldRuntimeError("invalid control pulse")
+        if start <= absolute_tick < start + duration:
             return value
         return _DEFAULTS[row["control_id"]]
     raise ScienceNativeWorldRuntimeError(f"unsupported schedule kind {kind!r}")
@@ -251,39 +273,88 @@ def _control_values(
     world: _NativeWorldRuntimeRowV1, absolute_tick: int
 ) -> dict[str, object]:
     values: dict[str, object] = dict(_DEFAULTS)
+    seen: set[str] = set()
     for row in world.payload["control_bindings"]:
-        values[row["control_id"]] = _value_at_tick(row, absolute_tick)
-    # The dotted spelling is canonical for the runtime field; retain the older
-    # underscore spelling as a declarative alias accepted by existing bundles.
-    if any(
-        row["control_id"] == "environment.resource_multiplier"
-        for row in world.payload["control_bindings"]
-    ):
-        values["environment.resource.multiplier"] = values[
-            "environment.resource_multiplier"
-        ]
+        if (not isinstance(row, Mapping)
+                or set(row) - {"descriptor_sha256"} != {"control_id", "resolved_value", "schedule"}):
+            raise ScienceNativeWorldRuntimeError("malformed native science control")
+        if "descriptor_sha256" in row:
+            digest = row["descriptor_sha256"]
+            if (not isinstance(digest, Mapping) or set(digest) != {"algorithm", "hex"}
+                    or digest["algorithm"] != "sha256" or not isinstance(digest["hex"], str)
+                    or len(digest["hex"]) != 64
+                    or any(ch not in "0123456789abcdef" for ch in digest["hex"])):
+                raise ScienceNativeWorldRuntimeError("invalid native science descriptor digest")
+        name = row["control_id"]
+        if name == "environment.resource_multiplier":
+            name = "environment.resource.multiplier"
+        if not isinstance(name, str) or name not in values:
+            raise ScienceNativeWorldRuntimeError(f"unknown science control {name!r}")
+        if name in seen:
+            raise ScienceNativeWorldRuntimeError(f"duplicated science control {name!r}")
+        seen.add(name)
+        values[name] = _value_at_tick(row, absolute_tick)
     return values
 
 
 def _q16(value: object, *, field: str) -> int:
     if not isinstance(value, (int, float)) or isinstance(value, bool):
         raise ScienceNativeWorldRuntimeError(f"{field} must be numeric")
-    if not 0 <= value < (1 << 15):
+    if not 0 <= value <= 16:
         raise ScienceNativeWorldRuntimeError(f"{field} exceeds Q16 range")
     result = int(round(value * 65536.0))
+    if value > 0 and result == 0:
+        raise ScienceNativeWorldRuntimeError(f"{field} rounds to zero in Q16")
     if not 0 <= result < 1 << 31:
         raise ScienceNativeWorldRuntimeError(f"{field} exceeds Q16 range")
     return result
 
 
+_MASK64 = (1 << 64) - 1
+
+
+def _splitmix64(value: int) -> int:
+    """Match the native simulation seed mixer, including unsigned overflow."""
+    value = (value + 0x9E3779B97F4A7C15) & _MASK64
+    value = ((value ^ (value >> 30)) * 0xBF58476D1CE4E5B9) & _MASK64
+    value = ((value ^ (value >> 27)) * 0x94D049BB133111EB) & _MASK64
+    return value ^ (value >> 31)
+
+
+def projected_seed_tags_v2(row: Sequence[int] | None) -> tuple[int, int]:
+    """Two signed-safe consistency words in canonical W32 header slots 22 and 23."""
+    if row is None:
+        return (0, 0)
+    if len(row) != NATIVE_WORLD_CONTROL_WIDTH_V1:
+        raise ScienceNativeWorldRuntimeError("native seed tags require a complete control row")
+    forward, reverse = 0, 1
+    for owner in row[16:22]:
+        forward = _splitmix64(forward ^ owner)
+    for owner in reversed(row[16:22]):
+        reverse = _splitmix64(reverse ^ owner)
+    mask = (1 << 63) - 1
+    return (forward & mask) | 1, (reverse & mask) | 1
+
+
 def _seed(seeds: Mapping[str, object], *names: str) -> int:
+    if not isinstance(seeds, Mapping):
+        raise ScienceNativeWorldRuntimeError("seed bindings must be a mapping")
+    selected = None
     for name in names:
-        value = seeds.get(name)
-        if value is not None:
-            if type(value) is not int or not 0 <= value < (1 << 63):
-                raise ScienceNativeWorldRuntimeError(f"{name} seed is outside signed int64 range")
-            return value
-    return 0
+        if name not in seeds:
+            continue
+        value = seeds[name]
+        if type(value) is not int or not 0 <= value < (1 << 63):
+            raise ScienceNativeWorldRuntimeError(f"{name} seed is outside signed int64 range")
+        if selected is not None and value != selected:
+            raise ScienceNativeWorldRuntimeError(f"conflicting seed aliases for {names[0]}")
+        selected = value
+    if selected is None:
+        raise ScienceNativeWorldRuntimeError(
+            f"missing runtime seed owner {names[0]}. Selected-world continuation "
+            "must restore source RNG state through indexed Workhorse"
+        )
+    return selected
 
 
 def _native_integer(values: Mapping[str, object], name: str, *, minimum: int = 0, maximum: int = 65535) -> int:
@@ -299,6 +370,8 @@ def _runtime_row(
     values = _control_values(world, absolute_tick)
     mask = 0
     for control_id, bit in _CAPABILITY_BITS.items():
+        if type(values[control_id]) is not bool:
+            raise ScienceNativeWorldRuntimeError(f"{control_id} must be boolean")
         if values[control_id] is True:
             mask |= bit
     if values["inheritance.whole_copy.enabled"] and values["recombination.enabled"]:
@@ -316,22 +389,30 @@ def _runtime_row(
         raise ScienceNativeWorldRuntimeError("mutation.rate must be numeric")
     if not 0 <= mutation_rate <= 1:
         raise ScienceNativeWorldRuntimeError("mutation.rate must be in [0, 1]")
-    threshold = int(round(mutation_rate * 65536.0))
-    seeds = world.payload["seed_bindings"]
+    threshold = _q16(mutation_rate, field="mutation.rate")
+    seeds = world.payload.get("seed_bindings")
+    if not isinstance(seeds, Mapping) or set(seeds) - {
+        "ecology", "founder", "policy", "mutation", "task_environment", "task",
+        "initialization", "intervention",
+    }:
+        raise ScienceNativeWorldRuntimeError("invalid or unsupported native seed owner")
+    # Metadata cannot silently turn into another source of independent draws.
+    if "intervention" in seeds:
+        _seed(seeds, "intervention")
     row = (
         mask,
         threshold,
-        _native_integer(values, "mutation.step", minimum=1, maximum=32767),
+        _native_integer(values, "mutation.step", minimum=1, maximum=127),
         _native_integer(values, "environment.resource.carrying_base"),
         _native_integer(values, "environment.resource.carrying_variation"),
         _native_integer(values, "environment.resource.growth_base"),
         _native_integer(values, "environment.resource.growth_variation"),
         _q16(values["environment.resource.multiplier"], field="resource multiplier"),
-        _native_integer(values, "environment.movement.cost"),
-        _native_integer(values, "environment.resource.uptake_base"),
-        _native_integer(values, "environment.wdl.damage"),
-        _native_integer(values, "environment.jungle.damage_threshold"),
-        _native_integer(values, "environment.eed.loss_shift", maximum=31),
+        _native_integer(values, "environment.movement.cost", maximum=32767),
+        _native_integer(values, "environment.resource.uptake_base", maximum=32767),
+        _native_integer(values, "environment.wdl.damage", maximum=32767),
+        _native_integer(values, "environment.jungle.damage_threshold", maximum=255),
+        _native_integer(values, "environment.eed.loss_shift", maximum=15),
         _native_integer(values, "reproduction.energy_threshold", minimum=1, maximum=32767),
         _native_integer(values, "reproduction.energy_cost", minimum=1, maximum=16383),
         _q16(values["selection.pressure"], field="selection pressure"),
@@ -348,18 +429,36 @@ def _runtime_row(
 
 
 def _scattered_sites(world: _NativeWorldRuntimeRowV1, live: int) -> list[int] | None:
-    """Match the W32 study's reverse Fisher-Yates and std::mt19937 draw order."""
+    """Give clonal cohorts a founder-seeded position as well as an assignment."""
     profile = world.payload["initialization"].get("spatial_placement_profile")
-    if profile != "w32_uniform_sites_mt19937_v1":
+    seed = _seed(world.payload["seed_bindings"], "founder")
+    if profile == "deterministic_seeded_shuffle_v1":
+        # Separate the placement and composition draws. Keep all 63 seed bits.
+        order = list(range(1024))
+        random.Random(seed ^ 0xD9DA106CDEEA31E1).shuffle(order)
+        return order[:live]
+    if profile not in ("w32_uniform_sites_mt19937_v1", "w32_uniform_sites_mt19937_v2"):
         return None
+    if seed >= 1 << 32:
+        raise ScienceNativeWorldRuntimeError("MT19937 placement requires a 32-bit founder seed")
     import numpy as np
 
-    seed = _seed(world.payload["seed_bindings"], "founder")
+    # V1 is an explicit study replay. V2 keeps the reverse Fisher-Yates
+    # order but rejects the excess tail before reducing non-power-of-two draws.
     generator = np.random.RandomState((seed + 808001) & 0xFFFFFFFF)
-    draws = generator.randint(0, 2**32, size=1023, dtype=np.uint32)
+    legacy = profile == "w32_uniform_sites_mt19937_v1"
+    draws = iter(generator.randint(0, 2**32, size=1023, dtype=np.uint32))
     order = list(range(1024))
-    for j, draw in zip(range(1023, 0, -1), draws, strict=True):
-        k = int(draw) % (j + 1)
+    for j in range(1023, 0, -1):
+        bound = j + 1
+        cutoff = 0 if legacy else (1 << 32) % bound
+        while True:
+            draw = next(draws, None)
+            if draw is None:
+                draw = generator.randint(0, 2**32, dtype=np.uint32)
+            if int(draw) >= cutoff:
+                break
+        k = int(draw) % bound
         order[j], order[k] = order[k], order[j]
     return order[:live]
 
@@ -853,14 +952,14 @@ class ScienceNativeWorldRuntimeProjectionV1:
         for world_index, live in enumerate(live_counts):
             sites = _scattered_sites(self.worlds[world_index], live)
             if sites is not None:
-                owners = [65535] * 1024
+                owners = [-1] * 1024
                 for slot, site in enumerate(sites):
                     owners[site] = slot
                 occupancy[world_index].copy_(
-                    torch.tensor(owners, dtype=torch.uint16, device=state.device)
+                    torch.tensor(owners, dtype=torch.int16, device=state.device)
                 )
                 positions[world_index, :live].copy_(
-                    torch.tensor(sites, dtype=torch.uint16, device=state.device)
+                    torch.tensor(sites, dtype=torch.int16, device=state.device)
                 )
             elif live < INITIAL_POPULATION_V2:
                 inactive_sites = positions[
@@ -874,6 +973,10 @@ class ScienceNativeWorldRuntimeProjectionV1:
                 health[world_index, inactive].zero_()
                 birth_ticks[world_index, inactive].zero_()
                 ids[world_index, inactive].zero_()
+                policy[world_index, :, :, inactive].zero_()
+                traits[world_index, :, :, inactive].zero_()
+                expressed_policy[world_index, :, :, inactive].zero_()
+                expressed_traits[world_index, :, inactive].zero_()
             header[world_index, 2] = live + 1
             header[world_index, 3] = live
         binding = self.founder_binding_v1()

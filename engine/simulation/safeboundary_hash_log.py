@@ -63,7 +63,7 @@ def compute_safeboundary_hashes(sim: Any) -> Dict[str, str]:
     """Compute determinism-critical hashes at the SafeBoundary for the current sim state."""
     # World + population hashes use the same canonical JSON export as checkpoint bundle.
     world_obj = _export_world(sim)
-    pop_obj, _weights_info = _export_population_and_weights(sim, weights_dir=os.devnull)  # weights not needed for hash
+    pop_obj, _weights_info = _export_population_and_weights(sim, weights_dir=None)
     rng_obj = getattr(sim, "_last_rng_snapshot_v2", None)
     if rng_obj is None:
         rng_obj = {"schema_version": "rng_snapshot_v2", "note": "missing_last_snapshot"}
@@ -122,17 +122,29 @@ def append_safeboundary_hash_log(run_dir: str, generation_index: int, hashes: Di
             pass
 
 
-def read_safeboundary_hash_log(path: str) -> Dict[int, Dict[str, Any]]:
+def read_safeboundary_hash_log(path: str, *, strict: bool = False) -> Dict[int, Dict[str, Any]]:
     """Read safeboundary_hashes.jsonl into a map: generation_index -> record dict."""
     if not os.path.exists(path):
         return {}
+    def checked_row(pairs):
+        row = dict(pairs)
+        if len(row) != len(pairs):
+            raise ValueError("duplicate key in SafeBoundary record")
+        return row
+
     out: Dict[int, Dict[str, Any]] = {}
     with open(path, "r", encoding="utf-8") as f:
         for line in f:
             raw = line.strip()
             if not raw:
                 continue
-            d = json.loads(raw)
+            d = json.loads(raw, object_pairs_hook=checked_row if strict else None)
+            if strict and (
+                not isinstance(d, dict) or d.get("schema_version") != "safeboundary_hash_v1"
+                or type(d.get("generation_index")) is not int or d["generation_index"] < 0
+                or d["generation_index"] in out
+            ):
+                raise ValueError("invalid or duplicate SafeBoundary generation")
             gi = int(d.get("generation_index", -1))
             if gi >= 0:
                 out[gi] = d

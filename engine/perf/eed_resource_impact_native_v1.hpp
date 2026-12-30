@@ -77,6 +77,7 @@ void transition_cuda_v1(
     const torch::Tensor& resource_classes,
     const torch::Tensor& flat_indices,
     const torch::Tensor& handling_axes,
+    const torch::Tensor& local_slots,
     Config config
 );
 

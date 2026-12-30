@@ -37,7 +37,7 @@ def test_configured_package_discovery_includes_legacy_engine_roots() -> None:
         )
     )
 
-    assert {"engine.evolution", "evolution", "simulation", "agents"} <= packages
+    assert {"engine.evolution", "evolution", "simulation", "agents", "governance"} <= packages
 
 
 def test_plain_python_from_repo_root_imports_legacy_engine_packages() -> None:
@@ -82,6 +82,7 @@ def test_resident_owner_native_include_closure_is_package_data() -> None:
         package_root / "wdl/wdl_cpu_oracle_c_api.h",
         package_root / "wdl/wdl_native_contract.cpp",
         package_root / "wdl/wdl_native_contract.hpp",
+        package_root / "wdl/wdl_numeric.hpp",
     }
 
     for package_alias in ("engine.native_runtime", "native_runtime"):

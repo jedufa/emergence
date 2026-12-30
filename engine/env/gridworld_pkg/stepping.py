@@ -607,6 +607,16 @@ class SteppingMixin:
         mc = getattr(cfg, "tier3_movement_cost_map", {}) or {}
         tier3_tr = getattr(cfg, "tier3_region_transition_risk", {}) or {}
         if tier3_enabled:
+            # Validate destinations before movement changes occupancy or
+            # consumes the hazard RNG stream.
+            if region_count < 1:
+                raise ValueError("Tier 3 region count must be positive")
+            if region_grid is not None and (
+                region_grid.shape != self.agent_grid.shape
+                or not np.issubdtype(region_grid.dtype, np.integer)
+                or np.any((region_grid < 0) | (region_grid >= region_count))
+            ):
+                raise ValueError("Tier 3 region IDs must be in bounds on the entire grid")
             if cc.get("enable", False):
                 capacities = np.asarray(cc.get("capacity_by_region", []), dtype=np.float32)
                 if capacities.shape != (region_count,) or np.any(~np.isfinite(capacities) | (capacities <= 0.0)):
@@ -617,14 +627,22 @@ class SteppingMixin:
                 hazard_beta = float(cc.get("hazard_beta", 0.0))
                 cap = cc.get("hazard_mult_cap")
                 cap = float(cap) if cap is not None else None
+                if not all(np.isfinite(v) for v in (gamma, scarcity_alpha, yield_floor, hazard_beta)) or (
+                    cap is not None and (not np.isfinite(cap) or cap < 0)
+                ):
+                    raise ValueError("Tier 3 carrying capacity parameters must be finite")
             if mc.get("enable", False):
                 mult_by_region = np.asarray(mc.get("cost_by_region", []), dtype=np.float32)
-                if mult_by_region.shape != (region_count,) or not np.all(np.isfinite(mult_by_region)):
+                if mult_by_region.shape != (region_count,) or np.any(~np.isfinite(mult_by_region) | (mult_by_region < 0)):
                     raise ValueError(f"Tier 3 movement cost map requires {region_count} finite values")
                 base = float(mc.get("base_move_cost", 1.0))
+                if not np.isfinite(base) or base < 0:
+                    raise ValueError("Tier 3 base movement cost must be finite and nonnegative")
             if tier3_tr.get("enable", False):
                 base_risk = float(tier3_tr.get("crossing_risk_base", 0.0))
                 crossing_damage = float(tier3_tr.get("crossing_damage", 0.1))
+                if not np.isfinite(base_risk) or not np.isfinite(crossing_damage):
+                    raise ValueError("Tier 3 crossing rates and damage must be finite")
                 matrix = tier3_tr.get("transition_risk_matrix")
                 mat_np = np.asarray(matrix, dtype=np.float32) if matrix is not None else None
                 if mat_np is not None and (mat_np.shape != (region_count, region_count) or not np.all(np.isfinite(mat_np))):
@@ -879,7 +897,9 @@ class SteppingMixin:
                 dest_mult = mult_by_region[region_ids]
                 extra = base * (dest_mult - 1.0)
                 mm = moved_mask.astype(bool)
-                extra_applied = extra * mm.astype(np.float32)
+                # A discount can waive the move charge but never pay the
+                # mover. Record only the applied change in the cost ledger.
+                extra_applied = np.where(mm, np.maximum(extra, -costs), np.float32(0.0))
                 costs[:] = costs + extra_applied
                 tier3_stats["extra_move_cost_sum"] = float(np.sum(extra_applied)) if extra_applied.size else 0.0
                 tier3_stats["extra_move_cost_max"] = float(np.max(extra_applied)) if np.any(mm) else 0.0

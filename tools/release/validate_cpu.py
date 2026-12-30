@@ -12,7 +12,35 @@ HISTORICAL_SENTINELS = (
     "tests/modular_contracts/test_crca_checkpoint_occurrence_v1.py::test_occurrence_wrapper_preserves_exact_bytes_and_loader_semantics",
     "tests/modular_contracts/test_modular_import_guard_v1.py::test_live_e922_baseline_is_self_consistent_and_green",
 )
+# Counterexamples from the engine review run on ordinary CPU workers.
+# Device-only tests in these modules retain their CUDA availability guards.
+AUDIT_TARGETS = (
+    "tests/determinism/p0/test_public_rng_draw_budget.py",
+    "tests/harnesses/phase3_resume/verify/test_phase3_checkpoint_replay.py",
+    "tests/test_eiel_report_only_closeout.py",
+    "tests/regression/test_checkpoint_rng_integrity.py",
+    "tests/regression/test_checkpoint_spatial_droughts.py",
+    "tests/test_cpu_patch_execution_audit.py",
+    "tests/test_gridworld_stepping_sparse_identity.py",
+    "tests/test_runner_birth_audit.py",
+    "tests/test_runner_policy_audit.py",
+    "tests/test_runner_recovery_audit.py",
+    "tests/test_structural_event_observations.py",
+    "tests/test_eiel_exact_natural_source_state_v1.py",
+    "tests/test_eiel_compact_science_lifecycle_accounting.py",
+    "tests/test_eiel_science_run_report.py",
+    "tests/test_eiel_w32_economy_oracle.py",
+    "tests/test_eiel_w32_transition_rev2.py",
+    "tests/test_eiel_w32_research_controls.py",
+    "tests/test_eiel_w32_execution_history.py",
+    "tests/test_eiel_w32_effective_execution_v1.py",
+    "tests/test_eiel_workhorse_science_effects_v2.py",
+    "tests/test_eiel_workhorse_independent_oracle.py",
+    "tests/test_eiel_workhorse_control_restore.py",
+    "tests/perf/test_eiel_recurrent_native_core_v1.py::test_stable_activation_matches_reference_to_one_float_step",
+)
 TARGETS = (
+    *AUDIT_TARGETS,
     "examples/research/duet/autopilot/gateway/test_cpu_science.py",
     "examples/research/duet/autopilot/gateway/test_pipeline.py",
     "examples/research/duet/autopilot/gateway/test_forecast.py",

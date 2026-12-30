@@ -68,6 +68,7 @@ coherence once confusion becomes slightly costly *later*, not just at birth.
 """
 
 from dataclasses import dataclass, field
+from simulation.rng_manager import MUTATION_PY_U64
 
 from evolution.inheritance_registry_v1 import LEGACY_INHERITANCE_PROFILE
 
@@ -140,6 +141,10 @@ from evolution.structural_sustainable_growth_v1 import (
 
 @dataclass
 class SimConfig:
+    # Bind this immutable default per Python runner at construction/restore.
+    # This leaves unrelated backends' dataclass field inventories unchanged.
+    mutation_py_derivation = MUTATION_PY_U64
+
     generations: int = 50
     steps_per_generation: int = 150
     seed: int = 0

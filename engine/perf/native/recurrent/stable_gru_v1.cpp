@@ -65,9 +65,58 @@ EIEL_RECURRENT_HOST_DEVICE float ordered_divide(
     return result;
 }
 
+// CPU and CUDA implementations of expf and tanhf can choose opposite
+// actions at a near tie. Use one range reduction, rounding sequence and
+// binary scaling on both targets. The polynomial is evaluated in double
+// and rounded once to float at the activation boundary.
+#if !defined(EIEL_GMNW_RECURRENT_EXACT_MATH_REMAP_V1)
+EIEL_RECURRENT_HOST_DEVICE double recurrent_exp_reduced(const double x) noexcept {
+    // All callers range-check x first. |r| <= ln(2)/2. The degree-12
+    // Taylor remainder on this interval is less than 2.5e-16.
+    const double n = ::fma(x, 0x1.71547652b82fep+0, x < 0.0 ? -0.5 : 0.5);
+    const int k = static_cast<int>(n);
+    const double r = ::fma(-static_cast<double>(k), 0x1.62e42fefa39efp-1, x);
+    double p = 1.0 / 479001600.0;
+    p = ::fma(r, p, 1.0 / 39916800.0);
+    p = ::fma(r, p, 1.0 / 3628800.0);
+    p = ::fma(r, p, 1.0 / 362880.0);
+    p = ::fma(r, p, 1.0 / 40320.0);
+    p = ::fma(r, p, 1.0 / 5040.0);
+    p = ::fma(r, p, 1.0 / 720.0);
+    p = ::fma(r, p, 1.0 / 120.0);
+    p = ::fma(r, p, 1.0 / 24.0);
+    p = ::fma(r, p, 1.0 / 6.0);
+    p = ::fma(r, p, 0.5);
+    p = ::fma(r, p, 1.0);
+    return ::ldexp(::fma(r, p, 1.0), k);
+}
+#endif
+
+EIEL_RECURRENT_HOST_DEVICE float recurrent_tanh(const float x) noexcept {
+#if defined(EIEL_GMNW_RECURRENT_EXACT_MATH_REMAP_V1)
+    return ::tanhf(x);
+#else
+    if (x >= 10.0F) return 1.0F;
+    if (x <= -10.0F) return -1.0F;
+    if (x > -0x1p-13F && x < 0x1p-13F) return x;
+    const double y = recurrent_exp_reduced(2.0 * ::fabs(static_cast<double>(x)));
+    const float magnitude = static_cast<float>((y - 1.0) / (y + 1.0));
+    return x < 0.0F ? -magnitude : magnitude;
+#endif
+}
+
 EIEL_RECURRENT_HOST_DEVICE float sigmoid_f32(const float value) noexcept {
     const float negative = ordered_subtract(0.0F, value);
+#if defined(EIEL_GMNW_RECURRENT_EXACT_MATH_REMAP_V1)
     const float exponential = ::expf(negative);
+#else
+    if (negative >= 89.0F) return 0.0F;
+    if (negative <= -18.0F) return 1.0F;
+    const double exp_value = recurrent_exp_reduced(static_cast<double>(negative));
+    // Preserve the float32 exp overflow boundary before dividing.
+    if (exp_value >= 0x1.ffffffp+127) return 0.0F;
+    const float exponential = static_cast<float>(exp_value);
+#endif
     const float denominator = ordered_add(1.0F, exponential);
     return ordered_divide(1.0F, denominator);
 }
@@ -388,7 +437,7 @@ EIEL_RECURRENT_HOST_DEVICE StatusV1 stable_gru_forward_one(
             );
         }
         if (!finite_f32(value)) return StatusV1::kNonFinite;
-        scratch.encoder[row] = ::tanhf(value);
+        scratch.encoder[row] = recurrent_tanh(value);
     }
     for (std::int64_t row = 0; row < 3 * hidden; ++row) {
         float input_value = pack[layout.input_bias + row];
@@ -433,7 +482,7 @@ EIEL_RECURRENT_HOST_DEVICE StatusV1 stable_gru_forward_one(
             scratch.input_projection[2 * hidden + index], reset_hidden
         );
         if (!finite_f32(candidate_sum)) return StatusV1::kNonFinite;
-        const float candidate = ::tanhf(candidate_sum);
+        const float candidate = recurrent_tanh(candidate_sum);
         const float one_minus_update = ordered_subtract(1.0F, update);
         const float left = ordered_multiply(one_minus_update, candidate);
         const float right = ordered_multiply(update, previous);
@@ -651,9 +700,9 @@ EIEL_RECURRENT_HOST_DEVICE StatusV1 inherit_and_mutate_parameters(
         if (tape.mutation_mask[index] > 1) {
             return StatusV1::kMutationTapeInvalid;
         }
-        const float delta = tape.scale * tape.additive_draws[index];
+        const float delta = ordered_multiply(tape.scale, tape.additive_draws[index]);
         scratch[index] = tape.mutation_mask[index] != 0
-            ? parent[index] + delta
+            ? ordered_add(parent[index], delta)
             : parent[index];
         if (!finite_f32(scratch[index])) {
             return StatusV1::kNonFinite;

@@ -541,3 +541,21 @@ def test_p2_array_import_requires_recovery_activity() -> None:
     tensors = _patch_import_arrays(env, env_cfg, profile=PATCH_PROFILE_P2)
 
     assert "patch_recovery_activity" in tensors
+
+
+def test_patch_profile_checks_the_mutation_seed_epoch_of_the_live_runner() -> None:
+    from simulation.rng_manager import MUTATION_PY_FOLDED_U32, MUTATION_PY_U64
+
+    sim_cfg, env_cfg = _configs()
+    runner = SimpleNamespace(_policy_use_gru=np.array([False]), rng_manager=SimpleNamespace())
+    for epoch in (MUTATION_PY_U64, MUTATION_PY_FOLDED_U32):
+        runner.rng_manager.mutation_py_derivation = sim_cfg.mutation_py_derivation = epoch
+        assert classify_patch_profile(sim_cfg, env_cfg, runner).supported
+    sim_cfg.mutation_py_derivation = MUTATION_PY_U64
+    decision = classify_patch_profile(sim_cfg, env_cfg, runner)
+    assert "configuration_mismatch:runner.rng_manager.mutation_py_derivation" in decision.unsupported_reasons
+    for invalid in ("unknown", "", None, 1, []):
+        sim_cfg.mutation_py_derivation = invalid
+        decision = classify_patch_profile(sim_cfg, env_cfg)
+        assert not decision.supported
+        assert "unsupported_configuration_field:sim_cfg.mutation_py_derivation" in decision.unsupported_reasons

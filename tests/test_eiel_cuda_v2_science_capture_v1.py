@@ -131,6 +131,7 @@ def _output(
     packed_events: bytes = b"",
     agent_decoder=None,
     applied_native_control: dict[str, object] | None = None,
+    native_world_control: dict[str, object] | None = None,
     emit_control_binding: bool = True,
     state_before: bytes | None = None,
     state_after: bytes | None = None,
@@ -178,6 +179,8 @@ def _output(
             {} if snapshot_ticks is None else {"snapshot_ticks": snapshot_ticks}
         ),
     }
+    if native_world_control is not None:
+        cell["native_world_control"] = native_world_control
     if include_requested_field:
         cell["science_requested_observations"] = requested
     return build_native_cuda_v2_observation_outputs_v1(
@@ -560,6 +563,7 @@ def _native_header_state(
     *,
     world_uid: int = 11,
     rng_key: int = 0x1234,
+    projected_row: list[int] | None = None,
     next_tick: int = 0,
     birth_capability_count: int = 0,
     mutation_capability_count: int = 0,
@@ -576,10 +580,11 @@ def _native_header_state(
     struct.pack_into("<Q", raw, header + 8 * 11, mutation_capability_count)
     struct.pack_into("<Q", raw, header + 8 * 12, recombination_capability_count)
     struct.pack_into("<Q", raw, header + 8 * 13, rng_key)
-    struct.pack_into("<Q", raw, header + 8 * 14, 3)
+    struct.pack_into("<Q", raw, header + 8 * 14, 4)
     struct.pack_into("<Q", raw, header + 8 * 15, birth_count)
     struct.pack_into("<Q", raw, header + 8 * 17, mutation_count)
     struct.pack_into("<Q", raw, header + 8 * 18, recombination_count)
+    struct.pack_into("<QQ", raw, header + 8 * 22, *capture_adapter.projected_seed_tags_v2(projected_row))
     return bytes(raw)
 
 
@@ -646,28 +651,79 @@ def _strict_birth_decoder(raw, *, world_uid, tick, selected_agent_ids=None):
     }
 
 
-def test_positive_native_mutation_reconstructs_exact_child_delta(monkeypatch) -> None:
-    zero = {"policy": (0,) * 224, "trait": (0,) * 32}
-    changed = {"policy": (1,) + (0,) * 223, "trait": (0,) * 32}
+def _projected_mutation_control():
+    from engine.perf.cuda_full_evolution_v2 import science_native_world_runtime_v1 as runtime
 
-    # Make this CPU contract vector deliberately small and literal: all
-    # recombination blocks select zero-valued parent alleles, and only policy
-    # haplotype 0/locus 0 receives one accepted +1 mutation draw.
-    monkeypatch.setattr(
-        capture_adapter,
-        "_native_child_recombination_bits",
-        lambda *args, **kwargs: 0,
-    )
+    digest = {"algorithm": "sha256", "hex": "a" * 64}
+    body = {
+        "schema_version": runtime.NATIVE_WORLD_SCHEMA_VERSION_V1,
+        "semantic_inputs_sha256": digest,
+        "science_ownership_sha256": digest,
+        "capability_mask_at_start": 7935,
+        "world": {"world_uid": 11},
+        "initialization": {"initial_population": 256, "initial_live_count": 256},
+        "seed_bindings": dict(
+            ecology=1, founder=2, policy=3, mutation=4, task_environment=5, initialization=0x1234,
+        ),
+        "control_bindings": [
+            {"control_id": name, "descriptor_sha256": digest,
+             "resolved_value": value, "schedule": {"kind": "static"}}
+            for name, value in (("mutation.rate", 1 / 65536), ("mutation.step", 3))
+        ],
+        "time": {"start_next_tick": 0, "total_ticks": 1},
+    }
+    projected = dict(body, control_digest={"algorithm": "sha256", "hex": runtime._sha256(body)})
+    row = runtime._runtime_row(runtime._NativeWorldRuntimeRowV1.from_dict(projected), 0)
+    return projected, list(row)
 
-    def mutation_draws(tick_key, *, child_id, linked_locus):
-        return (
-            0x00010001 if linked_locus == 0 else 0x00000800,
-            0x00000800,
+
+def test_typed_capture_rejects_mismatched_projected_readback(monkeypatch):
+    projected, row = _projected_mutation_control()
+    capture = _capture()
+    row[2] += 1
+    capture.applied_world_controls = _TensorList([row])
+    with pytest.raises(ValueError, match="readback differs"):
+        _output(monkeypatch, [], capture=capture, native_world_control=projected)
+
+
+def test_typed_capture_refuses_mixed_projected_streams(monkeypatch):
+    projected, row = _projected_mutation_control()
+    capture = _capture()
+    capture.applied_world_controls = _TensorList([row])
+    changed = row.copy()
+    changed[19] += 1
+    with pytest.raises(ValueError, match="RNG owner tags"):
+        _output(
+            monkeypatch, ["mutation_provenance"], capture=capture, native_world_control=projected,
+            state_before=_native_header_state(next_tick=0, projected_row=row),
+            state_after=_native_header_state(next_tick=1, projected_row=changed),
         )
 
-    monkeypatch.setattr(
-        capture_adapter, "_native_child_mutation_draws", mutation_draws
-    )
+
+@pytest.mark.parametrize("projected", [False, True])
+def test_positive_native_mutation_reconstructs_exact_child_delta(monkeypatch, projected) -> None:
+    zero = {"policy": (0,) * 224, "trait": (0,) * 32}
+    step = 3 if projected else 1
+    changed = {"policy": (step,) + (0,) * 223, "trait": (0,) * 32}
+    capture = _capture(birth=(44, 42, 43, 1, 7))
+    projection = None
+    if projected:
+        projection, row = _projected_mutation_control()
+        capture.applied_world_controls = _TensorList([row])
+
+    def recombination_bits(tick_key, **_kwargs):
+        if projected:
+            assert tick_key == (0xA4FEC731, 0x2ED92BDD)
+        return 0
+
+    def mutation_draws(tick_key, *, child_id, linked_locus):
+        if projected:
+            assert tick_key == (0xF7DCF5C0, 0xA824BB6D)
+        threshold = 1 if projected else 2048
+        return (0x00010000 if linked_locus == 0 else threshold, threshold)
+
+    monkeypatch.setattr(capture_adapter, "_native_child_recombination_bits", recombination_bits)
+    monkeypatch.setattr(capture_adapter, "_native_child_mutation_draws", mutation_draws)
 
     def exact_decoder(raw, *, world_uid, tick, selected_agent_ids=None):
         available = (
@@ -706,7 +762,8 @@ def test_positive_native_mutation_reconstructs_exact_child_delta(monkeypatch) ->
         monkeypatch,
         ["birth_parentage", "mutation_provenance"],
         snapshot_ticks=[],
-        capture=_capture(birth=(44, 42, 43, 1, 7)),
+        capture=capture,
+        native_world_control=projection,
         packed_events=_native_event(
             agent_id=44,
             parent_a=42,
@@ -715,10 +772,10 @@ def test_positive_native_mutation_reconstructs_exact_child_delta(monkeypatch) ->
             site=7,
         ),
         agent_decoder=exact_decoder,
-        applied_native_control=native_control,
-        state_before=_native_header_state(next_tick=0),
+        applied_native_control=None if projected else native_control,
+        state_before=_native_header_state(next_tick=0, projected_row=row if projected else None),
         state_after=_native_header_state(
-            next_tick=1,
+            next_tick=1, projected_row=row if projected else None,
             birth_capability_count=1,
             mutation_capability_count=1,
             recombination_capability_count=16,
@@ -763,7 +820,7 @@ def test_positive_native_mutation_reconstructs_exact_child_delta(monkeypatch) ->
             "haplotype": 0,
             "linked_locus": 0,
             "pre_value": 0,
-            "post_value": 1,
+            "post_value": step,
         }
     ]
     assert mutation_payload["affected_coordinates"]["accepted_draw_details"] == [
@@ -772,9 +829,9 @@ def test_positive_native_mutation_reconstructs_exact_child_delta(monkeypatch) ->
             "haplotype": 0,
             "linked_locus": 0,
             "pre_value": 0,
-            "post_value": 1,
-            "requested_delta": 1,
-            "effective_delta": 1,
+            "post_value": step,
+            "requested_delta": step,
+            "effective_delta": step,
             "saturated_noop": False,
         }
     ]
@@ -792,6 +849,14 @@ def test_native_philox_reconstruction_matches_shared_rngv2_oracle() -> None:
         )
 
 
+def test_native_rng_rejects_replayed_prior_epoch() -> None:
+    raw = bytearray(_native_header_state(world_uid=101, rng_key=17, next_tick=0))
+    header = capture_adapter._field_offset("scalar_header_counters")
+    struct.pack_into("<Q", raw, header + 8 * 14, 3)
+    with pytest.raises(ValueError, match="epoch"):
+        capture_adapter._native_rng_tick_key(bytes(raw), world_uid=101, absolute_tick=0)
+
+
 def test_native_rng_recombination_and_mutation_literal_vectors() -> None:
     world_uid = 0x0102030405060708
     absolute_tick = 37
@@ -803,27 +868,27 @@ def test_native_rng_recombination_and_mutation_literal_vectors() -> None:
     tick_key = capture_adapter._native_rng_tick_key(
         raw, world_uid=world_uid, absolute_tick=absolute_tick
     )
-    assert tick_key == (0x39F49C17, 0x34192F17)
+    assert tick_key == (0x6E3B6AD5, 0x9B7EBF21)
     assert capture_adapter._native_child_recombination_bits(
         tick_key,
         child_id=44,
         parent_a_id=42,
         parent_b_id=43,
         linked_block=0,
-    ) == 0xAA2B14CB
+    ) == 0xDDE21D7F
     assert capture_adapter._native_child_recombination_bits(
         tick_key,
         child_id=44,
         parent_a_id=42,
         parent_b_id=43,
         linked_block=15,
-    ) == 0x7395B2D1
+    ) == 0xE98E3408
     assert capture_adapter._native_child_mutation_draws(
         tick_key, child_id=44, linked_locus=0
-    ) == (0xAED6A3AC, 0xAD09B368)
+    ) == (0x5765E922, 0x0561B2D6)
     assert capture_adapter._native_child_mutation_draws(
         tick_key, child_id=44, linked_locus=112
-    ) == (0x3295362C, 0x1626C09F)
+    ) == (0x45DBC307, 0xEC934BA9)
     assert capture_adapter._clamp_i8(-128) == -127
     assert capture_adapter._clamp_i8(128) == 127
     assert capture_adapter._clamp_i16(-32768) == -32767

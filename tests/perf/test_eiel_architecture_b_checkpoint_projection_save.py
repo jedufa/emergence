@@ -225,6 +225,10 @@ def _strip_architecture_b_markers_to_valid_generic_native(bundle: Path) -> None:
     metadata["native_runtime_checkpoint_hash"] = hashlib.sha256(
         canonical_json_bytes_lossless(sidecar)
     ).hexdigest()
+    # Rebuild the generic identifier as well as the payload hashes. A stale
+    # ID must now fail before this test can exercise the required-kind guard.
+    metadata["checkpoint_id"] = bundle_module._bundle_checkpoint_id(metadata)
+    completion["checkpoint_id"] = metadata["checkpoint_id"]
     metadata.pop("native_checkpoint_bundle_coherence_hash")
     projection = decode_bundled_native_checkpoint_projection(sidecar)
     resident = json.loads(

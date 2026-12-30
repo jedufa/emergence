@@ -113,6 +113,8 @@ public:
         const std::uint64_t child_agent_id,
         const std::uint64_t parent_a_id,
         const std::uint64_t parent_b_id,
+        const Digest256& parent_a_state_id,
+        const Digest256& parent_b_state_id,
         const Digest256& parent_a_full_id,
         const Digest256& parent_b_full_id,
         const Digest256& child_full_id,
@@ -130,9 +132,11 @@ public:
         write_u64(record.data() + 10U, child_agent_id);
         write_u64(record.data() + 18U, parent_a_id);
         write_u64(record.data() + 26U, parent_b_id);
-        // The compact native ABI does not carry transient agent-state IDs for
-        // born parents.  The field remains explicitly null, while parent
-        // agent IDs and exact full hereditary IDs are retained below.
+        // A parent has a transient state ID only after its first snapshot.
+        // Match the Python reducer's latest observation; keep never-observed
+        // newborns null instead of copying the previous occupant's ID.
+        std::memcpy(record.data() + 34U, parent_a_state_id.data(), 32U);
+        std::memcpy(record.data() + 66U, parent_b_state_id.data(), 32U);
         std::memcpy(record.data() + 98U, parent_a_full_id.data(), 32U);
         std::memcpy(record.data() + 130U, parent_b_full_id.data(), 32U);
         std::memcpy(record.data() + 162U, child_full_id.data(), 32U);
@@ -257,6 +261,7 @@ private:
 };
 
 struct AgentState {
+    Digest256 snapshot_state_id{};
     std::uint64_t agent_id = 0U;
     std::uint64_t generation = 0U;
     std::uint64_t strategy_mask = 0U;
@@ -789,6 +794,23 @@ struct ReducerState {
     return true;
 }
 
+// Producer rows have a fixed, small field set. Never let a second field
+// overwrite the first, including unconsumed extensions and nested metadata.
+class SnapshotKeys {
+public:
+    bool insert(const std::string_view key) noexcept {
+        if (count_ == names_.size()) return false;
+        for (std::size_t i = 0; i < count_; ++i) {
+            if (names_[i] == key) return false;
+        }
+        names_[count_++] = key;
+        return true;
+    }
+private:
+    std::array<std::string_view, 128> names_;
+    std::size_t count_ = 0;
+};
+
 class JsonCursor {
 public:
     JsonCursor(const char* const begin, const char* const end) noexcept
@@ -895,8 +917,11 @@ public:
         if (*cursor_ == '{') {
             ++cursor_;
             if (consume('}')) return true;
+            SnapshotKeys keys;
             while (true) {
-                if (!skip_string() || !consume(':') || !skip_value(depth + 1U)) {
+                std::string_view key;
+                if (!parse_plain_string(&key) || !keys.insert(key)
+                    || !consume(':') || !skip_value(depth + 1U)) {
                     return false;
                 }
                 if (consume('}')) return true;
@@ -971,6 +996,11 @@ struct SnapshotNumber {
 };
 
 struct ParsedSnapshotRow {
+    bool state_id_present = false;
+    bool lineage_id_present = false;
+    std::int64_t lineage_marker = -1;
+    std::int64_t absolute_birth_tick = -1;
+    Digest256 snapshot_state_id{};
     SnapshotRowKind kind = SnapshotRowKind::kInvalid;
     std::string_view cell_id;
     std::int64_t absolute_tick = -1;
@@ -1114,11 +1144,12 @@ template <std::size_t Count>
     bool policy_id_present = false;
     bool cell_present = false;
     std::string_view kind;
+    SnapshotKeys keys;
     std::array<std::int64_t, 224U> policy{};
     std::array<std::int64_t, 32U> trait{};
     while (true) {
         std::string_view key;
-        if (!cursor.parse_plain_string(&key) || !cursor.consume(':')) return false;
+        if (!cursor.parse_plain_string(&key) || !keys.insert(key) || !cursor.consume(':')) return false;
         if (key == "absolute_tick") {
             if (tick_present || !cursor.parse_i64(&output->absolute_tick)) {
                 return false;
@@ -1129,6 +1160,22 @@ template <std::size_t Count>
                 return false;
             }
             agent_present = true;
+        } else if (key == "agent_state_id" || key == "lineage_id") {
+            std::string_view value;
+            Digest256 digest{};
+            if (!cursor.parse_plain_string(&value) || !parse_sha256_id(value, &digest)) {
+                return false;
+            }
+            if (key == "agent_state_id") {
+                output->snapshot_state_id = digest;
+                output->state_id_present = true;
+            } else {
+                output->lineage_id_present = true;
+            }
+        } else if (key == "lineage_depth") {
+            if (!cursor.parse_i64(&output->lineage_marker) || output->lineage_marker < 0) return false;
+        } else if (key == "absolute_birth_tick") {
+            if (!cursor.parse_i64(&output->absolute_birth_tick) || output->absolute_birth_tick < 0) return false;
         } else if (key == "cell_id") {
             if (cell_present || !cursor.parse_plain_string(&output->cell_id)) {
                 return false;
@@ -1245,6 +1292,7 @@ struct DigestHash {
 };
 
 struct SnapshotActiveRow {
+    Digest256 snapshot_state_id{};
     std::uint64_t agent_id = 0U;
     Digest256 genome_digest{};
     std::array<std::int64_t, kMetricFields> metrics{};
@@ -2055,6 +2103,15 @@ template <typename Function>
             }
             active_ids.insert(row.agent_id);
             SnapshotActiveRow active_row;
+            if (world.hereditary_birth_sink != nullptr
+                && (!row.state_id_present || !row.lineage_id_present
+                    || !row.parent_a_present || !row.parent_b_present
+                    || row.absolute_birth_tick < 0 || row.absolute_birth_tick > absolute_tick
+                    || row.lineage_marker != static_cast<std::int64_t>(
+                        row.parent_a_id != 0U || row.parent_b_id != 0U))) {
+                return fail(EIEL_NATIVE_COMPACT_REDUCER_INVALID_EVENT_V1, row_index, row.agent_id);
+            }
+            active_row.snapshot_state_id = row.snapshot_state_id;
             active_row.agent_id = row.agent_id;
             active_row.genome_digest = row.genome_digest;
             active_row.metrics = row.metrics;
@@ -2172,6 +2229,7 @@ template <typename Function>
                 EIEL_NATIVE_COMPACT_REDUCER_INVALID_STATE_V1,
                 segment.first_row, row.agent_id);
         }
+        agent.snapshot_state_id = row.snapshot_state_id;
         agent.latest_metrics = row.metrics;
         agent.latest_metrics_present = true;
         agent.strategy_snapshot_epoch = snapshot_epoch;
@@ -2539,19 +2597,10 @@ template <typename Function>
         child.generation = generation;
         child.strategy_mask = child_strategy_mask;
         child.birth_tick = tick;
-        // The cumulative receipt cannot identify this row after prior births.
-        // Inspecting its packed mutation codes gives the exact row-local fact.
-        bool row_has_mutation = false;
-        for (std::size_t byte = 0U; byte < 64U; ++byte) {
-            const std::uint8_t value = birth_provenance[byte];
-            if ((value & 0x3U) != 0U || ((value >> 2U) & 0x3U) != 0U
-                || ((value >> 4U) & 0x3U) != 0U
-                || ((value >> 6U) & 0x3U) != 0U) {
-                row_has_mutation = true;
-                break;
-            }
-        }
-        child.mutation_lineage = parent_mutation_lineage || row_has_mutation;
+        // A packed code records an attempt. A clamp at the inherited
+        // value cannot start a mutation lineage. Compare this birth alone.
+        child.mutation_lineage = parent_mutation_lineage
+            || world.birth_receipt.mutation_origin_count > mutation_origin_count_before;
         if (world.hereditary_birth_sink != nullptr) {
             if (world.birth_receipt.mutation_origin_count
                     < mutation_origin_count_before
@@ -2575,7 +2624,9 @@ template <typename Function>
             // The sink publishes one world per file with a one-entry world table.
             if (!world.hereditary_birth_sink->write_record(
                     0U, tick, agent_id,
-                    parent_a_id, parent_b_id, parent_a.genome_digest,
+                    parent_a_id, parent_b_id,
+                    parent_a.snapshot_state_id, parent_b.snapshot_state_id,
+                    parent_a.genome_digest,
                     parent_b.genome_digest, child.genome_digest,
                     parent_a.genotype_digest, parent_b.genotype_digest,
                     child.genotype_digest, generation, mutation_origin_count,
@@ -2587,6 +2638,7 @@ template <typename Function>
             }
         }
         child.born = true;
+        child.snapshot_state_id = {};
         child.reproduced = false;
         child.founder = false;
         child.latest_metrics_present = false;

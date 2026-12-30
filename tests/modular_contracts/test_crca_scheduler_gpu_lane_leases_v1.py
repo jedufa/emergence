@@ -124,6 +124,7 @@ def test_three_concurrent_grants_are_distinct_and_fourth_waits(tmp_path: Path) -
         try:
             lease, _path = ledger.grant_first_available_launchpad(
                 candidate_resource_ids=candidates,
+                shared_gpu_observation=_observation(5.6), shared_gpu_peak_gib=1.25,
                 at_utc=T0,
                 lease_factory=_factory(label),
             )
@@ -152,6 +153,7 @@ def test_started_lane_remains_occupied_until_release_and_fences_exclusive(
     for label in ("A", "B", "C"):
         lease, _path = ledger.grant_first_available_launchpad(
             candidate_resource_ids=candidates,
+            shared_gpu_observation=_observation(5.6), shared_gpu_peak_gib=1.25,
             at_utc=T0,
             lease_factory=_factory(label),
         )
@@ -164,6 +166,7 @@ def test_started_lane_remains_occupied_until_release_and_fences_exclusive(
     with pytest.raises(ActorError) as shared_wait:
         ledger.grant_first_available_launchpad(
             candidate_resource_ids=candidates,
+            shared_gpu_observation=_observation(5.6), shared_gpu_peak_gib=1.25,
             at_utc=T2,
             lease_factory=_factory("D", issued_at_utc=T2),
         )
@@ -177,6 +180,7 @@ def test_started_lane_remains_occupied_until_release_and_fences_exclusive(
     _released(ledger, leases[0], started_events[0])
     replacement, _path = ledger.grant_first_available_launchpad(
         candidate_resource_ids=candidates,
+        shared_gpu_observation=_observation(5.6), shared_gpu_peak_gib=1.25,
         at_utc=T2,
         lease_factory=_factory("D", issued_at_utc=T2),
     )
@@ -195,8 +199,100 @@ def test_active_exclusive_parent_makes_shared_lane_allocation_wait(
     with pytest.raises(ActorError) as shared_wait:
         ledger.grant_first_available_launchpad(
             candidate_resource_ids=shared_gpu_lane_candidate_sets_v1(DEVICE),
+            shared_gpu_observation=_observation(5.6), shared_gpu_peak_gib=1.25,
             at_utc=T2,
             lease_factory=_factory("SHARED", issued_at_utc=T2),
         )
 
     assert shared_wait.value.code == "launchpad_attempt_resource_wait"
+
+
+def _observation(capacity, *occupants):
+    return {
+        "usable_vram_gib": capacity,
+        "candidate_peak_vram_gib": 1.25,
+        "gpu_admission_mode": "shared_functional",
+        "gpu_compute_process_count": len(occupants),
+        "gpu_occupants": list(occupants),
+    }
+
+
+def test_noncanonical_gpu_children_cannot_multiply_the_device(tmp_path):
+    ledger = ResourceStartLeaseLedgerV1(tmp_path / "scheduler")
+    canonical = shared_gpu_lane_candidate_sets_v1(DEVICE)
+    fake = [(f"gpu:{DEVICE}/lane/extra/{i}",) for i in range(8)]
+    assert all(resource_ids_conflict_v1(left, right) for left in fake for right in fake)
+    assert resource_ids_conflict_v1(canonical[0], fake[6])
+    assert resource_ids_conflict_v1(canonical[0], ("gpu:test-uuid",))
+    assert resource_ids_conflict_v1(canonical[1], shared_gpu_lane_candidate_sets_v1("test-uuid")[1])
+    assert not resource_ids_conflict_v1(canonical[0], shared_gpu_lane_candidate_sets_v1("another")[0])
+    with pytest.raises(ProgrammeContractError, match="noncanonical lane"):
+        ledger.grant(_factory("fake")(fake[0], 1, None))
+
+
+def test_same_idle_observation_cannot_authorize_excess_concurrent_starts(tmp_path):
+    ledger = ResourceStartLeaseLedgerV1(tmp_path / "scheduler")
+    candidates = shared_gpu_lane_candidate_sets_v1(DEVICE)
+
+    def allocate(label):
+        try:
+            lease, _ = ledger.grant_first_available_launchpad(
+                candidate_resource_ids=candidates, at_utc=T0, lease_factory=_factory(str(label)),
+                shared_gpu_observation=_observation(2.50), shared_gpu_peak_gib=1.25,
+            )
+            return lease
+        except ActorError as error:
+            assert error.code == "launchpad_attempt_resource_wait"
+            return None
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        results = list(pool.map(allocate, range(8)))
+    assert len({lease.resource_ids for lease in results if lease}) == 2
+    assert len(ledger.active_leases(at_utc=T0)) == 2
+
+
+def test_observed_run_credited_once_and_external_peaks_reserved(tmp_path):
+    ledger = ResourceStartLeaseLedgerV1(tmp_path / "scheduler")
+    candidates = shared_gpu_lane_candidate_sets_v1(DEVICE)
+
+    def allocate(label, observation):
+        return ledger.grant_first_available_launchpad(
+            candidate_resource_ids=candidates, at_utc=T0, lease_factory=_factory(label),
+            shared_gpu_observation=observation, shared_gpu_peak_gib=1.25,
+        )[0]
+
+    first = allocate("one", _observation(3.0))
+    occupant = {"run_id": first.run_id, "mode": "shared_functional", "peak_vram_gib": 1.25}
+    with pytest.raises(ActorError, match="capacity"):
+        allocate("two", _observation(3.0, dict(occupant, run_id="UNKNOWN")))
+    second = allocate("two", _observation(3.0, occupant))
+    assert first.resource_ids != second.resource_ids
+    with pytest.raises(ActorError, match="capacity"):
+        allocate("three", _observation(3.0, occupant))
+
+
+@pytest.mark.parametrize("bad_capacity", [0, -1, True, None, float("nan"), float("inf")])
+def test_bad_capacity_cannot_authorize_lease(tmp_path, bad_capacity):
+    ledger = ResourceStartLeaseLedgerV1(tmp_path / "scheduler")
+    with pytest.raises(ActorError, match="capacity"):
+        ledger.grant_first_available_launchpad(
+            candidate_resource_ids=shared_gpu_lane_candidate_sets_v1(DEVICE),
+            at_utc=T0, lease_factory=_factory("bad"),
+            shared_gpu_observation=_observation(bad_capacity), shared_gpu_peak_gib=1.25,
+        )
+    assert not ledger.active_leases(at_utc=T0)
+
+
+def test_direct_shared_start_requires_current_capacity_and_the_signed_lane_peak(tmp_path):
+    ledger = ResourceStartLeaseLedgerV1(tmp_path / "scheduler")
+    choices = shared_gpu_lane_candidate_sets_v1(DEVICE)
+    with pytest.raises(ActorError, match="capacity"):
+        ledger.grant(_factory("unchecked")(choices[0], 1, None))
+    for observation, peak in ((None, None), (dict(_observation(5.6), candidate_peak_vram_gib=0.1), 0.1),
+                              (dict(_observation(5.6), gpu_compute_process_count=False), 1.25)):
+        with pytest.raises(ActorError, match="capacity"):
+            ledger.grant_first_available_launchpad(
+                candidate_resource_ids=choices, at_utc=T0, lease_factory=_factory("fake"),
+                shared_gpu_observation=observation, shared_gpu_peak_gib=peak,
+            )
+    assert not ledger.active_leases(at_utc=T0)

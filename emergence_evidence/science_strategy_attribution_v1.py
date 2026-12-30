@@ -205,11 +205,6 @@ def strategy_attribution_contract_v1(
                 not in {
                     SCIENCE_GENOTYPE_IDENTITY_MODE_V1,
                     SCIENCE_GENOTYPE_IDENTITY_MODE_V2,
-                    # A failed pre-repair run may be replayed from its
-                    # source-bound materialization.  That materialization
-                    # used this token before the direct identity was made
-                    # explicit as the declared tracked-genotype projection.
-                    "exact_genome_state_id_v1",
                 }
                 or value.get("genotype_denominator_fields")
                 != list(SCIENCE_STRATEGY_ATTRIBUTION_DENOMINATOR_FIELDS_V1)
@@ -218,7 +213,9 @@ def strategy_attribution_contract_v1(
                     "strategy contract genotype binding is invalid"
                 )
             if value.get("genotype_identity_mode") == "exact_genome_state_id_v1":
-                value["genotype_identity_mode"] = SCIENCE_GENOTYPE_IDENTITY_MODE_V1
+                raise StrategyAttributionError(
+                    "ambiguous exact_genome_state_id_v1 requires an explicit identity binding"
+                )
             return value
     return None
 

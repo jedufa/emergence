@@ -1130,6 +1130,7 @@ public:
                  &action_switches,
                  &action_oscillations,
                  &drive_volatility,
+                 &drive_jitter,
                  &last_energy_delta,
                  &last_health_delta,
                  &last_injury_delta,

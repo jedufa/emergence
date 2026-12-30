@@ -30,16 +30,22 @@ from .native_loader import (
     LoadedCudaFullEvolutionNativeV2,
     load_prebuilt_cuda_full_evolution_v2,
 )
+from .effective_execution_v1 import (
+    effective_execution_v1,
+    initial_states_v1,
+    validate_effective_execution_v1,
+)
 from .science_native_world_runtime_v1 import (
     NATIVE_WORLD_CONTROL_WIDTH_V1,
     ScienceNativeWorldRuntimeError,
     ScienceNativeWorldRuntimeProjectionV1,
+    projected_seed_tags_v2,
 )
 from .runtime import (
     COUNTER_NAMES_V2,
     FULL_CAPABILITY_MASK_V2,
     FULL_CAPACITY_BENCHMARK_FIXTURE_V2,
-    RNG_SEMANTIC_EPOCH_V3,
+    RNG_SEMANTIC_EPOCH_V4,
     CudaFullEvolutionCheckpointV2,
     CudaFullEvolutionCheckpointCaptureSourceV1,
     CudaFullEvolutionRuntimeError,
@@ -173,6 +179,7 @@ class CudaFullEvolutionScienceCaptureV1:
     start_next_absolute_tick: int
     end_next_absolute_tick: int
     world_uids: tuple[int, ...]
+    applied_world_controls: Any | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -1166,6 +1173,12 @@ class CudaFullEvolutionDirectSparseOwnerV3:
         self.__world_uids = world_uids
         self.__rng_keys = rng_keys
         self.__last_sink_receipt_sha256 = last_sink_receipt_sha256
+        if population_fixture_id is not None and (
+            native_world_controls or native_control_vector is not None
+        ):
+            raise CudaFullEvolutionRuntimeError(
+                "benchmark fixture checkpoints cannot initialize a science owner"
+            )
         self.__population_fixture_id = population_fixture_id
         self.__admission = dict(admission)
         if (
@@ -1232,6 +1245,7 @@ class CudaFullEvolutionDirectSparseOwnerV3:
             ScienceNativeWorldRuntimeProjectionV1 | None
         ) = None
         self.__initial_live_counts = (INITIAL_POPULATION_V2,) * self.contract.B
+        self.__projected_seed_tags = ((0, 0),) * self.contract.B
         self.__science_world_control_table = None
         self.__science_founder_application = None
         self.__compact_science_capture = compact_science_capture
@@ -1295,6 +1309,7 @@ class CudaFullEvolutionDirectSparseOwnerV3:
                     "native founder binding differs from the world-control set"
                 )
             self.__native_world_projection = projection
+            self.__projected_seed_tags = tuple(projected_seed_tags_v2(row) for row in expected_rows)
             self.__initial_live_counts = tuple(
                 int(world.payload["initialization"]["initial_live_count"])
                 for world in projection.worlds
@@ -1349,6 +1364,7 @@ class CudaFullEvolutionDirectSparseOwnerV3:
             expected_next_tick=self.committed_next_absolute_tick,
             expected_ticks_completed=self.__advanced_ticks,
         )
+        self.__initial_states = initial_states_v1(state) if advanced_ticks == 0 else None
 
     @classmethod
     def initialize(
@@ -1993,9 +2009,8 @@ class CudaFullEvolutionDirectSparseOwnerV3:
                 or values[4] != 0
                 or values[5] != expected_ticks_completed
                 or values[13] != self.__rng_keys[world]
-                or values[14] != RNG_SEMANTIC_EPOCH_V3
-                or values[22] != 0
-                or values[23] != 0
+                or values[14] != RNG_SEMANTIC_EPOCH_V4
+                or values[22:24] != self.__projected_seed_tags[world]
             ):
                 self._poison(f"world {world} immutable frontier identity mismatch")
             if any(value > counter_bound for value in values[6:13]):
@@ -2235,6 +2250,10 @@ class CudaFullEvolutionDirectSparseOwnerV3:
         if capture_science and capture_compact_science:
             raise CudaFullEvolutionRuntimeError(
                 "dense and compact science capture cannot share one dispatch"
+            )
+        if self.__compact_science_capture and not capture_compact_science:
+            raise CudaFullEvolutionRuntimeError(
+                "compact science is resident and requires advance_and_drain_compact_science_v1"
             )
         if capture_compact_science and not self.__compact_science_capture:
             raise CudaFullEvolutionRuntimeError(
@@ -2607,8 +2626,25 @@ class CudaFullEvolutionDirectSparseOwnerV3:
                     torch.cuda.max_memory_reserved(self.__state.device)
                 ),
             )
+            # Read back the words submitted to the device after synchronization.
+            # A readback or receipt failure follows the same rollback as capture.
+            applied_table = None
+            control_rows = None
+            if self.__science_world_control_table is not None:
+                applied_table = self.__science_world_control_table.detach().cpu()
+                control_rows = tuple(tuple(row) for row in applied_table.tolist())
+                if control_rows != rows:
+                    raise CudaFullEvolutionRuntimeError(
+                        "effective W32 control readback differs from scheduled rows"
+                    )
+            effective = effective_execution_v1(
+                start_tick=start_tick, end_tick=end_tick, world_uids=world_uids,
+                rng_keys=self.__rng_keys, capability_mask=self.__capability_mask,
+                control_rows=control_rows, founder_states=self.__initial_states,
+            )
             execution_receipt = {
                 "schema_version": DIRECT_SPARSE_EXECUTION_RECEIPT_SCHEMA_V3,
+                "effective_execution_v1": effective,
                 "owner_schema_version": DIRECT_SPARSE_OWNER_SCHEMA_V3,
                 "profile_id": self.contract.profile_id,
                 "artifact_sha256": self.__loaded.artifact_sha256,
@@ -2716,11 +2752,53 @@ class CudaFullEvolutionDirectSparseOwnerV3:
                                 science_birth_child_slots,
                                 science_birth_sites,
                                 science_birth_counts,
+                                self.__science_world_control_table,
                             )
+                            if tensor is not None
                         ))
                     ),
                 },
             }
+            # Host copies can fail after a successful device transition. Build
+            # the entire capture before publishing a pending dispatch.
+            capture = None
+            if capture_compact_science:
+                capture = CudaFullEvolutionCompactScienceCaptureV1(
+                    event_agent_metrics=(
+                        packed_science_event_metrics_device.cpu()
+                    ),
+                    event_birth_provenance=(
+                        packed_science_event_birth_provenance_device.cpu()
+                    ),
+                    metric_fields=COMPACT_SCIENCE_AGENT_METRIC_FIELDS_V1,
+                    birth_provenance_encoding=(
+                        COMPACT_SCIENCE_BIRTH_PROVENANCE_ENCODING_V1
+                    ),
+                    start_next_absolute_tick=start_tick,
+                    end_next_absolute_tick=end_tick,
+                    world_uids=world_uids,
+                    world_offsets=world_offsets,
+                    event_content_sha256=content_sha256,
+                )
+            elif capture_science:
+                # event_counts.cpu() and packed_device.cpu() above synchronize the
+                # current stream.  These copies are therefore detached acquisition
+                # data and cannot race the resident state transition.
+                capture = CudaFullEvolutionScienceCaptureV1(
+                    action_agent_ids=science_action_ids.cpu(),
+                    action_values=science_action_values.cpu(),
+                    birth_child_ids=science_birth_child_ids.cpu(),
+                    birth_parent_a_ids=science_birth_parent_a_ids.cpu(),
+                    birth_parent_b_ids=science_birth_parent_b_ids.cpu(),
+                    birth_mutation_counts=science_birth_mutation_counts.cpu(),
+                    birth_child_slots=science_birth_child_slots.cpu(),
+                    birth_sites=science_birth_sites.cpu(),
+                    birth_counts=science_birth_counts.cpu(),
+                    applied_world_controls=applied_table,
+                    start_next_absolute_tick=start_tick,
+                    end_next_absolute_tick=end_tick,
+                    world_uids=world_uids,
+                )
         except Exception as exc:
             self._restore_snapshot_and_poison(
                 f"direct sparse post-transition drain failed: {exc}"
@@ -2728,43 +2806,6 @@ class CudaFullEvolutionDirectSparseOwnerV3:
         self.__pending = pending
         self.__last_metrics = metrics
         self.__last_execution_receipt = execution_receipt
-        capture = None
-        if capture_compact_science:
-            capture = CudaFullEvolutionCompactScienceCaptureV1(
-                event_agent_metrics=(
-                    packed_science_event_metrics_device.cpu()
-                ),
-                event_birth_provenance=(
-                    packed_science_event_birth_provenance_device.cpu()
-                ),
-                metric_fields=COMPACT_SCIENCE_AGENT_METRIC_FIELDS_V1,
-                birth_provenance_encoding=(
-                    COMPACT_SCIENCE_BIRTH_PROVENANCE_ENCODING_V1
-                ),
-                start_next_absolute_tick=start_tick,
-                end_next_absolute_tick=end_tick,
-                world_uids=world_uids,
-                world_offsets=world_offsets,
-                event_content_sha256=content_sha256,
-            )
-        elif capture_science:
-            # event_counts.cpu() and packed_device.cpu() above synchronize the
-            # current stream.  These copies are therefore detached acquisition
-            # data and cannot race the resident state transition.
-            capture = CudaFullEvolutionScienceCaptureV1(
-                action_agent_ids=science_action_ids.cpu(),
-                action_values=science_action_values.cpu(),
-                birth_child_ids=science_birth_child_ids.cpu(),
-                birth_parent_a_ids=science_birth_parent_a_ids.cpu(),
-                birth_parent_b_ids=science_birth_parent_b_ids.cpu(),
-                birth_mutation_counts=science_birth_mutation_counts.cpu(),
-                birth_child_slots=science_birth_child_slots.cpu(),
-                birth_sites=science_birth_sites.cpu(),
-                birth_counts=science_birth_counts.cpu(),
-                start_next_absolute_tick=start_tick,
-                end_next_absolute_tick=end_tick,
-                world_uids=world_uids,
-            )
         return dispatch, capture
 
     def acknowledge_sparse_event_drain_v3(
@@ -2846,6 +2887,10 @@ class CudaFullEvolutionDirectSparseOwnerV3:
         self,
     ) -> CudaFullEvolutionCheckpointV2:
         self._ensure_no_pending("full-capacity fixture")
+        if self.__native_world_projection is not None or self.__native_control_vector is not None:
+            raise CudaFullEvolutionRuntimeError(
+                "benchmark fixtures cannot replace authenticated science founders"
+            )
         rows = self._validate_frontier(
             expected_next_tick=self.committed_next_absolute_tick,
             expected_ticks_completed=self.__advanced_ticks,
@@ -2870,6 +2915,7 @@ class CudaFullEvolutionDirectSparseOwnerV3:
         )
         if any(int(row[3]) != RESIDENT_CAPACITY_C_V2 for row in validated):
             self._poison("full-capacity fixture did not produce exact C512")
+        self.__initial_states = initial_states_v1(self.__state)
         return self.checkpoint()
 
     def capture_native_snapshot_to_pinned_v1(
@@ -3225,11 +3271,16 @@ class CudaFullEvolutionDirectSparseOwnerV3:
         return result
 
     def execution_receipt_v3(self) -> Mapping[str, Any] | None:
-        return (
-            None
-            if self.__last_execution_receipt is None
-            else deepcopy(self.__last_execution_receipt)
+        if self.__last_execution_receipt is None:
+            return None
+        receipt = self.__last_execution_receipt
+        validate_effective_execution_v1(
+            receipt["effective_execution_v1"],
+            world_count=self.contract.B,
+            start_tick=receipt["start_next_absolute_tick"],
+            end_tick=receipt["end_next_absolute_tick"],
         )
+        return deepcopy(receipt)
 
     def checkpoint(self) -> CudaFullEvolutionCheckpointV2:
         self._ensure_no_pending("checkpoint")
@@ -3263,7 +3314,7 @@ class CudaFullEvolutionDirectSparseOwnerV3:
             last_sink_receipt_sha256=self.__last_sink_receipt_sha256,
             world_uids=self.__world_uids,
             rng_keys=self.__rng_keys,
-            rng_semantic_epoch=RNG_SEMANTIC_EPOCH_V3,
+            rng_semantic_epoch=RNG_SEMANTIC_EPOCH_V4,
             artifact_path=self.__loaded.artifact_path,
             artifact_sha256=self.__loaded.artifact_sha256,
             manifest_sha256=self.__loaded.manifest_sha256,
@@ -3304,7 +3355,7 @@ class CudaFullEvolutionDirectSparseOwnerV3:
             last_sink_receipt_sha256=self.__last_sink_receipt_sha256,
             world_uids=self.__world_uids,
             rng_keys=self.__rng_keys,
-            rng_semantic_epoch=RNG_SEMANTIC_EPOCH_V3,
+            rng_semantic_epoch=RNG_SEMANTIC_EPOCH_V4,
             artifact_path=self.__loaded.artifact_path,
             artifact_sha256=self.__loaded.artifact_sha256,
             manifest_sha256=self.__loaded.manifest_sha256,
@@ -3356,4 +3407,6 @@ __all__ = [
     "COMPACT_SCIENCE_BIRTH_PROVENANCE_WIDTH_V1",
     "COMPACT_SCIENCE_CAPTURE_SCHEMA_V1",
     "DirectSparseDispatchMetricsV3",
+    "effective_execution_v1",
+    "validate_effective_execution_v1",
 ]

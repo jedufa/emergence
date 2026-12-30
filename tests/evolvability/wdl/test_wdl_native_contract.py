@@ -104,7 +104,7 @@ def test_wdl_native_contract_strict_cpp_probe(compiled_probe: Path) -> None:
         text=True,
     )
     assert completed.returncode == 0, completed.stderr
-    assert completed.stdout == "wdl_native_contract_probe=ok cases=10\n"
+    assert completed.stdout == "wdl_native_contract_probe=ok cases=11\n"
 
 
 @pytest.mark.parametrize(
@@ -281,6 +281,10 @@ def _live_case_trace(
     "case",
     [
         pytest.param(
+            dict(seed=2**40 + 71, height=5, width=17, delay=2, cue_duration=2, active_duration=3, period=8, radius=2**31 - 1, intensity=0.25, dropout=0.41, steps=6),
+            id="wide-seed-full-footprint",
+        ),
+        pytest.param(
             dict(seed=101, height=6, width=6, delay=4, cue_duration=2, active_duration=3, period=12, radius=0, intensity=0.25, dropout=0.0, steps=8),
             id="cue-gap-hazard-boundaries",
         ),
@@ -332,7 +336,7 @@ def test_sanitized_native_probe_is_clean(sanitized_probe: Path) -> None:
         assert completed.returncode == 0, completed.stderr
         assert completed.stderr == ""
         if index == 0:
-            assert completed.stdout == "wdl_native_contract_probe=ok cases=10\n"
+            assert completed.stdout == "wdl_native_contract_probe=ok cases=11\n"
 
 
 def test_contract_files_remain_device_neutral() -> None:
@@ -419,3 +423,61 @@ def test_cpu_oracle_build_manifest_is_reproducible(tmp_path: Path) -> None:
     assert artifacts[0] == artifacts[1]
     assert len(artifacts[0]) == manifest["artifact"]["size_bytes"]
     assert hashlib.sha256(artifacts[0]).hexdigest() == manifest["artifact"]["sha256"]
+
+
+def _cue_env(seed: int, shape: tuple[int, int] = (32, 32)) -> SimpleNamespace:
+    return SimpleNamespace(
+        cfg=SimpleNamespace(wdl_delayed_hazard_observation_dropout_rate=0.5),
+        base_seed=seed,
+        patch_delayed_hazard_cue=np.ones(shape, dtype=np.float32),
+        patch_delayed_hazard_prior_cue=np.ones(shape, dtype=np.int8),
+    )
+
+
+def test_dropout_mixes_both_coordinates_and_full_seed_without_redrawing_history() -> None:
+    masks = []
+    for seed in (0, 1, 1_000_000, 2**32, -(2**63), 2**63 - 1):
+        env = _cue_env(seed)
+        mask = _wdl_delayed_hazard_observation_cue_map(env)
+        assert 0.4 < mask.mean() < 0.6
+        assert np.all(np.ptp(mask, axis=0) == 1)
+        assert np.all(np.ptp(mask, axis=1) == 1)
+        np.testing.assert_array_equal(mask, _wdl_delayed_hazard_observation_cue_map(env, history=True))
+        for other in masks:
+            assert 0.4 < (mask != other).mean() < 0.6
+        masks.append(mask)
+
+
+def test_delayed_cue_domains_are_order_sensitive() -> None:
+    from engine.env.gridworld_pkg.patch_world import _delayed_consequence_cue_observation_map
+
+    env = _cue_env(12345)
+    env.abc = env.cba = env.patch_delayed_hazard_cue
+    env.cfg.rate = 0.5
+    first = _delayed_consequence_cue_observation_map(env, "abc", "rate")
+    second = _delayed_consequence_cue_observation_map(env, "cba", "rate")
+    assert 0.4 < (first != second).mean() < 0.6
+
+
+def test_fallback_seed_is_stable_across_generator_activity_without_draws() -> None:
+    from engine.env.gridworld_pkg.patch_world import _wdl_seed
+
+    env = SimpleNamespace(rng=np.random.Generator(np.random.MT19937(215)))
+    twin = SimpleNamespace(rng=np.random.Generator(np.random.MT19937(215)))
+    seed = _wdl_seed(env)
+    assert seed == _wdl_seed(twin) and seed != 0
+    assert env.rng.random() == np.random.Generator(np.random.MT19937(215)).random()
+    assert _wdl_seed(env) == seed
+
+
+def test_invalid_age_fails_before_decrementing_any_timer() -> None:
+    cfg = EnvConfig()
+    cfg.patch_world_enable = True
+    cfg.wdl_delayed_hazard_enable = True
+    fields = initialize_wdl_delayed_hazard_arrays(cfg, shape=(2, 2))
+    env = SimpleNamespace(cfg=cfg, grid=np.zeros((2, 2), dtype=np.int8), base_seed=0, **fields)
+    env.patch_delayed_hazard_age[-1, -1] = np.iinfo(np.int32).max
+    env.patch_delayed_hazard_timer[:] = 1
+    with pytest.raises(ValueError, match="delayed event age"):
+        apply_wdl_delayed_hazard_step(env, 0)
+    assert np.all(env.patch_delayed_hazard_timer == 1)

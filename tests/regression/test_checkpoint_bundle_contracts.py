@@ -62,3 +62,68 @@ def test_checkpoint_bundle_strict_fails_when_metrics_state_missing(tmp_path: Pat
 
     with pytest.raises((CheckpointStrictError, RuntimeError), match="metrics_state.json"):
         checkpoint_bundle_v2_load(str(broken), strict=True)
+
+
+def test_strict_bundle_binds_wal_versions_and_each_persisted_payload(tmp_path: Path) -> None:
+    import json
+
+    sim = _make_sim(tmp_path, seed=334, generations=1)
+    sim.run(start_gen=0, skip_init=False)
+    bundle = tmp_path / "strict-load"
+    checkpoint_bundle_v2_save(sim, str(bundle), generation_index=1, strict_replay_mode=False)
+    path = bundle / "metadata.json"
+    original = json.loads(path.read_text(encoding="utf-8"))
+    checkpoint_bundle_v2_load(str(bundle), expected_wal_hash=original["wal_hash"])
+    with pytest.raises(CheckpointStrictError, match="expected_wal_hash"):
+        checkpoint_bundle_v2_load(str(bundle), expected_wal_hash="1" * 64)
+    with pytest.raises(CheckpointStrictError, match="commit mismatch"):
+        checkpoint_bundle_v2_load(str(bundle), expected_commit_hash="unrelated")
+    for key, value in (
+        ("wal_hash", "0" * 64),
+        ("python_version", "unknown"),
+        ("torch_version", ""),
+        ("numpy_version", None),
+        ("generation_index", True),
+        ("submission_sequence_number", False),
+    ):
+        path.write_text(json.dumps({**original, key: value}), encoding="utf-8")
+        with pytest.raises(CheckpointStrictError, match=key):
+            checkpoint_bundle_v2_load(str(bundle))
+    for key in (
+        "control_plane_hash", "metrics_state_hash", "runner_state_hash",
+        "resident_runtime_state_hash", "native_runtime_checkpoint_hash",
+    ):
+        modified = dict(original)
+        del modified[key]
+        path.write_text(json.dumps(modified), encoding="utf-8")
+        with pytest.raises(CheckpointStrictError, match=key):
+            checkpoint_bundle_v2_load(str(bundle))
+
+    path.write_text(json.dumps(original), encoding="utf-8")
+    (bundle / "events_hash.txt").write_text("", encoding="utf-8")
+    with pytest.raises(CheckpointStrictError, match="events_hash.txt"):
+        checkpoint_bundle_v2_load(str(bundle))
+    (bundle / "events_hash.txt").write_text(original["event_log_hash"], encoding="utf-8")
+    weight = next((bundle / "weights").glob("agent_*.bin"))
+    weight.write_bytes(weight.read_bytes() + b"\x00")
+    with pytest.raises(CheckpointStrictError, match="weight integrity"):
+        checkpoint_bundle_v2_load(str(bundle))
+
+
+def test_unpinned_legacy_weight_cannot_install_null_or_random_policy(tmp_path: Path) -> None:
+    from types import SimpleNamespace
+
+    from simulation.checkpoint_bundle_v2 import _apply_population
+
+    sim = SimpleNamespace(
+        pop=SimpleNamespace(agents={}, next_id=1, rng=None),
+        _obs_size=4,
+        _out=7,
+    )
+    population = {"next_id": 2, "agents": [{"agent_id": 1, "genome": {}}]}
+    with pytest.raises(CheckpointStrictError, match="missing or linked"):
+        _apply_population(sim, population, weights_dir=str(tmp_path))
+    (tmp_path / "agent_1.bin").write_bytes(b"not a policy")
+    with pytest.raises(CheckpointStrictError, match="policy decoding failed"):
+        _apply_population(sim, population, weights_dir=str(tmp_path))
+    assert sim.pop.agents == {}

@@ -148,6 +148,9 @@ void eiel_stable_gru_cuda_forward_into_v1(
     const std::int64_t rows = observations.size(0);
     const std::int64_t observation_count = observations.size(1);
     TORCH_CHECK(rows > 0 && observation_count > 0, "observations must not be empty");
+    TORCH_CHECK(observation_count <= (INT64_MAX - 25479) / 64,
+                "stable GRU packed width overflow");
+    TORCH_CHECK(rows <= 128LL * INT32_MAX, "stable GRU launch grid overflow");
     const std::int64_t packed_count = 64 * observation_count + 64
         + 3 * 64 * 64 + 3 * 64 + 3 * 64 * 64 + 3 * 64 + 7 * 64 + 7;
 
@@ -186,6 +189,23 @@ void eiel_stable_gru_cuda_forward_into_v1(
     TORCH_CHECK(actions.scalar_type() == torch::kInt32, "actions must be int32");
     TORCH_CHECK(status.scalar_type() == torch::kInt32, "status must be int32");
 
+    // Every tensor above is contiguous and on one device. Forbid overlapping
+    // writes while permitting disjoint views from the same allocation.
+    const torch::Tensor* buffers[] = {
+        &observations, &hidden_before, &packed_parameters, &active_memory_size,
+        &aggression, &temperature, &drives, &gain,
+        &scratch, &hidden_after, &logits, &actions, &status,
+    };
+    for (std::size_t i = 8; i < sizeof(buffers) / sizeof(*buffers); ++i) {
+        const auto start = reinterpret_cast<std::uintptr_t>(buffers[i]->data_ptr());
+        for (std::size_t j = 0; j < i; ++j) {
+            const auto prior = reinterpret_cast<std::uintptr_t>(buffers[j]->data_ptr());
+            const bool separate = prior < start
+                ? start - prior >= buffers[j]->nbytes()
+                : prior - start >= buffers[i]->nbytes();
+            TORCH_CHECK(separate, "stable GRU output overlaps an input or another output");
+        }
+    }
     c10::cuda::CUDAGuard device_guard(observations.device());
     const auto stream = at::cuda::getCurrentCUDAStream(observations.device().index());
     constexpr int threads = 128;

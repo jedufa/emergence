@@ -1,4 +1,5 @@
 #include "eed_resource_impact_native_v1.hpp"
+#include "eed_resource_axis_v1.hpp"
 
 #include <ATen/cuda/CUDAContext.h>
 #include <c10/cuda/CUDAGuard.h>
@@ -35,22 +36,6 @@ __device__ __forceinline__ float bounded(
     return fminf(high, fmaxf(low, value));
 }
 
-__device__ __forceinline__ float fixed_axis(
-    const Config config,
-    const std::int64_t index
-) {
-    if (config.fixed_axis_mode == 0) {
-        return 0.0F;
-    }
-    if (config.fixed_axis_mode == 1) {
-        return 1.0F;
-    }
-    if (config.fixed_axis_mode == 2) {
-        return -1.0F;
-    }
-    return index % 2 == 0 ? 1.0F : -1.0F;
-}
-
 __global__ void transition_kernel_v1(
     float* const a_amount,
     float* const b_amount,
@@ -65,6 +50,7 @@ __global__ void transition_kernel_v1(
     const std::int32_t* const resource_classes,
     const std::int64_t* const flat_indices,
     const float* const handling_axes,
+    const std::int64_t* const local_slots,
     const std::int64_t event_count,
     const std::int64_t state_count,
     const Config config
@@ -87,7 +73,9 @@ __global__ void transition_kernel_v1(
             const auto resource_class = resource_classes[event];
             float axis = handling_axes[event];
             if (config.phenotype_fixed) {
-                axis = fixed_axis(config, index);
+                axis = fixed_axis_v1(
+                    config.fixed_axis_mode, local_slots ? local_slots[event] : 0
+                );
             }
             const float signed_axis = resource_class == kResourceA
                 ? axis
@@ -140,6 +128,7 @@ void transition_cuda_v1(
     const torch::Tensor& resource_classes,
     const torch::Tensor& flat_indices,
     const torch::Tensor& handling_axes,
+    const torch::Tensor& local_slots,
     const Config config
 ) {
     c10::cuda::CUDAGuard guard(state.front().device());
@@ -164,6 +153,7 @@ void transition_cuda_v1(
         resource_classes.data_ptr<std::int32_t>(),
         flat_indices.data_ptr<std::int64_t>(),
         handling_axes.data_ptr<float>(),
+        local_slots.defined() ? local_slots.data_ptr<std::int64_t>() : nullptr,
         resource_classes.numel(),
         count,
         config

@@ -94,7 +94,37 @@ def make_policy_authority_fixture(
     )
 
 
+def _validate_policy_buffers(inputs: PolicyAuthorityInputV1) -> None:
+    if inputs.policy_kind.ndim != 1 or inputs.hmem.ndim != 2 or inputs.observations.ndim != 2:
+        raise ValueError("invalid policy buffer ranks")
+    rows = len(inputs.policy_kind)
+    slots = len(inputs.hmem)
+    cols = inputs.observations.shape[1]
+    m, h = int(inputs.mlp_hidden), int(inputs.gru_hidden)
+    if not (1 <= m <= 128 and 1 <= h <= 128 and cols > 0 and inputs.actions == 7):
+        raise ValueError("unsupported policy dimensions")
+    shapes = {
+        "row_slots": (rows,), "observations": (rows, cols), "drives": (rows, 4),
+        "gain": (rows,), "aggression": (rows,), "temperature": (rows,),
+        "effective_memory_dim": (rows,), "action_cache_cursor": (slots,),
+        "hmem": (slots, h), "mlp_pack": (slots, m * (cols + m + 9) + 7),
+        "gru_pack": (slots, h * (cols + 6 * h + 14) + 7),
+    }
+    for name, shape in shapes.items():
+        if getattr(inputs, name).shape != shape:
+            raise ValueError(f"{name} must have shape {shape}")
+    if not np.all((inputs.policy_kind == 0) | (inputs.policy_kind == 1)):
+        raise ValueError("invalid policy kind")
+    if not np.all((inputs.row_slots >= 0) & (inputs.row_slots < slots)):
+        raise ValueError("invalid policy slot")
+    if not 0 <= inputs.cache_stride <= np.iinfo(np.int32).max:
+        raise ValueError("invalid cache stride")
+    if np.any(inputs.action_cache_cursor < 0):
+        raise ValueError("invalid cache cursor")
+
+
 def run_policy_authority_python_reference(inputs: PolicyAuthorityInputV1) -> PolicyAuthorityResultV1:
+    _validate_policy_buffers(inputs)
     t0 = time.perf_counter()
     rows = int(inputs.policy_kind.shape[0])
     actions = int(inputs.actions)
@@ -166,13 +196,14 @@ def load_policy_authority_backend(library_path: Path | str):
     fn.restype = ctypes.c_int
 
     def _call(inputs: PolicyAuthorityInputV1) -> PolicyAuthorityResultV1:
+        _validate_policy_buffers(inputs)
         prep_t0 = time.perf_counter()
         rows = int(inputs.policy_kind.shape[0])
         slots = int(inputs.hmem.shape[0])
         actions = int(inputs.actions)
         out_actions = np.zeros((rows,), dtype=np.int32)
         out_logits = np.zeros((rows, actions), dtype=np.float32)
-        out_hmem = np.zeros_like(np.asarray(inputs.hmem, dtype=np.float32))
+        out_hmem = np.zeros((slots, int(inputs.gru_hidden)), dtype=np.float32)
         out_cursor = np.zeros((slots,), dtype=np.int32)
         prep_s = time.perf_counter() - prep_t0
         compute_t0 = time.perf_counter()
@@ -339,13 +370,15 @@ def _gru_logits_hmem(inputs: PolicyAuthorityInputV1, row: int, slot: int) -> tup
         r = np.float32(1.0 / (1.0 + math.exp(-float(np.float32(i_r + h_r)))))
         z = np.float32(1.0 / (1.0 + math.exp(-float(np.float32(i_z + h_z)))))
         n_gate = np.float32(math.tanh(float(np.float32(i_n + np.float32(r * h_n)))))
-        h_next[yy] = np.float32(np.float32(1.0 - z) * n_gate + np.float32(z * h_prev[yy])) if yy < mem_dim else np.float32(0.0)
+        h_next[yy] = np.float32(np.float32(1.0 - z) * n_gate + np.float32(z * h_prev[yy]))
     logits = np.zeros((a,), dtype=np.float32)
     for yy in range(a):
         acc = np.float32(head_b[yy])
         for xx in range(h):
             acc = np.float32(acc + np.float32(head_w[yy, xx] * h_next[xx]))
         logits[yy] = acc
+    # The head consumes every current activation. Only persisted memory is masked.
+    h_next[mem_dim:] = np.float32(0.0)
     return logits, h_next
 
 

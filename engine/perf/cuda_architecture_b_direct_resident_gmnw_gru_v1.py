@@ -570,7 +570,7 @@ def _validated_configuration(config: GmnwConfigurationV1) -> None:
 
 
 def _load_witness(path: Path) -> torch.Tensor:
-    payload = torch.load(path, map_location="cpu", weights_only=False)
+    payload = torch.load(path, map_location="cpu", weights_only=True)
     if not isinstance(payload, Mapping):
         raise _fail("GMNW witness payload must be a mapping")
     schema_version = payload.get("schema_version")

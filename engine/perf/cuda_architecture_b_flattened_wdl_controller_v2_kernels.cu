@@ -4,8 +4,10 @@
 #include "cuda_architecture_b_flattened_jungle_controller_v4.hpp"
 #include "cuda_architecture_b_flattened_modular_controller_v1.cuh"
 #include "cuda_architecture_b_flattened_wdl_controller_v2.hpp"
+#include "cuda_mutable_views_v1.hpp"
 #include "cuda_architecture_b_hapb_policy_context_v1.hpp"
 #include "cuda_architecture_b_hapb_residual_wall_v1.hpp"
+#include "eed_resource_axis_v1.hpp"
 #ifndef EIEL_NON_EED_WDL_JUNGLE_ONLY
 #include "eed_resource_impact_native_v1.hpp"
 #else
@@ -21,6 +23,7 @@
 #include "cuda_architecture_b_flattened_turnover_v1_kernels.cuh"
 #include "cuda_architecture_b_active_identity_pairs_v1.cuh"
 #include "cuda_architecture_b_jungle_primitives.cuh"
+#include "cuda_architecture_b_generation_reset.cuh"
 #include "cuda_architecture_b_persistent_active_mechanics.cuh"
 #include "cuda_architecture_b_persistent_birth_action_history.cuh"
 #include "cuda_architecture_b_persistent_birth_drives.cuh"
@@ -51,6 +54,8 @@
 #include <cuda_runtime.h>
 
 #include <ATen/cuda/CUDAContext.h>
+#include <c10/cuda/CUDAGuard.h>
+#include <math_constants.h>
 #include <torch/extension.h>
 
 #include <algorithm>
@@ -200,6 +205,14 @@ constexpr std::int64_t kHapbPolicyWidthV1 = 9991;
 constexpr std::int64_t kHapbMaximumTileRowsV1 = 4096;
 constexpr std::int64_t kHapbMaximumHiddenV1 = 64;
 
+__device__ __forceinline__ void hapb_invalid_logits_v1(
+    float* const logits, const int64_t row, const int64_t action_count
+) {
+    for (int64_t action = 0; action < action_count; ++action) {
+        logits[row * action_count + action] = CUDART_NAN_F;
+    }
+}
+
 __global__ void hapb_compact_policy_logits_kernel_v1(
     const float* const policy_rows,
     const float* const observations,
@@ -210,6 +223,7 @@ __global__ void hapb_compact_policy_logits_kernel_v1(
     const float* const drive_logit_gain,
     float* const logits,
     const int64_t rows,
+    const int64_t slot_count,
     const int64_t observation_size,
     const int64_t hidden_size,
     const int64_t action_count,
@@ -223,6 +237,10 @@ __global__ void hapb_compact_policy_logits_kernel_v1(
     const int64_t row = static_cast<int64_t>(blockIdx.x);
     if (threadIdx.x != 0 || row >= rows) return;
     const int64_t slot = global_row_slots[row];
+    if (slot < 0 || slot >= slot_count) {
+        hapb_invalid_logits_v1(logits, row, action_count);
+        return;
+    }
     const float* const observation = observations + row * observation_size;
     const float* const pack = policy_rows + row * kHapbPolicyWidthV1;
     float* const row_logits = logits + row * action_count;
@@ -260,7 +278,10 @@ __global__ void hapb_hot_prefix_policy_logits_kernel_v1(
     const int64_t slot = global_row_slots[row];
     const int64_t cell = slot / 512;
     const int64_t local_slot = slot % 512;
-    if (cell < 0 || cell >= cells || local_slot < 0 || local_slot >= 256) return;
+    if (cell < 0 || cell >= cells || local_slot < 0 || local_slot >= 256) {
+        hapb_invalid_logits_v1(logits, row, action_count);
+        return;
+    }
     const float* const pack = hot_prefix_cache
         + (cell * 256 + local_slot) * kHapbPolicyWidthV1;
     fixed_mlp_policy_logits_from_pack_exact_v1(
@@ -304,6 +325,7 @@ __global__ void hapb_content_alias_policy_logits_kernel_v1(
     if (logical_slot < 0 || logical_slot >= cells * 512
         || content_row < 0 || content_row >= cells * 256
         || logical_slot / 512 != content_row / 256) {
+        hapb_invalid_logits_v1(logits, row, action_count);
         return;
     }
     const float* const pack = hot_prefix_cache
@@ -330,6 +352,7 @@ __global__ void hapb_resident_policy_logits_oracle_kernel_v1(
     const float* const drive_logit_gain,
     float* const logits,
     const int64_t rows,
+    const int64_t slot_count,
     const int64_t observation_size,
     const int64_t hidden_size,
     const int64_t action_count,
@@ -343,6 +366,10 @@ __global__ void hapb_resident_policy_logits_oracle_kernel_v1(
     const int64_t row = static_cast<int64_t>(blockIdx.x);
     if (threadIdx.x != 0 || row >= rows) return;
     const int64_t slot = global_row_slots[row];
+    if (slot < 0 || slot >= slot_count) {
+        hapb_invalid_logits_v1(logits, row, action_count);
+        return;
+    }
     fixed_mlp_policy_logits_from_pack_exact_v1(
         resident_policy_rows + row * kHapbPolicyWidthV1,
         observations + row * observation_size, slot, drives, attack_bias,
@@ -406,7 +433,8 @@ int64_t hapb_validate_policy_logits_inputs_v1(
     TORCH_CHECK(observations.size(0) == rows && global_row_slots.size(0) == rows,
         "HAPB tile rows, observations, and stable global row map must agree");
     TORCH_CHECK(hidden_size > 0 && hidden_size <= kHapbMaximumHiddenV1
-            && action_count == 7 && observations.size(1) > 0,
+            && action_count == 7 && observations.size(1) > 0
+            && observations.size(1) <= kHapbPolicyWidthV1,
         "HAPB fixed MLP shape is unsupported");
     const auto required_pack = hidden_size * observations.size(1) + hidden_size
         + hidden_size * hidden_size + hidden_size + action_count * hidden_size
@@ -419,7 +447,11 @@ int64_t hapb_validate_policy_logits_inputs_v1(
         "HAPB slot scalar state is malformed");
     TORCH_CHECK(policy_rows.device() == observations.device()
             && policy_rows.device() == global_row_slots.device()
-            && policy_rows.device() == drives.device(),
+            && policy_rows.device() == drives.device()
+            && policy_rows.device() == attack_bias.device()
+            && policy_rows.device() == action_temperature.device()
+            && policy_rows.device() == drive_logit_gain.device()
+            && drives.size(0) > 0,
         "HAPB tile and compact mapping must share one CUDA device");
     return rows;
 }
@@ -446,6 +478,7 @@ torch::Tensor hapb_compact_policy_logits_v1(
         mapped_policy_rows, observations, global_row_slots, drives, attack_bias,
         action_temperature, drive_logit_gain, hidden_size, action_count
     );
+    const c10::cuda::CUDAGuard device_guard(mapped_policy_rows.device());
     auto logits = torch::empty({rows, action_count}, mapped_policy_rows.options());
     hapb_compact_policy_logits_kernel_v1<<<
         static_cast<unsigned int>(rows), 1, 0,
@@ -454,7 +487,7 @@ torch::Tensor hapb_compact_policy_logits_v1(
         mapped_policy_rows.data_ptr<float>(), observations.data_ptr<float>(),
         global_row_slots.data_ptr<int64_t>(), drives.data_ptr<float>(),
         attack_bias.data_ptr<float>(), action_temperature.data_ptr<float>(),
-        drive_logit_gain.data_ptr<float>(), logits.data_ptr<float>(), rows,
+        drive_logit_gain.data_ptr<float>(), logits.data_ptr<float>(), rows, drives.size(0),
         observations.size(1), hidden_size, action_count, drives.size(1),
         w_hunger_gather, w_pain_rest, w_fatigue_rest, w_pain_attack, w_fear_attack
     );
@@ -502,8 +535,13 @@ torch::Tensor hapb_hot_prefix_policy_logits_v1(
             && drive_logit_gain.size(0) == drives.size(0)
             && hot_prefix_cache.device() == observations.device()
             && hot_prefix_cache.device() == global_row_slots.device()
-            && hot_prefix_cache.device() == drives.device(),
+            && hot_prefix_cache.device() == drives.device()
+            && hot_prefix_cache.device() == attack_bias.device()
+            && hot_prefix_cache.device() == action_temperature.device()
+            && hot_prefix_cache.device() == drive_logit_gain.device()
+            && drives.size(0) == cells * 512,
         "HAPB hot-prefix policy state is malformed");
+    const c10::cuda::CUDAGuard device_guard(hot_prefix_cache.device());
     const auto slots_cpu = global_row_slots.detach().to(torch::kCPU).contiguous();
     const auto* slots = slots_cpu.data_ptr<int64_t>();
     for (int64_t row = 0; row < rows; ++row) {
@@ -574,9 +612,14 @@ torch::Tensor hapb_content_alias_policy_logits_v1(
             && hot_prefix_cache.device() == observations.device()
             && hot_prefix_cache.device() == logical_row_slots.device()
             && hot_prefix_cache.device() == content_row_slots.device()
-            && hot_prefix_cache.device() == drives.device(),
+            && hot_prefix_cache.device() == drives.device()
+            && hot_prefix_cache.device() == attack_bias.device()
+            && hot_prefix_cache.device() == action_temperature.device()
+            && hot_prefix_cache.device() == drive_logit_gain.device()
+            && drives.size(0) == cells * 512,
         "HAPB content-alias policy state is malformed"
     );
+    const c10::cuda::CUDAGuard device_guard(hot_prefix_cache.device());
     const auto logical_cpu = logical_row_slots.detach().to(torch::kCPU).contiguous();
     const auto content_cpu = content_row_slots.detach().to(torch::kCPU).contiguous();
     const auto* logical = logical_cpu.data_ptr<int64_t>();
@@ -645,7 +688,7 @@ torch::Tensor hapb_refill_policy_logits_from_context_v1(
     );
     TORCH_CHECK(
         stable_hot_prefix_rows.defined()
-            && !stable_hot_prefix_rows.is_cuda()
+            && stable_hot_prefix_rows.device().is_cpu()
             && stable_hot_prefix_rows.is_contiguous()
             && stable_hot_prefix_rows.scalar_type() == torch::kInt64
             && stable_hot_prefix_rows.dim() == 1,
@@ -653,7 +696,7 @@ torch::Tensor hapb_refill_policy_logits_from_context_v1(
     );
     TORCH_CHECK(
         stable_hot_prefix_active_rows.defined()
-            && !stable_hot_prefix_active_rows.is_cuda()
+            && stable_hot_prefix_active_rows.device().is_cpu()
             && stable_hot_prefix_active_rows.is_contiguous()
             && stable_hot_prefix_active_rows.scalar_type() == torch::kInt64
             && stable_hot_prefix_active_rows.dim() == 1
@@ -661,7 +704,27 @@ torch::Tensor hapb_refill_policy_logits_from_context_v1(
                 == stable_hot_prefix_rows.numel(),
         "HAPB stable hot-prefix active rows must pair each hot-prefix row"
     );
+    TORCH_CHECK(hidden_size == 64 && action_count == 7,
+        "HAPB prepared policy must use the selected fixed-MLP layout");
+    const c10::cuda::CUDAGuard device_guard(observations.device());
     const auto total_rows = cells * hapb_context::kCapacityV1;
+    hapb_check_cuda_tensor_v1(drives, "policy drives", torch::kFloat32, 2);
+    TORCH_CHECK(drives.size(0) == total_rows && drives.size(1) >= 4
+            && drives.device() == observations.device()
+            && context.cuda_tile_arena.device() == observations.device(),
+        "HAPB refill drives and staging arena must cover the selected device and cells");
+    for (const auto* scalar : {&attack_bias, &action_temperature, &drive_logit_gain}) {
+        hapb_check_cuda_tensor_v1(*scalar, "policy scalar", torch::kFloat32, 1);
+        TORCH_CHECK(scalar->size(0) == total_rows && scalar->device() == observations.device(),
+            "HAPB refill scalar must cover the selected device and cells");
+    }
+    tensor_views_v1::require_disjoint(
+        {context.cuda_tile_arena, context.pinned_staging_tile, context.policy_traffic_counters},
+        {observations, drives, attack_bias, action_temperature, drive_logit_gain,
+         context.jungle_pre_predator_policy_pcg64_state, context.jungle_pre_predator_policy_pcg64_buffer,
+         stable_hot_prefix_rows, stable_hot_prefix_active_rows, context.stable_overflow_rows,
+         context.stable_overflow_active_rows, context.stable_overflow_content_rows}
+    );
     std::vector<bool> active_seen(static_cast<std::size_t>(total_rows), false);
     const auto validate_rows = [&active_seen, total_rows](
                                    const torch::Tensor& policy_rows,
@@ -711,7 +774,7 @@ torch::Tensor hapb_refill_policy_logits_from_context_v1(
     if (context.content_alias_enabled) {
         TORCH_CHECK(
             context.content_row_map.defined()
-                && !context.content_row_map.is_cuda()
+                && context.content_row_map.device().is_cpu()
                 && context.content_row_map.is_contiguous()
                 && context.content_row_map.scalar_type() == torch::kInt64
                 && context.content_row_map.sizes()
@@ -850,39 +913,46 @@ torch::Tensor hapb_refill_policy_logits_from_context_v1(
             }
         }
         const auto tile = context.cuda_tile_arena.narrow(0, 0, rows);
-        {
-            eiel::cuda_architecture_b::hapb_residual_wall_v1::ScopeTimerV1 h2d_timer(
-                eiel::cuda_architecture_b::hapb_residual_wall_v1::h2d_ns
+        const auto stream = at::cuda::getCurrentCUDAStream(tile.get_device());
+        try {
+            {
+                eiel::cuda_architecture_b::hapb_residual_wall_v1::ScopeTimerV1 h2d_timer(
+                    eiel::cuda_architecture_b::hapb_residual_wall_v1::h2d_ns
+                );
+                tile.copy_(staging, true);
+            }
+            const auto policy_rows_cuda = selected_policy_rows.to(device, true);
+            const auto active_rows_cuda =
+                overflow_active_rows.narrow(0, start, rows).to(device, true);
+            const auto tile_observations =
+                observations.index_select(0, active_rows_cuda);
+            const auto tile_logits = hapb_compact_policy_logits_v1(
+                tile,
+                tile_observations,
+                policy_rows_cuda,
+                drives,
+                attack_bias,
+                action_temperature,
+                drive_logit_gain,
+                hidden_size,
+                action_count,
+                w_hunger_gather,
+                w_pain_rest,
+                w_fatigue_rest,
+                w_pain_attack,
+                w_fear_attack
             );
-            tile.copy_(staging, true);
+            dense_logits.index_copy_(0, active_rows_cuda, tile_logits);
+        } catch (...) {
+            // A failed selection or launch can leave the asynchronous H2D
+            // copy in flight. Drain it before the owner can reuse the tile.
+            stream.synchronize();
+            throw;
         }
-        const auto policy_rows_cuda = selected_policy_rows.to(device, true);
-        const auto active_rows_cuda =
-            overflow_active_rows.narrow(0, start, rows).to(device, true);
-        const auto tile_observations =
-            observations.index_select(0, active_rows_cuda);
-        const auto tile_logits = hapb_compact_policy_logits_v1(
-            tile,
-            tile_observations,
-            policy_rows_cuda,
-            drives,
-            attack_bias,
-            action_temperature,
-            drive_logit_gain,
-            hidden_size,
-            action_count,
-            w_hunger_gather,
-            w_pain_rest,
-            w_fatigue_rest,
-            w_pain_attack,
-            w_fear_attack
-        );
-        dense_logits.index_copy_(0, active_rows_cuda, tile_logits);
         // The authoritative pinned buffer and CUDA arena are deliberately
         // reused for the next bounded tile.  Do not let a subsequent host
         // refill race the preceding H2D copy/evaluation on another stream.
         const auto sync_started = std::chrono::steady_clock::now();
-        const auto stream = at::cuda::getCurrentCUDAStream(tile.get_device());
         stream.synchronize();
         eiel::cuda_architecture_b::hapb_residual_wall_v1::add_ns(
             eiel::cuda_architecture_b::hapb_residual_wall_v1::compact_and_sync_ns,
@@ -890,13 +960,7 @@ torch::Tensor hapb_refill_policy_logits_from_context_v1(
                 std::chrono::steady_clock::now() - sync_started
             ).count()
         );
-        const auto refill_sync = cudaSuccess;
         const auto sync_finished = std::chrono::steady_clock::now();
-        TORCH_CHECK(
-            refill_sync == cudaSuccess,
-            "HAPB compact tile refill synchronization failed: ",
-            cudaGetErrorString(refill_sync)
-        );
         add_policy_traffic_counter_v1(
             context,
             hapb_context::kTrafficSynchronizationCountV1,
@@ -933,12 +997,8 @@ void hapb_ordinary_birth_mutate_rows_v1(
             && parent_rows.device() == child_rows.device(),
         "HAPB ordinary birth requires one bounded exact fixed-MLP work tile"
     );
-    TORCH_CHECK(
-        parent_rows.data_ptr() != taped_delta_rows.data_ptr()
-            && parent_rows.data_ptr() != child_rows.data_ptr()
-            && taped_delta_rows.data_ptr() != child_rows.data_ptr(),
-        "HAPB ordinary birth work views must not alias"
-    );
+    const c10::cuda::CUDAGuard device_guard(parent_rows.device());
+    tensor_views_v1::require_disjoint({child_rows, taped_delta_rows}, {parent_rows});
     constexpr int threads = 256;
     const auto elements = rows * kHapbPolicyWidthV1;
     hapb_ordinary_birth_mutate_rows_kernel_v1<<<
@@ -981,6 +1041,7 @@ torch::Tensor hapb_resident_policy_logits_oracle_v1(
         attack_bias, action_temperature, drive_logit_gain, hidden_size,
         action_count
     );
+    const c10::cuda::CUDAGuard device_guard(resident_policy_rows.device());
     auto logits = torch::empty({rows, action_count}, resident_policy_rows.options());
     hapb_resident_policy_logits_oracle_kernel_v1<<<
         static_cast<unsigned int>(rows), 1, 0,
@@ -989,7 +1050,7 @@ torch::Tensor hapb_resident_policy_logits_oracle_v1(
         resident_policy_rows.data_ptr<float>(), observations.data_ptr<float>(),
         global_row_slots.data_ptr<int64_t>(), drives.data_ptr<float>(),
         attack_bias.data_ptr<float>(), action_temperature.data_ptr<float>(),
-        drive_logit_gain.data_ptr<float>(), logits.data_ptr<float>(), rows,
+        drive_logit_gain.data_ptr<float>(), logits.data_ptr<float>(), rows, drives.size(0),
         observations.size(1), hidden_size, action_count, drives.size(1),
         w_hunger_gather, w_pain_rest, w_fatigue_rest, w_pain_attack, w_fear_attack
     );
@@ -3318,9 +3379,13 @@ __device__ __forceinline__ int32_t execute_ordinary_birth_phase_v1(
             }
             required_event_rows += mutation_occurred ? 2 : 1;
             ++success_ordinal;
-        } else if (reason >= 1 && reason <= 3) {
+        } else if (flattened_birth_events_v2::emits_failed_birth_event_v2(reason)) {
             ++required_event_rows;
-        } else if (reason == 4 || (reason >= 7 && reason <= 9)) {
+        } else if (
+            flattened_birth_events_v2::is_non_event_reason_v2(
+                reason, birth_config.requires_mate
+            )
+        ) {
             continue;
         } else {
             transaction_status[0] = 2;
@@ -6727,13 +6792,7 @@ prepare_flattened_runtime_birth_transaction_v2(
         const int32_t reason = arguments.birth_outputs.decision_reason_codes[
             tick_capacity_offset + decision
         ];
-        if (
-            (reason >= 1 && reason <= 3)
-            || (
-                arguments.birth_config.requires_mate
-                && reason >= 5 && reason <= 6
-            )
-        ) {
+        if (flattened_birth_events_v2::emits_failed_birth_event_v2(reason)) {
             const int32_t raw_founder =
                 arguments.event_state.lineage_founder_id[parent_index];
             staged_events[event_ordinal] = {
@@ -7099,9 +7158,13 @@ __global__ void flattened_controller_birth_prepare_kernel_v1(
             }
             required_event_rows += mutation_occurred ? 2 : 1;
             ++success_ordinal;
-        } else if (reason >= 1 && reason <= 3) {
+        } else if (flattened_birth_events_v2::emits_failed_birth_event_v2(reason)) {
             ++required_event_rows;
-        } else if (reason != 4 && (reason < 7 || reason > 9)) {
+        } else if (
+            !flattened_birth_events_v2::is_non_event_reason_v2(
+                reason, arguments.birth_config.requires_mate
+            )
+        ) {
             transaction_status[0] = 103;
             return;
         }
@@ -13165,26 +13228,18 @@ __global__ void flattened_controller_tick_core_and_birth_plan_kernel_v1(
         return;
     }
 
-    // Stage 2 resets generation-local action cache once, not once per launch.
-    if (mechanics_config.start_tick + controller_tick == 0) {
+    // Stage 2 resets only at the first tick of the generation.
+    if (::eiel::cuda_architecture_b::persistent_active_mechanics::starts_generation(
+            mechanics_config.start_tick, controller_tick)) {
         for (int64_t slot = thread; slot < capacity; slot += blockDim.x) {
             const int64_t slot_index = cell_capacity_offset + slot;
             action_cache_token[slot_index] = -1;
             action_cache_cursor[slot_index] = -1;
             action_cache_next[slot_index] = -1;
-            if (alive_mask[slot_index]) {
-                action_switches[slot_index] = 0;
-                action_oscillations[slot_index] = 0;
-                full_tick_state.drive_volatility[slot_index] = 0.0f;
-                full_tick_state.last_energy_delta[slot_index] = 0.0f;
-                full_tick_state.last_health_delta[slot_index] = 0.0f;
-                full_tick_state.last_injury_delta[slot_index] = 0.0f;
-                if (ordinary_birth_state.pred_err_sum != nullptr) {
-                    ordinary_birth_state.pred_err_sum[slot_index] = 0.0f;
-                    ordinary_birth_state.pred_err_count[slot_index] = 0;
-                }
-                full_tick_state.selfharm_events[slot_index] = 0;
-            }
+            ::eiel::cuda_architecture_b::persistent_active_mechanics::reset_generation_statistics(
+                slot_index, alive_mask, action_switches, action_oscillations,
+                full_tick_state, ordinary_birth_state
+            );
         }
         for (
             int64_t index = thread;
@@ -15331,15 +15386,22 @@ __global__ void flattened_controller_tick_core_and_birth_plan_kernel_v1(
                             eed_context.handling_progress[cursor] = 0.0F;
                             continue;
                         }
-                        float axis = eed_context.config.equalized_sham
-                            ? 0.0F
-                            : ordinary_birth_state
-                                  .genome_resource_handling_axis[slot_index];
-                        axis = fminf(1.0F, fmaxf(-1.0F, axis));
+                        // Project the treatment once, before both handling
+                        // and impact. Slot parity is local to this world.
+                        float expressed_axis = 0.0F;
+                        if (eed_context.config.impact.phenotype_fixed) {
+                            expressed_axis = eed_controller::fixed_axis_v1(
+                                eed_context.fixed_axis_mode_by_cell[cell], slot
+                            );
+                        } else if (!eed_context.config.equalized_sham) {
+                            const float axis = ordinary_birth_state
+                                .genome_resource_handling_axis[slot_index];
+                            expressed_axis = fminf(1.0F, fmaxf(-1.0F, axis));
+                        }
                         const float handling_capacity =
                             resource_class == eed_controller::kResourceA
-                            ? 1.0F + axis
-                            : 1.0F - axis;
+                            ? 1.0F + expressed_axis
+                            : 1.0F - expressed_axis;
                         const float handling_threshold =
                             resource_class == eed_controller::kResourceA
                             ? eed_context.config
@@ -15398,26 +15460,6 @@ __global__ void flattened_controller_tick_core_and_birth_plan_kernel_v1(
                             eed_context.config.impact.impact_applied
                             && !eed_context.config.impact.ecology_frozen
                         ) {
-                            float expressed_axis = axis;
-                            if (eed_context.config.impact.phenotype_fixed) {
-                                const auto fixed_mode =
-                                    eed_context.fixed_axis_mode_by_cell[cell];
-                                expressed_axis = fixed_mode == 0
-                                    ? 0.0F
-                                    : (
-                                        fixed_mode == 1
-                                            ? 1.0F
-                                            : (
-                                                fixed_mode == 2
-                                                    ? -1.0F
-                                                    : (
-                                                        slot_index % 2 == 0
-                                                            ? 1.0F
-                                                            : -1.0F
-                                                    )
-                                            )
-                                    );
-                            }
                             const float signed_axis =
                                 resource_class == eed_controller::kResourceA
                                 ? expressed_axis
@@ -17301,10 +17343,22 @@ __global__ void hapb_settle_prepared_policy_rows_kernel_v1(
     if (threadIdx.x != 0) return;
     const int64_t active_rows = active_row_counts[cell];
     const int64_t missed_rows = miss_row_counts[cell];
+    // Fail the whole cell before advancing PCG or mutating any cache row.
+    for (int64_t field = 0; field < 8; ++field) counters_out[cell * 8 + field] = -1;
     if (active_rows < 0 || active_rows > capacity
-        || missed_rows < 0 || missed_rows > active_rows) {
-        counters_out[cell * 8] = -1;
-        return;
+        || missed_rows < 0 || missed_rows > active_rows) return;
+    uint64_t seen[8]{};
+    for (int64_t miss = 0; miss < missed_rows; ++miss) {
+        const auto row = stable_miss_rows[cell * capacity + miss];
+        if (row < 0 || row >= active_rows) return;
+        const auto slot = ordered_slots[cell * capacity + row];
+        if (slot < 0 || slot >= capacity) return;
+        const uint64_t bit = 1ULL << (slot & 63);
+        if (seen[slot / 64] & bit) return;
+        seen[slot / 64] |= bit;
+        for (int64_t action = 0; action < 7; ++action) {
+            if (!isfinite(logits[(cell * capacity + row) * 7 + action])) return;
+        }
     }
     using namespace persistent_stochastic_policy;
     PolicyCacheCounters counters{};
@@ -17529,6 +17583,12 @@ torch::Tensor hapb_settle_prepared_policy_rows_v1(
         TORCH_CHECK(value->device() == device,
             "HAPB settlement tensors must share one CUDA device");
     }
+    const c10::cuda::CUDAGuard device_guard(device);
+    tensor_views_v1::require_disjoint(
+        {action_cache_actions, action_cache_token, action_cache_cursor, action_cache_next,
+         row_actions, policy_pcg64_state_words, policy_pcg64_buffer_words},
+        {ordered_slots, slot_tokens, logits, stable_miss_rows, active_row_counts, miss_row_counts}
+    );
     auto counters = torch::empty({cells, 8}, slot_tokens.options());
     hapb_settle_prepared_policy_rows_kernel_v1<<<
         static_cast<unsigned int>(cells), 1, 0,

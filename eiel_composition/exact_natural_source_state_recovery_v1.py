@@ -224,6 +224,7 @@ def reconstruct_exact_natural_birth_v1(
         "birth_provenance_sha256": hashlib.sha256(
             packed_birth_provenance
         ).hexdigest(),
+        "mutation_attempt_count": int(reconstructed["mutation_attempt_count"]),
         "mutation_origin_count": int(reconstructed["mutation_origin_count"]),
         "saturated_noop_count": int(reconstructed["saturated_noop_count"]),
     }

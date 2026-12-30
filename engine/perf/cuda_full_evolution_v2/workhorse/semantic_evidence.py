@@ -912,6 +912,39 @@ def _field_values(
     return struct.unpack(f"<{field.count}{_DTYPE_FORMAT[field.dtype]}", payload)
 
 
+def natural_delay_charge_matches_v2(
+    dataset: Mapping[str, Any], layout: WorkhorseLayoutV2
+) -> bool:
+    """Check the third fresh-world tick, with no fixture and abundant energy.
+
+    Each original agent pays jungle damage and at most one unit from its
+    ordinary 1..4 delayed exposure. Require actual health loss to agree with
+    the cumulative damage counter. Newborns have yet to pay physiology.
+    """
+    header = _field_values(dataset, layout, "header")
+    previous = _field_values(dataset, layout, "header", component="input_state")
+    if header[23] or previous[23] or previous[21] or not header[21]:
+        return False
+    health = _field_values(dataset, layout, "health")
+    prior = _field_values(dataset, layout, "health", component="input_state")
+    alive = _field_values(dataset, layout, "alive", component="input_state")
+    sites = _field_values(dataset, layout, "position")
+    jungle = _field_values(dataset, layout, "jungle")
+    active = _field_values(dataset, layout, "wdl_active")
+    total = 0
+    for slot, live in enumerate(alive):
+        if not live:
+            continue
+        site = sites[slot]
+        if site >= len(active) or active[site] > 4:
+            return False
+        charge = prior[slot] - health[slot] - jungle[site] // 64
+        if charge not in (0, 1) or (charge and not active[site]):
+            return False
+        total += charge
+    return total == header[21]
+
+
 def _events(
     dataset: Mapping[str, Any], layout: WorkhorseLayoutV2
 ) -> tuple[list[dict[str, int]], tuple[int, ...]]:
@@ -1243,6 +1276,7 @@ def derive_workhorse_semantic_checks_v2(
     )
     checks["wdl_new_emission_delay_is_exactly_two_ticks"] = (
         wdl_sums[0] == 0 and wdl_sums[1] == 0 and wdl_sums[2] > 0 and wdl_chain_exact
+        and natural_delay_charge_matches_v2(data["wdl_tick3"], layout)
     )
 
     middle_ref = data["middle_survivor_reference"]

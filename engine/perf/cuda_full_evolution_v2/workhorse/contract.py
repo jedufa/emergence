@@ -74,15 +74,18 @@ def canonical_sha256(value: Any) -> str:
 # toolchain fields, and it explicitly does not inherit the broader micro-route
 # architecture semantics.  The operator authorized a new semantic family, so
 # truthfulness is preferred over compatibility.
+WORKHORSE_RNG_EPOCH_V2: Final[int] = 5
 WORKHORSE_REJECTED_SEMANTIC_HASHES_V2: Final[frozenset[str]] = frozenset(
     {
+        "bd079febb10751e0beaf542a6f10a25cbacc24b6e6ab671630b5237b691c46d7",
         "6def8b2365870ebbfcab99897b3321f40706c76666112d2fc10d37d53370768e",
         "046e45859028e2fd2d966e68bcda1527b60506145dc23cdbf95c49177b13e854",
+        "21ab80278d603397586983371549011ce12469ec098688862a62fa7b48452449",
         "f5abe56a2519f5b9b16b52559c27b19d34a1ad7a8bbe2c9f87dfb09e3c4773c8",
     }
 )
 _TRANSITION_SEMANTICS_V2: Final[dict[str, Any]] = {
-    "schema_version": "eiel_full_evolution_workhorse_semantics_v2_revision_4",
+    "schema_version": "eiel_full_evolution_workhorse_semantics_v2_revision_5",
     "transition_id": WORKHORSE_TRANSITION_ID_V2,
     "authority_scope": "workhorse_v2_only_no_micro_semantic_inheritance",
     "compatibility_obligation": "none",
@@ -110,20 +113,24 @@ _TRANSITION_SEMANTICS_V2: Final[dict[str, Any]] = {
     },
     "patch_law": (
         "at tick start patch=min(4095,patch+patch_pending), patch_pending=0, and "
-        "resource=min(4095,resource+1+patch//64); each live agent later emits "
+        "growth=(1+patch//64)*resource_multiplier_q16/65536, rounded stochastically "
+        "by site in domain 0x45 before saturating resource at 4095; each live agent emits "
         "1+expressed_locus_0//64 into patch_pending at its occupied site"
     ),
     "wdl_delay_ticks": 2,
     "wdl_law": (
         "tick start active=delay0, delay0=delay1, delay1=0; live-agent emission "
-        "1+expressed_locus_3//64 enters delay1; active applies energy and health cost"
+        "1+expressed_locus_3//64 enters delay1; active/8 rounded stochastically "
+        "by site in domain 0x46 applies the same cost to energy and health. Count "
+        "nonzero exposures and realized damage separately"
     ),
     "jungle_law": (
         "the checkpointed per-site u8 jungle field adds jungle//32 energy cost and "
         "jungle//64 health cost"
     ),
     "eed_law": (
-        "checkpointed eed_field decays by eed_field//16 and receives emission; the "
+        "checkpointed eed_field is an observation-only trace decaying by "
+        "eed_field//16 and receiving emission. Only the "
         "inherited diploid expressed locus 31 gives eed_bonus=expressed//64, changes "
         "gather demand to 1+eed_bonus, and thereby changes resource, energy and later "
         "birth eligibility"
@@ -132,7 +139,8 @@ _TRANSITION_SEMANTICS_V2: Final[dict[str, Any]] = {
         "survivors remain in prior biological-UID order; each even survivor ordinal "
         "pairs with the immediately following ordinal when both energies are at least "
         "256; spawn is direction 2 from the first parent; minimum first-parent UID "
-        "wins a contested empty spawn; accepted births truncate to free-slot count"
+        "wins a contested empty spawn; accepted births truncate to free-slot count. "
+        "A birth event at tick t enters the active population at birth_tick=t+1"
     ),
     "mutation_law": (
         "one addressed draw per child selects mutation when (draw&65535) is below "
@@ -140,7 +148,13 @@ _TRANSITION_SEMANTICS_V2: Final[dict[str, Any]] = {
         "whose bit 7 flips on child homolog A; the force-mutation fixture uses "
         "draw%32; expressed=floor((homolog_A+homolog_B)/2) is recomputed"
     ),
-    "scientific_control_state": "active mutation and resource controls are checkpointed",
+    "scientific_control_state": (
+        "persist mutation threshold, resource multiplier, applied flag and research mask. "
+        "Mask 0 uses bits 2 and 4 by default. A nonzero research mask selects exactly "
+        "its flags, omitting 2 or 4 restores floor rounding for that effect. Bit 1 uses "
+        "domain 0x44 by child ID to select locus, copy and bit. Stochastic rounding "
+        "adds one to floor iff low 16 draw bits are below the Q16 remainder"
+    ),
     "recombination_law": (
         "for every one of 32 loci, child homolog A independently selects parent-A "
         "homolog A or B with the recombination-A addressed draw, while child homolog B "
@@ -152,7 +166,8 @@ _TRANSITION_SEMANTICS_V2: Final[dict[str, Any]] = {
     ),
     "rng": {
         "kind": "philox4x32_10_addressed",
-        "epoch": 4,
+        "epoch": WORKHORSE_RNG_EPOCH_V2,
+        "composition": "splitmix64_stream_subject_domain_v5",
         "address": [
             "rng_key",
             "world_uid",
@@ -180,7 +195,11 @@ _TRANSITION_SEMANTICS_V2: Final[dict[str, Any]] = {
         ),
         "frontier": "external_exact_content_ack_before_reuse_or_checkpoint",
     },
-    "transaction": "publish next_absolute_tick last; any status error rejects dispatch",
+    "transaction": (
+        "reserve the spawn before child writes, retain committed sibling events on "
+        "conflict, reject tick and identifier overflow, publish next_absolute_tick last. "
+        "Any status error rejects the dispatch"
+    ),
 }
 WORKHORSE_SEMANTIC_TRANSITION_SHA256_V2: Final[str] = canonical_sha256(
     _TRANSITION_SEMANTICS_V2
@@ -940,6 +959,7 @@ __all__ = [
     "WORKHORSE_PROFILE_FAMILY_V2",
     "WORKHORSE_PROFILE_ID_PREFIX_V2",
     "WORKHORSE_ROUTE_PREFIX_V2",
+    "WORKHORSE_RNG_EPOCH_V2",
     "WORKHORSE_REJECTED_SEMANTIC_HASHES_V2",
     "WORKHORSE_SEMANTIC_TRANSITION_SHA256_V2",
     "WORKHORSE_THREADS_V2",

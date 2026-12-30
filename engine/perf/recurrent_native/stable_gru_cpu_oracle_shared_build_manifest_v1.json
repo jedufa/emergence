@@ -25,7 +25,7 @@
     },
     {
       "path": "engine/perf/native/recurrent/stable_gru_v1.cpp",
-      "sha256": "bceac0cfa774d5d4f486fdf1afea45142ed4df899a6dac471f0ba527fdb36389"
+      "sha256": "b34ae7fb35c083574dc4afc5ecbd7fbd55b3032fa7d667f4ad26c51cc8bf9683"
     },
     {
       "path": "engine/perf/native/recurrent/stable_gru_cpu_oracle_c_api_v1.h",
@@ -71,8 +71,8 @@
   },
   "artifact": {
     "file_name": "libeiel_stable_gru_cpu_oracle_v1.so",
-    "size_bytes": 26832,
-    "sha256": "49b6d60bbeb260d0fc89c6bd48ea541a3721bc6bc1f8bba25ff4f7c71507a706"
+    "size_bytes": 27008,
+    "sha256": "7bedc65ba22cd6f86282ec1cbc5c1d584ed819ace1ab2070b34460b92791d9d8"
   },
   "c_abi": {
     "version": 1,
@@ -95,10 +95,10 @@
     "requires_two_build_byte_identity": true,
     "float_gate": {
       "rtol": 0.0,
-      "one_step_hidden_atol": 5e-7,
-      "sequence_hidden_atol": 2e-6,
-      "one_step_post_temperature_logits_atol": 5e-6,
-      "sequence_post_temperature_logits_atol": 1e-5,
+      "one_step_hidden_atol": 5e-07,
+      "sequence_hidden_atol": 2e-06,
+      "one_step_post_temperature_logits_atol": 5e-06,
+      "sequence_post_temperature_logits_atol": 1e-05,
       "basis": "bounded real-GRUPolicy production-weight qualification including temperature clamp 0.05; actions remain exact"
     },
     "does_not_authorize": [

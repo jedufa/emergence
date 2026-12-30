@@ -395,9 +395,10 @@ def test_native_layout_manifest_equals_final_host_layout() -> None:
             "operation",
             "draw",
         ],
-        "semantic_epoch": 3,
+        "semantic_epoch": 4,
         "generator": "philox4x32_10",
-        "composition": "arx_folded_full_u64_counter_address_v3",
+        "projected_stream": "seed_owner_and_task_environment_shared_across_world_uids",
+        "composition": "splitmix64_stream_subject_domain_v4",
         "arithmetic": "integer_only",
         "output_width_bits": 32,
         "site_bundle_domain": "site_environment",
@@ -758,29 +759,22 @@ def test_forced_birth_mutation_recombination_and_event_codec() -> None:
     layout = state_layout_v2()
     occupancy_field = layout.field("occupancy")
     position_field = layout.field("position")
-    occupancy = base.state[
-        0,
-        occupancy_field.offset_bytes : occupancy_field.offset_bytes
-        + occupancy_field.bytes,
-    ].view(torch.int16)
-    position = base.state[
-        0,
-        position_field.offset_bytes : position_field.offset_bytes
-        + position_field.bytes,
-    ].view(torch.int16)
-    assert int(occupancy[34].cpu()) == -1
-    assert int(position[34].cpu()) == 256
-    assert int(occupancy[256].cpu()) == 34
+    original_positions = base.state[0, position_field.offset_bytes : (
+        position_field.offset_bytes + position_field.bytes
+    )].view(torch.int16)
+    assert len(set(original_positions[:256].cpu().tolist())) == 256
     base.force_test_conditions()
-    initial_positions = (
-        base.state[
-            0,
-            position_field.offset_bytes : position_field.offset_bytes
-            + position_field.bytes,
-        ]
-        .view(torch.int16)
-        .clone()
-    )
+    # Public state projections are detached snapshots.
+    forced = base.state
+    occupancy = forced[0, occupancy_field.offset_bytes : (
+        occupancy_field.offset_bytes + occupancy_field.bytes
+    )].view(torch.int16)
+    initial_positions = forced[0, position_field.offset_bytes : (
+        position_field.offset_bytes + position_field.bytes
+    )].view(torch.int16)
+    assert int(occupancy[34].cpu()) == -1
+    assert int(initial_positions[34].cpu()) == 256
+    assert int(occupancy[256].cpu()) == 34
     expressed_policy_field = layout.field("expressed_policy_cache")
     forced_policy = (
         base.state[

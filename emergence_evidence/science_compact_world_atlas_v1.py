@@ -1037,11 +1037,47 @@ def _sha256_bytes(value: bytes) -> str:
     return hashlib.sha256(value).hexdigest()
 
 
+def _safe_worker_start_method() -> str:
+    """Keep process isolation on hosts without a forkserver socket."""
+    if os.name != "posix" or "forkserver" not in multiprocessing.get_all_start_methods():
+        return "spawn"
+    import socket
+
+    try:
+        with socket.socket(socket.AF_UNIX):
+            return "forkserver"
+    except PermissionError:
+        # A fresh interpreter has no dependency on a server socket and
+        # never inherits the producer's CUDA context via fork.
+        return "spawn"
+
+
+def _strict_json_object(text: str) -> dict[str, Any]:
+    def build(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise CompactWorldAtlasReducerError(f"duplicate JSON key {key!r}")
+            result[key] = value
+        return result
+
+    def finite(token):
+        number = float(token)
+        if not math.isfinite(number):
+            raise CompactWorldAtlasReducerError("nonfinite JSON value")
+        return number
+
+    value = json.loads(text, object_pairs_hook=build, parse_float=finite, parse_constant=finite)
+    if not isinstance(value, dict):
+        raise CompactWorldAtlasReducerError("expected a JSON object")
+    return value
+
+
 def _read_json(path: Path, *, label: str) -> dict[str, Any]:
     if path.is_symlink() or not path.is_file():
         raise CompactWorldAtlasReducerError(f"{label} is not a regular file: {path}")
     try:
-        value = json.loads(path.read_text(encoding="utf-8"))
+        value = _strict_json_object(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         raise CompactWorldAtlasReducerError(f"{label} is unreadable: {path}") from exc
     if not isinstance(value, dict):
@@ -1163,6 +1199,8 @@ def _blank_world(world: Any) -> dict[str, Any]:
         "birth_count": 0,
         "death_count": 0,
         "reconstructed_birth_count": 0,
+        "mutation_origin_semantics": "nonzero_inherited_allele_delta_v2",
+        "mutation_attempt_count": 0,
         "mutation_origin_count": 0,
         "mutation_saturated_noop_count": 0,
         "mutation_origin_counts_by_linked_locus": [0] * 128,
@@ -1939,6 +1977,7 @@ def _reduce_dispatch_worlds(
                 mutation_count = int(reconstructed["mutation_origin_count"])
                 saturated_noops = int(reconstructed["saturated_noop_count"])
                 result["reconstructed_birth_count"] += 1
+                result["mutation_attempt_count"] += mutation_count + saturated_noops
                 result["mutation_origin_count"] += mutation_count
                 result["mutation_saturated_noop_count"] += saturated_noops
                 for change in reconstructed["changed_alleles"]:
@@ -2156,7 +2195,7 @@ def _reduce_snapshot(
     grouped: dict[str, dict[str, Any]] = {}
     for line in lines:
         try:
-            row = json.loads(line)
+            row = _strict_json_object(line)
         except json.JSONDecodeError as exc:
             raise CompactWorldAtlasReducerError("snapshot JSON row is invalid") from exc
         cell_id = row.get("cell_id")
@@ -2164,7 +2203,7 @@ def _reduce_snapshot(
             raise CompactWorldAtlasReducerError(
                 "snapshot names an unknown logical world"
             )
-        if row.get("absolute_tick") != absolute_tick:
+        if type(row.get("absolute_tick")) is not int or row["absolute_tick"] != absolute_tick:
             raise CompactWorldAtlasReducerError(
                 "snapshot row tick differs from its manifest"
             )
@@ -2241,19 +2280,17 @@ def _reduce_snapshot(
             group["_agent_metrics"][agent_id] = dict(metrics)
             encoded_metrics = _encode_lifetime_metric_row_v1(metrics)
             if group["_hereditary_enabled"]:
+                for identity_name in ("agent_state_id", "lineage_id"):
+                    _hereditary_id_bytes_v1(row.get(identity_name), label=identity_name, nullable=False)
                 if (
-                    not isinstance(row.get("agent_state_id"), str)
-                    or not row["agent_state_id"].startswith("sha256:")
-                    or not isinstance(row.get("lineage_id"), str)
-                    or not row["lineage_id"].startswith("sha256:")
-                    or type(row.get("lineage_depth")) is not int
+                    type(row.get("lineage_depth")) is not int
                     or row["lineage_depth"] < 0
                     or type(row.get("parent_a_id")) is not int
                     or row["parent_a_id"] < 0
                     or type(row.get("parent_b_id")) is not int
                     or row["parent_b_id"] < 0
                     or type(row.get("absolute_birth_tick")) is not int
-                    or row["absolute_birth_tick"] < 0
+                    or not 0 <= row["absolute_birth_tick"] <= absolute_tick
                 ):
                     raise CompactWorldAtlasReducerError(
                         "full-hereditary snapshot identity is incomplete"
@@ -2647,7 +2684,7 @@ class _ParallelReducerPoolV1:
         output_root: str | Path | None,
     ) -> None:
         try:
-            context_name = "forkserver" if os.name == "posix" else "spawn"
+            context_name = _safe_worker_start_method()
             context = multiprocessing.get_context(context_name)
         except ValueError as exc:  # pragma: no cover - POSIX without fork
             raise CompactWorldAtlasReducerError(
@@ -3947,6 +3984,9 @@ class CompactWorldAtlasIncrementalReducerV1:
             result["reconstructed_birth_count"] = (
                 receipt.births.reconstructed_birth_count
             )
+            result["mutation_attempt_count"] = (
+                receipt.births.mutation_origin_count + receipt.births.saturated_noop_count
+            )
             result["mutation_origin_count"] = receipt.births.mutation_origin_count
             result["mutation_saturated_noop_count"] = (
                 receipt.births.saturated_noop_count
@@ -5109,7 +5149,7 @@ class CompactWorldAtlasAsyncSidecarV1:
                 "poll_interval_seconds must be between 0.01 and 60"
             )
         try:
-            context_name = "forkserver" if os.name == "posix" else "spawn"
+            context_name = _safe_worker_start_method()
             context = multiprocessing.get_context(context_name)
         except ValueError as exc:  # pragma: no cover - POSIX without fork
             raise CompactWorldAtlasReducerError(

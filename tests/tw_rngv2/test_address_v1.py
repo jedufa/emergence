@@ -109,3 +109,31 @@ def test_pair_parent_order_is_canonical() -> None:
     rank_b = pair_event_rank((5, 2), 0, peers)
     assert rank_a == rank_b
     assert pair_event_rank((5, 2), 1, peers) != rank_a
+
+
+def test_rank_rejects_duplicate_or_coerced_peer_identities() -> None:
+    from engine.tw_rngv2.address import birth_proposal_rank
+
+    with pytest.raises(AddressError, match="duplicate"):
+        birth_proposal_rank((1, 2), 0, [((1, 2), 0), ((1, 2), 0)])
+    with pytest.raises(AddressError, match="duplicate"):
+        pair_event_rank((1, 2), 0, [((1, 2), 0), ((2, 1), 0)])
+    for rank in (birth_proposal_rank, pair_event_rank):
+        for bad in (True, 1.0, -1, 1 << 48):
+            with pytest.raises(AddressError):
+                rank((1, 2), 0, [((1, 2), 0), ((bad, 2), 1)])
+            with pytest.raises(AddressError):
+                rank((1, 2), bad, [((1, 2), 1)])
+    assert birth_proposal_rank((2, 1), 0, [((1, 2), 0), ((2, 1), 0)]) == 1
+
+
+def test_direct_encoding_and_allocator_reject_invalid_types_and_extents() -> None:
+    for bad in (True, 1.0, -1, 1 << 64):
+        with pytest.raises(AddressError):
+            encode_key(rng_namespace_key64=bad, world_uid=1, domain_id=1)
+        with pytest.raises(AddressError):
+            encode_counter(subject_uid=1, absolute_tick=bad, operation_id=1, draw_block=0)
+        with pytest.raises(AddressError):
+            assign_accepted_child_uids(next_entity_uid=bad, accepted_in_canonical_order=())
+    with pytest.raises(AddressError):
+        assign_accepted_child_uids(next_entity_uid=2, accepted_in_canonical_order=[1])

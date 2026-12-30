@@ -14,32 +14,36 @@
   "toolchain": {
     "compiler": {
       "executable": "g++",
-      "identity": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0"
+      "identity": "g++ (Debian 14.2.0-19) 14.2.0"
     }
   },
   "sources": [
     {
-      "path": "experiments/projects/emergence/engine/native_runtime/wdl/wdl_native_contract.hpp",
+      "path": "engine/native_runtime/wdl/wdl_native_contract.hpp",
       "sha256": "d30ef271f6329f9a03c69d0791bf64b986f5b2f0ded71c7b92394e199a195b27"
     },
     {
-      "path": "experiments/projects/emergence/engine/native_runtime/wdl/wdl_native_contract.cpp",
-      "sha256": "a9ec5f58b5570e13defdd818ad9cb31fe6c3800f4a1eec3b35a9f036fa8bfb79"
+      "path": "engine/native_runtime/wdl/wdl_numeric.hpp",
+      "sha256": "b375e754b7b7ae62c1465c0277e7c597401a46d681ef6532d10cc949c79cd5e7"
     },
     {
-      "path": "experiments/projects/emergence/engine/native_runtime/wdl/wdl_cpu_oracle.hpp",
+      "path": "engine/native_runtime/wdl/wdl_native_contract.cpp",
+      "sha256": "d887fa4be42f15ae1f697b264e65ea19cef0e2c516734d034252fa606d8e65ef"
+    },
+    {
+      "path": "engine/native_runtime/wdl/wdl_cpu_oracle.hpp",
       "sha256": "bda86d0a4dc64fa0ace0e2fe3d327ad4161f00855a4441dad1fe0192cd9e25cf"
     },
     {
-      "path": "experiments/projects/emergence/engine/native_runtime/wdl/wdl_cpu_oracle.cpp",
+      "path": "engine/native_runtime/wdl/wdl_cpu_oracle.cpp",
       "sha256": "c1e58cae73553449b1083207a6e1c7919af1f8530ebe81f40b360e3a8d86c4fa"
     },
     {
-      "path": "experiments/projects/emergence/engine/native_runtime/wdl/wdl_cpu_oracle_c_api.h",
+      "path": "engine/native_runtime/wdl/wdl_cpu_oracle_c_api.h",
       "sha256": "111551b0b7b0ad604bd3042612b6c3290b718f500b86ed39338224791fbf7ab6"
     },
     {
-      "path": "experiments/projects/emergence/engine/native_runtime/wdl/wdl_cpu_oracle_c_api.cpp",
+      "path": "engine/native_runtime/wdl/wdl_cpu_oracle_c_api.cpp",
       "sha256": "60b2a11feed5e0c4fc8a9f0eb0ce47e97c74e4739b4ea1079c9035f34124afd4"
     }
   ],
@@ -64,22 +68,22 @@
       "-Wl,--build-id=none",
       "-Wl,-z,defs",
       "-Wl,-z,relro,-z,now",
-      "experiments/projects/emergence/engine/native_runtime/wdl/wdl_native_contract.cpp",
-      "experiments/projects/emergence/engine/native_runtime/wdl/wdl_cpu_oracle.cpp",
-      "experiments/projects/emergence/engine/native_runtime/wdl/wdl_cpu_oracle_c_api.cpp",
+      "engine/native_runtime/wdl/wdl_native_contract.cpp",
+      "engine/native_runtime/wdl/wdl_cpu_oracle.cpp",
+      "engine/native_runtime/wdl/wdl_cpu_oracle_c_api.cpp",
       "-o",
       "{output}/libeiel_wdl_cpu_oracle_v1.so"
     ],
     "executed_builds": [
       {
-        "output": "/tmp/eiel-wdl-shared-final.RvtTYU/build1/libeiel_wdl_cpu_oracle_v1.so",
-        "size_bytes": 72584,
-        "sha256": "7520cd0d58c8eeca3c313b25e8f097e42c8670a3715eae29f8350143fff05c93"
+        "output": "{build1}/libeiel_wdl_cpu_oracle_v1.so",
+        "size_bytes": 76376,
+        "sha256": "fe06ad08a2dba7412e524ad0bd3df0fe8fb46e04c44e89ef630730cc9bb8f69c"
       },
       {
-        "output": "/tmp/eiel-wdl-shared-final.RvtTYU/build2/libeiel_wdl_cpu_oracle_v1.so",
-        "size_bytes": 72584,
-        "sha256": "7520cd0d58c8eeca3c313b25e8f097e42c8670a3715eae29f8350143fff05c93"
+        "output": "{build2}/libeiel_wdl_cpu_oracle_v1.so",
+        "size_bytes": 76376,
+        "sha256": "fe06ad08a2dba7412e524ad0bd3df0fe8fb46e04c44e89ef630730cc9bb8f69c"
       }
     ],
     "byte_identity_command": [
@@ -92,8 +96,8 @@
   "artifact": {
     "kind": "deterministic_shared_library",
     "file_name": "libeiel_wdl_cpu_oracle_v1.so",
-    "size_bytes": 72584,
-    "sha256": "7520cd0d58c8eeca3c313b25e8f097e42c8670a3715eae29f8350143fff05c93"
+    "size_bytes": 76376,
+    "sha256": "fe06ad08a2dba7412e524ad0bd3df0fe8fb46e04c44e89ef630730cc9bb8f69c"
   },
   "c_abi": {
     "version_macro": "EIEL_WDL_CPU_ORACLE_ABI_VERSION_V1",

@@ -60,7 +60,16 @@ from engine.perf.cuda_full_evolution_v2.direct_sparse_runtime import (
 from engine.perf.cuda_full_evolution_v2.layout import state_layout_v2
 from engine.perf.cuda_full_evolution_v2.runtime import (
     CudaFullEvolutionSparseEventDispatchV3,
+    RNG_SEMANTIC_EPOCH_V4,
 )
+from engine.perf.cuda_full_evolution_v2.science_native_world_runtime_v1 import (
+    NATIVE_WORLD_CONTROL_FIELDS_V1,
+    _NativeWorldRuntimeRowV1,
+    _runtime_row,
+    _splitmix64,
+    projected_seed_tags_v2,
+)
+
 SCIENCE_CAPTURE_ADAPTER_SCHEMA_V1: Final[str] = (
     "eiel_cuda_full_evolution_science_capture_adapter_v1"
 )
@@ -102,7 +111,7 @@ _RECOMBINATION_DOMAIN = 0x41
 _MUTATION_CAPABILITY_BIT = 1 << 5
 _RECOMBINATION_CAPABILITY_BIT = 1 << 6
 _WHOLE_COPY_CAPABILITY_BIT = 1 << 8
-_RNG_SEMANTIC_EPOCH = 3
+_RNG_SEMANTIC_EPOCH = RNG_SEMANTIC_EPOCH_V4
 _HEADER_NEXT_ABSOLUTE_TICK = 1
 _HEADER_BIRTH_CAPABILITY_COUNTER = 10
 _HEADER_MUTATION_CAPABILITY_COUNTER = 11
@@ -111,6 +120,7 @@ _HEADER_BIRTH_COUNT = 15
 _HEADER_MUTATION_COUNT = 17
 _HEADER_RECOMBINATION_COUNT = 18
 _MASK32 = 0xFFFFFFFF
+_MASK64 = 0xFFFFFFFFFFFFFFFF
 _PHILOX_MULTIPLIER_0 = 0xD2511F53
 _PHILOX_MULTIPLIER_1 = 0xCD9E8D57
 _PHILOX_WEYL_0 = 0x9E3779B9
@@ -306,9 +316,13 @@ def _validate_native_state_header(
     return words
 
 
-def _rotate_left32(value: int, shift: int) -> int:
-    value &= _MASK32
-    return ((value << shift) | (value >> (32 - shift))) & _MASK32
+def _simulation_stream_key(
+    seed: int, stream: int, absolute_tick: int, owner: int = 0
+) -> tuple[int, int]:
+    tag = (_RNG_SEMANTIC_EPOCH << 32) | owner
+    seeded = _splitmix64(seed ^ _splitmix64(tag))
+    key = _splitmix64(absolute_tick ^ _splitmix64(stream ^ seeded))
+    return key & _MASK32, key >> 32
 
 
 def _native_rng_tick_key(
@@ -330,36 +344,8 @@ def _native_rng_tick_key(
         expected_next_tick=absolute_tick,
         field="native pre-dispatch state",
     )
-    rng_key = words[13]
-    key_low = rng_key & _MASK32
-    key_high = (rng_key >> 32) & _MASK32
-    uid_low = int(world_uid) & _MASK32
-    uid_high = (int(world_uid) >> 32) & _MASK32
-    tick_low = int(absolute_tick) & _MASK32
-    tick_high = (int(absolute_tick) >> 32) & _MASK32
-    first = (
-        key_low
-        ^ _rotate_left32(key_high, 7)
-        ^ _rotate_left32(uid_low, 13)
-        ^ _rotate_left32(uid_high, 23)
-        ^ _rotate_left32(tick_low, 3)
-        ^ _rotate_left32(tick_high, 17)
-        ^ 0x9E3779B9
-        ^ _RNG_SEMANTIC_EPOCH
-    ) & _MASK32
-    second = (
-        key_high
-        ^ _rotate_left32(key_low, 11)
-        ^ _rotate_left32(uid_high, 5)
-        ^ _rotate_left32(uid_low, 19)
-        ^ _rotate_left32(tick_high, 29)
-        ^ _rotate_left32(tick_low, 9)
-        ^ 0xBB67AE85
-    ) & _MASK32
-    first = (first + _rotate_left32(second, 15)) & _MASK32
-    second = (second ^ _rotate_left32(first, 21)) & _MASK32
-    first = (first + _rotate_left32(second, 9)) & _MASK32
-    return first, second
+    # Dense scalar capture uses ordinary world streams (owner zero).
+    return _simulation_stream_key(words[13], world_uid, absolute_tick)
 
 
 def _native_rng_address_counter(
@@ -370,43 +356,10 @@ def _native_rng_address_counter(
 ) -> tuple[int, int, int, int]:
     """Mirror the native four-word counter address construction."""
 
-    domain_low = int(domain) & _MASK32
-    domain_high = (int(domain) >> 32) & _MASK32
-    subject_low = int(subject) & _MASK32
-    subject_high = (int(subject) >> 32) & _MASK32
-    operation_low = int(operation) & _MASK32
-    operation_high = (int(operation) >> 32) & _MASK32
-    draw_low = int(draw) & _MASK32
-    draw_high = (int(draw) >> 32) & _MASK32
+    address = domain ^ _splitmix64(draw ^ _splitmix64(operation))
     return (
-        (
-            subject_low
-            ^ _rotate_left32(domain_high, 5)
-            ^ _rotate_left32(operation_low, 17)
-            ^ _rotate_left32(draw_high, 27)
-        )
-        & _MASK32,
-        (
-            subject_high
-            ^ _rotate_left32(domain_low, 7)
-            ^ _rotate_left32(operation_high, 19)
-            ^ _rotate_left32(draw_low, 29)
-        )
-        & _MASK32,
-        (
-            domain_low
-            ^ _rotate_left32(subject_high, 11)
-            ^ _rotate_left32(operation_low, 23)
-            ^ _rotate_left32(draw_high, 3)
-        )
-        & _MASK32,
-        (
-            domain_high
-            ^ _rotate_left32(subject_low, 13)
-            ^ _rotate_left32(operation_high, 25)
-            ^ _rotate_left32(draw_low, 5)
-        )
-        & _MASK32,
+        subject & _MASK32, (subject >> 32) & _MASK32,
+        address & _MASK32, (address >> 32) & _MASK32,
     )
 
 
@@ -618,11 +571,25 @@ def _reconstruct_child_pre_mutation_genome(
         child, field="native child"
     )
 
-    tick_key = _native_rng_tick_key(
-        state_before,
-        world_uid=world_uid,
-        absolute_tick=absolute_tick,
-    )
+    if "seed_task_environment" in native_control:
+        stream = native_control["seed_task_environment"]
+
+        def projected_key(name: str) -> tuple[int, int]:
+            return _simulation_stream_key(
+                native_control[name], stream, absolute_tick,
+                NATIVE_WORLD_CONTROL_FIELDS_V1.index(name),
+            )
+
+        recombination_key = projected_key("seed_policy")
+        mutation_key = projected_key("seed_mutation")
+        threshold = native_control["mutation_threshold_u16"]
+        step = native_control["mutation_step"]
+    else:
+        recombination_key = mutation_key = _native_rng_tick_key(
+            state_before, world_uid=world_uid, absolute_tick=absolute_tick,
+        )
+        threshold = _MUTATION_THRESHOLD
+        step = 1
     recombination_enabled = bool(mask & _RECOMBINATION_CAPABILITY_BIT)
     whole_copy = bool(mask & _WHOLE_COPY_CAPABILITY_BIT)
     if recombination_enabled and whole_copy:
@@ -632,7 +599,7 @@ def _reconstruct_child_pre_mutation_genome(
     for block in range(_RECOMBINATION_BLOCKS):
         recombination = (
             _native_child_recombination_bits(
-                tick_key,
+                recombination_key,
                 child_id=child_id,
                 parent_a_id=parent_a_id,
                 parent_b_id=parent_b_id,
@@ -676,21 +643,21 @@ def _reconstruct_child_pre_mutation_genome(
     for linked_locus in range(_LINKED_LOCI):
         if mutation_enabled:
             draws = _native_child_mutation_draws(
-                tick_key,
+                mutation_key,
                 child_id=child_id,
                 linked_locus=linked_locus,
             )
         else:
             draws = (0, 0)
         for haplotype, draw in enumerate(draws):
-            if not mutation_enabled or (draw & 0xFFFF) >= _MUTATION_THRESHOLD:
+            if not mutation_enabled or (draw & 0xFFFF) >= threshold:
                 continue
+            requested_delta = step if ((draw >> 16) & 1) != 0 else -step
             if linked_locus < _POLICY_LOCI_PER_HAPLOTYPE:
                 index = haplotype * _POLICY_LOCI_PER_HAPLOTYPE + linked_locus
                 pre_value = expected_policy[index]
                 post_value = _clamp_i8(
-                    pre_value
-                    + (1 if ((draw >> 16) & 1) != 0 else -1)
+                    pre_value + requested_delta
                 )
                 expected_policy[index] = post_value
                 region = 0
@@ -699,14 +666,12 @@ def _reconstruct_child_pre_mutation_genome(
                 index = haplotype * _TRAIT_LOCI_PER_HAPLOTYPE + trait_locus
                 pre_value = expected_trait[index]
                 post_value = _clamp_i16(
-                    pre_value
-                    + (1 if ((draw >> 16) & 1) != 0 else -1)
+                    pre_value + requested_delta
                 )
                 expected_trait[index] = post_value
                 region = 1
             saturated_noop = post_value == pre_value
             accepted_draw_count += 1
-            requested_delta = 1 if ((draw >> 16) & 1) != 0 else -1
             # ``post_value - pre_value`` is the applied/effective delta.  Keep
             # the requested direction as a separate field so a saturated
             # accepted draw remains truthful rather than looking unattempted.
@@ -1096,6 +1061,12 @@ def build_native_cuda_v2_observation_outputs_v1(
             raise ValueError(
                 "science cells disagree on the applied native control receipt"
             )
+    start_tick = capture.start_next_absolute_tick
+    end_tick = capture.end_next_absolute_tick
+    detached_table = getattr(capture, "applied_world_controls", None)
+    projected_rows = None if detached_table is None else detached_table.tolist()
+    if projected_rows is not None and len(projected_rows) != len(dispatch.world_uids):
+        raise ValueError("native world-control readback has the wrong batch extent")
     actions_ids = capture.action_agent_ids.tolist()
     actions = capture.action_values.tolist()
     birth_child_ids = capture.birth_child_ids.tolist()
@@ -1122,10 +1093,23 @@ def build_native_cuda_v2_observation_outputs_v1(
         if cell_id is None:
             raise ValueError(f"no semantic cell is bound to CUDA world UID {world_uid}")
         cell = world_cells[cell_id]
+        replay_control = resolved_native_control
+        projection = cell.get("native_world_control")
+        if (projection is None) != (projected_rows is None):
+            raise ValueError("native world-control readback and cell binding disagree")
+        if projection is not None:
+            # The scalar compatibility receipt has one key and one mutation
+            # law. A projected world uses two separate seed owners for
+            # inheritance and mutation, and may switch thresholds each tick.
+            native_world = _NativeWorldRuntimeRowV1.from_dict(projection)
+            row = projected_rows[world_index]
+            if any(type(word) is not int for word in row) or (
+                tuple(row) != _runtime_row(native_world, start_tick)
+            ):
+                raise ValueError("native world-control readback differs from the scheduled row")
+            replay_control = dict(zip(NATIVE_WORLD_CONTROL_FIELDS_V1, row, strict=True))
         before = _world_segment(state_before_raw, world_index=world_index)
         after = _world_segment(state_after_raw, world_index=world_index)
-        start_tick = capture.start_next_absolute_tick
-        end_tick = capture.end_next_absolute_tick
         before_sha = _digest_bytes(before[:_CANONICAL_STATE_BYTES])
         after_sha = _digest_bytes(after[:_CANONICAL_STATE_BYTES])
         agent_snapshot_requested = _observation_requested(
@@ -1184,7 +1168,7 @@ def build_native_cuda_v2_observation_outputs_v1(
             )
         native_pre_header: tuple[int, ...] | None = None
         native_post_header: tuple[int, ...] | None = None
-        if resolved_native_control is not None and (
+        if replay_control is not None and (
             provenance_requested or world_birth_count
         ):
             native_pre_header = _validate_native_state_header(
@@ -1199,6 +1183,16 @@ def build_native_cuda_v2_observation_outputs_v1(
                 expected_next_tick=end_tick,
                 field="native post-dispatch state",
             )
+            expected_tags = projected_seed_tags_v2(
+                projected_rows[world_index] if projection is not None else None
+            )
+            if (
+                native_pre_header[22:24] != expected_tags
+                or native_post_header[22:24] != expected_tags
+                or native_pre_header[13] != native_post_header[13]
+                or (projection is not None and native_pre_header[13] != projected_rows[world_index][21])
+            ):
+                raise ValueError("native state RNG owner tags disagree with replay controls")
             birth_count_delta = (
                 native_post_header[_HEADER_BIRTH_COUNT]
                 - native_pre_header[_HEADER_BIRTH_COUNT]
@@ -1209,7 +1203,7 @@ def build_native_cuda_v2_observation_outputs_v1(
             )
             expected_recombination_count = (
                 world_birth_count * _RECOMBINATION_BLOCKS
-                if resolved_native_control.get("capability_mask", 0)
+                if replay_control.get("capability_mask", 0)
                 & _RECOMBINATION_CAPABILITY_BIT
                 else 0
             )
@@ -1231,7 +1225,7 @@ def build_native_cuda_v2_observation_outputs_v1(
                     "native birth/recombination counter delta differs from "
                     "captured birth count or applied capability mask"
                 )
-        if provenance_requested and resolved_native_control is not None:
+        if provenance_requested and replay_control is not None:
             assert native_pre_header is not None and native_post_header is not None
             expected_mutation_count = sum(
                 int(mutation_counts[world_index][0][rank])
@@ -1252,7 +1246,7 @@ def build_native_cuda_v2_observation_outputs_v1(
                 raise ValueError(
                     "native mutation counter delta differs from captured accepted draws"
                 )
-        if provenance_requested and world_birth_count and resolved_native_control is None:
+        if provenance_requested and world_birth_count and replay_control is None:
             raise ValueError(
                 "native birth provenance requires the applied native control receipt"
             )
@@ -1332,6 +1326,9 @@ def build_native_cuda_v2_observation_outputs_v1(
                         "control_bindings", {}
                     ),
                     "applied_native_control": resolved_native_control,
+                    **({} if projection is None else {
+                        "native_world_control_digest": native_world.control_digest,
+                    }),
                 }
             ),
             "continuation_parent_execution_identity": None,
@@ -1624,7 +1621,7 @@ def build_native_cuda_v2_observation_outputs_v1(
             pre_mutation_genome = child_genome
             reconstruction: _NativeGenomeReconstruction | None = None
             if provenance_requested:
-                if resolved_native_control is None:
+                if replay_control is None:
                     raise ValueError(
                         "native birth/mutation provenance unavailable: applied native "
                         "control receipt is required for exact reconstruction"
@@ -1640,7 +1637,7 @@ def build_native_cuda_v2_observation_outputs_v1(
                     parent_a=parent_a_agent,
                     parent_b=parent_b_agent,
                     child=child_state,
-                    native_control=resolved_native_control,
+                    native_control=replay_control,
                     native_mutation_count=mutation_count,
                 )
                 pre_mutation_genome = reconstruction.pre_state_id

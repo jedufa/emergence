@@ -1343,54 +1343,8 @@ def _build_metadata(
     inheritance_metadata = inheritance_checkpoint_metadata(sim_cfg) or None
     authoritative_state_identity = _authoritative_state_checkpoint_identity_v1()
 
-    # Deterministic checkpoint_id: hash of determinism-critical identifiers + hashes
-    ckpt_material = {
-        "schema_version": SCHEMA_VERSION,
-        "generation_index": int(generation_index),
-        "branch_id": branch_id,
-        "campaign_id": campaign_id,
-        "code_commit_hash": commit,
-        "python_version": py_ver,
-        "numpy_version": np_ver,
-        "torch_version": torch_ver,
-        "world_hash": world_hash,
-        "population_hash": population_hash,
-        "rng_snapshot_hash": rng_snapshot_hash,
-        "event_log_hash": event_log_hash,
-        "wal_hash": wal_hash,
-        "runner_state_hash": runner_state_hash,
-        "bank_state_hash": bank_state_hash,
-        "resident_runtime_state_hash": resident_runtime_state_hash,
-        "native_runtime_checkpoint_hash": native_runtime_checkpoint_hash,
-        AUTHORITATIVE_STATE_CHECKPOINT_METADATA_FIELD: (
-            authoritative_state_identity
-        ),
-        "capacity_epoch_metadata": capacity_epoch_metadata,
-        "structural_identity_metadata": structural_identity_metadata,
-    }
-    if bool(structural_live_modules_metadata["enabled"]):
-        ckpt_material["structural_live_modules_metadata"] = structural_live_modules_metadata
-    if routing_enabled:
-        ckpt_material["structural_observation_routing_metadata"] = structural_observation_routing_metadata
-    if output_routing_enabled:
-        ckpt_material["structural_output_routing_metadata"] = structural_output_routing_metadata
-    if structural_development_enabled:
-        ckpt_material["structural_development_metadata"] = structural_development_metadata
-    if structural_gated_recurrent_metadata is not None:
-        ckpt_material["structural_gated_recurrent_metadata"] = structural_gated_recurrent_metadata
-    if structural_sustainable_growth_metadata is not None:
-        ckpt_material["structural_sustainable_growth_metadata"] = (
-            structural_sustainable_growth_metadata
-        )
-    # Deliberately omit this key for the legacy profile.  This preserves the
-    # exact pre-RECOMB-1 checkpoint identifier material.
-    if inheritance_metadata is not None:
-        ckpt_material["inheritance_metadata"] = inheritance_metadata
-    checkpoint_id = hashlib.sha256(canonical_json_bytes(ckpt_material)).hexdigest()
-
     meta: Dict[str, Any] = {
         "schema_version": SCHEMA_VERSION,
-        "checkpoint_id": checkpoint_id,
         "generation_index": int(generation_index),
         "branch_id": branch_id,
         "campaign_id": campaign_id,
@@ -1442,7 +1396,55 @@ def _build_metadata(
         except Exception:
             meta["weights_info"] = str(weights_info)
 
+    meta["checkpoint_id"] = _bundle_checkpoint_id(meta)
     return meta
+
+
+def _bundle_checkpoint_id(meta: Mapping[str, Any]) -> str:
+    """Reconstruct the writer's deterministic v2 identifier, including the WAL.
+
+    Keep the historical wire format. Optional profiles are absent from legacy
+    identifiers and the native projection envelope has its own outer digest.
+    """
+    material = {
+        key: meta[key]
+        for key in (
+            "schema_version", "generation_index", "branch_id", "campaign_id",
+            "code_commit_hash", "python_version", "numpy_version", "torch_version",
+            "world_hash", "population_hash", "rng_snapshot_hash", "event_log_hash",
+            "wal_hash", "runner_state_hash", "bank_state_hash",
+            "resident_runtime_state_hash", "native_runtime_checkpoint_hash",
+        )
+    }
+    if AUTHORITATIVE_STATE_CHECKPOINT_METADATA_FIELD in meta:
+        material[AUTHORITATIVE_STATE_CHECKPOINT_METADATA_FIELD] = meta[
+            AUTHORITATIVE_STATE_CHECKPOINT_METADATA_FIELD
+        ]
+    material["capacity_epoch_metadata"] = meta.get("capacity_epoch")
+    material["structural_identity_metadata"] = meta["structural_identity"]
+    if meta.get("structural_live_modules_enable"):
+        material["structural_live_modules_metadata"] = {
+            "enabled": True,
+            "profile": meta["structural_live_modules_profile"],
+            "schema_version": meta["structural_live_modules_schema_version"],
+            "migration_rng_draws": 0,
+        }
+    for key in (
+        "structural_observation_routing", "structural_output_routing",
+        "structural_development", "structural_gated_recurrent",
+        "structural_sustainable_growth", "inheritance",
+    ):
+        if key in meta:
+            material[key + "_metadata"] = meta[key]
+    base = _sha256_bytes(canonical_json_bytes(material))
+    if "architecture_b_projection_save_schema_version" not in meta:
+        return base
+    return _sha256_bytes(canonical_json_bytes_lossless({
+        "base_checkpoint_id": base,
+        "source_projection_sha256": meta["source_projection_sha256"],
+        "architecture_b_identity_sha256": meta["architecture_b_identity_sha256"],
+        "observer_continuation_sha256": meta["observer_continuation_sha256"],
+    }))
 
 
 def validate_inheritance_checkpoint_compatibility(sim: Any, payload: Dict[str, Any]) -> None:
@@ -3880,9 +3882,15 @@ def _fsync_directory(path: str, *, context: str) -> None:
             os.close(descriptor)
 
 
+def _checkpoint_walk_failure(error: OSError) -> None:
+    # os.walk otherwise skips unreadable directories during the durability pass.
+    raise CheckpointStrictError("could not enumerate staged checkpoint") from error
+
+
 def _fsync_staged_directory_tree(staged_bundle_dir: str) -> None:
     for current, directories, _files in os.walk(
         staged_bundle_dir,
+        onerror=_checkpoint_walk_failure,
         topdown=False,
         followlinks=False,
     ):
@@ -4030,7 +4038,9 @@ def _publish_directory_absent(source: str, destination: str) -> None:
 
 def _publish_durable_checkpoint_directory(source: str, destination: str) -> None:
     """Flush staged files and atomically publish a complete checkpoint."""
-    for current, _dirs, files in os.walk(source, followlinks=False):
+    for current, _dirs, files in os.walk(
+        source, followlinks=False, onerror=_checkpoint_walk_failure
+    ):
         for name in sorted(files):
             path = os.path.join(current, name)
             if os.path.islink(path):
@@ -4056,6 +4066,43 @@ def _publish_durable_checkpoint_directory(source: str, destination: str) -> None
         _rm_tree_best_effort(source)
 
 
+def _recover_legacy_staging_paths(destination: str) -> None:
+    """Recover an interrupted historical writer without deleting its evidence.
+
+    New writers use unique staging directories. A historical .previous may
+    contain the sole good copy. Validate it before promotion, and only retire
+    old staging names once a complete final exists. Never follow sibling links.
+    """
+    import tempfile
+
+    previous = destination + ".previous"
+    staging = destination + ".tmp"
+    if not any(os.path.lexists(path) for path in (previous, staging)):
+        return
+    for path in (destination, previous, staging):
+        if os.path.lexists(path) and (os.path.islink(path) or not os.path.isdir(path)):
+            raise CheckpointStrictError(f"unsafe legacy checkpoint transaction path: {path}")
+    parent = os.path.dirname(destination)
+    if os.path.exists(destination):
+        checkpoint_bundle_v2_load(destination, strict=True)
+    elif os.path.exists(previous):
+        checkpoint_bundle_v2_load(previous, strict=True)
+        _publish_directory_absent(previous, destination)
+        _fsync_directory(parent, context="legacy recovery parent")
+    else:
+        return
+
+    pending = [path for path in (previous, staging) if os.path.exists(path)]
+    if pending:
+        retained = tempfile.mkdtemp(
+            prefix=f".{os.path.basename(destination)}.recovered-", dir=parent
+        )
+        for path in pending:
+            _publish_directory_absent(path, os.path.join(retained, os.path.basename(path)))
+        _fsync_directory(retained, context="legacy recovery directory")
+        _fsync_directory(parent, context="legacy recovery parent")
+
+
 def _serialize_checkpoint_bundle_v2_transaction(
     sim: Any,
     *,
@@ -4071,11 +4118,9 @@ def _serialize_checkpoint_bundle_v2_transaction(
     bdir = os.path.abspath(str(bundle_dir))
     import tempfile
 
-    previous = bdir + ".previous"
     projection_input_mode = native_checkpoint_projection is not None
-    if not projection_input_mode and not os.path.lexists(bdir) and os.path.isdir(previous):
-        # Recover an interrupted publication by a historical writer.
-        _publish_directory_absent(previous, bdir)
+    if not projection_input_mode:
+        _recover_legacy_staging_paths(bdir)
     publication_parent = os.path.dirname(bdir)
     os.makedirs(publication_parent, exist_ok=True)
     tmp = tempfile.mkdtemp(prefix=f".{os.path.basename(bdir)}.tmp-", dir=publication_parent)
@@ -4099,6 +4144,8 @@ def _serialize_checkpoint_bundle_v2_transaction(
     native_authority = projection_input_mode or getattr(sim, "_native_eiel_engine", None) is not None
     try:
         serialize_started = time.perf_counter()
+        if native_authority and getattr(getattr(sim, "env", None), "spatial_droughts_enable", False):
+            raise CheckpointStrictError("native projections cannot preserve spatial drought state")
         if native_authority:
             if projection_input_mode:
                 assert native_checkpoint_projection is not None
@@ -4350,20 +4397,7 @@ def _serialize_checkpoint_bundle_v2_transaction(
                         ],
                     }
                 )
-                meta_obj["checkpoint_id"] = hashlib.sha256(
-                    canonical_json_bytes_lossless(
-                        {
-                            "base_checkpoint_id": meta_obj["checkpoint_id"],
-                            "source_projection_sha256": source_projection_sha256,
-                            "architecture_b_identity_sha256": completion_context[
-                                "architecture_b_identity_sha256"
-                            ],
-                            "observer_continuation_sha256": completion_context[
-                                "observer_continuation_sha256"
-                            ],
-                        }
-                    )
-                ).hexdigest()
+                meta_obj["checkpoint_id"] = _bundle_checkpoint_id(meta_obj)
             compatibility_payloads = {
                 "world": world_obj,
                 "population": pop_obj,
@@ -4604,6 +4638,10 @@ def checkpoint_bundle_v2_save(
     -------
     str: final bundle_dir path (absolute).
     """
+    if type(generation_index) is not int or generation_index < 0:
+        raise CheckpointStrictError("generation_index must be a nonnegative integer")
+    if type(strict_replay_mode) is not bool:
+        raise CheckpointStrictError("strict_replay_mode must be bool")
     bdir = os.path.abspath(str(bundle_dir))
     _perf, native_authority = _serialize_checkpoint_bundle_v2_transaction(
         sim,
@@ -4860,6 +4898,7 @@ def checkpoint_bundle_v2_load(
     *,
     strict: bool = True,
     expected_commit_hash: Optional[str] = None,
+    expected_wal_hash: Optional[str] = None,
     required_bundle_kind: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Load a Checkpoint Bundle v2 from disk.
@@ -4871,7 +4910,10 @@ def checkpoint_bundle_v2_load(
     strict:
         If True, enforce strict compatibility and hash requirements.
     expected_commit_hash:
-        If provided, commit mismatch is rejected when metadata.strict_replay_mode=True.
+        Reject a mismatch on strict load, regardless of metadata.strict_replay_mode.
+    expected_wal_hash:
+        Optional digest of the original WAL from an independent source. The
+        external WAL directory is not part of a portable checkpoint bundle.
     required_bundle_kind:
         Require a non-downgradable public bundle kind. Architecture B resume
         callers must pass ``ARCHITECTURE_B_BUNDLE_KIND`` with ``strict=True``.
@@ -4921,14 +4963,9 @@ def checkpoint_bundle_v2_load(
             "population.json",
             "rng_snapshot_v2.json",
             "control_plane.json",
-            # Determinism-critical metrics internal state (required when strict_replay_mode=True).
-            "metrics_state.json" if meta.get("strict_replay_mode", False) else "__optional__",
+            "metrics_state.json",
             "events_hash.txt",
         ]
-
-        # Remove optional placeholder.
-        required_files = [fn for fn in required_files if fn != "__optional__"]
-
         if meta.get("runner_state_hash"):
             required_files.append("runner_state.json")
         if meta.get("bank_state_hash"):
@@ -4937,8 +4974,6 @@ def checkpoint_bundle_v2_load(
             required_files.append("resident_runtime_state_v2.json")
         if meta.get("native_runtime_checkpoint_hash"):
             required_native_runtime_checkpoint_projection = True
-        if meta.get("metrics_state_hash"):
-            required_files.append("metrics_state.json")
         if str(meta.get("checkpoint_authority_schema_version", "") or "") == NATIVE_SINGLE_PROJECTION_AUTHORITY:
             required_files.extend(
                 [
@@ -4986,13 +5021,21 @@ def checkpoint_bundle_v2_load(
     if str(meta.get("schema_version")) != SCHEMA_VERSION:
         raise CheckpointSchemaError(f"unsupported schema_version: {meta.get('schema_version')}")
 
-    # Commit mismatch gate (strict replay only)
-    if strict and bool(meta.get("strict_replay_mode", False)):
-        exp = str(expected_commit_hash or "").strip() if expected_commit_hash is not None else ""
-        if exp:
-            got = str(meta.get("code_commit_hash", "") or "")
-            if got != exp:
+    if strict:
+        for key in ("python_version", "numpy_version", "torch_version"):
+            version = meta[key]
+            if not isinstance(version, str) or version.strip().lower() in {"", "unknown"}:
+                raise CheckpointStrictError(f"invalid metadata.{key}")
+        if expected_commit_hash is not None:
+            exp = str(expected_commit_hash).strip()
+            got = meta.get("code_commit_hash")
+            if not exp or exp.lower() == "unknown" or got != exp:
                 raise CheckpointStrictError(f"commit mismatch (strict): expected {exp} got {got}")
+
+    if expected_wal_hash is not None:
+        _strict_lowercase_sha256(expected_wal_hash, "expected_wal_hash")
+        if expected_wal_hash != meta.get("wal_hash"):
+            raise CheckpointStrictError("WAL digest mismatch with expected_wal_hash")
 
     # Environment mismatch gate (strict replay only)
     # If strict_replay_mode=True, the checkpoint asserts the environment must match.
@@ -5064,16 +5107,26 @@ def checkpoint_bundle_v2_load(
     except Exception:
         events_hash_txt = ""
 
-        # Strict: events_hash.txt must match metadata.event_log_hash
+    # Strict: events_hash.txt must match metadata.event_log_hash
     if strict:
         mh = str(meta.get("event_log_hash", "") or "")
         if not events_hash_txt or events_hash_txt != mh:
             raise CheckpointStrictError(f"events_hash.txt mismatch: metadata={mh} file={events_hash_txt}")
 
-# Strict required hashes presence
     if strict:
-        for k in ["population_hash", "world_hash", "rng_snapshot_hash", "event_log_hash", "wal_hash", "control_plane_hash"]:
+        for k in (
+            "checkpoint_id", "population_hash", "world_hash", "rng_snapshot_hash",
+            "event_log_hash", "wal_hash", "control_plane_hash", "metrics_state_hash",
+        ):
             _strict_lowercase_sha256(meta.get(k), f"metadata.{k}")
+        for key, path in (
+            ("runner_state_hash", runner_state_p),
+            ("bank_state_hash", bank_state_p),
+            ("resident_runtime_state_hash", resident_runtime_state_p),
+            ("native_runtime_checkpoint_hash", native_runtime_checkpoint_p),
+        ):
+            if os.path.exists(path):
+                _strict_lowercase_sha256(meta.get(key), f"metadata.{key}")
         payload_hash_specs = (
             ("world_hash", "world", world, canonical_json_bytes),
             ("population_hash", "population", pop, canonical_json_bytes),
@@ -5106,10 +5159,21 @@ def checkpoint_bundle_v2_load(
                     f"{payload_name} hash mismatch: "
                     f"metadata={expected_hash} file={computed_hash}"
                 )
-        _decode_python_random_state(rng)
+        if meta.get("checkpoint_authority_schema_version") == NATIVE_SINGLE_PROJECTION_AUTHORITY:
+            _decode_python_random_state(rng)
+        else:
+            _check_rng_generation(rng, meta["generation_index"])
+            _decode_global_rng_states(rng)
+        if "spatial_droughts" in world:
+            from simulation.checkpoint_droughts import decode_droughts
+
+            try:
+                decode_droughts(world["spatial_droughts"])
+            except (TypeError, KeyError, ValueError, OverflowError) as error:
+                raise CheckpointStrictError(f"invalid spatial drought state: {error}") from error
         _verify_bundle_weights(os.path.join(bdir, "weights"), pop)
-        if "_Hmem" in bank_state:
-            _decode_checkpoint_hidden_memory(bank_state["_Hmem"])
+        if os.path.exists(bank_state_p):
+            _validated_bank_memory(bank_state)
         _validate_canonical_checkpoint_storage_manifest(
             meta,
             native_runtime_checkpoint,
@@ -5128,6 +5192,8 @@ def checkpoint_bundle_v2_load(
                 "native checkpoint bundle Architecture B authority metadata marker is invalid"
             )
         if str(meta.get("checkpoint_authority_schema_version", "") or "") == NATIVE_SINGLE_PROJECTION_AUTHORITY:
+            if meta["wal_hash"] != _sha256_bytes(b"native_projection_wal_diagnostic_only"):
+                raise CheckpointStrictError("invalid native diagnostic wal_hash")
             projection, source_digest = _validate_native_authority_sidecar(
                 native_runtime_checkpoint,
                 generation_index=int(meta.get("generation_index", 0) or 0),
@@ -5247,6 +5313,14 @@ def checkpoint_bundle_v2_load(
                 raise CheckpointStrictError(
                     "native checkpoint bundle coherence report contradicts recomputed authority"
                 )
+
+        # Check after the individual payloads for precise diagnostics.
+        try:
+            identifier = _bundle_checkpoint_id(meta)
+        except KeyError as error:
+            raise CheckpointStrictError(f"missing checkpoint identity field: {error}") from error
+        if identifier != meta["checkpoint_id"]:
+            raise CheckpointStrictError("checkpoint_id mismatch (including wal_hash)")
 
     payload = {
         "metadata": meta,
@@ -6519,11 +6593,63 @@ def checkpoint_bundle_v2_apply(
                     f"reasons={sorted(set(sustainable_growth_lane_reasons))!r}"
                 )
 
+    # Keep one rollback boundary open through bank repair, RNG installation
+    # and final verification. A successful world install alone is insufficient.
+    # This boundary owns Python state, not opaque native services or file I/O.
+    owners = _runner_targets(sim)
+    for target in list(owners):
+        for name in (
+            "env", "pop", "sim_cfg", "control_plane", "logger",
+            "_phase_e_metrics_engine", "_phase_e_failure_taxonomy_engine",
+        ):
+            owner = getattr(target, name, None)
+            if owner is not None and all(owner is not old for old in owners):
+                owners.append(owner)
+    snapshots = [
+        (owner, _snapshot_checkpoint_object(owner))
+        for owner in owners if hasattr(owner, "__dict__")
+    ]
+    # Rehydrating policies can touch global RNGs before the last restore.
+    # Capture those separately from manager and owner generators above.
+    globals_before = _export_rng_snapshot(None, generation_index=0)
+    try:
+        _install_validated_checkpoint_bundle_v2(
+            sim, payload, meta=meta, restore_rng=restore_rng,
+            native_runtime_extension_path=native_runtime_extension_path,
+        )
+    except BaseException as error:
+        failed = []
+        for owner, snapshot in reversed(snapshots):
+            try:
+                _restore_checkpoint_object(owner, snapshot)
+            except Exception:
+                failed.append(type(owner).__name__)
+        try:
+            _apply_rng_snapshot(None, globals_before)
+        except Exception:
+            failed.append("global RNG")
+        if failed:
+            raise CheckpointStrictError(
+                f"checkpoint installation and rollback failed for {failed}"
+            ) from error
+        raise
+
+
+def _install_validated_checkpoint_bundle_v2(
+    sim: Any,
+    payload: Dict[str, Any],
+    *,
+    meta: Dict[str, Any],
+    restore_rng: bool,
+    native_runtime_extension_path: str | os.PathLike[str] | None,
+) -> None:
     native_authority_bundle = (
         str(meta.get("checkpoint_authority_schema_version", "") or "")
         == NATIVE_SINGLE_PROJECTION_AUTHORITY
     )
     if native_authority_bundle:
+        if getattr(getattr(sim, "env", None), "spatial_droughts_enable", False):
+            raise CheckpointStrictError("native projection lacks spatial drought state")
         # Native-authority bundles intentionally contain no independent legacy
         # trajectory state. Apply route-neutral control/metrics state, then let
         # the single projection own either native restore or strict reference
@@ -6555,9 +6681,13 @@ def checkpoint_bundle_v2_apply(
         }
         setattr(sim, "_resident_runtime_state_v2_apply_verification", verification)
         return
+    if restore_rng:
+        rng = payload.get("rng_snapshot_v2", {})
+        _check_rng_generation(rng, meta.get("generation_index"))
+        _decode_global_rng_states(rng)
     bank_state = payload.get("bank_state") or {}
-    if "_Hmem" in bank_state:
-        _decode_checkpoint_hidden_memory(bank_state["_Hmem"])
+    if "_Hmem" in bank_state or meta.get("bank_state_hash"):
+        _validated_bank_memory(bank_state)
     normalized_world = _normalize_checkpoint_world_authority(
         sim,
         payload.get("world", {}),
@@ -6569,6 +6699,7 @@ def checkpoint_bundle_v2_apply(
         population=payload.get("population", {}),
         resident=payload.get("resident_runtime_state_v2", {}) or {},
         weights_dir=str(payload.get("weights_dir", "")),
+        outer_transaction=True,
     )
 
     # Phase 3 determinism: preserve checkpoint agent.slot mapping.
@@ -6739,6 +6870,8 @@ def checkpoint_bundle_v2_apply(
 
 
 
+    except CheckpointStrictError:
+        raise
     except Exception:
         pass
 
@@ -6860,21 +6993,23 @@ def checkpoint_bundle_v2_apply(
     # boundary RNG snapshot is taken. If envsync were to draw RNG (it
     # should not, but we do not assume), restoring RNG first could allow
     # a hidden drift on resume.
-    _did_post_apply_envsync = False
-    try:
-        sync_fn = getattr(sim, "_sync_env_with_population", None)
-        if callable(sync_fn):
+    sync_fn = getattr(sim, "_sync_env_with_population", None)
+    if callable(sync_fn):
+        try:
             sync_fn()
-            _did_post_apply_envsync = True
-    except Exception:
-        _did_post_apply_envsync = False
+        except Exception as error:
+            raise CheckpointStrictError("checkpoint environment reconciliation failed") from error
 
     # Restore RNG snapshot as the final step (prevents boundary drift).
     if restore_rng:
-        try:
-            _apply_rng_snapshot(sim, payload.get("rng_snapshot_v2", {}))
-        except Exception:
-            pass
+        _apply_rng_snapshot(sim, payload.get("rng_snapshot_v2", {}))
+        # Never leave the previous owner's SafeBoundary fingerprint installed
+        # on a reused runner. Re-export the manager-only view used in the log.
+        capture = getattr(getattr(sim, "rng_manager", None), "capture_snapshot", None)
+        sim._last_safe_boundary_next_gen = meta["generation_index"]
+        sim._last_rng_snapshot_v2 = (
+            capture(generation_index=meta["generation_index"]) if callable(capture) else None
+        )
 
     # Optional trace fingerprint
     try:
@@ -6905,16 +7040,6 @@ def checkpoint_bundle_v2_apply(
     # Canonicalize runner drive arrays so boundary dump is comparable to fresh path.
     _canonicalize_runner_drive_arrays(sim)
 
-    # Reconcile env <-> population membership once post-apply if we did not
-    # already do so before restoring RNG.
-    try:
-        if not bool(_did_post_apply_envsync):
-            sync_fn = getattr(sim, "_sync_env_with_population", None)
-            if callable(sync_fn):
-                sync_fn()
-    except Exception:
-        pass
-
     # CXXWAVE1C: verify the resident checkpoint payload against the restored
     # authoritative runner state. This does not make resident state authoritative
     # yet; it establishes the exact parity gate required before doing so.
@@ -6940,6 +7065,8 @@ def checkpoint_bundle_v2_apply(
     except CheckpointStrictError:
         raise
     except Exception as exc:
+        if bool(int(os.environ.get("EIEL_RESIDENT_RUNTIME_STATE_V2_STRICT_APPLY_VERIFY", "0") or "0")):
+            raise CheckpointStrictError("resident_runtime_state_v2 verification failed") from exc
         try:
             setattr(
                 sim,
@@ -7190,14 +7317,23 @@ def _snapshot_checkpoint_object(obj: Any) -> Dict[str, Any]:
         for name, value in vars(obj).items()
         if isinstance(getattr(value, "_indices", None), dict)
     }
+    def _capture_nested(value: Any) -> Any:
+        import inspect
+
+        capture = value.capture_snapshot
+        if "generation_index" in inspect.signature(capture).parameters:
+            return capture(generation_index=int(getattr(obj, "_last_safe_boundary_next_gen", 0) or 0))
+        return capture()
+
     nested_rng_snapshots = {
-        name: copy.deepcopy(value.capture_snapshot())
+        name: copy.deepcopy(_capture_nested(value))
         for name, value in vars(obj).items()
         if callable(getattr(value, "capture_snapshot", None))
         and callable(getattr(value, "apply_snapshot_dict", None))
     }
     return {
         "values": values,
+        "references": dict(vars(obj)),
         "rng_states": rng_states,
         "nested_indices": nested_indices,
         "nested_rng_snapshots": nested_rng_snapshots,
@@ -7207,14 +7343,15 @@ def _snapshot_checkpoint_object(obj: Any) -> Dict[str, Any]:
 def _restore_checkpoint_object(obj: Any, snapshot: Dict[str, Any]) -> None:
     values = dict(snapshot["values"])
     for name, saved in tuple(values.items()):
-        current = getattr(obj, name, None)
+        current = snapshot["references"].get(name)
         if (
             isinstance(saved, np.ndarray)
             and isinstance(current, np.ndarray)
             and current.shape == saved.shape
             and current.dtype == saved.dtype
         ):
-            current[...] = saved
+            if current.flags.writeable:
+                current[...] = saved
             values[name] = current
         elif torch is not None and (
                 isinstance(saved, torch.Tensor)
@@ -7223,7 +7360,15 @@ def _restore_checkpoint_object(obj: Any, snapshot: Dict[str, Any]) -> None:
                 and current.dtype == saved.dtype
                 and current.device == saved.device
         ):
-            current.copy_(saved)
+            with torch.no_grad():
+                current.copy_(saved)
+            values[name] = current
+        elif type(current) is dict and type(saved) is dict:
+            current.clear()
+            current.update(saved)
+            values[name] = current
+        elif type(current) is list and type(saved) is list:
+            current[:] = saved
             values[name] = current
     for name in set(vars(obj)) - set(values):
         delattr(obj, name)
@@ -7236,18 +7381,18 @@ def _restore_checkpoint_object(obj: Any, snapshot: Dict[str, Any]) -> None:
             rng.setstate(copy.deepcopy(state))
         else:
             rng._set_state_hex(str(state))
-    for name, indices in dict(snapshot.get("nested_indices", {})).items():
-        target = getattr(obj, name, None)
-        target_indices = getattr(target, "_indices", None)
-        if isinstance(target_indices, dict):
-            target_indices.clear()
-            target_indices.update(indices)
     for name, rng_snapshot in dict(
         snapshot.get("nested_rng_snapshots", {})
     ).items():
         target = getattr(obj, name, None)
         if callable(getattr(target, "apply_snapshot_dict", None)):
             target.apply_snapshot_dict(copy.deepcopy(rng_snapshot))
+    for name, indices in dict(snapshot.get("nested_indices", {})).items():
+        target = getattr(obj, name, None)
+        target_indices = getattr(target, "_indices", None)
+        if isinstance(target_indices, dict):
+            target_indices.clear()
+            target_indices.update(indices)
 
 
 def _snapshot_python_checkpoint_install(sim: Any) -> Dict[str, Any]:
@@ -7284,14 +7429,16 @@ def _apply_python_checkpoint_transaction(
     population: Dict[str, Any],
     resident: Dict[str, Any],
     weights_dir: str,
+    outer_transaction: bool = False,
 ) -> None:
-    install_snapshot = _snapshot_python_checkpoint_install(sim)
+    install_snapshot = None if outer_transaction else _snapshot_python_checkpoint_install(sim)
     try:
         _apply_population(sim, population, weights_dir=weights_dir)
         _apply_world(sim, world)
         _apply_resident_environment_scalars(sim, resident)
     except BaseException:
-        _restore_python_checkpoint_install(sim, install_snapshot)
+        if install_snapshot is not None:
+            _restore_python_checkpoint_install(sim, install_snapshot)
         raise
 
 
@@ -7322,20 +7469,13 @@ def _export_env_rng_state(env: Any) -> Any:
 
 
 def _apply_env_rng_state(env: Any, state: Any) -> None:
-    """Restore environment RNG internal state if supported."""
     if state is None:
         return
-    rng = getattr(env, "rng", None)
-    if rng is None:
-        return
-    bitgen = getattr(rng, "bit_generator", None)
-    if bitgen is None:
-        return
     try:
-        bitgen.state = state
-    except Exception:
-        # Some generators may not allow assignment; treat as no-op to avoid crashing.
-        return
+        env.rng.bit_generator.state = state
+    except Exception as error:
+        raise CheckpointStrictError("environment RNG restore failed") from error
+
 
 def _export_world(sim: Any) -> Dict[str, Any]:
     env = getattr(sim, "env", None)
@@ -7368,6 +7508,14 @@ def _export_world(sim: Any) -> Dict[str, Any]:
         "rest_cost_mult": float(getattr(env, "rest_cost_mult", 1.0)),
         "env_rng_bitgen_state": _export_env_rng_state(env),
     }
+
+    if getattr(env, "spatial_droughts_enable", False):
+        from simulation.checkpoint_droughts import export_droughts
+
+        try:
+            out["spatial_droughts"] = export_droughts(env)
+        except (TypeError, KeyError, ValueError, OverflowError) as error:
+            raise CheckpointStrictError(f"invalid spatial drought state: {error}") from error
 
     if bool(getattr(env, "patch_world_enable", False)):
         from env.gridworld_pkg.patch_world import (
@@ -7459,7 +7607,7 @@ def _export_world(sim: Any) -> Dict[str, Any]:
     return out
 
 
-def _export_population_and_weights(sim: Any, *, weights_dir: str) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+def _export_population_and_weights(sim: Any, *, weights_dir: Optional[str]) -> Tuple[Dict[str, Any], Dict[str, Any]]:
     pop = getattr(sim, "pop", None)
     if pop is None:
         raise ValueError("sim.pop missing")
@@ -7492,9 +7640,16 @@ def _export_population_and_weights(sim: Any, *, weights_dir: str) -> Tuple[Dict[
             structural_development_enabled=structural_development_enabled,
             structural_development_sim_cfg=sim_cfg,
         )
-        weights_path = os.path.join(weights_dir, f"agent_{int(a.agent_id)}.bin")
-        _save_agent_weights(a, weights_path, obs_size=int(getattr(sim, "_obs_size", 0) or 0), n_actions=int(getattr(sim, "_out", 0) or 0))
-        ad["weights_sha256"] = _bundle_file_sha256(weights_path)
+        weights_path = (
+            os.path.join(weights_dir, f"agent_{int(a.agent_id)}.bin")
+            if weights_dir is not None else None
+        )
+        ad["weights_sha256"] = _save_agent_weights(
+            a,
+            weights_path,
+            obs_size=int(getattr(sim, "_obs_size", 0) or 0),
+            n_actions=int(getattr(sim, "_out", 0) or 0),
+        )
         agents.append(ad)
         weights_info["count"] += 1
 
@@ -7523,9 +7678,8 @@ def _export_population_and_weights(sim: Any, *, weights_dir: str) -> Tuple[Dict[
             elif hasattr(prng, "get_state"):
                 pop_rng_state = prng.get_state()
                 pop_rng_kind = "np_randomstate"
-    except Exception:
-        pop_rng_state = None
-        pop_rng_kind = None
+    except Exception as error:
+        raise CheckpointStrictError("population RNG capture failed") from error
 
     return {
         "schema_version": "population_state_v2",
@@ -7565,87 +7719,50 @@ def _export_rng_snapshot(sim: Any, generation_index: int) -> Dict[str, Any]:
             snap = dict(snap)
             snap["schema_version"] = "rng_snapshot_v2"
 
-    # Torch RNG state (required for deterministic resume when torch.rand* is used)
-    if torch is not None:
-        try:
-            cpu_state = torch.get_rng_state()
-            cpu_hex = bytes(cpu_state.cpu().numpy().tobytes()).hex()
-            torch_state: Dict[str, Any] = {
-                "schema_version": "torch_rng_state_v1",
-                "cpu_hex": cpu_hex,
-            }
-            # CUDA RNG state (best-effort, may be absent on CPU-only runs)
-            try:
-                if hasattr(torch, "cuda") and torch.cuda.is_available():
-                    cuda_states = torch.cuda.get_rng_state_all()
-                    cuda_hex_list = []
-                    for st in cuda_states:
-                        cuda_hex_list.append(bytes(st.detach().to("cpu").numpy().tobytes()).hex())
-                    torch_state["cuda_hex_list"] = cuda_hex_list
-            except Exception:
-                pass
-
-            # Attach to snapshot
-            if isinstance(snap, dict):
-                snap = dict(snap)
-                snap["torch_rng_state_v1"] = torch_state
-        except Exception:
-            # Never fail bundle export due to torch RNG capture.
-            pass
-
-
-    # NumPy global RNG state (legacy RandomState) -- important if any code uses np.random.*
+    if not isinstance(snap, dict) or snap.get("schema_version") != "rng_snapshot_v2":
+        raise CheckpointStrictError("invalid RNG snapshot schema on save")
+    snap = dict(snap)
+    _check_rng_generation(snap, generation_index)
     try:
-        st = np.random.get_state()
-        # st = (algorithm, keys[uint32], pos, has_gauss, cached_gaussian)
-        algo = str(st[0])
-        keys = np.asarray(st[1], dtype=np.uint32)
-        keys_bytes = keys.tobytes(order="C")
-        snap = dict(snap) if isinstance(snap, dict) else {"schema_version": "rng_snapshot_v2", "generation_index": int(generation_index)}
+        if torch is not None:
+            torch_state = {
+                "schema_version": "torch_rng_state_v1",
+                "cpu_hex": torch.get_rng_state().cpu().numpy().tobytes().hex(),
+            }
+            if torch.cuda.is_available():
+                states = torch.cuda.get_rng_state_all()
+                if len(states) != torch.cuda.device_count():
+                    raise CheckpointStrictError("incomplete CUDA RNG inventory on save")
+                torch_state["cuda_hex_list"] = [
+                    state.detach().cpu().numpy().tobytes().hex() for state in states
+                ]
+            snap["torch_rng_state_v1"] = torch_state
+
+        algo, keys, pos, has_gauss, cached = np.random.get_state()
+        keys = np.asarray(keys, dtype=np.uint32)
         snap["numpy_random_state_v1"] = {
             "schema_version": "numpy_random_state_v1",
-            "algorithm": algo,
-            "keys_hex": keys_bytes.hex(),
+            "algorithm": str(algo),
+            "keys_hex": keys.tobytes(order="C").hex(),
             "keys_dtype": str(keys.dtype),
             "keys_shape": list(keys.shape),
-            "pos": int(st[2]),
-            "has_gauss": int(st[3]),
-            "cached_gaussian": float(st[4]),
+            "pos": int(pos),
+            "has_gauss": int(has_gauss),
+            "cached_gaussian": float(cached),
         }
-    except Exception:
-        pass
-    # NumPy Generator RNG islands (preferred) -- runner/pop generators used for deterministic shuffles etc.
-    try:
-        snap = dict(snap) if isinstance(snap, dict) else {"schema_version": "rng_snapshot_v2", "generation_index": int(generation_index)}
-        # runner generator
-        rng = getattr(sim, "np_rng", None)
-        if rng is not None and getattr(rng, "bit_generator", None) is not None:
-            snap["runner_np_rng_state_v1"] = {
-                "schema_version": "np_generator_state_v1",
-                "bitgen_state": _to_jsonable(getattr(rng.bit_generator, "state", None)),
-            }
-        # population generator
-        pop = getattr(sim, "pop", None) or getattr(sim, "population", None)
-        prng = getattr(pop, "np_rng", None) if pop is not None else None
-        if prng is not None and getattr(prng, "bit_generator", None) is not None:
-            snap["pop_np_rng_state_v1"] = {
-                "schema_version": "np_generator_state_v1",
-                "bitgen_state": _to_jsonable(getattr(prng.bit_generator, "state", None)),
-            }
-    except Exception:
-        pass
-
-
-
+        for key, bitgen in _rng_islands(sim):
+            if bitgen is not None:
+                snap[key] = {
+                    "schema_version": "np_generator_state_v1",
+                    "bitgen_state": copy.deepcopy(bitgen.state),
+                }
+    except Exception as error:
+        raise CheckpointStrictError("unable to capture RNG snapshot") from error
 
     # Keep Python's MT state in the portable JSON representation.
     import random
 
     version, words, gaussian = random.getstate()
-    snap = dict(snap) if isinstance(snap, dict) else {
-        "schema_version": "rng_snapshot_v2",
-        "generation_index": int(generation_index),
-    }
     snap["python_random_state_v1"] = {
         "schema_version": "python_random_state_v1",
         "version": version,
@@ -9628,37 +9745,19 @@ def _export_bank_state(sim: Any) -> Optional[Dict[str, Any]]:
 
     targets = _runner_targets(sim)
 
-    # Ensure GRU bank exists if possible (lazy init)
-    for t in targets:
-        try:
-            if hasattr(t, "_ensure_gru_bank"):
-                t._ensure_gru_bank()  # type: ignore[attr-defined]
-        except Exception:
-            pass
-
-    # Find `_Hmem` owner
-    hmem = None
-    owner = None
-    for t in targets:
-        if hasattr(t, "_Hmem"):
-            try:
-                hmem = getattr(t, "_Hmem")
-                owner = t
-            except Exception:
-                hmem = None
-            break
-
-    if hmem is None:
-        return None
-
     try:
-        if hasattr(hmem, "detach"):
-            h_cpu = hmem.detach().to("cpu")
-        else:
+        for target in targets:
+            ensure = getattr(target, "_ensure_gru_bank", None)
+            if callable(ensure):
+                ensure()
+        owner = next((t for t in targets if getattr(t, "_Hmem", None) is not None), None)
+        if owner is None:
             return None
-        arr = h_cpu.numpy()
-    except Exception:
-        return None
+        arr = owner._Hmem.detach().cpu().numpy()
+        if not np.isfinite(arr).all():
+            raise ValueError("nonfinite recurrent memory")
+    except Exception as error:
+        raise CheckpointStrictError("cannot capture recurrent bank memory") from error
 
     data = arr.tobytes(order="C")
     payload = {
@@ -9679,69 +9778,60 @@ def _export_bank_state(sim: Any) -> Optional[Dict[str, Any]]:
 def _decode_checkpoint_hidden_memory(payload: Dict[str, Any]) -> np.ndarray:
     try:
         data = bytes.fromhex(payload["data_hex"])
-        sha = payload.get("sha256")
-        if sha and hashlib.sha256(data).hexdigest() != sha:
+        sha = _strict_lowercase_sha256(payload.get("sha256"), "bank_state._Hmem.sha256")
+        if hashlib.sha256(data).hexdigest() != sha:
             raise CheckpointStrictError("bank_state _Hmem sha256 mismatch")
-        dtype = np.dtype(payload["dtype"])
-        if dtype.kind != "f":
-            raise ValueError("the recurrent bank requires floating-point memory")
-        return np.frombuffer(data, dtype=dtype).reshape(tuple(payload["shape"])).copy()
-    except (TypeError, ValueError, KeyError) as error:
+        if payload["dtype"] not in ("float16", "float32", "float64"):
+            raise ValueError("unsupported recurrent memory dtype")
+        shape = payload["shape"]
+        if (
+            not isinstance(shape, list) or len(shape) != 2
+            or any(type(size) is not int or size <= 0 for size in shape)
+            or payload.get("order", "C") != "C"
+        ):
+            raise ValueError("invalid recurrent memory dimensions")
+        array = np.frombuffer(data, dtype=np.dtype(payload["dtype"])).reshape(tuple(shape))
+        if not np.isfinite(array).all():
+            raise ValueError("nonfinite recurrent memory")
+        return array.copy()
+    except (TypeError, ValueError, KeyError, OverflowError) as error:
         raise CheckpointStrictError("invalid checkpoint recurrent bank memory") from error
 
 
+def _validated_bank_memory(state: Dict[str, Any]) -> np.ndarray:
+    if not isinstance(state, dict) or state.get("schema_version") != "bank_state_v1":
+        raise CheckpointStrictError("invalid checkpoint recurrent bank schema")
+    array = _decode_checkpoint_hidden_memory(state.get("_Hmem"))
+    width = state.get("_gru_hidden", array.shape[1])
+    if (
+        type(width) is not int or width != array.shape[1]
+        or type(state.get("_gru_inited", True)) is not bool
+    ):
+        raise CheckpointStrictError("invalid checkpoint recurrent bank metadata")
+    return array
+
+
 def _apply_bank_state(sim: Any, state: Dict[str, Any]) -> None:
-    """Apply GRU memory/bank state back into the current runner/sim."""
+    """Install verified memory on its actual bank device without a CPU fallback."""
+    if state == {} or state == {"schema_version": "bank_state_v1"}:
+        return
+    array = _validated_bank_memory(state)
     if torch is None:
-        return
-    if not isinstance(state, dict):
-        return
-    if state.get("schema_version") != "bank_state_v1":
-        return
-    if "_Hmem" not in state:
-        return
-
-    arr = _decode_checkpoint_hidden_memory(state["_Hmem"])
-    targets = _runner_targets(sim)
-    for target in targets:
-        ensure_bank = getattr(target, "_ensure_gru_bank", None)
-        if callable(ensure_bank):
-            ensure_bank()
-
-    # Convert to torch on bank device
-    for t in targets:
-        if hasattr(t, "_bank_device"):
-            dev = getattr(t, "_bank_device")
-        else:
-            dev = getattr(t, "device", "cpu")
-        # NOTE: np.frombuffer creates a non-writeable view; torch.from_numpy on a non-writeable array
-        # can lead to undefined behavior if the tensor is later mutated (which GRU memory is).
-        # Force owned, writeable, C-contiguous storage.
-        try:
-            if isinstance(arr, np.ndarray):
-                if not arr.flags.writeable:
-                    arr = arr.copy()
-                arr = np.ascontiguousarray(arr)
-        except Exception:
-            pass
-        try:
-            tens = torch.from_numpy(arr).to(dev)
-        except Exception:
-            tens = torch.from_numpy(arr)
-        try:
-            setattr(t, "_Hmem", tens)
-            # Restore flags if present
-            try:
-                setattr(t, "_gru_inited", bool(state.get("_gru_inited", True)))
-            except Exception:
-                pass
-            try:
-                if int(state.get("_gru_hidden", 0)) > 0:
-                    setattr(t, "_gru_hidden", int(state.get("_gru_hidden")))
-            except Exception:
-                pass
-        except Exception:
-            pass
+        raise CheckpointStrictError("Torch is required to restore the recurrent bank")
+    try:
+        updates = []
+        for target in _runner_targets(sim):
+            ensure = getattr(target, "_ensure_gru_bank", None)
+            if callable(ensure):
+                ensure()
+            device = getattr(target, "_bank_device", None) or getattr(target, "device", "cpu")
+            updates.append((target, torch.from_numpy(array).to(device)))
+        for target, tensor in updates:
+            target._Hmem = tensor
+            target._gru_inited = state.get("_gru_inited", True)
+            target._gru_hidden = array.shape[1]
+    except Exception as error:
+        raise CheckpointStrictError("recurrent bank restore failed") from error
 
 
 def _checkpoint_population_identity_contract(pop_obj: Dict[str, Any]) -> Dict[str, Any]:
@@ -10489,6 +10579,14 @@ def _apply_world(sim: Any, world: Dict[str, Any]) -> None:
 
     _apply_env_rng_state(env, world.get("env_rng_bitgen_state"))
 
+    if "spatial_droughts" in world or getattr(env, "spatial_droughts_enable", False):
+        from simulation.checkpoint_droughts import restore_droughts
+
+        try:
+            restore_droughts(env, world)
+        except (TypeError, KeyError, ValueError, OverflowError) as error:
+            raise CheckpointStrictError(f"invalid spatial drought state: {error}") from error
+
     # World arrays were overwritten; invalidate derived caches.
     _invalidate_env_transient_caches(env)
 
@@ -10615,21 +10713,18 @@ def _apply_population(sim: Any, pop_obj: Dict[str, Any], *, weights_dir: str) ->
     pop.next_id = int(pop_obj.get("next_id", 1) or 1)
     pop.agents.clear()
 
-    # Restore population-owned RNG if present in the bundle.
-    # Must not draw RNG; only sets state.
-    try:
-        prng = getattr(pop, "rng", None)
-        if prng is not None and isinstance(pop_obj, dict):
-            kind = pop_obj.get("pop_rng_kind", None)
-            st = pop_obj.get("pop_rng_state", None)
-            if st is not None:
-                if kind == "np_generator" and hasattr(prng, "bit_generator") and hasattr(prng.bit_generator, "state"):
-                    prng.bit_generator.state = st
-                elif kind == "np_randomstate" and hasattr(prng, "set_state"):
-                    prng.set_state(st)
-    except Exception:
-        pass
-
+    kind = pop_obj.get("pop_rng_kind")
+    state = pop_obj.get("pop_rng_state")
+    if state is not None or kind is not None:
+        try:
+            if kind == "np_generator":
+                pop.rng.bit_generator.state = state
+            elif kind == "np_randomstate":
+                pop.rng.set_state(state)
+            else:
+                raise ValueError(f"unsupported population RNG kind: {kind}")
+        except Exception as error:
+            raise CheckpointStrictError("population RNG restore failed") from error
 
     obs_size = int(getattr(sim, "_obs_size", 0) or 0)
     n_actions = int(getattr(sim, "_out", 7) or 7)
@@ -10689,36 +10784,27 @@ def _apply_population(sim: Any, pop_obj: Dict[str, Any], *, weights_dir: str) ->
         # remains an MLPPolicy. Reconstructing from the genome flag in that case
         # creates a GRU, silently leaves random parameters in place, and diverges
         # at the first resumed tick.
-        pol = None
+        wpath = os.path.join(weights_dir, f"agent_{aid}.bin")
+        if os.path.islink(wpath) or not os.path.isfile(wpath):
+            raise CheckpointStrictError(f"checkpoint weight missing or linked: agent_{aid}.bin")
+        if ad.get("weights_sha256") and _bundle_file_sha256(wpath) != ad["weights_sha256"]:
+            raise CheckpointStrictError(f"checkpoint weight integrity check failed: agent_{aid}.bin")
         try:
-            wpath = os.path.join(weights_dir, f"agent_{aid}.bin")
-            if ad.get("weights_sha256") and _bundle_file_sha256(wpath) != ad["weights_sha256"]:
-                raise CheckpointStrictError(f"checkpoint weight integrity check failed: agent_{aid}.bin")
-            if os.path.exists(wpath):
-                pol = _policy_from_weights_blob(
-                    wpath,
-                    fallback_genome=g,
-                    obs_size=obs_size,
-                    n_actions=n_actions,
-                    mlp_policy_cls=MLPPolicy,
-                    gru_policy_cls=GRUPolicy,
-                )
-            elif bool(getattr(g, "use_gru", False)):
-                pol = GRUPolicy(
-                    obs_size=obs_size,
-                    # Phase 3 determinism: GRU architecture is fixed-size (banked execution).
-                    # genome.memory_dim is an *effective* memory mask and may be 0..64; it must NOT
-                    # be used as the GRU hidden size or resume will create a different model (or fail).
-                    hidden_dim=64,
-                    n_actions=n_actions,
-                )
-            else:
-                pol = MLPPolicy(obs_size=obs_size, hidden_size=int(getattr(g, "hidden_size", 64) or 64), n_actions=n_actions)
+            pol = _policy_from_weights_blob(
+                wpath,
+                fallback_genome=g,
+                obs_size=obs_size,
+                n_actions=n_actions,
+                mlp_policy_cls=MLPPolicy,
+                gru_policy_cls=GRUPolicy,
+            )
             _load_agent_weights_into_policy(wpath, pol)
-        except Exception as e:
-            if ad.get("weights_sha256") or "DETERMINISM_VIOLATION" in str(e) or "DET_OBSERVATION_SCHEMA_MISMATCH" in str(e):
-                raise
-            pol = None
+        except (ValueError, KeyError, TypeError, OSError, struct.error) as error:
+            # Even historical unpinned weights must decode successfully. A
+            # missing/invalid policy cannot be replaced with None or random state.
+            raise CheckpointStrictError(
+                f"checkpoint policy decoding failed: agent_{aid}.bin"
+            ) from error
 
         # Stats
         st = AgentStats()
@@ -10989,36 +11075,56 @@ def _apply_control_plane(sim: Any, cp: Dict[str, Any]) -> None:
             pass
 
 
+def _legacy_python_random_state(encoded: str) -> tuple:
+    """Read only the historical writer's protocol 4/5 MT tuple as literal data.
+
+    Never invoke an unpickler, even for an apparently primitive opcode stream.
+    The complete state fits inside one frame and contains exactly 625 integers.
+    """
+    import pickletools
+
+    if not isinstance(encoded, str) or len(encoded) > 16384:
+        raise ValueError("invalid legacy Python RNG state extent")
+    raw = bytes.fromhex(encoded)
+    ops = pickletools.genops(raw)
+
+    def literal(*names: str) -> Any:
+        opcode, value, offset = next(ops)
+        if opcode.name not in names:
+            raise ValueError("invalid legacy Python RNG state layout")
+        if opcode.name == "STOP" and offset != len(raw) - 1:
+            raise ValueError("trailing legacy Python RNG state bytes")
+        return value
+
+    # Two-byte PROTO plus a nine-byte FRAME header.
+    if literal("PROTO") not in (4, 5) or literal("FRAME") != len(raw) - 11:
+        raise ValueError("invalid legacy Python RNG state frame")
+    version = literal("BININT1")
+    literal("MARK")
+    words = [literal("BININT", "BININT1", "BININT2", "LONG1") for _ in range(625)]
+    literal("TUPLE")
+    literal("MEMOIZE")
+    gaussian = literal("NONE", "BINFLOAT")
+    literal("TUPLE3")
+    literal("MEMOIZE")
+    literal("STOP")
+    return version, words, gaussian
+
+
 def _decode_python_random_state(rng: Dict[str, Any]) -> tuple | None:
     """Validate the portable state or a historical primitive-only MT tuple."""
     import math
-    import pickle
-    import pickletools
 
-    row = rng.get("python_random_state_v1")
-    if row is None:
+    if not isinstance(rng, dict):
+        raise CheckpointStrictError("invalid RNG snapshot in checkpoint")
+    if "python_random_state_v1" not in rng:
         return None
+    row = rng["python_random_state_v1"]
     try:
         if not isinstance(row, dict) or row.get("schema_version") != "python_random_state_v1":
             raise ValueError("invalid Python RNG state schema")
         if set(row) == {"schema_version", "pickle_hex"}:
-            encoded = row["pickle_hex"]
-            if not isinstance(encoded, str) or len(encoded) > 16384:
-                raise ValueError("invalid legacy Python RNG state extent")
-            raw = bytes.fromhex(encoded)
-            # Old writers only emitted integers, one optional float, and tuples.
-            # Reject every other opcode before passing the bytes to the decoder.
-            allowed = {
-                "PROTO", "FRAME", "MARK", "BININT", "BININT1", "BININT2",
-                "LONG1", "LONG4", "BINFLOAT", "NONE", "TUPLE", "TUPLE3",
-                "MEMOIZE", "STOP",
-            }
-            for opcode, _, offset in pickletools.genops(raw):
-                if opcode.name not in allowed:
-                    raise ValueError("invalid legacy Python RNG state opcode")
-                if opcode.name == "STOP" and offset != len(raw) - 1:
-                    raise ValueError("trailing legacy Python RNG state bytes")
-            version, words, gaussian = pickle.loads(raw)
+            version, words, gaussian = _legacy_python_random_state(row["pickle_hex"])
         elif set(row) == {"schema_version", "version", "words", "gaussian"}:
             version, words, gaussian = row["version"], row["words"], row["gaussian"]
         else:
@@ -11034,119 +11140,155 @@ def _decode_python_random_state(rng: Dict[str, Any]) -> tuple | None:
         if gaussian is not None and (type(gaussian) is not float or not math.isfinite(gaussian)):
             raise ValueError("invalid Python RNG Gaussian cache")
         return version, tuple(words), gaussian
-    except (ValueError, TypeError, OverflowError, EOFError, pickle.UnpicklingError) as error:
+    except (ValueError, TypeError, OverflowError, EOFError, StopIteration) as error:
         raise CheckpointStrictError("invalid Python random state in checkpoint") from error
 
 
-def _apply_rng_snapshot(sim: Any, rng: Dict[str, Any]) -> None:
-    """Restore RNG snapshot.
+def _rng_islands(sim: Any):
+    pop = getattr(sim, "pop", None)
+    if pop is None:
+        pop = getattr(sim, "population", None)
+    for name, owner in (("runner", sim), ("pop", pop)):
+        bitgen = getattr(getattr(owner, "np_rng", None), "bit_generator", None)
+        yield f"{name}_np_rng_state_v1", bitgen
 
-    Phase 3 requirements:
-    - Restores Phase 1 RNGManager streams (authoritative engine RNG).
-    - Restores torch RNG state (CPU + CUDA) if present.
-    - Restores NumPy *global* legacy RandomState.
-    - Restores Python `random` module global state.
 
-    Notes
-    -----
-    This function MUST be pure with respect to RNG consumption (i.e., it must
-    not call any RNG draw APIs). It only sets state.
-    """
+def _check_rng_generation(rng: Any, generation: Any) -> None:
+    if (
+        not isinstance(rng, dict)
+        or type(generation) is not int or generation < 0
+        or type(rng.get("generation_index")) is not int
+        or rng["generation_index"] != generation
+    ):
+        raise CheckpointStrictError("RNG snapshot generation does not match checkpoint")
+
+
+def _decode_global_rng_states(rng: Dict[str, Any]) -> tuple:
+    """Decode RNG rows without changing any live generators or consuming draws."""
     python_state = _decode_python_random_state(rng)
-
-    # ------------------------------------------------------------------
-    # Phase 1: RNGManager streams (authoritative engine RNG)
-    # ------------------------------------------------------------------
-    # RNGManager restore (Phase 1 determinism substrate)
-    # ------------------------------------------------------------------
-    rm = getattr(sim, "rng_manager", None)
-    if rm is not None:
-        try:
-            # Preferred API in this repo: apply_snapshot_dict()
-            if hasattr(rm, "apply_snapshot_dict"):
-                rm.apply_snapshot_dict(rng)
-            elif hasattr(rm, "apply_snapshot"):
-                rm.apply_snapshot(rng)
-            elif hasattr(rm, "restore_snapshot"):
-                rm.restore_snapshot(rng)
-        except Exception:
-            pass
-
-    # ------------------------------------------------------------------
-    # Torch RNG restore (best-effort)
-    # ------------------------------------------------------------------
-    if torch is not None:
-        try:
-            ts = rng.get("torch_rng_state_v1", None) if isinstance(rng, dict) else None
-            if isinstance(ts, dict) and str(ts.get("schema_version", "") or "") == "torch_rng_state_v1":
-                cpu_hex = str(ts.get("cpu_hex", "") or "")
-                if cpu_hex:
-                    b = bytes.fromhex(cpu_hex)
-                    torch.set_rng_state(torch.tensor(list(b), dtype=torch.uint8))
-                # CUDA states (if available)
-                try:
-                    cuda_hex_list = ts.get("cuda_hex_list", None)
-                    if cuda_hex_list and hasattr(torch, "cuda") and torch.cuda.is_available():
-                        states = []
-                        for hx in list(cuda_hex_list):
-                            bb = bytes.fromhex(str(hx))
-                            states.append(torch.tensor(list(bb), dtype=torch.uint8))
-                        torch.cuda.set_rng_state_all(states)
-                except Exception:
-                    pass
-        except Exception:
-            pass
-
-    # ------------------------------------------------------------------
-    # NumPy global RNG restore (legacy RandomState)
-    # ------------------------------------------------------------------
+    if rng.get("schema_version") != "rng_snapshot_v2" or python_state is None:
+        raise CheckpointStrictError("missing or invalid RNG snapshot schema or Python state")
     try:
-        ns = rng.get("numpy_random_state_v1", None) if isinstance(rng, dict) else None
-        if isinstance(ns, dict) and str(ns.get("schema_version", "")) == "numpy_random_state_v1":
-            algo = str(ns.get("algorithm", "") or "")
-            keys_hex = str(ns.get("keys_hex", "") or "")
-            keys_dtype = np.dtype(str(ns.get("keys_dtype", "uint32")))
-            keys_shape = tuple(int(x) for x in (ns.get("keys_shape") or []))
-            pos = int(ns.get("pos", 0) or 0)
-            has_gauss = int(ns.get("has_gauss", 0) or 0)
-            cached_gaussian = float(ns.get("cached_gaussian", 0.0) or 0.0)
+        row = rng["numpy_random_state_v1"]
+        if (
+            row["schema_version"] != "numpy_random_state_v1"
+            or row["algorithm"] != "MT19937"
+            or row["keys_dtype"] != "uint32"
+            or row["keys_shape"] != [624]
+            or type(row["pos"]) is not int or not 0 <= row["pos"] <= 624
+            or type(row["has_gauss"]) is not int or row["has_gauss"] not in (0, 1)
+            or type(row["cached_gaussian"]) not in (int, float)
+            or not np.isfinite(row["cached_gaussian"])
+        ):
+            raise ValueError("invalid NumPy MT19937 record")
+        keys = np.frombuffer(bytes.fromhex(row["keys_hex"]), dtype=np.uint32)
+        if keys.shape != (624,):
+            raise ValueError("invalid NumPy key count")
+        numpy_state = (
+            row["algorithm"], keys.copy(), row["pos"],
+            row["has_gauss"], float(row["cached_gaussian"]),
+        )
+    except (KeyError, ValueError, TypeError, OverflowError) as error:
+        raise CheckpointStrictError("invalid NumPy global RNG state") from error
 
-            keys_buf = bytes.fromhex(keys_hex) if keys_hex else b""
-            keys_arr = np.frombuffer(keys_buf, dtype=keys_dtype)
-            if keys_shape:
-                keys_arr = keys_arr.reshape(keys_shape, order="C")
-            keys_arr = np.ascontiguousarray(keys_arr).copy()
-            np.random.set_state((algo, keys_arr, pos, has_gauss, cached_gaussian))
-    except Exception:
-        pass
+    torch_states = []
+    if torch is not None or "torch_rng_state_v1" in rng:
+        try:
+            row = rng["torch_rng_state_v1"]
+            cuda = row.get("cuda_hex_list", [])
+            if row["schema_version"] != "torch_rng_state_v1" or not isinstance(cuda, list):
+                raise ValueError("invalid Torch RNG state schema")
+            for value in [row["cpu_hex"], *cuda]:
+                state = bytes.fromhex(value)
+                if not state:
+                    raise ValueError("empty Torch RNG state")
+                torch_states.append(state)
+        except (AttributeError, KeyError, TypeError, ValueError) as error:
+            raise CheckpointStrictError("invalid Torch RNG state") from error
 
-    # ------------------------------------------------------------------
+    for key in ("runner_np_rng_state_v1", "pop_np_rng_state_v1"):
+        if key in rng:
+            row = rng[key]
+            if (
+                not isinstance(row, dict)
+                or row.get("schema_version") != "np_generator_state_v1"
+                or not isinstance(row.get("bitgen_state"), dict)
+            ):
+                raise CheckpointStrictError(f"invalid NumPy generator state: {key}")
+    return python_state, numpy_state, torch_states
 
-    # ------------------------------------------------------------------
-    # NumPy Generator RNG islands restore (runner/pop generators)
-    # ------------------------------------------------------------------
+
+def _apply_rng_snapshot(sim: Any, rng: Dict[str, Any]) -> None:
+    """Install globals and generator islands, then restore tracked streams.
+
+    No random draws are required. If a later binding fails, restore earlier
+    bindings to the values observed at entry. RNGManager rolls back its own
+    streams while retaining the handles used by the runner.
+    """
+    import random
+
+    python_state, numpy_state, torch_states = _decode_global_rng_states(rng)
+    setters = [
+        (random.setstate, python_state, random.getstate()),
+        (np.random.set_state, numpy_state, np.random.get_state()),
+    ]
+    if torch_states:
+        if torch is None:
+            raise CheckpointStrictError("Torch is required to restore the saved RNG state")
+        cuda = torch.cuda.get_rng_state_all() if torch.cuda.is_available() else []
+        original = [torch.get_rng_state(), *cuda]
+        if len(torch_states) != len(original) or any(
+            len(data) != current.numel() for data, current in zip(torch_states, original)
+        ):
+            raise CheckpointStrictError("Torch RNG device inventory or state length mismatch")
+        restored = [
+            torch.tensor(list(data), dtype=torch.uint8, device="cpu") for data in torch_states
+        ]
+        setters.append((torch.set_rng_state, restored[0], original[0]))
+        if cuda:
+            setters.append((torch.cuda.set_rng_state_all, restored[1:], cuda))
+
+    for key, bitgen in _rng_islands(sim):
+        if (key in rng) != (bitgen is not None):
+            raise CheckpointStrictError(f"NumPy generator presence mismatch: {key}")
+        if bitgen is not None:
+            def set_generator(state: dict, target=bitgen) -> None:
+                target.state = state
+
+            setters.append((set_generator, rng[key]["bitgen_state"], copy.deepcopy(bitgen.state)))
+
+    manager = getattr(sim, "rng_manager", None)
+    restore_manager = None
+    if manager is not None:
+        for name in ("apply_snapshot_dict", "apply_snapshot", "restore_snapshot"):
+            restore_manager = getattr(manager, name, None)
+            if callable(restore_manager):
+                break
+        if not callable(restore_manager):
+            raise CheckpointStrictError("RNG manager has no snapshot restore API")
+    elif "streams" in rng:
+        raise CheckpointStrictError("checkpoint requires a tracked RNG manager")
+
+    rollback = []
     try:
-        if isinstance(rng, dict):
-            rs = rng.get("runner_np_rng_state_v1")
-            if isinstance(rs, dict) and str(rs.get("schema_version", "")) == "np_generator_state_v1":
-                bit_state = rs.get("bitgen_state", None)
-                g = getattr(sim, "np_rng", None)
-                if g is not None and getattr(g, "bit_generator", None) is not None and bit_state is not None:
-                    g.bit_generator.state = bit_state
-            ps = rng.get("pop_np_rng_state_v1")
-            if isinstance(ps, dict) and str(ps.get("schema_version", "")) == "np_generator_state_v1":
-                bit_state = ps.get("bitgen_state", None)
-                pop = getattr(sim, "pop", None) or getattr(sim, "population", None)
-                g = getattr(pop, "np_rng", None) if pop is not None else None
-                if g is not None and getattr(g, "bit_generator", None) is not None and bit_state is not None:
-                    g.bit_generator.state = bit_state
-    except Exception:
-        pass
-
-    if python_state is not None:
-        import random
-
-        random.setstate(python_state)
+        for setter, state, before in setters:
+            rollback.append((setter, before))
+            setter(state)
+        if restore_manager is not None:
+            restore_manager(rng)
+            bind = getattr(manager, "bind_seed_configuration", None)
+            if callable(bind):
+                bind(getattr(sim, "sim_cfg", None))
+    except Exception as error:
+        failures = []
+        for setter, before in reversed(rollback):
+            try:
+                setter(before)
+            except Exception as failure:
+                failures.append(type(failure).__name__)
+        if failures:
+            raise CheckpointStrictError(f"RNG restore and rollback failed: {failures}") from error
+        raise CheckpointStrictError("RNG snapshot restore failed") from error
 
 
 # ---------------------------------------------------------------------
@@ -11339,8 +11481,8 @@ def _agent_to_dict(
     return d
 
 
-def _save_agent_weights(agent: Any, out_path: str, *, obs_size: int, n_actions: int) -> None:
-    """Serialize agent.policy weights into a stable binary blob (no pickle)."""
+def _save_agent_weights(agent: Any, out_path: Optional[str], *, obs_size: int, n_actions: int) -> str:
+    """Hash the stable binary policy blob and optionally write it to disk."""
     if torch is None:
         raise RuntimeError("torch required to serialize weights")
     pol = getattr(agent, "policy", None)
@@ -11380,12 +11522,16 @@ def _save_agent_weights(agent: Any, out_path: str, *, obs_size: int, n_actions: 
         offset += len(b)
 
     header_bytes = canonical_json_bytes(header)
+    chunks = (WEIGHTS_MAGIC, struct.pack("<I", len(header_bytes)), header_bytes, *raw_chunks)
+    if out_path is None:
+        # SafeBoundary hashes must match population.json without temporary I/O.
+        digest = hashlib.sha256()
+        for chunk in chunks:
+            digest.update(chunk)
+        return digest.hexdigest()
     with open(out_path, "wb") as f:
-        f.write(WEIGHTS_MAGIC)
-        f.write(struct.pack("<I", int(len(header_bytes))))
-        f.write(header_bytes)
-        for ch in raw_chunks:
-            f.write(ch)
+        f.writelines(chunks)
+    return _bundle_file_sha256(out_path)
 
 
 def _read_agent_weights_blob(path: str) -> Tuple[Dict[str, Any], bytes]:
@@ -11589,10 +11735,9 @@ def _validate_metadata(
             raise CheckpointStrictError(f"metadata missing required field: {k}")
 
     # Basic type sanity (avoid silent schema drift)
-    if type(meta.get("generation_index")) is not int:
-        raise CheckpointStrictError("metadata.generation_index must be int")
-    if type(meta.get("submission_sequence_number")) is not int:
-        raise CheckpointStrictError("metadata.submission_sequence_number must be int")
+    for key in ("generation_index", "submission_sequence_number"):
+        if type(meta.get(key)) is not int or meta[key] < 0:
+            raise CheckpointStrictError(f"metadata.{key} must be a nonnegative integer")
     if not isinstance(meta.get("strict_replay_mode"), bool):
         raise CheckpointStrictError("metadata.strict_replay_mode must be bool")
 

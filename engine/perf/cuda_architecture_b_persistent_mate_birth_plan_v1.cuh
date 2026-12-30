@@ -37,7 +37,10 @@ enum DecisionReasonV1 : int32_t {
     kReasonNoSpace = 1,
     kReasonBuffer = 2,
     kReasonNoFreeSlot = 3,
-    kReasonNoMate = 4,
+    // The historic count plane groups absent mating opportunities at 4.
+    // Per-decision codes distinguish no viable mate from zero fertility.
+    kReasonNoOpportunity = 4,
+    kReasonNoMate = kReasonNoOpportunity,
     kReasonConception = 5,
     kReasonGestation = 6,
     kReasonHealth = 7,
@@ -45,7 +48,9 @@ enum DecisionReasonV1 : int32_t {
     kReasonNoEnergy = 9,
     kReasonAlreadyMated = 10,
     kReasonTryProbability = 11,
-    kReasonCount = 12,
+    kReasonCount = 12, // aggregate extent, frozen in the outer-output ABI
+    kReasonNoFertility = 12,
+    kDecisionReasonCount = 13,
 };
 
 struct Pcg64StateV1 {
@@ -885,7 +890,7 @@ EIEL_PERSISTENT_MATE_BIRTH_PLAN_V1_HD void plan_births_serial_v1(
             --buffers.planned_repro_cooldown[parent_slot];
         }
         if (parent_fertility_scale <= 0.0) {
-            reason = kReasonNoMate;
+            reason = kReasonNoFertility;
         } else if (buffers.planned_repro_cooldown[parent_slot] != 0) {
             reason = kReasonCooldown;
         } else if (detail::slot_is_mated(
@@ -1459,8 +1464,10 @@ EIEL_PERSISTENT_MATE_BIRTH_PLAN_V1_HD void plan_births_serial_v1(
             buffers.status[0] = kStatusExposureOverflow;
             return;
         }
-        if (reason >= 0 && reason < kReasonCount) {
-            ++buffers.reason_counts[reason];
+        const int32_t aggregate_reason = reason == kReasonNoFertility
+            ? kReasonNoOpportunity : reason;
+        if (aggregate_reason >= 0 && aggregate_reason < kReasonCount) {
+            ++buffers.reason_counts[aggregate_reason];
         }
         if (reason == kReasonNoFreeSlot) {
             free_slots_exhausted = true;

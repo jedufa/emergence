@@ -33,7 +33,7 @@ from .native_loader import (
 )
 
 FULL_CAPABILITY_MASK_V2: Final[int] = (1 << 7) - 1
-RNG_SEMANTIC_EPOCH_V3: Final[int] = 3
+RNG_SEMANTIC_EPOCH_V4: Final[int] = 4
 EVENT_DISPATCH_SCHEMA_V2: Final[str] = "eiel_full_evolution_cuda_event_dispatch_v2"
 EVENT_SINK_RECEIPT_SCHEMA_V2: Final[str] = (
     "eiel_full_evolution_cuda_event_sink_receipt_v2"
@@ -792,7 +792,7 @@ def checkpoint_runtime_projection_from_capture_source_v1(
             type(key) is not int or not 0 <= key <= MAX_SIGNED_INT64
             for key in source.rng_keys
         )
-        or source.rng_semantic_epoch != RNG_SEMANTIC_EPOCH_V3
+        or source.rng_semantic_epoch != RNG_SEMANTIC_EPOCH_V4
         or not _valid_sha256(source.artifact_sha256)
         or not _valid_sha256(source.manifest_sha256)
         or not isinstance(source.artifact_path, Path)
@@ -911,7 +911,7 @@ def _validate_checkpoint_envelope(
             for key in checkpoint.rng_keys
         )
         or type(checkpoint.rng_semantic_epoch) is not int
-        or checkpoint.rng_semantic_epoch != RNG_SEMANTIC_EPOCH_V3
+        or checkpoint.rng_semantic_epoch != RNG_SEMANTIC_EPOCH_V4
     ):
         raise CudaFullEvolutionRuntimeError("checkpoint RNG identity is invalid")
     layout = state_layout_v2()
@@ -1201,7 +1201,7 @@ class CudaFullEvolutionRuntimeV2:
             initial_next_absolute_tick=selected_tick,
             expected_world_uids=uids,
             expected_rng_keys=(seed,) * contract.B,
-            expected_rng_semantic_epoch=RNG_SEMANTIC_EPOCH_V3,
+            expected_rng_semantic_epoch=RNG_SEMANTIC_EPOCH_V4,
             execution_mode=execution_mode,
         )
 
@@ -1689,7 +1689,7 @@ class CudaFullEvolutionRuntimeV2:
                 for key in self.__expected_rng_keys
             )
             or type(self.__expected_rng_semantic_epoch) is not int
-            or self.__expected_rng_semantic_epoch != RNG_SEMANTIC_EPOCH_V3
+            or self.__expected_rng_semantic_epoch != RNG_SEMANTIC_EPOCH_V4
         ):
             raise CudaFullEvolutionRuntimeError("owner RNG identity is invalid")
         if self.__advanced_ticks == 0:
@@ -1870,7 +1870,7 @@ class CudaFullEvolutionRuntimeV2:
             if values[14] != self.__expected_rng_semantic_epoch:
                 self._poison(f"world {world} RNG semantic epoch mismatch")
             if values[22] != 0 or values[23] != 0:
-                self._poison(f"world {world} reserved header words are nonzero")
+                self._poison(f"world {world} projected seeds cannot resume on the scalar runtime")
             capability_counters = values[6:13]
             if any(value > counter_bound for value in capability_counters):
                 self._poison(f"world {world} capability counter exceeds safe bound")
@@ -1961,8 +1961,7 @@ class CudaFullEvolutionRuntimeV2:
             )
         if (
             type(capability_mask) is not int
-            or not 0 <= capability_mask <= (1 << 11) - 1
-            or (capability_mask & (1 << 8) and capability_mask & (1 << 6))
+            or not 0 <= capability_mask <= FULL_CAPABILITY_MASK_V2
         ):
             raise CudaFullEvolutionRuntimeError("diagnostic capability mask is invalid")
         if reference and self.__reference_scratch is None:
@@ -2738,7 +2737,7 @@ __all__ = [
     "MAX_TOTAL_TICKS_COUNTER_SAFE_V2",
     "NATIVE_EXECUTION_RECEIPT_SCHEMA_V2",
     "PUBLIC_STATE_PROJECTION_V2",
-    "RNG_SEMANTIC_EPOCH_V3",
+    "RNG_SEMANTIC_EPOCH_V4",
     "checkpoint_runtime_projection_from_capture_source_v1",
     "initialize",
     "seal_event_sink_receipt_v2",

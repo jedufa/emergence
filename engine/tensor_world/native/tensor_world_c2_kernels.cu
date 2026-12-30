@@ -1,13 +1,18 @@
 #include <torch/extension.h>
 #include <ATen/cuda/CUDAContext.h>
+#include <ATen/MemoryOverlap.h>
 #include <c10/cuda/CUDAException.h>
+#include <c10/cuda/CUDAGuard.h>
 #include <cuda_runtime.h>
 
 #include "cuda_architecture_b_jungle_primitives.cuh"
 #include "cuda_architecture_b_persistent_patch_p2.cuh"
 #include "cuda_architecture_b_persistent_wdl_v1.cuh"
 
+#include <algorithm>
+#include <array>
 #include <cstdint>
+#include <initializer_list>
 #include <vector>
 
 namespace {
@@ -100,9 +105,99 @@ void validate_call(
         && ci.numel() == I_CONFIG_COUNT, "C2 integer config ABI mismatch");
     TORCH_CHECK(cf.is_cuda() && cf.is_contiguous() && cf.scalar_type() == torch::kFloat64
         && cf.numel() == F_CONFIG_COUNT, "C2 floating config ABI mismatch");
+    TORCH_CHECK(t[ALIVE].dim() == 2 && t[ALIVE].numel() > 0 && t[ALIVE].numel() <= INT32_MAX,
+        "C2 world/slot dimensions outside launch bounds");
+    TORCH_CHECK(ci.device() == cf.device(), "C2 configuration must share a device");
     for (const auto& tensor : t) {
-        TORCH_CHECK(tensor.is_cuda() && tensor.is_contiguous(),
+        TORCH_CHECK(tensor.is_cuda() && tensor.device() == ci.device() && tensor.is_contiguous(),
             "all C2 native state tensors must be contiguous CUDA tensors");
+    }
+
+    // Addressing dimensions come from resident tensor metadata. A damaged
+    // device-side configuration must never enlarge a row or change its stride.
+    const int64_t batch = t[ALIVE].size(0);
+    const int64_t capacity = t[ALIVE].size(1);
+    TORCH_CHECK(t[FOOD].dim() == 3 && t[FOOD].size(1) > 0
+        && t[FOOD].size(1) <= 46340, "C2 grid exceeds int32 cell bounds");
+    const int64_t width = t[FOOD].size(1);
+    const auto exact = [&](std::initializer_list<T> fields, torch::ScalarType dtype,
+                           at::IntArrayRef shape) {
+        for (const auto field : fields) {
+            TORCH_CHECK(t[field].scalar_type() == dtype && t[field].sizes() == shape,
+                "C2 tensor dtype or shape mismatch at index ", static_cast<int64_t>(field));
+        }
+    };
+    exact({ALIVE, MOVED, GATHERED}, torch::kBool, {batch, capacity});
+    exact({AGENT_ID, POS_Y, POS_X, AGENT_AGE, SURVIVAL, ACTIONS},
+        torch::kInt64, {batch, capacity});
+    exact({ENERGY, HEALTH, FOOD_GAINED, EED_PROGRESS, EED_AXIS,
+           EFFECT_PRE, EFFECT_POST, EVENT_GATHER_AMOUNT, ATTACK_BIAS,
+           ACTION_TEMPERATURE, DRIVE_LOGIT_GAIN}, torch::kFloat32, {batch, capacity});
+    exact({ENERGY_COLLECTED, JUNGLE_UNIFORMS}, torch::kFloat64, {batch, capacity});
+    exact({EED_ACTIVE_Y, EED_ACTIVE_X, EED_ACTIVE_CLASS, EVENT_GATHER_CLASS},
+        torch::kInt32, {batch, capacity});
+    exact({HAZARD_FLAGS}, torch::kUInt8, {batch, capacity});
+    exact({MOVES_ATTEMPTED, MOVES_COMMITTED, GATHERS_COMMITTED, ACTION_CURSOR,
+           WDL_BASE_SEED, WDL_NEXT_STEP}, torch::kInt64, {batch});
+    exact({WDL_DELAY_SUM}, torch::kFloat64, {batch});
+    exact({ID_GRID_I64, SLOT_GRID_I64, WDL_EVENT_ID}, torch::kInt64, {batch, width, width});
+    exact({WDL_PRIOR_CUE}, torch::kInt8, {batch, width, width});
+    exact({AGENT_GRID_I32, FOOD_GRID_I32, WDL_TIMER, WDL_AGE},
+        torch::kInt32, {batch, width, width});
+    exact({COVER, SHELTER, MOVEMENT, FOOD, SCENT, WASTE, DENSITY, FERTILITY,
+           SCENT_PENDING, WASTE_PENDING, RECOVERY, VISIBILITY, MULTIPLIER_SCRATCH,
+           WASTE_PENALTY_SCRATCH, DENSITY_PENALTY_SCRATCH, SORTED_MULTIPLIER_SCRATCH,
+           RECOVERY_BOOST_SCRATCH, SORTED_RECOVERY_BOOST_SCRATCH, WDL_CUE, WDL_ACTIVE,
+           WDL_INTENSITY, EED_A_AMOUNT, EED_B_AMOUNT, EED_A_CAPACITY, EED_B_CAPACITY,
+           EED_A_RENEWAL, EED_B_RENEWAL, EED_A_PENDING, EED_B_PENDING, EED_A_LOAD,
+           EED_B_LOAD, EED_CLASS, EVENT_SCENT, EVENT_WASTE}, torch::kFloat32,
+        {batch, width, width});
+    exact({C2_PACK}, torch::kFloat32, {batch, capacity, kPolicyPackedWidth});
+    exact({OBSERVATIONS}, torch::kFloat32, {batch, capacity, kObservationWidth});
+    exact({LOGITS}, torch::kFloat32, {batch, capacity, kActions});
+    exact({DRIVES}, torch::kFloat32, {batch, capacity, 4});
+    exact({ACTION_UNIFORMS}, torch::kFloat64, {batch, capacity, kActions});
+    exact({PATCH_STATS}, torch::kFloat64, {batch, 25});
+    exact({RECOVERY_STATS}, torch::kFloat64, {batch, 7});
+    exact({JUNGLE_INTEGERS}, torch::kInt64, {batch, 8});
+    exact({JUNGLE_DOUBLES}, torch::kFloat64, {batch, 6});
+    exact({WDL_INTEGERS}, torch::kInt64, {batch, 7});
+    exact({WDL_ACTION_INTEGERS}, torch::kInt64, {batch, 5});
+    exact({EED_RECEIPT}, torch::kFloat64, {batch, 4});
+
+    // All entry points take the same full state. Only read-only inputs are
+    // permitted to overlap. A view's offset is included in its data pointer.
+    struct Range { std::uintptr_t start, end; bool writable; };
+    std::array<Range, TENSOR_COUNT + 2> regions;
+    std::size_t next = 0;
+    const auto add = [&](const torch::Tensor& value, bool writable) {
+        const auto start = reinterpret_cast<std::uintptr_t>(value.data_ptr());
+        regions[next++] = {start, start + value.nbytes(), writable};
+    };
+    add(ci, false);
+    add(cf, false);
+    for (int i = 0; i < TENSOR_COUNT; ++i) {
+        switch (i) {
+            case ALIVE: case AGENT_ID: case AGENT_AGE: case SURVIVAL:
+            case ACTION_UNIFORMS: case COVER: case SHELTER: case MOVEMENT:
+            case FERTILITY: case WDL_BASE_SEED: case EED_A_CAPACITY: case EED_B_CAPACITY:
+            case EED_A_RENEWAL: case EED_B_RENEWAL: case EED_CLASS: case EED_AXIS:
+            case C2_PACK: case JUNGLE_UNIFORMS: case DRIVES: case ATTACK_BIAS:
+            case ACTION_TEMPERATURE: case DRIVE_LOGIT_GAIN:
+                add(t[i], false);
+                break;
+            default:
+                add(t[i], true);
+        }
+    }
+    std::sort(regions.begin(), regions.end(),
+        [](const Range& a, const Range& b) { return a.start < b.start; });
+    std::uintptr_t read_end = 0, write_end = 0;
+    for (const auto& region : regions) {
+        TORCH_CHECK(region.start >= write_end && (!region.writable || region.start >= read_end),
+            "C2 mutable tensor views must not overlap");
+        if (region.writable) write_end = region.end;
+        else read_end = std::max(read_end, region.end);
     }
 }
 
@@ -132,11 +227,12 @@ __global__ void pre_tick_kernel(
     double* patch_stats, double* recovery_stats, int64_t* jungle_ints,
     double* jungle_doubles, int64_t* wdl_ints, double* wdl_delay,
     double* eed_receipt, const int64_t* ci, const double* cf,
-    int64_t /* absolute_step */, int32_t phase
+    int64_t /* absolute_step */, int32_t phase, int64_t width, int64_t capacity
 ) {
     if (threadIdx.x != 0) return;
     const int64_t world = blockIdx.x;
-    const int64_t width = ci[I_WIDTH], capacity = ci[I_CAPACITY];
+    if (ci[I_PATCH_RADIUS] < 0 || ci[I_PATCH_RADIUS] > INT32_MAX / 2
+        || ci[I_WDL_RADIUS] < 0 || ci[I_WDL_RADIUS] > INT32_MAX - width) return;
     const int64_t cells = width * width;
     const int64_t grid_offset = world * cells;
     const int64_t slot_offset = world * capacity;
@@ -278,6 +374,10 @@ __global__ void pre_tick_kernel(
     for (int64_t slot = 0; slot < capacity; ++slot) {
         const int64_t s = slot_offset + slot;
         if (!alive[s]) continue;
+        if (pos_y[s] < 0 || pos_y[s] >= width || pos_x[s] < 0 || pos_x[s] >= width) {
+            effect_pre[s] = CUDART_NAN_F;
+            continue;
+        }
         ++ji[0];
         const int64_t g = grid_offset + pos_y[s] * width + pos_x[s];
         const float risk = jungle::predator_risk_exact({
@@ -327,6 +427,7 @@ __global__ void patch_parallel_1024_kernel(
     using patch::detail::f32_mul;
     using patch::detail::f32_sub;
     using patch::detail::max_zero;
+    if (ci[I_PATCH_RADIUS] < 0 || ci[I_PATCH_RADIUS] > INT32_MAX / 2) return;
     constexpr int64_t cells = 1024;
     const int64_t lane = threadIdx.x;
     const int64_t world = blockIdx.x;
@@ -362,7 +463,7 @@ __global__ void patch_parallel_1024_kernel(
     }
     __syncthreads();
 
-    const int64_t width = ci[I_WIDTH];
+    constexpr int64_t width = 32;
     for (int64_t local = lane; local < cells; local += blockDim.x) {
         const int64_t y = local / width, x = local - y * width;
         const int64_t y0 = max(int64_t{0}, y - ci[I_PATCH_RADIUS]);
@@ -494,15 +595,19 @@ __global__ void observe_kernel(
     const float* food, const float* cover, const float* shelter,
     const float* scent, const float* waste, const float* density,
     const float* movement, const float* wdl_cue, const int64_t* wdl_seed,
-    const int64_t* ci, const double* cf, int64_t batch
+    const int64_t* ci, const double* cf, int64_t batch, int64_t capacity, int64_t width
 ) {
-    const int64_t capacity = ci[I_CAPACITY], width = ci[I_WIDTH];
     const int64_t row = static_cast<int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
     if (row >= batch * capacity) return;
     float* o = out + row * kObservationWidth;
     if (!alive[row]) { for (int i = 0; i < kObservationWidth; ++i) o[i] = 0.0f; return; }
     const int64_t world = row / capacity, grid_offset = world * width * width;
     const int64_t cy = pos_y[row], cx = pos_x[row];
+    if (cy < 0 || cy >= width || cx < 0 || cx >= width
+        || ci[I_PATCH_RADIUS] < 0 || ci[I_PATCH_RADIUS] > INT32_MAX / 2) {
+        for (int i = 0; i < kObservationWidth; ++i) o[i] = CUDART_NAN_F;
+        return;
+    }
     float density_denom = static_cast<float>((2 * ci[I_PATCH_RADIUS] + 1) *
         (2 * ci[I_PATCH_RADIUS] + 1) - (ci[I_PATCH_INCLUDE_SELF] ? 0 : 1));
     if (density_denom <= 0.0f) density_denom = 1.0f;
@@ -548,16 +653,16 @@ __device__ __forceinline__ void policy_exact(
 
 __global__ void policy_kernel(float* logits,const float* pack,const float* obs,
     const float* drives,const float* attack,const float* temp,const float* gain,
-    const bool* alive,const int64_t* ci,const double* cf,int64_t batch){
-    const int64_t row=blockIdx.x;if(threadIdx.x||row>=batch*ci[I_CAPACITY])return;
+    const bool* alive,const double* cf,int64_t rows){
+    const int64_t row=blockIdx.x;if(threadIdx.x||row>=rows)return;
     if(!alive[row]){for(int a=0;a<7;++a)logits[row*7+a]=0;return;}
     policy_exact(pack+row*kPolicyPackedWidth,obs+row*kObservationWidth,drives+row*4,
         attack[row],temp[row],gain[row],logits+row*7,cf);
 }
 
 __global__ void select_kernel(int64_t* actions,const float* logits,const double* uniforms,
-    const bool* alive,int64_t* cursors,const int64_t* ci,int64_t batch){
-    const int64_t capacity=ci[I_CAPACITY],row=static_cast<int64_t>(blockIdx.x)*blockDim.x+threadIdx.x;
+    const bool* alive,int64_t* cursors,int64_t capacity,int64_t batch){
+    const int64_t row=static_cast<int64_t>(blockIdx.x)*blockDim.x+threadIdx.x;
     if(row>=batch*capacity)return;if(!alive[row]){actions[row]=-1;return;}int64_t best=0;
     float u=fminf(1-kGumbelEps,fmaxf(kGumbelEps,static_cast<float>(uniforms[row*7])));
     float score=logits[row*7]-logf(-logf(u));for(int a=1;a<7;++a){u=fminf(1-kGumbelEps,fmaxf(kGumbelEps,static_cast<float>(uniforms[row*7+a])));
@@ -578,9 +683,16 @@ __global__ void settle_kernel(
     const float* wdl_intensity,bool* moved,bool* gathered,float* food_gained,
     int64_t* attempted,int64_t* committed,int64_t* gathers,float* effect_post,
     uint8_t* flags,float* event_scent,float* event_waste,float* event_gather,
-    int32_t* event_class,int64_t* wdl_action,const int64_t* ci,const double* cf
+    int32_t* event_class,int64_t* wdl_action,const int64_t* ci,const double* cf,
+    int64_t width, int64_t capacity
 ) {
-    if(threadIdx.x)return;const int64_t world=blockIdx.x,width=ci[I_WIDTH],capacity=ci[I_CAPACITY];
+    if (threadIdx.x) return;
+    const int64_t world = blockIdx.x;
+    for (int64_t slot = 0; slot < capacity; ++slot) {
+        const int64_t i = world * capacity + slot;
+        if (alive[i] && (pos_y[i] < 0 || pos_y[i] >= width || pos_x[i] < 0
+            || pos_x[i] >= width || agent_id[i] < 0 || agent_id[i] > INT32_MAX)) return;
+    }
     const int64_t so=world*capacity,go=world*width*width;attempted[world]=committed[world]=gathers[world]=0;
     for(int64_t g=0;g<width*width;++g){event_scent[go+g]=0;event_waste[go+g]=0;}
     for(int64_t s=0;s<capacity;++s){const int64_t i=so+s;moved[i]=gathered[i]=false;food_gained[i]=0;effect_post[i]=0;event_gather[i]=0;event_class[i]=0;}
@@ -613,19 +725,19 @@ __global__ void settle_kernel(
 } // namespace
 
 void c2_pre_phase(std::vector<torch::Tensor> t,torch::Tensor ci,torch::Tensor cf,int64_t absolute_step,int32_t phase){
-    validate_call(t,ci,cf);const auto batch=t[ALIVE].size(0);pre_tick_kernel<<<batch,1,0,at::cuda::getCurrentCUDAStream()>>>(
+    validate_call(t,ci,cf); const c10::cuda::CUDAGuard guard(ci.device());const auto batch=t[ALIVE].size(0);pre_tick_kernel<<<batch,1,0,at::cuda::getCurrentCUDAStream()>>>(
         ptr<const bool*>(t,ALIVE),ptr<const int64_t*>(t,POS_Y),ptr<const int64_t*>(t,POS_X),ptr<float*>(t,HEALTH),ptr<const int64_t*>(t,AGENT_AGE),
         ptr<const int32_t*>(t,AGENT_GRID_I32),ptr<int32_t*>(t,FOOD_GRID_I32),ptr<float*>(t,FOOD),ptr<const float*>(t,FERTILITY),ptr<const float*>(t,COVER),ptr<const float*>(t,SHELTER),
         ptr<float*>(t,SCENT),ptr<float*>(t,WASTE),ptr<float*>(t,DENSITY),ptr<float*>(t,SCENT_PENDING),ptr<float*>(t,WASTE_PENDING),ptr<float*>(t,RECOVERY),ptr<float*>(t,VISIBILITY),
         ptr<float*>(t,MULTIPLIER_SCRATCH),ptr<float*>(t,WASTE_PENALTY_SCRATCH),ptr<float*>(t,DENSITY_PENALTY_SCRATCH),ptr<float*>(t,SORTED_MULTIPLIER_SCRATCH),ptr<float*>(t,RECOVERY_BOOST_SCRATCH),ptr<float*>(t,SORTED_RECOVERY_BOOST_SCRATCH),
         ptr<float*>(t,WDL_CUE),ptr<int32_t*>(t,WDL_TIMER),ptr<float*>(t,WDL_ACTIVE),ptr<float*>(t,WDL_INTENSITY),ptr<int32_t*>(t,WDL_AGE),ptr<int64_t*>(t,WDL_EVENT_ID),ptr<int8_t*>(t,WDL_PRIOR_CUE),ptr<const int64_t*>(t,WDL_BASE_SEED),ptr<int64_t*>(t,WDL_NEXT_STEP),
         ptr<float*>(t,EED_A_AMOUNT),ptr<float*>(t,EED_B_AMOUNT),ptr<const float*>(t,EED_A_CAPACITY),ptr<const float*>(t,EED_B_CAPACITY),ptr<const float*>(t,EED_A_RENEWAL),ptr<const float*>(t,EED_B_RENEWAL),ptr<float*>(t,EED_A_PENDING),ptr<float*>(t,EED_B_PENDING),ptr<float*>(t,EED_A_LOAD),ptr<float*>(t,EED_B_LOAD),ptr<const float*>(t,EED_CLASS),
-        ptr<const double*>(t,JUNGLE_UNIFORMS),ptr<float*>(t,EFFECT_PRE),ptr<float*>(t,EFFECT_POST),ptr<uint8_t*>(t,HAZARD_FLAGS),ptr<double*>(t,PATCH_STATS),ptr<double*>(t,RECOVERY_STATS),ptr<int64_t*>(t,JUNGLE_INTEGERS),ptr<double*>(t,JUNGLE_DOUBLES),ptr<int64_t*>(t,WDL_INTEGERS),ptr<double*>(t,WDL_DELAY_SUM),ptr<double*>(t,EED_RECEIPT),ci.data_ptr<int64_t>(),cf.data_ptr<double>(),absolute_step,phase);C10_CUDA_KERNEL_LAUNCH_CHECK();}
+        ptr<const double*>(t,JUNGLE_UNIFORMS),ptr<float*>(t,EFFECT_PRE),ptr<float*>(t,EFFECT_POST),ptr<uint8_t*>(t,HAZARD_FLAGS),ptr<double*>(t,PATCH_STATS),ptr<double*>(t,RECOVERY_STATS),ptr<int64_t*>(t,JUNGLE_INTEGERS),ptr<double*>(t,JUNGLE_DOUBLES),ptr<int64_t*>(t,WDL_INTEGERS),ptr<double*>(t,WDL_DELAY_SUM),ptr<double*>(t,EED_RECEIPT),ci.data_ptr<int64_t>(),cf.data_ptr<double>(),absolute_step,phase,t[FOOD].size(1),t[ALIVE].size(1));C10_CUDA_KERNEL_LAUNCH_CHECK();}
 
 void c2_wdl_step(std::vector<torch::Tensor> t,torch::Tensor ci,torch::Tensor cf){c2_pre_phase(t,ci,cf,0,0);}
 void c2_eed_step(std::vector<torch::Tensor> t,torch::Tensor ci,torch::Tensor cf){c2_pre_phase(t,ci,cf,0,1);}
 void c2_patch_step(std::vector<torch::Tensor> t,torch::Tensor ci,torch::Tensor cf){
-    validate_call(t,ci,cf);
+    validate_call(t,ci,cf); const c10::cuda::CUDAGuard guard(ci.device());
     if (t[FOOD].size(1) != 32 || t[FOOD].size(2) != 32) {
         c2_pre_phase(t,ci,cf,0,2);
         return;
@@ -649,15 +761,15 @@ void c2_pre_tick(std::vector<torch::Tensor> t,torch::Tensor ci,torch::Tensor cf,
     c2_pre_phase(t,ci,cf,0,2); c2_pre_phase(t,ci,cf,0,3);
 }
 
-void c2_observe(std::vector<torch::Tensor> t,torch::Tensor ci,torch::Tensor cf){validate_call(t,ci,cf);const auto batch=t[ALIVE].size(0),capacity=t[ALIVE].size(1);const int blocks=(batch*capacity+127)/128;
-    observe_kernel<<<blocks,128,0,at::cuda::getCurrentCUDAStream()>>>(ptr<float*>(t,OBSERVATIONS),ptr<const bool*>(t,ALIVE),ptr<const int64_t*>(t,POS_Y),ptr<const int64_t*>(t,POS_X),ptr<const int32_t*>(t,AGENT_GRID_I32),ptr<const float*>(t,ENERGY),ptr<const float*>(t,HEALTH),ptr<const float*>(t,FOOD),ptr<const float*>(t,COVER),ptr<const float*>(t,SHELTER),ptr<const float*>(t,SCENT),ptr<const float*>(t,WASTE),ptr<const float*>(t,DENSITY),ptr<const float*>(t,MOVEMENT),ptr<const float*>(t,WDL_CUE),ptr<const int64_t*>(t,WDL_BASE_SEED),ci.data_ptr<int64_t>(),cf.data_ptr<double>(),batch);C10_CUDA_KERNEL_LAUNCH_CHECK();}
+void c2_observe(std::vector<torch::Tensor> t,torch::Tensor ci,torch::Tensor cf){validate_call(t,ci,cf); const c10::cuda::CUDAGuard guard(ci.device());const auto batch=t[ALIVE].size(0),capacity=t[ALIVE].size(1);const int blocks=(batch*capacity+127)/128;
+    observe_kernel<<<blocks,128,0,at::cuda::getCurrentCUDAStream()>>>(ptr<float*>(t,OBSERVATIONS),ptr<const bool*>(t,ALIVE),ptr<const int64_t*>(t,POS_Y),ptr<const int64_t*>(t,POS_X),ptr<const int32_t*>(t,AGENT_GRID_I32),ptr<const float*>(t,ENERGY),ptr<const float*>(t,HEALTH),ptr<const float*>(t,FOOD),ptr<const float*>(t,COVER),ptr<const float*>(t,SHELTER),ptr<const float*>(t,SCENT),ptr<const float*>(t,WASTE),ptr<const float*>(t,DENSITY),ptr<const float*>(t,MOVEMENT),ptr<const float*>(t,WDL_CUE),ptr<const int64_t*>(t,WDL_BASE_SEED),ci.data_ptr<int64_t>(),cf.data_ptr<double>(),batch,capacity,t[FOOD].size(1));C10_CUDA_KERNEL_LAUNCH_CHECK();}
 
-void c2_policy(std::vector<torch::Tensor> t,torch::Tensor ci,torch::Tensor cf){validate_call(t,ci,cf);const auto rows=t[ALIVE].numel();policy_kernel<<<rows,1,0,at::cuda::getCurrentCUDAStream()>>>(ptr<float*>(t,LOGITS),ptr<const float*>(t,C2_PACK),ptr<const float*>(t,OBSERVATIONS),ptr<const float*>(t,DRIVES),ptr<const float*>(t,ATTACK_BIAS),ptr<const float*>(t,ACTION_TEMPERATURE),ptr<const float*>(t,DRIVE_LOGIT_GAIN),ptr<const bool*>(t,ALIVE),ci.data_ptr<int64_t>(),cf.data_ptr<double>(),t[ALIVE].size(0));C10_CUDA_KERNEL_LAUNCH_CHECK();}
+void c2_policy(std::vector<torch::Tensor> t,torch::Tensor ci,torch::Tensor cf){validate_call(t,ci,cf); const c10::cuda::CUDAGuard guard(ci.device());const auto rows=t[ALIVE].numel();policy_kernel<<<rows,1,0,at::cuda::getCurrentCUDAStream()>>>(ptr<float*>(t,LOGITS),ptr<const float*>(t,C2_PACK),ptr<const float*>(t,OBSERVATIONS),ptr<const float*>(t,DRIVES),ptr<const float*>(t,ATTACK_BIAS),ptr<const float*>(t,ACTION_TEMPERATURE),ptr<const float*>(t,DRIVE_LOGIT_GAIN),ptr<const bool*>(t,ALIVE),cf.data_ptr<double>(),t[ALIVE].numel());C10_CUDA_KERNEL_LAUNCH_CHECK();}
 
-void c2_select(std::vector<torch::Tensor> t,torch::Tensor ci,torch::Tensor cf){validate_call(t,ci,cf);const auto rows=t[ALIVE].numel();const int blocks=(rows+127)/128;select_kernel<<<blocks,128,0,at::cuda::getCurrentCUDAStream()>>>(ptr<int64_t*>(t,ACTIONS),ptr<const float*>(t,LOGITS),ptr<const double*>(t,ACTION_UNIFORMS),ptr<const bool*>(t,ALIVE),ptr<int64_t*>(t,ACTION_CURSOR),ci.data_ptr<int64_t>(),t[ALIVE].size(0));C10_CUDA_KERNEL_LAUNCH_CHECK();}
+void c2_select(std::vector<torch::Tensor> t,torch::Tensor ci,torch::Tensor cf){validate_call(t,ci,cf); const c10::cuda::CUDAGuard guard(ci.device());const auto rows=t[ALIVE].numel();const int blocks=(rows+127)/128;select_kernel<<<blocks,128,0,at::cuda::getCurrentCUDAStream()>>>(ptr<int64_t*>(t,ACTIONS),ptr<const float*>(t,LOGITS),ptr<const double*>(t,ACTION_UNIFORMS),ptr<const bool*>(t,ALIVE),ptr<int64_t*>(t,ACTION_CURSOR),t[ALIVE].size(1),t[ALIVE].size(0));C10_CUDA_KERNEL_LAUNCH_CHECK();}
 
-void c2_settle(std::vector<torch::Tensor> t,torch::Tensor ci,torch::Tensor cf){validate_call(t,ci,cf);const auto batch=t[ALIVE].size(0);settle_kernel<<<batch,1,0,at::cuda::getCurrentCUDAStream()>>>(
-    ptr<const bool*>(t,ALIVE),ptr<const int64_t*>(t,AGENT_ID),ptr<int64_t*>(t,POS_Y),ptr<int64_t*>(t,POS_X),ptr<int64_t*>(t,ID_GRID_I64),ptr<int64_t*>(t,SLOT_GRID_I64),ptr<int32_t*>(t,AGENT_GRID_I32),ptr<int32_t*>(t,FOOD_GRID_I32),ptr<const int64_t*>(t,ACTIONS),ptr<float*>(t,ENERGY),ptr<float*>(t,HEALTH),ptr<double*>(t,ENERGY_COLLECTED),ptr<const float*>(t,MOVEMENT),ptr<float*>(t,FOOD),ptr<float*>(t,SCENT_PENDING),ptr<float*>(t,WASTE_PENDING),ptr<float*>(t,EED_A_AMOUNT),ptr<float*>(t,EED_B_AMOUNT),ptr<float*>(t,EED_A_PENDING),ptr<float*>(t,EED_B_PENDING),ptr<const float*>(t,EED_CLASS),ptr<int32_t*>(t,EED_ACTIVE_Y),ptr<int32_t*>(t,EED_ACTIVE_X),ptr<int32_t*>(t,EED_ACTIVE_CLASS),ptr<float*>(t,EED_PROGRESS),ptr<const float*>(t,EED_AXIS),ptr<const float*>(t,WDL_CUE),ptr<const float*>(t,WDL_ACTIVE),ptr<const float*>(t,WDL_INTENSITY),ptr<bool*>(t,MOVED),ptr<bool*>(t,GATHERED),ptr<float*>(t,FOOD_GAINED),ptr<int64_t*>(t,MOVES_ATTEMPTED),ptr<int64_t*>(t,MOVES_COMMITTED),ptr<int64_t*>(t,GATHERS_COMMITTED),ptr<float*>(t,EFFECT_POST),ptr<uint8_t*>(t,HAZARD_FLAGS),ptr<float*>(t,EVENT_SCENT),ptr<float*>(t,EVENT_WASTE),ptr<float*>(t,EVENT_GATHER_AMOUNT),ptr<int32_t*>(t,EVENT_GATHER_CLASS),ptr<int64_t*>(t,WDL_ACTION_INTEGERS),ci.data_ptr<int64_t>(),cf.data_ptr<double>());C10_CUDA_KERNEL_LAUNCH_CHECK();}
+void c2_settle(std::vector<torch::Tensor> t,torch::Tensor ci,torch::Tensor cf){validate_call(t,ci,cf); const c10::cuda::CUDAGuard guard(ci.device());const auto batch=t[ALIVE].size(0);settle_kernel<<<batch,1,0,at::cuda::getCurrentCUDAStream()>>>(
+    ptr<const bool*>(t,ALIVE),ptr<const int64_t*>(t,AGENT_ID),ptr<int64_t*>(t,POS_Y),ptr<int64_t*>(t,POS_X),ptr<int64_t*>(t,ID_GRID_I64),ptr<int64_t*>(t,SLOT_GRID_I64),ptr<int32_t*>(t,AGENT_GRID_I32),ptr<int32_t*>(t,FOOD_GRID_I32),ptr<const int64_t*>(t,ACTIONS),ptr<float*>(t,ENERGY),ptr<float*>(t,HEALTH),ptr<double*>(t,ENERGY_COLLECTED),ptr<const float*>(t,MOVEMENT),ptr<float*>(t,FOOD),ptr<float*>(t,SCENT_PENDING),ptr<float*>(t,WASTE_PENDING),ptr<float*>(t,EED_A_AMOUNT),ptr<float*>(t,EED_B_AMOUNT),ptr<float*>(t,EED_A_PENDING),ptr<float*>(t,EED_B_PENDING),ptr<const float*>(t,EED_CLASS),ptr<int32_t*>(t,EED_ACTIVE_Y),ptr<int32_t*>(t,EED_ACTIVE_X),ptr<int32_t*>(t,EED_ACTIVE_CLASS),ptr<float*>(t,EED_PROGRESS),ptr<const float*>(t,EED_AXIS),ptr<const float*>(t,WDL_CUE),ptr<const float*>(t,WDL_ACTIVE),ptr<const float*>(t,WDL_INTENSITY),ptr<bool*>(t,MOVED),ptr<bool*>(t,GATHERED),ptr<float*>(t,FOOD_GAINED),ptr<int64_t*>(t,MOVES_ATTEMPTED),ptr<int64_t*>(t,MOVES_COMMITTED),ptr<int64_t*>(t,GATHERS_COMMITTED),ptr<float*>(t,EFFECT_POST),ptr<uint8_t*>(t,HAZARD_FLAGS),ptr<float*>(t,EVENT_SCENT),ptr<float*>(t,EVENT_WASTE),ptr<float*>(t,EVENT_GATHER_AMOUNT),ptr<int32_t*>(t,EVENT_GATHER_CLASS),ptr<int64_t*>(t,WDL_ACTION_INTEGERS),ci.data_ptr<int64_t>(),cf.data_ptr<double>(),t[FOOD].size(1),t[ALIVE].size(1));C10_CUDA_KERNEL_LAUNCH_CHECK();}
 
 void c2_oracle_tick(std::vector<torch::Tensor> t,torch::Tensor ci,torch::Tensor cf) {
     c2_pre_tick(t, ci, cf, 0);

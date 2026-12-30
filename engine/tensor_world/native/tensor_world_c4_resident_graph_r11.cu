@@ -7,6 +7,7 @@
 #define EIEL_C5_GAUSSIAN_WINDOW_V1 1
 #include "tensor_world_c4_resident_population_r9.cu"
 
+#include <cstdint>
 #include <type_traits>
 
 namespace r11 {
@@ -1178,7 +1179,10 @@ void tensor_world_c4_resident_population_r11_graph_cuda(
     TORCH_CHECK(event_ring.size() == 53,
         "C4 R11 reusable event-ring ABI is incomplete");
     const int64_t batch = primary[0].size(0), capacity = primary[0].size(1);
-    TORCH_CHECK(batch == 48 && capacity > 0, "C4 R11 is bounded to positive B48");
+    // The active rebuild launches one thread per slot. Match the Python
+    // envelope before any mutation or graph capture can be enqueued.
+    TORCH_CHECK(batch == 48 && (capacity == 32 || capacity == 512),
+        "C4 R11 requires B48 and admitted C32/C512 capacity");
     const int64_t grid_size = primary[9].size(1);
     const int64_t event_capacity = primary[77].size(1);
     const int64_t streams = replay[0].size(1);
@@ -1564,6 +1568,23 @@ void tensor_world_c4_resident_population_r11_graph_cuda(
     C10_CUDA_KERNEL_LAUNCH_CHECK();
 }
 
+// Device graph status and clock banks include independently written fields.
+// Compare contiguous byte ranges to catch shifted views of the same slab too.
+static void require_disjoint_r11_window_control(
+    const std::vector<torch::Tensor>& tensors
+) {
+    for (size_t i = 0; i < tensors.size(); ++i) {
+        const auto start = reinterpret_cast<std::uintptr_t>(tensors[i].data_ptr());
+        for (size_t j = 0; j < i; ++j) {
+            const auto prior = reinterpret_cast<std::uintptr_t>(tensors[j].data_ptr());
+            TORCH_CHECK((start <= prior
+                ? prior - start >= tensors[i].nbytes()
+                : start - prior >= tensors[j].nbytes()),
+                "R11 window control tensors must not overlap");
+        }
+    }
+}
+
 void tensor_world_c4_resident_r11_merge_window_control_cuda(
     torch::Tensor preflight_status, torch::Tensor global_status,
     torch::Tensor c4_status, torch::Tensor commit_status,
@@ -1578,6 +1599,8 @@ void tensor_world_c4_resident_r11_merge_window_control_cuda(
         "R11 window control preflight ABI mismatch");
     const auto device = preflight_status.device();
     const int64_t batch = preflight_status.size(0);
+    TORCH_CHECK(batch > 0 && batch <= 256,
+        "R11 window control requires 1..256 worlds for its single block");
     const auto exact = [&](const torch::Tensor& value, torch::ScalarType type,
                            const char* name) {
         r5::exact(value, device, type, {batch}, name);
@@ -1594,6 +1617,9 @@ void tensor_world_c4_resident_r11_merge_window_control_cuda(
     exact(completed_ticks, torch::kInt64, "R11 window control completed ticks");
     exact(current_tick, torch::kInt64, "R11 window control current tick");
     exact(receipt_write_index, torch::kInt64, "R11 window control receipt index");
+    require_disjoint_r11_window_control({preflight_status, global_status, c4_status, commit_status,
+        stop_requested, first_error_stage, first_error_world, first_error_code,
+        first_error_tick, tick, completed_ticks, current_tick, receipt_write_index});
     c10::cuda::CUDAGuard guard(device);
     r11::WindowControlState control{
         preflight_status.data_ptr<int32_t>(), global_status.data_ptr<int32_t>(),
@@ -1654,6 +1680,8 @@ void tensor_world_c4_resident_r11_prepare_v2_window_replay_cuda(
         "R11 V2 replay prep global status ABI mismatch");
     const auto device = global_status.device();
     const int64_t batch = global_status.size(0);
+    TORCH_CHECK(batch > 0 && batch <= INT64_C(256) * INT32_MAX,
+        "R11 window batch exceeds CUDA grid bounds or is empty");
     r5::exact(completed_ticks, device, torch::kInt64, {batch},
         "R11 V2 replay prep completed ticks");
     r5::exact(receipt_write_index, device, torch::kInt64, {batch},
@@ -1670,6 +1698,8 @@ void tensor_world_c4_resident_r11_prepare_v2_window_replay_cuda(
         "R11 V2 replay prep shadow consumer");
     r5::exact(shadow_producer, device, torch::kInt64, {batch},
         "R11 V2 replay prep shadow producer");
+    require_disjoint_r11_window_control({global_status, completed_ticks, receipt_write_index, generation,
+        generation_base, live_consumer, live_producer, shadow_consumer, shadow_producer});
     c10::cuda::CUDAGuard guard(device);
     V2WindowReplayPrep prep{
         global_status.data_ptr<int32_t>(),
@@ -1697,9 +1727,12 @@ void tensor_world_c4_resident_r11_advance_window_clock_cuda(
         "R11 window clock global status ABI mismatch");
     const auto device = global_status.device();
     const int64_t batch = global_status.size(0);
+    TORCH_CHECK(batch > 0 && batch <= INT64_C(256) * INT32_MAX,
+        "R11 window batch exceeds CUDA grid bounds or is empty");
     r5::exact(tick, device, torch::kInt64, {batch}, "R11 window clock tick");
     r5::exact(generation, device, torch::kInt64, {batch},
         "R11 window clock generation");
+    require_disjoint_r11_window_control({global_status, tick, generation});
     c10::cuda::CUDAGuard guard(device);
     r11::WindowClockState clock{
         global_status.data_ptr<int32_t>(), tick.data_ptr<int64_t>(),

@@ -241,8 +241,8 @@ def prepare_compact_inputs_from_tape(tape: LiveSummaryTape, *, grid_shape: tuple
         "post_health": np.ascontiguousarray(tape.post_health, dtype=np.float32),
         "pre_alive": np.ascontiguousarray(tape.pre_alive, dtype=np.uint8),
         "post_alive": np.ascontiguousarray(tape.post_alive, dtype=np.uint8),
-        "phase_codes": np.ascontiguousarray([PHASE_TO_CODE.get(str(phase), 0) for phase in tape.memory_phase], dtype=np.int32),
-        "post_phase_codes": np.ascontiguousarray([PHASE_TO_CODE.get(str(phase), 0) for phase in tape.memory_post_phase], dtype=np.int32),
+        "phase_codes": np.ascontiguousarray([PHASE_TO_CODE.get(str(phase), -1) for phase in tape.memory_phase], dtype=np.int32),
+        "post_phase_codes": np.ascontiguousarray([PHASE_TO_CODE.get(str(phase), -1) for phase in tape.memory_post_phase], dtype=np.int32),
         "effective_memory": np.ascontiguousarray(tape.effective_memory, dtype=np.float32),
         "memory_abs": np.ascontiguousarray(tape.memory_abs, dtype=np.float32),
         "lineage_codes": np.ascontiguousarray([lineage_map.get(str(value), 0) for value in tape.lineage_id], dtype=np.int32),
@@ -265,8 +265,28 @@ def prepare_compact_inputs_from_tape(tape: LiveSummaryTape, *, grid_shape: tuple
     return CompactSummaryInputs(digest=_stable_json_digest(payload), **payload)
 
 
+def _validate_compact_rows(inputs: CompactSummaryInputs) -> None:
+    if inputs.grid_height <= 0 or inputs.grid_width <= 0:
+        raise ValueError("compact grid dimensions must be positive")
+    count = len(inputs.agent_ids)
+    if any(isinstance(v, np.ndarray) and v.shape != (count,) for v in vars(inputs).values()):
+        raise ValueError("compact input vectors must match agent_ids")
+    live = inputs.pre_alive == 1
+    if np.any(~live & (inputs.pre_alive != 0)) or np.any(
+        live & (inputs.post_alive != 0) & (inputs.post_alive != 1)
+    ):
+        raise ValueError("invalid compact liveness mask")
+    for rows, codes in (
+        (live, inputs.phase_codes),
+        (live & (inputs.post_alive == 1), inputs.post_phase_codes),
+    ):
+        if np.any(rows & ((codes < 0) | (codes >= len(PHASES)))):
+            raise ValueError("invalid live compact phase")
+
+
 def run_python_compact_reference(inputs: CompactSummaryInputs, *, inject_divergence: bool = False) -> CompactSummaryResult:
     t0 = time.perf_counter()
+    _validate_compact_rows(inputs)
     result = _empty_result(inputs, status="ok", fallback_reason=None)
     _fill_memory(inputs, result)
     _fill_prediction(inputs, result)
@@ -286,6 +306,7 @@ def run_compact_summary(
     native_backend: Callable[[CompactSummaryInputs], CompactSummaryResult | Mapping[str, Any]] | None,
     fail_closed: bool = False,
 ) -> CompactSummaryResult:
+    _validate_compact_rows(inputs)
     if native_backend is None:
         if fail_closed:
             raise RuntimeError("CXXCORE-20 native compact backend unavailable")
@@ -615,9 +636,9 @@ def _empty_result(inputs: CompactSummaryInputs, *, status: str, fallback_reason:
 
 def _fill_memory(inputs: CompactSummaryInputs, result: CompactSummaryResult) -> None:
     for i, action_raw in enumerate(inputs.actions.tolist()):
+        if not inputs.pre_alive[i]:
+            continue
         phase = int(inputs.phase_codes[i])
-        if phase < 0 or phase >= len(PHASES):
-            phase = 0
         action = int(action_raw)
         result.memory_phase_present[phase] = 1
         result.memory_agent_count[phase] += 1
@@ -650,15 +671,15 @@ def _fill_memory(inputs: CompactSummaryInputs, result: CompactSummaryResult) -> 
         result.memory_effective_memory_sum[phase] += np.float32(inputs.effective_memory[i])
         result.memory_abs_sum[phase] += np.float32(inputs.memory_abs[i])
     for phase in range(len(PHASES)):
-        codes = [int(inputs.lineage_codes[i]) for i in range(int(inputs.agent_ids.shape[0])) if int(inputs.phase_codes[i]) == phase and int(inputs.lineage_codes[i]) > 0]
+        codes = [int(inputs.lineage_codes[i]) for i in range(int(inputs.agent_ids.shape[0])) if inputs.pre_alive[i] and int(inputs.phase_codes[i]) == phase and int(inputs.lineage_codes[i]) > 0]
         result.memory_lineage_unique_count[phase], result.memory_top_lineage_code[phase], result.memory_top_lineage_count[phase] = _unique_top(codes)
-        founders = {int(inputs.founder_codes[i]) for i in range(int(inputs.agent_ids.shape[0])) if int(inputs.phase_codes[i]) == phase and int(inputs.founder_codes[i]) > 0}
+        founders = {int(inputs.founder_codes[i]) for i in range(int(inputs.agent_ids.shape[0])) if inputs.pre_alive[i] and int(inputs.phase_codes[i]) == phase and int(inputs.founder_codes[i]) > 0}
         result.memory_founder_unique_count[phase] = int(len(founders))
 
 
 def _fill_prediction(inputs: CompactSummaryInputs, result: CompactSummaryResult) -> None:
     for i, has_ctx in enumerate(inputs.has_prediction.tolist()):
-        if not int(has_ctx):
+        if not inputs.pre_alive[i] or not int(has_ctx):
             continue
         group = _find_or_add_prediction_group(inputs, result, i)
         action_label_code = _action_label_code(int(inputs.actions[i]))
@@ -686,7 +707,7 @@ def _fill_prediction(inputs: CompactSummaryInputs, result: CompactSummaryResult)
         indices = [
             i
             for i in range(int(inputs.agent_ids.shape[0]))
-            if int(inputs.has_prediction[i])
+            if inputs.pre_alive[i] and int(inputs.has_prediction[i])
             and int(inputs.prediction_event_id[i]) == int(result.prediction_event_id[group])
             and int(inputs.prediction_window_code[i]) == int(result.prediction_window_code[group])
         ]

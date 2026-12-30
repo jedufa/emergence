@@ -59,8 +59,8 @@ CUDA_NATIVE_HEADER_NAMES_V2: Final[tuple[str, ...]] = (
     "wdl_due_count",
     "jungle_active_count",
     "eed_pending_count",
-    "reserved_0",
-    "reserved_1",
+    "projected_seeds_forward",
+    "projected_seeds_reverse",
 )
 CUDA_NATIVE_LIFECYCLE_EVENT_ROW_FIELDS_V2: Final[tuple[tuple[str, str], ...]] = (
     ("absolute_tick", "u64"),

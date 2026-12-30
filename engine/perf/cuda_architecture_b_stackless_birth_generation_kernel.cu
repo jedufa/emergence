@@ -1,4 +1,5 @@
 #include "cuda_architecture_b_stackless_birth_generation.hpp"
+#include "cuda_architecture_b_generation_reset.cuh"
 #include "cuda_architecture_b_persistent_active_mechanics.cuh"
 #include "cuda_architecture_b_persistent_birth_action_history.cuh"
 #include "cuda_architecture_b_persistent_birth_drives.cuh"
@@ -491,7 +492,6 @@ __device__ __forceinline__ int32_t execute_ordinary_birth_microcycle_stackless_v
         health + cell_capacity_offset,
         injury + cell_capacity_offset,
         birth_state.scar + cell_capacity_offset,
-        survival_steps + cell_capacity_offset,
         birth_state.repro_cooldown + cell_capacity_offset,
         birth_state.repro_threshold + cell_capacity_offset,
         full_tick_state.slot_free_queue + cell_capacity_offset,
@@ -504,6 +504,7 @@ __device__ __forceinline__ int32_t execute_ordinary_birth_microcycle_stackless_v
         full_tick_state.runner_pcg64_buffer_words + cell * 2,
         full_tick_state.metrics_np_semantic_draws + cell,
         nullptr,
+        survival_steps + cell_capacity_offset,
     };
     const FlatOrdinaryBirthPlanBuffers plan_buffers{
         birth_outputs.planned_repro_cooldown + cell_capacity_offset,
@@ -563,7 +564,7 @@ __device__ __forceinline__ int32_t execute_ordinary_birth_microcycle_stackless_v
         return 1;
     }
 
-    commit_ordinary_birth_identity_serial(
+    commit_ordinary_birth_identity_serial<false>(
         {
             slot_to_agent_id + cell_capacity_offset,
             agent_id_to_slot + cell_id_map_offset,
@@ -606,6 +607,7 @@ __device__ __forceinline__ int32_t execute_ordinary_birth_microcycle_stackless_v
             birth_outputs.committed_child_slots + tick_birth_offset,
             birth_outputs.identity_committed_count + cell_tick,
             active_agent_ids + cell_active_offset,
+            nullptr,
             active_count_state + cell,
             birth_outputs.identity_status + cell_tick,
         },
@@ -1122,19 +1124,26 @@ __global__ void flat_dynamic_policy_food_stackless_birth_full_tick_kernel_v1(
         return;
     }
 
-    // Stage 2 resets the generation-local action cache when start_tick is zero.
-    for (int64_t slot = thread; slot < capacity; slot += blockDim.x) {
-        const int64_t slot_index = cell_capacity_offset + slot;
-        action_cache_token[slot_index] = -1;
-        action_cache_cursor[slot_index] = -1;
-        action_cache_next[slot_index] = -1;
-    }
-    for (
-        int64_t index = thread;
-        index < capacity * cache_capacity;
-        index += blockDim.x
-    ) {
-        action_cache_actions[cell_cache_offset + index] = -1;
+    // Stage 2 resets only at the first tick of the generation.
+    if (::eiel::cuda_architecture_b::persistent_active_mechanics::starts_generation(
+            mechanics_config.start_tick, 0)) {
+        for (int64_t slot = thread; slot < capacity; slot += blockDim.x) {
+            const int64_t slot_index = cell_capacity_offset + slot;
+            action_cache_token[slot_index] = -1;
+            action_cache_cursor[slot_index] = -1;
+            action_cache_next[slot_index] = -1;
+            ::eiel::cuda_architecture_b::persistent_active_mechanics::reset_generation_statistics(
+                slot_index, alive_mask, action_switches, action_oscillations,
+                full_tick_state, ordinary_birth_state
+            );
+        }
+        for (
+            int64_t index = thread;
+            index < capacity * cache_capacity;
+            index += blockDim.x
+        ) {
+            action_cache_actions[cell_cache_offset + index] = -1;
+        }
     }
     __syncthreads();
 

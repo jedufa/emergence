@@ -10,6 +10,8 @@ cue/selected-target treatment is written into the world.
 import copy
 import gzip
 import hashlib
+import io
+import tempfile
 import json
 import pickle
 from pathlib import Path
@@ -225,12 +227,10 @@ class MemMaxPreCueCheckpointRecorder:
             "digest": before,
         }
         snapshot_path = self.out_dir / f"{snapshot_id}.runner.pkl.gz"
-        with gzip.open(snapshot_path, "wb") as fh:
-            pickle.dump({"metadata": payload, "runner": runner_clone}, fh, protocol=pickle.HIGHEST_PROTOCOL)
-        snapshot_sha = _bytes_sha(snapshot_path.read_bytes())
+        snapshot_sha = _write_trusted_snapshot(snapshot_path, payload, runner_clone)
         payload["snapshot_path"] = str(snapshot_path)
         payload["snapshot_sha256"] = snapshot_sha
-        payload["roundtrip"] = roundtrip_snapshot(snapshot_path)
+        payload["roundtrip"] = roundtrip_snapshot(snapshot_path, trusted_sha256=snapshot_sha)
         meta_path = self.out_dir / f"{snapshot_id}.json"
         meta_path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         self.snapshots.append(payload)
@@ -250,13 +250,37 @@ def _alias_audit(left: Any, right: Any) -> Dict[str, Any]:
     return {"checks": checks, "passed": bool(all(checks.values()))}
 
 
-def load_snapshot(snapshot_path: str | Path) -> Dict[str, Any]:
-    with gzip.open(Path(snapshot_path), "rb") as fh:
+def _write_trusted_snapshot(path: Path, metadata: Dict[str, Any], runner: Any) -> str:
+    # Pin only bytes produced by this process, never bytes read back from disk.
+    compressed = gzip.compress(pickle.dumps(
+        {"metadata": metadata, "runner": runner}, protocol=pickle.HIGHEST_PROTOCOL,
+    ))
+    path.write_bytes(compressed)
+    return _bytes_sha(compressed)
+
+
+def load_snapshot(
+    snapshot_path: str | Path, *, trusted_sha256: str | None = None,
+) -> Dict[str, Any]:
+    """Load a trusted whole-runner diagnostic, which can execute Python code.
+
+    Supply the recorder's independently trusted SHA-256. A digest read from an
+    untrusted archive or adjacent sidecar is insufficient. Production replay
+    must use the data-only checkpoint route.
+    """
+    if type(trusted_sha256) is not str or len(trusted_sha256) != 64:
+        raise ValueError("whole-runner snapshot requires an independently trusted SHA-256")
+    raw = Path(snapshot_path).read_bytes()
+    if _bytes_sha(raw) != trusted_sha256:
+        raise ValueError("whole-runner snapshot differs from its trusted SHA-256")
+    with gzip.GzipFile(fileobj=io.BytesIO(raw), mode="rb") as fh:
         return pickle.load(fh)
 
 
-def roundtrip_snapshot(snapshot_path: str | Path) -> Dict[str, Any]:
-    loaded = load_snapshot(snapshot_path)
+def roundtrip_snapshot(
+    snapshot_path: str | Path, *, trusted_sha256: str | None = None,
+) -> Dict[str, Any]:
+    loaded = load_snapshot(snapshot_path, trusted_sha256=trusted_sha256)
     metadata = dict(loaded.get("metadata") or {})
     runner = loaded.get("runner")
     digest = runner_state_digest(runner)
@@ -379,6 +403,7 @@ def _counter_delta(before: Mapping[str, Any], after: Mapping[str, Any]) -> Dict[
 def execute_mid_generation_branch_continuation(
     snapshot_path: str | Path,
     *,
+    trusted_sha256: str | None = None,
     forced_correct_target: int,
     focal_agent_id: int,
     memory_ablated: bool = False,
@@ -388,7 +413,7 @@ def execute_mid_generation_branch_continuation(
 ) -> Dict[str, Any]:
     """Run a restored pre-cue clone through production tick stages and env execution."""
     snapshot_path = Path(snapshot_path)
-    loaded = load_snapshot(snapshot_path)
+    loaded = load_snapshot(snapshot_path, trusted_sha256=trusted_sha256)
     metadata = dict(loaded.get("metadata") or {})
     runner = loaded["runner"]
     env = runner.env
@@ -511,6 +536,7 @@ def execute_mid_generation_branch_continuation(
 def execute_exact_mid_generation_pair(
     snapshot_path: str | Path,
     *,
+    trusted_sha256: str | None = None,
     focal_agent_id: int,
     memory_ablated: bool = False,
     cue_enabled: bool = True,
@@ -521,6 +547,7 @@ def execute_exact_mid_generation_pair(
     for target in (1, 2):
         branch = execute_mid_generation_branch_continuation(
             snapshot_path,
+            trusted_sha256=trusted_sha256,
             forced_correct_target=target,
             focal_agent_id=int(focal_agent_id),
             memory_ablated=bool(memory_ablated),
@@ -598,6 +625,7 @@ def _inject_stage_policy(runner: Any, *, focal_agent_id: int, policy: Any, memor
 def execute_policy_stage_common_state_pair(
     snapshot_path: str | Path,
     *,
+    trusted_sha256: str | None = None,
     stage_label: str,
     stage_policy: Any,
     focal_agent_id: int,
@@ -616,25 +644,20 @@ def execute_policy_stage_common_state_pair(
             "available": False,
             "reason": "missing_stage_policy",
         }
-    loaded = load_snapshot(snapshot_path)
+    loaded = load_snapshot(snapshot_path, trusted_sha256=trusted_sha256)
     runner = loaded["runner"]
     _clear_checkpoint_hooks(runner)
     _inject_stage_policy(runner, focal_agent_id=int(focal_agent_id), policy=stage_policy, memory_dim=int(memory_dim))
     metadata = dict(loaded.get("metadata") or {})
-    temp_path = Path(snapshot_path).with_name(f"{Path(snapshot_path).stem}.{stage_label}.mem_max_25.runner.pkl.gz")
-    try:
-        with gzip.open(temp_path, "wb") as fh:
-            pickle.dump({"metadata": metadata, "runner": runner}, fh, protocol=pickle.HIGHEST_PROTOCOL)
+    with tempfile.TemporaryDirectory(dir=Path(snapshot_path).parent) as work:
+        temp_path = Path(work) / "injected.runner.pkl.gz"
+        digest = _write_trusted_snapshot(temp_path, metadata, runner)
         pair = execute_exact_mid_generation_pair(
             temp_path,
+            trusted_sha256=digest,
             focal_agent_id=int(focal_agent_id),
             label=f"mem_max_25_{stage_label}",
         )
-    finally:
-        try:
-            temp_path.unlink()
-        except FileNotFoundError:
-            pass
     pair["schema_version"] = "mem_max_25_common_state_policy_stage_pair_v1"
     pair["stage_label"] = str(stage_label)
     pair["stage_policy_type"] = type(stage_policy).__name__
@@ -683,6 +706,7 @@ def _stage_hashes_match(reconciliation: Mapping[str, Any]) -> bool:
 def execute_lineage_producing_generation_resume(
     snapshot_path: str | Path,
     *,
+    trusted_sha256: str | None = None,
     label: str = "",
     common_state_event_index: int | None = None,
     policy_weight_mutation_enable: bool | None = None,
@@ -696,7 +720,7 @@ def execute_lineage_producing_generation_resume(
     child construction, policy mutation, bank sync, and env/population sync are
     the same production paths used by uninterrupted generation execution.
     """
-    loaded = load_snapshot(snapshot_path)
+    loaded = load_snapshot(snapshot_path, trusted_sha256=trusted_sha256)
     metadata = dict(loaded.get("metadata") or {})
     runner = loaded["runner"]
     _clear_checkpoint_hooks(runner)
@@ -756,6 +780,7 @@ def execute_lineage_producing_generation_resume(
             common_state_pairs.append(
                 execute_policy_stage_common_state_pair(
                     snapshot_path,
+                    trusted_sha256=trusted_sha256,
                     stage_label=stage_label,
                     stage_policy=policy,
                     focal_agent_id=int(donor_id),
@@ -814,9 +839,11 @@ def execute_lineage_producing_generation_resume(
     }
 
 
-def execute_lineage_resume_repeat_parity(snapshot_path: str | Path) -> Dict[str, Any]:
-    left = execute_lineage_producing_generation_resume(snapshot_path, label="repeat_left")
-    right = execute_lineage_producing_generation_resume(snapshot_path, label="repeat_right")
+def execute_lineage_resume_repeat_parity(
+    snapshot_path: str | Path, *, trusted_sha256: str | None = None,
+) -> Dict[str, Any]:
+    left = execute_lineage_producing_generation_resume(snapshot_path, trusted_sha256=trusted_sha256, label="repeat_left")
+    right = execute_lineage_producing_generation_resume(snapshot_path, trusted_sha256=trusted_sha256, label="repeat_right")
     comparable_keys = [
         "birth_event_count",
         "policy_stage_record_count",
@@ -838,16 +865,17 @@ def execute_lineage_resume_repeat_parity(snapshot_path: str | Path) -> Dict[str,
     }
 
 
-def execute_paired_branch_replay(snapshot_path: str | Path, *, focal_agent_id: int | None = None) -> Dict[str, Any]:
+def execute_paired_branch_replay(
+    snapshot_path: str | Path, *, focal_agent_id: int | None = None,
+    trusted_sha256: str | None = None,
+) -> Dict[str, Any]:
     snapshot_path = Path(snapshot_path)
-    loaded = load_snapshot(snapshot_path)
+    loaded = load_snapshot(snapshot_path, trusted_sha256=trusted_sha256)
     metadata = dict(loaded.get("metadata") or {})
-    snapshot_sha256 = str(metadata.get("snapshot_sha256", "") or "")
-    if not snapshot_sha256:
-        snapshot_sha256 = _bytes_sha(snapshot_path.read_bytes())
+    snapshot_sha256 = trusted_sha256
     results = []
     for target in (1, 2):
-        branch_loaded = load_snapshot(snapshot_path)
+        branch_loaded = load_snapshot(snapshot_path, trusted_sha256=trusted_sha256)
         runner = branch_loaded["runner"]
         env = runner.env
         setattr(env, FORCED_TARGET_ATTR, int(target))

@@ -282,7 +282,7 @@ def _persist_checkpoint(
             torch.save(projection, stream)
             stream.flush()
             os.fsync(stream.fileno())
-        restored = torch.load(projection_path, map_location="cpu", weights_only=False)
+        restored = torch.load(projection_path, map_location="cpu", weights_only=True)
         if projection_digest(restored) != checkpoint.projection_digest:
             raise _fail("persisted terminal checkpoint failed semantic verification")
         manifest = {

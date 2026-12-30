@@ -503,3 +503,25 @@ def test_cuda_matches_cpu_tensor_contract_bit_exact() -> None:
     )
     for key in cpu:
         assert torch.equal(cpu[key], cuda[key].cpu()), key
+
+
+def test_every_legal_q10_value_has_a_balanced_memory_projection() -> None:
+    from collections import Counter
+    from dataclasses import replace
+
+    expression = express_reference_v1(
+        _with_product(
+            product_index=10,
+            homolog_0=(1024, 1024, 1024, 0),
+            homolog_1=(1024, 1024, 1024, 0),
+        ),
+        _zero_context(),
+    )
+    assert PHENOTYPE_CHANNELS[-1] == "memory_allocation"
+    histogram = Counter(
+        project_runtime_traits_v1(
+            replace(expression, phenotypes_q10=(*expression.phenotypes_q10[:-1], q10))
+        ).memory_dimension
+        for q10 in range(-Q10_SCALE, Q10_SCALE + 1)
+    )
+    assert histogram == {0: 410, 8: 410, 16: 410, 32: 410, 64: 409}

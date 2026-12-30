@@ -50,7 +50,7 @@ extern "C" int cxxcore7_rng_precompute_run(
     double* out_layout_cost_scalar_by_agent,
     double* out_summary
 ) {
-    if (ticks < 0 || n < 0) {
+    if (!cxxcore::valid_extent(n, ticks, height, width, pos_len)) {
         return 1;
     }
     const std::int64_t expected_action_len = ticks * n;

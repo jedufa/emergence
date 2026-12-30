@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from hashlib import sha256
 from typing import Iterable, Sequence
 
-from .address import EventAddress
+from .address import EventAddress, validate_namespace
 from .bounded import bounded_uint32
 from .contract import CONTRACT_HASH, CONTRACT_IDENTITY, NAMESPACE_DEFAULT
 from .normal import box_muller_bits
@@ -72,7 +72,7 @@ class DrawResult:
 
 class PrototypeOracle:
     def __init__(self, rng_namespace_key64: int = NAMESPACE_DEFAULT) -> None:
-        self.namespace = int(rng_namespace_key64) & ((1 << 64) - 1)
+        self.namespace = validate_namespace(rng_namespace_key64)
         self._seen: set[tuple[int, ...]] = set()
 
     def forget(self) -> None:

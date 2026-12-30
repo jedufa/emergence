@@ -32,7 +32,7 @@ from .native_loader import (
 )
 
 NATIVE_SOURCE_V2: Final[Path] = (
-    Path(__file__).with_name("native") / "full_evolution_v2.cu"
+    Path(__file__).with_name("native") / "full_evolution_v2_rev2.cu"
 )
 BOUND_SOURCE_PATHS_V2: Final[tuple[Path, ...]] = (
     *(PROJECT_ROOT / relative for relative in BOUND_SOURCE_RELATIVE_PATHS_V2),

@@ -359,11 +359,15 @@ def export_direct_resident_wdl_jungle_hapb_checkpoint_v1(
         hapb_physical_cell_count_v1(len(prepared.cell_ids))
     except HAPBContractError as exc:
         raise _fail("HAPB checkpoint export requires physical B in [1, 256]") from exc
+    if len(set(prepared.cell_ids)) != len(prepared.cell_ids):
+        raise _fail("HAPB checkpoint export requires distinct cell IDs")
     if len(checkpoint_projections) != len(prepared.cell_ids):
         raise _fail("HAPB checkpoint export requires one physical batch")
     owner = prepared.patch.source.live_banks.get("hapb_policy_owner")
     if not isinstance(owner, HostAuthoritativePolicyBankV1):
         raise _fail("HAPB checkpoint export lacks its host-authoritative policy owner")
+    if owner.canonical_host_bank.size(0) != len(prepared.cell_ids):
+        raise _fail("HAPB policy bank does not cover the physical batch")
     policy_checkpoint = export_hapb_policy_bank_checkpoint_v1(owner)
     policy_sha256 = policy_checkpoint["sha256"]
     if not isinstance(policy_sha256, str):
@@ -417,6 +421,7 @@ def restore_direct_resident_wdl_jungle_hapb_checkpoint_sources_v1(
     if (
         not isinstance(cell_ids, list)
         or any(type(cell_id) is not str or not cell_id for cell_id in cell_ids)
+        or len(set(cell_ids)) != len(cell_ids)
         or not isinstance(projections, list)
         or len(projections) != len(cell_ids)
     ):
@@ -426,6 +431,8 @@ def restore_direct_resident_wdl_jungle_hapb_checkpoint_sources_v1(
     except HAPBContractError as exc:
         raise _fail("HAPB checkpoint restore requires physical B in [1, 256]") from exc
     canonical = restore_hapb_policy_bank_checkpoint_v1(policy_checkpoint)
+    if canonical.size(0) != len(cell_ids):
+        raise _fail("HAPB checkpoint policy bank does not cover the physical batch")
     policy_sha256 = policy_checkpoint.get("sha256") if isinstance(policy_checkpoint, dict) else None
     restored: list[Mapping[str, Any]] = []
     for cell, projection in enumerate(projections):
@@ -458,6 +465,20 @@ def restore_direct_resident_wdl_jungle_hapb_checkpoint_sources_v1(
         restored.append(rebound)
     return tuple(restored)
 
+def _check_hapb_component_frontier_v1(
+    owner: HostAuthoritativePolicyBankV1, cell_ids: Sequence[str], absolute_tick: int | None
+) -> None:
+    if (any(type(cell_id) is not str or not cell_id for cell_id in cell_ids)
+            or len(set(cell_ids)) != len(cell_ids)
+            or owner.canonical_host_bank.size(0) != len(cell_ids)):
+        raise _fail("HAPB component checkpoint requires a distinct ID for each cell")
+    if absolute_tick is not None and owner.hapb_rng_semantics_version == 2:
+        frontier = owner.hapb_rngv2_frontier
+        semantic = frontier.get("semantic") if isinstance(frontier, Mapping) else None
+        if not isinstance(semantic, Mapping) or semantic.get("absolute_tick") != absolute_tick:
+            raise _fail("HAPB RNGV2 frontier does not match the component tick")
+
+
 def export_direct_resident_wdl_jungle_hapb_component_checkpoint_v1(
     prepared: "PreparedDirectResidentWdlJungleV1",
     *,
@@ -485,6 +506,7 @@ def export_direct_resident_wdl_jungle_hapb_component_checkpoint_v1(
     owner = prepared.patch.source.live_banks.get("hapb_policy_owner")
     if not isinstance(owner, HostAuthoritativePolicyBankV1):
         raise _fail("HAPB component checkpoint lacks its host-policy owner")
+    _check_hapb_component_frontier_v1(owner, cell_ids, absolute_tick)
     checkpoint = {
         "schema_version": HAPB_DIRECT_COMPONENT_CHECKPOINT_SCHEMA_V1,
         "cell_ids": list(cell_ids),
@@ -561,7 +583,7 @@ def restore_direct_resident_wdl_jungle_hapb_component_checkpoint_v1(
 ) -> int:
     """Verify restored authority, then explicitly rehydrate its bounded cache."""
 
-    common_valid = (
+    invalid_envelope = (
         not isinstance(checkpoint, Mapping)
         or checkpoint.get("schema_version")
         != HAPB_DIRECT_COMPONENT_CHECKPOINT_SCHEMA_V1
@@ -572,6 +594,8 @@ def restore_direct_resident_wdl_jungle_hapb_component_checkpoint_v1(
         raise _fail(
             "HAPB component restore requires exactly one time coordinate"
         )
+    if invalid_envelope:
+        raise _fail("HAPB component checkpoint restore contract is incompatible")
     if absolute_tick is not None:
         checkpoint_tick = checkpoint.get("next_absolute_tick")
         if checkpoint_tick is None:
@@ -580,12 +604,20 @@ def restore_direct_resident_wdl_jungle_hapb_component_checkpoint_v1(
             type(absolute_tick) is int
             and absolute_tick >= 0
             and checkpoint.get("time_authority") == "absolute_tick_v1"
+            and "absolute_generation" not in checkpoint
+            and type(checkpoint.get("absolute_tick")) is int
+            and type(checkpoint_tick) is int
             and checkpoint.get("absolute_tick") == absolute_tick
             and checkpoint_tick == absolute_tick
         )
     else:
-        valid_coordinate = checkpoint.get("absolute_generation") == absolute_generation
-    if common_valid or not valid_coordinate:
+        valid_coordinate = (
+            type(absolute_generation) is int and absolute_generation >= 0
+            and type(checkpoint.get("absolute_generation")) is int
+            and checkpoint.get("absolute_generation") == absolute_generation
+            and "absolute_tick" not in checkpoint and "next_absolute_tick" not in checkpoint
+        )
+    if not valid_coordinate:
         raise _fail("HAPB component checkpoint restore contract is incompatible")
     owner = prepared.patch.source.live_banks.get("hapb_policy_owner")
     if not isinstance(owner, HostAuthoritativePolicyBankV1):
@@ -593,13 +625,11 @@ def restore_direct_resident_wdl_jungle_hapb_component_checkpoint_v1(
     expected = checkpoint.get("hapb_policy_bank")
     if not isinstance(expected, Mapping):
         raise _fail("HAPB component checkpoint lacks its policy bank")
-    actual = export_hapb_policy_bank_checkpoint_v1(owner)
-    if actual.get("sha256") != expected.get("sha256"):
-        raise _fail("HAPB component checkpoint restored different canonical policy bytes")
     try:
         restored_owner = restore_hapb_policy_owner_transient_state_v1(
             owner, expected
         )
+        _check_hapb_component_frontier_v1(restored_owner, cell_ids, absolute_tick)
         prepared.patch.source.live_banks["hapb_policy_owner"] = (
             restored_owner.rehydrate_hot_prefix_cache_v1()
         )

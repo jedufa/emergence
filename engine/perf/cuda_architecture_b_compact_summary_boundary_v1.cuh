@@ -59,6 +59,7 @@ enum BoundaryLaunchStatusV1 : std::int32_t {
     kBoundaryHostDigestFinalizationRequiredV1 = 1,
     kBoundaryInvalidArgumentsV1 = 2,
     kBoundaryInvalidCheckpointBatchLayoutV1 = 3,
+    kBoundaryKernelLaunchFailedV1 = 4,
 };
 
 // These values live in the caller's producer_status plane and are deliberately
@@ -108,7 +109,8 @@ struct CompactSummaryBoundaryRequestV1 {
     std::int64_t generation_index;
     std::int64_t cell_count;
     reductions::ReductionInputsV1 reduction_inputs;
-    reductions::ReductionResultV1* reduction_output;
+    // Full generation-major allocation. The retained pointer addresses one generation.
+    reductions::ReductionOutputViewV1 reduction_output;
     const checkpoint_hash::TensorDigestPointerBatchV1* checkpoint_batches;
     std::int32_t checkpoint_batch_count;
     checkpoint_hash::SnapshotOutputsV1 checkpoint_outputs;

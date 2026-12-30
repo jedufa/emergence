@@ -468,7 +468,7 @@ def reload_validate_checkpoint_v1(
     if not receipt.path.is_file() or _file_sha256(receipt.path) != receipt.sha256:
         raise _fail("durable checkpoint bytes do not match their receipt")
     try:
-        payload = torch.load(receipt.path, map_location="cpu", weights_only=False)
+        payload = torch.load(receipt.path, map_location="cpu", weights_only=True)
     except Exception as exc:
         raise _fail(f"durable checkpoint cannot be reloaded: {exc}") from exc
     if not isinstance(payload, Mapping):

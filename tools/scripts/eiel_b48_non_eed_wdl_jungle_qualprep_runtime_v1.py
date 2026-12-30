@@ -1150,7 +1150,7 @@ def run_qualprep_continuation_v1(
         gc.collect()
         torch.cuda.empty_cache()
         record("midpoint_serialized_owner_released")
-        restored = tuple(torch.load(midpoint_path, map_location="cpu", weights_only=False))
+        restored = tuple(torch.load(midpoint_path, map_location="cpu", weights_only=True))
         if len(restored) != cells:
             raise AllocationDiagnosticError("serialized midpoint lost physical cell identity")
         resumed = execute_segment(restored, start=split_generations, end=generations)

@@ -21,6 +21,8 @@ from typing import Any, Final
 
 from .authority import inspect_workhorse_checkpoint_bundle_v2
 from .contract import (
+    WORKHORSE_RNG_EPOCH_V2,
+    WORKHORSE_SEMANTIC_TRANSITION_SHA256_V2,
     FullEvolutionCudaWorkhorseContractV2,
     FullEvolutionWorkhorseContractError,
     WORKHORSE_TIME_AUTHORITY_V2,
@@ -132,7 +134,7 @@ def _world_state_set_identity_v1(
         "semantic_transition_id": contract.semantic_transition_id,
         "semantic_transition_sha256": contract.semantic_transition_sha256,
         "checkpoint_at_tick": checkpoint_at_tick,
-        "rng_epoch": 4,
+        "rng_epoch": WORKHORSE_RNG_EPOCH_V2,
         "world_count": len(identity_rows),
         "worlds_by_uid": identity_rows,
         "packing_excluded_fields": [
@@ -234,7 +236,7 @@ def write_workhorse_indexed_checkpoint_set_v1(
                 world_uid <= 0
                 or header[1] != checkpoint["checkpoint_at_tick"]
                 or header[4] != 0
-                or header[14] != 4
+                or header[14] != WORKHORSE_RNG_EPOCH_V2
             ):
                 raise WorkhorseIndexedCheckpointError(
                     "indexed world header has another identity/frontier"
@@ -467,7 +469,7 @@ def inspect_workhorse_indexed_checkpoint_set_v1(
                 or header[13] != row["rng_key"]
                 or header[1] != checkpoint["checkpoint_at_tick"]
                 or header[4] != 0
-                or header[14] != 4
+                or header[14] != WORKHORSE_RNG_EPOCH_V2
             ):
                 raise WorkhorseIndexedCheckpointError(
                     "indexed checkpoint world row changed"
@@ -493,13 +495,19 @@ def inspect_workhorse_indexed_checkpoint_set_v1(
 
 
 def _control_state_matches_header(header, controls) -> bool:
-    # V1 stored controls outside the canonical payload. V2 persists the three
-    # native words, so an old manifest cannot silently strip the intervention.
-    if not header[20]:
-        return "effects_mask" not in controls["controls"]
-    return controls["native_mapping"]["ordered_values"] == [
-        header[24], header[25], header[20]
-    ]
+    # Both ABIs persist controls on revision 5, including zero-valued
+    # thresholds. A pristine owner has a zero header and uses the defaults.
+    if header[26] == 0:
+        if header[20] or header[24] or header[25]:
+            return False
+        expected = [8192, 65536]
+    elif header[26] == 1:
+        expected = [header[24], header[25]]
+        if header[20]:
+            expected.append(header[20])
+    else:
+        return False
+    return controls["native_mapping"]["ordered_values"] == expected
 
 
 def materialize_workhorse_selected_world_checkpoint_v1(
@@ -951,6 +959,8 @@ def inspect_workhorse_selected_world_checkpoint_v1(
         or header[4] != 0
         or header[13] != selected["rng_key"]
         or header[14] != selected["rng_epoch"]
+        or header[14] != WORKHORSE_RNG_EPOCH_V2
+        or selected["semantic_transition_sha256"] != WORKHORSE_SEMANTIC_TRANSITION_SHA256_V2
         or source["world_count"] < 1
         or source["source_physical_slot"] < 0
         or source["source_state_offset"] < 0
@@ -1063,7 +1073,7 @@ def workhorse_repack_binding_v2(
                 "checkpoint_identity_sha256"
             ]
             source_world_count = identity["world_count"]
-            source_count_group_key = str(manifest_path)
+            source_count_group_key = identity["world_state_set_sha256"]
         source_common = (
             identity["shape_id"],
             identity["state_layout_sha256"],
@@ -1128,12 +1138,23 @@ def workhorse_repack_binding_v2(
     source_set_sha256s = sorted(
         {row["source_world_state_set_sha256"] for row in selected_rows}
     )
-    source_world_count = sum(
-        {
-            row["source_count_group_key"]: row["source_world_count"]
-            for row in selected_rows
-        }.values()
-    )
+    # A retained world is a projection of its source aggregate. Multiple
+    # materializations can have different manifest paths but one denominator.
+    counts_by_source: dict[str, int] = {}
+    selected_by_source: dict[str, int] = {}
+    for row in selected_rows:
+        key = row["source_count_group_key"]
+        count = row["source_world_count"]
+        if counts_by_source.setdefault(key, count) != count:
+            raise WorkhorseIndexedCheckpointError(
+                "inconsistent world counts for a shared source aggregate"
+            )
+        selected_by_source[key] = selected_by_source.get(key, 0) + 1
+        if selected_by_source[key] > count:
+            raise WorkhorseIndexedCheckpointError(
+                "selected worlds exceed the reported source aggregate count"
+            )
+    source_world_count = sum(counts_by_source.values())
     identity_rows = [
         {
             "target_physical_slot": target_slot,

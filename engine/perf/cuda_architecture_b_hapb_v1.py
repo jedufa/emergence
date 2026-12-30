@@ -209,12 +209,29 @@ def _validate_content_row_map_v1(
     for cell, row in enumerate(values):
         for slot, raw_content_row in enumerate(row):
             content_row = int(raw_content_row)
+            if slot < HOT_PREFIX_ROWS_V1 and content_row != cell * CONTENT_POOL_ROWS_PER_CELL_V1 + slot:
+                raise HAPBContractError("HAPB hot-prefix identities must be stable")
             if content_row == -1:
                 continue
             if not 0 <= content_row < limit:
                 raise HAPBContractError("HAPB content alias map contains an invalid pool row")
             if content_row // CONTENT_POOL_ROWS_PER_CELL_V1 != cell:
                 raise HAPBContractError("HAPB content alias map crosses a cell pool")
+
+
+def _validate_canonical_aliases_v1(bank: torch.Tensor, alias_map: torch.Tensor) -> None:
+    """Bound overflow rows must have the same bytes as their canonical prefix."""
+
+    for cell, row in enumerate(alias_map.tolist()):
+        for slot in range(HOT_PREFIX_ROWS_V1, SLOT_CAPACITY_V1):
+            content_row = row[slot]
+            if content_row == -1:
+                continue
+            prefix = content_row % CONTENT_POOL_ROWS_PER_CELL_V1
+            if not torch.equal(
+                bank[cell, slot].view(torch.uint8), bank[cell, prefix].view(torch.uint8)
+            ):
+                raise HAPBContractError("HAPB alias differs from the canonical prefix bytes")
 
 
 def _new_hapb_traffic_counters_v1() -> torch.Tensor:
@@ -289,6 +306,8 @@ def _restore_hapb_int64_state_v1(
         expected_bytes *= dimension
     if (
         entry.get("shape") != list(shape)
+        or any(type(d) is not int for d in entry["shape"])
+        or type(entry.get("byte_count")) is not int
         or entry.get("dtype") != "int64"
         or entry.get("byte_count") != expected_bytes
         or not isinstance(payload, bytes)
@@ -328,7 +347,7 @@ def _content_alias_relation_sha256_state_v1(
 
 
 def _restore_hapb_checkpoint_transient_state_v1(
-    checkpoint: Mapping[str, object],
+    checkpoint: Mapping[str, object], *, cells: int,
 ) -> dict[str, object]:
     """Validate and restore the compact host-owned state of a v2 checkpoint."""
 
@@ -342,10 +361,14 @@ def _restore_hapb_checkpoint_transient_state_v1(
     map_entry = state.get("content_row_map")
     if not isinstance(map_entry, Mapping) or not isinstance(map_entry.get("shape"), list):
         raise HAPBContractError("HAPB checkpoint lacks transient state content_row_map")
-    map_shape = tuple(int(dimension) for dimension in map_entry["shape"])
-    if len(map_shape) != 2 or map_shape[1] != SLOT_CAPACITY_V1:
-        raise HAPBContractError("HAPB checkpoint alias map is not [B,C512]")
-    hapb_physical_cell_count_v1(map_shape[0])
+    map_shape = (cells, SLOT_CAPACITY_V1)
+    if (
+        checkpoint.get("schema_version") != HAPB_POLICY_CHECKPOINT_SCHEMA_V2
+        or checkpoint.get("shape") != [cells, SLOT_CAPACITY_V1, POLICY_WIDTH_V1]
+        or any(type(d) is not int for d in checkpoint["shape"])
+        or map_entry["shape"] != list(map_shape)
+    ):
+        raise HAPBContractError("HAPB checkpoint alias map must cover its physical bank")
     content_row_map = _restore_hapb_int64_state_v1(
         state, name="content_row_map", shape=map_shape
     )
@@ -390,6 +413,13 @@ def export_hapb_policy_bank_checkpoint_v1(
         raise HAPBContractError("HAPB checkpoint refuses an open policy transaction")
     bank = owner.canonical_host_bank
     cells = hapb_require_canonical_bank_layout_v1(bank)
+    if type(owner.hapb_rng_semantics_version) is not int or owner.hapb_rng_semantics_version not in (1, 2):
+        raise HAPBContractError("Invalid HAPB owner RNG semantics")
+    _validate_content_row_map_v1(owner.content_row_map)
+    if owner.content_row_map.size(0) != cells:
+        raise HAPBContractError("HAPB alias map must cover its physical bank")
+    if owner.content_alias_enabled:
+        _validate_canonical_aliases_v1(bank, owner.content_row_map)
     bank_bytes = bank.numpy().tobytes(order="C")
     payload: dict[str, object] = {
         "schema_version": HAPB_POLICY_CHECKPOINT_SCHEMA_V2,
@@ -452,6 +482,8 @@ def bind_hapb_rngv2_frontier_v1(
         raise HAPBContractError("HAPB RNGV2 bind requires the policy owner")
     if not isinstance(identity, HapbIdentityMap):
         raise HAPBContractError("HAPB RNGV2 bind requires HapbIdentityMap")
+    if identity.cells != hapb_physical_cell_count_v1(owner.canonical_host_bank) or identity.slots != SLOT_CAPACITY_V1:
+        raise HAPBContractError("HAPB identity must cover the physical policy bank")
     frontier = capture_hapb_rngv2_checkpoint(
         identity=identity,
         world_uids=world_uids,
@@ -467,26 +499,28 @@ def bind_hapb_rngv2_frontier_v1(
 def _export_hapb_rngv2_frontier_v1(
     owner: "HostAuthoritativePolicyBankV1",
 ) -> dict[str, object]:
-    from engine.hapb_rngv2.checkpoint import capture_hapb_rngv2_checkpoint
-    from engine.hapb_rngv2.identity import HapbIdentityMap
-
-    frontier = owner.hapb_rngv2_frontier
-    if frontier is None:
-        cells = hapb_physical_cell_count_v1(owner.canonical_host_bank)
-        identity = HapbIdentityMap(cells=cells, slots=SLOT_CAPACITY_V1)
-        frontier = capture_hapb_rngv2_checkpoint(
-            identity=identity,
-            world_uids=tuple(range(cells)),
-            absolute_tick=0,
-        ).to_dict()
-    if int(frontier.get("host_tape_bytes", 0)) != 0:
-        raise HAPBContractError("HAPB RNGV2 frontier cannot carry host tape bytes")
-    if int(frontier.get("host_gaussian_cache_bytes", 0)) != 0:
-        raise HAPBContractError("HAPB RNGV2 frontier cannot carry a CPython gauss cache")
+    if owner.hapb_rng_semantics_version != 2:
+        raise HAPBContractError("legacy HAPB owner cannot carry an RNGV2 frontier")
     return {
         "hapb_rng_semantics_version": 2,
-        "hapb_rngv2_frontier": frontier,
+        "hapb_rngv2_frontier": _validated_policy_frontier_v1(
+            owner.hapb_rngv2_frontier, hapb_physical_cell_count_v1(owner.canonical_host_bank)
+        ),
     }
+
+
+def _validated_policy_frontier_v1(raw: object, cells: int) -> dict[str, object]:
+    from engine.hapb_rngv2.checkpoint import restore_hapb_rngv2_checkpoint
+
+    if not isinstance(raw, Mapping):
+        raise HAPBContractError("HAPB RNGV2 owner lacks its semantic frontier")
+    try:
+        frontier = restore_hapb_rngv2_checkpoint(dict(raw))
+    except (TypeError, ValueError, KeyError) as error:
+        raise HAPBContractError("HAPB RNGV2 semantic frontier is invalid") from error
+    if frontier.identity["cells"] != cells or frontier.identity["slots"] != SLOT_CAPACITY_V1:
+        raise HAPBContractError("HAPB RNGV2 frontier must cover the physical policy bank")
+    return frontier.to_dict()
 
 
 def restore_hapb_rngv2_frontier_v1(
@@ -494,17 +528,21 @@ def restore_hapb_rngv2_frontier_v1(
 ) -> dict[str, object] | None:
     """Restore the V2 frontier from a HAPB policy-bank checkpoint payload."""
 
-    if checkpoint.get("hapb_rng_semantics_version", 1) != 2:
+    version = checkpoint.get("hapb_rng_semantics_version", 1)
+    if type(version) is not int or version not in (1, 2):
+        raise HAPBContractError("Invalid HAPB checkpoint RNG semantics")
+    if version == 1:
         if checkpoint.get("hapb_rngv2_frontier") is not None:
             raise HAPBContractError("legacy HAPB checkpoint cannot carry an RNGV2 frontier")
         return None
-    raw = checkpoint.get("hapb_rngv2_frontier")
-    if not isinstance(raw, Mapping):
-        raise HAPBContractError("HAPB RNGV2 checkpoint lacks its semantic frontier")
-    from engine.hapb_rngv2.checkpoint import restore_hapb_rngv2_checkpoint
-
-    restored = restore_hapb_rngv2_checkpoint(dict(raw))
-    return restored.to_dict()
+    shape = checkpoint.get("shape")
+    if (not isinstance(shape, list) or len(shape) != 3
+            or any(type(d) is not int for d in shape)
+            or shape[1:] != [SLOT_CAPACITY_V1, POLICY_WIDTH_V1]):
+        raise HAPBContractError("HAPB RNGV2 checkpoint lacks its physical policy shape")
+    return _validated_policy_frontier_v1(
+        checkpoint.get("hapb_rngv2_frontier"), hapb_physical_cell_count_v1(shape[0])
+    )
 
 
 def _resolve_hapb_owner_rngv2_init_v1(
@@ -517,7 +555,9 @@ def _resolve_hapb_owner_rngv2_init_v1(
 
     from engine.hapb_rngv2.route import hapb_rngv2_env_enabled
 
-    version = int(hapb_rng_semantics_version)
+    version = hapb_rng_semantics_version
+    if type(version) is not int or version not in (1, 2):
+        raise HAPBContractError("Invalid HAPB owner RNG semantics")
     if version == 1 and hapb_rngv2_env_enabled():
         version = 2
     if version != 2:
@@ -525,9 +565,7 @@ def _resolve_hapb_owner_rngv2_init_v1(
             raise HAPBContractError("legacy HAPB owner cannot carry an RNGV2 frontier")
         return 1, None
     if hapb_rngv2_frontier is not None:
-        if int(hapb_rngv2_frontier.get("host_tape_bytes", 0)) != 0:
-            raise HAPBContractError("HAPB RNGV2 frontier cannot carry host tape bytes")
-        return 2, hapb_rngv2_frontier
+        return 2, _validated_policy_frontier_v1(hapb_rngv2_frontier, cells)
     from engine.hapb_rngv2.checkpoint import capture_hapb_rngv2_checkpoint
     from engine.hapb_rngv2.identity import HapbIdentityMap
 
@@ -539,10 +577,8 @@ def _resolve_hapb_owner_rngv2_init_v1(
     ).to_dict()
 
 
-def restore_hapb_policy_bank_checkpoint_v1(
-    checkpoint: object,
-) -> torch.Tensor:
-    """Restore only the canonical pageable bank; no CUDA allocation occurs."""
+def _validated_policy_bytes_v1(checkpoint: object) -> tuple[int, bytes]:
+    """Check physical shape, byte count and canonical policy digest."""
 
     if not isinstance(checkpoint, dict):
         raise HAPBContractError("HAPB checkpoint payload must be a mapping")
@@ -552,6 +588,7 @@ def restore_hapb_policy_bank_checkpoint_v1(
     if (
         not isinstance(raw_shape, list)
         or len(raw_shape) != 3
+        or any(type(d) is not int for d in raw_shape)
         or raw_shape[1:] != [SLOT_CAPACITY_V1, POLICY_WIDTH_V1]
     ):
         raise HAPBContractError("HAPB checkpoint policy shape is incompatible")
@@ -562,13 +599,21 @@ def restore_hapb_policy_bank_checkpoint_v1(
     expected_bytes = cells * SLOT_CAPACITY_V1 * POLICY_WIDTH_V1 * 4
     if (
         not isinstance(payload, bytes)
+        or type(checkpoint.get("byte_count")) is not int
         or checkpoint.get("byte_count") != expected_bytes
         or len(payload) != expected_bytes
         or checkpoint.get("sha256") != hashlib.sha256(payload).hexdigest()
     ):
         raise HAPBContractError("HAPB checkpoint policy bytes or digest are invalid")
+    return cells, payload
+
+
+def restore_hapb_policy_bank_checkpoint_v1(checkpoint: object) -> torch.Tensor:
+    """Restore only the canonical pageable bank without CUDA allocations."""
+
+    cells, payload = _validated_policy_bytes_v1(checkpoint)
     restored = torch.frombuffer(
-        bytearray(payload), dtype=torch.float32, count=expected_bytes // 4
+        bytearray(payload), dtype=torch.float32, count=len(payload) // 4
     ).reshape(cells, SLOT_CAPACITY_V1, POLICY_WIDTH_V1)
     if restored.is_pinned() or restored.device.type != "cpu":
         raise HAPBContractError("HAPB checkpoint restore did not produce pageable CPU authority")
@@ -590,8 +635,14 @@ def restore_hapb_policy_owner_checkpoint_v1(
     if not isinstance(checkpoint, Mapping):
         raise HAPBContractError("HAPB checkpoint payload must be a mapping")
     canonical = restore_hapb_policy_bank_checkpoint_v1(checkpoint)
-    transient = _restore_hapb_checkpoint_transient_state_v1(checkpoint)
+    transient = _restore_hapb_checkpoint_transient_state_v1(checkpoint, cells=canonical.size(0))
     frontier = restore_hapb_rngv2_frontier_v1(checkpoint)
+    from engine.hapb_rngv2.route import hapb_rngv2_env_enabled
+
+    if transient["content_alias_enabled"]:
+        _validate_canonical_aliases_v1(canonical, transient["content_row_map"])
+    if frontier is None and hapb_rngv2_env_enabled():
+        raise HAPBContractError("Cannot initialize an RNGV2 frontier from a legacy checkpoint")
     owner = initialize_selected_hapb_owner_v1(
         canonical,
         device=device,
@@ -622,8 +673,16 @@ def restore_hapb_policy_owner_transient_state_v1(
         raise HAPBContractError("HAPB transient restore requires its policy owner")
     if not isinstance(checkpoint, Mapping):
         raise HAPBContractError("HAPB checkpoint payload must be a mapping")
-    transient = _restore_hapb_checkpoint_transient_state_v1(checkpoint)
+    transient = _restore_hapb_checkpoint_transient_state_v1(
+        checkpoint, cells=hapb_physical_cell_count_v1(owner.canonical_host_bank)
+    )
     frontier = restore_hapb_rngv2_frontier_v1(checkpoint)
+    _validated_policy_bytes_v1(checkpoint)
+    bank = owner.canonical_host_bank
+    if hashlib.sha256(bank.numpy()).hexdigest() != checkpoint["sha256"]:
+        raise HAPBContractError("HAPB checkpoint differs from the prepared canonical policy bytes")
+    if transient["content_alias_enabled"]:
+        _validate_canonical_aliases_v1(bank, transient["content_row_map"])
     if owner.hapb_rng_semantics_version == 2 and frontier is None:
         raise HAPBContractError("V2 HAPB owner cannot restore a checkpoint without a V2 frontier")
     restored = replace(
@@ -902,7 +961,10 @@ class HostAuthoritativePolicyBankV1:
                 or cuda_tile_arena.dtype != torch.float32 or not cuda_tile_arena.is_contiguous()
                 or tuple(cuda_tile_arena.shape) != (tile_rows, POLICY_WIDTH_V1)):
             raise HAPBContractError("HAPB CUDA tile arena is not one bounded exact tile")
-        if cuda_tile_arena.data_ptr() == hot_prefix_cache.data_ptr():
+        if cuda_tile_arena.device != hot_prefix_cache.device:
+            raise HAPBContractError("HAPB tile and hot-prefix cache must share a CUDA device")
+        if (cuda_tile_arena.data_ptr() < hot_prefix_cache.data_ptr() + hot_prefix_cache.nbytes
+                and hot_prefix_cache.data_ptr() < cuda_tile_arena.data_ptr() + cuda_tile_arena.nbytes):
             raise HAPBContractError("HAPB tile arena must not alias the hot-prefix cache")
         if not isinstance(hot_prefix_valid, bool):
             raise HAPBContractError("HAPB hot-prefix validity must be explicit")
@@ -913,6 +975,8 @@ class HostAuthoritativePolicyBankV1:
         if content_row_map is None:
             content_row_map = _content_row_map_from_canonical_v1(canonical_host_bank)
         _validate_content_row_map_v1(content_row_map)
+        if content_row_map.size(0) != cells:
+            raise HAPBContractError("HAPB alias map must cover its physical bank")
         if content_row_versions is None:
             content_row_versions = torch.ones(
                 (cells, SLOT_CAPACITY_V1),
@@ -943,10 +1007,12 @@ class HostAuthoritativePolicyBankV1:
             or bool(torch.any(slot_generations < 0).item())
         ):
             raise HAPBContractError("HAPB slot generations are malformed")
-        if hapb_rng_semantics_version not in {1, 2}:
+        if type(hapb_rng_semantics_version) is not int or hapb_rng_semantics_version not in (1, 2):
             raise HAPBContractError("HAPB RNG semantics version must be 1 or 2")
         if hapb_rng_semantics_version == 1 and hapb_rngv2_frontier is not None:
             raise HAPBContractError("legacy HAPB owner cannot carry an RNGV2 frontier")
+        if hapb_rng_semantics_version == 2:
+            hapb_rngv2_frontier = _validated_policy_frontier_v1(hapb_rngv2_frontier, cells)
         if policy_traffic_counters is None:
             policy_traffic_counters = _new_hapb_traffic_counters_v1()
         if (

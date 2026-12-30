@@ -1,3 +1,4 @@
+#include "cuda_mutable_views_v1.hpp"
 #include "cuda_architecture_b_hapb_policy_context_v1.hpp"
 
 #include <torch/extension.h>
@@ -26,7 +27,7 @@ void check_tensor(
 ) {
     TORCH_CHECK(value.defined() && value.is_contiguous(), "HAPB ", name,
         " must be defined contiguous storage");
-    TORCH_CHECK(value.is_cuda() == cuda, "HAPB ", name,
+    TORCH_CHECK(cuda ? value.is_cuda() : value.device().is_cpu(), "HAPB ", name,
         cuda ? " must be CUDA storage" : " must be CPU storage");
     TORCH_CHECK(value.scalar_type() == dtype && value.sizes() == sizes,
         "HAPB ", name, " has an incompatible dtype or shape");
@@ -131,7 +132,13 @@ void validate_hapb_direct_route_context_v1(
         "HAPB prefix and tile must share one CUDA device"
     );
     validate_content_row_map_v1(context.content_row_map);
+    TORCH_CHECK(!context.content_row_map.defined() || context.content_row_map.size(0) == cells,
+        "HAPB content row map must cover the physical bank");
     validate_policy_traffic_counters_v1(context.policy_traffic_counters);
+    tensor_views_v1::require_disjoint(
+        {context.cuda_tile_arena, context.pinned_staging_tile, context.policy_traffic_counters},
+        {context.hot_prefix_cache, context.canonical_host_policy_bank, context.content_row_map}
+    );
 }
 
 void validate_hapb_policy_context_v1(const HapbPolicyContextV1& context) {
@@ -140,6 +147,9 @@ void validate_hapb_policy_context_v1(const HapbPolicyContextV1& context) {
         context.pinned_staging_tile,
         context.hot_prefix_cache,
         context.cuda_tile_arena,
+        context.content_row_map,
+        context.policy_traffic_counters,
+        context.content_alias_enabled,
     });
     check_tensor(
         context.stable_overflow_rows, "stable overflow rows", false,
@@ -267,10 +277,12 @@ torch::Tensor execute_hapb_prepared_policy_boundary_v1(
         hapb_direct_route_context_active_v1(),
         "HAPB prepared policy boundary requires an installed direct-route context"
     );
-    const auto require_cuda = [](const torch::Tensor& value, const char* name,
+    const auto& route = current_hapb_direct_route_context_v1();
+    const auto require_cuda = [&route](const torch::Tensor& value, const char* name,
                                  const torch::ScalarType dtype, const int64_t rank) {
         TORCH_CHECK(
             value.defined() && value.is_cuda() && value.is_contiguous()
+                && value.device() == route.hot_prefix_cache.device() && !value.requires_grad()
                 && value.scalar_type() == dtype && value.dim() == rank,
             "HAPB prepared policy boundary ", name, " has incompatible CUDA storage"
         );
@@ -343,6 +355,16 @@ torch::Tensor execute_hapb_prepared_policy_boundary_v1(
         );
     }
 
+    tensor_views_v1::require_disjoint(
+        {boundary.action_cache_actions, boundary.action_cache_token, boundary.action_cache_cursor,
+         boundary.action_cache_next, boundary.logits, boundary.row_actions, boundary.actions_by_slot,
+         boundary.policy_pcg64_state_words, boundary.policy_pcg64_buffer_words,
+         boundary.policy_np_semantic_draws, boundary.status, route.cuda_tile_arena},
+        {boundary.ordered_slots, boundary.observations, boundary.stable_miss_rows,
+         boundary.active_row_counts, boundary.miss_row_counts, boundary.drives, boundary.attack_bias,
+         boundary.action_temperature, boundary.drive_logit_gain, boundary.slot_tokens,
+         boundary.policy_service_bypass_by_cell, route.hot_prefix_cache}
+    );
     namespace residual = ::eiel::cuda_architecture_b::hapb_residual_wall_v1;
     const auto classify_started = std::chrono::steady_clock::now();
     const auto status_cpu = boundary.status.cpu().contiguous();
@@ -366,7 +388,6 @@ torch::Tensor execute_hapb_prepared_policy_boundary_v1(
     std::vector<std::int64_t> overflow_content_rows;
     std::vector<std::int64_t> draw_increments(cells, 0);
     {
-        const auto& route = current_hapb_direct_route_context_v1();
         const auto* content_map = route.content_alias_enabled
             && route.content_row_map.defined()
             ? route.content_row_map.data_ptr<std::int64_t>()
@@ -381,6 +402,14 @@ torch::Tensor execute_hapb_prepared_policy_boundary_v1(
                     && misses[cell] >= 0 && misses[cell] <= active[cell],
                 "HAPB prepared policy counts are invalid"
             );
+            // The final scatter uses hits as well as misses.
+            std::vector<bool> ordered_seen(kCapacityV1, false);
+            for (std::int64_t row = 0; row < active[cell]; ++row) {
+                const auto slot = ordered[cell][row];
+                TORCH_CHECK(slot >= 0 && slot < kCapacityV1 && !ordered_seen[slot],
+                    "HAPB prepared policy ordered slots must be valid and unique");
+                ordered_seen[slot] = true;
+            }
             std::vector<bool> seen(static_cast<std::size_t>(active[cell]), false);
             for (std::int64_t ordinal = 0; ordinal < misses[cell]; ++ordinal) {
                 const auto active_row = miss_rows[cell][ordinal];
@@ -391,10 +420,6 @@ torch::Tensor execute_hapb_prepared_policy_boundary_v1(
                 );
                 seen.at(static_cast<std::size_t>(active_row)) = true;
                 const auto slot = ordered[cell][active_row];
-                TORCH_CHECK(
-                    slot >= 0 && slot < kCapacityV1,
-                    "HAPB prepared policy ordered slot is invalid"
-                );
                 const auto global_slot = cell * kCapacityV1 + slot;
                 const auto global_active_row = cell * kCapacityV1 + active_row;
                 const auto content_row = content_map == nullptr
@@ -457,6 +482,7 @@ torch::Tensor execute_hapb_prepared_policy_boundary_v1(
             ).reshape({cells, kCapacityV1, 7});
     }
     torch::Tensor counters;
+    torch::Tensor settled;
     {
         residual::ScopeTimerV1 settle_timer(residual::settlement_ns);
         counters = flattened_controller_v1::hapb_settle_prepared_policy_rows_v1(
@@ -479,22 +505,33 @@ torch::Tensor execute_hapb_prepared_policy_boundary_v1(
             boundary.w_pain_attack,
             boundary.w_fear_attack
         );
+        // The settlement kernel rejects an invalid cell before mutation.
+        // Mark that failure without a new device-to-host synchronization.
+        settled = counters.select(1, 0).ge(0);
+        boundary.status.masked_fill_(settled.logical_not(), -1);
         for (std::int64_t cell = 0; cell < cells; ++cell) {
+            const auto valid = settled.select(0, cell);
             const auto active_rows = active[cell];
             const auto miss_count = misses[cell];
             const auto slots = boundary.ordered_slots.select(0, cell).narrow(0, 0, active_rows).to(torch::kLong);
             const auto actions = boundary.row_actions.select(0, cell).narrow(0, 0, active_rows);
-            boundary.actions_by_slot.select(0, cell).index_copy_(0, slots, actions);
+            auto target_actions = boundary.actions_by_slot.select(0, cell);
+            target_actions.index_copy_(0, slots, torch::where(
+                valid, actions, target_actions.index_select(0, slots)
+            ));
             if (miss_count > 0) {
                 const auto miss_indices = boundary.stable_miss_rows.select(0, cell).narrow(0, 0, miss_count);
                 const auto miss_logits = dense_logits.select(0, cell).index_select(0, miss_indices);
-                boundary.logits.select(0, cell).index_copy_(0, miss_indices, miss_logits);
+                auto target_logits = boundary.logits.select(0, cell);
+                target_logits.index_copy_(0, miss_indices, torch::where(
+                    valid, miss_logits, target_logits.index_select(0, miss_indices)
+                ));
             }
         }
     }
     const auto draw_increments_cpu = cpu_int64_vector(draw_increments);
     boundary.policy_np_semantic_draws.add_(
-        draw_increments_cpu.to(boundary.policy_np_semantic_draws.device(), true)
+        draw_increments_cpu.to(boundary.policy_np_semantic_draws.device(), true).mul_(settled)
     );
     return counters;
 }

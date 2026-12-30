@@ -35,7 +35,9 @@ extern "C" int cxxgen0_apply_population_transactions_v1(
         !out_energy || !out_health || !out_hmem || !out_action_cache_cursor || !out_slot_epoch || !out_event_cursor) {
         return 1;
     }
-    if (agents < 0 || hmem_cols < 0 || transactions < 0) {
+    if (agents < 0 || hmem_cols < 0 || transactions < 0 || agents > INT32_MAX
+        || slot_epoch < 0 || slot_epoch > INT64_MAX - transactions || transactions > INT64_MAX / 8
+        || (agents && hmem_cols > INT64_MAX / 4 / agents)) {
         return 2;
     }
 
@@ -53,6 +55,7 @@ extern "C" int cxxgen0_apply_population_transactions_v1(
 
     int64_t cursor = event_cursor;
     for (int64_t i = 0; i < transactions; ++i) {
+        if (event_cursor_after[i] < cursor) return 6;
         const int32_t kind = transaction_type[i];
         if (kind == 1) {
             const int32_t slot = child_slot[i];
@@ -62,12 +65,9 @@ extern "C" int cxxgen0_apply_population_transactions_v1(
             out_agent_ids[slot] = transaction_agent_id[i];
             out_slot_tokens[slot] = slot_token_after[i];
             out_alive_mask[slot] = 1;
-            if (out_energy[slot] < 1.0f) {
-                out_energy[slot] = 1.0f;
-            }
-            if (out_health[slot] < 1.0f) {
-                out_health[slot] = 1.0f;
-            }
+            // This tape carries no inherited physiology. Initialize a fresh slot.
+            out_energy[slot] = 1.0f;
+            out_health[slot] = 1.0f;
             out_action_cache_cursor[slot] = 0;
             for (int64_t j = 0; j < hmem_cols; ++j) {
                 out_hmem[static_cast<int64_t>(slot) * hmem_cols + j] = 0.0f;

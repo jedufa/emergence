@@ -310,6 +310,7 @@ def run_direct_sparse_autotune_v3(
         output=output_directory / "autotune-result.json",
         temporary_name=".autotune-result.tmp",
     )
+    receipt.close()
     return {**result, "result_path": receipt["path"]}
 
 

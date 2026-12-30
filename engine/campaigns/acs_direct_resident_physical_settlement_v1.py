@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import io
 import threading
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -257,7 +258,10 @@ def load_source_projection_from_recipe_v1(
         raw = path.read_bytes()
         if not isinstance(expected_file, str) or hashlib.sha256(raw).hexdigest() != expected_file:
             raise _fail("component source descriptor file digest differs")
-        value = torch.load(path, map_location="cpu", weights_only=False)
+        try:
+            value = torch.load(io.BytesIO(raw), map_location="cpu", weights_only=True)
+        except Exception as exc:
+            raise _fail("component source descriptor payload is unreadable") from exc
         if not isinstance(value, Mapping):
             raise _fail("component source descriptor payload is malformed")
         projection = dict(value)

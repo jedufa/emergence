@@ -198,3 +198,139 @@ def test_initialize_selected_hapb_owner_binds_v2_when_route_selected(
     assert restored.hapb_rngv2_frontier["contract_hash"] == (
         owner.hapb_rngv2_frontier["contract_hash"]
     )
+
+
+def test_restore_rejects_typed_aliases_and_detaches_nested_rows() -> None:
+    mapper = HapbIdentityMap(cells=1, slots=2)
+    mapper.allocate(0, 0)
+    payload = capture_hapb_rngv2_checkpoint(
+        identity=mapper, world_uids=(0,), absolute_tick=1,
+        preserved_compact_rng={"step": {"value": 2}},
+    ).to_dict()
+    for key, value in (
+        ("host_tape_bytes", False),
+        ("host_gaussian_cache_bytes", "0"),
+        ("hapb_rng_semantics_version", 2.0),
+        ("host_page_mapping", [[False, 1]]),
+        ("preserved_compact_rng", {"state": {"future_tape": []}}),
+        ("identity", {**payload["identity"], "mt19937": []}),
+        ("semantic", {**payload["semantic"], "next_entity_uid": [1]}),
+    ):
+        with pytest.raises(HapbRngv2ContractError):
+            restore_hapb_rngv2_checkpoint({**payload, key: value})
+    restored = restore_hapb_rngv2_checkpoint(payload)
+    before = restored.digest()
+    payload["identity"]["slot_to_uid"][0][0] = -1
+    payload["preserved_compact_rng"]["step"]["value"] = 9
+    assert restored.digest() == before
+
+
+def test_policy_checkpoint_rejects_coordinate_drift_and_missing_frontier() -> None:
+    from dataclasses import replace
+    from engine.perf.cuda_architecture_b_hapb_v1 import HAPBContractError
+
+    owner = _cpu_policy_owner()
+    for bad in (False, True, 3, 1.0, "1"):
+        with pytest.raises(HAPBContractError, match="semantics"):
+            restore_hapb_rngv2_frontier_v1({"hapb_rng_semantics_version": bad})
+    with pytest.raises(HAPBContractError, match="lacks its semantic frontier"):
+        export_hapb_policy_bank_checkpoint_v1(replace(owner, hapb_rng_semantics_version=2))
+    wrong_identity = HapbIdentityMap(cells=1, slots=2)
+    with pytest.raises(HAPBContractError, match="physical policy bank"):
+        bind_hapb_rngv2_frontier_v1(owner, identity=wrong_identity, world_uids=(1,), absolute_tick=4)
+    bad = capture_hapb_rngv2_checkpoint(
+        identity=wrong_identity, world_uids=(1,), absolute_tick=4
+    ).to_dict()
+    payload = export_hapb_policy_bank_checkpoint_v1(owner)
+    with pytest.raises(HAPBContractError, match="physical policy bank"):
+        restore_hapb_rngv2_frontier_v1({
+            **payload, "hapb_rng_semantics_version": 2, "hapb_rngv2_frontier": bad,
+        })
+    with pytest.raises(HAPBContractError, match="physical bank"):
+        restore_hapb_policy_owner_transient_state_v1(_cpu_policy_owner(cells=2), payload)
+
+
+def test_policy_checkpoint_refuses_coercion_and_prefix_remapping(monkeypatch: pytest.MonkeyPatch) -> None:
+    from engine.perf.cuda_architecture_b_hapb_v1 import (
+        HAPBContractError, restore_hapb_policy_owner_checkpoint_v1,
+    )
+
+    owner = _cpu_policy_owner()
+    payload = export_hapb_policy_bank_checkpoint_v1(owner)
+    for field, value in (("shape", [True, SLOT_CAPACITY_V1, POLICY_WIDTH_V1]),
+                         ("byte_count", float(payload["byte_count"]))):
+        with pytest.raises(HAPBContractError):
+            restore_hapb_policy_bank_checkpoint_v1({**payload, field: value})
+    monkeypatch.setenv("EIEL_HAPB_RNG_SEMANTICS_VERSION", "2")
+    with pytest.raises(HAPBContractError, match="legacy checkpoint"):
+        restore_hapb_policy_owner_checkpoint_v1(payload, device="cpu")
+    payload["transient_state"]["slot_generations"]["shape"][0] = True
+    with pytest.raises(HAPBContractError, match="slot_generations"):
+        restore_hapb_policy_owner_transient_state_v1(owner, payload)
+    owner.content_row_map[0, 0] = 1
+    with pytest.raises(HAPBContractError, match="hot-prefix"):
+        export_hapb_policy_bank_checkpoint_v1(owner)
+
+
+def test_frontier_export_is_detached_from_live_owner() -> None:
+    identity = HapbIdentityMap(cells=1, slots=SLOT_CAPACITY_V1)
+    owner = bind_hapb_rngv2_frontier_v1(
+        _cpu_policy_owner(), identity=identity, world_uids=(10,), absolute_tick=128
+    )
+    payload = export_hapb_policy_bank_checkpoint_v1(owner)
+    payload["hapb_rngv2_frontier"]["identity"]["next_entity_uid"][0] = 2
+    assert owner.hapb_rngv2_frontier["identity"]["next_entity_uid"] == [1]
+
+
+def test_component_export_and_restore_require_identical_ticks() -> None:
+    from types import SimpleNamespace
+    from engine.perf.cuda_architecture_b_direct_resident_wdl_jungle_v1 import (
+        CudaArchitectureBDirectResidentWdlJungleV1Error as ComponentError,
+        export_direct_resident_wdl_jungle_hapb_component_checkpoint_v1 as export_component,
+        restore_direct_resident_wdl_jungle_hapb_component_checkpoint_v1 as restore_component,
+    )
+
+    owner = bind_hapb_rngv2_frontier_v1(
+        _cpu_policy_owner(), identity=HapbIdentityMap(cells=1, slots=SLOT_CAPACITY_V1),
+        world_uids=(3,), absolute_tick=1,
+    )
+    source = SimpleNamespace(live_banks={"hapb_policy_owner": owner})
+    prepared = SimpleNamespace(cell_ids=("a",), patch=SimpleNamespace(source=source))
+    payload = export_component(prepared, cell_ids=("a",), absolute_tick=1)
+    with pytest.raises(ComponentError, match="component tick"):
+        export_component(prepared, cell_ids=("a",), absolute_tick=2)
+    for change in ({"absolute_tick": True}, {"next_absolute_tick": 1.0}, {"absolute_generation": 1}):
+        with pytest.raises(ComponentError, match="restore contract"):
+            restore_component(prepared, {**payload, **change}, cell_ids=("a",), absolute_tick=1)
+    payload["hapb_policy_bank"]["hapb_rngv2_frontier"]["semantic"]["absolute_tick"] = 0
+    with pytest.raises(ComponentError, match="component tick"):
+        restore_component(prepared, payload, cell_ids=("a",), absolute_tick=1)
+    assert source.live_banks["hapb_policy_owner"] is owner
+
+
+def test_transient_restore_requires_originating_bank_and_identical_aliases() -> None:
+    from engine.perf.cuda_architecture_b_hapb_v1 import HAPBContractError
+
+    owner = _cpu_policy_owner()
+    owner.content_row_map[0, -1] = 0
+    payload = export_hapb_policy_bank_checkpoint_v1(owner)
+    owner.canonical_host_bank[0, -1, 0] = 1.0
+    with pytest.raises(HAPBContractError, match="canonical policy bytes"):
+        restore_hapb_policy_owner_transient_state_v1(owner, payload)
+    with pytest.raises(HAPBContractError, match="prefix bytes"):
+        export_hapb_policy_bank_checkpoint_v1(owner)
+
+
+def test_hapb_route_rejects_noncanonical_selectors_and_tape_counters() -> None:
+    from engine.hapb_rngv2.route import assert_v2_no_host_tapes, resolve_hapb_rng_route
+
+    for bad in (True, "2", 1.0, None, 3):
+        with pytest.raises(HapbRngv2ContractError):
+            resolve_hapb_rng_route(hapb_rng_semantics_version=bad)
+        with pytest.raises(HapbRngv2ContractError):
+            reject_v1_v2_mix(hapb_rng_semantics_version=bad, tape_capacity=0)
+    for bad in (False, 0.0, -1):
+        with pytest.raises(HapbRngv2ContractError):
+            assert_v2_no_host_tapes(primary_bytes=bad)
+        with pytest.raises(HapbRngv2ContractError):
+            reject_v1_v2_mix(hapb_rng_semantics_version=1, tape_capacity=bad)

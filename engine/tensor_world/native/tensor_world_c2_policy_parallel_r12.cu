@@ -1,6 +1,8 @@
 #include <torch/extension.h>
 #include <ATen/cuda/CUDAContext.h>
+#include <ATen/MemoryOverlap.h>
 #include <c10/cuda/CUDAException.h>
+#include <c10/cuda/CUDAGuard.h>
 #include <cuda_runtime.h>
 
 #include <cstdint>
@@ -157,7 +159,6 @@ __global__ void policy_parallel_kernel(
     }
     row_logits[lane] = score;
 }
-// EIEL_C2_POLICY_PARALLEL_R12_KERNEL_END
 
 void validate_policy_call(
     const std::vector<torch::Tensor>& tensors,
@@ -189,6 +190,7 @@ void validate_policy_call(
     );
     const int64_t batch = alive.size(0);
     const int64_t capacity = alive.size(1);
+    TORCH_CHECK(alive.numel() <= INT32_MAX, "C2 policy launch exceeds CUDA grid.x");
     const auto device = alive.device();
     const auto validate = [&](T index, torch::ScalarType dtype,
                               std::vector<int64_t> shape) {
@@ -212,7 +214,14 @@ void validate_policy_call(
         config_ints.device() == device && config_floats.device() == device,
         "C2 parallel policy config/device mismatch"
     );
+    for (const auto index : {ALIVE, C2_PACK, OBSERVATIONS, DRIVES, ATTACK_BIAS,
+                             ACTION_TEMPERATURE, DRIVE_LOGIT_GAIN}) {
+        at::assert_no_overlap(tensors[LOGITS], tensors[index]);
+    }
+    at::assert_no_overlap(tensors[LOGITS], config_ints);
+    at::assert_no_overlap(tensors[LOGITS], config_floats);
 }
+// EIEL_C2_POLICY_PARALLEL_R12_KERNEL_END
 
 void c2_policy_parallel(
     std::vector<torch::Tensor> tensors,
@@ -220,6 +229,7 @@ void c2_policy_parallel(
     torch::Tensor config_floats
 ) {
     validate_policy_call(tensors, config_ints, config_floats);
+    const c10::cuda::CUDAGuard guard(tensors[ALIVE].device());
     const int64_t rows = tensors[ALIVE].numel();
     policy_parallel_kernel<<<
         rows, kThreadsPerRow, 0, at::cuda::getCurrentCUDAStream()

@@ -2,6 +2,7 @@
 #include "hapb_v2_policy_nx64_kernel.hpp"
 
 #include <cuda_runtime.h>
+#include <math_constants.h>
 
 namespace eiel::cuda_architecture_b::hapb_v2_experimental {
 namespace contract = eiel::cuda_architecture_b::hapb_v2_exactness_contract_v1;
@@ -33,6 +34,10 @@ __global__ void hapb_v2_nx64_policy_logits_kernel_v1(
     }
     const long long slot = logical_slots[row];
     if (slot < 0 || slot >= slot_count) {
+        // Preserve asynchronous launches but never expose uninitialized logits.
+        for (int action = threadIdx.x; action < contract::kActionCountV1; action += blockDim.x) {
+            logits[row * contract::kActionCountV1 + action] = CUDART_NAN_F;
+        }
         return;
     }
     const float* const pack = packs + row * contract::kPolicyWidthV1;
@@ -121,6 +126,10 @@ __global__ void hapb_v2_nx1_policy_logits_kernel_v1(
     }
     const long long slot = logical_slots[row];
     if (slot < 0 || slot >= slot_count) {
+        // Preserve asynchronous launches but never expose uninitialized logits.
+        for (int action = threadIdx.x; action < contract::kActionCountV1; action += blockDim.x) {
+            logits[row * contract::kActionCountV1 + action] = CUDART_NAN_F;
+        }
         return;
     }
     const float* const pack = packs + row * contract::kPolicyWidthV1;

@@ -75,6 +75,8 @@ def test_native_runtime_source_inventories_include_cpu_compact_producers() -> No
         "cuda_architecture_b_compact_summary_host_canonical_v1.cpp",
         "acs_native_streamed_checkpoint_v1.cpp",
         "acs_native_streamed_checkpoint_v1.hpp",
+        "wdl_native_contract.hpp",
+        "wdl_numeric.hpp",
         "wdl_native_contract.cpp",
         "stable_gru_v1.cpp",
     )
@@ -107,6 +109,8 @@ def test_native_runtime_source_inventories_include_cpu_compact_producers() -> No
         "stable_gru_v1.cpp",
         "cpu_compact_summary_reporting_ledger_v1.hpp",
         "acs_native_streamed_checkpoint_v1.hpp",
+        "wdl_native_contract.hpp",
+        "wdl_numeric.hpp",
     )
     assert development_loader.CPU_COMPACT_SUMMARY_SOURCE.resolve() == expected_encoder
     assert (

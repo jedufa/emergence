@@ -25,10 +25,10 @@ NATIVE_CPU_GATE1_ROUTE_QUALIFICATION_CONTRACT_ID: Final[str] = (
     "p12-native-cpu-gate1-turnover-route-package-qualification-v1"
 )
 NATIVE_CPU_ROUTE_BOUND_ARTIFACT_SHA256: Final[str] = (
-    "2abc1b53689acf8814ef874d3464a60ae7cb20b5bcb91bbca9d5bd90929b310e"
+    "0977fb7e8e205d6536727229fea366e54e99b7cc49c38fedbc9f4356af62f774"
 )
 NATIVE_CPU_ROUTE_BOUND_BUILD_MANIFEST_SHA256: Final[str] = (
-    "050340ba20e6952988cc7800f151a9f8632b080a2654734d427fa80afe6ef131"
+    "fc3d5981774992a73e689b682f9e25d6de49af3fe28c131b942b80456edbb16e"
 )
 RECEIPT_PAYLOAD_GAP_CONTRACT_ID: Final[str] = (
     "p12-native-cpu-recurrent-receipt-payload-gap-map-v1"

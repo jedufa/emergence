@@ -11,6 +11,7 @@ from __future__ import annotations
 from collections import deque
 from concurrent.futures import Future, ThreadPoolExecutor
 import gzip
+import zlib
 import hashlib
 import io
 import json
@@ -2356,6 +2357,16 @@ def write_compact_science_snapshot_v1(
     }
 
 
+def compact_frontier_storage_bounds_v1(worlds: int) -> tuple[int, int]:
+    """Conservative bounds on one gzip member and its canonical JSON file."""
+    if type(worlds) is not int or worlds < 1:
+        raise CompactScienceCaptureError("expected a positive frontier world count")
+    raw = worlds * 512 * len(COMPACT_SCIENCE_AGENT_METRIC_FIELDS_V1) * 8
+    # zlib compressBound plus gzip header/trailer, and space for the fixed
+    # registry, digests, coordinates and one decimal uint64 per world.
+    return raw + (raw >> 12) + (raw >> 14) + (raw >> 25) + 64, 4096 + 24 * worlds
+
+
 def write_compact_science_checkpoint_frontier_v1(
     destination: str | Path,
     *,
@@ -2368,7 +2379,7 @@ def write_compact_science_checkpoint_frontier_v1(
     _validate_control_set_sha256(native_world_control_set_sha256)
     if (
         type(absolute_tick) is not int
-        or absolute_tick < 0
+        or not 0 <= absolute_tick < 2**64
         or active_metrics_projection.get("next_absolute_tick") != absolute_tick
     ):
         raise CompactScienceCaptureError(
@@ -2382,7 +2393,7 @@ def write_compact_science_checkpoint_frontier_v1(
     world_uids = tuple(active_metrics_projection.get("world_uids", ()))
     if (
         not world_uids
-        or any(type(value) is not int or value <= 0 for value in world_uids)
+        or any(type(value) is not int or not 0 < value < 2**64 for value in world_uids)
         or len(set(world_uids)) != len(world_uids)
     ):
         raise CompactScienceCaptureError(
@@ -2394,7 +2405,10 @@ def write_compact_science_checkpoint_frontier_v1(
         512,
         len(COMPACT_SCIENCE_AGENT_METRIC_FIELDS_V1),
     )
-    if tensor is None or tuple(tensor.shape) != expected_shape:
+    import torch
+
+    if (not isinstance(tensor, torch.Tensor) or tensor.dtype != torch.int64
+            or tuple(tensor.shape) != expected_shape):
         raise CompactScienceCaptureError(
             "compact checkpoint metric tensor shape differs"
         )
@@ -2408,7 +2422,6 @@ def write_compact_science_checkpoint_frontier_v1(
     compressed = gzip.compress(raw, compresslevel=1, mtime=0)
     root = Path(destination).resolve()
     data_path = root / "active_agent_metrics_i64le.gz"
-    _atomic_bytes(data_path, compressed)
     body: dict[str, Any] = {
         "schema_version": COMPACT_SCIENCE_CHECKPOINT_FRONTIER_SCHEMA_V1,
         "next_absolute_tick": absolute_tick,
@@ -2423,6 +2436,11 @@ def write_compact_science_checkpoint_frontier_v1(
         "native_world_control_set_sha256": native_world_control_set_sha256,
     }
     manifest = {**body, "artifact_sha256": canonical_sha256(body)}
+    max_gzip, max_json = compact_frontier_storage_bounds_v1(len(world_uids))
+    if (len(compressed) > max_gzip
+            or len(json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode()) + 1 > max_json):
+        raise CompactScienceCaptureError("compact frontier exceeds its storage bound")
+    _atomic_bytes(data_path, compressed)
     _atomic_json(root / "manifest.json", manifest)
     return {**manifest, "path": str(root)}
 
@@ -2440,7 +2458,12 @@ def load_compact_science_checkpoint_frontier_v1(
     import torch
 
     _validate_control_set_sha256(expected_native_world_control_set_sha256)
-    expected_uids = tuple(int(value) for value in expected_world_uids)
+    expected_uids = tuple(expected_world_uids)
+    if (type(expected_absolute_tick) is not int or not 0 <= expected_absolute_tick < 2**64
+            or any(type(v) is not int or not 0 < v < 2**64 for v in expected_uids)
+            or len(set(expected_uids)) != len(expected_uids)):
+        raise CompactScienceCaptureError("invalid expected frontier identities")
+    max_gzip, max_json = compact_frontier_storage_bounds_v1(len(expected_uids))
     required = {
         "schema_version",
         "next_absolute_tick",
@@ -2482,7 +2505,7 @@ def load_compact_science_checkpoint_frontier_v1(
             "compact checkpoint frontier identity differs"
         )
     root = Path(str(frontier["path"])).expanduser()
-    if root.is_symlink():
+    if root.is_symlink() or root.absolute() != root.resolve():
         raise CompactScienceCaptureError(
             "compact checkpoint frontier path is a symbolic link"
         )
@@ -2494,7 +2517,7 @@ def load_compact_science_checkpoint_frontier_v1(
             "compact checkpoint frontier escapes its bound run"
         ) from exc
     data_file = frontier.get("data_file")
-    if not isinstance(data_file, str) or Path(data_file).name != data_file:
+    if data_file != "active_agent_metrics_i64le.gz":
         raise CompactScienceCaptureError(
             "compact checkpoint data file is invalid"
         )
@@ -2509,7 +2532,22 @@ def load_compact_science_checkpoint_frontier_v1(
         raise CompactScienceCaptureError(
             "compact checkpoint frontier files are unavailable"
         )
-    compressed = data_path.read_bytes()
+    expected_payload = len(expected_uids) * 512 * len(COMPACT_SCIENCE_AGENT_METRIC_FIELDS_V1) * 8
+    if (type(frontier.get("compressed_bytes")) is not int
+            or type(frontier.get("uncompressed_bytes")) is not int
+            or frontier["uncompressed_bytes"] != expected_payload
+            or data_path.stat().st_nlink != 1 or manifest_path.stat().st_nlink != 1):
+        raise CompactScienceCaptureError("compact frontier declared size or link count differs")
+    expected_json = (json.dumps(
+        {k: v for k, v in frontier.items() if k != "path"}, sort_keys=True, separators=(",", ":")
+    ) + "\n").encode()
+    with manifest_path.open("rb") as stream:
+        if len(expected_json) > max_json or stream.read(max_json + 1) != expected_json:
+            raise CompactScienceCaptureError("compact frontier manifest differs")
+    with data_path.open("rb") as stream:
+        compressed = stream.read(max_gzip + 1)
+    if len(compressed) > max_gzip:
+        raise CompactScienceCaptureError("compact frontier storage bound exceeded")
     if (
         len(compressed) != frontier.get("compressed_bytes")
         or _sha256_bytes(compressed) != frontier.get("compressed_file_sha256")
@@ -2518,8 +2556,9 @@ def load_compact_science_checkpoint_frontier_v1(
             "compact checkpoint compressed bytes differ"
         )
     try:
-        raw = gzip.decompress(compressed)
-    except (OSError, EOFError) as exc:
+        with gzip.GzipFile(fileobj=io.BytesIO(compressed), mode="rb") as stream:
+            raw = stream.read(expected_payload + 1)
+    except (OSError, EOFError, zlib.error) as exc:
         raise CompactScienceCaptureError(
             "compact checkpoint data is not valid gzip"
         ) from exc

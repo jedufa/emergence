@@ -199,6 +199,20 @@ class Population(SpawnMixin, EffectiveFitnessMixin):
         alive.sort(key=lambda a: int(getattr(a, "agent_id", 0)))
         return alive
 
+    def discard_unplaced_child(self, child) -> None:
+        """Release one failed birth without sweeping unrelated pending deaths.
+
+        A resident row spec can own a world slot before it has an Agent
+        mirror. Keep its consumed ID and slot token retired in both cases.
+        """
+        aid, slot = int(child.agent_id), int(child.slot)
+        if aid in self.agents and self.agents[aid] is not child:
+            raise RuntimeError("failed birth identity does not own its population row")
+        self.env.remove_agent(aid, slot=slot, slot_token=int(child.slot_token))
+        child.alive = False
+        self.agents.pop(aid, None)
+        self._slots.free(slot)
+
     def remove_dead(self):
         """Remove dead agents and free their bank slots in a stable order.
 

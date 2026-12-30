@@ -122,6 +122,7 @@ _EXPLICIT_CONFIG_SOURCE_ALIASES = {
             "turnover_selection_mode",
             "turnover_selection_seed",
             "rng_semantics_version",
+            "mutation_py_derivation",
             "hapb_rng_semantics_version",
             "world_uid",
             "rng_namespace_key64",
@@ -365,6 +366,7 @@ def _inspect_tw_rngv2_fields(
 def _inspect_runtime_policy_rows(
     runner: Any,
     *,
+    mutation_py_derivation: Any = _MISSING,
     allow_recurrent: bool = False,
     reasons: list[str],
 ) -> None:
@@ -373,6 +375,11 @@ def _inspect_runtime_policy_rows(
     payload = _snapshot(runner, source="runner", reasons=reasons)
     if payload is None:
         return
+    owner = payload.get("rng_manager")
+    if owner is not None and type(mutation_py_derivation) is str:
+        rng = _snapshot(owner, source="runner.rng_manager", reasons=reasons)
+        if rng is not None and rng.get("mutation_py_derivation") != mutation_py_derivation:
+            _add_reason(reasons, "configuration_mismatch:runner.rng_manager.mutation_py_derivation")
     rows = payload.get("_policy_use_gru", payload.get("policy_use_gru", _MISSING))
     if rows is _MISSING:
         state = payload.get("_runnercore_state", payload.get("runnercore_state", _MISSING))
@@ -491,6 +498,14 @@ def classify_patch_profile(
         source="env_cfg",
         reasons=reasons,
     )
+    # This epoch is bound on the instance when the runner starts or resumes.
+    # Preserve pre-run configuration snapshots which have no explicit epoch.
+    derivation = sim.get("mutation_py_derivation", _MISSING)
+    if derivation is not _MISSING and (
+        type(derivation) is not str
+        or derivation not in ("mutation_py_domain_u64_v2", "mutation_py_folded_u32_v1")
+    ):
+        _add_reason(reasons, "unsupported_configuration_field:sim_cfg.mutation_py_derivation")
     _inspect_tw_rngv2_fields(sim, reasons=reasons)
 
     patch_enabled = _strict_bool(
@@ -709,6 +724,7 @@ def classify_patch_profile(
 
     _inspect_runtime_policy_rows(
         runner,
+        mutation_py_derivation=derivation,
         allow_recurrent=(
             policy_family in {"gru", "mixed"}
             and policy_family in normalized_policy_families

@@ -230,3 +230,59 @@ def test_cxxcore20_schema_sentinels_unchanged() -> None:
     assert audit["metrics_schema_changed"] is False
     assert audit["native_rng_added"] is False
     assert audit["authoritative_state_mutation"] is False
+
+
+def test_inactive_rows_and_phase_checks_in_real_native_summary(tmp_path: Path) -> None:
+    import ctypes
+    import shutil
+    import subprocess
+
+    import pytest
+
+    runner = _runner(tmp_path)
+    tape = _capture_tape(runner)
+    tape.pre_alive[0] = False
+    inputs = prepare_compact_inputs_from_tape(tape, grid_shape=runner.env.grid.shape)
+    inputs.phase_codes[0] = -1
+    inputs.lineage_codes[0] = 8888
+    expected = run_python_compact_reference(inputs)
+    assert expected.memory_agent_count.sum() == 5
+    assert expected.prediction_action_counts.sum() == 5
+    assert 8888 not in expected.prediction_top_lineage_code
+    if not shutil.which("g++"):
+        pytest.skip("g++ unavailable")
+    source = Path(__file__).resolve().parents[2] / "engine/perf/native/cxxcore20_compact_summary_consumers_kernel.cpp"
+    library = tmp_path / "summary.so"
+    subprocess.run(["g++", "-std=c++17", "-shared", "-fPIC", str(source), "-o", str(library)], check=True)
+    native = ctypes.CDLL(str(library)).cxxcore20_compact_summary_run
+    names = (
+        "actions pre_y pre_x pre_alive post_alive pre_health post_health phase_codes "
+        "post_phase_codes effective_memory memory_abs lineage_codes founder_codes "
+        "has_prediction prediction_event_id prediction_window_code prediction_center_y "
+        "prediction_center_x prediction_trend_sign prediction_configured_delay "
+        "prediction_time_to_consequence prediction_cue_ambiguity prediction_prior_cue"
+    ).split()
+    # The C ABI uses int32 for liveness, the Python compact store uses uint8.
+    arrays = [
+        getattr(inputs, name).astype(np.int32) if name.endswith("_alive") else getattr(inputs, name)
+        for name in names
+    ]
+    outputs = {
+        name: np.empty_like(value) if isinstance(value, np.ndarray) else np.zeros(1, np.int32)
+        for name, value in vars(expected).items()
+        if name.startswith(("memory_", "prediction_"))
+    }
+    n = len(inputs.agent_ids)
+    args = [
+        ctypes.c_int64(n), inputs.grid_height, inputs.grid_width,
+        *(ctypes.c_void_p(a.ctypes.data) for a in arrays), n,
+        *(ctypes.c_void_p(a.ctypes.data) for a in outputs.values()),
+    ]
+    assert native(*args) == 0
+    for name, value in outputs.items():
+        np.testing.assert_array_equal(value, getattr(expected, name), err_msg=name)
+    assert native(*args[:-1], None) == 1
+    inputs.phase_codes[1] = 4
+    with pytest.raises(ValueError, match="phase"):
+        run_python_compact_reference(inputs)
+    assert native(*args) == 3

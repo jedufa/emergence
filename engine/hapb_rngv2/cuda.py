@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from engine.runtime_roots import public_runtime_path
+from engine.tw_rngv2.address import validate_namespace
 
 import os
 from hashlib import sha256
@@ -22,6 +23,7 @@ _COMPILE_SOURCES: Final[tuple[Path, ...]] = (
 )
 _SOURCE_BINDING_FILES: Final[tuple[Path, ...]] = _COMPILE_SOURCES + (
     _NATIVE / "hapb_rngv2.cuh",
+    _TW_NATIVE / "launch_guard.cuh",
     _TW_NATIVE / "philox.cuh",
     _TW_NATIVE / "twdmath.cuh",
     _TW_NATIVE / "tw_rngv2.cuh",
@@ -104,6 +106,7 @@ def generate_device(
     namespace_key: int,
     module: Any | None = None,
 ):
+    validate_namespace(namespace_key)
     backend = module or load_cuda_extension()
     return backend.generate(
         world.contiguous(),
@@ -113,10 +116,12 @@ def generate_device(
         tick.contiguous(),
         operation.contiguous(),
         n_values.contiguous(),
-        int(namespace_key) & ((1 << 64) - 1),
+        namespace_key,
     )
 
 
 def philox_device(counters, keys, *, rounds: int = 10, module: Any | None = None):
+    if type(rounds) is not int or not 0 <= rounds <= 16:
+        raise ValueError("Philox rounds must be in 0..16")
     backend = module or load_cuda_extension()
-    return backend.philox(counters.contiguous(), keys.contiguous(), int(rounds))
+    return backend.philox(counters.contiguous(), keys.contiguous(), rounds)

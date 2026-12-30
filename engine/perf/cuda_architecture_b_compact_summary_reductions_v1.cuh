@@ -45,7 +45,15 @@ inline constexpr std::int32_t kBirthPlanAcceptedReasonCodeV1 = 0;
 inline constexpr std::int32_t kBirthPlanNoSpaceReasonCodeV1 = 1;
 inline constexpr std::int32_t kBirthPlanBufferReasonCodeV1 = 2;
 inline constexpr std::int32_t kBirthPlanNoFreeSlotReasonCodeV1 = 3;
+// The archived Flat probe treated row 4 as unused. Current resident
+// planners use it for an unrealized opportunity, including zero fertility.
+// The caller selects the source contract. Never infer it from observed counts.
 inline constexpr std::int32_t kBirthPlanUnusedReasonCodeV1 = 4;
+inline constexpr std::int32_t kBirthPlanOpportunityReasonCodeV1 = 4;
+enum class BirthPlanSourceV1 : std::int32_t {
+    archived_flat = 0,
+    resident = 1,
+};
 inline constexpr std::int32_t kBirthPlanConceptionReasonCodeV1 = 5;
 inline constexpr std::int32_t kBirthPlanGestationReasonCodeV1 = 6;
 inline constexpr std::int32_t kBirthPlanHealthReasonCodeV1 = 7;
@@ -67,6 +75,7 @@ enum ReductionLaunchStatusV1 : std::int32_t {
     kReductionLaunchSuccessV1 = 0,
     kReductionLaunchInvalidRequestShapeV1 = 1,
     kReductionLaunchInvalidOutputShapeV1 = 2,
+    kReductionLaunchFailureV1 = 3,
 };
 
 struct TypedLifecycleColumnsV1 {
@@ -214,6 +223,35 @@ counts_as_failed_birth_row_v1(const std::int64_t reason) noexcept {
         || reason == kBirthPlanGestationReasonCodeV1;
 }
 
+EIEL_REDUCTIONS_HOST_DEVICE_V1 inline constexpr bool valid_birth_plan_source_v1(
+    const BirthPlanSourceV1 source
+) noexcept {
+    return source == BirthPlanSourceV1::archived_flat
+        || source == BirthPlanSourceV1::resident;
+}
+
+EIEL_REDUCTIONS_HOST_DEVICE_V1 inline constexpr bool birth_events_match_plan_v1(
+    const ReductionResultV1& result,
+    const BirthPlanSourceV1 source
+) noexcept {
+    if (!valid_birth_plan_source_v1(source)) {
+        return false;
+    }
+    // Compare reasons independently. Summing counts from unrelated ticks
+    // could overflow on a contradictory input. An opportunity that never
+    // arose has no event. A resident conception or gestation failure does.
+    for (std::int64_t reason = 1; reason <= kBirthFailureReasonCountV1; ++reason) {
+        const bool emitted = source == BirthPlanSourceV1::resident
+            ? counts_as_failed_birth_row_v1(reason)
+            : reason <= kBirthPlanNoFreeSlotReasonCodeV1;
+        const auto expected = emitted ? result.birth_failure_counts_by_reason[reason - 1] : 0;
+        if (result.generation_failed_birth_counts_by_reason[reason - 1] != expected) {
+            return false;
+        }
+    }
+    return true;
+}
+
 EIEL_REDUCTIONS_HOST_DEVICE_V1 inline constexpr bool positive_product_fits_i64(
     const std::int64_t left,
     const std::int64_t right
@@ -231,6 +269,21 @@ EIEL_REDUCTIONS_HOST_DEVICE_V1 inline constexpr bool valid_generation_shape_v1(
     return generation_index >= 0
         && generation_index < generation_count
         && positive_product_fits_i64(generation_count, cell_count);
+}
+
+// Validate both device launch geometry and byte-addressable generation-major storage.
+inline constexpr bool valid_launch_extents_v1(
+    const std::int64_t generation_index,
+    const std::int64_t generation_count,
+    const std::int64_t cell_count
+) noexcept {
+    return valid_generation_shape_v1(generation_index, generation_count, cell_count)
+        && cell_count <= static_cast<std::int64_t>(INT32_MAX) * kThreadsPerBlockV1
+        && generation_count * cell_count
+            <= kInt64MaximumV1 / static_cast<std::int64_t>(sizeof(ReductionResultV1))
+        && generation_count * cell_count
+            <= kInt64MaximumV1 / kGenerationSummaryScalarWidthV1
+                / static_cast<std::int64_t>(sizeof(double));
 }
 
 EIEL_REDUCTIONS_HOST_DEVICE_V1 inline constexpr std::int64_t
@@ -278,11 +331,7 @@ __device__ __forceinline__ bool valid_event_storage(
         && lifecycle.active_count != nullptr
         && events.capacity >= 0
         && events.cell_stride >= events.capacity
-        && (
-            cell_count <= 1
-            || events.cell_stride
-                <= kInt64MaximumV1 / cell_count
-        );
+        && events.cell_stride <= kInt64MaximumV1 / sizeof(std::int64_t) / cell_count;
 }
 
 __device__ __forceinline__ bool valid_generation_summary_storage(
@@ -312,11 +361,7 @@ __device__ __forceinline__ bool valid_identity_storage(
         && identity.slot_free_queue_count != nullptr
         && identity.capacity > 0
         && identity.active_id_cell_stride >= identity.capacity
-        && (
-            cell_count <= 1
-            || identity.active_id_cell_stride
-                <= kInt64MaximumV1 / cell_count
-        );
+        && identity.active_id_cell_stride <= kInt64MaximumV1 / sizeof(std::int64_t) / cell_count;
 }
 
 __device__ __forceinline__ bool valid_birth_metrics_storage(
@@ -334,16 +379,8 @@ __device__ __forceinline__ bool valid_birth_metrics_storage(
         )
         && metrics.reason_cell_stride
             >= metrics.tick_count * metrics.reason_tick_stride
-        && (
-            cell_count <= 1
-            || metrics.decision_cell_stride
-                <= kInt64MaximumV1 / cell_count
-        )
-        && (
-            cell_count <= 1
-            || metrics.reason_cell_stride
-                <= kInt64MaximumV1 / cell_count
-        );
+        && metrics.decision_cell_stride <= kInt64MaximumV1 / sizeof(std::int64_t) / cell_count
+        && metrics.reason_cell_stride <= kInt64MaximumV1 / sizeof(std::int64_t) / cell_count;
 }
 
 __device__ __forceinline__ bool exact_nonnegative_i64(
@@ -479,10 +516,12 @@ __device__ __forceinline__ bool valid_typed_event_row(
 
 __device__ __forceinline__ ReductionResultV1 reduce_cell(
     const ReductionInputsV1& inputs,
-    const std::int64_t cell
+    const std::int64_t cell,
+    const BirthPlanSourceV1 source = BirthPlanSourceV1::archived_flat
 ) noexcept {
     if (
-        cell < 0
+        !valid_birth_plan_source_v1(source)
+        || cell < 0
         || cell >= inputs.cell_count
         || inputs.cell_count <= 0
         || !valid_event_storage(inputs.lifecycle, inputs.cell_count)
@@ -605,11 +644,12 @@ __device__ __forceinline__ ReductionResultV1 reduce_cell(
         }
         if (
             tick_reason_total != decision_count
-            || birth_metrics.birth_reason_counts[
-                reason_base
-                + tick * birth_metrics.reason_tick_stride
-                + kBirthPlanUnusedReasonCodeV1
-            ] != 0
+            || (source == BirthPlanSourceV1::archived_flat
+                && birth_metrics.birth_reason_counts[
+                    reason_base
+                    + tick * birth_metrics.reason_tick_stride
+                    + kBirthPlanUnusedReasonCodeV1
+                ] != 0)
         ) {
             return invalid_result(kReductionBirthMetricsContradictionV1);
         }
@@ -698,16 +738,7 @@ __device__ __forceinline__ ReductionResultV1 reduce_cell(
             ]
         || result.native_failed_birth_event_rows
             != generation_failed_birth_reason_total
-        || result.native_failed_birth_event_rows
-            != result.birth_failure_counts_by_reason[0]
-                + result.birth_failure_counts_by_reason[1]
-                + result.birth_failure_counts_by_reason[2]
-        || result.generation_failed_birth_counts_by_reason[0]
-            != result.birth_failure_counts_by_reason[0]
-        || result.generation_failed_birth_counts_by_reason[1]
-            != result.birth_failure_counts_by_reason[1]
-        || result.generation_failed_birth_counts_by_reason[2]
-            != result.birth_failure_counts_by_reason[2]
+        || !birth_events_match_plan_v1(result, source)
         || accepted_birth_decisions
             != result.generation_counts_by_type[
                 kBirthCommittedEventTypeV1 - 1
@@ -718,15 +749,6 @@ __device__ __forceinline__ ReductionResultV1 reduce_cell(
             ]
     ) {
         return invalid_result(kReductionEventSemanticContradictionV1);
-    }
-    for (
-        std::int64_t reason = 3;
-        reason < kBirthFailureReasonCountV1;
-        ++reason
-    ) {
-        if (result.generation_failed_birth_counts_by_reason[reason] != 0) {
-            return invalid_result(kReductionEventSemanticContradictionV1);
-        }
     }
     const std::int64_t summary_births = static_cast<std::int64_t>(
         summary[kGenerationSummaryBirthsColumnV1]
@@ -781,7 +803,7 @@ __device__ __forceinline__ ReductionResultV1 reduce_cell(
     if (
         free_slot_count < 0
         || free_slot_count > inputs.identity.capacity
-        || active_count + free_slot_count != inputs.identity.capacity
+        || active_count != inputs.identity.capacity - free_slot_count
     ) {
         return invalid_result(kReductionSlotConservationContradictionV1);
     }
@@ -806,6 +828,15 @@ ReductionLaunchStatusV1 launch_compact_summary_reductions_v1(
     ReductionInputsV1 inputs,
     ReductionOutputViewV1 output,
     CUstream_st* stream
+);
+
+// Keep the three-argument archived entry point and POD sizes stable.
+// Current owners opt in to reason planes produced by resident planners.
+ReductionLaunchStatusV1 launch_compact_summary_reductions_v1(
+    ReductionInputsV1 inputs,
+    ReductionOutputViewV1 output,
+    CUstream_st* stream,
+    BirthPlanSourceV1 source
 );
 
 KernelResourceReceiptV1 query_compact_summary_reductions_v1_resources();

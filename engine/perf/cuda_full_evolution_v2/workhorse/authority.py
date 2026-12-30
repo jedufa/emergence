@@ -23,6 +23,7 @@ except ImportError:  # pragma: no cover - supported interpreter provides zstd
     _zstd = None
 
 from .contract import (
+    WORKHORSE_RNG_EPOCH_V2,
     WORKHORSE_SEMANTIC_TRANSITION_SHA256_V2,
     WORKHORSE_TIME_AUTHORITY_V2,
     WORKHORSE_TRANSITION_ID_V2,
@@ -1779,7 +1780,7 @@ def publish_workhorse_sparse_event_sink_receipt_v3(
     )
     rng_identity = {
         "schema_version": "eiel_workhorse_rng_identity_v2",
-        "rng_epoch": 4,
+        "rng_epoch": WORKHORSE_RNG_EPOCH_V2,
         "world_uids": list(uids),
         "rng_keys": list(keys),
     }
@@ -2048,7 +2049,7 @@ def _validate_workhorse_sparse_event_sink_receipt_v3(
         or dispatch.get("start_next_absolute_tick") < attempt_view["start_next_tick"]
         or dispatch.get("end_next_absolute_tick") > attempt_view["target_next_tick"]
         or rng_identity.get("schema_version") != "eiel_workhorse_rng_identity_v2"
-        or rng_identity.get("rng_epoch") != 4
+        or rng_identity.get("rng_epoch") != WORKHORSE_RNG_EPOCH_V2
         or rng_identity.get("world_uids") != world_uids
         or type(rng_identity.get("rng_keys")) is not list
         or len(rng_identity["rng_keys"]) != attempt_view["B"]
@@ -2351,7 +2352,7 @@ def publish_workhorse_event_sink_receipt_v2(
         )
     rng_identity = {
         "schema_version": "eiel_workhorse_rng_identity_v2",
-        "rng_epoch": 4,
+        "rng_epoch": WORKHORSE_RNG_EPOCH_V2,
         "world_uids": list(uids),
         "rng_keys": list(keys),
     }
@@ -2619,7 +2620,7 @@ def validate_workhorse_event_sink_receipt_v2(
         or dispatch.get("start_next_absolute_tick") < attempt_view["start_next_tick"]
         or dispatch.get("end_next_absolute_tick") > attempt_view["target_next_tick"]
         or rng_identity.get("schema_version") != "eiel_workhorse_rng_identity_v2"
-        or rng_identity.get("rng_epoch") != 4
+        or rng_identity.get("rng_epoch") != WORKHORSE_RNG_EPOCH_V2
         or rng_identity.get("world_uids") != dispatch.get("world_uids")
         or type(rng_identity.get("rng_keys")) is not list
         or len(rng_identity["rng_keys"]) != len(dispatch.get("world_uids", ()))
@@ -2953,7 +2954,7 @@ def workhorse_checkpoint_metadata_from_state_identity_v2(
         if (
             header[1] != checkpoint_at_tick
             or header[4] != 0
-            or header[14] != 4
+            or header[14] != WORKHORSE_RNG_EPOCH_V2
             or header[0] <= 0
         ):
             raise FullEvolutionWorkhorseAuthorityError(
@@ -2967,7 +2968,7 @@ def workhorse_checkpoint_metadata_from_state_identity_v2(
         )
     expected_rng_identity = {
         "schema_version": "eiel_workhorse_rng_identity_v2",
-        "rng_epoch": 4,
+        "rng_epoch": WORKHORSE_RNG_EPOCH_V2,
         "world_uids": world_uids,
         "rng_keys": rng_keys,
     }
@@ -3003,7 +3004,7 @@ def workhorse_checkpoint_metadata_from_state_identity_v2(
         },
         "world_uids": world_uids,
         "rng_keys": rng_keys,
-        "rng_epoch": 4,
+        "rng_epoch": WORKHORSE_RNG_EPOCH_V2,
         "attempt_authority_binding": attempt_binding,
         "attempt_authority_binding_sha256": attempt_view["binding_sha256"],
         "attempt_lineage_sha256": attempt_view["lineage_sha256"],
@@ -3111,7 +3112,7 @@ def inspect_workhorse_checkpoint_bundle_v2(
         or path.parent.stat().st_mode & 0o222
         or value.get("checkpoint_host_staging_slabs") != 2
         or value.get("checkpoint_device_staging_bytes") != 0
-        or value.get("rng_epoch") != 4
+        or value.get("rng_epoch") != WORKHORSE_RNG_EPOCH_V2
     ):
         raise FullEvolutionWorkhorseAuthorityError(
             "checkpoint bundle schema or seal is invalid"
@@ -3217,7 +3218,7 @@ def inspect_workhorse_checkpoint_bundle_v2(
             if (
                 header[1] != value.get("checkpoint_at_tick")
                 or header[4] != 0
-                or header[14] != 4
+                or header[14] != WORKHORSE_RNG_EPOCH_V2
             ):
                 raise FullEvolutionWorkhorseAuthorityError(
                     "checkpoint state contains an uncommitted/error frontier"
@@ -3232,7 +3233,7 @@ def inspect_workhorse_checkpoint_bundle_v2(
         or sink.get("rng_identity")
         != {
             "schema_version": "eiel_workhorse_rng_identity_v2",
-            "rng_epoch": 4,
+            "rng_epoch": WORKHORSE_RNG_EPOCH_V2,
             "world_uids": observed_uids,
             "rng_keys": observed_keys,
         }
@@ -4225,7 +4226,7 @@ def _validate_semantic_supporting_evidence_v2(
         or worker_sink.get("rng_identity")
         != {
             "schema_version": "eiel_workhorse_rng_identity_v2",
-            "rng_epoch": 4,
+            "rng_epoch": WORKHORSE_RNG_EPOCH_V2,
             "world_uids": checkpoint["world_uids"],
             "rng_keys": checkpoint["rng_keys"],
         }

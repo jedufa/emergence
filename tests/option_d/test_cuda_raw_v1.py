@@ -112,3 +112,28 @@ def test_gauss_is_fail_closed_when_raw_backend_selected() -> None:
         execute_cuda(bundle, schedule)
 
     assert bundle.digest() == before
+
+
+@pytest.mark.skipif(not CUDA_AVAILABLE, reason="CUDA unavailable")
+def test_native_invalid_operation_counts_and_cursors_do_not_advance_rows() -> None:
+    from engine.option_d.cuda import _state_tensors, _schedule_tensors, load_cuda_extension
+
+    device = torch.device("cuda")
+    bundle = _bundle(*range(6))
+    schedule = DrawSchedule(((DrawOperation.raw32(),),) * len(bundle.worlds))
+    state = _state_tensors(bundle, device=device)
+    operations = _schedule_tensors(schedule, device=device)
+    operations[-1][0] = -1
+    operations[-1][1] = 2
+    state[1][2] = -1
+    state[1][3] = 625
+    state[4][4, 0] = -1
+    before = [tensor.clone() for tensor in state]
+    result = load_cuda_extension().execute(*state, *operations, 0)
+
+    assert result[-2].tolist() == [10, 10, 11, 11, 12, 0]
+    assert result[-1].tolist() == [-1] * 6
+    assert result[-3].view(-1).tolist() == [False] * 5 + [True]
+    for original, input_state, successor in zip(before, state, result[:5], strict=True):
+        assert torch.equal(original, input_state)
+        assert torch.equal(successor[:5], original[:5])

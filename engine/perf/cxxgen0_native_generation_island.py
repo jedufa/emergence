@@ -523,7 +523,13 @@ def validate_population_transaction_tape(
         "known_transaction_types": bool(np.all((tx == 1) | (tx == 2) | (tx == 3))) if tx.size else True,
         "parent_slots_valid": _slots_valid(np.asarray(tape.parent_slot, dtype=np.int32), n, allow_missing=True),
         "child_slots_valid": _slots_valid(np.asarray(tape.child_slot, dtype=np.int32), n, allow_missing=True),
-        "event_cursors_monotonic": bool(np.all(np.diff(np.asarray(tape.event_cursor_after, dtype=np.int64)) >= 0)) if tx.size > 1 else True,
+        "epoch_fits": 0 <= int(state.slot_epoch) <= np.iinfo(np.int64).max - int(tx.size),
+        "event_cursors_monotonic": all(
+            int(a) <= int(b) for a, b in zip(
+                [state.event_cursor, *np.asarray(tape.event_cursor_after)[:-1]],
+                np.asarray(tape.event_cursor_after),
+            )
+        ),
     }
     return {"ok": all(checks.values()), "checks": checks, "transactions": int(tx.size)}
 
@@ -558,8 +564,8 @@ def apply_population_transaction_tape(
             agent_ids[slot] = np.int32(agent_id[i])
             slot_tokens[slot] = np.int64(token_after[i])
             alive[slot] = np.uint8(1)
-            energy[slot] = np.float32(max(float(energy[slot]), 1.0))
-            health[slot] = np.float32(max(float(health[slot]), 1.0))
+            energy[slot] = np.float32(1.0)
+            health[slot] = np.float32(1.0)
             hmem[slot, :] = np.float32(0.0)
             action_cache_cursor[slot] = np.int32(0)
         elif kind == 2:

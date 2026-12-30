@@ -33,7 +33,28 @@ def test_life_history_additions_preserve_flat_mechanics_aggregate_tail() -> None
         ENGINE / "cuda_architecture_b_persistent_generation.hpp"
     ).read_text(encoding="utf-8")
     persistent_body = _struct_body(persistent_source, "FlatMechanicsConfig")
-    assert persistent_body == body
+    # The flattened WDL adapter has an extra local row offset. Its logical
+    # tick can be absolute even when the resident evidence starts at row 0.
+    assert body == persistent_body + "\n    int64_t resident_start_tick;"
+    # The legacy wrappers call the explicit no-life-history overload.
+    legacy = persistent_body[:persistent_body.index("    int32_t life_history_mode;")]
+    legacy += persistent_body[persistent_body.index("    float drive_hunger_gain;"):]
+    for header in (
+        "cuda_architecture_b_phased_controller_v1.hpp",
+        "cuda_architecture_b_stackless_birth_generation.hpp",
+    ):
+        assert _struct_body((ENGINE / header).read_text(encoding="utf-8"),
+                            "FlatMechanicsConfig") == legacy
+    binding = (ENGINE / "cuda_architecture_b_flattened_controller_v1_binding.cpp").read_text(
+        encoding="utf-8"
+    )
+    assert re.search(r"generation,\s*start_tick,\s*exact_tick_native_span \? 0 : start_tick,", binding)
+    wdl = (ENGINE / "cuda_architecture_b_flattened_wdl_controller_v2_kernels.cu").read_text(
+        encoding="utf-8"
+    )
+    assert "mechanics_config.resident_start_tick + controller_tick" in wdl
+    assert "mechanics_config.start_tick, controller_tick" in wdl
+
 
 
 def test_birth_plan_life_history_is_disabled_without_explicit_mode_and_age_pointer() -> None:

@@ -133,3 +133,34 @@ def test_founder_spatial_does_not_enable_intervention_flags() -> None:
     assert not bool(getattr(cfg, "diversity_reward_enable", False))
     assert not bool(getattr(cfg, "archive_reseed_enable", False))
     assert not bool(getattr(cfg, "population_quota_enable", False))
+
+
+def test_patch_basin_assignment_alternates_and_keeps_each_site_unique():
+    from types import SimpleNamespace
+    from evolution.population_pkg.founder_spatial_separation import _patch_basin_anchors
+
+    regions = np.array([[0, 0, 0, 1], [2, 2, 2, 1]])
+    anchors = _patch_basin_anchors(SimpleNamespace(patch_region_id=regions), 4, 2, 8)
+    assert [regions[key] for key in anchors] == [0, 1, 2, 0, 1, 2, 0, 2]
+    assert len(set(anchors)) == 8
+
+
+@pytest.mark.parametrize("height,width", [(1, 37), (11, 2), (7, 7)])
+def test_corner_founder_group_can_reach_every_cell(height, width):
+    from types import SimpleNamespace
+    from evolution.population_pkg.founder_spatial_separation import _place_group
+
+    agents = [SimpleNamespace(agent_id=i) for i in range(height * width)]
+    sites = _place_group(
+        anchor=(0, 0), agents=agents, occupied=set(), width=width, height=height
+    )
+    expected = sorted(np.ndindex(height, width), key=lambda p: (max(p), p))
+    assert list(sites.values()) == expected
+
+
+def test_overfull_founder_plan_is_rejected_before_assignment():
+    pop = _population(spatial=True, mode="patch_basin_round_robin")
+    with pytest.raises(ValueError, match="exceeds available grid cells"):
+        validate_founder_spatial_config(
+            population_size=65, env_cfg=pop.env_cfg, sim_cfg=pop.sim_cfg
+        )

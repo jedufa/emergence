@@ -116,8 +116,17 @@ def test_r13_manifest_is_complete_deduplicated_and_excludes_only_policy() -> Non
     assert set(inventory.covered_paths) | set(inventory.shared_alias_paths) == source_paths
     assert set(inventory.shared_alias_paths) == expected_shared
     assert set(inventory.covered_paths).isdisjoint(expected_shared)
-    assert inventory.unique_field_count == 322
-    assert len(source_paths) == 324
+    # Typed continuation now carries six Gaussian window tensors in
+    # addition to the original 322 transport fields and two shared aliases.
+    assert {
+        f"replay.gaussian_window.{name}"
+        for name in (
+            "base_raw_draws", "valid_raw_draw_ends", "refill_generations",
+            "provenance_sha256", "status", "exhaustion_raw_draws",
+        )
+    }.issubset(inventory.covered_paths)
+    assert inventory.unique_field_count == 328
+    assert len(source_paths) == 330
     assert inventory.total_bytes > 0
     assert inventory.chunk_count >= inventory.unique_field_count
 
@@ -249,3 +258,34 @@ def test_r13_cuda_exact_copy_rollback_and_two_node_graph(tmp_path: Path) -> None
     graph.instantiate()
     assert extension.captured_graph_node_count(graph.raw_cuda_graph()) == 2
     assert inventory.unique_field_count > 2
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA is unavailable")
+@pytest.mark.skipif(
+    os.environ.get(PROBE_ENV) != "1",
+    reason="R13 transport probe is explicitly opt-in",
+)
+def test_r13_native_offset_views_copy_and_conditional_publication(tmp_path: Path) -> None:
+    extension = load_c4_resident_transport_r13_extension(
+        build_directory=os.environ.get(BUILD_DIR_ENV, tmp_path / "build")
+    )
+    source = torch.arange(80, device="cuda", dtype=torch.uint8)
+    target = torch.full_like(source, 255)
+    status = torch.ones(1, device="cuda", dtype=torch.int32)
+    for src, dst in ((1, 0), (0, 3), (2, 1), (0, 0)):
+        args = tuple(
+            torch.tensor([value], device="cuda", dtype=torch.int64)
+            for value in (source.data_ptr() + src, target.data_ptr() + dst, 61)
+        )
+        expected = torch.full_like(target, 255)
+        expected[dst : dst + 61] = source[src : src + 61]
+        target.fill_(255)
+        extension.copy_to_shadow(*args)
+        assert torch.equal(target, expected)
+        target.fill_(255)
+        status.fill_(1)
+        extension.publish_if_all_ok(*args, status)
+        assert torch.all(target == 255)
+        status.zero_()
+        extension.publish_if_all_ok(*args, status)
+        assert torch.equal(target, expected)

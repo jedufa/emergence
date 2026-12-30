@@ -12,6 +12,8 @@ from dataclasses import dataclass, fields
 import hashlib
 import json
 import os
+import pickle
+import threading
 from pathlib import Path
 from typing import Any, Final, Mapping
 
@@ -360,11 +362,58 @@ def restore_c5_graph_checkpoint_r11_v1(
     return staged_digest
 
 
-def _file_sha256(path: Path) -> str:
+_GRAPH_READER_LOCK = threading.Lock()
+
+
+def _graph_data_types() -> tuple[type, ...]:
+    # The historical file ABI includes slotted state dataclasses. Restrict
+    # decoding to those concrete data containers, independent of file contents.
+    from . import c2_state, c3_state, c4_event_ring_r11, c4_state, c5_determinism, state
+
+    return (
+        c2_state.AgentEffectBufferV1,
+        c2_state.C2HotMetricStateV1,
+        c2_state.C2PolicyTensorStateV1,
+        c2_state.C2RngTensorStateV1,
+        c2_state.C2TransactionTensorStateV1,
+        c2_state.EedTensorStateV1,
+        c2_state.PatchTensorStateV1,
+        c2_state.TensorWorldStateBundleV2,
+        c2_state.WdlTensorStateV1,
+        c2_state.WorldEventBufferV1,
+        c3_state.C3AdaptationTensorStateV1,
+        c3_state.C3AgentRuntimeTensorStateV1,
+        c3_state.C3GenomeExecutionTensorStateV1,
+        c3_state.C3LifecycleEligibilityTensorStateV1,
+        c3_state.C3PolicyRuntimeTensorStateV1,
+        c3_state.C3TransactionTensorStateV1,
+        c3_state.TensorWorldStateBundleV3,
+        c4_event_ring_r11.TensorWorldC4EventRingR11V1,
+        c4_state.C4EventTapeTensorStateV1,
+        c4_state.C4PopulationTensorStateV1,
+        c4_state.C4PythonRandomTensorStateV1,
+        c4_state.TensorWorldStateBundleV4,
+        c5_determinism.TensorWorldC5CheckpointV1,
+        c5_determinism.TensorWorldC5GaussianWindowR11V1,
+        c5_determinism.TensorWorldC5ReplayContextV1,
+        TensorWorldC5GraphCheckpointR11V1,
+        TensorWorldC5GraphRunControlR11V1,
+        state.AgentTensorStateV1,
+        state.HotEventAccumulatorStateV1,
+        state.IdentityTensorStateV1,
+        state.OccupancyTensorStateV1,
+        state.PolicyTensorStateV1,
+        state.RngTensorStateV1,
+        state.TensorWorldStateBundleV1,
+        state.TransactionTensorStateV1,
+        state.WorldTensorStateV1,
+    )
+
+
+def _stream_sha256(stream: Any) -> str:
     hasher = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            hasher.update(chunk)
+    for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+        hasher.update(chunk)
     return hasher.hexdigest()
 
 
@@ -375,22 +424,25 @@ def write_c5_graph_checkpoint_r11_v1(
     """Atomically materialize one immutable control-boundary checkpoint."""
 
     checkpoint.validate()
-    target = Path(path).resolve()
+    target = Path(path)
+    target = target.parent.resolve() / target.name
     if not target.parent.is_dir():
         raise TensorWorldContractError(
             "C5 R11 checkpoint output directory does not exist"
         )
-    if target.exists():
+    if target.exists() or target.is_symlink():
         raise TensorWorldContractError(
             "C5 R11 checkpoint output already exists; overwrite is forbidden"
         )
     temporary = target.with_name(f".{target.name}.incomplete")
-    if temporary.exists():
+    try:
+        stream = temporary.open("xb+")
+    except FileExistsError as exc:
         raise TensorWorldContractError(
             "C5 R11 checkpoint incomplete output already exists"
-        )
+        ) from exc
     try:
-        with temporary.open("xb") as stream:
+        with stream:
             torch.save(
                 {
                     "schema_version": C5_GRAPH_CHECKPOINT_R11_SCHEMA_VERSION_V1,
@@ -400,11 +452,22 @@ def write_c5_graph_checkpoint_r11_v1(
             )
             stream.flush()
             os.fsync(stream.fileno())
-        byte_count = temporary.stat().st_size
-        sha256 = _file_sha256(temporary)
-        os.replace(temporary, target)
+            byte_count = os.fstat(stream.fileno()).st_size
+            stream.seek(0)
+            sha256 = _stream_sha256(stream)
+        # Publish only if the immutable target still does not exist.
+        try:
+            os.link(temporary, target)
+        except FileExistsError as exc:
+            raise TensorWorldContractError("C5 R11 checkpoint overwrite is forbidden") from exc
     finally:
         temporary.unlink(missing_ok=True)
+    if os.name == "posix":
+        directory = os.open(target.parent, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(directory)
+        finally:
+            os.close(directory)
     return {
         "schema_version": C5_GRAPH_CHECKPOINT_R11_SCHEMA_VERSION_V1,
         "operation": "write_c5_graph_checkpoint_r11_v1",
@@ -429,15 +492,30 @@ def load_c5_graph_checkpoint_r11_v1(
     if not source.is_file():
         raise TensorWorldContractError("C5 R11 checkpoint file is unavailable")
     if (
-        len(expected_sha256) != 64
+        type(expected_sha256) is not str or len(expected_sha256) != 64
         or any(character not in "0123456789abcdef" for character in expected_sha256)
-        or _file_sha256(source) != expected_sha256
     ):
         raise TensorWorldContractError("C5 R11 checkpoint file digest differs")
-    try:
-        payload = torch.load(source, map_location="cpu", weights_only=False)
-    except (OSError, RuntimeError, ValueError, TypeError) as exc:
-        raise TensorWorldContractError("C5 R11 checkpoint load failed") from exc
+    with source.open("rb") as stream:
+        before = os.fstat(stream.fileno())
+        if _stream_sha256(stream) != expected_sha256:
+            raise TensorWorldContractError("C5 R11 checkpoint file digest differs")
+        stream.seek(0)
+        try:
+            # Torch's registry is process-wide. Serialize overlapping R11
+            # readers and leave any pre-existing registrations untouched.
+            with _GRAPH_READER_LOCK:
+                known = torch.serialization.get_safe_globals()
+                scoped = [cls for cls in _graph_data_types() if cls not in known]
+                with torch.serialization.safe_globals(scoped):
+                    payload = torch.load(stream, map_location="cpu", weights_only=True)
+        except (OSError, RuntimeError, ValueError, TypeError, pickle.UnpicklingError, EOFError) as exc:
+            raise TensorWorldContractError("C5 R11 checkpoint load failed") from exc
+        after = os.fstat(stream.fileno())
+        if (before.st_size, before.st_mtime_ns, before.st_ctime_ns) != (
+            after.st_size, after.st_mtime_ns, after.st_ctime_ns
+        ):
+            raise TensorWorldContractError("C5 R11 checkpoint file changed while loading")
     if (
         not isinstance(payload, dict)
         or payload.get("schema_version")

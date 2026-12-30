@@ -1,4 +1,5 @@
 #include "wdl_native_contract.hpp"
+#include "wdl_numeric.hpp"
 
 #include <algorithm>
 #include <array>
@@ -172,7 +173,7 @@ bool valid_bool(std::uint8_t value) noexcept { return value <= 1U; }
 }  // namespace
 
 Status validate_config(const Config& c) noexcept {
-    if (c.schema_version != kSchemaVersion || c.height <= 0 || c.width <= 0
+    if (c.schema_version != kSchemaVersion || !geometry_fits(c.height, c.width)
         || c.delay_steps < 1 || c.cue_duration_steps < 1
         || c.cue_duration_steps > c.delay_steps || c.active_duration_steps < 1
         || static_cast<std::int64_t>(c.event_period_steps)
@@ -198,7 +199,7 @@ Status validate_state(const Config& c, ConstStateView s) noexcept {
         if (!std::isfinite(s.cue[i]) || s.cue[i] < 0.0F || s.cue[i] > 1.0F
             || !std::isfinite(s.active[i]) || s.active[i] < 0.0F || s.active[i] > 1.0F
             || !std::isfinite(s.intensity[i]) || s.intensity[i] < 0.0F || s.intensity[i] > 1.0F
-            || s.timer[i] < -1 || s.age[i] < 0 || s.event_id[i] < 0
+            || s.timer[i] < -1 || s.age[i] < 0 || s.age[i] == INT32_MAX || s.event_id[i] < 0
             || (s.prior_cue[i] != 0 && s.prior_cue[i] != 1)) {
             return Status::kInvalidState;
         }
@@ -259,10 +260,7 @@ float cue_observation_value(
     dropout = std::isfinite(dropout) ? std::clamp(dropout, 0.0F, 1.0F) : 0.0F;
     if (dropout <= 0.0F) return cue;
     if (dropout >= 1.0F) return 0.0F;
-    const std::uint32_t mixed = static_cast<std::uint32_t>(
-        static_cast<std::uint64_t>(static_cast<std::int64_t>(y) * 1103515245LL)
-        + static_cast<std::uint64_t>(static_cast<std::int64_t>(x) * 12345LL)
-        + static_cast<std::uint32_t>(seed) + 0x9E3779B9ULL);
+    const std::uint32_t mixed = dropout_code_v2(seed, y, x);
     const double unit = static_cast<double>(mixed) / 4294967296.0;
     return unit >= static_cast<double>(dropout) ? cue : 0.0F;
 }
@@ -322,9 +320,9 @@ Status advance_tick(
         pending_event.center_x = event.x;
         pending_event.intensity = c.intensity;
         const std::int32_t y0 = std::max(0, event.y - c.radius);
-        const std::int32_t y1 = std::min(c.height, event.y + c.radius + 1);
+        const std::int32_t y1 = footprint_end(event.y, c.radius, c.height);
         const std::int32_t x0 = std::max(0, event.x - c.radius);
-        const std::int32_t x1 = std::min(c.width, event.x + c.radius + 1);
+        const std::int32_t x1 = footprint_end(event.x, c.radius, c.width);
         for (std::int32_t y = y0; y < y1; ++y) {
             for (std::int32_t x = x0; x < x1; ++x) {
                 const std::size_t i = static_cast<std::size_t>(y) * c.width + x;
@@ -379,11 +377,13 @@ Status apply_delayed_damage(
         ++pending.active_exposure_count;
         const float scale = a.damage_scale == nullptr ? 1.0F : a.damage_scale[i];
         const float damage = std::max(0.0F, s.intensity[cell] * scale);
-        if (damage <= 0.0F) continue;
+        const float after = std::max(0.0F, a.health[i] - damage);
+        // Exposure is still observable when float32 cannot resolve a debit.
+        if (damage <= 0.0F || (a.health[i] > 0.0F && after == a.health[i])) continue;
         ++pending.agents_damaged;
         pending.damage_total += damage;
         pending.damage_max = std::max(pending.damage_max, damage);
-        a.health[i] = std::max(0.0F, a.health[i] - damage);
+        a.health[i] = after;
         if (a.health[i] <= 0.0F) { a.alive[i] = 0; ++pending.deaths; }
     }
     *out = pending;
@@ -393,7 +393,7 @@ Status apply_delayed_damage(
 std::size_t checkpoint_size_bytes(const Config& c) noexcept {
     if (validate_config(c) != Status::kOk) return 0;
     const std::size_t cells = static_cast<std::size_t>(c.height) * c.width;
-    return 32U + cells * (4U + 4U + 4U + 4U + 4U + 8U + 1U);
+    return kCheckpointHeaderBytes + cells * kCheckpointCellBytes;
 }
 
 Status write_checkpoint(
@@ -424,7 +424,7 @@ Status restore_checkpoint(
     StateView s, ScheduleState* schedule
 ) noexcept {
     const std::size_t required = checkpoint_size_bytes(c);
-    if (input == nullptr || schedule == nullptr || size != required
+    if (required == 0 || input == nullptr || schedule == nullptr || size != required
         || s.cell_count != static_cast<std::size_t>(c.height) * c.width || s.cue == nullptr
         || s.timer == nullptr || s.active == nullptr || s.intensity == nullptr || s.age == nullptr
         || s.event_id == nullptr || s.prior_cue == nullptr) return Status::kInvalidCheckpoint;
@@ -444,7 +444,10 @@ Status restore_checkpoint(
     for (std::size_t i = 0; i < s.cell_count; ++i) { if (read_little<std::int32_t>(probe) < -1) return Status::kInvalidCheckpoint; }
     for (std::size_t i = 0; i < s.cell_count; ++i) { const float v = read_little<float>(probe); if (!std::isfinite(v) || v < 0.0F || v > 1.0F) return Status::kInvalidCheckpoint; }
     for (std::size_t i = 0; i < s.cell_count; ++i) { const float v = read_little<float>(probe); if (!std::isfinite(v) || v < 0.0F || v > 1.0F) return Status::kInvalidCheckpoint; }
-    for (std::size_t i = 0; i < s.cell_count; ++i) { if (read_little<std::int32_t>(probe) < 0) return Status::kInvalidCheckpoint; }
+    for (std::size_t i = 0; i < s.cell_count; ++i) {
+        const auto age = read_little<std::int32_t>(probe);
+        if (age < 0 || age == INT32_MAX) return Status::kInvalidCheckpoint;
+    }
     for (std::size_t i = 0; i < s.cell_count; ++i) { if (read_little<std::int64_t>(probe) < 0) return Status::kInvalidCheckpoint; }
     for (std::size_t i = 0; i < s.cell_count; ++i) { const auto v = read_little<std::int8_t>(probe); if (v != 0 && v != 1) return Status::kInvalidCheckpoint; }
 

@@ -9,6 +9,7 @@ import subprocess
 import sys
 import threading
 import weakref
+from contextlib import contextmanager
 from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
@@ -58,11 +59,37 @@ from engine.perf.cuda_architecture_b_resident_reproduction_exposure_sidecar_v1 i
 )
 
 
+# Host overlap tests establish event ordering. A busy compiler can otherwise
+# turn the old five-second scheduler cutoff into a spurious checkpoint failure.
+_HOST_EVENT_TIMEOUT = 30
+
+
+@contextmanager
+def _blocked_capture(thread: threading.Thread, release: threading.Event):
+    thread.start()
+    try:
+        yield
+    finally:
+        release.set()
+        thread.join(_HOST_EVENT_TIMEOUT)
+        assert not thread.is_alive()
+
+
 class _LifecycleHarness(ProductionEngineLifecycleV1):
     """Test-only lifecycle harness; not a registered execution provider."""
 
     provider_id = "test-production-engine-lifecycle"
     profile_id = "test-production-engine-lifecycle"
+
+    @staticmethod
+    def _acs_gpu_resource_sample_v1(execution_device):
+        # The mock executor produces CUDA labels without running a kernel.
+        # It must neither sample nor reset a workstation GPU in host tests.
+        return ProductionEngineLifecycleV1._acs_gpu_resource_sample_v1(None)
+
+    @staticmethod
+    def _acs_reset_peak_memory_stats_v1(execution_device):
+        return None
 
 
 def test_tick_native_performance_binding_uses_exact_provider_phase_clocks() -> None:
@@ -1181,7 +1208,7 @@ def test_two_slot_acs_overlaps_next_dispatch_and_publishes_only_after_seal(
     def blocking_writer(projection: Mapping[str, Any], path: str, **kwargs: Any) -> str:
         if kwargs["generation_index"] == 14 and not first_writer_started.is_set():
             first_writer_started.set()
-            assert release_first_writer.wait(5)
+            assert release_first_writer.wait(3 * _HOST_EVENT_TIMEOUT)
         return original_writer(projection, path, **kwargs)
 
     def observed_executor(module: Any, **kwargs: Any) -> Mapping[str, Any]:
@@ -1207,14 +1234,11 @@ def test_two_slot_acs_overlaps_next_dispatch_and_publishes_only_after_seal(
             failure_box.append(exc)
 
     run_thread = threading.Thread(target=execute)
-    run_thread.start()
-    assert first_writer_started.wait(5)
-    assert second_dispatch_started.wait(5)
-    assert context.records == []
-    release_first_writer.set()
-    run_thread.join(10)
+    with _blocked_capture(run_thread, release_first_writer):
+        assert first_writer_started.wait(_HOST_EVENT_TIMEOUT)
+        assert second_dispatch_started.wait(_HOST_EVENT_TIMEOUT)
+        assert context.records == []
 
-    assert not run_thread.is_alive()
     assert failure_box == []
     assert len(result_box) == 1
     result = result_box[0]
@@ -1839,7 +1863,7 @@ def test_acs_reserves_slots_before_capture_and_rejects_snapshot_mutation(
     def blocking_writer(projection: Mapping[str, Any], path: str, **kwargs: Any) -> str:
         if kwargs["generation_index"] == 10 and not first_writer_started.is_set():
             first_writer_started.set()
-            assert release_first_writer.wait(5)
+            assert release_first_writer.wait(3 * _HOST_EVENT_TIMEOUT)
         return original_writer(projection, path, **kwargs)
 
     def observed_projector(*args: Any, **kwargs: Any) -> Any:
@@ -1868,15 +1892,12 @@ def test_acs_reserves_slots_before_capture_and_rejects_snapshot_mutation(
             failure_box.append(exc)
 
     run_thread = threading.Thread(target=execute)
-    run_thread.start()
-    assert first_writer_started.wait(5)
-    assert second_snapshot_captured.wait(5)
-    assert state["dispatch_generations"] == [10, 10]
-    state["projected_batches"][1][0]["metadata"]["generation"] = 999
-    release_first_writer.set()
-    run_thread.join(10)
+    with _blocked_capture(run_thread, release_first_writer):
+        assert first_writer_started.wait(_HOST_EVENT_TIMEOUT)
+        assert second_snapshot_captured.wait(_HOST_EVENT_TIMEOUT)
+        assert state["dispatch_generations"] == [10, 10]
+        state["projected_batches"][1][0]["metadata"]["generation"] = 999
 
-    assert not run_thread.is_alive()
     assert len(failure_box) == 1
     assert "immutable checkpoint snapshot changed" in str(failure_box[0])
     assert state["dispatch_generations"] == [10, 10]
@@ -2154,7 +2175,7 @@ def test_acs_restore_uses_last_durable_frontier_while_successor_persists(
     ) -> str:
         if kwargs["generation_index"] == 20 and not successor_persisting.is_set():
             successor_persisting.set()
-            assert release_successor.wait(8)
+            assert release_successor.wait(3 * _HOST_EVENT_TIMEOUT)
         return original_writer(projection, path, **kwargs)
 
     class SignalingContext(_Context):
@@ -2179,25 +2200,21 @@ def test_acs_restore_uses_last_durable_frontier_while_successor_persists(
             source_failure.append(exc)
 
     source_thread = threading.Thread(target=execute_source)
-    source_thread.start()
-    assert successor_persisting.wait(5)
-    assert durable_frontier_published.wait(5)
-    assert [row["generation"] for row in source_context.records] == [10]
+    with _blocked_capture(source_thread, release_successor):
+        assert successor_persisting.wait(_HOST_EVENT_TIMEOUT)
+        assert durable_frontier_published.wait(_HOST_EVENT_TIMEOUT)
+        assert [row["generation"] for row in source_context.records] == [10]
 
-    restore_provider, _restore_state = _provider_harness(store)
-    restored = restore_provider.resume_batch(
-        _acs_plan(),
-        request,
-        source_context.records[0],
-        _Context(tmp_path / "restored"),
-    )
-    assert restored["status"] == "completed"
-    assert restored["result"]["resumed_from_generation"] == 10
-    assert restored["result"]["terminal_generation"] == 30
-
-    release_successor.set()
-    source_thread.join(10)
-    assert not source_thread.is_alive()
+        restore_provider, _restore_state = _provider_harness(store)
+        restored = restore_provider.resume_batch(
+            _acs_plan(),
+            request,
+            source_context.records[0],
+            _Context(tmp_path / "restored"),
+        )
+        assert restored["status"] == "completed"
+        assert restored["result"]["resumed_from_generation"] == 10
+        assert restored["result"]["terminal_generation"] == 30
     assert source_failure == []
 
 
@@ -3629,3 +3646,22 @@ def test_patch_reporting_parity_is_precisely_unsupported_without_sentinel() -> N
     )
     assert evidence["state_mutation_sentinel"] is None
     assert evidence["reason_code"] == "reporting_state_mutation_sentinel_unavailable"
+
+
+def test_component_checkpoint_requires_verified_tensor_data(tmp_path: Path) -> None:
+    import hashlib
+    from types import SimpleNamespace
+    import torch
+
+    path = tmp_path / "component.pt"
+    read = ProductionEngineLifecycleV1._read_component_checkpoint
+    torch.save({"labels": ["trial"], "values": torch.arange(5)}, path)
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    result = read({"path": path, "sha256": digest})
+    assert result["labels"] == ["trial"]
+    assert torch.equal(result["values"], torch.arange(5))
+    torch.save({"values": SimpleNamespace(x=1)}, path)
+    with pytest.raises(CampaignProviderError, match="stale"):
+        read({"path": path, "sha256": digest})
+    with pytest.raises(CampaignProviderError, match="tensor data"):
+        read({"path": path, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()})

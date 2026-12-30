@@ -2063,9 +2063,6 @@ def _is_compact_science_durable_payload_v1(relative: str) -> bool:
         + r"event_agent_metrics_i64le\.bin(?:\.gz)?|"
         + r"birth_provenance_packed_u4\.bin(?:\.gz)?|manifest\.json)",
         batch + r"snapshots/tick-[0-9]{12}/(?:snapshot\.jsonl\.gz|manifest\.json)",
-        batch
-        + r"checkpoint-frontiers/tick-[0-9]{12}/"
-        + r"(?:active_agent_metrics_i64le\.gz|manifest\.json)",
         batch + r"capture-index-terminal\.json",
     )
     return any(re.fullmatch(pattern, relative) is not None for pattern in patterns)
@@ -2136,10 +2133,38 @@ def _is_workhorse_semantic_fragment_manifest_v2(relative: str) -> bool:
     )
 
 
+def _native_checkpoint_member(relative: str) -> bool:
+    """Recognize only published files, never a partial or unlisted peer."""
+    relative = _lifecycle_classification_relative_v1(relative)
+    return re.fullmatch(
+        r"batches/[A-Za-z0-9._-]+/(?:"
+        r"science-compact/checkpoint-frontiers/tick-[0-9]{12}/"
+        r"(?:active_agent_metrics_i64le\.gz|manifest\.json)|"
+        r"checkpoints/checkpoint-tick-[0-9]{12}/"
+        r"(?:canonical_state\.bin|metadata\.json|bundle_complete\.json))",
+        relative,
+    ) is not None
+
+
+def _science_result_member(relative: str) -> bool:
+    relative = re.sub(r"^batches/batch-[0-9]{4}/attempt-[0-9]{4}/", "", relative)
+    return re.fullmatch(
+        r"(?:science_observations_v1/[A-Za-z0-9._-]+/records-(?:terminal|tick-[0-9]{12})\.json|"
+        r"reducer-artifacts/hereditary-attribution/birth-parent-child-records"
+        r"(?:-native-world-[0-9]{4,5}|-worker-[0-9]+)?\.bin\.gz|"
+        r"(?:reducer-artifacts/)?(?:compact_world_atlas_result|strategy_attribution_result)\.json|"
+        r"(?:campaign_atlas_result|batch_result|execution_result|world_bundle|compilation_bundle|"
+        r"science_lifecycle_plan|science_campaign_run_start|run_journal|terminal_lifecycle_commit)\.json)",
+        relative,
+    ) is not None
+
+
 def _zone(relative: str) -> str:
     if _is_compact_science_async_staging_payload_v1(relative):
         return "scratch"
-    if _is_compact_science_durable_payload_v1(relative):
+    if _native_checkpoint_member(relative):
+        return "checkpoints"
+    if _science_result_member(relative) or _is_compact_science_durable_payload_v1(relative):
         return "durable"
     if (
         _is_direct_sparse_semantic_event_envelope_v1(relative)
@@ -2293,6 +2318,11 @@ def _artifact_class(
     if zone == "checkpoints":
         if explicit_checkpoint is not None:
             role_row = explicit_checkpoint
+        elif _native_checkpoint_member(relative):
+            # A known replay object without an explicit catalog binding is
+            # protected regardless of the run's ordinary transit policy.
+            # Do not infer a terminal tick, authority or permission to prune.
+            return "R4", "transit_durable", "native replay material requires an explicit catalog for release", False
         elif checkpoint_catalog and (
             "checkpoint" in lower or "bundle_gen" in lower or "generation" in lower
         ):
@@ -5353,7 +5383,7 @@ class RunStorageGuard:
             "run_root": str(self.run_root),
             "lifecycle_profile": self.contract["lifecycle_profile"],
             "lifecycle_contract_sha256": self.contract["contract_sha256"],
-            "bytes_by_zone": by_zone,
+            "bytes_by_zone": {**by_zone, "unknown": unknown},
             "unknown_bytes": unknown,
             "total_run_bytes": total,
             "free_bytes": free_bytes,

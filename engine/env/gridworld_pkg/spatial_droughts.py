@@ -345,8 +345,8 @@ class SpatialDroughtSystem:
                 mask=mask,
                 affects_regrowth=bool(affects_regrowth),
                 affects_spawn=bool(affects_spawn),
-                target_regrowth=float(target_regrowth),
-                target_spawn=float(target_spawn),
+                target_regrowth=self._target_multiplier(float(target_regrowth)),
+                target_spawn=self._target_multiplier(float(target_spawn)),
                 duration_steps=duration,
                 recovery_steps=recovery,
                 ramp_steps=ramp,
@@ -516,6 +516,11 @@ class SpatialDroughtSystem:
     # Event creation & logging
     # -----------------------------
 
+    def _target_multiplier(self, value: float) -> float:
+        if not np.isfinite(value) or value < 0:
+            raise ValueError("drought multiplier must be finite and nonnegative")
+        return value if self.allow_gt1 else min(value, 1.0)
+
     def _create_event(
         self,
         *,
@@ -545,8 +550,8 @@ class SpatialDroughtSystem:
             peak_start=int(peak_start),
             peak_end=int(peak_end),
             end_step=int(end_step),
-            target_regrowth=float(target_regrowth),
-            target_spawn=float(target_spawn),
+            target_regrowth=self._target_multiplier(float(target_regrowth)),
+            target_spawn=self._target_multiplier(float(target_spawn)),
             ramp_steps=int(ramp_steps),
             duration_steps=int(duration_steps),
             recovery_steps=int(recovery_steps),
@@ -631,11 +636,11 @@ class SpatialDroughtSystem:
             intensity = float(max(0.0, min(1.0, intensity)))
 
             if reg.affects_regrowth:
-                m = 1.0 - intensity * (1.0 - float(ev.target_regrowth))
+                m = 1.0 - intensity * (1.0 - self._target_multiplier(ev.target_regrowth))
                 region_mult_regrowth[reg.region_id] = self._combine(region_mult_regrowth[reg.region_id], m)
 
             if reg.affects_spawn:
-                m = 1.0 - intensity * (1.0 - float(ev.target_spawn))
+                m = 1.0 - intensity * (1.0 - self._target_multiplier(ev.target_spawn))
                 region_mult_spawn[reg.region_id] = self._combine(region_mult_spawn[reg.region_id], m)
 
         # Apply region scalars to cells
@@ -659,6 +664,11 @@ class SpatialDroughtSystem:
             np.maximum(self._regrowth_map, float(self.min_regrowth_mult), out=self._regrowth_map)
         if self.min_spawn_mult > 0.0:
             np.maximum(self._spawn_map, float(self.min_spawn_mult), out=self._spawn_map)
+
+        # Legacy event logs and composition floors share this bound.
+        if not self.allow_gt1:
+            np.minimum(self._regrowth_map, 1.0, out=self._regrowth_map)
+            np.minimum(self._spawn_map, 1.0, out=self._spawn_map)
 
         # Log summaries
         self._log_step(t, region_mult_regrowth, region_mult_spawn)

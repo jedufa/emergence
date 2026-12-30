@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <cmath>
 #include <tuple>
 #include <vector>
 
@@ -39,8 +40,78 @@ float movement_cost_norm(const float value, const float lo, const float hi) {
 }
 
 void check_cpu(const torch::Tensor& tensor, const char* name) {
-    TORCH_CHECK(!tensor.is_cuda(), name, " must be a CPU tensor");
+    TORCH_CHECK(tensor.device().is_cpu(), name, " must be a CPU tensor");
     TORCH_CHECK(tensor.is_contiguous(), name, " must be contiguous");
+}
+
+void check_positions(
+    const torch::Tensor& ids, const torch::Tensor& y, const torch::Tensor& x,
+    const torch::Tensor& grid, const torch::Tensor& food
+) {
+    TORCH_CHECK(ids.dim() == 1 && y.dim() == 1 && x.sizes() == y.sizes(),
+        "expected row ids and aligned 1D position banks");
+    TORCH_CHECK(grid.dim() == 2 && grid.sizes() == food.sizes()
+            && grid.numel() > 0 && grid.size(0) <= INT32_MAX && grid.size(1) <= INT32_MAX,
+        "expected aligned nonempty 2D grids with int32 coordinates");
+    const auto* id = ids.data_ptr<int32_t>();
+    const auto* py = y.data_ptr<int32_t>();
+    const auto* px = x.data_ptr<int32_t>();
+    for (int64_t row = 0; row < ids.numel(); ++row) {
+        const auto agent = id[row];
+        TORCH_CHECK(agent >= 0 && agent < y.numel(), "agent id exceeds position bank");
+        TORCH_CHECK(py[agent] >= 0 && py[agent] < grid.size(0)
+            && px[agent] >= 0 && px[agent] < grid.size(1), "agent position outside grid");
+    }
+}
+
+void check_action_rows(
+    const torch::Tensor& ids, const torch::Tensor& actions,
+    const torch::Tensor& energy, const torch::Tensor& health,
+    const torch::Tensor& injury, const torch::Tensor& scar,
+    const std::vector<torch::Tensor>& destinations,
+    const std::vector<torch::Tensor>& extra_sources
+) {
+    for (const auto& bank : {energy, health, injury, scar}) {
+        TORCH_CHECK(bank.sizes() == ids.sizes(), "state must have one value per agent");
+    }
+    const auto* act = actions.data_ptr<int32_t>();
+    for (int64_t row = 0; row < ids.numel(); ++row) {
+        TORCH_CHECK(act[row] >= 0 && act[row] <= ACT_ATTACK, "invalid action");
+        TORCH_CHECK(std::isfinite(energy.data_ptr<float>()[row])
+                && std::isfinite(health.data_ptr<float>()[row]), "nonfinite agent state");
+    }
+    // Aliased writes could invalidate a previously checked position or id.
+    std::vector<torch::Tensor> seen{ids, actions, energy, health, injury, scar};
+    seen.insert(seen.end(), extra_sources.begin(), extra_sources.end());
+    for (const auto& dst : destinations) {
+        TORCH_CHECK(!dst.requires_grad(), "mutable state must not require gradients");
+        const auto start = reinterpret_cast<std::uintptr_t>(dst.data_ptr());
+        for (const auto& prior : seen) {
+            const auto other = reinterpret_cast<std::uintptr_t>(prior.data_ptr());
+            TORCH_CHECK(start + dst.nbytes() <= other || other + prior.nbytes() <= start,
+                "overlapping mutable action state");
+        }
+        seen.push_back(dst);
+    }
+}
+
+void check_observation_rows(
+    const torch::Tensor& ids, const torch::Tensor& slots, const torch::Tensor& energy,
+    const torch::Tensor& health, const int64_t radius, const int64_t channels,
+    const int64_t density_radius
+) {
+    TORCH_CHECK(slots.sizes() == ids.sizes() && energy.dim() == 1
+        && health.sizes() == energy.sizes(), "expected aligned slots and state banks");
+    const auto* indices = slots.data_ptr<int32_t>();
+    for (int64_t row = 0; row < ids.numel(); ++row) {
+        TORCH_CHECK(indices[row] >= 0 && indices[row] < energy.numel(),
+            "observation slot exceeds state bank");
+    }
+    TORCH_CHECK(radius >= 0 && radius <= INT32_MAX / 2
+        && density_radius >= 0 && density_radius <= INT32_MAX / 2, "invalid observation radius");
+    const int64_t side = 2 * radius + 1;
+    const int64_t max_row = INT64_MAX / sizeof(float) / std::max<int64_t>(1, ids.numel());
+    TORCH_CHECK(side <= (max_row - 2) / channels / side, "observation frame too large");
 }
 
 }  // namespace
@@ -88,6 +159,10 @@ std::vector<torch::Tensor> cxxbackbone8r_flat_apply_actions_cpu_v1(
     TORCH_CHECK(agent_ids.dim() == 1, "agent_ids must be 1D");
     TORCH_CHECK(actions.dim() == 1 && actions.size(0) == agent_ids.size(0), "actions must align to agent_ids");
     TORCH_CHECK(agent_grid.dim() == 2 && food_grid.sizes() == agent_grid.sizes(), "grids must be aligned 2D tensors");
+
+    check_positions(agent_ids, agent_pos_y, agent_pos_x, agent_grid, food_grid);
+    check_action_rows(agent_ids, actions, energies, healths, injuries, scars,
+        {agent_pos_y, agent_pos_x, agent_grid, food_grid}, {});
 
     const int64_t n = agent_ids.size(0);
     auto bool_opts = torch::TensorOptions().dtype(torch::kBool).device(agent_ids.device());
@@ -150,12 +225,17 @@ std::vector<torch::Tensor> cxxbackbone8r_flat_apply_actions_cpu_v1(
         const int32_t aid = ids_a[src_i];
         ys[static_cast<size_t>(sorted_i)] = pos_y_a[aid];
         xs[static_cast<size_t>(sorted_i)] = pos_x_a[aid];
+        if (energies_a[src_i] <= 0.0f || healths_a[src_i] <= 0.0f) {
+            auto& occupied = grid_a[pos_y_a[aid]][pos_x_a[aid]];
+            if (occupied == aid) occupied = -1;
+            costs[static_cast<size_t>(sorted_i)] = 0.0f;
+        }
     }
 
     for (int64_t sorted_i = 0; sorted_i < n; ++sorted_i) {
         const int64_t src_i = order[static_cast<size_t>(sorted_i)];
         const int32_t action = actions_a[src_i];
-        if (action < 0 || action > 3) {
+        if (energies_a[src_i] <= 0.0f || healths_a[src_i] <= 0.0f || action > 3) {
             continue;
         }
         const int32_t aid = ids_a[src_i];
@@ -189,7 +269,8 @@ std::vector<torch::Tensor> cxxbackbone8r_flat_apply_actions_cpu_v1(
 
     for (int64_t sorted_i = 0; sorted_i < n; ++sorted_i) {
         const int64_t src_i = order[static_cast<size_t>(sorted_i)];
-        if (actions_a[src_i] != ACT_GATHER) {
+        if (energies_a[src_i] <= 0.0f || healths_a[src_i] <= 0.0f
+            || actions_a[src_i] != ACT_GATHER) {
             continue;
         }
         const int32_t y = ys[static_cast<size_t>(sorted_i)];
@@ -214,6 +295,10 @@ std::vector<torch::Tensor> cxxbackbone8r_flat_apply_actions_cpu_v1(
         }
         new_energy_a[src_i] = e;
         died_a[src_i] = (e <= 0.0f || healths_a[src_i] <= 0.0f);
+        if (died_a[src_i]) {
+            auto& occupied = grid_a[ys[sorted_i]][xs[sorted_i]];
+            if (occupied == ids_a[src_i]) occupied = -1;
+        }
     }
 
     for (int64_t sorted_i = 0; sorted_i < n; ++sorted_i) {
@@ -297,6 +382,11 @@ std::vector<torch::Tensor> cxxbackbone8r_patch_apply_actions_cpu_v1(
     TORCH_CHECK(patch_waste_emit_pending.sizes() == agent_grid.sizes(), "patch_waste_emit_pending must align to grid");
     TORCH_CHECK(patch_movement_cost.sizes() == agent_grid.sizes(), "patch_movement_cost must align to grid");
 
+    check_positions(agent_ids, agent_pos_y, agent_pos_x, agent_grid, food_grid);
+    check_action_rows(agent_ids, actions, energies, healths, injuries, scars,
+        {agent_pos_y, agent_pos_x, agent_grid, food_grid, patch_food_amount,
+         patch_scent_emit_pending, patch_waste_emit_pending}, {patch_movement_cost});
+
     const int64_t n = agent_ids.size(0);
     auto bool_opts = torch::TensorOptions().dtype(torch::kBool).device(agent_ids.device());
     auto f_opts = torch::TensorOptions().dtype(torch::kFloat32).device(agent_ids.device());
@@ -365,12 +455,17 @@ std::vector<torch::Tensor> cxxbackbone8r_patch_apply_actions_cpu_v1(
         const int32_t aid = ids_a[src_i];
         ys[static_cast<size_t>(sorted_i)] = pos_y_a[aid];
         xs[static_cast<size_t>(sorted_i)] = pos_x_a[aid];
+        if (energies_a[src_i] <= 0.0f || healths_a[src_i] <= 0.0f) {
+            auto& occupied = grid_a[pos_y_a[aid]][pos_x_a[aid]];
+            if (occupied == aid) occupied = -1;
+            costs[static_cast<size_t>(sorted_i)] = 0.0f;
+        }
     }
 
     for (int64_t sorted_i = 0; sorted_i < n; ++sorted_i) {
         const int64_t src_i = order[static_cast<size_t>(sorted_i)];
         const int32_t action = actions_a[src_i];
-        if (action < 0 || action > 3) {
+        if (energies_a[src_i] <= 0.0f || healths_a[src_i] <= 0.0f || action > 3) {
             continue;
         }
         const int32_t aid = ids_a[src_i];
@@ -444,7 +539,8 @@ std::vector<torch::Tensor> cxxbackbone8r_patch_apply_actions_cpu_v1(
     float waste_gather_total = 0.0f;
     for (int64_t sorted_i = 0; sorted_i < n; ++sorted_i) {
         const int64_t src_i = order[static_cast<size_t>(sorted_i)];
-        if (actions_a[src_i] != ACT_GATHER) {
+        if (energies_a[src_i] <= 0.0f || healths_a[src_i] <= 0.0f
+            || actions_a[src_i] != ACT_GATHER) {
             continue;
         }
         const int32_t y = ys[static_cast<size_t>(sorted_i)];
@@ -492,6 +588,10 @@ std::vector<torch::Tensor> cxxbackbone8r_patch_apply_actions_cpu_v1(
         }
         new_energy_a[src_i] = e;
         died_a[src_i] = (e <= 0.0f || healths_a[src_i] <= 0.0f);
+        if (died_a[src_i]) {
+            auto& occupied = grid_a[ys[sorted_i]][xs[sorted_i]];
+            if (occupied == ids_a[src_i]) occupied = -1;
+        }
     }
 
     for (int64_t sorted_i = 0; sorted_i < n; ++sorted_i) {
@@ -558,6 +658,9 @@ torch::Tensor cxxbackbone8r_flat_observation_frame_cpu_v1(
     TORCH_CHECK(food_grid.scalar_type() == torch::kInt32, "food_grid must be int32");
     TORCH_CHECK(energy_by_slot.scalar_type() == torch::kFloat32, "energy_by_slot must be float32");
     TORCH_CHECK(health_by_slot.scalar_type() == torch::kFloat32, "health_by_slot must be float32");
+    check_positions(agent_ids, agent_pos_y, agent_pos_x, agent_grid, food_grid);
+    check_observation_rows(agent_ids, slots, energy_by_slot, health_by_slot,
+        view_radius, 1, 0);
     const int64_t n = agent_ids.size(0);
     TORCH_CHECK(slots.size(0) == n, "slots must align to agent_ids");
     const int64_t radius = std::max<int64_t>(0, view_radius);
@@ -668,6 +771,9 @@ torch::Tensor cxxbackbone8r_patch_observation_frame_cpu_v1(
     TORCH_CHECK(patch_waste.sizes() == agent_grid.sizes(), "patch_waste must align to grid");
     TORCH_CHECK(patch_movement_cost.sizes() == agent_grid.sizes(), "patch_movement_cost must align to grid");
 
+    check_positions(agent_ids, agent_pos_y, agent_pos_x, agent_grid, food_grid);
+    check_observation_rows(agent_ids, slots, energy_by_slot, health_by_slot,
+        view_radius, 8, patch_density_radius);
     const int64_t n = agent_ids.size(0);
     TORCH_CHECK(slots.size(0) == n, "slots must align to agent_ids");
     const int64_t radius = std::max<int64_t>(0, view_radius);
@@ -764,7 +870,8 @@ torch::Tensor cxxbackbone8r_patch_observation_frame_cpu_v1(
                     scent_norm = safe_norm(scent_a[y][x], scent_max);
                     waste_norm = safe_norm(waste_a[y][x], waste_max);
                     const float density_count = density[static_cast<size_t>(y * width + x)];
-                    density_norm = patch_density_normalize ? clamp01(density_count) : safe_norm(density_count, density_denom);
+                    // This kernel computes counts, even when the public grid cache is normalized.
+                    density_norm = safe_norm(density_count, density_denom);
                     movement_norm = movement_cost_norm(movement_a[y][x], move_min, move_max);
                 }
                 out_a[i][t] = legacy;
@@ -795,6 +902,8 @@ std::vector<torch::Tensor> cxxbackbone8r_group_rows_cpu_v1(
     TORCH_CHECK(agent_ids.scalar_type() == torch::kInt32, "agent_ids must be int32");
     TORCH_CHECK(agent_id_to_slot.scalar_type() == torch::kInt32, "agent_id_to_slot must be int32");
     TORCH_CHECK(use_gru.scalar_type() == torch::kBool, "use_gru must be bool");
+    TORCH_CHECK(agent_ids.dim() == 1 && agent_id_to_slot.dim() == 1 && use_gru.dim() == 1,
+        "group rows requires one-dimensional ids, mapping and policy bank");
     const int64_t n = agent_ids.size(0);
     auto slots = torch::empty({n}, torch::TensorOptions().dtype(torch::kInt32).device(agent_ids.device()));
     auto ids_a = agent_ids.accessor<int32_t, 1>();

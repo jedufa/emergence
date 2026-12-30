@@ -78,7 +78,8 @@ def test_v2_inter_tick_hook_is_optional_and_v1_remains_unsynchronized() -> None:
         r"hapb_ordinary_birth_commit,\s*"
         r"policy_birth_segment_refill,\s*"
         r"gaussian_segment_refill,\s*"
-        r"inter_tick_control,\s*stream,\s*false",
+        r"inter_tick_control,\s*"
+        r"hapb_turnover_commit,\s*stream,\s*false",
         binding,
     )
 
@@ -90,6 +91,9 @@ def test_hapb_birth_bridge_signature_and_dispatch_match_the_public_contract() ->
     callback_type = "const std::function<void(int64_t, int64_t)>& hapb_ordinary_birth_commit"
     assert callback_type in header
     assert callback_type in kernels
+    turnover_type = "const std::function<void()>& hapb_turnover_commit"
+    assert turnover_type in header
+    assert turnover_type in kernels
 
     controller = _function_body(
         kernels,

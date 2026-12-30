@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, fields
 from hashlib import sha256
 import json
 from typing import Any
@@ -52,14 +52,15 @@ def capture_v2_checkpoint(
     next_entity_uid: tuple[int, ...],
     rng_namespace_key64: int = NAMESPACE_DEFAULT,
 ) -> TensorWorldV2CheckpointV1:
-    if any(value < 0 for value in world_uids + next_entity_uid) or absolute_tick < 0:
-        raise TensorWorldContractError("V2 checkpoint identities must be nonnegative")
-    semantic = capture_checkpoint(
-        world_uids=world_uids,
-        absolute_tick=absolute_tick,
-        next_entity_uid=next_entity_uid,
-        rng_namespace_key64=rng_namespace_key64,
-    )
+    try:
+        semantic = capture_checkpoint(
+            world_uids=world_uids,
+            absolute_tick=absolute_tick,
+            next_entity_uid=next_entity_uid,
+            rng_namespace_key64=rng_namespace_key64,
+        )
+    except ValueError as error:
+        raise TensorWorldContractError(str(error)) from error
     return TensorWorldV2CheckpointV1(
         schema_version=CHECKPOINT_SCHEMA,
         rng_semantics_version=RNG_SEMANTICS_V2,
@@ -73,11 +74,13 @@ def capture_v2_checkpoint(
 
 
 def restore_v2_checkpoint(payload: dict[str, Any]) -> TensorWorldV2CheckpointV1:
+    if not isinstance(payload, dict) or set(payload) != {f.name for f in fields(TensorWorldV2CheckpointV1)}:
+        raise TensorWorldContractError("V2 checkpoint fields differ from the semantic contract")
     if payload.get("schema_version") != CHECKPOINT_SCHEMA:
         raise TensorWorldContractError("V2 checkpoint schema is unsupported")
-    if int(payload.get("rng_semantics_version", 0)) != RNG_SEMANTICS_V2:
+    if type(payload["rng_semantics_version"]) is not int or payload["rng_semantics_version"] != RNG_SEMANTICS_V2:
         raise TensorWorldContractError("V1 checkpoint cannot restore onto the V2 route")
-    if payload.get("host_tape_bytes", 0) != 0:
+    if type(payload["host_tape_bytes"]) is not int or payload["host_tape_bytes"] != 0:
         raise TensorWorldContractError("V2 checkpoint cannot carry host tape bytes")
     if payload.get("production_contract_hash") != production_contract_hash():
         raise TensorWorldContractError("V2 checkpoint contract hash mismatch")
@@ -87,7 +90,10 @@ def restore_v2_checkpoint(payload: dict[str, Any]) -> TensorWorldV2CheckpointV1:
         or payload.get("pending_work") != "none"
     ):
         raise TensorWorldContractError("V2 checkpoint route or pending frontier differs")
-    semantic = restore_checkpoint(payload["semantic"])
+    try:
+        semantic = restore_checkpoint(payload["semantic"])
+    except ValueError as error:
+        raise TensorWorldContractError(str(error)) from error
     return TensorWorldV2CheckpointV1(
         schema_version=CHECKPOINT_SCHEMA,
         rng_semantics_version=RNG_SEMANTICS_V2,

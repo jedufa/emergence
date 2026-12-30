@@ -167,10 +167,12 @@ def test_wdl_observation_dropout_masks_cue_without_changing_state() -> None:
     assert float(np.sum(patch_world_normalized_observation_maps(env)[-1])) == pytest.approx(0.0)
 
 
-def test_wdl_damage_is_bounded_and_not_universal(tmp_path: Path) -> None:
+@pytest.mark.parametrize("first_id", [1, 90001])
+def test_wdl_damage_is_bounded_and_not_universal(tmp_path: Path, first_id) -> None:
     cfg = _env_cfg(wdl=True)
     sim = _make_sim(tmp_path, cfg, seed=101, pop=1)
-    sim.pop.init_random()
+    sim.pop.next_id = first_id
+    sim.pop.init_random(preserve_agent_ids=True)
     agent = sim.pop.alive_agents()[0]
     sim.env.reset()
     sim.env.add_agent(
@@ -179,6 +181,7 @@ def test_wdl_damage_is_bounded_and_not_universal(tmp_path: Path) -> None:
         slot=int(agent.slot),
         slot_token=int(agent.slot_token),
     )
+    assert sim._start_generation(0)[6] == [first_id]
     sim.env.patch_delayed_hazard_active.fill(0.0)
     sim.env.patch_delayed_hazard_intensity.fill(0.0)
     sim.env.patch_delayed_hazard_active[2, 2] = 1.0
@@ -192,6 +195,24 @@ def test_wdl_damage_is_bounded_and_not_universal(tmp_path: Path) -> None:
     assert agent.health == pytest.approx(before - 0.25)
     assert np.isfinite(float(agent.health))
     assert sim._wdl_delayed_hazard_damage_total_gen == pytest.approx(0.25)
+
+
+def test_sub_ulp_exposure_does_not_count_an_unapplied_debit(tmp_path: Path) -> None:
+    sim = _make_sim(tmp_path, _env_cfg(wdl=True), seed=101, pop=1)
+    sim.pop.init_random()
+    agent = sim.pop.alive_agents()[0]
+    sim.env.reset()
+    sim.env.add_agent(
+        int(agent.agent_id), (2, 2), slot=int(agent.slot), slot_token=int(agent.slot_token)
+    )
+    sim.env.patch_delayed_hazard_active[2, 2] = 1.0
+    sim.env.patch_delayed_hazard_intensity[2, 2] = 2**-40
+    before = agent.health
+    assert sim._apply_wdl_delayed_hazard_damage(0) == 0
+    assert agent.health == before
+    assert sim._wdl_delayed_hazard_agent_active_exposure_count_gen == 1
+    assert sim._wdl_delayed_hazard_damage_total_gen == 0.0
+    assert sim._wdl_delayed_hazard_agents_damaged_gen == 0
 
 
 def test_wdl_checkpoint_roundtrip_preserves_state(tmp_path: Path) -> None:

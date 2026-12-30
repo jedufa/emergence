@@ -177,7 +177,14 @@ def _validate_linked_memory_controller(child_genome: Any, donor: Agent, policy: 
             raise RuntimeError(
                 "RECOMB1-LINKAGE: linked GRU donor does not use the fixed-64 architecture"
             )
-        if not inherited_use_gru or inherited_memory_dim <= 0:
+        zero_lane_donor = (
+            bool(getattr(donor.genome, "use_gru", False))
+            and int(getattr(donor.genome, "memory_dim", 0)) == 0
+        )
+        if (
+            not inherited_use_gru or inherited_memory_dim < 0
+            or (inherited_memory_dim == 0 and not zero_lane_donor)
+        ):
             raise RuntimeError(
                 "RECOMB1-LINKAGE: inherited GRU controller is inconsistent with the inherited memory block"
             )
@@ -1088,6 +1095,9 @@ class SpawnMixin:
             generation=_lineage_generation_context(self),
             tick=_lineage_tick_context(self),
         )
+        # Habitat reporting and the native patch owner use one canonical
+        # primary label. For biparental ancestry use stats.parent_ids and
+        # stats.parent_lineage_ids, which retain both parents above.
         try:
             l1 = int(getattr(getattr(p1, "stats", None), "patch_habitat_lineage_id", int(getattr(p1, "agent_id", cid))) or int(getattr(p1, "agent_id", cid)))
             l2 = int(getattr(getattr(p2, "stats", None), "patch_habitat_lineage_id", int(getattr(p2, "agent_id", cid))) or int(getattr(p2, "agent_id", cid)))

@@ -57,7 +57,7 @@ def _state(contract: FullEvolutionCudaWorkhorseContractV2, *, tick: int) -> torc
         header[1] = tick
         header[4] = 0
         header[13] = 2000 + world
-        header[14] = 4
+        header[14] = 5
         struct.pack_into("<32Q", raw, world * row_bytes, *header)
     return torch.frombuffer(raw, dtype=torch.uint8).clone().reshape(contract.B, row_bytes)
 
@@ -65,7 +65,7 @@ def _state(contract: FullEvolutionCudaWorkhorseContractV2, *, tick: int) -> torc
 def _fake_metadata(**values) -> dict:
     headers = values["state_headers"]
     tick = values["checkpoint_at_tick"]
-    assert all(header[1] == tick and header[4] == 0 and header[14] == 4 for header in headers)
+    assert all(header[1] == tick and header[4] == 0 and header[14] == 5 for header in headers)
     body = {
         "schema_version": "eiel_full_evolution_cuda_workhorse_checkpoint_bundle_v2",
         "time_authority": "absolute_tick_v1",
@@ -571,11 +571,11 @@ def test_shared_metadata_law_binds_artifact_ack_attempt_world_and_rng(
         header[0] = 1000 + world
         header[1] = 10
         header[13] = 2000 + world
-        header[14] = 4
+        header[14] = 5
         headers.append(tuple(header))
     rng_identity = {
         "schema_version": "eiel_workhorse_rng_identity_v2",
-        "rng_epoch": 4,
+        "rng_epoch": 5,
         "world_uids": [1000, 1001],
         "rng_keys": [2000, 2001],
     }
@@ -666,7 +666,7 @@ def _native_checkpoint(
         last_sink_receipt_sha256="1" * 64,
         world_uids=tuple(1000 + index for index in range(B)),
         rng_keys=tuple(2000 + index for index in range(B)),
-        rng_semantic_epoch=3,
+        rng_semantic_epoch=4,
         artifact_path=Path("/tmp/native-v2-artifact.so"),
         artifact_sha256="2" * 64,
         manifest_sha256="3" * 64,

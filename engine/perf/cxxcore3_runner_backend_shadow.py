@@ -11,6 +11,8 @@ from typing import Any
 
 import numpy as np
 
+from perf.cxxcore2_state_backend import _retire_rows
+
 from perf.cxxcore2_state_backend import StateBackendInputs, as_backend_inputs, compare_backend_states
 from perf.cxxcore_env_apply_shadow import EnvApplyShadowConfig
 
@@ -95,12 +97,15 @@ def run_runner_backend_python_reference(inputs: RunnerBackendShadowInputs) -> di
     occ = state.agent_grid.astype(np.int32, copy=True)
     grid = state.grid.astype(np.int8, copy=True)
     died = np.zeros((n,), dtype=bool)
+    _retire_rows(died, energy, health, ids, pos_y, pos_x, occ)
     cost_total = np.zeros((n,), dtype=np.float32)
     cfg = state.config
     for tick in range(int(state.actions_by_tick.shape[0])):
         actions = state.actions_by_tick[tick]
-        costs = np.empty((n,), dtype=np.float32)
+        costs = np.zeros((n,), dtype=np.float32)
         for src in order.tolist():
+            if died[src]:
+                continue
             action = int(actions[src])
             cost = float(cfg.move_cost) * float(state.move_cost_mults[src])
             if action == 4:
@@ -116,6 +121,8 @@ def run_runner_backend_python_reference(inputs: RunnerBackendShadowInputs) -> di
             costs[src] = np.float32(cost)
         food_gained = np.zeros((n,), dtype=np.float32)
         for src in order.tolist():
+            if died[src]:
+                continue
             action = int(actions[src])
             aid = int(ids[src])
             y = int(pos_y[aid])
@@ -134,11 +141,14 @@ def run_runner_backend_python_reference(inputs: RunnerBackendShadowInputs) -> di
                     grid[y, x] = np.int8(0)
                     food_gained[src] = np.float32(float(cfg.food_energy) * float(state.juvenile_harvest_mults[src]))
         tick_cost = inputs.cost_scalars_by_tick[tick].astype(np.float32, copy=False)
+        tick_cost = np.where(died, np.float32(0.0), tick_cost)
         cost_total = np.ascontiguousarray(cost_total + tick_cost)
+        before = energy
         energy = energy - costs + food_gained - tick_cost
         energy = np.minimum(energy, np.float32(float(cfg.max_energy)))
         energy = np.maximum(energy, np.float32(0.0)).astype(np.float32, copy=False)
-        died = ((energy <= 0.0) | (health <= 0.0)).astype(bool, copy=False)
+        energy[died] = before[died]
+        _retire_rows(died, energy, health, ids, pos_y, pos_x, occ)
     return {
         "new_energy": np.ascontiguousarray(energy),
         "new_health": np.ascontiguousarray(health),

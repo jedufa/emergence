@@ -213,7 +213,7 @@ def _base_checkpoint(*, next_tick: int) -> CudaFullEvolutionCheckpointV2:
         last_sink_receipt_sha256=None if next_tick == 0 else _sha("6"),
         world_uids=(101, 102),
         rng_keys=(11, 12),
-        rng_semantic_epoch=3,
+        rng_semantic_epoch=4,
         artifact_path=Path("/nonexistent/host-test-artifact.so"),
         artifact_sha256=_sha("7"),
         manifest_sha256=_sha("8"),

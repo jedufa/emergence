@@ -126,7 +126,7 @@ def mutate_planned_births_v2(
 ) -> list[V2BirthMutation]:
     """plans: (parent_uid, mate_uid, parent_genes, mate_genes, parent_rate, mate_rate, occurrence)."""
 
-    peers = [((int(row[0]), int(row[1])), int(row[6])) for row in plans]
+    peers = [((row[0], row[1]), row[6]) for row in plans]
     results: list[V2BirthMutation] = []
     for row in plans:
         subject = proposal_subject(row[0], row[1], row[6], peers)

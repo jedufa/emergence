@@ -354,3 +354,18 @@ def test_mem_max_delayed_choice_checkpoint_roundtrip_after_live_consequence(tmp_
     assert float(restored.pop.agents[aid].health) == pytest.approx(float(sim.pop.agents[aid].health))
     assert np.array_equal(restored.env.agent_pos_y, sim.env.agent_pos_y)
     assert np.array_equal(restored.env.agent_pos_x, sim.env.agent_pos_x)
+
+
+def test_mem_max_active_window_and_retirement() -> None:
+    cfg = _env_cfg()
+    cfg.mem_max_delayed_choice_active_steps = 5
+    env = _make_env(cfg)
+    activity = []
+    for step in range(9):
+        apply_mem_max_delayed_choice_step(env, step)
+        activity.append(int(env.mem_max_delayed_choice_active.sum()))
+    assert activity == [0] * 3 + [2] * 5 + [0]
+    assert np.all(env.mem_max_delayed_choice_timer == -1)
+    for suffix in ("event_id", "age", "prior_cue", "correct_target", "target_a", "target_b",
+                   "consequence_applied_once"):
+        assert not getattr(env, "mem_max_delayed_choice_" + suffix).any()

@@ -27,6 +27,8 @@ CACHE_WIDTH = 2
 
 @pytest.fixture(scope="module")
 def owner_module(tmp_path_factory: pytest.TempPathFactory):
+    if not torch.cuda.is_available():
+        pytest.skip("CUDA is required")
     return load_cuda_architecture_b_extension(
         build_directory=tmp_path_factory.mktemp("counted-owner-build")
     )
@@ -465,3 +467,33 @@ def test_counted_entrypoints_have_static_no_sync_contract() -> None:
     assert "eiel_cuda_fixed_mlp_refill_counted_v1" in counted_python
     assert "eiel_cuda_scripted_owner_action_generation_counted_v1" in counted_python
     assert "eiel_cuda_owner_observation_frame_counted_v1" in counted_python
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA unavailable")
+@pytest.mark.parametrize("defect", ["slot", "coordinate", "id", "active_count"])
+def test_invalid_active_row_is_rejected_without_world_writes(owner_module, defect: str) -> None:
+    state = _owner_fixture()
+    if defect == "slot":
+        state["agent_id_to_slot"][2] = CAPACITY
+    elif defect == "coordinate":
+        state["pos_x"][3] = 4
+    elif defect == "id":
+        state["agent_ids"][0] = 2**40
+    else:
+        state["active_count"].fill_(CAPACITY + 1)
+    before = _clone_tensors(state)
+    observations = _observation_call(owner_module, state, counted=True)
+    assert torch.isnan(observations[0]).all()
+    result = _action_call(owner_module, state, counted=True)
+    assert result[5][1] == -1 and torch.isnan(result[4]).all()
+    for name in state:
+        assert torch.equal(state[name], before[name])
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA unavailable")
+def test_dead_scripted_owner_releases_occupancy(owner_module) -> None:
+    state = _owner_fixture()
+    state["energy"][3] = 0.5
+    output = _action_call(owner_module, state, counted=True)
+    assert output[1][0] and output[0][3] == 0
+    assert state["agent_grid"][2, 1] == -1

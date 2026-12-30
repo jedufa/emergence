@@ -1,5 +1,7 @@
 # Engine defect audit · public reproductions
 
+See the [repair register](../../docs/research/ENGINE_DEFECT_REPAIRS_20261230.md) for the current checks, historical comparisons and the separate host and physical GPU procedures.
+
 Start with the [consolidated report](../../docs/research/ENGINE_DEFECT_DISCOVERY_AUDIT_20261230.md)
 for the 59 finding groups. This directory provides **21 synthetic CPU probes**
 covering the seven original claims and selected follow-up findings, plus a

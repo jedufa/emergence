@@ -515,7 +515,7 @@ def _valid_semantic_datasets():
         header[0] = 90_001 + world
         header[1] = 73
         header[13] = 17
-        header[14] = 4
+        header[14] = 5
         _set_field(parity, layout, "header", header, world=world)
     parity = _freeze_dataset(parity)
     k_split = {
@@ -534,7 +534,7 @@ def _valid_semantic_datasets():
 
     baseline = _blank_raw_dataset(layout, B=1, temporal_k=1, start=91)
     header = [0] * 15
-    header[0], header[1], header[3], header[13], header[14] = 92_001, 92, 3, 19, 4
+    header[0], header[1], header[3], header[13], header[14] = 92_001, 92, 3, 19, 5
     _set_field(baseline, layout, "header", header)
     _set_field(baseline, layout, "resource", [2])
     _set_field(baseline, layout, "patch_field", [4])
@@ -630,6 +630,9 @@ def _valid_semantic_datasets():
     for active_value in (0, 0, 1):
         row = _blank_raw_dataset(layout, B=1, temporal_k=1, start=95)
         _set_field(row, layout, "wdl_active", [active_value])
+        _set_field(row, layout, "alive", [1])
+        _set_field(row, layout, "health", [256 - active_value])
+        _set_field(row, layout, "header", [0] * 21 + [active_value])
         wdl_rows.append(_freeze_dataset(row))
     for index in (1, 2):
         wdl_rows[index] = {
@@ -646,7 +649,7 @@ def _valid_semantic_datasets():
         93_001,
         102,
         23,
-        4,
+        5,
     )
     _set_field(overflow, layout, "header", overflow_header)
     _set_event(
@@ -670,7 +673,7 @@ def _valid_semantic_datasets():
         105,
         4,
     )
-    middle_header[13], middle_header[14] = 45, 4
+    middle_header[13], middle_header[14] = 45, 5
     _set_field(middle, layout, "header", middle_header)
     _set_field(middle, layout, "alive", [1, 1, 1, 1])
     _set_field(middle, layout, "active_slots_by_uid", [0, 1, 2, 3])
@@ -717,7 +720,7 @@ def _valid_semantic_datasets():
     checkpoint = _blank_raw_dataset(layout, B=1, temporal_k=1, start=110)
     checkpoint_header = [0] * 15
     checkpoint_header[0], checkpoint_header[1], checkpoint_header[3] = 94_001, 111, 3
-    checkpoint_header[13], checkpoint_header[14] = 29, 4
+    checkpoint_header[13], checkpoint_header[14] = 29, 5
     _set_field(checkpoint, layout, "header", checkpoint_header)
     _set_field(checkpoint, layout, "alive", [0, 0, 1, 0, 0, 1, 0, 1])
     _set_field(checkpoint, layout, "active_slots_by_uid", [5, 7, 2])
@@ -757,7 +760,7 @@ def _valid_semantic_datasets():
     invalid_before = _blank_raw_dataset(layout, B=1, temporal_k=1, start=120)
     invalid_header = [0] * 15
     invalid_header[0], invalid_header[1], invalid_header[4] = 95_001, 120, 7
-    invalid_header[13], invalid_header[14] = 31, 4
+    invalid_header[13], invalid_header[14] = 31, 5
     _set_field(invalid_before, layout, "header", invalid_header)
     invalid_before = _freeze_dataset(invalid_before)
     invalid_after = {
@@ -770,7 +773,7 @@ def _valid_semantic_datasets():
     transaction = _blank_raw_dataset(layout, B=1, temporal_k=2, start=130)
     transaction_header = [0] * 15
     transaction_header[0], transaction_header[1], transaction_header[4] = 96_001, 130, 1
-    transaction_header[13], transaction_header[14] = 37, 4
+    transaction_header[13], transaction_header[14] = 37, 5
     _set_field(transaction, layout, "header", transaction_header)
     input_header = list(transaction_header)
     input_header[4] = 0
@@ -941,7 +944,7 @@ def test_truthful_workhorse_semantic_law_invalidates_all_fifteen_identities() ->
     semantic = workhorse_semantic_contract_v2()
     law = semantic["contract"]
     assert semantic["semantic_transition_sha256"] == (
-        "bd079febb10751e0beaf542a6f10a25cbacc24b6e6ab671630b5237b691c46d7"
+        "859362a07d7e3f37fcde58964662064e4b15b00f4bbdcb55b381687c431c3b28"
     )
     assert (
         "046e45859028e2fd2d966e68bcda1527b60506145dc23cdbf95c49177b13e854"
@@ -951,6 +954,8 @@ def test_truthful_workhorse_semantic_law_invalidates_all_fifteen_identities() ->
     assert law["policy_and_observation"]["present"] is False
     assert "even survivor ordinal" in law["ordinary_birth_law"]
     assert "fixed_direction_spawn" in law["tick_order"][6]
+    assert law["rng"]["epoch"] == 5
+    assert law["rng"]["composition"] == "splitmix64_stream_subject_domain_v5"
     assert law["wdl_delay_ticks"] == 2
     assert tuple(law["capabilities"]) == FULL_EVOLUTION_CAPABILITIES_V2
     assert WORKHORSE_SEMANTIC_TRANSITION_SHA256_V2 not in (
@@ -2785,8 +2790,18 @@ def test_native_scalability_patch_preserves_sparse_exact_ack_boundary() -> None:
 
     assert "canonicalize_events" in WORKHORSE_REQUIRED_EXPORTS_V2
     assert "row->status = 0;" in invalidation
-    assert environment.index("kBackendKind != 0 && local_tick == 0") < (
-        environment.index("[kStatus] != 0) return;")
+    # All backends must invalidate prior statuses even on a failed first
+    # tick. Only the dense reference subsequently clears whole valid pages.
+    assert (
+        environment.index("if (local_tick == 0 && index < kEventRowsPerTick)")
+        < environment.index("invalidate_event_status(dispatch_events + index)")
+        < environment.index("!controls_restored(header, work)")
+        < environment.index("[kStatus] != 0) return;")
+    )
+    assert (
+        fused.index("invalidate_event_status(dispatch_events + index)")
+        < fused.index("[kStatus] != 0) return;")
+        < fused.index("!controls_restored(header, work)")
     )
     assert "static_cast<std::int64_t>(world) * kEventRowsPerTick" in environment
     assert "event_tick * kEventRowsPerTick" not in environment
@@ -2956,6 +2971,7 @@ def test_build_inventory_binds_workhorse_semantics_authority_and_performance() -
         "engine/perf/cuda_full_evolution_v2/workhorse/semantic_cases.py",
         "engine/perf/cuda_full_evolution_v2/workhorse/semantic_evidence.py",
         "engine/perf/cuda_full_evolution_v2/workhorse/scientific_control.py",
+        "engine/perf/cuda_full_evolution_v2/native/tensor_regions_v2.hpp",
         "engine/perf/cuda_full_evolution_v2/workhorse/native/science_effects_v2.cuh",
         "engine/perf/cuda_full_evolution_v2/workhorse/native/full_evolution_workhorse_v2.cu",
         "_artifacts/tw-cuda-full-evolution-reform-20260825/science_consumer_extension_contract.json",

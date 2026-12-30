@@ -80,6 +80,18 @@ extern "C" int cxxwave1f_apply_scalar_backbone_v1(
         return 2;
     }
 
+    const std::int64_t due = static_cast<std::int64_t>(tick_index) + maintenance_delay_ticks;
+    if (tick_index < 0) return 3;
+    if (maintenance_enable && (
+        maintenance_delay_ticks < 0 || due > INT32_MAX ||
+        static_cast<std::int64_t>(static_cast<float>(due)) != due ||
+        static_cast<std::int64_t>(static_cast<float>(tick_index)) != tick_index
+    )) {
+        for (std::int64_t r = 0; r < rows; ++r) {
+            if (actions[r] == 5) return 3;
+        }
+    }
+
     double drive_rows = 0.0;
     double chemistry_rows = 0.0;
     double maintenance_rows = 0.0;
@@ -224,8 +236,11 @@ extern "C" int cxxwave1f_apply_scalar_backbone_v1(
             maintenance[m + 2] = clamp01f(maintenance[m + 2] * decay);
             if (action == 5) {
                 schedule_requests += 1.0;
-                const float opp_cost = std::max(0.0f, maintenance_opportunity_cost_coeff) * maintenance_opportunity[r];
-                const float total_cost = std::max(0.0f, maintenance_energy_cost) + opp_cost;
+                const float base_cost = std::max(0.0f, maintenance_energy_cost);
+                const float available = std::max(0.0f, energy[slot]);
+                const float requested = std::max(0.0f, maintenance_opportunity_cost_coeff) * maintenance_opportunity[r];
+                const float total_cost = std::min(available, base_cost + requested);
+                const float opp_cost = std::min(requested, std::max(0.0f, available - base_cost));
                 if (total_cost > 0.0f) {
                     energy[slot] = std::max(0.0f, energy[slot] - total_cost);
                     schedule_energy_cost_sum += total_cost;
@@ -234,7 +249,7 @@ extern "C" int cxxwave1f_apply_scalar_backbone_v1(
                     maintenance_opportunity_cost_total[slot] += opp_cost;
                 }
                 maintenance[m + 0] = clamp01f(maintenance[m + 0] + base_effect);
-                maintenance[m + 1] = static_cast<float>(tick_index + maintenance_delay_ticks);
+                maintenance[m + 1] = static_cast<float>(due);
                 maintenance[m + 3] = static_cast<float>(tick_index);
                 maintenance_requests[slot] += 1;
             }

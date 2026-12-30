@@ -48,3 +48,13 @@ def maintenance_from_values(values: Iterable[float]) -> np.ndarray:
     out[MAINT_SLOT_PENDING_STRENGTH] = np.float32(clamp01(float(out[MAINT_SLOT_PENDING_STRENGTH])))
     out[MAINT_SLOT_RECENT_LOAD] = np.float32(clamp01(float(out[MAINT_SLOT_RECENT_LOAD])))
     return out
+
+
+def validate_maintenance_schedule(tick_index: int, delay_ticks: int) -> None:
+    """Check both timestamps before writing the fixed float32 maintenance row."""
+    tick, delay = int(tick_index), int(delay_ticks)
+    if tick < 0 or delay < 0:
+        raise ValueError("maintenance schedule requires nonnegative ticks")
+    for value in (tick, tick + delay):
+        if value > 2**31 - 1 or int(np.float32(value)) != value:
+            raise ValueError("maintenance tick must fit exactly in the float32 and signed int32 schema")

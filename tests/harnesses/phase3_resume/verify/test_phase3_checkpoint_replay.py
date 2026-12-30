@@ -58,6 +58,7 @@ def _write_jsonl(path: Path, lines: list[dict]) -> None:
 @dataclass
 class DummySimCfg:
     seed: int = 123
+    code_commit_hash: str = "fixture-v2"
     branch_id: str = "default"
     campaign_id: str = "campaign"
     plan_version: str = "v1"
@@ -71,6 +72,10 @@ class DummyRNGManager:
     def __init__(self, seed: int) -> None:
         self.seed = int(seed)
         self.stream_indices = {"policy": 0, "world": 0, "mutation": 0, "shock": 0, "tick": 0}
+
+    def apply_snapshot_dict(self, snapshot: Dict[str, Any]) -> None:
+        self.seed = snapshot["global_seed"]
+        self.stream_indices = dict(snapshot["stream_indices"])
 
     def capture_snapshot(self, generation_index: int) -> Dict[str, Any]:
         return {
@@ -98,7 +103,7 @@ class DummyControlPlane:
 class DummySlots:
     def __init__(self) -> None:
         self.max_slots = 8
-        self.free_slots = [1, 2, 3]
+        self.free_slots = list(range(self.max_slots))
         self.slot_tokens = [0] * self.max_slots
 
 
@@ -115,11 +120,17 @@ class DummyPop:
 class DummyEnv:
     def __init__(self) -> None:
         self.grid = np.zeros((4, 4), dtype=np.int32)
-        self.agent_grid = np.zeros((4, 4), dtype=np.int32)
+        # Empty world_state_v3 with all eight slots genuinely free.
+        self.agent_grid = np.full((4, 4), -1, dtype=np.int32)
+        self.slot_to_agent_id = np.full(8, -1, dtype=np.int64)
+        self.slot_tokens = np.zeros(8, dtype=np.int64)
+        self.agent_world_alive_by_slot = np.zeros(8, dtype=np.bool_)
+        self.agent_pos_y_by_slot = np.full(8, -1, dtype=np.int64)
+        self.agent_pos_x_by_slot = np.full(8, -1, dtype=np.int64)
         self.biome_grid = np.zeros((4, 4), dtype=np.int32)
-        self.agent_pos_y = np.zeros((1,), dtype=np.int32)
-        self.agent_pos_x = np.zeros((1,), dtype=np.int32)
-        self.agent_alive = np.zeros((1,), dtype=np.int32)
+        self.agent_pos_y = np.full((1,), -1, dtype=np.int32)
+        self.agent_pos_x = np.full((1,), -1, dtype=np.int32)
+        self.agent_alive = np.zeros((1,), dtype=np.bool_)
         self.food_spawn_mult = 1.0
         self.action_cost_mult = 1.0
         self.rest_cost_mult = 1.0
@@ -135,7 +146,7 @@ class DummySim:
         self.rng_manager = DummyRNGManager(seed=int(seed))
         self._control_plane_submission_sequence_number = 0
         self._last_rng_snapshot_v2 = self.rng_manager.capture_snapshot(generation_index=0)
-        self.git_commit = "unknown"
+        self.git_commit = self.sim_cfg.code_commit_hash
 
     # minimal hooks used by checkpoint apply
     def _ensure_bank(self) -> None:
@@ -166,6 +177,7 @@ class DummySim:
 
 def test_checkpoint_bundle_roundtrip(tmp_path: Path) -> None:
     sim = DummySim(tmp_path / "run", seed=123)
+    sim._last_rng_snapshot_v2 = sim.rng_manager.capture_snapshot(generation_index=1)
     # set a deterministic sequence number
     sim.control_plane.set_submission_sequence_number(7)
 
@@ -316,3 +328,77 @@ def test_resume_equivalence_uninterrupted_vs_resume(tmp_path: Path) -> None:
     hB = compute_safeboundary_hashes(simB2)
     for k in ["world_hash", "population_hash", "rng_snapshot_hash", "event_log_hash", "wal_hash", "boundary_metrics_hash"]:
         assert hA[k] == hB[k]
+
+
+def test_replay_rejects_duplicate_and_unobserved_boundaries(tmp_path: Path) -> None:
+    from simulation.safeboundary_hash_log import append_safeboundary_hash_log
+
+    root = tmp_path / "source"
+    source = DummySim(root)
+    bundle = root / "boundary"
+    checkpoint_bundle_v2_save(source, str(bundle), generation_index=1)
+    append_safeboundary_hash_log(str(root), 2, compute_safeboundary_hashes(source))
+    target = DummySim(root)
+    target.run = lambda **kwargs: None
+    with pytest.raises(ReplayMismatch, match="missing_boundary"):
+        replay_from_checkpoint_v2(target, bundle_dir=str(bundle), run_dir=str(root), end_generation=2)
+    assert not hasattr(target, "_replay_hook")
+    append_safeboundary_hash_log(str(root), 2, compute_safeboundary_hashes(source))
+    with pytest.raises(CheckpointStrictError, match="invalid SafeBoundary"):
+        replay_from_checkpoint_v2(target, bundle_dir=str(bundle), run_dir=str(root), end_generation=2)
+
+
+@pytest.mark.parametrize("historical", [False, True])
+def test_production_replay_actually_compares_world_and_propagates_failures(
+    tmp_path: Path, historical: bool
+) -> None:
+    from simulation.rng_manager import MUTATION_PY_FOLDED_U32, MUTATION_PY_U64
+    from tests.regression.test_checkpoint_rng_integrity import _epoch_runner
+
+    root = tmp_path / "source"
+    epoch = MUTATION_PY_FOLDED_U32 if historical else MUTATION_PY_U64
+    source = _epoch_runner(root, epoch, 42)
+    if historical:
+        # Reproduce records written before the seed epoch was explicit.
+        capture = source.rng_manager.capture_snapshot
+
+        def archived_snapshot(generation_index=None):
+            snapshot = capture(generation_index=generation_index)
+            del snapshot["mutation_py_derivation"]
+            return snapshot
+
+        source.rng_manager.capture_snapshot = archived_snapshot
+    source.sim_cfg.generations = 2
+    source.sim_cfg.safeboundary_hash_log_enable = True
+    source.sim_cfg.checkpoint_bundle_v2_period_gen = 1
+    source.run()
+    bundle = root / "checkpoint_bundles_v2" / "bundle_gen000001"
+    log = root / "hashes" / "safeboundary_hashes.jsonl"
+    original = log.read_bytes()
+
+    target = _epoch_runner(tmp_path / "replay", MUTATION_PY_U64, 42)
+    target.sim_cfg.safeboundary_hash_log_enable = True
+    replay_from_checkpoint_v2(target, bundle_dir=str(bundle), run_dir=str(root), end_generation=2)
+    assert target.rng_manager.mutation_py_derivation == epoch
+    assert target.sim_cfg.mutation_py_derivation == epoch
+    assert log.read_bytes() == original
+    assert not (tmp_path / "replay" / "hashes" / log.name).exists()
+    assert not hasattr(target, "_replay_hook")
+
+    records = [json.loads(row) for row in original.splitlines()]
+    assert records[-1]["generation_index"] == 2
+    initial = next(row for row in records if row["generation_index"] == 1)
+    original_wal = initial["wal_hash"]
+    initial["wal_hash"] = "1" * 64
+    _write_jsonl(log, records)
+    other = _epoch_runner(tmp_path / "other", MUTATION_PY_U64, 42)
+    with pytest.raises(ReplayMismatch, match="EVENT_ORDER_MISMATCH"):
+        replay_from_checkpoint_v2(other, bundle_dir=str(bundle), run_dir=str(root), end_generation=2)
+    assert other.rng_manager.mutation_py_derivation == MUTATION_PY_U64
+    initial["wal_hash"] = original_wal
+    records[-1]["world_hash"] = "0" * 64
+    _write_jsonl(log, records)
+    other = _epoch_runner(tmp_path / "other", MUTATION_PY_U64, 42)
+    with pytest.raises(ReplayMismatch, match="WORLD_MISMATCH"):
+        replay_from_checkpoint_v2(other, bundle_dir=str(bundle), run_dir=str(root), end_generation=2)
+    assert not hasattr(other, "_replay_hook")

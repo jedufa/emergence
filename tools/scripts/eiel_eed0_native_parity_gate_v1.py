@@ -21,6 +21,7 @@ for import_root in (ROOT, ROOT / "engine"):
         sys.path.insert(0, str(import_root))
 
 from engine.env.gridworld_pkg.patch_world import (  # noqa: E402
+    eed_fixed_resource_axis,
     settle_eed_resource_impact,
 )
 
@@ -96,6 +97,11 @@ def _initial_state() -> list[np.ndarray]:
     ]
 
 
+# These parities differ from those of the target tiles and event indices.
+_LOCAL_SLOTS = (1, 0, 2, 3)
+_FIXED_PROFILES = ("neutral", "a_high", "b_high", "symmetric_mix")
+
+
 def _events() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     return (
         np.asarray([1, 2, 1, 2], dtype=np.int32),
@@ -104,7 +110,7 @@ def _events() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     )
 
 
-def _config(*, impact_applied: bool) -> dict[str, Any]:
+def _config(*, impact_applied: bool, mode: int | None = None) -> dict[str, Any]:
     return {
         "schema_version": 1,
         "impact_per_success": 0.25,
@@ -112,8 +118,8 @@ def _config(*, impact_applied: bool) -> dict[str, Any]:
         "maximum_load": 1.0,
         "impact_applied": impact_applied,
         "ecology_frozen": False,
-        "phenotype_fixed": False,
-        "fixed_axis_mode": 0,
+        "phenotype_fixed": mode is not None,
+        "fixed_axis_mode": mode if mode is not None else 0,
     }
 
 
@@ -121,11 +127,22 @@ def _reference_transition(
     state: list[np.ndarray],
     *,
     impact_applied: bool,
+    mode: int | None = None,
 ) -> list[np.ndarray]:
     classes, indices, axes = _events()
     result = [np.ascontiguousarray(item.copy()) for item in state]
     if impact_applied:
-        for resource_class, index, axis in zip(classes, indices, axes, strict=True):
+        projection = SimpleNamespace(
+            patch_world_enable=True,
+            respec0b_resource_specialization_enable=True,
+            eed_resource_impact_enable=True,
+            eed_phenotype_fixed_enable=mode is not None,
+            eed_phenotype_fixed_axis_profile=_FIXED_PROFILES[mode or 0],
+        )
+        for resource_class, index, observed, slot in zip(
+            classes, indices, axes, _LOCAL_SLOTS, strict=True
+        ):
+            axis = eed_fixed_resource_axis(projection, slot=slot, observed_axis=observed)
             label = "a" if int(resource_class) == 1 else "b"
             signed_axis = float(axis) if label == "a" else -float(axis)
             impact = 0.25 * max(0.0, signed_axis)
@@ -167,6 +184,7 @@ def _native_transition(
     *,
     device: str,
     impact_applied: bool,
+    mode: int | None = None,
 ) -> tuple[list[torch.Tensor], dict[str, Any]]:
     tensors = [
         torch.from_numpy(np.ascontiguousarray(item.copy())).to(device=device)
@@ -178,11 +196,52 @@ def _native_transition(
         torch.from_numpy(classes).to(device=device),
         torch.from_numpy(indices).to(device=device),
         torch.from_numpy(axes).to(device=device),
-        _config(impact_applied=impact_applied),
+        _config(impact_applied=impact_applied, mode=mode),
+        torch.tensor(_LOCAL_SLOTS, dtype=torch.int64, device=device)
+        if mode == 3 else None,
     )
     if device == "cuda":
         torch.cuda.synchronize()
     return tensors, dict(result)
+
+
+def _check_overlap_guards(module: Any, device: str) -> int:
+    """Every invalid call must fail before writing even the first tile."""
+    cases = ["state", "capacity", "axis", "slot"]
+    if device == "cpu":
+        cases.append("independent_storage")
+    for case in cases:
+        state = [torch.as_tensor(arr, device=device) for arr in _initial_state()]
+        events = [torch.as_tensor(arr, device=device) for arr in _events()]
+        slots = torch.tensor(_LOCAL_SLOTS, dtype=torch.int64, device=device)
+        shape = state[0].shape
+        if case == "state":
+            buffer = torch.zeros(state[0].numel() + 1, device=device)
+            state[0] = buffer[:-1].reshape(shape)
+            state[9] = buffer[1:].reshape(shape)
+        elif case == "capacity":
+            state[2] = state[1]
+        elif case == "axis":
+            events[2] = state[6].flatten()[1:5]
+        elif case == "slot":
+            slots = state[7].flatten().view(torch.int64)[:4]
+        else:
+            shared = np.zeros(state[0].numel() + 1, dtype=np.float32)
+            state[0] = torch.from_numpy(shared[:-1]).reshape(shape)
+            state[1] = torch.from_numpy(shared[1:]).reshape(shape)
+        before = [t.clone() for t in state]
+        try:
+            getattr(module, ENTRYPOINT)(
+                state, *events, _config(impact_applied=True, mode=3), slots
+            )
+        except RuntimeError as err:
+            if "overlaps" not in str(err):
+                raise
+        else:
+            raise RuntimeError(f"EED {case} overlap escaped on {device}")
+        if any(not torch.equal(a, b) for a, b in zip(state, before, strict=True)):
+            raise RuntimeError(f"EED invalid {case} call mutated state on {device}")
+    return len(cases)
 
 
 def run_gate(artifact: Path) -> dict[str, Any]:
@@ -203,27 +262,31 @@ def run_gate(artifact: Path) -> dict[str, Any]:
     if capability != expected_capability:
         raise RuntimeError(f"EED native capability mismatch: {capability!r}")
 
+    overlap_checks = sum(_check_overlap_guards(module, d) for d in ("cpu", "cuda"))
     scenarios: list[dict[str, Any]] = []
-    for impact_applied in (False, True):
+    for impact_applied, mode in ((False, None), (True, None), *((True, i) for i in range(4))):
         initial = _initial_state()
-        reference = _reference_transition(initial, impact_applied=impact_applied)
+        reference = _reference_transition(initial, impact_applied=impact_applied, mode=mode)
         cpu, cpu_result = _native_transition(
             module,
             initial,
             device="cpu",
             impact_applied=impact_applied,
+            mode=mode,
         )
         cuda, cuda_result = _native_transition(
             module,
             initial,
             device="cuda",
             impact_applied=impact_applied,
+            mode=mode,
         )
         repeat, _ = _native_transition(
             module,
             initial,
             device="cuda",
             impact_applied=impact_applied,
+            mode=mode,
         )
         comparisons: dict[str, bool] = {}
         for name, expected, cpu_tensor, cuda_tensor, repeat_tensor in zip(
@@ -241,6 +304,7 @@ def run_gate(artifact: Path) -> dict[str, Any]:
         scenarios.append(
             {
                 "impact_applied": impact_applied,
+                "fixed_profile": _FIXED_PROFILES[mode] if mode is not None else None,
                 "comparison_count": len(comparisons),
                 "all_exact": True,
                 "cpu_owner": cpu_result["owner"],
@@ -285,6 +349,7 @@ def run_gate(artifact: Path) -> dict[str, Any]:
         "artifact_sha256": _sha256(artifact.resolve()),
         "capability": capability,
         "scenario_count": len(scenarios),
+        "overlap_guard_count": overlap_checks,
         "exact_comparison_count": sum(
             int(row["comparison_count"]) for row in scenarios
         ),

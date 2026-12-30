@@ -79,14 +79,18 @@ def test_first_turnover_leftover_pair_draws_must_not_be_gauss_tape_overflow() ->
     assert "gauss_tape_capacity" not in v2_branch
 
 
-def test_zero_gauss_tape_infers_rng_semantics_version_two_into_turnover() -> None:
+def test_explicit_rng_semantics_reaches_turnover_without_tape_inference() -> None:
     binding = BINDING.read_text(encoding="utf-8")
+    assert 'patch_p2_config["tw_rngv2_semantics_version"]' in binding
+    assert "TW RNG semantics version must be 1 or 2" in binding
+    assert "TW RNG semantic epoch must equal 1" in binding
     assert "ordinary_birth_config.gauss_tape_capacity = state.at(39).size(1);" in binding
-    assert (
-        "if (ordinary_birth_config.gauss_tape_capacity == 0) {\n"
-        "            ordinary_birth_config.rng_semantics_version = 2;\n"
-        "        }"
-    ) in binding
+    assert "if (ordinary_birth_config.gauss_tape_capacity == 0)" not in binding
+    guard = binding.split("if (ordinary_birth_config.rng_semantics_version == 2) {", 1)[1]
+    guard = guard.split("}", 1)[0]
+    assert "ordinary_birth_config.gauss_tape_capacity == 0" in guard
+    assert "ordinary_birth_config.policy_tape_capacity == 0" in guard
+    assert "TW RNG V2 tick-native production forbids host-authoritative policy service" in binding
     wdl = WDL.read_text(encoding="utf-8")
     assert "ordinary_birth_config.rng_semantics_version," in wdl
     turnover = TURNOVER.read_text(encoding="utf-8")

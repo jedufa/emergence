@@ -308,6 +308,32 @@ def test_prepared_publication_reopen_failure_removes_only_owned_inode(
         assert not output.exists()
 
 
+def test_prepared_reopen_rejects_identical_bytes_on_another_inode(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    dispatch = _dispatch()
+    _, prepared = _owner_prepared(dispatch)
+    real_open = subject.open_verified_prepared_direct_sparse_durable_envelope_v3
+
+    def replace_before_open(capability, *, durable_path):
+        path = Path(durable_path)
+        payload = path.read_bytes()
+        path.unlink()
+        path.write_bytes(payload)
+        path.chmod(stat.S_IRUSR)
+        return real_open(capability, durable_path=durable_path)
+
+    monkeypatch.setattr(
+        subject, "open_verified_prepared_direct_sparse_durable_envelope_v3", replace_before_open
+    )
+    with pytest.raises(subject.DirectSparseSustainedBenchmarkError, match="identity"):
+        subject._publish_prepared_dispatch(
+            prepared, output_directory=tmp_path, sample_id="sample-000"
+        )
+    output = tmp_path / "sample-000.direct-sparse-events-v3.bin"
+    assert output.is_file() and output.stat().st_size == prepared.nbytes
+
+
 def test_ack_rehash_rejects_content_even_if_inode_metadata_is_rebound(
     tmp_path: Path,
 ) -> None:
@@ -595,3 +621,19 @@ def test_post_publication_binding_failure_removes_only_exact_result(
             assert not result_path.exists()
     finally:
         binding.close()
+
+
+def test_result_rechecked_for_same_inode_same_size_changes(tmp_path: Path) -> None:
+    result = tmp_path / "result.json"
+    published = subject._publish_immutable_bytes(
+        b'{"value":100}', output=result, temporary_name=".result.tmp"
+    )
+    try:
+        published.verify_result()
+        result.chmod(0o600)
+        result.write_bytes(b'{"value":101}')
+        result.chmod(0o400)
+        with pytest.raises(subject.DirectSparseSustainedBenchmarkError, match="changed content"):
+            published.verify_result()
+    finally:
+        published.close()
