@@ -1098,6 +1098,44 @@ def test_native_multigeneration_controller_rejects_gru_policy_mutation(
         )
 
 
+def _count_reference_words(runner):
+    """Count 32-bit words in the Python oracle from this import boundary.
+
+    Random.getstate() contains a cursor, with no count of completed blocks.
+    Count the primitives, including draws rejected by randrange. Do not
+    derive a count from the native result or change the semantic RNG ledger.
+    """
+    engine = runner.pop.rng._r
+    sample, bits = engine.random, engine.getrandbits
+    words = 0
+
+    def counted_random():
+        nonlocal words
+        value = sample()
+        words += 2
+        return value
+
+    def counted_bits(k):
+        nonlocal words
+        value = bits(k)
+        words += (k + 31) // 32
+        return value
+
+    # Each invocation uses a fresh runner private to this test.
+    engine.random, engine.getrandbits = counted_random, counted_bits
+    return lambda: words
+
+
+def _reference_metadata(reference, name, words):
+    value = reference.metadata[name]
+    if name != "native_runtime_python_random_state":
+        return value
+    # Each fresh import starts its own zero-based counter. Align the
+    # Python observation with the continuous native import under test.
+    assert value["raw_draws"] == 0
+    return {**value, "raw_draws": words}
+
+
 def test_resident_flat_cpu_owner_gru_turnover_preserves_survivors_and_resets_children(
     tmp_path: Path,
 ) -> None:
@@ -1115,6 +1153,7 @@ def test_resident_flat_cpu_owner_gru_turnover_preserves_survivors_and_resets_chi
         agent.stats.early_injury_gained = 0.0
 
     capability = {"flat": True, "patch": False, "gru": True, "churn": True}
+    words = _count_reference_words(runner)
     owner = ResidentRuntimeState.from_runner(
         runner,
         capability,
@@ -1150,7 +1189,8 @@ def test_resident_flat_cpu_owner_gru_turnover_preserves_survivors_and_resets_chi
     assert torch.equal(native_global_torch_rng_after, reference_global_torch_rng_after)
     for name in (
         "slot_to_agent_id",
-        "agent_id_to_slot",
+        "agent_id_to_slot_agent_ids",
+        "agent_id_to_slot_slots",
         "slot_tokens",
         "slot_free_queue",
         "alive_mask",
@@ -1183,7 +1223,7 @@ def test_resident_flat_cpu_owner_gru_turnover_preserves_survivors_and_resets_chi
         "native_runtime_numpy_runner_state",
         "native_runtime_python_random_state",
     ):
-        assert native["metadata"][name] == reference.metadata[name], name
+        assert native["metadata"][name] == _reference_metadata(reference, name, words()), name
 
     surviving_slots = torch.nonzero(
         torch.logical_and(before_ids >= 0, native["tensors"]["slot_to_agent_id"] == before_ids),
@@ -1235,6 +1275,7 @@ def test_resident_flat_cpu_owner_gru_birth_after_death_clears_recurrent_slot(
     runner._Hmem[dying_slot].fill_(0.75)
 
     capability = {"flat": True, "patch": False, "gru": True, "churn": True}
+    words = _count_reference_words(runner)
     owner = ResidentRuntimeState.from_runner(
         runner,
         capability,
@@ -1273,7 +1314,8 @@ def test_resident_flat_cpu_owner_gru_birth_after_death_clears_recurrent_slot(
     assert torch.equal(native_global_torch_rng_after, reference_global_torch_rng_after)
     for name in (
         "slot_to_agent_id",
-        "agent_id_to_slot",
+        "agent_id_to_slot_agent_ids",
+        "agent_id_to_slot_slots",
         "slot_tokens",
         "slot_free_queue",
         "alive_mask",
@@ -1311,9 +1353,15 @@ def test_resident_flat_cpu_owner_gru_birth_after_death_clears_recurrent_slot(
         "native_runtime_numpy_runner_state",
         "native_runtime_python_random_state",
     ):
-        assert native["metadata"][name] == reference.metadata[name], name
+        assert native["metadata"][name] == _reference_metadata(reference, name, words()), name
 
-    child_slot = int(native["tensors"]["agent_id_to_slot"][next_child_id].item())
+    # Checkpoint v2 stores a sparse, owner-checked inverse. Also verify the
+    # mapping independently, including uniqueness and the surviving slot.
+    assert "agent_id_to_slot" not in native["tensors"]
+    child_mask = native["tensors"]["agent_id_to_slot_agent_ids"] == next_child_id
+    assert int(child_mask.sum()) == 1
+    child_slot = int(native["tensors"]["agent_id_to_slot_slots"][child_mask].item())
+    assert int(native["tensors"]["slot_to_agent_id"][child_slot]) == next_child_id
     assert child_slot >= 0
     assert torch.count_nonzero(native["tensors"]["hmem"][child_slot]).item() == 0
     if child_slot != dying_slot:
@@ -1410,6 +1458,7 @@ def test_resident_cpu_owner_gru_g32_lifecycle_matches_reference(
         "gru": True,
         "churn": True,
     }
+    words = _count_reference_words(runner)
     owner = ResidentRuntimeState.from_runner(
         runner,
         capability,
@@ -1553,7 +1602,8 @@ def test_resident_cpu_owner_gru_g32_lifecycle_matches_reference(
         ), generation
         post_turnover_fields = (
             "slot_to_agent_id",
-            "agent_id_to_slot",
+            "agent_id_to_slot_agent_ids",
+            "agent_id_to_slot_slots",
             "slot_tokens",
             "slot_free_queue",
             "alive_mask",
@@ -1622,7 +1672,7 @@ def test_resident_cpu_owner_gru_g32_lifecycle_matches_reference(
             "native_runtime_numpy_runner_state",
             "native_runtime_python_random_state",
         ):
-            assert native["metadata"][name] == reference.metadata[name], (
+            assert native["metadata"][name] == _reference_metadata(reference, name, words()), (
                 generation,
                 name,
             )
@@ -1750,3 +1800,355 @@ def test_stable_gru_cpu_c_abi_is_sanitizer_clean(tmp_path: Path, compiler: str) 
         check=False, capture_output=True, text=True,
     )
     assert executed.returncode == 0, executed.stderr
+
+
+def _stable_near_ties(oracle):
+    """Make action 1 exactly one float32 step above/below action 0."""
+    rows = 128
+    rng = np.random.default_rng(20261230)
+    packs = rng.normal(0, .11, (rows, 64 * 11 + 25479)).astype(np.float32)
+    packs[:, -455:] = 0
+    packs[:, -455] = 1
+    packs[:, -5:] = -100
+    inputs = (
+        rng.normal(size=(rows, 11)).astype(np.float32),
+        rng.normal(size=(rows, 64)).astype(np.float32), packs,
+        np.resize(np.array([0, 8, 16, 32, 64], np.int64), rows),
+        np.zeros(rows, np.float32), np.ones(rows, np.float32),
+        np.zeros((rows, 4), np.float32), np.zeros(rows, np.float32),
+    )
+    weights = (0., 0., 0., 0., 0.)
+    status, _, first, _ = _native_step(oracle, *inputs, weights)
+    assert status == 0
+    direction = np.where(np.arange(rows) % 2, np.inf, -np.inf).astype(np.float32)
+    packs[:, -6] = np.nextafter(first[:, 0], direction)
+    status, hidden, logits, actions = _native_step(oracle, *inputs, weights)
+    assert status == 0
+    np.testing.assert_array_equal(actions, np.arange(rows) % 2)
+    return inputs, weights, (hidden, logits, actions)
+
+
+def test_native_gru_resolves_adjacent_logit_values(oracle):
+    _stable_near_ties(oracle)
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="requires CUDA device")
+def test_stable_gru_gpu_adjacent_logits_and_storage_ownership(oracle, tmp_path):
+    from torch.utils.cpp_extension import load
+
+    mod = load(
+        name="eiel_stable_gru_close_actions",
+        sources=[str(NATIVE_ROOT / "stable_gru_cuda_v1.cu")],
+        build_directory=str(tmp_path), extra_cuda_cflags=["--fmad=false"],
+    )
+    values, weights, expected = _stable_near_ties(oracle)
+    inputs = [torch.as_tensor(v, device="cuda") for v in values]
+    rows = len(values[0])
+    scratch = torch.empty((rows, 519), device="cuda", dtype=torch.float32)
+    outputs = [torch.empty_like(torch.as_tensor(v, device="cuda")) for v in expected]
+    statuses = torch.full((rows,), -1, device="cuda", dtype=torch.int32)
+    with pytest.raises(RuntimeError, match="overlap"):
+        mod.forward_into(*inputs, *weights, scratch, inputs[1], *outputs[1:], statuses)
+    assert torch.all(statuses == -1)
+    stream = torch.cuda.Stream()
+    stream.wait_stream(torch.cuda.current_stream())
+    with torch.cuda.stream(stream):
+        mod.forward_into(*inputs, *weights, scratch, *outputs, statuses)
+    stream.synchronize()
+    assert torch.all(statuses == 0)
+    for result, reference in zip(outputs, expected, strict=True):
+        np.testing.assert_array_equal(result.cpu().numpy(), reference)
+
+
+def _controlled_birth_projection(tmp_path, *, family, parent_gru, seed, controls=()):
+    import random
+    from agents.agent_policy import MLPPolicy
+    from perf.cxxbackbone10_resident_state_owner import _python_random_state_payload
+
+    runner, agents = _live_gru_runner(tmp_path / "birth")
+    runner.sim_cfg.native_runtime_fixed_policy_family = family
+    for name in controls:
+        setattr(runner.sim_cfg, name, True)
+    runner.env_cfg.enable_scar = True
+    runner.env_cfg.enable_injury = False
+    runner.env_cfg.scar_repro_block = 0.25
+    runner.env_cfg.reproduce_try_prob = 1.0
+    runner.env_cfg.reproduce_parent_energy_share = 0.2
+    runner.env_cfg.reproduce_min_energy_buffer = 0.1
+    runner.env_cfg.gru_cost_base = 0.1
+    runner.env_cfg.gru_cost_per_dim = 0.025
+    parent = agents[0]
+    parent.energy, parent.health = 80.0, 100.0
+    parent.genome.use_gru, parent.genome.memory_dim = parent_gru, 0
+    parent.genome.mutation_rate = 0.2
+    parent.genome.hidden_size = 64
+    parent.genome.reproduction_threshold = 20.0
+    parent.genome.refresh_canonical_payload_cache()
+    if not parent_gru:
+        parent.policy = MLPPolicy(runner._obs_size, 64, 7)
+        runner._mark_bank_dirty()
+        runner._sync_bank_for_agents([parent])
+    projection = build_import_projection(
+        runner, {"flat": True, "patch": False, "gru": True, "churn": False},
+        generation=0, tick=0,
+    )
+    projection.metadata["native_runtime_python_random_state"] = _python_random_state_payload(
+        random.Random(seed).getstate()
+    )
+    projection.tensors["repro_threshold"].fill_(1e8)
+    projection.tensors["repro_threshold"][parent.slot] = 20.0
+    projection.tensors["repro_cooldown"].zero_()
+    return projection, parent.slot
+
+
+def _single_birth_from_projection(tmp_path, projection):
+    module = load_resident_state_owner_extension(build_directory=tmp_path / "owner_build")
+    owner = module.ResidentRuntimeStateV10(
+        {name: tensor.clone() for name, tensor in projection.tensors.items()},
+        copy.deepcopy(projection.metadata),
+    )
+    result = owner.execute_population_asexual_resident_birth_commit_cpu(1)
+    after = owner.export_checkpoint_projection()["tensors"]
+    children = (after["alive_mask"] & ~projection.tensors["alive_mask"]).nonzero().flatten().tolist()
+    return result, after, children
+
+
+def test_native_scar_threshold_is_independent_of_injury(tmp_path):
+    projection, slot = _controlled_birth_projection(
+        tmp_path, family="gru", parent_gru=True, seed=0,
+    )
+    projection.tensors["scar"][slot] = 0.3
+    blocked, _, children = _single_birth_from_projection(tmp_path, projection)
+    assert blocked["birth_fail_scar_gate"] == 1
+    assert children == []
+    projection.tensors["scar"][slot] = 0.25
+    accepted, state, children = _single_birth_from_projection(tmp_path, projection)
+    assert accepted["birth_fail_scar_gate"] == 0
+    assert len(children) == 1
+    assert state["policy_use_gru"][children[0]].item() is True
+    assert state["genome_memory_dim"][children[0]].item() == 0
+    assert state["gru_upkeep_cost"][children[0]].item() == pytest.approx(0.1)
+
+
+@pytest.mark.parametrize(("parent_gru", "seed"), [(True, 0), (False, 21)])
+def test_mixed_family_switch_initializes_exact_python_policy_and_rng(tmp_path, parent_gru, seed):
+    import random
+    from evolution.population_pkg.spawn import _initialize_child_policy_family
+
+    projection, _ = _controlled_birth_projection(
+        tmp_path, family="mixed", parent_gru=parent_gru, seed=seed,
+    )
+    global_rng = torch.get_rng_state()
+    _, state, children = _single_birth_from_projection(tmp_path, projection)
+    assert len(children) == 1
+    child = children[0]
+    use_gru = not parent_gru
+    assert state["policy_use_gru"][child].item() is use_gru
+    assert state["genome_memory_dim"][child].item() == (8 if use_gru else 0)
+    assert state["policy_mem_dim"][child].item() == (8 if use_gru else 0)
+    assert state["gru_upkeep_cost"][child].item() == pytest.approx(0.3 if use_gru else 0.0)
+
+    generator = torch.Generator()
+    generator.set_state(projection.tensors["rng_manager_mutation_torch_cpu_state"])
+
+    class Draws:
+        def torch_rng(self, stream, device):
+            assert (stream, device) == ("mutation", "cpu")
+            return self
+
+        def rand(self, shape, **kwargs):
+            return torch.rand(shape, **kwargs, generator=generator)
+
+    policy = _initialize_child_policy_family(
+        use_gru=use_gru, obs_size=projection.metadata["obs_size"], hidden_size=64,
+        rng=random.Random(5), rng_manager=Draws(),
+    )
+    expected = (
+        torch.from_numpy(_pack_policy(policy)) if use_gru
+        else torch.cat([p.detach().flatten() for p in policy.parameters()])
+    )
+    assert torch.equal(state["gru_pack" if use_gru else "mlp_pack"][child], expected)
+    assert torch.count_nonzero(state["mlp_pack" if use_gru else "gru_pack"][child]) == 0
+    assert torch.equal(state["rng_manager_mutation_torch_cpu_state"], generator.get_state())
+    assert torch.equal(global_rng, torch.get_rng_state())
+
+
+def test_native_wdl_owner_rejects_nonfinite_policy_controls(tmp_path):
+    projection, slot = _controlled_birth_projection(
+        tmp_path, family="gru", parent_gru=True, seed=0,
+    )
+    projection.tensors["policy_drive_logit_gain"][slot] = -float("inf")
+    module = load_resident_state_owner_extension(build_directory=tmp_path / "owner_build")
+    owner = module.ResidentRuntimeStateV10(projection.tensors, projection.metadata)
+    with pytest.raises(RuntimeError, match="nonfinite native policy input"):
+        owner.refill_flat_policy_cpu()
+
+
+@pytest.mark.parametrize(
+    ("controls", "expected_width", "expected_cost"),
+    [
+        (("force_max_memory_dim",), 64, 1.7),
+        (("force_min_memory_dim",), 0, 0.1),
+        (("force_default_memory_dim",), 0, 0.1),
+        (("ablate_memory",), 0, 0.0),
+    ],
+)
+def test_native_ablated_widths_keep_genotype_and_charge_expression(
+    tmp_path, controls, expected_width, expected_cost,
+):
+    projection, _ = _controlled_birth_projection(
+        tmp_path, family="gru", parent_gru=True, seed=21, controls=controls,
+    )
+    _, state, children = _single_birth_from_projection(tmp_path, projection)
+    child, = children
+    assert state["genome_memory_dim"][child].item() == 8
+    assert state["policy_mem_dim"][child].item() == expected_width
+    assert state["gru_upkeep_cost"][child].item() == pytest.approx(expected_cost)
+
+
+@pytest.mark.parametrize(("mechanism", "value"), [
+    ("genome_upgrade_v2_enable", True),
+    ("mutation_weather_enabled", True),
+    ("inheritance_profile", "diploid_linkage_v1"),
+])
+def test_native_wdl_owner_rejects_unintegrated_birth_before_writes(tmp_path, mechanism, value):
+    projection, _ = _controlled_birth_projection(
+        tmp_path, family="gru", parent_gru=True, seed=0,
+    )
+    projection.metadata[mechanism] = value
+    module = load_resident_state_owner_extension(build_directory=tmp_path / "owner_build")
+    owner = module.ResidentRuntimeStateV10(projection.tensors, projection.metadata)
+    before = {
+        key: value.clone() for key, value in owner.export_checkpoint_projection()["tensors"].items()
+    }
+    with pytest.raises(RuntimeError, match="CPU resident"):
+        owner.execute_population_asexual_resident_birth_commit_cpu(1)
+    after = owner.export_checkpoint_projection()["tensors"]
+    for key, expected in before.items():
+        torch.testing.assert_close(after[key], expected, rtol=0, atol=0, equal_nan=True)
+
+
+def test_native_wdl_owner_live_resume_preserves_damage_and_masks(tmp_path):
+    """Run actual patch microcycles and reimport a generation checkpoint."""
+    from types import SimpleNamespace
+    from engine.campaigns import patch_runner_factory as factory
+    from engine.campaigns import production_engine_native_bindings as bindings
+
+    module = load_resident_state_owner_extension(build_directory=tmp_path / "owner_build")
+    base = factory.build_patch_fixed_runner_v1(
+        {
+            "cell_id": "sample",
+            "parameters": {
+                "patch.grid_size": 16, "patch.initial_population": 64,
+                "patch.capacity": 256, "patch.founder_placement": "legacy",
+            },
+            "seeds": {"ecology": 101, "task": 9101},
+        },
+        tmp_path / "patch", generations=2, ticks_per_generation=12,
+        max_births_per_generation=1, artifact_path=str(module.__file__),
+        qualification_receipt_path="", reporting_receipt_path="",
+        execution_backend="cpu_native", runner_constructor=SimpleNamespace,
+    ).runner
+    factory._configure_wdl_overlay_v1(
+        base.env_cfg, base.sim_cfg,
+        {
+            "wdl.delay_ticks": 2, "wdl.cue_duration_ticks": 1,
+            "wdl.active_duration_ticks": 1, "wdl.intensity": 0.1,
+            "wdl.cue_visible_at_decision": True,
+        },
+        policy_family="mlp",
+    )
+    base.env_cfg.wdl_delayed_hazard_observation_dropout_rate = 0.5
+    base.env_cfg.wdl_delayed_hazard_radius = 16
+    runner = factory.SimulationRunner(
+        env_cfg=base.env_cfg, sim_cfg=base.sim_cfg, pop_cfg=base.pop_cfg,
+        logger=base.logger, run_dir=base.run_dir, perf=base.perf,
+    )
+    factory.prepare_patch_generation_zero_v1(runner)
+    projection = build_import_projection(
+        runner, bindings._cpu_capability_mask_for_runner_v1(runner),
+        generation=0, tick=0,
+    )
+    initial = {"metadata": projection.metadata, "tensors": projection.tensors}
+    from perf.cxxbackbone10_resident_state_owner import (
+        ResidentRuntimeState,
+        _validate_patch_projection_contract,
+    )
+
+    for key in ("wdl_base_seed", "wdl_next_absolute_step", "population_next_id"):
+        bad = {**projection.metadata, key: 1 << 63}
+        if key.startswith("wdl_"):
+            with pytest.raises(RuntimeError, match="signed int64"):
+                _validate_patch_projection_contract(bad, projection.tensors, surface="test")
+        with pytest.raises(RuntimeError, match="signed int64"):
+            module.ResidentRuntimeStateV10(projection.tensors, bad)
+
+    def run(source, count):
+        if "generation_calls" in source:
+            # Restore the complete owner, including semantic draw counters.
+            # Constructing only from tensors and metadata omits call history.
+            owner = ResidentRuntimeState.from_checkpoint_projection(
+                source, owner_device="cpu", native_owner_module=module,
+            )
+        else:
+            native = module.ResidentRuntimeStateV10(
+                {key: value.clone() for key, value in source["tensors"].items()},
+                copy.deepcopy(source["metadata"]),
+            )
+            owner = ResidentRuntimeState(native, projection)
+        arguments = SimpleNamespace(
+            owners=(owner,), initial_generation=source["metadata"]["generation"],
+            ticks_per_generation=12, source_projections=(source,),
+            ordinary_births_enabled=True, max_births_per_generation=1,
+            generation_turnover_enabled=False, population_size=64,
+        )
+        result = bindings._patch_fixed_cpu_execute_adapter(
+            None, physical_window_arguments=arguments, logical_generation_count=count,
+        )
+        prepared = bindings.PreparedNativeMechanicsOwnerV1(
+            physical_window_arguments=arguments, source_projections=(source,), cell_ids=("sample",),
+        )
+        rows = bindings._patch_fixed_cpu_project_adapter(
+            prepared, direct_result=result, reporting_enabled=True,
+        ).compact_result_rows
+        for raw in result["cpu_generation_results"]:
+            assert raw["wdl_delayed_hazard_tick_count"] == 12
+            assert raw["wdl_delayed_hazard_damage_total"] > 0
+        return rows, result["checkpoint_projections"][0]
+
+    direct, final = run(initial, 2)
+    first, checkpoint = run(initial, 1)
+    second, resumed = run(checkpoint, 1)
+    merged, = bindings._merge_native_cell_metric_snapshots_v1(first, second)
+    assert direct[0]["metrics"] == merged["metrics"]
+    assert direct[0]["generation_metrics"] == merged["generation_metrics"]
+    assert direct[0]["metrics"]["wdl.damage_total"] > 0
+    np.testing.assert_equal(final["metadata"], resumed["metadata"])
+    assert resumed["metadata"]["native_runtime_rng_manager_stream_indices"]["policy"]["py"] == 16
+    assert final["generation_calls"] == resumed["generation_calls"] == 24
+    assert final["tensors"].keys() == resumed["tensors"].keys()
+    for key, actual in resumed["tensors"].items():
+        torch.testing.assert_close(actual, final["tensors"][key], rtol=0, atol=0, equal_nan=True)
+
+
+def test_native_wdl_owner_rejects_unrepresentable_child_id(tmp_path):
+    projection, _ = _controlled_birth_projection(tmp_path, family="gru", parent_gru=True, seed=0)
+    projection.metadata["population_next_id"] = 2**31
+    with pytest.raises(RuntimeError, match="signed int32 occupancy"):
+        _single_birth_from_projection(tmp_path, projection)
+
+
+def test_native_wdl_owner_retires_depleted_slot_before_birth(tmp_path):
+    projection, slot = _controlled_birth_projection(tmp_path, family="gru", parent_gru=True, seed=0)
+    projection.tensors["gru_upkeep_cost"][slot] = 10000.0
+    module = load_resident_state_owner_extension(build_directory=tmp_path / "owner_build")
+    owner = module.ResidentRuntimeStateV10(projection.tensors, projection.metadata)
+    aid = projection.tensors["slot_to_agent_id"][slot].item()
+    assert (projection.tensors["agent_grid"] == aid).any()
+    result = owner.execute_generation_flat_cpu(0, 1)
+    after = owner.export_checkpoint_projection()["tensors"]
+    assert result["died"] >= 1
+    assert result["typed_death_event_rows"] == result["died"]
+    assert after["alive_mask"][slot].item() is False
+    assert after["slot_to_agent_id"][slot].item() == -1
+    assert not (after["agent_grid"] == aid).any()

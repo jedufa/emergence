@@ -58,8 +58,10 @@ def _indexed_terminal(
     header[5] = 30
     header[6:13] = [11, 12, 13, 14, 3, 2, 1]
     header[13] = 302
-    header[14] = 4
+    header[14] = 5
     header[15:20] = [3, 1, 2, 1, 4]
+    header[21:23] = [3, 5]
+    header[24:27] = [8192, 65536, 1]
     _pack(state, layout, "header", header)
     occupancy = [0xFFFFFFFF] * shape.sites
     occupancy[3] = 0
@@ -191,11 +193,11 @@ def _result(root: Path, contract: FullEvolutionCudaWorkhorseContractV2) -> dict[
             "applied_next_absolute_tick": 25,
             "first_permitted_divergence_tick": 25,
             "ordered_native_fields": [
-                "resource_abundance_multiplier_q16",
                 "mutation_threshold_u16",
+                "resource_multiplier_q16",
             ],
-            "requested_native_rows": [[65536, 8192]],
-            "readback_native_rows": [[65536, 8192]],
+            "requested_native_rows": [[8192, 65536]],
+            "readback_native_rows": [[8192, 65536]],
             "control_application_sha256": "8" * 64,
         },
     }
@@ -238,6 +240,8 @@ def test_selected_world_host_observation_is_exact_compact_and_explicit(
     assert world["cumulative_counters"]["birth_count"] == 3
     assert world["cumulative_counters"]["death_count"] == 1
     assert world["cumulative_counters"]["mutation_count"] == 2
+    assert world["cumulative_counters"]["delayed_damage_units"] == 3
+    assert world["cumulative_counters"]["empty_gather_count"] == 5
     examples = world["bounded_active_agent_examples"]
     assert examples["complete"] is True
     assert examples["rows"][1]["parent_a_id"] == 101

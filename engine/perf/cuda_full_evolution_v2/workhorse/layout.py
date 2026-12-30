@@ -229,13 +229,17 @@ def workhorse_layout_v2(
     )
     state_fields, state_bytes = _pack_fields(state_specs, label="state")
     scratch_fields, scratch_bytes = _pack_fields(scratch_specs, label="scratch")
-    expected_max = checked_add_i64(
-        checked_multiply_i64(40, sites, "linear site bound"),
-        checked_multiply_i64(176, capacity, "linear capacity bound"),
-        "linear layout bound",
-    )
-    if state_bytes + scratch_bytes > expected_max + 4096:
-        raise RuntimeError("workhorse layout escaped its O(S+C) audited bound")
+    # All reviewed specializations have naturally aligned fields. Account for
+    # every byte (including rank summaries and each row's own final padding)
+    # so drift cannot hide inside a loose linear upper bound.
+    for name, fields, row_bytes, payload_bytes in (
+        ("state", state_fields, state_bytes, HEADER_BYTES_V2 + 19 * sites + 149 * capacity),
+        ("scratch", scratch_fields, scratch_bytes,
+         32 * 8 + 16 * sites + 28 * capacity + 12 * shape.rank_tiles),
+    ):
+        if (sum(field.nbytes for field in fields) != payload_bytes
+                or row_bytes != _align(payload_bytes, 256, f"audited {name} row")):
+            raise RuntimeError(f"workhorse {name} escaped its O(S+C) audited layout")
     return WorkhorseLayoutV2(
         shape=shape,
         state_fields=state_fields,

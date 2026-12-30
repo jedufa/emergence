@@ -1,0 +1,57 @@
+{
+  "schema_version": "eiel_full_evolution_w32_transition_revision_2",
+  "scope": "Development W32 Full Evolution V2 extension revision 2 only. Overrides conflicting historical architecture terms for this revision. No change to Workhorse, pinned replay, historical certificates, qualification or deployment.",
+  "extension_version": "eiel_full_evolution_cuda_native_extension_v2_revision_2",
+  "projected_world_schema": "eiel_science_cuda_v2_native_world_v1_revision_2",
+  "checkpoint_rule": "Match sealed executable and manifest, RNG epoch and state row. Header words 22 and 23 contain forward and reverse consistency tags for all six owner seeds. Scalar rows bind both words to zero. No conversion or mixed restore.",
+  "rng": {
+    "semantic_epoch": 4,
+    "model": "philox4x32_10_addressed",
+    "range_reduction": "Reject the excess low tail before modulo or multiply-high projection. Dedicated retries use domain bit 62. The opt-in MT19937 placement profile V1 retains historical modulo for study replay. V2 uses rejection.",
+    "key": "Mix epoch and owner tag, seed, stream and absolute tick sequentially with SplitMix64.",
+    "counter": "The two low words carry the biological subject or site. The high words combine domain, operation and draw.",
+    "scalar_stream": "World UID with header seed and owner tag zero.",
+    "projected_stream": "Task environment seed. Carrier world UID does not split paired treatments.",
+    "projected_owners": {
+      "seed_ecology": "Initial sites, site dynamics, ties and contention.",
+      "seed_founder": "Initial placement before optional explicit founder materialization.",
+      "seed_policy": "Initial alleles and recombination.",
+      "seed_mutation": "Child mutation.",
+      "seed_task_environment": "Common stream for all six owners.",
+      "seed_initialization": "Initial-site and placement operation. Stored as the header key."
+    },
+    "intervention": "Metadata only. Independent replication needs a physical stream owner."
+  },
+  "initialization": "Randomized distinct sites and ordinary physiology. No forced WDL, reserved slots, UID-sex coupling or site fixtures.",
+  "projected_capability_bits": {
+    "environment.patch.enabled": 0,
+    "environment.wdl.enabled": 1,
+    "environment.jungle.enabled": 2,
+    "environment.eed.enabled": 3,
+    "reproduction.enabled": 4,
+    "mutation.enabled": 5,
+    "recombination.enabled": 6,
+    "reproduction.balanced_transfer.enabled": 7,
+    "inheritance.whole_copy.enabled": 8,
+    "environment.jungle.symmetric.enabled": 9,
+    "policy.random_ties.enabled": 10,
+    "policy.compass_occupancy.enabled": 11,
+    "environment.random_conflicts.enabled": 12
+  },
+  "projected_default_mask": 7935,
+  "projected_rules": {
+    "whole_copy": "Mutually exclusive with block recombination.",
+    "symmetric_jungle": "Both increase and decrease proposals have probability 1/8 before clamping.",
+    "random_ties": "Reservoir selection over maximal action scores with per-action addressed draws.",
+    "compass_occupancy": "Use south and west occupancy instead of UID and tick parity at features 13 and 14.",
+    "random_conflicts": "One per-tick addressed UID lottery orders movement, mate choice, first parent, spawn conflicts and capacity. Break exact 32-bit ties by slot. Independently rank the empty neighboring sites of both parents by parent UID and site draw with site-index ties.",
+    "selection": "Zero pressure uses the nominal threshold. Otherwise scale by Q16 and floor. Bound to [cost+1, 32767].",
+    "balanced_transfer": "Each parent pays 1 to 16383. Child receives twice the fee, or 80 only when this bit is off."
+  },
+  "scalar_abi": "Seven flags, UID priority, lowest adjacent spawn index, first maximum action, N/E occupancy plus parity, asymmetric jungle. Parent costs 30 each, child receives 60.",
+  "ecology": "Q16 stochastic rounding on growth before physical clipping. Carrying capacity remains a bounded integer floor. Bill movement attempts at the final site. No harvest or EED emission after lethal combat. Retain the zero-net basal rest law.",
+  "error_status": {
+    "8": "Invalid projected control words or incompatible mask",
+    "9": "Stale RNG epoch or owner mismatch"
+  }
+}

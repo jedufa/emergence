@@ -1350,16 +1350,32 @@ class EielProductionExecutionProviderV1(ProductionEngineLifecycleV1):
             "envelope"
         )
 
-    @staticmethod
-    def _wdl_jungle_direct_resident_execution_unqualified_message() -> str:
-        return (
-            "WDL_JUNGLE_DIRECT_RESIDENT_EXECUTION_UNQUALIFIED: combined "
-            "Patch+WDL+Jungle fixed-MLP runner configuration is named, but "
-            "the CPU-native production profile still lacks exact "
-            "direct-resident execution, checkpoint projection, RNG/event "
-            "lineage, public-output parity, Genome V2 mutation, and live "
-            "recombination semantics for this combined route"
+    def _cpu_patch_blocker(self, plan, binding) -> str | None:
+        """Configuration and projection alone cannot execute Genome V2."""
+        if self.profile_id != CPU_PROFILE_ID:
+            return None
+        from .production_engine_native_bindings import (
+            EED_FIXED_MLP_BINDING_ID,
+            WDL_JUNGLE_FIXED_MLP_BINDING_ID,
+            WDL_JUNGLE_EED_FIXED_MLP_BINDING_ID,
+            WDL_JUNGLE_EED_HAPB_FIXED_MLP_BINDING_ID,
         )
+
+        if getattr(binding, "binding_id", None) in {
+            EED_FIXED_MLP_BINDING_ID,
+            WDL_JUNGLE_FIXED_MLP_BINDING_ID,
+            WDL_JUNGLE_EED_FIXED_MLP_BINDING_ID,
+            WDL_JUNGLE_EED_HAPB_FIXED_MLP_BINDING_ID,
+        } or any(
+            name.startswith("genome_upgrade_v2.")
+            for name in production_engine_configuration_v1(plan).parameter_names
+        ):
+            return (
+                "The CPU Patch owner cannot execute mate-required Genome V2 "
+                "Q10 inheritance or EED gathering. The separate resident birth "
+                "routine does not implement these integrated mechanics."
+            )
+        return None
 
     @staticmethod
     def _hapb_ordinary_birth_route(plan: Mapping[str, Any]) -> bool:
@@ -1475,19 +1491,9 @@ class EielProductionExecutionProviderV1(ProductionEngineLifecycleV1):
         direct_binding = self._direct_resident_binding(plan)
         if direct_binding is not None:
             if self.profile_id == CPU_PROFILE_ID:
-                if (
-                    getattr(direct_binding, "binding_id", None)
-                    == "wdl_jungle_fixed_mlp_native_binding_v1"
-                    or getattr(direct_binding, "binding_id", None)
-                    == "wdl_jungle_eed_fixed_mlp_native_binding_v1"
-                ):
-                    from .production_engine_native_bindings import (
-                        wdl_jungle_fixed_mlp_cpu_native_adapters_v1,
-                    )
-
-                    adapters = wdl_jungle_fixed_mlp_cpu_native_adapters_v1()
-                    adapters["mechanics_binding"] = direct_binding
-                    return adapters
+                blocker = self._cpu_patch_blocker(plan, direct_binding)
+                if blocker:
+                    raise CampaignProviderError(blocker)
                 if (
                     getattr(direct_binding, "binding_id", None)
                     != "patch_fixed_mlp_native_binding_v1"
@@ -1752,6 +1758,9 @@ class EielProductionExecutionProviderV1(ProductionEngineLifecycleV1):
             raise CampaignProviderError(
                 "direct-resident component binding is not migrated"
             )
+        blocker = self._cpu_patch_blocker(plan, native_binding)
+        if blocker:
+            raise CampaignProviderError(blocker)
         from engine.evolution.global_genome_registry_v1 import (
             global_genome_profile_v1,
         )
@@ -1925,7 +1934,7 @@ class EielProductionExecutionProviderV1(ProductionEngineLifecycleV1):
         }
         if cpu_native_route:
             from engine.perf.cxxbackbone10_resident_state_owner import (
-                NATIVE_EXTENSION_SOURCES,
+                NATIVE_EXTENSION_SOURCE_INVENTORY,
                 resident_state_owner_extension_status,
             )
 
@@ -1962,7 +1971,7 @@ class EielProductionExecutionProviderV1(ProductionEngineLifecycleV1):
                             "path": str(Path(path).resolve()),
                             "sha256": _file_sha256(Path(path).resolve()),
                         }
-                        for path in NATIVE_EXTENSION_SOURCES
+                        for path in NATIVE_EXTENSION_SOURCE_INVENTORY
                     ),
                     "prebuilt_extension_path": (
                         str(prebuilt_path) if prebuilt_path is not None else None
@@ -2581,6 +2590,16 @@ class EielProductionExecutionProviderV1(ProductionEngineLifecycleV1):
         if native_binding is None:
             raise CampaignProviderError(
                 "direct-resident component binding is not migrated"
+            )
+        blocker = self._cpu_patch_blocker(plan, native_binding)
+        if blocker:
+            return (
+                UnsupportedReasonV1(
+                    "production_engine_cpu_patch_mechanics_unavailable",
+                    "runtime.cpu",
+                    blocker,
+                    self.profile_id,
+                ),
             )
         try:
             production_engine_lifecycle_control_v1(plan)

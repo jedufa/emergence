@@ -190,10 +190,10 @@
         "control_digest"
       ],
       "properties": {
-        "schema_version": {"const": "eiel_science_cuda_v2_native_world_v1"},
+        "schema_version": {"const": "eiel_science_cuda_v2_native_world_v1_revision_2"},
         "semantic_inputs_sha256": {"$ref": "#/$defs/digest"},
         "science_ownership_sha256": {"$ref": "#/$defs/digest"},
-        "capability_mask_at_start": {"type": "integer", "minimum": 0, "maximum": 127},
+        "capability_mask_at_start": {"type": "integer", "minimum": 0, "maximum": 8191},
         "world": {"type": "object"},
         "initialization": {"type": "object"},
         "seed_bindings": {

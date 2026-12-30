@@ -173,7 +173,11 @@ Status reconstruct_birth(
                     staged_child + kTraitOffset + destination_index * 2U,
                     static_cast<std::int16_t>(after));
             }
-            if (direction != 0) {
+            if (direction != 0 && after == before) {
+                if (!add_u64_checked(&staged_receipt.saturated_noop_count, 1U)) {
+                    return EIEL_NATIVE_COMPACT_REDUCER_COUNTER_OVERFLOW_V1;
+                }
+            } else if (direction != 0) {
                 if (!add_u64_checked(&staged_receipt.mutation_origin_count, 1U)
                     || !add_u64_checked(
                         &staged_receipt
@@ -183,10 +187,6 @@ Status reconstruct_birth(
                         &staged_receipt
                              .mutation_delta_totals_by_linked_locus[linked_locus],
                         after - before)) {
-                    return EIEL_NATIVE_COMPACT_REDUCER_COUNTER_OVERFLOW_V1;
-                }
-                if (after == before
-                    && !add_u64_checked(&staged_receipt.saturated_noop_count, 1U)) {
                     return EIEL_NATIVE_COMPACT_REDUCER_COUNTER_OVERFLOW_V1;
                 }
             }

@@ -106,11 +106,22 @@ extern "C" int cxxcore15_resident_run(
     std::int64_t* out_sparse_count
 ) {
     if (
-        n < 0 || ticks < 0 || height <= 0 || width <= 0 || pos_len <= 0
+        !cxxcore::valid_extent(n, ticks, height, width, pos_len)
         || cost_layout_cols != 8 || cost_layout_rows == nullptr
     ) {
         return 1;
     }
+    if (!agent_ids || !initial_energy || !initial_health || !initial_injury || !initial_scar
+        || !initial_pos_y_by_id || !initial_pos_x_by_id || !initial_agent_grid || !initial_grid
+        || !move_cost_mults || !juvenile_harvest_mults || (n > 0 && ticks > 0 && !actions_by_tick)) {
+        return 1;
+    }
+    if (export_final && (!out_energy || !out_health || !out_injury || !out_scar
+        || !out_died || !out_pos_y || !out_pos_x || !out_grid || !out_cost_total_by_agent
+        || !out_agent_grid || !out_food_gained || !out_moved)) {
+        return 1;
+    }
+    if (sparse_interval > 0 && ticks > INT32_MAX) return 1;
     const std::int64_t cells = height * width;
     std::vector<float> energy(initial_energy, initial_energy + n);
     std::vector<float> health(initial_health, initial_health + n);
@@ -130,11 +141,12 @@ extern "C" int cxxcore15_resident_run(
     std::stable_sort(order.begin(), order.end(), [&](std::int64_t a, std::int64_t b) {
         return agent_ids[a] < agent_ids[b];
     });
+    if (!cxxcore::initialize_rows(
+            agent_ids, initial_energy, initial_health, height, width, pos_len,
+            pos_y, pos_x, order, occ, died)) {
+        return 2;
+    }
     for (std::int64_t i = 0; i < n; ++i) {
-        const std::int32_t aid = agent_ids[i];
-        if (aid < 0 || static_cast<std::int64_t>(aid) >= pos_len) {
-            return 2;
-        }
         layout_scalar[static_cast<std::size_t>(i)] = layout_scalar_f32(
             cost_layout_rows,
             i,
@@ -152,6 +164,7 @@ extern "C" int cxxcore15_resident_run(
         const std::int64_t tick_offset = tick * n;
         for (std::int64_t oi = 0; oi < n; ++oi) {
             const std::int64_t src = order[static_cast<std::size_t>(oi)];
+            if (died[src]) continue;
             const std::int32_t action = actions_by_tick[tick_offset + src];
             float cost = move_cost * move_cost_mults[src];
             if (action == 4) {
@@ -171,6 +184,7 @@ extern "C" int cxxcore15_resident_run(
         }
         for (std::int64_t oi = 0; oi < n; ++oi) {
             const std::int64_t src = order[static_cast<std::size_t>(oi)];
+            if (died[src]) continue;
             const std::int32_t action = actions_by_tick[tick_offset + src];
             const std::int32_t aid = agent_ids[src];
             const std::int32_t y = pos_y[static_cast<std::size_t>(aid)];
@@ -209,6 +223,7 @@ extern "C" int cxxcore15_resident_run(
             }
         }
         for (std::int64_t i = 0; i < n; ++i) {
+            if (died[i]) continue;
             const float extra_cost = layout_scalar[static_cast<std::size_t>(i)];
             cost_total[static_cast<std::size_t>(i)] += extra_cost;
             food_total[static_cast<std::size_t>(i)] += food_gained[static_cast<std::size_t>(i)];
@@ -220,7 +235,11 @@ extern "C" int cxxcore15_resident_run(
                 post = 0.0f;
             }
             energy[static_cast<std::size_t>(i)] = post;
-            died[static_cast<std::size_t>(i)] = (post <= 0.0f || health[static_cast<std::size_t>(i)] <= 0.0f) ? 1 : 0;
+            if (post <= 0.0f || health[i] <= 0.0f) {
+                died[i] = 1;
+                const auto aid = agent_ids[i];
+                cxxcore::retire(aid, pos_y[aid], pos_x[aid], width, occ);
+            }
         }
         if (sparse_interval > 0 && ((tick + 1) % sparse_interval == 0 || (tick + 1) == ticks)) {
             if (out_sparse_ticks != nullptr) {
@@ -277,7 +296,7 @@ extern "C" int cxxcore15_resident_run(
             out_cost_total_by_agent[i] = cost_total[static_cast<std::size_t>(i)];
             out_food_gained[i] = food_total[static_cast<std::size_t>(i)];
             out_moved[i] = moved[static_cast<std::size_t>(i)];
-            if (moved[static_cast<std::size_t>(i)] || food_total[static_cast<std::size_t>(i)] > 0.0f) {
+            if (died[i] || moved[static_cast<std::size_t>(i)] || food_total[static_cast<std::size_t>(i)] > 0.0f) {
                 views_dirty = 1;
             }
         }

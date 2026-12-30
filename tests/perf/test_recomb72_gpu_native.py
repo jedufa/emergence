@@ -339,3 +339,113 @@ def test_gpu_current_mode_matches_production_crossover_for_every_g1_event(
         rtol=0,
         atol=0,
     )
+
+
+def _host_recomb72_snapshot() -> dict:
+    state = gpu_native.Recomb72GpuStateV1(
+        loci=torch.tensor([0., 0., 1., 0., .85, .08]).repeat(1, 64, 1),
+        alive=torch.ones(1, 64, dtype=torch.bool),
+        agent_ids=torch.arange(64).unsqueeze(0),
+        ancestry=torch.eye(64).unsqueeze(0),
+        next_id=torch.tensor([64]),
+        generation=torch.tensor([0]),
+        seeds=torch.tensor([19]),
+        modes=torch.zeros(1, dtype=torch.int32),
+        patterns=torch.zeros(1, dtype=torch.int32),
+        status=torch.zeros(1, dtype=torch.int32),
+    )
+    return state.checkpoint_payload()
+
+
+@pytest.mark.parametrize("field", [
+    "locus_names", "generation", "status", "patterns", "agent_ids",
+    "alive", "loci", "ancestry", "next_id", "modes", "seeds",
+])
+def test_bad_recomb72_snapshots_fail_before_cuda(field: str) -> None:
+    payload = _host_recomb72_snapshot()
+    assert len(gpu_native._checkpoint_tensors(payload)) == 10
+    tensors = payload["tensors"]
+    if field == "locus_names":
+        payload[field].reverse()
+    elif field == "generation":
+        tensors[field].fill_(2**63 - 1)
+    elif field in {"status", "patterns"}:
+        tensors[field].fill_(99)
+    elif field in {"agent_ids", "alive", "next_id"}:
+        tensors[field].zero_()
+    elif field == "loci":
+        tensors[field][0, 0, 2] = float("nan")
+    elif field == "ancestry":
+        tensors[field] = tensors[field][:, :, :63]
+    elif field == "modes":
+        tensors[field] = tensors[field].long()
+    else:
+        del tensors[field]
+    with pytest.raises(ValueError, match="RECOMB-72 GPU checkpoint"):
+        restore_recomb72_gpu_state_v1(payload)
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA unavailable")
+def test_recomb72_rejects_bad_native_outputs_before_writing(tmp_path: Path) -> None:
+    module = load_recomb72_gpu_extension(build_directory=tmp_path / "build")
+    tensors = {name: data.cuda() for name, data in _host_recomb72_snapshot()["tensors"].items()}
+    args = list(tensors.values())
+    args[-1] = args[-2]
+    with pytest.raises(RuntimeError, match="TENSORS_MUST_NOT_ALIAS"):
+        module.recomb72_gpu_initialize_v1(*args)
+    args[-1] = tensors["status"].long()
+    with pytest.raises(RuntimeError, match="ABI_MISMATCH"):
+        module.recomb72_gpu_initialize_v1(*args)
+    torch.testing.assert_close(tensors["loci"].cpu(), _host_recomb72_snapshot()["tensors"]["loci"])
+
+
+def test_mate_selection_version_keeps_legacy_checkpoints_explicit() -> None:
+    payload = _host_recomb72_snapshot()
+    assert payload.pop("mate_selection") == gpu_native.MATE_SELECTION
+    assert len(gpu_native._checkpoint_tensors(payload)) == 10
+    payload["mate_selection"] = "untagged"
+    with pytest.raises(ValueError, match="mate selection"):
+        restore_recomb72_gpu_state_v1(payload)
+
+
+def test_native_mate_reduction_rejects_the_short_prefix(tmp_path: Path) -> None:
+    import shutil
+    import subprocess
+
+    compiler = shutil.which("g++")
+    if compiler is None:
+        pytest.skip("host compiler unavailable")
+    source = gpu_native.SOURCE_CUDA.read_text()
+    begin = source.index("constexpr uint64_t kMateChoices")
+    end = source.index("__device__ __forceinline__ float uniform01", begin)
+    translation = tmp_path / "mate.cpp"
+    translation.write_text(
+        "#include <cstdint>\n#include <cassert>\n"
+        "#define __host__\n#define __device__\n#define __forceinline__ inline\n"
+        "constexpr int kSurvivors = 32;\n"
+        "uint64_t word(int64_t, int64_t, int, int64_t channel) {\n"
+        "  assert(channel == 2 || channel >= 16);\n"
+        "  return channel == 2 ? 0 : channel - 15;\n}\n"
+        + source[begin:end]
+        + """
+int main() {
+    static_assert(mate_candidate(0, true) == 0);
+    static_assert(mate_candidate(0, false) == -1);
+    static_assert(mate_candidate(15, false) == -1);
+    static_assert(mate_candidate(16, false) == 16);
+    static_assert(mate_candidate(UINT64_MAX, false) == 15);
+    assert(mate_rank(0, 0, 0, false) == 16);
+    assert(mate_rank(0, 0, 0, true) == 0);
+    int frequencies[31]{};
+    for (uint64_t w = 0; w < 16 + 31 * 100; ++w) {
+        const auto rank = mate_candidate(w, false);
+        if (rank >= 0) ++frequencies[rank];
+    }
+    for (auto count : frequencies) assert(count == 100);
+}
+""",
+        encoding="utf-8",
+    )
+    binary = tmp_path / "mate"
+    subprocess.run([compiler, "-std=c++17", str(translation), "-o", str(binary)], check=True)
+    subprocess.run([str(binary)], check=True)

@@ -445,6 +445,8 @@ class ResidentCudaActionState:
         torch.cuda.synchronize(self.device)
         floats = metrics_float.detach().cpu().numpy().copy()
         ints = metrics_int.detach().cpu().numpy().copy()
+        if ints[1] < 0 or not np.isfinite(floats).all():
+            raise RuntimeError("scripted generation rejected invalid resident state")
         return {
             "agent_pos_y": self.tensors["agent_pos_y"].detach().cpu().numpy().copy(),
             "agent_pos_x": self.tensors["agent_pos_x"].detach().cpu().numpy().copy(),
@@ -798,6 +800,10 @@ class ResidentCudaOwnerActionState:
             raise RuntimeError("no scripted owner generation has executed")
         energy, died, food_gained, moved_count, metrics_float, metrics_int, slots = self._last_outputs
         torch.cuda.synchronize(self.device)
+        floats = metrics_float.detach().cpu().clone()
+        ints = metrics_int.detach().cpu().clone()
+        if int(ints[1]) < 0 or not torch.isfinite(floats).all():
+            raise RuntimeError("scripted owner rejected invalid resident state")
         return {
             "tensors": {
                 name: tensor.detach().cpu().clone()
@@ -808,8 +814,8 @@ class ResidentCudaOwnerActionState:
             "died_mask_by_alive_order": died.detach().cpu().clone(),
             "food_gained_by_alive_order": food_gained.detach().cpu().clone(),
             "moved_count_by_alive_order": moved_count.detach().cpu().clone(),
-            "metrics_float": metrics_float.detach().cpu().clone(),
-            "metrics_int": metrics_int.detach().cpu().clone(),
+            "metrics_float": floats,
+            "metrics_int": ints,
         }
 
 

@@ -357,8 +357,9 @@ def _copy_sealed_artifact(
     }
 
 
+@pytest.mark.parametrize("saturate", [False, True])
 def test_generic_reducer_reconstructs_birth_and_preserves_world_ownership(
-    tmp_path: Path,
+    tmp_path: Path, saturate: bool,
 ) -> None:
     world = _world(strategy_attribution=True)
     second_world = _world(
@@ -373,6 +374,8 @@ def test_generic_reducer_reconstructs_birth_and_preserves_world_ownership(
         worlds=(world, second_world),
     )
     parent_a = ([0] * 224, [0] * 32)
+    if saturate:
+        parent_a[0][0] = 127
     parent_b = ([10] * 224, [20] * 32)
     parent_a_id = _state_id(*parent_a)
     parent_b_id = _state_id(*parent_b)
@@ -517,8 +520,12 @@ def test_generic_reducer_reconstructs_birth_and_preserves_world_ownership(
     row = result["world_results"][0]
     assert row["resident_capacity"] == 512
     assert row["birth_count"] == row["reconstructed_birth_count"] == 1
-    assert row["mutation_origin_count"] == 1
-    assert row["mutation_origin_counts_by_linked_locus"][0] == 1
+    assert row["mutation_attempt_count"] == 1
+    assert row["mutation_saturated_noop_count"] == int(saturate)
+    assert row["mutation_origin_count"] == int(not saturate)
+    assert row["mutation_origin_counts_by_linked_locus"][0] == int(not saturate)
+    genome = row["milestones"][-1]["genome_reconstruction"]
+    assert genome["mutation_lineage_active_count"] == int(not saturate)
     assert row["maximum_lineage_depth"] == 1
     assert (
         row["milestones"][-1]["genome_reconstruction"]["state_identity_check_count"]
@@ -702,6 +709,7 @@ class _GeneratedAgent:
     policy_id: str
     parent_a_id: int = 0
     parent_b_id: int = 0
+    absolute_birth_tick: int = 0
 
 
 @dataclass(slots=True)
@@ -721,6 +729,7 @@ def _randomized_world(
     world_index: int,
     total_ticks: int,
     snapshot_ticks: list[int],
+    hereditary: bool = False,
 ) -> ScienceWorldRecordV1:
     science = {
         "test_id": "NATIVE-REDUCER-DIFFERENTIAL",
@@ -821,6 +830,14 @@ def _randomized_world(
             },
         }
     ]
+    if hereditary:
+        binding = _world(hereditary_attribution=True).reducers.to_value()[0]["configuration"]["hereditary_attribution"]
+        binding["tracked_identity_mode"] = "exact_tracked_genotype_state_id_v2"
+        del reducers[0]["configuration"]["strategy_attribution"]
+        reducers[0]["configuration"]["hereditary_attribution"] = binding
+        reducers[0]["required_observations"] = sorted(
+            set(COMPACT_WORLD_ATLAS_REQUIRED_CAPABILITIES) | set(SCIENCE_HEREDITARY_ATTRIBUTION_CAPABILITIES_V1)
+        )
     semantic_identity = canonical_sha256(
         {
             "schema_version": "eiel_science_world_record_v1",
@@ -942,6 +959,14 @@ def _write_randomized_snapshot(
                     ),
                     "lifetime_metrics": metrics,
                     "policy_id": agent.policy_id,
+                    "agent_state_id": "sha256:" + hashlib.sha256(
+                        f"{state.world_uid}:{agent_id}:{tick}".encode()
+                    ).hexdigest(),
+                    "lineage_id": "sha256:" + hashlib.sha256(
+                        f"{state.world_uid}:{agent_id}".encode()
+                    ).hexdigest(),
+                    "lineage_depth": int(agent.parent_a_id != 0 or agent.parent_b_id != 0),
+                    "absolute_birth_tick": agent.absolute_birth_tick,
                     "parent_a_id": agent.parent_a_id,
                     "parent_b_id": agent.parent_b_id,
                     "energy": (agent_id * 3 + tick) % 101,
@@ -1064,9 +1089,10 @@ def _write_randomized_dispatch(
                     policy_id=parent_a.policy_id,
                     parent_a_id=parent_a_id,
                     parent_b_id=parent_b_id,
+                    absolute_birth_tick=absolute_tick,
                 )
                 state.birth_count += 1
-                state.mutation_count += int(oracle["mutation_origin_count"])
+                state.mutation_count += int(oracle["mutation_attempt_count"])
                 event_rows.append(
                     struct.pack(
                         "<QQQQ",
@@ -1148,6 +1174,7 @@ def _randomized_capture(
     root: Path,
     *,
     seed: int,
+    hereditary: bool = False,
 ) -> tuple[ScienceWorldBundleV1, dict[str, object]]:
     rng = random.Random(seed)
     total_ticks = 192
@@ -1158,6 +1185,7 @@ def _randomized_capture(
             world_index=index,
             total_ticks=total_ticks,
             snapshot_ticks=snapshot_ticks,
+            hereditary=hereditary,
         )
         for index in range(4)
     )
@@ -1790,3 +1818,53 @@ def test_native_hereditary_terminal_finalization_uses_configured_parallelism(
         ]
         for world_id in world_ids
     )
+
+
+def test_ambiguous_genome_token_cannot_silently_change_projection():
+    from emergence_evidence.science_strategy_attribution_v1 import (
+        StrategyAttributionError, strategy_attribution_contract_v1,
+    )
+    bindings = _world(strategy_attribution=True).reducers.to_value()
+    strategy = bindings[0]["configuration"]["strategy_attribution"]
+    strategy.update(
+        direct_genotype_attribution=True, genotype_identity_mode="exact_genome_state_id_v1",
+        genotype_denominator_fields=list(SCIENCE_STRATEGY_ATTRIBUTION_DENOMINATOR_FIELDS_V1),
+    )
+    world = SimpleNamespace(reducers=SimpleNamespace(to_value=lambda: bindings))
+    with pytest.raises(StrategyAttributionError, match="genotype binding|ambiguous"):
+        strategy_attribution_contract_v1(world)
+
+
+def test_native_multiverse_birth_records_survive_local_and_shared_world_tables(
+    tmp_path, randomized_native_artifact, monkeypatch,
+):
+    from emergence_evidence import science_compact_world_atlas_v1 as atlas
+    # Compare one shared file containing indices 0..3 with four independent
+    # native files. Each native file has its own single-entry world table.
+    monkeypatch.setattr(atlas, "_HEREDITARY_BIRTH_RECORD_INLINE_LIMIT_V1", 0)
+    bundle, index = _randomized_capture(tmp_path / "capture", seed=1021, hereditary=True)
+    reference = reduce_compact_science_world_atlas_v1(
+        index, bundle, output_root=tmp_path / "reference", max_workers=1,
+    )
+    reducer = CompactWorldAtlasIncrementalReducerV1(
+        bundle, max_workers=2, native_artifact=randomized_native_artifact,
+        output_root=tmp_path / "native",
+    )
+    assert reducer.execution_route == "native_cpp_v1"
+    native = reducer.finalize(index)
+    assert len(reference["world_results"]) == len(native["world_results"]) == 4
+    for i, (left, right) in enumerate(zip(reference["world_results"], native["world_results"], strict=True)):
+        world_id = bundle.worlds[i].world_id
+        a = left["hereditary_attribution"]
+        b = right["hereditary_attribution"]
+        assert a["tracked_identity_mode"] == b["tracked_identity_mode"] == "exact_tracked_genotype_state_id_v2"
+        assert a["frequency_trajectory"] == b["frequency_trajectory"]
+        shared = a["birth_parent_child_records"]
+        single = b["birth_parent_child_records"]
+        assert shared["world_ids"][i] == world_id
+        assert single["world_ids"] == [world_id]
+        decode = atlas._records_for_hereditary_birth_artifact_world_v1
+        observed = decode(single, world_id)
+        assert observed and len(observed) == b["integrity"]["parent_child_record_count"]
+        assert {record["world_id"] for record in observed} == {world_id}
+        assert observed == decode(shared, world_id)

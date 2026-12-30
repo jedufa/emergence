@@ -100,7 +100,7 @@ namespace {
 constexpr std::int64_t kGenerations = 2;
 constexpr std::int64_t kCells = 2;
 constexpr std::int64_t kRows = kGenerations * kCells;
-constexpr std::int64_t kSummaryWidth = 28;
+constexpr std::int64_t kSummaryWidth = 31;
 
 struct FixtureV1 {
     std::array<projection::CompactSummaryGenerationCellAuthorityV1, kRows>
@@ -225,6 +225,14 @@ bool check_b2_isolation_and_order() {
 }
 
 bool check_invalid_state_fails_closed() {
+    FixtureV1 obsolete;
+    obsolete.context.generation_summary_width = 28;
+    settlement::settle_compact_summary_rows_callback_v1(&obsolete.context);
+    if (obsolete.context.status != settlement::kHostSettlementInvalidArgumentsV1
+        || !all_authority_zero(obsolete)) {
+        return false;
+    }
+
     FixtureV1 wrong_dimension;
     std::memset(
         wrong_dimension.authority.data(),

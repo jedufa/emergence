@@ -48,13 +48,17 @@ class Transaction:
         if any(result.status.value != 0 for result in self._local):
             self.abort()
             raise RuntimeError("transaction failed closed on non-OK status")
+        try:
+            frontier = capture_checkpoint(
+                world_uids=self.world_uids,
+                absolute_tick=self.absolute_tick,
+                next_entity_uid=self.next_entity_uid,
+                rng_namespace_key64=self.oracle.namespace,
+            )
+        except ValueError:
+            self.abort()
+            raise
         self._published = tuple(self._local)
-        frontier = capture_checkpoint(
-            world_uids=self.world_uids,
-            absolute_tick=self.absolute_tick,
-            next_entity_uid=self.next_entity_uid,
-            rng_namespace_key64=self.oracle.namespace,
-        )
         return self._published, frontier
 
     @property

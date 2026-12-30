@@ -1,4 +1,5 @@
 #include "../../engine/perf/cuda_architecture_b_compact_summary_reductions_v1.cuh"
+#include "../../engine/perf/cuda_mutable_views_v1.hpp"
 
 #include <ATen/cuda/CUDAContext.h>
 #include <c10/cuda/CUDAGuard.h>
@@ -8,6 +9,7 @@
 #include <array>
 #include <cstdint>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace reductions =
@@ -63,6 +65,7 @@ void check_vector_size(
     );
 }
 
+template <reductions::BirthPlanSourceV1 Source>
 void reduce_compact_summary_sources_v1(
     const std::vector<torch::Tensor>& typed_columns,
     torch::Tensor active_event_count,
@@ -194,6 +197,20 @@ void reduce_compact_summary_sources_v1(
         "result_bytes must have exact shape [generations,cells,456]"
     );
 
+    TORCH_CHECK(
+        reinterpret_cast<std::uintptr_t>(result_bytes.data_ptr())
+            % alignof(reductions::ReductionResultV1) == 0,
+        "compact result rows must be aligned"
+    );
+    std::vector<torch::Tensor> sources{
+        active_event_count, generation_summary_scalar, birth_decision_count,
+        birth_reason_counts, active_agent_ids,
+    };
+    sources.insert(sources.end(), typed_columns.begin(), typed_columns.end());
+    sources.insert(sources.end(), identity_scalars.begin(), identity_scalars.end());
+    eiel::cuda_architecture_b::tensor_views_v1::require_disjoint(
+        {result_bytes}, std::move(sources)
+    );
     reductions::ReductionInputsV1 inputs{
         {
             {
@@ -257,7 +274,8 @@ void reduce_compact_summary_sources_v1(
             generations,
             cells,
         },
-        stream
+        stream,
+        Source
     );
     TORCH_CHECK(
         launch_status == reductions::kReductionLaunchSuccessV1,
@@ -288,8 +306,13 @@ pybind11::dict resource_receipt_v1() {
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, module) {
     module.def(
         "reduce_into",
-        &reduce_compact_summary_sources_v1,
-        "Allocation-free compact lifecycle and identity reductions"
+        &reduce_compact_summary_sources_v1<reductions::BirthPlanSourceV1::archived_flat>,
+        "Archived compact lifecycle and identity reductions"
+    );
+    module.def(
+        "reduce_resident_into",
+        &reduce_compact_summary_sources_v1<reductions::BirthPlanSourceV1::resident>,
+        "Resident planner compact lifecycle and identity reductions"
     );
     module.def(
         "resource_receipt",

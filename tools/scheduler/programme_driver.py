@@ -55,6 +55,7 @@ from tools.scheduler.programme_contracts import (
     project_unified_status_v1,
     resource_ids_conflict_v1,
     require_exclusive_resource_start_lease_v1,
+    shared_gpu_budget_fits_v1,
 )
 
 
@@ -1695,7 +1696,9 @@ class ResourceStartLeaseLedgerV1:
             )
 
     def _grant_unlocked(
-        self, lease: ResourceStartLeaseV1 | LaunchpadResourceStartLeaseV1
+        self, lease: ResourceStartLeaseV1 | LaunchpadResourceStartLeaseV1,
+        *, shared_gpu_observation: Mapping[str, object] | None = None,
+        shared_gpu_peak_gib: float | None = None,
     ) -> Path:
         exact_path = self.leases_dir / f"{lease.lease_id}.json"
         if (
@@ -1722,9 +1725,17 @@ class ResourceStartLeaseLedgerV1:
                 "resource-start successor generation or prior digest is stale",
                 code="resource_start_lease_stale_grant",
             )
-        require_exclusive_resource_start_lease_v1(
-            lease, self.active_leases(at_utc=lease.issued_at_utc)
-        )
+        active = self.active_leases(at_utc=lease.issued_at_utc)
+        require_exclusive_resource_start_lease_v1(lease, active)
+        shared = any(r.startswith("gpu:") and "/" in r for r in lease.resource_ids)
+        if shared or shared_gpu_observation is not None or shared_gpu_peak_gib is not None:
+            if not shared_gpu_budget_fits_v1(
+                lease.resource_ids, active, shared_gpu_observation, shared_gpu_peak_gib,
+            ):
+                raise ActorError(
+                    "observed GPU load and outstanding start leases exceed available capacity or lack evidence",
+                    code="launchpad_attempt_resource_wait",
+                )
         written = _write_immutable(
             exact_path,
             lease.to_dict(),
@@ -1765,6 +1776,8 @@ class ResourceStartLeaseLedgerV1:
         *,
         candidate_resource_ids: tuple[tuple[str, ...], ...],
         at_utc: str,
+        shared_gpu_observation: Mapping[str, object] | None = None,
+        shared_gpu_peak_gib: float | None = None,
         lease_factory: Callable[
             [tuple[str, ...], int, ContentDigest | None],
             LaunchpadResourceStartLeaseV1,
@@ -1807,7 +1820,10 @@ class ResourceStartLeaseLedgerV1:
                         "resource candidate lease factory changed its allocation",
                         code="resource_start_lease_invalid",
                     )
-                return lease, self._grant_unlocked(lease)
+                return lease, self._grant_unlocked(
+                    lease, shared_gpu_observation=shared_gpu_observation,
+                    shared_gpu_peak_gib=shared_gpu_peak_gib,
+                )
         raise ActorError(
             "all Scheduler resource candidates are occupied",
             code="launchpad_attempt_resource_wait",

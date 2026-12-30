@@ -116,6 +116,40 @@ int main() {
     if (eiel_modular_recurrent_validate_v1(rows.data(), 2, 1, &const_owners) != 0) {
         return 2;
     }
+    // A02-004. The ID plane has only one entry. A failed operation
+    // must not read the second row just to populate the failure receipt.
+    std::int64_t one_id = 41;
+    auto bad = owners;
+    eiel_modular_recurrent_birth_receipt_v1 birth{};
+    eiel_modular_recurrent_canonical_receipt_binding_v1 binding{};
+    binding.binding_version = 1U;
+    binding.canonical_receipt_contract_version = 1U;
+    binding.canonical_receipt_sha256_words[0] = 1U;
+    binding.canonical_receipt_bytes_sha256_words[0] = 1U;
+    for (int fault = 0; fault < 4; ++fault) {
+        bad = owners;
+        if (fault == 0) { bad.row_count = 1; bad.slot_to_agent_id = &one_id; }
+        if (fault == 1) bad.slot_to_agent_id = nullptr;
+        if (fault == 2) bad.slot_tokens = nullptr;
+        if (fault == 3) bad.alive_mask = nullptr;
+        const auto expected = fault == 0 ? EIEL_MODULAR_RECURRENT_EXTENT_MISMATCH_V1
+                                         : EIEL_MODULAR_RECURRENT_NULL_POINTER_V1;
+        if (eiel_modular_recurrent_newborn_inherit_with_receipt_v1(
+                rows.data(), 2, 1, &bad, 1, 7002, 0, 9001, 1, 7002, 0.9F,
+                42, 7003, nullptr, 0, &birth) != expected
+            || birth.committed || birth.parent_b_agent_id != -1) return 21;
+        if (eiel_modular_recurrent_same_slot_reuse_with_receipt_v1(
+                rows.data(), 2, 1, &bad, 0, 41, 9001, 1, 7002, 42, 7003,
+                nullptr, 0, &birth) != expected || birth.committed) return 22;
+        if (eiel_modular_recurrent_newborn_inherit_with_canonical_receipt_v1(
+                rows.data(), 2, 1, &bad, 1, 7002, 0, 9001, 1, 7002, 0.9F,
+                42, 7003, nullptr, 0, nullptr, &binding, &birth) != expected
+            || birth.committed || birth.lifecycle_status != expected) return 23;
+        if (eiel_modular_recurrent_same_slot_reuse_with_canonical_receipt_v1(
+                rows.data(), 2, 1, &bad, 0, 41, 9001, 1, 7002, 42, 7003,
+                nullptr, 0, nullptr, &binding, &birth) != expected || birth.committed) return 24;
+    }
+    if (eiel_modular_recurrent_validate_v1(rows.data(), 2, 1, &const_owners) != 0) return 25;
     std::array<float, 54> observations{};
     observations[25] = 0.8F;
     observations[26] = 0.6F;

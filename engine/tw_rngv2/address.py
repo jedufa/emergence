@@ -92,6 +92,16 @@ def validate_fields(
     return Status.RNG_OK
 
 
+def _exact_unsigned(value: int, maximum: int, name: str) -> int:
+    if type(value) is not int or not 0 <= value <= maximum:
+        raise AddressError(Status.RNG_FIELD_OVERFLOW, f"invalid {name}")
+    return value
+
+
+def validate_namespace(value: int) -> int:
+    return _exact_unsigned(value, (1 << 64) - 1, "rng_namespace_key64")
+
+
 def encode_key(
     *,
     rng_namespace_key64: int,
@@ -99,6 +109,10 @@ def encode_key(
     domain_id: int,
     semantic_epoch: int = SEMANTIC_EPOCH,
 ) -> tuple[int, int]:
+    validate_namespace(rng_namespace_key64)
+    _exact_unsigned(world_uid, MASK32, "world_uid")
+    _exact_unsigned(domain_id, MASK16, "domain_id")
+    _exact_unsigned(semantic_epoch, MASK16, "semantic_epoch")
     packed = (
         (world_uid & MASK32)
         | ((domain_id & MASK16) << 32)
@@ -115,6 +129,10 @@ def encode_counter(
     operation_id: int,
     draw_block: int,
 ) -> tuple[int, int, int, int]:
+    _exact_unsigned(subject_uid, MASK48, "subject_uid")
+    _exact_unsigned(absolute_tick, MASK48, "absolute_tick")
+    _exact_unsigned(operation_id, MASK16, "operation_id")
+    _exact_unsigned(draw_block, MASK16, "draw_block")
     packed = (
         (subject_uid & MASK48)
         | ((absolute_tick & MASK48) << 48)
@@ -209,6 +227,16 @@ class EventAddress:
         )
 
 
+def _peer_identity(parents: Sequence[int], ordinal: int, *, ordered: bool) -> tuple:
+    if not parents:
+        raise AddressError(Status.RNG_FIELD_OVERFLOW, "missing event parents")
+    ids = tuple(_exact_unsigned(uid, MASK48, "parent UID") for uid in parents)
+    return (
+        ids if ordered else tuple(sorted(ids)),
+        _exact_unsigned(ordinal, MASK48, "event ordinal"),
+    )
+
+
 def pair_event_rank(
     parent_uids: Sequence[int],
     occurrence: int,
@@ -218,11 +246,8 @@ def pair_event_rank(
 
     Physical slot, launch, and completion order are forbidden inputs.
     """
-    canonical = (tuple(sorted(int(uid) for uid in parent_uids)), int(occurrence))
-    ordered = sorted(
-        (tuple(sorted(int(uid) for uid in parents)), int(occ))
-        for parents, occ in peers
-    )
+    canonical = _peer_identity(parent_uids, occurrence, ordered=False)
+    ordered = sorted(_peer_identity(parents, occ, ordered=False) for parents, occ in peers)
     if len(set(ordered)) != len(ordered):
         raise AddressError(Status.RNG_FIELD_OVERFLOW, "duplicate canonical pair event")
     try:
@@ -238,11 +263,10 @@ def birth_proposal_rank(
     proposal_ordinal: int,
     peers: Sequence[tuple[tuple[int, ...], int]],
 ) -> int:
-    canonical = (tuple(int(uid) for uid in parent_uids), int(proposal_ordinal))
-    ordered = sorted(
-        (tuple(int(uid) for uid in parents), int(ord_))
-        for parents, ord_ in peers
-    )
+    canonical = _peer_identity(parent_uids, proposal_ordinal, ordered=True)
+    ordered = sorted(_peer_identity(parents, ordinal, ordered=True) for parents, ordinal in peers)
+    if len(set(ordered)) != len(ordered):
+        raise AddressError(Status.RNG_FIELD_OVERFLOW, "duplicate canonical birth proposal")
     try:
         return ordered.index(canonical)
     except ValueError as exc:
@@ -257,10 +281,12 @@ def assign_accepted_child_uids(
     accepted_in_canonical_order: Iterable[bool],
 ) -> tuple[list[int | None], int]:
     assigned: list[int | None] = []
-    cursor = int(next_entity_uid)
+    cursor = _exact_unsigned(next_entity_uid, MASK48 + 1, "next_entity_uid")
     if cursor < 1:
         raise AddressError(Status.RNG_FIELD_OVERFLOW, "next_entity_uid must be >= 1")
     for accepted in accepted_in_canonical_order:
+        if type(accepted) is not bool:
+            raise AddressError(Status.RNG_FIELD_OVERFLOW, "acceptance must be boolean")
         if accepted:
             if cursor > MASK48:
                 raise AddressError(Status.RNG_FIELD_OVERFLOW, "entity uid overflow")

@@ -13,6 +13,9 @@
 #include "wdl_jungle_eed_hapb_fixed_mlp_native_binding_v1.hpp"
 #endif
 #ifndef EIEL_NON_EED_WDL_JUNGLE_ONLY
+#include <unordered_set>
+#include <torch/csrc/autograd/python_variable.h>
+#include "cuda_mutable_views_v1.hpp"
 #include "eed_resource_impact_native_v1.hpp"
 #endif
 
@@ -2314,6 +2317,52 @@ pybind11::dict execute_direct_resident_wdl_jungle_v1(
 }
 
 #ifndef EIEL_NON_EED_WDL_JUNGLE_ONLY
+// EED owns a subset of its state tensors. Its local validator cannot see
+// aliases in the enclosing WDL, Jungle, HAPB and physical trajectory ABIs.
+// Visit only the tensor/list/tuple/dict forms admitted at these boundaries.
+void require_independent_eed_state_v1(
+    const pybind11::list& eed_state,
+    std::initializer_list<pybind11::handle> outer
+) {
+    std::vector<torch::Tensor> outputs;
+    for (const int index : {0, 1, 6, 7, 8, 9, 11, 12, 13, 14}) {
+        outputs.push_back(pybind11::cast<torch::Tensor>(eed_state[index]));
+    }
+    std::vector<torch::Tensor> inputs;
+    std::vector<PyObject*> pending;
+    for (const auto& owner : outer) pending.push_back(owner.ptr());
+    std::unordered_set<PyObject*> visited;
+    while (!pending.empty()) {
+        auto* object = pending.back();
+        pending.pop_back();
+        if (!visited.insert(object).second) continue;
+        if (PyTuple_Check(object)) {
+            for (Py_ssize_t i = 0; i < PyTuple_GET_SIZE(object); ++i) {
+                pending.push_back(PyTuple_GET_ITEM(object, i));
+            }
+        } else if (PyList_Check(object)) {
+            for (Py_ssize_t i = 0; i < PyList_GET_SIZE(object); ++i) {
+                pending.push_back(PyList_GET_ITEM(object, i));
+            }
+        } else if (PyDict_Check(object)) {
+            Py_ssize_t i = 0;
+            PyObject *key, *value;
+            while (PyDict_Next(object, &i, &key, &value)) pending.push_back(value);
+        } else if (THPVariable_Check(object)) {
+            inputs.push_back(THPVariable_Unpack(object));
+        }
+    }
+#ifdef EIEL_WDL_JUNGLE_EED_HAPB_FIXED_MLP_NATIVE_BINDING_V1
+    namespace hapb = eiel::cuda_architecture_b::hapb_policy_context_v1;
+    if (hapb::hapb_direct_route_context_active_v1()) {
+        const auto& context = hapb::current_hapb_direct_route_context_v1();
+        inputs.push_back(context.hot_prefix_cache);
+        inputs.push_back(context.cuda_tile_arena);
+    }
+#endif
+    eiel::cuda_architecture_b::tensor_views_v1::require_disjoint(outputs, std::move(inputs));
+}
+
 pybind11::dict execute_direct_resident_wdl_jungle_eed_v1(
     const pybind11::function& direct_v1,
     const std::shared_ptr<resident_run_control::RunControlV2>& run_control,
@@ -2335,6 +2384,11 @@ pybind11::dict execute_direct_resident_wdl_jungle_eed_v1(
     );
     const auto eed_context =
         eed_controller::validated_resident_context_v1(eed_state_tensors, eed_config);
+    require_independent_eed_state_v1(
+        eed_state_tensors,
+        {wdl_state_tensors, wdl_schedule_tensors, wdl_reporting_tensors, wdl_config,
+         jungle_state_tensors, jungle_reporting_tensors, jungle_config, arguments}
+    );
     const auto wdl_device = pybind11::cast<torch::Tensor>(wdl_state_tensors[0]).device();
     const auto eed_device = pybind11::cast<torch::Tensor>(eed_state_tensors[0]).device();
     TORCH_CHECK(
@@ -2382,6 +2436,7 @@ pybind11::dict execute_direct_resident_eed_v1(
     );
     const auto context =
         eed_controller::validated_resident_context_v1(state_tensors, config);
+    require_independent_eed_state_v1(state_tensors, {arguments});
     const c10::cuda::CUDAGuard device_guard(
         pybind11::cast<torch::Tensor>(state_tensors[0]).device()
     );
@@ -2422,6 +2477,11 @@ pybind11::dict execute_direct_resident_wdl_jungle_eed_tick_dispatch_v2(
     );
     const auto eed_context =
         eed_controller::validated_resident_context_v1(eed_state_tensors, eed_config);
+    require_independent_eed_state_v1(
+        eed_state_tensors,
+        {wdl_state_tensors, wdl_schedule_tensors, wdl_reporting_tensors, wdl_config,
+         jungle_state_tensors, jungle_reporting_tensors, jungle_config, source_windows}
+    );
     const auto device = pybind11::cast<torch::Tensor>(wdl_state_tensors[0]).device();
     TORCH_CHECK(
         device == pybind11::cast<torch::Tensor>(jungle_state_tensors[0]).device()
@@ -2777,6 +2837,7 @@ pybind11::dict execute_direct_resident_eed_physical_v1(
     );
     const auto context =
         eed_controller::validated_resident_context_v1(state_tensors, config);
+    require_independent_eed_state_v1(state_tensors, {arguments});
     const c10::cuda::CUDAGuard device_guard(
         pybind11::cast<torch::Tensor>(state_tensors[0]).device()
     );

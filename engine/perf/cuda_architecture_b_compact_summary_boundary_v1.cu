@@ -112,19 +112,22 @@ bool valid_plane(
 ) noexcept {
     if (
         plane.data == nullptr
+        || cell_count <= 0
+        || generation_count <= 0
         || row_width <= 0
         || plane.cell_stride < row_width
         || plane.generation_stride < 0
     ) {
         return false;
     }
-    if (
-        generation_count > 1
-        && plane.generation_stride < cell_count * plane.cell_stride
-    ) {
+    constexpr std::int64_t limit = INT64_MAX / sizeof(T);
+    if (plane.cell_stride > limit / cell_count) {
         return false;
     }
-    return true;
+    const auto plane_span = cell_count * plane.cell_stride;
+    return generation_count == 1
+        || (plane.generation_stride >= plane_span
+            && plane.generation_stride <= (limit - plane_span) / (generation_count - 1));
 }
 
 bool valid_output_target(
@@ -132,6 +135,7 @@ bool valid_output_target(
 ) noexcept {
     const abi::CompactSummaryViewV2& output = request.pipeline.output_view;
     return request.cell_count > 0
+        && request.cell_count <= static_cast<std::int64_t>(INT32_MAX) * kThreadsPerBlockV1
         && request.generation_index >= 0
         && output.generation_count > request.generation_index
         && output.cell_count == request.cell_count
@@ -227,7 +231,9 @@ BoundaryLaunchStatusV1 validate_checkpoint_batches(
     const auto& outputs = request.checkpoint_outputs;
     if (
         request.checkpoint_batch_count < 0
+        || request.checkpoint_batch_count > INT32_MAX - 6
         || outputs.generation_count <= request.generation_index
+        || outputs.generation_count > INT64_MAX / request.cell_count
         || outputs.cell_count != request.cell_count
         || outputs.generation_index != request.generation_index
         || outputs.descriptor_field_count < 0
@@ -242,6 +248,12 @@ BoundaryLaunchStatusV1 validate_checkpoint_batches(
     }
     if (
         request.checkpoint_batches == nullptr
+        || request.checkpoint_batch_count > outputs.descriptor_field_count
+        || outputs.descriptor_field_count
+            > INT64_MAX / sizeof(std::int32_t) / outputs.generation_count / request.cell_count
+        || outputs.output_field_count
+            > INT64_MAX / checkpoint_hash::kDigestBytesV1
+                / outputs.generation_count / request.cell_count
         || outputs.raw_digests == nullptr
         || outputs.canonical_digests == nullptr
         || outputs.status == nullptr
@@ -262,6 +274,8 @@ BoundaryLaunchStatusV1 validate_checkpoint_batches(
         if (
             batch.count <= 0
             || batch.count > checkpoint_hash::kPointerBatchCapacityV1
+            || request.cell_count > static_cast<std::int64_t>(INT32_MAX)
+                * checkpoint_hash::kThreadsPerBlockV1 / batch.count
         ) {
             return kBoundaryInvalidCheckpointBatchLayoutV1;
         }
@@ -302,7 +316,10 @@ bool valid_pipeline_buffers(
 ) noexcept {
     const CompactPipelineBuffersV1& pipeline = request.pipeline;
     if (
-        request.reduction_output == nullptr
+        request.reduction_output.rows == nullptr
+        || request.reduction_inputs.generation_index != request.generation_index
+        || request.reduction_output.generation_count != pipeline.output_view.generation_count
+        || request.reduction_output.cell_count != request.cell_count
         || request.reduction_inputs.cell_count != request.cell_count
         || pipeline.producer_status == nullptr
     ) {
@@ -351,7 +368,7 @@ RetainedHostCanonicalizationOutputsV1 retained_outputs(
     const CompactSummaryBoundaryRequestV1& request
 ) noexcept {
     return {
-        request.reduction_output,
+        nullptr,
         request.checkpoint_batches,
         request.checkpoint_outputs,
         request.reporting,
@@ -455,6 +472,10 @@ BoundaryLaunchReceiptV1 launch_compact_summary_boundary_v1(
             ? static_cast<std::int32_t>(finalizer::kProducerStatusSuccess)
             : static_cast<std::int32_t>(kBoundaryProducerInvalidArgumentsV1)
     );
+    if (cudaPeekAtLastError() != cudaSuccess) {
+        receipt.status = kBoundaryKernelLaunchFailedV1;
+        return receipt;
+    }
     receipt.validity_reset_kernel_launches = 1;
     receipt.total_kernel_launches = 1;
     if (!arguments_valid) {
@@ -464,11 +485,19 @@ BoundaryLaunchReceiptV1 launch_compact_summary_boundary_v1(
         return receipt;
     }
 
-    reductions::launch_compact_summary_reductions_v1(
+    const auto reduction_status = reductions::launch_compact_summary_reductions_v1(
         request.reduction_inputs,
         request.reduction_output,
         stream
     );
+    if (reduction_status != reductions::kReductionLaunchSuccessV1) {
+        receipt.status = reduction_status == reductions::kReductionLaunchFailureV1
+            ? kBoundaryKernelLaunchFailedV1
+            : kBoundaryInvalidArgumentsV1;
+        return receipt;
+    }
+    receipt.retained.lifecycle_identity = request.reduction_output.rows
+        + request.generation_index * request.cell_count;
     receipt.reduction_kernel_launches = 1;
     ++receipt.total_kernel_launches;
 
@@ -482,6 +511,10 @@ BoundaryLaunchReceiptV1 launch_compact_summary_boundary_v1(
             request.checkpoint_outputs,
             stream
         );
+        if (cudaPeekAtLastError() != cudaSuccess) {
+            receipt.status = kBoundaryKernelLaunchFailedV1;
+            return receipt;
+        }
         ++receipt.checkpoint_hash_kernel_launches;
         ++receipt.total_kernel_launches;
     }
@@ -492,11 +525,15 @@ BoundaryLaunchReceiptV1 launch_compact_summary_boundary_v1(
         0,
         stream
     >>>(
-        request.reduction_output,
+        receipt.retained.lifecycle_identity,
         request.checkpoint_outputs,
         request.pipeline.producer_status,
         host_digests_complete
     );
+    if (cudaPeekAtLastError() != cudaSuccess) {
+        receipt.status = kBoundaryKernelLaunchFailedV1;
+        return receipt;
+    }
     receipt.prerequisite_gate_kernel_launches = 1;
     ++receipt.total_kernel_launches;
 
@@ -528,6 +565,10 @@ BoundaryLaunchReceiptV1 launch_compact_summary_boundary_v1(
         request.generation_index,
         stream
     );
+    if (cudaPeekAtLastError() != cudaSuccess) {
+        receipt.status = kBoundaryKernelLaunchFailedV1;
+        return receipt;
+    }
     receipt.accepted_pipeline_kernel_launches = 3;
     receipt.total_kernel_launches += 3;
     receipt.status = kBoundaryLaunchSuccessV1;

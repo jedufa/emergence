@@ -165,9 +165,6 @@ __device__ __forceinline__ uint32_t raw32(
     scalar::DeviceCpythonRandom& rng) {
     if (rng.index >= scalar::kCpythonRandomWordCount) {
         rng.twist();
-        // c4_genome.py is authoritative and uses word 397 in its terminal
-        // twist row; the shared scalar helper uses word 396.
-        rng.state[623] ^= rng.state[396] ^ rng.state[397];
     }
     uint32_t value = rng.state[rng.index++];
     value ^= value >> 11U;

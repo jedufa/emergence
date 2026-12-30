@@ -244,3 +244,15 @@ def test_audit_fails_closed_on_plan_or_authority_identity_drift() -> None:
             world_identity="patch",
             configuration_sha256="3" * 64,
         )
+
+
+def test_seed_authority_reports_full_mutation_seed_for_new_runs() -> None:
+    import random
+    from engine.simulation.rng_manager import MUTATION_PY_U64, RNGManager
+
+    row = _audit(_plan())["rows"][0]
+    mutation = row["active_seed_domains"]["mutation"]
+    assert mutation["py_seed_derivation"] == MUTATION_PY_U64
+    assert "py_seed_folded_u32" not in mutation
+    manager = RNGManager(row["master_seed_i63"])
+    assert manager.mutation_py._getstate() == random.Random(mutation["py_seed_u64"]).getstate()

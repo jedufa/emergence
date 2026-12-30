@@ -27,8 +27,10 @@ int movement_scalar_index(
     const int height,
     const int width
 ) {
-    int dy = 0;
-    int dx = 0;
+    const std::int64_t center_y = cy;
+    const std::int64_t center_x = cx;
+    std::int64_t dy = 0;
+    std::int64_t dx = 0;
     bool move = true;
     if (action == 0) {
         dy = -1;
@@ -44,18 +46,18 @@ int movement_scalar_index(
     if (!move) {
         return 6;
     }
-    const int pre_y = y > cy ? y - cy : cy - y;
-    const int pre_x = x > cx ? x - cx : cx - x;
-    const int pre = pre_y > pre_x ? pre_y : pre_x;
-    int yy = y + dy;
-    int xx = x + dx;
+    const std::int64_t pre_y = y > center_y ? y - center_y : center_y - y;
+    const std::int64_t pre_x = x > center_x ? x - center_x : center_x - x;
+    const std::int64_t pre = pre_y > pre_x ? pre_y : pre_x;
+    std::int64_t yy = y + dy;
+    std::int64_t xx = x + dx;
     if (yy < 0) yy = 0;
     if (xx < 0) xx = 0;
     if (yy >= height) yy = height - 1;
     if (xx >= width) xx = width - 1;
-    const int post_y = yy > cy ? yy - cy : cy - yy;
-    const int post_x = xx > cx ? xx - cx : cx - xx;
-    const int post = post_y > post_x ? post_y : post_x;
+    const std::int64_t post_y = yy > center_y ? yy - center_y : center_y - yy;
+    const std::int64_t post_x = xx > center_x ? xx - center_x : center_x - xx;
+    const std::int64_t post = post_y > post_x ? post_y : post_x;
     if (post < pre) return 3;
     if (post > pre) return 4;
     return 5;
@@ -105,6 +107,7 @@ int find_or_add_group(
 void unique_top_for_phase(
     const int phase,
     const std::int64_t n,
+    const int* pre_alive,
     const int* phase_codes,
     const int* codes,
     int* unique_count,
@@ -116,12 +119,12 @@ void unique_top_for_phase(
     *top_count = 0;
     for (std::int64_t i = 0; i < n; ++i) {
         const int code = codes[i];
-        if (phase_codes[i] != phase || code <= 0) {
+        if (!pre_alive[i] || phase_codes[i] != phase || code <= 0) {
             continue;
         }
         bool seen = false;
         for (std::int64_t j = 0; j < i; ++j) {
-            if (phase_codes[j] == phase && codes[j] == code) {
+            if (pre_alive[j] && phase_codes[j] == phase && codes[j] == code) {
                 seen = true;
                 break;
             }
@@ -131,7 +134,7 @@ void unique_top_for_phase(
         }
         int count = 0;
         for (std::int64_t k = i; k < n; ++k) {
-            if (phase_codes[k] == phase && codes[k] == code) {
+            if (pre_alive[k] && phase_codes[k] == phase && codes[k] == code) {
                 count += 1;
             }
         }
@@ -147,6 +150,7 @@ void unique_top_for_group(
     const int event_id,
     const int window_code,
     const std::int64_t n,
+    const int* pre_alive,
     const std::uint8_t* has_prediction,
     const int* prediction_event_id,
     const int* prediction_window_code,
@@ -160,12 +164,12 @@ void unique_top_for_group(
     *top_count = 0;
     for (std::int64_t i = 0; i < n; ++i) {
         const int code = codes[i];
-        if (!has_prediction[i] || prediction_event_id[i] != event_id || prediction_window_code[i] != window_code || code <= 0) {
+        if (!pre_alive[i] || !has_prediction[i] || prediction_event_id[i] != event_id || prediction_window_code[i] != window_code || code <= 0) {
             continue;
         }
         bool seen = false;
         for (std::int64_t j = 0; j < i; ++j) {
-            if (has_prediction[j] && prediction_event_id[j] == event_id && prediction_window_code[j] == window_code && codes[j] == code) {
+            if (pre_alive[j] && has_prediction[j] && prediction_event_id[j] == event_id && prediction_window_code[j] == window_code && codes[j] == code) {
                 seen = true;
                 break;
             }
@@ -175,7 +179,7 @@ void unique_top_for_group(
         }
         int count = 0;
         for (std::int64_t k = i; k < n; ++k) {
-            if (has_prediction[k] && prediction_event_id[k] == event_id && prediction_window_code[k] == window_code && codes[k] == code) {
+            if (pre_alive[k] && has_prediction[k] && prediction_event_id[k] == event_id && prediction_window_code[k] == window_code && codes[k] == code) {
                 count += 1;
             }
         }
@@ -240,8 +244,36 @@ extern "C" int cxxcore20_compact_summary_run(
     int* out_prediction_scalar_counts,
     int* out_prediction_top_lineage_code
 ) {
-    if (n < 0 || max_groups <= 0) {
+    if (n < 0 || n > INT32_MAX || max_groups <= 0 || max_groups > INT32_MAX / kPredictionScalars
+        || grid_height <= 0 || grid_width <= 0
+        || !actions || !pre_y || !pre_x
+        || !pre_alive || !post_alive || !pre_health
+        || !post_health || !phase_codes || !post_phase_codes
+        || !effective_memory || !memory_abs || !lineage_codes
+        || !founder_codes || !has_prediction || !prediction_event_id
+        || !prediction_window_code || !prediction_center_y || !prediction_center_x
+        || !prediction_trend_sign || !prediction_configured_delay || !prediction_time_to_consequence
+        || !prediction_cue_ambiguity || !prediction_prior_cue || !out_memory_phase_present
+        || !out_memory_agent_count || !out_memory_action_counts || !out_memory_scalar_counts
+        || !out_memory_damage_total || !out_memory_effective_memory_sum || !out_memory_abs_sum
+        || !out_memory_lineage_unique_count || !out_memory_top_lineage_code || !out_memory_top_lineage_count
+        || !out_memory_founder_unique_count || !out_prediction_group_count || !out_prediction_event_id
+        || !out_prediction_window_code || !out_prediction_center_y || !out_prediction_center_x
+        || !out_prediction_trend_sign || !out_prediction_configured_delay || !out_prediction_time_to_consequence
+        || !out_prediction_cue_ambiguity || !out_prediction_action_counts || !out_prediction_scalar_counts
+        || !out_prediction_top_lineage_code) {
         return 1;
+    }
+    // Validate before writing any output. An inactive slot is not an
+    // observation, and its payload has no phase or context requirements.
+    for (std::int64_t i = 0; i < n; ++i) {
+        if (pre_alive[i] != 0 && pre_alive[i] != 1) return 3;
+        if (!pre_alive[i]) continue;
+        if ((post_alive[i] != 0 && post_alive[i] != 1)
+            || phase_codes[i] < 0 || phase_codes[i] >= kPhases
+            || (post_alive[i] && (post_phase_codes[i] < 0 || post_phase_codes[i] >= kPhases))) {
+            return 3;
+        }
     }
     *out_prediction_group_count = 0;
     for (int p = 0; p < kPhases; ++p) {
@@ -280,10 +312,8 @@ extern "C" int cxxcore20_compact_summary_run(
     }
 
     for (std::int64_t i = 0; i < n; ++i) {
-        int phase = phase_codes[i];
-        if (phase < 0 || phase >= kPhases) {
-            phase = 0;
-        }
+        if (!pre_alive[i]) continue;
+        const int phase = phase_codes[i];
         const int action = actions[i];
         out_memory_phase_present[phase] = 1;
         out_memory_agent_count[phase] += 1;
@@ -380,14 +410,14 @@ extern "C" int cxxcore20_compact_summary_run(
         int unique = 0;
         int top_code = 0;
         int top_count = 0;
-        unique_top_for_phase(phase, n, phase_codes, lineage_codes, &unique, &top_code, &top_count);
+        unique_top_for_phase(phase, n, pre_alive, phase_codes, lineage_codes, &unique, &top_code, &top_count);
         out_memory_lineage_unique_count[phase] = unique;
         out_memory_top_lineage_code[phase] = top_code;
         out_memory_top_lineage_count[phase] = top_count;
         int founder_unique = 0;
         int founder_top = 0;
         int founder_top_count = 0;
-        unique_top_for_phase(phase, n, phase_codes, founder_codes, &founder_unique, &founder_top, &founder_top_count);
+        unique_top_for_phase(phase, n, pre_alive, phase_codes, founder_codes, &founder_unique, &founder_top, &founder_top_count);
         out_memory_founder_unique_count[phase] = founder_unique;
     }
 
@@ -399,6 +429,7 @@ extern "C" int cxxcore20_compact_summary_run(
             out_prediction_event_id[group],
             out_prediction_window_code[group],
             n,
+            pre_alive,
             has_prediction,
             prediction_event_id,
             prediction_window_code,

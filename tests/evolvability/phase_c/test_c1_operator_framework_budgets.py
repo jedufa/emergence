@@ -283,3 +283,45 @@ def test_c1_integration_checkpoint_resume_parity_operator_pipeline(tmp_path: Pat
 
     assert h_a == h_b
     assert r_a == r_b
+
+
+def test_gate_drift_starts_at_the_actual_zero_weight() -> None:
+    from evolution.operators_c1 import _op_gate_drift
+
+    state, _ = _op_gate_drift({"connections": [{"weight": 0.0}]}, [0.5, 0.5], {})
+    assert state["connections"][0]["weight"] == pytest.approx(0.2)
+
+
+def test_expression_scale_is_not_an_affine_copy_of_connection_weight() -> None:
+    from evolution.operators_c1 import _op_edge_split_insertion
+
+    def split(draw: float):
+        state = {"connections": [{"connection_id": "c0"}]}
+        result, changed = _op_edge_split_insertion(
+            state, [draw, 0.25, 0.75], {"identity_context": {"child_agent_id": 9}}
+        )
+        assert changed
+        return (
+            result["modules"][-1]["params"]["expression_scale"],
+            [c["weight"] for c in result["connections"]],
+        )
+
+    low, low_weights = split(0.1)
+    high, high_weights = split(0.9)
+    assert low < high
+    assert low_weights == high_weights
+
+
+def test_promoter_scale_can_vary_within_the_same_selector_bin() -> None:
+    from evolution.operators_c1 import _op_promoter_expression_mutation
+
+    def promote(draw: float):
+        state = {"modules": [{"module_id": name, "module_type": "generic"} for name in ("a", "b")]}
+        result, changed = _op_promoter_expression_mutation(state, [draw, 0.125], {})
+        assert changed
+        return result["modules"][1]["params"]
+
+    low = promote(0.6)
+    high = promote(0.9)
+    assert low["expression_scale"] < high["expression_scale"]
+    assert low["live_retention"] == high["live_retention"]

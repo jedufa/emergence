@@ -33,7 +33,7 @@ SCIENCE_CUDA_V2_EXECUTION_PLAN_SCHEMA_VERSION: Final[SchemaVersion] = SchemaVers
 )
 SCIENCE_CUDA_V2_FALLBACK_POLICY: Final[str] = "FORBIDDEN"
 SCIENCE_CUDA_V2_NATIVE_WORLD_SCHEMA_VERSION: Final[str] = (
-    "eiel_science_cuda_v2_native_world_v1"
+    "eiel_science_cuda_v2_native_world_v1_revision_2"
 )
 
 
@@ -272,7 +272,10 @@ class ScienceCudaV2WorldMappingV1:
                     field="native_world_control.schema_version",
                 )
             mask = value.get("capability_mask_at_start")
-            if type(mask) is not int or not 0 <= mask <= 127:
+            if (
+                type(mask) is not int or not 0 <= mask < 1 << 13
+                or (mask & (1 << 6) and mask & (1 << 8))
+            ):
                 raise contract_invalid(
                     "native world capability mask is invalid",
                     field="native_world_control.capability_mask_at_start",

@@ -3,6 +3,7 @@ from __future__ import annotations
 import inspect
 from pathlib import Path
 from types import MethodType, SimpleNamespace
+from unittest.mock import Mock
 
 import numpy as np
 import pytest
@@ -297,3 +298,59 @@ def test_p1a_functional_strict_budget_drift_fails_fast(monkeypatch: pytest.Monke
     sim.rng_manager.expected_delta_for_boundary = MethodType(_bad, sim.rng_manager)  # type: ignore[assignment]
     with pytest.raises(RuntimeError, match="DET_RNG_BUDGET_MISMATCH"):
         sim.run(start_gen=0, skip_init=False)
+
+
+def _resident_chem_runner(alive):
+    runner = _DummyChemRunner(RNGManager(global_seed=947))
+    runner.sim_cfg = SimpleNamespace(cxxrewrite_resident_generation_chemistry_arrays_enable=True)
+    runner._ensure_chemistry_arrays = lambda **kwargs: None
+    runner._chemistry_state = np.stack([a.chemistry for a in alive])
+    runner._chemistry_slot_token = np.ones(len(alive), dtype=np.int32)
+    runner._sync_chemistry_slot = lambda a: True
+    for slot, agent in enumerate(alive):
+        agent.slot, agent.slot_token = slot, 1
+    return runner
+
+
+@pytest.mark.parametrize("failure", ["slot", "sync", "error"])
+def test_resident_chemistry_retry_reuses_noise_and_invalidates_old_rows(failure):
+    reference = _DummyChemRunner(RNGManager(global_seed=947))
+    expected = [_make_agent(aid=1), _make_agent(aid=2)]
+    reference._update_chemistry_state(expected, tick_index=0)
+    actual = [_make_agent(aid=1), _make_agent(aid=2)]
+    runner = _resident_chem_runner(actual)
+    runner.rng_manager.budget_scope = Mock(wraps=runner.rng_manager.budget_scope)
+
+    def sync(a):
+        if a.agent_id == 2:
+            if failure == "error":
+                raise ValueError("unavailable")
+            return False
+        return True
+
+    if failure == "slot":
+        actual[1].slot = -1
+    else:
+        runner._sync_chemistry_slot = sync
+    runner._update_chemistry_state(actual, tick_index=0)
+    runner.rng_manager.budget_scope.assert_called_once()
+    assert runner.rng_manager.indices_snapshot() == reference.rng_manager.indices_snapshot()
+    for seen, want in zip(actual, expected, strict=True):
+        np.testing.assert_array_equal(seen.chemistry, want.chemistry)
+    assert runner._chemistry_slot_token[0] != actual[0].slot_token
+
+
+def test_resident_chemistry_does_not_retry_after_partial_commit():
+    agents = [_make_agent(aid=1), _make_agent(aid=2)]
+    runner = _resident_chem_runner(agents)
+
+    def mirror(agent):
+        if agent.slot == 1:
+            raise ValueError("mirror unavailable")
+        agent.chemistry[:] = runner._chemistry_state[agent.slot]
+        return True
+
+    runner._mirror_chemistry_slot_to_agent = mirror
+    with pytest.raises(RuntimeError, match="chemistry commit"):
+        runner._update_chemistry_state(agents, tick_index=0)
+    assert runner.rng_manager.indices_snapshot()["policy.np"] == 4

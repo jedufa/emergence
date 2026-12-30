@@ -169,6 +169,42 @@ bool same_seed_and_dropout_test() {
         && (sampled == 0.0F || sampled == cue);
 }
 
+bool arithmetic_boundary_test() {
+    auto cfg = config();
+    cfg.height = INT32_MAX;
+    cfg.width = INT32_MAX;
+    if (wdl::validate_config(cfg) == wdl::Status::kOk || wdl::checkpoint_size_bytes(cfg) != 0) {
+        return false;
+    }
+
+    cfg = config();
+    cfg.radius = INT32_MAX;
+    OwnedState state(36);
+    wdl::ScheduleState schedule{0, 0};
+    if (!initialize(cfg, state) || !advance(cfg, state, schedule, 0)
+        || std::count(state.cue.begin(), state.cue.end(), 1.0F) != 36) return false;
+
+    std::uint8_t alive = 1;
+    std::int32_t y = 0, x = 0;
+    float health = 1.0F;
+    state.active[0] = 1.0F;
+    state.intensity[0] = 0x1p-30F;
+    wdl::AgentStateView agents{&alive, &y, &x, &health, nullptr, 1};
+    wdl::DamageMetrics damage{};
+    if (wdl::apply_delayed_damage(cfg, state.const_view(), agents, false, &damage)
+            != wdl::Status::kOk || health != 1.0F || damage.active_exposure_count != 1
+        || damage.agents_damaged != 0 || damage.damage_total != 0.0) return false;
+
+    // Last cell is invalid. No earlier cell, schedule or metric may change.
+    state.age.back() = INT32_MAX;
+    const auto before = state;
+    wdl::TickMetrics metrics{1, 2, 3, 4, 5, 6.0, 7};
+    if (wdl::advance_tick(cfg, state.view(), &schedule, 1, false, &metrics, nullptr)
+            != wdl::Status::kInvalidState || !(state == before)
+        || schedule.next_abs_step != 1 || !metric_sentinel(metrics)) return false;
+    return true;
+}
+
 bool checkpoint_continuation_at(std::int64_t checkpoint_step) {
     const auto cfg = config();
     OwnedState uninterrupted(36), prefix(36), restored(36);
@@ -507,11 +543,11 @@ int main(int argc, char** argv) {
         }
         return 0;
     }
-    const std::array<bool, 10> results{
+    const std::array<bool, 11> results{
         descriptor_test() && abi_layout_test(), phase_schedule_test(), configured_active_duration_test(),
         same_seed_and_dropout_test(), checkpoint_and_schedule_test(), damage_test(),
         cancellation_test(), malformed_atomicity_test(), checkpoint_fail_closed_test(),
-        scheduled_event_and_dead_cue_flag_test(),
+        scheduled_event_and_dead_cue_flag_test(), arithmetic_boundary_test(),
     };
     for (std::size_t i = 0; i < results.size(); ++i) {
         if (!results[i]) {

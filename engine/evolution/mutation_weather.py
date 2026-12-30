@@ -116,6 +116,9 @@ def mutation_weather_state(sim_cfg: Any, generation: int) -> MutationWeatherStat
         # MUTRAD-1 is scalar-only. Fail closed by reporting structural disabled.
         structural_enabled = False
 
+    scale_probability = bool(
+        getattr(sim_cfg, "mutation_weather_apply_to_mutation_probability", False)
+    )
     fixed = _bounded_multiplier(sim_cfg, _safe_float(getattr(sim_cfg, "mutation_weather_fixed_scalar_multiplier", 1.0), 1.0))
     if fixed > 1.0:
         return MutationWeatherState(
@@ -126,7 +129,7 @@ def mutation_weather_state(sim_cfg: Any, generation: int) -> MutationWeatherStat
             generation=generation,
             severity="fixed_control",
             scalar_multiplier=fixed,
-            count_multiplier=max_multiplier if bool(getattr(sim_cfg, "mutation_weather_apply_to_mutation_probability", False)) else 1.0,
+            count_multiplier=fixed if scale_probability else 1.0,
             structural_enabled=structural_enabled,
             affected_offspring=1,
         )
@@ -143,7 +146,7 @@ def mutation_weather_state(sim_cfg: Any, generation: int) -> MutationWeatherStat
             generation=generation,
             severity="fixture",
             scalar_multiplier=max_multiplier,
-            count_multiplier=1.0,
+            count_multiplier=max_multiplier if scale_probability else 1.0,
             structural_enabled=structural_enabled,
             affected_offspring=1,
         )
@@ -171,7 +174,7 @@ def mutation_weather_state(sim_cfg: Any, generation: int) -> MutationWeatherStat
         generation=generation,
         severity=severity,
         scalar_multiplier=float(multiplier),
-        count_multiplier=float(multiplier) if bool(getattr(sim_cfg, "mutation_weather_apply_to_mutation_probability", False)) else 1.0,
+        count_multiplier=float(multiplier) if scale_probability else 1.0,
         structural_enabled=structural_enabled,
         affected_offspring=1,
     )

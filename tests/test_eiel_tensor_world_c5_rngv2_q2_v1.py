@@ -123,3 +123,15 @@ def test_checkpoint_roundtrip_and_late_failure() -> None:
         restore_v2_checkpoint({**snap.to_dict(), "schema_version": "v1"})
     with pytest.raises(TensorWorldContractError, match="tape"):
         restore_v2_checkpoint({**snap.to_dict(), "host_tape_bytes": 8})
+
+
+def test_checkpoint_rejects_extra_fields_or_coercible_values() -> None:
+    payload = capture_v2_checkpoint(world_uids=(1,), absolute_tick=8, next_entity_uid=(1,)).to_dict()
+    for key, value in (
+        ("host_tape_bytes", False),
+        ("rng_semantics_version", 2.5),
+        ("future_tape", []),
+        ("semantic", {**payload["semantic"], "world_uids": [False]}),
+    ):
+        with pytest.raises(TensorWorldContractError):
+            restore_v2_checkpoint({**payload, key: value})

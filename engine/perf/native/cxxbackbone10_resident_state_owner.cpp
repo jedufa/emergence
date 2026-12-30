@@ -855,6 +855,18 @@ int64_t meta_int(const py::dict& metadata, const char* name, const int64_t fallb
     }
 }
 
+// Admission checks for identity and schedule fields must not convert
+// out-of-range values into the compatibility defaults used by meta_int.
+int64_t required_meta_i64(const py::dict& metadata, const char* name) {
+    TORCH_CHECK(metadata.contains(name), "missing integer metadata field ", name);
+    const py::object value = metadata[py::str(name)];
+    TORCH_CHECK(PyLong_CheckExact(value.ptr()), name, " must be an exact integer");
+    int overflow = 0;
+    const auto parsed = PyLong_AsLongLongAndOverflow(value.ptr(), &overflow);
+    TORCH_CHECK(overflow == 0, name, " must fit signed int64");
+    return static_cast<int64_t>(parsed);
+}
+
 bool meta_bool(const py::dict& metadata, const char* name, const bool fallback) {
     if (!metadata.contains(name)) {
         return fallback;
@@ -864,6 +876,21 @@ bool meta_bool(const py::dict& metadata, const char* name, const bool fallback) 
     } catch (...) {
         return fallback;
     }
+}
+
+// Use identical enable and threshold semantics for the primary parent,
+// each possible mate and the diagnostic prechecks. Keep the configured
+// threshold as a double, as in the reference Python comparison.
+std::optional<double> reproduction_gate(
+    const py::dict& metadata, const char* enabled, const char* threshold
+) {
+    if (!meta_bool(metadata, enabled, false)
+        || !metadata.contains(threshold) || metadata[py::str(threshold)].is_none()) {
+        return std::nullopt;
+    }
+    const double limit = py::cast<double>(metadata[py::str(threshold)]);
+    TORCH_CHECK(std::isfinite(limit), threshold, " must be finite");
+    return limit;
 }
 
 std::string meta_string(const py::dict& metadata, const char* name, const std::string& fallback) {
@@ -2435,19 +2462,9 @@ class ResidentRuntimeStateV10 {
             !execution_enabled || meta_bool(metadata, "wdl_delayed_hazard_enable", false),
             "WDL execution requires the delayed-hazard feature"
         );
-        for (const char* name : {"wdl_base_seed", "wdl_next_absolute_step"}) {
-            const py::str key(name);
-            TORCH_CHECK(
-                metadata.contains(key)
-                    && py::isinstance<py::int_>(metadata[key])
-                    && !py::isinstance<py::bool_>(metadata[key]),
-                "WDL schedule field ",
-                name,
-                " must be an exact integer"
-            );
-        }
+        (void)required_meta_i64(metadata, "wdl_base_seed");
         TORCH_CHECK(
-            meta_int(metadata, "wdl_next_absolute_step", -1) >= 0,
+            required_meta_i64(metadata, "wdl_next_absolute_step") >= 0,
             "WDL next absolute step must be nonnegative"
         );
         TORCH_CHECK(present_count == 7, "WDL storage profile requires all seven tensors");
@@ -2490,6 +2507,12 @@ class ResidentRuntimeStateV10 {
         const std::unordered_map<std::string, torch::Tensor>& tensors,
         const py::dict& metadata
     ) {
+        if (metadata.contains("population_next_id")) {
+            TORCH_CHECK(
+                required_meta_i64(metadata, "population_next_id") >= 0,
+                "population_next_id must be nonnegative"
+            );
+        }
         if (meta_string(metadata, "world", "flat") != "patch") {
             return;
         }
@@ -2522,7 +2545,35 @@ class ResidentRuntimeStateV10 {
         validate_wdl_storage_import_contract(tensors, metadata, grid);
     }
 
+    void validate_cpu_birth_mechanics() const {
+        // CUDA source projection may hold these fields. Loading such an
+        // owner is not authorization to run only its diploid subroutine.
+        TORCH_CHECK(
+            !meta_bool(metadata_, "genome_upgrade_v2_enable", false)
+                && !meta_bool(metadata_, "native_runtime_eed_execution_enable", false)
+                && !meta_bool(metadata_, "eed_resource_impact_enable", false),
+            "CPU resident execution lacks integrated Genome V2 Q10 and EED mechanics"
+        );
+        TORCH_CHECK(
+            !meta_bool(metadata_, "mutation_weather_enabled", false),
+            "CPU resident births do not implement mutation weather"
+        );
+        if (meta_string(metadata_, "inheritance_profile", "legacy_midpoint_v1")
+            == diploid_native::kProfileId) {
+            const auto family = meta_string(metadata_, "native_runtime_fixed_policy_family", "");
+            TORCH_CHECK(
+                family == "mlp" || family == "MLP",
+                "CPU resident diploid births require the fixed-MLP envelope"
+            );
+            TORCH_CHECK(
+                meta_bool(metadata_, "reproduce_requires_mate", false),
+                "diploid resident birth requires the authoritative mate route"
+            );
+        }
+    }
+
     void validate_patch_execution_envelope() const {
+        validate_cpu_birth_mechanics();
         const bool wdl_execution = meta_bool(
             metadata_,
             "native_runtime_wdl_execution_enable",
@@ -2878,13 +2929,9 @@ class ResidentRuntimeStateV10 {
                 continue;
             }
             stats.active_exposure_count += 1;
-            stats.damage_total += static_cast<double>(damage);
-            stats.damage_max = std::max(stats.damage_max, damage);
-            stats.damaged_agent_ids.push_back(aid_a[slot]);
             const int64_t context_lineage_id = patch_lineage_a[slot] > 0
                 ? static_cast<int64_t>(patch_lineage_a[slot])
                 : aid_a[slot];
-            stats.damage_by_lineage[context_lineage_id] += static_cast<double>(damage);
             stats.exposed_lineages.insert(context_lineage_id);
             if (
                 wdl_agents_cued_current_generation_.find(aid_a[slot])
@@ -2892,7 +2939,15 @@ class ResidentRuntimeStateV10 {
             ) {
                 stats.exposure_after_cue_count += 1;
             }
-            health_a[slot] = std::max<float>(0.0f, health_a[slot] - damage);
+            const float after = std::max<float>(0.0f, health_a[slot] - damage);
+            if (health_a[slot] > 0.0f && after == health_a[slot]) {
+                continue;
+            }
+            stats.damage_total += static_cast<double>(damage);
+            stats.damage_max = std::max(stats.damage_max, damage);
+            stats.damaged_agent_ids.push_back(aid_a[slot]);
+            stats.damage_by_lineage[context_lineage_id] += static_cast<double>(damage);
+            health_a[slot] = after;
             last_health_delta_a[slot] -= damage;
             if (health_a[slot] <= 0.0f) {
                 stats.lethal_exposure_count += 1;
@@ -3543,7 +3598,7 @@ class ResidentRuntimeStateV10 {
                 absolute_tick,
                 &policy_order_slots
             );
-            apply_post_action_upkeep_exact();
+            apply_post_action_upkeep_exact(stats, absolute_tick);
             apply_prediction_update_exact(action_cache_next, pre_energy, pre_injury, policy_order_slots);
             apply_drive_update_exact(action_cache_next, pre_energy, pre_health, pre_injury, absolute_tick, policy_order_slots);
             env_rng_padding_draws += stats.env_rng_draws;
@@ -3908,7 +3963,7 @@ class ResidentRuntimeStateV10 {
                 recurrent_upkeep_charged_agent_ticks += charged.gt(0.0f)
                     .to(torch::kInt64).sum().item<int64_t>();
             }
-            apply_post_action_upkeep_exact();
+            apply_post_action_upkeep_exact(stats, absolute_tick);
             const auto wdl_damage = apply_wdl_delayed_damage_exact();
             wdl_agent_active_exposure_count += wdl_damage.active_exposure_count;
             wdl_lethal_exposure_count += wdl_damage.lethal_exposure_count;
@@ -4587,16 +4642,8 @@ class ResidentRuntimeStateV10 {
         auto scar_a = scar.accessor<float, 1>();
         auto cooldown_a = cooldown.accessor<int32_t, 1>();
         auto threshold_a = threshold.accessor<float, 1>();
-        const py::object injury_gate_obj = metadata_.contains("injury_repro_block")
-            ? py::reinterpret_borrow<py::object>(metadata_[py::str("injury_repro_block")])
-            : py::none();
-        const py::object scar_gate_obj = metadata_.contains("scar_repro_block")
-            ? py::reinterpret_borrow<py::object>(metadata_[py::str("scar_repro_block")])
-            : py::none();
-        const bool injury_gate_enabled = meta_bool(metadata_, "enable_injury", false) && !injury_gate_obj.is_none();
-        const bool scar_gate_enabled = meta_bool(metadata_, "enable_scar", false) && !scar_gate_obj.is_none();
-        const float injury_gate = injury_gate_enabled ? static_cast<float>(py::cast<double>(injury_gate_obj)) : 0.0f;
-        const float scar_gate = scar_gate_enabled ? static_cast<float>(py::cast<double>(scar_gate_obj)) : 0.0f;
+        const auto injury_gate = reproduction_gate(metadata_, "enable_injury", "injury_repro_block");
+        const auto scar_gate = reproduction_gate(metadata_, "enable_scar", "scar_repro_block");
 
         py::list considered_ids;
         py::list eligible_ids;
@@ -4638,12 +4685,12 @@ class ResidentRuntimeStateV10 {
                 no_energy_ids.append(aid64);
                 continue;
             }
-            if (injury_gate_enabled && injury_a[slot] > injury_gate) {
+            if (injury_gate && injury_a[slot] > *injury_gate) {
                 injury_blocked += 1;
                 injury_blocked_ids.append(aid64);
                 continue;
             }
-            if (scar_gate_enabled && scar_a[slot] > scar_gate) {
+            if (scar_gate && scar_a[slot] > *scar_gate) {
                 scar_blocked += 1;
                 scar_blocked_ids.append(aid64);
                 continue;
@@ -4729,16 +4776,8 @@ class ResidentRuntimeStateV10 {
         const int64_t height = agent_grid.size(0);
         const int64_t width = agent_grid.size(1);
         const bool requires_mate = meta_bool(metadata_, "reproduce_requires_mate", false);
-        const py::object injury_gate_obj = metadata_.contains("injury_repro_block")
-            ? py::reinterpret_borrow<py::object>(metadata_[py::str("injury_repro_block")])
-            : py::none();
-        const py::object scar_gate_obj = metadata_.contains("scar_repro_block")
-            ? py::reinterpret_borrow<py::object>(metadata_[py::str("scar_repro_block")])
-            : py::none();
-        const bool injury_gate_enabled = meta_bool(metadata_, "enable_injury", false) && !injury_gate_obj.is_none();
-        const bool scar_gate_enabled = meta_bool(metadata_, "enable_scar", false) && !scar_gate_obj.is_none();
-        const float injury_gate = injury_gate_enabled ? static_cast<float>(py::cast<double>(injury_gate_obj)) : 0.0f;
-        const float scar_gate = scar_gate_enabled ? static_cast<float>(py::cast<double>(scar_gate_obj)) : 0.0f;
+        const auto injury_gate = reproduction_gate(metadata_, "enable_injury", "injury_repro_block");
+        const auto scar_gate = reproduction_gate(metadata_, "enable_scar", "scar_repro_block");
 
         auto slot_for_agent_id = [&](const int64_t aid) -> int64_t {
             if (aid < 0) {
@@ -4772,10 +4811,10 @@ class ResidentRuntimeStateV10 {
             if (energy_a[slot] < threshold_a[slot]) {
                 return false;
             }
-            if (injury_gate_enabled && injury_a[slot] > injury_gate) {
+            if (injury_gate && injury_a[slot] > *injury_gate) {
                 return false;
             }
-            if (scar_gate_enabled && scar_a[slot] > scar_gate) {
+            if (scar_gate && scar_a[slot] > *scar_gate) {
                 return false;
             }
             return true;
@@ -4903,16 +4942,8 @@ class ResidentRuntimeStateV10 {
         const int64_t height = agent_grid.size(0);
         const int64_t width = agent_grid.size(1);
         const bool requires_mate = meta_bool(metadata_, "reproduce_requires_mate", false);
-        const py::object injury_gate_obj = metadata_.contains("injury_repro_block")
-            ? py::reinterpret_borrow<py::object>(metadata_[py::str("injury_repro_block")])
-            : py::none();
-        const py::object scar_gate_obj = metadata_.contains("scar_repro_block")
-            ? py::reinterpret_borrow<py::object>(metadata_[py::str("scar_repro_block")])
-            : py::none();
-        const bool injury_gate_enabled = meta_bool(metadata_, "enable_injury", false) && !injury_gate_obj.is_none();
-        const bool scar_gate_enabled = meta_bool(metadata_, "enable_scar", false) && !scar_gate_obj.is_none();
-        const float injury_gate = injury_gate_enabled ? static_cast<float>(py::cast<double>(injury_gate_obj)) : 0.0f;
-        const float scar_gate = scar_gate_enabled ? static_cast<float>(py::cast<double>(scar_gate_obj)) : 0.0f;
+        const auto injury_gate = reproduction_gate(metadata_, "enable_injury", "injury_repro_block");
+        const auto scar_gate = reproduction_gate(metadata_, "enable_scar", "scar_repro_block");
 
         auto viable_reproduction_slot = [&](const int64_t slot) -> bool {
             if (slot < 0 || slot >= slot_to_agent_id.size(0)) {
@@ -4930,10 +4961,10 @@ class ResidentRuntimeStateV10 {
             if (energy_a[slot] < threshold_a[slot]) {
                 return false;
             }
-            if (injury_gate_enabled && injury_a[slot] > injury_gate) {
+            if (injury_gate && injury_a[slot] > *injury_gate) {
                 return false;
             }
-            if (scar_gate_enabled && scar_a[slot] > scar_gate) {
+            if (scar_gate && scar_a[slot] > *scar_gate) {
                 return false;
             }
             return true;
@@ -5056,16 +5087,8 @@ class ResidentRuntimeStateV10 {
         const bool requires_mate = meta_bool(metadata_, "reproduce_requires_mate", false);
         const double share = meta_double(metadata_, "reproduce_parent_energy_share", 0.5);
         const float buffer = static_cast<float>(meta_double(metadata_, "reproduce_min_energy_buffer", 1.0));
-        const py::object injury_gate_obj = metadata_.contains("injury_repro_block")
-            ? py::reinterpret_borrow<py::object>(metadata_[py::str("injury_repro_block")])
-            : py::none();
-        const py::object scar_gate_obj = metadata_.contains("scar_repro_block")
-            ? py::reinterpret_borrow<py::object>(metadata_[py::str("scar_repro_block")])
-            : py::none();
-        const bool injury_gate_enabled = meta_bool(metadata_, "enable_injury", false) && !injury_gate_obj.is_none();
-        const bool scar_gate_enabled = meta_bool(metadata_, "enable_scar", false) && !scar_gate_obj.is_none();
-        const float injury_gate = injury_gate_enabled ? static_cast<float>(py::cast<double>(injury_gate_obj)) : 0.0f;
-        const float scar_gate = scar_gate_enabled ? static_cast<float>(py::cast<double>(scar_gate_obj)) : 0.0f;
+        const auto injury_gate = reproduction_gate(metadata_, "enable_injury", "injury_repro_block");
+        const auto scar_gate = reproduction_gate(metadata_, "enable_scar", "scar_repro_block");
 
         auto viable_reproduction_slot = [&](const int64_t slot) -> bool {
             if (slot < 0 || slot >= slot_to_agent_id.size(0)) {
@@ -5083,10 +5106,10 @@ class ResidentRuntimeStateV10 {
             if (energy_a[slot] < threshold_a[slot]) {
                 return false;
             }
-            if (injury_gate_enabled && injury_a[slot] > injury_gate) {
+            if (injury_gate && injury_a[slot] > *injury_gate) {
                 return false;
             }
-            if (scar_gate_enabled && scar_a[slot] > scar_gate) {
+            if (scar_gate && scar_a[slot] > *scar_gate) {
                 return false;
             }
             return true;
@@ -5231,6 +5254,7 @@ class ResidentRuntimeStateV10 {
     }
 
     py::dict execute_population_asexual_resident_birth_commit_cpu(const int64_t max_births) {
+        validate_cpu_birth_mechanics();
         TORCH_CHECK(tensors_.find("slot_to_agent_id") != tensors_.end(), "slot_to_agent_id missing");
         TORCH_CHECK(tensors_.find("slot_tokens") != tensors_.end(), "slot_tokens missing");
         TORCH_CHECK(tensors_.find("alive_mask") != tensors_.end(), "alive_mask missing");
@@ -5418,10 +5442,6 @@ class ResidentRuntimeStateV10 {
         );
         if (diploid_mode) {
             TORCH_CHECK(
-                requires_mate,
-                "diploid resident birth requires the authoritative mate route"
-            );
-            TORCH_CHECK(
                 tensors_.find("diploid_allele_storage") != tensors_.end(),
                 "diploid resident allele storage is missing"
             );
@@ -5474,6 +5494,15 @@ class ResidentRuntimeStateV10 {
             "force_memory_disabled",
             false
         );
+        const int64_t memory_override = meta_int(metadata_, "memory_dim_override", -1);
+        TORCH_CHECK(
+            memory_override == -1 || memory_override == 0 || memory_override == 64,
+            "unsupported native memory dimension override"
+        );
+        auto effective_memory_dim = [&](bool use_gru, int32_t inherited) -> int32_t {
+            if (!use_gru || force_memory_disabled) return 0;
+            return memory_override < 0 ? inherited : static_cast<int32_t>(memory_override);
+        };
         const double reproduce_try_prob = std::max<double>(
             0.0,
             std::min<double>(1.0, meta_double(metadata_, "reproduce_try_prob", 1.0))
@@ -5485,16 +5514,8 @@ class ResidentRuntimeStateV10 {
         const float turnover_start_energy = static_cast<float>(meta_double(metadata_, "start_energy", 60.0));
         const int32_t cooldown_steps = static_cast<int32_t>(std::max<int64_t>(0, meta_int(metadata_, "reproduce_cooldown_steps", 0)));
         const int32_t sensor_radius_max = static_cast<int32_t>(std::max<int64_t>(0, meta_int(metadata_, "genome_sensor_radius_max", 0)));
-        const py::object injury_gate_obj = metadata_.contains("injury_repro_block")
-            ? py::reinterpret_borrow<py::object>(metadata_[py::str("injury_repro_block")])
-            : py::none();
-        const bool has_injury_gate = !injury_gate_obj.is_none();
-        const double injury_gate = has_injury_gate ? py::cast<double>(injury_gate_obj) : 0.0;
-        const py::object scar_gate_obj = metadata_.contains("scar_repro_block")
-            ? py::reinterpret_borrow<py::object>(metadata_[py::str("scar_repro_block")])
-            : py::none();
-        const bool has_scar_gate = meta_bool(metadata_, "enable_scar", false) && !scar_gate_obj.is_none();
-        const double scar_gate = has_scar_gate ? py::cast<double>(scar_gate_obj) : 0.0;
+        const auto injury_gate = reproduction_gate(metadata_, "enable_injury", "injury_repro_block");
+        const auto scar_gate = reproduction_gate(metadata_, "enable_scar", "scar_repro_block");
         const double injury_repro_k_injury = meta_double(metadata_, "injury_repro_k_injury", 0.0);
         const double injury_repro_k_scar = meta_double(metadata_, "injury_repro_k_scar", 0.0);
         const double injury_birth_fail_scar = meta_double(metadata_, "injury_birth_fail_scar", 0.0);
@@ -5667,9 +5688,67 @@ class ResidentRuntimeStateV10 {
             (void)at::rand({action_count, hidden_size}, global_generator, options);
             (void)at::rand({action_count}, global_generator, options);
         };
+        // A mixed-family transition without a compatible donor constructs
+        // new weights on the recorded mutation stream. Draw in PyTorch module
+        // parameter order, then pack into the resident evaluation layout.
+        auto initialize_policy_family = [&](bool use_gru, int64_t child_slot, int64_t hidden_size) {
+            const int64_t obs_size = meta_int(metadata_, "obs_size", 0);
+            const int64_t actions = meta_int(metadata_, "action_count", N_ACTIONS);
+            if (use_gru) hidden_size = meta_int(metadata_, "gru_hidden", 64);
+            TORCH_CHECK(
+                mutation_torch_generator.has_value() && obs_size > 0 && actions > 0
+                    && hidden_size > 0 && (!use_gru || hidden_size == 64),
+                "mixed policy initialization requires tracked CPU draws and valid dimensions"
+            );
+            auto pack = (use_gru ? gru_pack : mlp_pack).select(0, child_slot);
+            const int64_t hidden = hidden_size;
+            TORCH_CHECK(
+                hidden <= pack.numel() / obs_size && hidden <= pack.numel() / hidden
+                    && actions <= pack.numel() / hidden
+                    && pack.numel() <= std::numeric_limits<int64_t>::max() / 16,
+                "mixed policy dimensions exceed packed row storage"
+            );
+            const int64_t expected = hidden * obs_size + hidden
+                + (use_gru ? 6 : 1) * hidden * (hidden + 1)
+                + actions * (hidden + 1);
+            TORCH_CHECK(
+                !pack.is_cuda() && pack.scalar_type() == torch::kFloat32
+                    && pack.numel() == expected,
+                "mixed policy initialization requires a complete packed row"
+            );
+            auto draw = [&](int64_t count, int64_t width) {
+                const double bound = 1.0 / std::sqrt(static_cast<double>(width));
+                auto values = at::rand({count}, mutation_torch_generator, pack.options());
+                mutation_torch_cpu_semantic_draws += count;
+                return values.mul_(2.0 * bound).sub_(bound);
+            };
+            int64_t off = 0;
+            auto emit = [&](const torch::Tensor& values) {
+                pack.narrow(0, off, values.numel()).copy_(values);
+                off += values.numel();
+            };
+            emit(draw(hidden * obs_size, obs_size));
+            emit(draw(hidden, obs_size));
+            if (use_gru) {
+                emit(draw(3 * hidden * hidden, hidden));
+                auto whh = draw(3 * hidden * hidden, hidden);
+                emit(draw(3 * hidden, hidden));
+                emit(whh);
+                emit(draw(3 * hidden, hidden));
+            } else {
+                emit(draw(hidden * hidden, hidden));
+                emit(draw(hidden, hidden));
+            }
+            emit(draw(actions * hidden, hidden));
+            emit(draw(actions, hidden));
+        };
         int64_t next_id = std::max<int64_t>(1, meta_int(metadata_, "population_next_id", 1));
         for (int64_t slot = 0; slot < slots_n; ++slot) {
             if (aid_a[slot] >= next_id) {
+                TORCH_CHECK(
+                    aid_a[slot] <= std::numeric_limits<int32_t>::max(),
+                    "birth parent exceeds the signed int32 occupancy grid identity range"
+                );
                 next_id = aid_a[slot] + 1;
             }
         }
@@ -5706,8 +5785,8 @@ class ResidentRuntimeStateV10 {
             if (energy_a[slot] < threshold_a[slot]) {
                 return false;
             }
-            if ((has_injury_gate && injury_a[slot] > injury_gate)
-                || (has_scar_gate && scar_a[slot] > scar_gate)) {
+            if ((injury_gate && injury_a[slot] > *injury_gate)
+                || (scar_gate && scar_a[slot] > *scar_gate)) {
                 return false;
             }
             return true;
@@ -6452,13 +6531,13 @@ class ResidentRuntimeStateV10 {
                         lifecycle_events.push_back(event);
                     }
                 };
-                if (!generation_turnover_refill && has_injury_gate && parent_injury > injury_gate) {
+                if (!generation_turnover_refill && injury_gate && parent_injury > *injury_gate) {
                     injury_blocked_births += 1;
                     birth_pre_injury_gate += 1;
                     birth_fail_injury_gate += 1;
                     continue;
                 }
-                if (!generation_turnover_refill && has_scar_gate && parent_scar > scar_gate) {
+                if (!generation_turnover_refill && scar_gate && parent_scar > *scar_gate) {
                     birth_fail_scar_gate += 1;
                     continue;
                 }
@@ -6546,6 +6625,10 @@ class ResidentRuntimeStateV10 {
                     record_failed_birth(3, "birth_fail_no_free_slot");
                     break;
                 }
+                TORCH_CHECK(
+                    next_id <= std::numeric_limits<int32_t>::max(),
+                    "native birth exceeds the signed int32 occupancy grid identity range"
+                );
                 const int64_t child_aid = next_id++;
                 auto append_child_hash_stage = [&](const int32_t stage_index, const char* stage_name, const uint64_t hash_value) {
                     py::list row;
@@ -6796,18 +6879,12 @@ class ResidentRuntimeStateV10 {
                     tensor_int_slot("genome_memory_dim", genetic_mate_slot, tensor_int_slot("genome_memory_dim", parent_slot, 0)),
                     child_mutation_rate_raw
                 );
-                bool child_use_gru = gru_fixed_family || (
-                    mixed_policy_family
-                    && (
-                        inherited_memory_dim > 0
-                        || use_gru_a[parent_slot]
-                        || use_gru_a[genetic_mate_slot]
-                    )
-                );
+                bool child_use_gru = gru_fixed_family
+                    || (mixed_policy_family && inherited_memory_dim > 0);
                 int32_t child_memory_dim = child_use_gru ? inherited_memory_dim : 0;
-                int32_t child_effective_memory_dim = force_memory_disabled
-                    ? 0
-                    : child_memory_dim;
+                int32_t child_effective_memory_dim = effective_memory_dim(
+                    child_use_gru, child_memory_dim
+                );
                 const double gru_cost_base = meta_double(metadata_, "gru_cost_base", 0.0);
                 const double gru_cost_per_dim = meta_double(metadata_, "gru_cost_per_dim", 0.0);
                 float child_gru_upkeep = child_use_gru && !force_memory_disabled
@@ -6904,10 +6981,6 @@ class ResidentRuntimeStateV10 {
                 ));
                 float child_birth_noise = static_cast<float>(child_birth_noise_scalar);
                 if (diploid_mode) {
-                    TORCH_CHECK(
-                        mlp_fixed_family,
-                        "diploid native birth currently requires the qualified fixed-MLP envelope"
-                    );
                     TORCH_CHECK(
                         mate_slot >= 0,
                         "diploid native birth requires a selected mate"
@@ -7092,36 +7165,8 @@ class ResidentRuntimeStateV10 {
                             memory_ladder[ladder_index];
                     }
                     mutation_py_semantic_draws += 1;
-                    child_use_gru = gru_fixed_family || (
-                        mixed_policy_family
-                        && inherited_memory_dim > 0
-                    );
-                    child_memory_dim =
-                        child_use_gru ? inherited_memory_dim : 0;
-                    child_effective_memory_dim = force_memory_disabled
-                        ? 0
-                        : child_memory_dim;
-                    child_gru_upkeep =
-                        child_use_gru && !force_memory_disabled
-                        ? static_cast<float>(
-                            std::max<double>(
-                                0.0,
-                                meta_double(
-                                    metadata_,
-                                    "gru_cost_base",
-                                    0.0
-                                )
-                                    + meta_double(
-                                        metadata_,
-                                        "gru_cost_per_dim",
-                                        0.0
-                                    )
-                                        * static_cast<double>(
-                                            child_effective_memory_dim
-                                        )
-                            )
-                        )
-                        : 0.0f;
+                    // The native diploid route is fixed MLP. Keep the legacy
+                    // width mutation draws above, with zero expressed lanes.
                     child_exploration_bias =
                         staged_child.phenotype[
                             diploid_native::kExplorationBias
@@ -7190,6 +7235,18 @@ class ResidentRuntimeStateV10 {
                         staged_child.phenotype[
                             diploid_native::kMutationRate
                         ];
+                }
+                const bool parent_gru = use_gru_a[parent_slot];
+                const bool mate_gru = use_gru_a[genetic_mate_slot];
+                const bool initialize_family = mixed_policy_family
+                    && child_use_gru != parent_gru && child_use_gru != mate_gru;
+                const bool single_mlp_donor = mixed_policy_family
+                    && !child_use_gru && parent_gru != mate_gru;
+                if (single_mlp_donor) {
+                    child_hidden_size = tensor_int_slot(
+                        "genome_hidden_size", parent_gru ? genetic_mate_slot : parent_slot,
+                        child_hidden_size
+                    );
                 }
                 set_tensor_int_slot("genome_hidden_size", child_slot, child_hidden_size);
                 set_tensor_int_slot("genome_memory_dim", child_slot, child_memory_dim);
@@ -7372,14 +7429,14 @@ class ResidentRuntimeStateV10 {
                     ));
                 }
                 int64_t policy_donor_slot = parent_slot;
-                if (child_use_gru) {
-                    const bool parent_use_gru = use_gru_a[parent_slot];
-                    const bool mate_use_gru = use_gru_a[genetic_mate_slot];
-                    if (parent_use_gru && mate_use_gru) {
+                if (single_mlp_donor) {
+                    policy_donor_slot = parent_gru ? genetic_mate_slot : parent_slot;
+                } else if (child_use_gru && !initialize_family) {
+                    if (parent_gru && mate_gru) {
                         const double donor_draw = population_py_rng.random_double();
                         mutation_py_semantic_draws += 1;
                         policy_donor_slot = donor_draw < 0.5 ? parent_slot : genetic_mate_slot;
-                    } else if (mate_use_gru) {
+                    } else if (mate_gru) {
                         policy_donor_slot = genetic_mate_slot;
                     }
                 }
@@ -7389,18 +7446,25 @@ class ResidentRuntimeStateV10 {
                         "fixed-GRU child construction requires GRU parent rows"
                     );
                 }
-                TORCH_CHECK(
-                    !child_use_gru
-                        || use_gru_a[parent_slot]
-                        || use_gru_a[genetic_mate_slot],
-                    "mixed-policy native birth does not support MLP-to-GRU family switching"
-                );
                 use_gru_a[child_slot] = child_use_gru;
                 append_child_hash_stage(1, "inherited_scalar_developmental", hash_child_scalar_row(child_slot));
                 append_child_hash_stage(2, "initialized_drive_row", hash_child_drive_row(child_slot));
                 hmem.select(0, child_slot).zero_();
-                mlp_pack.select(0, child_slot).copy_(mlp_pack.select(0, parent_slot));
-                gru_pack.select(0, child_slot).copy_(gru_pack.select(0, policy_donor_slot));
+                if (mixed_policy_family) {
+                    // A recycled slot must not retain an inactive controller.
+                    mlp_pack.select(0, child_slot).zero_();
+                    gru_pack.select(0, child_slot).zero_();
+                    if (initialize_family) {
+                        initialize_policy_family(child_use_gru, child_slot, child_hidden_size);
+                        policy_donor_slot = child_slot;
+                    } else {
+                        auto family = child_use_gru ? gru_pack : mlp_pack;
+                        family.select(0, child_slot).copy_(family.select(0, policy_donor_slot));
+                    }
+                } else {
+                    mlp_pack.select(0, child_slot).copy_(mlp_pack.select(0, parent_slot));
+                    gru_pack.select(0, child_slot).copy_(gru_pack.select(0, policy_donor_slot));
+                }
                 append_child_hash_stage(
                     3,
                     mixed_policy_family
@@ -7408,7 +7472,9 @@ class ResidentRuntimeStateV10 {
                         : "fixed_family_policy_hmem_constructed",
                     hash_policy_hmem_row(child_slot)
                 );
-                if (!child_use_gru) {
+                const bool mlp_crossover = !child_use_gru && !initialize_family
+                    && !single_mlp_donor;
+                if (mlp_crossover) {
                     advance_global_mlp_constructor_rng(child_hidden_size);
                     TORCH_CHECK(
                         mutation_torch_generator.has_value(),
@@ -7425,14 +7491,14 @@ class ResidentRuntimeStateV10 {
                             mlp_pack.select(0, mate_slot)
                         ));
                     }
-                } else {
+                } else if (child_use_gru && !initialize_family) {
                     advance_global_gru_constructor_rng();
                 }
                 const uint64_t child_pre_mutation_policy_hash = hash_policy_row(child_slot);
                 append_child_hash_stage(4, "pre_policy_mutation", child_pre_mutation_policy_hash);
                 const MutationResult mutation = mutate_child_policy_row(policy_donor_slot, child_slot);
                 mutation_torch_cpu_semantic_draws += mutation.draw_count;
-                if (!child_use_gru) {
+                if (mlp_crossover) {
                     auto tape_cursor = tensors_.at("policy_birth_tape_cursor");
                     tape_cursor.add_(1);
                 }
@@ -7938,6 +8004,7 @@ class ResidentRuntimeStateV10 {
     }
 
     py::dict execute_population_generation_turnover_cpu() {
+        validate_cpu_birth_mechanics();
         TORCH_CHECK(tensors_.find("slot_to_agent_id") != tensors_.end(), "slot_to_agent_id missing");
         TORCH_CHECK(tensors_.find("slot_tokens") != tensors_.end(), "slot_tokens missing");
         TORCH_CHECK(tensors_.find("alive_mask") != tensors_.end(), "alive_mask missing");
@@ -8780,6 +8847,7 @@ class ResidentRuntimeStateV10 {
         const std::function<void(int64_t, int64_t, int64_t)>& inter_tick_control,
         const bool materialize_legacy_behavior_rows
     ) {
+        validate_cpu_birth_mechanics();
         auto append_list_items = [](py::list dst, py::handle src_obj) {
             py::list src = py::reinterpret_borrow<py::list>(src_obj);
             for (py::handle item : src) {
@@ -10848,8 +10916,9 @@ class ResidentRuntimeStateV10 {
                 found->second.masked_fill_(alive_mask, 0);
             }
         }
-        const std::array<const char*, 12> float_fields = {
+        const std::array<const char*, 13> float_fields = {
             "drive_volatility",
+            "drive_jitter",
             "last_energy_delta",
             "last_health_delta",
             "last_injury_delta",
@@ -12003,6 +12072,13 @@ class ResidentRuntimeStateV10 {
                          .to(torch::kInt32)
                          .contiguous();
         const int64_t active_count = agent_ids.size(0);
+        if (active_count > 0) {
+            TORCH_CHECK(
+                agent_ids.select(0, active_count - 1).item<int64_t>()
+                    <= std::numeric_limits<int32_t>::max(),
+                "active biological agent IDs exceed the signed int32 occupancy grid identity range"
+            );
+        }
         if (active_count > 1) {
             TORCH_CHECK(
                 agent_ids.slice(0, 1, active_count)
@@ -13563,11 +13639,9 @@ class ResidentRuntimeStateV10 {
         }
         if (combat_enable && attacks_ptr != nullptr) {
             for (const int64_t slot : slots) {
-                if (
-                    action_at_slot(actions_by_slot, slot) == ACT_ATTACK
-                    && energy_a[slot] > 0.0f
-                    && health_a[slot] > 0.0f
-                ) {
+                // Count submitted attempts, including attackers that
+                // died in a later part of the same action phase.
+                if (action_at_slot(actions_by_slot, slot) == ACT_ATTACK) {
                     attacks_ptr[slot] += 1;
                 }
             }
@@ -13802,7 +13876,7 @@ class ResidentRuntimeStateV10 {
         );
     }
 
-    void apply_post_action_upkeep_exact() {
+    void apply_post_action_upkeep_exact(ActionTickStats& stats, const int64_t event_tick) {
         if (tensors_.find("energy") == tensors_.end()) {
             return;
         }
@@ -13860,6 +13934,7 @@ class ResidentRuntimeStateV10 {
         const int32_t maturity_age = static_cast<int32_t>(
             std::max<int64_t>(0, meta_int(metadata_, "developmental_maturity_age", 20))
         );
+        std::vector<int64_t> exhausted_slots;
         for (const int64_t slot : slots) {
             if (has_gru_upkeep) {
                 auto gru_a = gru_upkeep.accessor<float, 1>();
@@ -13883,6 +13958,9 @@ class ResidentRuntimeStateV10 {
             if (charge > 0.0f) {
                 energy_a[slot] = std::max<float>(0.0f, energy_a[slot] - charge);
             }
+            if (energy_a[slot] <= 0.0f) {
+                exhausted_slots.push_back(slot);
+            }
             if (has_survival_steps) {
                 auto survival_a = survival_steps.accessor<int32_t, 1>();
                 survival_a[slot] += 1;
@@ -13890,6 +13968,13 @@ class ResidentRuntimeStateV10 {
             if (policy_energy_observation_ptr != nullptr && slot < policy_energy_observation.size(0)) {
                 policy_energy_observation_ptr[slot] = static_cast<double>(energy_a[slot]);
             }
+        }
+        if (!exhausted_slots.empty()) {
+            // Complete the same cache, world, and typed lifecycle cleanup
+            // as an action death before any further hazard or reproduction.
+            const auto deaths = commit_action_deaths_exact(exhausted_slots, event_tick);
+            stats.died += deaths.died;
+            stats.typed_death_event_rows += deaths.typed_death_event_rows;
         }
     }
 
@@ -15441,23 +15526,9 @@ class ResidentRuntimeStateV10 {
                         movement_norm = movement_cost_norm(movement_a[yy][xx], move_min, move_max);
                         if (wdl_observation) {
                             const float raw_cue = wdl_cue_ptr[yy * width + xx];
-                            wdl_cue_value = std::isfinite(raw_cue) ? clamp01(raw_cue) : 0.0f;
-                            if (wdl_dropout >= 1.0f) {
-                                wdl_cue_value = 0.0f;
-                            } else if (wdl_dropout > 0.0f) {
-                                const uint64_t seed = static_cast<uint64_t>(wdl_base_seed)
-                                    & UINT64_C(0xFFFFFFFF);
-                                const uint64_t mixed = (
-                                    static_cast<uint64_t>(yy) * UINT64_C(1103515245)
-                                    + static_cast<uint64_t>(xx) * UINT64_C(12345)
-                                    + seed
-                                    + UINT64_C(0x9E3779B9)
-                                ) & UINT64_C(0xFFFFFFFF);
-                                const double sample = static_cast<double>(mixed) / 4294967296.0;
-                                if (sample < wdl_dropout) {
-                                    wdl_cue_value = 0.0f;
-                                }
-                            }
+                            wdl_cue_value = wdl_native::cue_observation_value(
+                                raw_cue, static_cast<float>(wdl_dropout), wdl_base_seed, yy, xx
+                            );
                         }
                     }
                     out_a[i][t] = legacy;
@@ -15491,6 +15562,10 @@ class ResidentRuntimeStateV10 {
         TORCH_CHECK(logits_cpu.dim() == 2, "native policy logits must be [rows, actions]");
         const int64_t n = logits_cpu.size(0);
         const int64_t action_count = logits_cpu.size(1);
+        TORCH_CHECK(
+            action_count > 0 && torch::isfinite(logits_cpu).all().item<bool>(),
+            "nonfinite or empty native policy logits"
+        );
         const int64_t width = std::max<int64_t>(1, cache_width);
         auto out = torch::empty({n, width}, torch::TensorOptions().dtype(torch::kInt32).device(torch::kCPU));
         auto logits_a = logits_cpu.accessor<float, 2>();
@@ -15654,7 +15729,13 @@ class ResidentRuntimeStateV10 {
             auto aggr = attack_bias.index_select(0, row_slots).contiguous();
             auto temp = action_temperature.index_select(0, row_slots).contiguous();
             auto d = drives.index_select(0, row_slots).contiguous();
-            auto gain = torch::clamp(drive_gain.index_select(0, row_slots).contiguous(), 0.0);
+            auto raw_gain = drive_gain.index_select(0, row_slots).contiguous();
+            TORCH_CHECK(
+                torch::isfinite(raw_gain).all().item<bool>()
+                    && torch::isfinite(temp).all().item<bool>(),
+                "nonfinite native policy input before temperature or gain clamp"
+            );
+            auto gain = torch::clamp(raw_gain, 0.0);
 
             int64_t off = 0;
             auto w1 = pack.slice(1, off, off + hidden * obs_size).view({-1, hidden, obs_size});
@@ -15696,7 +15777,13 @@ class ResidentRuntimeStateV10 {
             auto aggr = attack_bias.index_select(0, row_slots).contiguous();
             auto temp = action_temperature.index_select(0, row_slots).contiguous();
             auto d = drives.index_select(0, row_slots).contiguous();
-            auto gain = torch::clamp(drive_gain.index_select(0, row_slots).contiguous(), 0.0);
+            auto raw_gain = drive_gain.index_select(0, row_slots).contiguous();
+            TORCH_CHECK(
+                torch::isfinite(raw_gain).all().item<bool>()
+                    && torch::isfinite(temp).all().item<bool>(),
+                "nonfinite native policy input before temperature or gain clamp"
+            );
+            auto gain = torch::clamp(raw_gain, 0.0);
             const bool force_memory_disabled = meta_bool(
                 metadata_,
                 "force_memory_disabled",

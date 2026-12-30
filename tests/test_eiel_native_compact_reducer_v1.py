@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 import random
@@ -96,7 +97,9 @@ def test_native_birth_reconstruction_matches_edge_oracle(
     )
     assert _unpack_genome(result.child_genomes) == oracle["child_genome"]
     assert result.reconstructed_birth_count == 1
-    assert result.mutation_origin_count == oracle["mutation_origin_count"] == 3
+    assert result.mutation_origin_count == oracle["mutation_origin_count"] == 2
+    assert oracle["mutation_attempt_count"] == 3
+    assert result.mutation_origin_counts_by_linked_locus[:2] == (2, 0)
     assert result.saturated_noop_count == oracle["saturated_noop_count"] == 1
     assert result.recombination_nonzero_pattern_count == 1
     assert result.recombination_choice_one_counts[0] == 1
@@ -572,6 +575,16 @@ def test_native_tracked_projection_matches_python_for_every_trait_byte(
     for locus in range(16):
         keys = [project(g, policy_loci=(), trait_loci=(locus,)) for g in genomes]
         if version == 2:
+            # Use the wire ABI as an independent oracle. Agreement between
+            # two implementations that share a byte offset is insufficient.
+            expected = []
+            for genome in genomes:
+                alleles = struct.unpack("<224b32h", genome)[224:]
+                projection = b"tg2\0" + struct.pack(
+                    "<HHHhh", 0, 1, locus, alleles[locus], alleles[16 + locus],
+                )
+                expected.append("sha256:" + hashlib.sha256(projection).hexdigest())
+            assert keys == expected
             assert {i for i, key in enumerate(keys[1:]) if key != keys[0]} == {
                 2 * locus, 2 * locus + 1, 32 + 2 * locus, 33 + 2 * locus
             }
@@ -604,3 +617,38 @@ def test_native_tracked_projection_matches_python_for_every_trait_byte(
             assert {
                 row["genome_state_id"]: row["agent_count"] for row in genotype["groups"]
             } == Counter(keys)
+
+
+def test_empty_native_world_preserves_its_own_index(native_artifact):
+    with create_native_compact_reducer_state_v1(
+        native_artifact, resident_capacities=(2, 2), start_next_absolute_ticks=(0, 0),
+        mutation_segments=(((0, 1),), ((0, 1),)), max_worker_threads=1,
+    ) as state:
+        state.initialize_world(0, agent_ids=(1,), packed_genomes=bytes(288))
+        state.initialize_world(1, agent_ids=(), packed_genomes=b"")
+        assert state.world_receipt(1).active_agent_count == 0
+        assert state.world_receipt(0).active_agent_count == 1
+        assert not state.export_active(1)
+
+
+@pytest.mark.parametrize('extra', [
+    b'"row_kind":"",',
+    b'"world_uid":2,"world_uid":3,',
+    b'"qualified_field_values":{"n":1,"n":2},',
+])
+def test_native_and_python_reject_duplicate_snapshot_fields(native_artifact, extra):
+    from emergence_evidence.science_compact_world_atlas_v1 import (
+        _strict_json_object, CompactWorldAtlasReducerError,
+    )
+    row = b'{' + extra + b'"absolute_tick":0,"cell_id":"sample","row_kind":"world_state"}\n'
+    with pytest.raises(CompactWorldAtlasReducerError, match="duplicate"):
+        _strict_json_object(row.decode())
+    with create_native_compact_reducer_state_v1(
+        native_artifact, resident_capacities=(2,), start_next_absolute_ticks=(0,),
+        mutation_segments=(((0, 1),),), max_worker_threads=1,
+    ) as state:
+        state.configure_snapshot_world(
+            0, cell_id="sample", tracked_policy_loci=(), tracked_trait_loci=(),
+        )
+        with pytest.raises(NativeCompactReducerError):
+            state.process_snapshot(absolute_tick=0, canonical_json_lines=row, row_count=1)

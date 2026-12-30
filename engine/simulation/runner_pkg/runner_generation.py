@@ -24,6 +24,8 @@ This does NOT affect selection or the world. It only logs cohort comparisons.
 
 from typing import Dict, Tuple, Optional, List, Set
 from contextlib import nullcontext
+
+from .runner_ticks_common import world_present
 import json
 import os
 import numpy as np
@@ -73,6 +75,8 @@ class GenerationMixin:
         buckets: Dict[str, float] = {}
 
         deaths_this_gen = 0
+        self._idle_charge_total_gen = 0.0
+        self._idle_charge_deaths_gen = 0
         successful_births = 0
         failed_births = 0
 
@@ -308,18 +312,7 @@ class GenerationMixin:
 
         alive_start_all = list(self.pop.alive_agents())
 
-        # ---- FIX: env.agent_pos dict is removed; use env.agent_alive array instead ----
-        env_alive = getattr(self.env, "agent_alive", None)
-        if env_alive is None:
-            raise AttributeError("env has no 'agent_alive' array; generation mixin requires array-based env state")
-
-        cap = int(env_alive.shape[0])
-        alive_start = []
-        for a in alive_start_all:
-            aid = int(a.agent_id)
-            if 0 <= aid < cap and bool(env_alive[aid]):
-                alive_start.append(a)
-        # ---------------------------------------------------------------------------
+        alive_start = [a for a in alive_start_all if world_present(self.env, int(a.agent_id))]
 
         alive_ids = [int(a.agent_id) for a in alive_start]
         alive_id_set = set(alive_ids)

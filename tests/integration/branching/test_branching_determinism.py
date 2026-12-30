@@ -78,6 +78,7 @@ class DummySimCfg:
     """Minimal config used by checkpoint bundle v2 serialization."""
 
     seed: int = 123
+    code_commit_hash: str = "fixture-v2"
     branch_id: str = "default"
     campaign_id: str = "campaign"
     plan_version: str = "v1"
@@ -93,6 +94,10 @@ class DummyRNGManager:
     def __init__(self, seed: int) -> None:
         self.seed = int(seed)
         self.stream_indices = {"policy": 0, "world": 0, "mutation": 0, "shock": 0, "tick": 0}
+
+    def apply_snapshot_dict(self, snapshot: Dict[str, Any]) -> None:
+        self.seed = snapshot["global_seed"]
+        self.stream_indices = dict(snapshot["stream_indices"])
 
     def capture_snapshot(self, generation_index: int) -> Dict[str, Any]:
         return {
@@ -124,7 +129,7 @@ class DummySlots:
 
     def __init__(self) -> None:
         self.max_slots = 8
-        self.free_slots = [1, 2, 3]
+        self.free_slots = list(range(self.max_slots))
         self.slot_tokens = [0] * self.max_slots
 
 
@@ -145,11 +150,17 @@ class DummyEnv:
 
     def __init__(self) -> None:
         self.grid = np.zeros((4, 4), dtype=np.int32)
-        self.agent_grid = np.zeros((4, 4), dtype=np.int32)
+        # Empty world_state_v3 with all eight slots genuinely free.
+        self.agent_grid = np.full((4, 4), -1, dtype=np.int32)
+        self.slot_to_agent_id = np.full(8, -1, dtype=np.int64)
+        self.slot_tokens = np.zeros(8, dtype=np.int64)
+        self.agent_world_alive_by_slot = np.zeros(8, dtype=np.bool_)
+        self.agent_pos_y_by_slot = np.full(8, -1, dtype=np.int64)
+        self.agent_pos_x_by_slot = np.full(8, -1, dtype=np.int64)
         self.biome_grid = np.zeros((4, 4), dtype=np.int32)
-        self.agent_pos_y = np.zeros((1,), dtype=np.int32)
-        self.agent_pos_x = np.zeros((1,), dtype=np.int32)
-        self.agent_alive = np.zeros((1,), dtype=np.int32)
+        self.agent_pos_y = np.full((1,), -1, dtype=np.int32)
+        self.agent_pos_x = np.full((1,), -1, dtype=np.int32)
+        self.agent_alive = np.zeros((1,), dtype=np.bool_)
         self.food_spawn_mult = 1.0
         self.action_cost_mult = 1.0
         self.rest_cost_mult = 1.0
@@ -175,7 +186,7 @@ class DummySim:
         self.rng_manager = DummyRNGManager(seed=int(seed))
         self._control_plane_submission_sequence_number = int(submission_seq)
         self._last_rng_snapshot_v2 = self.rng_manager.capture_snapshot(generation_index=0)
-        self.git_commit = "unknown"
+        self.git_commit = self.sim_cfg.code_commit_hash
 
     # minimal hooks used by checkpoint apply
     def _ensure_bank(self) -> None:

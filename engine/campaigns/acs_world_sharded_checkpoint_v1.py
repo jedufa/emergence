@@ -908,15 +908,18 @@ def _compact_source_projection_payload_v1(
 
     try:
         source_raw = source_component_path.read_bytes()
+    except OSError as exc:
+        raise _fail("world checkpoint source component is unreadable") from exc
+    if _sha256(source_raw) != expected_file_sha256:
+        raise _fail("world checkpoint source component digest differs")
+    try:
         source_value = torch.load(
-            io.BytesIO(source_raw), map_location="cpu", weights_only=False
+            io.BytesIO(source_raw), map_location="cpu", weights_only=True
         )
     except Exception as exc:
         raise _fail("world checkpoint source component is unreadable") from exc
-    if _sha256(source_raw) != expected_file_sha256 or not isinstance(
-        source_value, Mapping
-    ):
-        raise _fail("world checkpoint source component digest differs")
+    if not isinstance(source_value, Mapping):
+        raise _fail("world checkpoint source component is malformed")
     source_projection = dict(source_value)
     source_tensors = source_projection.pop("tensors", None)
     if not isinstance(source_tensors, Mapping) or any(
@@ -2317,7 +2320,7 @@ def load_world_checkpoint_object_v1(
                 raise _fail("world checkpoint embedded source dependency is invalid")
             try:
                 source_value = torch.load(
-                    io.BytesIO(source_raw), map_location="cpu", weights_only=False
+                    io.BytesIO(source_raw), map_location="cpu", weights_only=True
                 )
             except Exception as exc:
                 raise _fail(
@@ -2357,7 +2360,7 @@ def load_world_checkpoint_object_v1(
                 raise _fail("world checkpoint compact source skeleton digest differs")
             try:
                 skeleton_value = torch.load(
-                    io.BytesIO(skeleton_raw), map_location="cpu", weights_only=False
+                    io.BytesIO(skeleton_raw), map_location="cpu", weights_only=True
                 )
             except Exception as exc:
                 raise _fail(

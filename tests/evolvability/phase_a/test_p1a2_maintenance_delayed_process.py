@@ -441,3 +441,24 @@ def test_p1a2_long_horizon_replay_gate(tmp_path: Path) -> None:
 
     assert final_a == final_b
     assert rng_a == rng_b
+
+
+def test_safeboundary_population_hash_includes_original_weight_bytes(tmp_path: Path) -> None:
+    import hashlib
+
+    import torch
+
+    from simulation.checkpoint_bundle_v2 import _export_population_and_weights
+    from simulation.control_plane_pkg.util_json import canonical_json_bytes
+
+    sim = _make_sim(tmp_path / "weights", generations=1, steps=1, pop_size=6)
+    sim.pop.init_random()
+    sim._ensure_bank()
+    sim._place_agents()
+    before = compute_safeboundary_hashes(sim)["population_hash"]
+    persisted, _ = _export_population_and_weights(sim, weights_dir=str(tmp_path))
+    assert hashlib.sha256(canonical_json_bytes(persisted)).hexdigest() == before
+    agent = next(iter(sim.pop.agents.values()))
+    with torch.no_grad():
+        next(agent.policy.parameters()).add_(1)
+    assert compute_safeboundary_hashes(sim)["population_hash"] != before

@@ -18,7 +18,7 @@ import struct
 import subprocess
 import sys
 import time
-from typing import Any, Final, Iterator, Mapping, Sequence
+from typing import Any, Callable, Final, Iterator, Mapping, Sequence
 
 from .attempt_authority import (
     AttemptAuthorityValidatorV2,
@@ -41,6 +41,7 @@ from .authority import (
 )
 
 from .contract import (
+    WORKHORSE_RNG_EPOCH_V2,
     BACKEND_FUSED_CTA_TEMPORAL_V2,
     BACKEND_PHASE_GRAPH_V2,
     BACKEND_REFERENCE_PHASED_V2,
@@ -74,6 +75,7 @@ from .native_loader import (
 )
 from .semantic_evidence import (
     derive_workhorse_semantic_checks_v2,
+    natural_delay_charge_matches_v2,
     write_workhorse_semantic_evidence_bundle_v2,
 )
 from .semantic_cases import (
@@ -296,6 +298,7 @@ def _restore_owner_from_repack_binding_v2(
     owner: _OwnedBuffers,
     *,
     repack_binding: Mapping[str, Any],
+    observe_restored_row: Callable[[bytes, str], None] | None = None,
 ) -> dict[str, Any]:
     """Restore selected canonical rows without materializing an aggregate copy."""
 
@@ -360,7 +363,7 @@ def _restore_owner_from_repack_binding_v2(
                 or header[1] != binding["checkpoint_at_tick"]
                 or header[4] != 0
                 or header[13] != locator["rng_key"]
-                or header[14] != 4
+                or header[14] != WORKHORSE_RNG_EPOCH_V2
             ):
                 raise FullEvolutionWorkhorseProbeError(
                     "indexed checkpoint source row has another carrier or frontier"
@@ -373,13 +376,15 @@ def _restore_owner_from_repack_binding_v2(
         owner.counts.zero_()
         loaded.module.restore_derived(owner.state, owner.scratch)
         for locator in locators:
-            restored_sha256 = hashlib.sha256(
-                _tensor_bytes(owner.state[locator["target_physical_slot"]])
-            ).hexdigest()
+            restored_row = _tensor_bytes(owner.state[locator["target_physical_slot"]])
+            restored_sha256 = hashlib.sha256(restored_row).hexdigest()
             if restored_sha256 != locator["state_sha256"]:
                 raise FullEvolutionWorkhorseProbeError(
                     "derived-state reconstruction changed canonical state"
                 )
+            if observe_restored_row is not None:
+                observe_restored_row(restored_row, restored_sha256)
+            del restored_row
     except Exception:
         owner.poisoned_status = (-1,)
         raise
@@ -1804,6 +1809,13 @@ def _causal_checks(
             wdl_active_sums[0] == 0
             and wdl_active_sums[1] == 0
             and wdl_active_sums[2] > 0
+            and natural_delay_charge_matches_v2(
+                {
+                    "input_state": _tensor_bytes(wdl_snapshots[2]["input"]["state"]),
+                    "state": _tensor_bytes(wdl_snapshots[2]["state"]),
+                },
+                layout,
+            )
         ),
     }
     downstream_patch_hashes = {
@@ -3353,8 +3365,21 @@ def _semantic_p2_reused_buffer_case_v2(
             _prepare_dispatch_v2(loaded, owner, temporal_k, 0)
         except FullEvolutionWorkhorseProbeError:
             reuse_rejected = True
+        energy = _field(owner.state, loaded.layout, "energy", torch)[0]
+        agent_ids = _field(owner.state, loaded.layout, "agent_id", torch)[0]
+        event_identities = [
+            struct.unpack_from("<4Q", active_bytes_after, offset + 8)
+            for offset in range(0, len(active_bytes_after), 48)
+        ]
         p2_conditions = {
             "active_rows_emitted_before_canonicalization": active_before > 0,
+            "death_and_committed_sibling_retained": event_identities == [
+                ((1 << 48) | 1, 102, 0, 0), ((2 << 48) | 5, 107, 104, 105)
+            ],
+            "failed_reservation_has_no_child_or_parent_debit": (
+                status == 4 and int(agent_ids[1]) == 102
+                and int(energy[0]) > 560 and int(energy[2]) > 560
+            ),
             "active_row_count_preserved": active_after == active_before,
             "active_row_bytes_preserved": active_bytes_after == active_bytes_before,
             "active_rows_match_failed_absolute_tick": all(

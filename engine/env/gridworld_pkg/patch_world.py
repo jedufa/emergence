@@ -14,6 +14,7 @@ import numpy as np
 
 from agents.resource_handling import resource_handling_capacities
 from env.gridworld_pkg.constants import EMPTY, FOOD
+from env.wdl_dropout import project_cue
 
 
 PATCH_WORLD_SCHEMA_VERSION = 1
@@ -2095,24 +2096,9 @@ def mem_max_delayed_choice_observation_channel_count(cfg: Any) -> int:
 
 def _delayed_consequence_cue_observation_map(env: Any, cue_name: str, dropout_name: str) -> np.ndarray:
     cfg = getattr(env, "cfg", None)
-    cue = np.nan_to_num(np.clip(np.asarray(getattr(env, cue_name), dtype=np.float32), 0.0, 1.0))
     dropout = _bounded(getattr(cfg, dropout_name, 0.0), default=0.0, lo=0.0, hi=1.0)
-    if dropout <= 0.0:
-        return np.ascontiguousarray(cue, dtype=np.float32)
-    if dropout >= 1.0:
-        return np.zeros(tuple(cue.shape), dtype=np.float32)
-    yy, xx = np.indices(tuple(cue.shape), dtype=np.int64)
-    seed = int(_wdl_seed(env)) & 0xFFFFFFFF
-    salt = int(sum(ord(ch) for ch in str(cue_name))) & 0xFFFFFFFF
-    mixed = (
-        yy * np.int64(1103515245)
-        + xx * np.int64(12345)
-        + np.int64(seed)
-        + np.int64(salt)
-        + np.int64(0x9E3779B9)
-    ) & np.int64(0xFFFFFFFF)
-    keep = (mixed.astype(np.float64) / float(2**32)) >= float(dropout)
-    return np.ascontiguousarray(cue * keep.astype(np.float32), dtype=np.float32)
+    seed = _wdl_seed(env) if 0.0 < dropout < 1.0 else 0
+    return project_cue(getattr(env, cue_name), dropout, seed, domain=cue_name)
 
 
 def wdl_visible_cue_map(env: Any, *, history: bool = False) -> np.ndarray:
@@ -2129,20 +2115,12 @@ def wdl_visible_cue_map(env: Any, *, history: bool = False) -> np.ndarray:
 
 
 def _wdl_delayed_hazard_observation_cue_map(env: Any, *, history: bool = False) -> np.ndarray:
-    """Apply the native v1 deterministic dropout transform before channel gating."""
+    """Project the same static spatial mask for current cues and history."""
     cfg = getattr(env, "cfg", None)
     field = "patch_delayed_hazard_prior_cue" if history else "patch_delayed_hazard_cue"
-    cue = np.nan_to_num(np.clip(np.asarray(getattr(env, field), dtype=np.float32), 0.0, 1.0))
     dropout = _bounded(getattr(cfg, "wdl_delayed_hazard_observation_dropout_rate", 0.0), default=0.0, lo=0.0, hi=1.0)
-    if dropout <= 0.0:
-        return np.ascontiguousarray(cue, dtype=np.float32)
-    if dropout >= 1.0:
-        return np.zeros(tuple(cue.shape), dtype=np.float32)
-    yy, xx = np.indices(tuple(cue.shape), dtype=np.int64)
-    seed = int(_wdl_seed(env)) & 0xFFFFFFFF
-    mixed = (yy * np.int64(1103515245) + xx * np.int64(12345) + np.int64(seed) + np.int64(0x9E3779B9)) & np.int64(0xFFFFFFFF)
-    keep = (mixed.astype(np.float64) / float(2**32)) >= float(dropout)
-    return np.ascontiguousarray(cue * keep.astype(np.float32), dtype=np.float32)
+    seed = _wdl_seed(env) if 0.0 < dropout < 1.0 else 0
+    return project_cue(getattr(env, field), dropout, seed)
 
 
 def _mem_max_delayed_choice_navigation_observation_maps(env: Any) -> tuple[np.ndarray, ...]:
@@ -2752,17 +2730,21 @@ def reset_prediction_demand_counters(env: Any) -> None:
 def reset_delayed_resource_waste_counters(env: Any) -> None:
     """Reset per-tick delayed consequence family diagnostics."""
     for prefix in ("delayed_resource_depletion", "delayed_crowding_waste"):
-        setattr(env, f"{prefix}_cue_cell_count_last", 0)
-        setattr(env, f"{prefix}_hidden_cell_count_last", 0)
-        setattr(env, f"{prefix}_active_cell_count_last", 0)
-        setattr(env, f"{prefix}_event_count_last", 0)
-        setattr(env, f"{prefix}_cue_without_active_count_last", 0)
-        setattr(env, f"{prefix}_active_without_prior_cue_count_last", 0)
-        setattr(env, f"{prefix}_cue_to_active_delay_sum_last", 0.0)
-        setattr(env, f"{prefix}_cue_to_active_delay_count_last", 0)
-        setattr(env, f"{prefix}_consequence_count_last", 0)
-        setattr(env, f"{prefix}_consequence_total_last", 0.0)
-        setattr(env, f"{prefix}_activated_event_ids_last", [])
+        _reset_memory_family_counters(env, prefix)
+
+
+def _reset_memory_family_counters(env: Any, prefix: str) -> None:
+    setattr(env, f"{prefix}_cue_cell_count_last", 0)
+    setattr(env, f"{prefix}_hidden_cell_count_last", 0)
+    setattr(env, f"{prefix}_active_cell_count_last", 0)
+    setattr(env, f"{prefix}_event_count_last", 0)
+    setattr(env, f"{prefix}_cue_without_active_count_last", 0)
+    setattr(env, f"{prefix}_active_without_prior_cue_count_last", 0)
+    setattr(env, f"{prefix}_cue_to_active_delay_sum_last", 0.0)
+    setattr(env, f"{prefix}_cue_to_active_delay_count_last", 0)
+    setattr(env, f"{prefix}_consequence_count_last", 0)
+    setattr(env, f"{prefix}_consequence_total_last", 0.0)
+    setattr(env, f"{prefix}_activated_event_ids_last", [])
 
 
 def reset_mem_max_delayed_choice_counters(env: Any) -> None:
@@ -2846,14 +2828,25 @@ def _wdl_int(cfg: Any, name: str, default: int, *, lo: int = 0, hi: int | None =
 
 def _wdl_seed(env: Any) -> int:
     try:
-        return int(getattr(env, "base_seed"))
-    except Exception:
+        return int(env.base_seed)
+    except (AttributeError, TypeError, ValueError, OverflowError):
         pass
+    fallback = getattr(env, "_wdl_fallback_seed_v2", None)
+    if fallback is not None:
+        return int(fallback)
     try:
-        state = getattr(getattr(env, "rng", None), "bit_generator", None).state
-        return int(abs(hash(str(state))) % (2**31 - 1))
-    except Exception:
+        state = env.rng.bit_generator.state
+    except AttributeError:
         return 0
+    # Draw nothing. Canonicalize arrays in generators such as MT19937 and
+    # cache the initial fallback, so later draws cannot move a site's mask.
+    material = json.dumps(
+        state, sort_keys=True, separators=(",", ":"), allow_nan=False,
+        default=lambda value: value.tolist(),
+    ).encode("ascii")
+    seed = int.from_bytes(hashlib.sha256(material).digest()[:8], "big") & ((1 << 63) - 1)
+    env._wdl_fallback_seed_v2 = seed
+    return seed
 
 
 def _stable_wdl_event_coord(env: Any, event_index: int) -> tuple[int, int, int]:
@@ -2905,6 +2898,12 @@ def _wdl_event_mask(shape: tuple[int, int], y: int, x: int, radius: int) -> np.n
     return mask
 
 
+def _check_delayed_event_clock(age: np.ndarray, lifetime: int) -> None:
+    limit = np.iinfo(np.int32).max
+    if lifetime >= limit or np.any((age < 0) | (age == limit)):
+        raise ValueError("delayed event age or lifetime cannot advance in int32")
+
+
 def apply_wdl_delayed_hazard_step(env: Any, abs_step: int) -> Dict[str, float]:
     """Advance the WDL-1 delayed-hazard substrate for one tick."""
     cfg = getattr(env, "cfg", None)
@@ -2930,6 +2929,7 @@ def apply_wdl_delayed_hazard_step(env: Any, abs_step: int) -> Dict[str, float]:
     cue_enabled = bool(getattr(cfg, "wdl_delayed_hazard_cue_enable", True))
 
     # Progress existing cells first so a newly scheduled cue starts at age 0.
+    _check_delayed_event_clock(age, delay + active_duration)
     occupied = timer >= 0
     age[occupied] += np.int32(1)
     timer[occupied] -= np.int32(1)
@@ -3012,9 +3012,12 @@ def apply_prediction_demand_step(env: Any, abs_step: int) -> Dict[str, float]:
     period = _wdl_int(cfg, "prediction_demand_event_period_steps", 18, lo=delay_max + active_duration + 1)
     strength = _bounded(getattr(cfg, "prediction_demand_transition_strength", 0.35), default=0.35, lo=0.0, hi=1.0)
 
+    _check_delayed_event_clock(age, delay_max + active_duration)
     occupied = timer >= 0
     age[occupied] += np.int32(1)
-    timer[occupied] -= np.int32(1)
+    # For prediction events the timer counts down to activation, unlike
+    # the hazard timer. Only retirement may release the occupied site.
+    timer[timer > 0] -= np.int32(1)
     cue[:, :] = 0.0
     active[:, :] = 0.0
     intensity[:, :] = 0.0
@@ -3221,6 +3224,7 @@ def _memory_family_state_step(
     )
     once = np.asarray(getattr(env, once_name), dtype=np.int8)
 
+    _reset_memory_family_counters(env, prefix)
     delay = _wdl_int(cfg, delay_name, 8, lo=1)
     cue_duration = _wdl_int(cfg, cue_duration_name, 4, lo=1, hi=delay)
     active_duration = _wdl_int(cfg, active_duration_name, 6, lo=1)
@@ -3228,6 +3232,7 @@ def _memory_family_state_step(
     period = _wdl_int(cfg, period_name, 20, lo=delay + active_duration + 1)
     family_intensity = _bounded(getattr(cfg, intensity_name, intensity_default), default=intensity_default, lo=0.0)
 
+    _check_delayed_event_clock(age, delay + active_duration)
     occupied = timer >= 0
     age[occupied] += np.int32(1)
     timer[occupied] -= np.int32(1)
@@ -3283,7 +3288,7 @@ def _memory_family_state_step(
                     event_id = 0
             if bool(np.any(mask)):
                 cue[mask] = np.float32(1.0)
-                timer[mask] = np.int32(delay)
+                timer[mask] = np.int32(delay + active_duration)
                 active[mask] = np.float32(0.0)
                 intensity[mask] = np.float32(family_intensity)
                 age[mask] = np.int32(0)
@@ -3491,6 +3496,7 @@ def apply_mem_max_delayed_choice_step(env: Any, abs_step: int) -> Dict[str, floa
     delay = int(cue_steps + hidden_steps)
     period = _wdl_int(cfg, "mem_max_delayed_choice_event_period_steps", 16, lo=delay + active_steps + 1)
 
+    _check_delayed_event_clock(age, delay + active_steps)
     occupied = timer >= 0
     age[occupied] += np.int32(1)
     timer[occupied] -= np.int32(1)
@@ -3582,7 +3588,7 @@ def apply_mem_max_delayed_choice_step(env: Any, abs_step: int) -> Dict[str, floa
             target_cells = np.zeros(shape, dtype=bool)
             target_cells[ay, ax] = True
             target_cells[by, bx] = True
-            timer[target_cells] = np.int32(delay)
+            timer[target_cells] = np.int32(delay + active_steps)
             age[target_cells] = np.int32(0)
             event_ids[target_cells] = np.int64(event_id)
             correct[target_cells] = np.int8(correct_value)

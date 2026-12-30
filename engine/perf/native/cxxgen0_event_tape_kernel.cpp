@@ -22,7 +22,8 @@ extern "C" int cxxgen0_build_event_tape_v1(
         !out_event_type || !out_tick || !out_agent_index || !out_value0 || !out_value1 || !out_rows || !out_summary) {
         return 1;
     }
-    if (ticks < 0 || agents < 0 || max_rows <= 0) {
+    if (ticks < 0 || agents < 0 || max_rows <= 0 || ticks > INT32_MAX || agents > INT32_MAX
+        || (agents && ticks > INT64_MAX / 4 / agents)) {
         return 2;
     }
 

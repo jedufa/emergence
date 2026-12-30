@@ -16,6 +16,23 @@ static_assert(kStatusOk == 0);
 static_assert(kStatusCapacityExceeded == 1);
 static_assert(kStatusInvalidSemantics == 2);
 
+// Both planners can encounter zero fertility and reject conception or
+// gestation. Reservation, event validation and staged writes must agree.
+__host__ __device__ constexpr bool emits_failed_birth_event_v2(
+    const int32_t reason
+) {
+    return (reason >= 1 && reason <= 3) || (reason >= 5 && reason <= 6);
+}
+
+__host__ __device__ constexpr bool is_non_event_reason_v2(
+    const int32_t reason,
+    const bool requires_mate
+) {
+    return reason == 4 || (reason >= 7 && reason <= 9)
+        || (requires_mate && reason >= 10 && reason <= 12);
+}
+
+
 // All pointers are offset to one simulation cell. Authoritative identity is
 // read-only and describes the state before birth identity commit.
 struct FlatOrdinaryBirthEventIdentityStateV2 {
@@ -184,14 +201,11 @@ preflight_ordinary_birth_events_external_scratch_v2(
             ++success_ordinal;
             continue;
         }
-        if (
-            (reason >= 1 && reason <= 3)
-            || (reason >= 5 && reason <= 6)
-        ) {
+        if (emits_failed_birth_event_v2(reason)) {
             ++required_rows;
             continue;
         }
-        if (reason == 4 || (reason >= 7 && reason <= 11)) {
+        if (reason == 4 || (reason >= 7 && reason <= 12)) {
             continue;
         }
         scratch_status = kStatusInvalidSemantics;

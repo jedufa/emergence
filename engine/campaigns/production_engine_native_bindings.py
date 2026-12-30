@@ -6,6 +6,7 @@ It contains no campaign matrix and exposes no execution-provider identity.
 
 from __future__ import annotations
 
+import sys
 import time
 
 from dataclasses import dataclass, replace
@@ -545,6 +546,48 @@ def _turnover_count_authority_v1(
     return _prepared_turnover_counts_v1(prepared), None
 
 
+def _wdl_damage(value: Any) -> float:
+    if type(value) not in (int, float) or not 0 <= value <= sys.float_info.max:
+        raise CampaignProviderError("wdl.damage_total must be finite and nonnegative")
+    return float(value)
+
+
+def _cpu_wdl_prefix(row: Mapping[str, Any]) -> tuple[int, int, int]:
+    """Recover the half-open generation interval from verified physical ticks."""
+
+    ticks = _strict_nonnegative_int_mapping_value_v1(row, "wdl_tick_count")
+    interval = _strict_nonnegative_int_mapping_value_v1(row, "wdl_ticks_per_generation")
+    terminal = _strict_nonnegative_int_mapping_value_v1(row, "generation")
+    if interval == 0 or ticks == 0 or ticks % interval or ticks // interval > terminal:
+        raise CampaignProviderError("CPU-native WDL prefix has incompatible tick counts")
+    start = terminal - ticks // interval
+    metrics = row.get("metrics")
+    if not isinstance(metrics, Mapping):
+        raise CampaignProviderError("CPU-native WDL prefix lacks metrics")
+    exposures = _strict_nonnegative_int_mapping_value_v1(metrics, "wdl.lethal_exposure_total")
+    damage = _wdl_damage(metrics.get("wdl.damage_total"))
+    if "generation_metrics" in row:
+        series = row["generation_metrics"]
+        if not isinstance(series, list) or len(series) != terminal - start:
+            raise CampaignProviderError("CPU-native WDL prefix lacks generation evidence")
+        observed_exposures = 0
+        observed_damage = 0.0
+        for expected, item in enumerate(series, start):
+            if (
+                not isinstance(item, Mapping)
+                or _strict_nonnegative_int_mapping_value_v1(item, "generation") != expected
+                or not isinstance(item.get("wdl"), Mapping)
+            ):
+                raise CampaignProviderError("CPU-native WDL prefix lacks generation evidence")
+            observed_exposures += _strict_nonnegative_int_mapping_value_v1(
+                item["wdl"], "lethal_exposure_count"
+            )
+            observed_damage += _wdl_damage(item["wdl"].get("damage_total"))
+        if observed_exposures != exposures or observed_damage != damage:
+            raise CampaignProviderError("CPU-native WDL prefix contradicts generation evidence")
+    return start, terminal, interval
+
+
 def _merge_native_cell_metric_snapshots_v1(
     prior_rows: Sequence[Mapping[str, Any]],
     projected_rows: Sequence[Mapping[str, Any]],
@@ -608,6 +651,17 @@ def _merge_native_cell_metric_snapshots_v1(
             raise CampaignProviderError(
                 "native terminal metric continuation identity is invalid"
             )
+        if "wdl_tick_count" in prior or "wdl_tick_count" in projected:
+            first, boundary, interval = _cpu_wdl_prefix(prior)
+            resume, terminal, next_interval = _cpu_wdl_prefix(projected)
+            if boundary != resume or interval != next_interval:
+                raise CampaignProviderError("CPU-native WDL continuation is not contiguous")
+            projected["wdl_tick_count"] = (terminal - first) * interval
+            _wdl_damage(prior["metrics"]["wdl.damage_total"] + projected["metrics"]["wdl.damage_total"])
+        if "owner_blockers" in prior or "owner_blockers" in projected:
+            projected["owner_blockers"] = list(dict.fromkeys(
+                [*prior.get("owner_blockers", ()), *projected.get("owner_blockers", ())]
+            ))
         prior_series = prior.get("generation_metrics")
         projected_series = projected.get("generation_metrics")
         if prior_series is None and projected_series is None:
@@ -675,6 +729,24 @@ def _merge_native_cell_metric_snapshots_v1(
             )
         successful_births = sum(birth_values)
         deaths = sum(death_values)
+        # Older CPU snapshots could retain nonzero terminal totals while
+        # omitting every WDL generation row. Do not lose that evidence on
+        # resume or infer a missing generation from its neighbors.
+        for segment in (prior, projected):
+            series = segment["generation_metrics"]
+            totals = segment.get("metrics", {})
+            if any("wdl" in row for row in generation_series) or (
+                totals.get("wdl.damage_total") or totals.get("wdl.lethal_exposure_total")
+            ):
+                if any(
+                    not isinstance(row.get("wdl"), Mapping)
+                    or "damage_total" not in row["wdl"]
+                    or "lethal_exposure_count" not in row["wdl"]
+                    for row in series
+                ):
+                    raise CampaignProviderError(
+                        "native WDL continuation lacks generation evidence"
+                    )
         terminal_metrics = dict(metrics)
         terminal_metrics.update(
             {
@@ -796,28 +868,67 @@ _PATCH_FIXED_CPU_CAPABILITY_MASK_V1: Final[Mapping[str, bool]] = {
     "patch": True,
     "churn": True,
 }
-_WDL_JUNGLE_FIXED_CPU_CAPABILITY_MASK_V1: Final[Mapping[str, bool]] = {
-    **_PATCH_FIXED_CPU_CAPABILITY_MASK_V1,
-    "wdl": True,
-    "wdl_storage": True,
-    "jungle": True,
-}
 
 
 def _cpu_capability_mask_for_runner_v1(runner: Any) -> Mapping[str, bool]:
     env_cfg = getattr(runner, "env_cfg", None)
     sim_cfg = getattr(runner, "sim_cfg", None)
-    if bool(getattr(env_cfg, "wdl_delayed_hazard_enable", False)) or bool(
-        getattr(env_cfg, "jungle_predator_pressure_enable", False)
-    ):
-        mask = dict(_WDL_JUNGLE_FIXED_CPU_CAPABILITY_MASK_V1)
-    else:
-        mask = dict(_PATCH_FIXED_CPU_CAPABILITY_MASK_V1)
-    if bool(getattr(sim_cfg, "genome_upgrade_v2_enable", False)):
+    mask = dict(_PATCH_FIXED_CPU_CAPABILITY_MASK_V1)
+    if getattr(env_cfg, "wdl_delayed_hazard_enable", False):
+        mask.update(wdl=True, wdl_storage=True)
+    if any(getattr(env_cfg, name, False) for name in (
+        "jungle_predator_pressure_enable",
+        "jungle_reproduction_emissions_enable",
+        "jungle_ecological_recovery_enable",
+    )):
+        mask["jungle"] = True
+    if getattr(sim_cfg, "genome_upgrade_v2_enable", False):
         mask["genome_v2"] = True
-    if bool(getattr(env_cfg, "eed_resource_impact_enable", False)):
+    if getattr(env_cfg, "eed_resource_impact_enable", False):
         mask["eed"] = True
     return mask
+
+
+def _check_cpu_patch_mechanics(metadata: Mapping[str, Any]) -> None:
+    if any(metadata.get(name) for name in (
+        "native_runtime_eed_execution_enable",
+        "eed_resource_impact_enable",
+        "genome_upgrade_v2_enable",
+        "reproduce_requires_mate",
+    )):
+        raise CampaignProviderError(
+            "CPU-native Patch execution lacks integrated mate-required "
+            "Genome V2 and EED mechanics"
+        )
+
+
+def _cpu_patch_wdl_metrics(
+    raw: Mapping[str, Any], metadata: Mapping[str, Any], generation: int, ticks: int
+) -> dict[str, int | float] | None:
+    # Each lifecycle microcycle calls the integrated Patch tick, including
+    # after extinction. Never run a second, disconnected damage pass.
+    if (
+        raw.get("hidden_fallback") is not False
+        or _strict_nonnegative_int_mapping_value_v1(raw, "generation_index") != generation
+        or _strict_nonnegative_int_mapping_value_v1(raw, "native_tick_loop_count") != ticks
+        or ticks < 1
+    ):
+        raise CampaignProviderError("CPU-native Patch generation or tick count differs")
+    expected = metadata.get("native_runtime_wdl_execution_enable", False)
+    if type(expected) is not bool or expected is not metadata.get("wdl_delayed_hazard_enable", False):
+        raise CampaignProviderError("CPU-native Patch WDL metadata contradicts execution")
+    if _strict_nonnegative_int_mapping_value_v1(raw, "wdl_delayed_hazard_enable") != int(expected):
+        raise CampaignProviderError("CPU-native Patch WDL execution flag differs")
+    count = _strict_nonnegative_int_mapping_value_v1(raw, "wdl_delayed_hazard_tick_count")
+    if count != (ticks if expected else 0):
+        raise CampaignProviderError("CPU-native Patch WDL tick count differs")
+    if not expected:
+        return None
+    lethal = _strict_nonnegative_int_mapping_value_v1(
+        raw, "wdl_delayed_hazard_lethal_exposure_count"
+    )
+    damage = _wdl_damage(raw.get("wdl_delayed_hazard_damage_total"))
+    return {"lethal_exposure_count": lethal, "damage_total": damage}
 
 
 def _patch_fixed_cpu_generation(projection: Mapping[str, Any]) -> int:
@@ -825,8 +936,8 @@ def _patch_fixed_cpu_generation(projection: Mapping[str, Any]) -> int:
     generation = metadata.get("generation") if isinstance(metadata, Mapping) else None
     if type(generation) is not int or generation < 0:
         raise CampaignProviderError("CPU-native Patch projection lacks generation")
-    tick = metadata.get("tick", 0)
-    if tick != 0:
+    tick = metadata.get("tick")
+    if type(tick) is not int or tick != 0:
         raise CampaignProviderError("CPU-native Patch projection is not at a boundary")
     return generation
 
@@ -1132,6 +1243,8 @@ def _patch_fixed_cpu_execute_adapter(
     owners = tuple(getattr(prepared, "owners", ()))
     if len(owners) != 1:
         raise CampaignProviderError("CPU-native Patch execution requires B1")
+    metadata = prepared.source_projections[0]["metadata"]
+    _check_cpu_patch_mechanics(metadata)
     owner = owners[0]
     initial_generation = int(prepared.initial_generation)
     ticks_per_generation = int(prepared.ticks_per_generation)
@@ -1157,6 +1270,7 @@ def _patch_fixed_cpu_execute_adapter(
             raise CampaignProviderError(
                 "CPU-native Patch owner did not prove no hidden fallback"
             )
+        _cpu_patch_wdl_metrics(raw, metadata, generation, ticks_per_generation)
         committed_birth_rows = _strict_nonnegative_int_mapping_value_v1(
             raw, "committed_birth_rows"
         )
@@ -1263,7 +1377,7 @@ def _patch_fixed_cpu_project_adapter(
     terminal_generation = direct_result.get("terminal_generation")
     if (
         len(projections) != len(cell_ids)
-        or type(completed) is not int
+        or type(completed) is not int or completed < 1
         or type(terminal_generation) is not int
     ):
         raise CampaignProviderError("CPU-native Patch result is malformed")
@@ -1275,9 +1389,26 @@ def _patch_fixed_cpu_project_adapter(
         or not all(isinstance(row, Mapping) for row in raw_results)
     ):
         raise CampaignProviderError("CPU-native Patch generation results are malformed")
+    if len(cell_ids) != 1 or len(prepared_adapter.source_projections) != 1:
+        raise CampaignProviderError("CPU-native Patch projection requires B1")
+    source = prepared_adapter.source_projections[0]
+    initial_generation = _patch_fixed_cpu_generation(source)
+    metadata = source["metadata"]
+    _check_cpu_patch_mechanics(metadata)
+    ticks = _strict_nonnegative_int_mapping_value_v1(metadata, "configured_steps_per_generation")
+    if (
+        terminal_generation != initial_generation + completed
+        or _patch_fixed_cpu_generation(projections[0]) != terminal_generation
+    ):
+        raise CampaignProviderError("CPU-native Patch projection skipped a generation")
     generation_rows: list[dict[str, Any]] = []
-    for raw in raw_results:
-        generation = _strict_nonnegative_int_mapping_value_v1(raw, "generation_index")
+    blockers: list[str] = []
+    for offset, raw in enumerate(raw_results):
+        generation = initial_generation + offset
+        wdl = _cpu_patch_wdl_metrics(raw, metadata, generation, ticks)
+        blocker = raw.get("blocker")
+        if blocker and blocker not in blockers:
+            blockers.append(str(blocker))
         ordinary_births = _strict_nonnegative_int_mapping_value_v1(
             raw, "committed_birth_rows"
         )
@@ -1288,6 +1419,8 @@ def _patch_fixed_cpu_project_adapter(
             "ordinary_birth_count": ordinary_births,
             "death_rows": _strict_nonnegative_int_mapping_value_v1(raw, "death_rows"),
         }
+        if wdl is not None:
+            generation_row["wdl"] = wdl
         turnover = raw.get("population_generation_turnover")
         if turnover is not None:
             if not isinstance(turnover, Mapping):
@@ -1306,11 +1439,13 @@ def _patch_fixed_cpu_project_adapter(
     )
     alive_total = sum(row["alive"] for row in generation_rows)
     wdl_lethal_exposures = sum(
-        int(row.get("wdl_delayed_hazard_lethal_exposure_count", 0)) for row in raw_results
+        row["wdl"]["lethal_exposure_count"] for row in generation_rows if "wdl" in row
     )
-    wdl_damage = sum(
-        float(row.get("wdl_delayed_hazard_damage_total", 0.0)) for row in raw_results
-    )
+    wdl_damage = _wdl_damage(sum(
+        row["wdl"]["damage_total"] for row in generation_rows if "wdl" in row
+    ))
+    if generation_rows[-1]["alive"] != int(projections[0]["tensors"]["alive_mask"].sum().item()):
+        raise CampaignProviderError("CPU-native Patch result disagrees with checkpoint population")
     rows = tuple(
         {
             "cell_id": cell_id,
@@ -1330,7 +1465,14 @@ def _patch_fixed_cpu_project_adapter(
                 "wdl.lethal_exposure_total": wdl_lethal_exposures,
                 "wdl.damage_total": wdl_damage,
             },
-            **({"generation_metrics": generation_rows} if reporting_enabled else {}),
+            "owner_blockers": blockers,
+            **({
+                "wdl_tick_count": completed * ticks,
+                "wdl_ticks_per_generation": ticks,
+            } if "wdl" in generation_rows[0] else {}),
+            **({"generation_metrics": generation_rows} if reporting_enabled else {
+                "reporting_influence": "forbidden", "raw_tick_arrays_retained": False
+            }),
         }
         for cell_id, projection in zip(cell_ids, projections, strict=True)
     )

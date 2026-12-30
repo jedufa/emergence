@@ -48,7 +48,9 @@ def test_birth_provenance_reconstructs_generic_child_genome_exactly() -> None:
     assert result["child_genome"]["policy"][0] == 23
     assert result["child_genome"]["policy"][112] == 27
     assert result["child_genome"]["policy"][1] == 127
-    assert result["mutation_origin_count"] == 3
+    assert result["mutation_attempt_count"] == len(result["attempted_alleles"]) == 3
+    assert result["mutation_origin_count"] == len(result["changed_alleles"]) == 2
+    assert all(change["delta"] for change in result["changed_alleles"])
     assert result["saturated_noop_count"] == 1
 
     negative_edge = reconstruct_compact_birth_genome_v1(
@@ -211,3 +213,25 @@ def test_sparse_dispatch_artifact_preserves_logical_world_ownership(
         assert hashlib.sha256(uncompressed).hexdigest() == receipt[
             f"{prefix}_uncompressed_sha256"
         ]
+
+
+def test_frontier_real_file_budget_and_disk_manifest_binding(tmp_path):
+    from engine.native_runtime.cuda_v2_compact_science_capture_v1 import compact_frontier_storage_bounds_v1
+    projection = _projection()
+    tensor = projection["tensor"]
+    tensor.random_(generator=torch.Generator().manual_seed(7))
+    projection["content_sha256"] = hashlib.sha256(tensor.numpy().tobytes()).hexdigest()
+    receipt = write_compact_science_checkpoint_frontier_v1(
+        tmp_path, active_metrics_projection=projection, absolute_tick=40,
+        native_world_control_set_sha256=CONTROL_SET,
+    )
+    gzip_bound, json_bound = compact_frontier_storage_bounds_v1(2)
+    assert (tmp_path / "active_agent_metrics_i64le.gz").stat().st_size <= gzip_bound
+    manifest = tmp_path / "manifest.json"
+    assert manifest.stat().st_size <= json_bound
+    manifest.write_text("{}")
+    with pytest.raises(CompactScienceCaptureError, match="manifest differs"):
+        load_compact_science_checkpoint_frontier_v1(
+            receipt, expected_root=tmp_path, expected_absolute_tick=40,
+            expected_world_uids=(101, 202), expected_native_world_control_set_sha256=CONTROL_SET,
+        )

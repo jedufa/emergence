@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, fields
 from hashlib import sha256
 from typing import Any
 
@@ -55,30 +55,34 @@ def capture_checkpoint(
     semantic_epoch: int = SEMANTIC_EPOCH,
     config_digest: str = "0" * 64,
 ) -> SemanticCheckpoint:
-    if len(world_uids) != len(next_entity_uid):
-        raise ValueError("world_uids and next_entity_uid must align")
-    return SemanticCheckpoint(
-        contract_identity=CONTRACT_IDENTITY,
-        contract_hash=CONTRACT_HASH,
-        twdmath_identity=TWDMATH_IDENTITY,
-        rng_namespace_key64=int(rng_namespace_key64),
-        semantic_epoch=int(semantic_epoch),
-        world_uids=tuple(int(value) for value in world_uids),
-        absolute_tick=int(absolute_tick),
-        next_entity_uid=tuple(int(value) for value in next_entity_uid),
-        config_digest=config_digest,
-    )
+    # Use the same admission checks on both sides of the wire. Converting
+    # first would quietly turn a boolean or fractional cursor into another ID.
+    return restore_checkpoint({
+        "contract_identity": CONTRACT_IDENTITY,
+        "contract_hash": CONTRACT_HASH,
+        "twdmath_identity": TWDMATH_IDENTITY,
+        "rng_namespace_key64": rng_namespace_key64,
+        "semantic_epoch": semantic_epoch,
+        "world_uids": world_uids,
+        "absolute_tick": absolute_tick,
+        "next_entity_uid": next_entity_uid,
+        "pending_work": "none",
+        "config_digest": config_digest,
+        "algorithm": "Philox4x32-10",
+    })
 
 
 def restore_checkpoint(payload: dict[str, Any] | SemanticCheckpoint) -> SemanticCheckpoint:
     document = payload.to_dict() if isinstance(payload, SemanticCheckpoint) else payload
+    if not isinstance(document, dict) or set(document) != {f.name for f in fields(SemanticCheckpoint)}:
+        raise ValueError("checkpoint RNG fields differ from the semantic contract")
     if document.get("pending_work") != "none":
         raise ValueError("checkpoint pending_work must be none")
     if (
         document.get("contract_hash") != CONTRACT_HASH
         or document.get("contract_identity") != CONTRACT_IDENTITY
         or document.get("twdmath_identity") != TWDMATH_IDENTITY
-        or document.get("algorithm", "Philox4x32-10") != "Philox4x32-10"
+        or document["algorithm"] != "Philox4x32-10"
     ):
         raise ValueError("checkpoint RNG contract identity does not match this runtime")
     for field, maximum in (
@@ -95,11 +99,14 @@ def restore_checkpoint(payload: dict[str, Any] | SemanticCheckpoint) -> Semantic
     cursors = document.get("next_entity_uid")
     if not isinstance(worlds, (tuple, list)) or not isinstance(cursors, (tuple, list)) or len(worlds) != len(cursors):
         raise ValueError("checkpoint world and entity cursor rows must align")
+    if not worlds:
+        raise ValueError("checkpoint must contain at least one world")
     if any(type(uid) is not int or not 0 <= uid < (1 << 32) for uid in worlds) or len(set(worlds)) != len(worlds):
         raise ValueError("checkpoint world identities must be unique uint32 values")
-    if any(type(uid) is not int or not 0 <= uid <= (1 << 48) for uid in cursors):
+    # One past the largest entity denotes an exhausted allocator.
+    if any(type(uid) is not int or not 1 <= uid <= (1 << 48) for uid in cursors):
         raise ValueError("checkpoint next entity identities are out of range")
-    config_digest = document.get("config_digest", "0" * 64)
+    config_digest = document["config_digest"]
     if not isinstance(config_digest, str) or len(config_digest) != 64 or any(
         char not in "0123456789abcdef" for char in config_digest
     ):
@@ -115,5 +122,5 @@ def restore_checkpoint(payload: dict[str, Any] | SemanticCheckpoint) -> Semantic
         next_entity_uid=tuple(int(value) for value in document["next_entity_uid"]),
         pending_work="none",
         config_digest=config_digest,
-        algorithm=str(document.get("algorithm") or "Philox4x32-10"),
+        algorithm=document["algorithm"],
     )

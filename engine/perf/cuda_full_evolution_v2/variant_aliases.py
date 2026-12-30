@@ -132,4 +132,8 @@ def cuda_full_evolution_v2_variant_presentation_v1(
     public_variant_name: str,
 ) -> CudaFullEvolutionV2VariantPresentationV1 | None:
     """Look up an exact human-facing alias without resolving contract input."""
+    # Historical campaign display name. B1024 is a logical campaign size,
+    # never permission to pack 1,024 worlds into one physical launch.
+    if public_variant_name == "b1024_candidate_gpuv2_shared":
+        public_variant_name = "w32x32p256c512_gpuv2_shared"
     return CUDA_FULL_EVOLUTION_V2_VARIANT_PRESENTATIONS_V1.get(public_variant_name)

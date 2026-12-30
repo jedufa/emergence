@@ -180,3 +180,14 @@ def test_polarch3_checkpoint_roundtrip_preserves_nonzero_dormant_block(tmp_path:
 
 def test_polarch3_family_order_is_fixed() -> None:
     assert FAMILY_HEAD_RESIDUAL_FAMILY_ORDER == ("movement", "gather", "rest", "attack")
+
+
+def test_zero_residual_step_has_no_effect_and_keeps_draws() -> None:
+    parent = _genome()
+    cfg = _cfg(genome=True, mutation=True, reporting=True)
+    cfg.policy_family_head_residual_mutation_step = 0.0
+    child = crossover_genome(parent, parent, CountingRandom(202), sim_cfg=cfg)
+    event = child._family_head_residual_reproduction_record["mutation_event"]
+    assert event["sampled_delta"] == 0.0
+    assert event["semantic_change"] is False
+    assert event["draw_budget"] == {"mutation.py": 2}

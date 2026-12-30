@@ -1029,26 +1029,23 @@ class LoopMixin:
                 # SafeBoundary step (6): ControlPlane.process_pending (Phase 2)
                 # -----------------------------
                 # SB-ORDER-01 / REPLAY-ORDER-01: do not reorder the boundary.
-                # We capture RNG snapshot pre-command (best-effort) and then apply
-                # pending commands at the boundary (no timestamps / no RNG draws).
+                # Capture before commands. A failed capture must never leave a
+                # previous generation's random state in the replay record.
+                t_control_plane0 = _perf_time(self)
+                next_gen = int(gen) + 1
                 try:
-                    t_control_plane0 = _perf_time(self)
-                    next_gen = int(gen) + 1
-                    try:
-                        from simulation.membership_trace import set_trace_context  # noqa: WPS433
-                        set_trace_context(gen=int(next_gen), phase="safeboundary.control_plane")
-                    except Exception:
-                        pass
-                    # (4) rng_snapshot_capture(next_gen) [pre-command]
-                    try:
-                        snap = None
-                        if getattr(self, "rng_manager", None) is not None:
-                            snap = self.rng_manager.capture_snapshot(generation_index=next_gen)
-                        if snap is not None:
-                            setattr(self, "_last_rng_snapshot_v2", snap)
-                            setattr(self, "_last_safe_boundary_next_gen", next_gen)
-                    except Exception:
-                        pass
+                    from simulation.membership_trace import set_trace_context  # noqa: WPS433
+                    set_trace_context(gen=int(next_gen), phase="safeboundary.control_plane")
+                except Exception:
+                    pass
+                self._last_rng_snapshot_v2 = None
+                if getattr(self, "rng_manager", None) is not None:
+                    snap = self.rng_manager.capture_snapshot(generation_index=next_gen)
+                    if not isinstance(snap, dict) or snap.get("generation_index") != next_gen:
+                        raise RuntimeError("SafeBoundary RNG snapshot has the wrong generation")
+                    self._last_rng_snapshot_v2 = snap
+                    self._last_safe_boundary_next_gen = next_gen
+                try:
                     # (5) SafeBoundaryContext_create(next_gen) [minimal dict for Phase 2]
                     sb_ctx = {
                         "schema_version": "safe_boundary_context_v1",
@@ -1347,20 +1344,17 @@ class LoopMixin:
                 # -----------------------------
                 # Phase 3: SafeBoundary hash log + Replay hook
                 # -----------------------------
-                try:
-                    t_boundary_hash0 = _perf_time(self)
-                    next_gen = int(gen) + 1
-                    if bool(getattr(self.sim_cfg, "safeboundary_hash_log_enable", False)):
-                        hashes = compute_safeboundary_hashes(self)
-                        append_safeboundary_hash_log(self.run_dir, next_gen, hashes)
-                    # Replay hook (installed by simulation/replay_engine.py)
-                    rh = getattr(self, "_replay_hook", None)
-                    if callable(rh):
-                        rh(next_gen)
-                    _perf_add(self, buckets, "boundary_hash_replay_total", t_boundary_hash0)
-                except Exception:
-                    # Never crash the sim loop on hash tooling.
-                    pass
+                t_boundary_hash0 = _perf_time(self)
+                next_gen = int(gen) + 1
+                rh = getattr(self, "_replay_hook", None)
+                if callable(rh):
+                    # Never append a replay result to its own reference log.
+                    # Verification exceptions must escape the production loop.
+                    rh(next_gen)
+                elif bool(getattr(self.sim_cfg, "safeboundary_hash_log_enable", False)):
+                    hashes = compute_safeboundary_hashes(self)
+                    append_safeboundary_hash_log(self.run_dir, next_gen, hashes)
+                _perf_add(self, buckets, "boundary_hash_replay_total", t_boundary_hash0)
 
                 # -----------------------------
                 # Phase 3: Optional boundary-state dumps (targeted)

@@ -4,6 +4,7 @@
 #include <c10/cuda/CUDAGuard.h>
 #include <cuda.h>
 #include <cuda_runtime.h>
+#include <math_constants.h>
 
 #include <cstdint>
 #include <limits>
@@ -85,6 +86,29 @@ __global__ void density_counts_kernel(
     }
 }
 
+// A malformed active row must never index a slot or adjacent world.
+// The observation ABI has no status plane. Invalidate the entire output row.
+__device__ __forceinline__ bool observation_row_ready(
+    const int64_t row, const int64_t capacity, const int64_t* count,
+    const int32_t* slots, const int32_t* positions,
+    const int64_t slot_count, const int64_t position_count,
+    const int32_t* py, const int32_t* px, const int64_t height, const int64_t width,
+    const int64_t columns, float* row_out
+) {
+    const int64_t active = count == nullptr ? capacity : *count;
+    if (active >= 0 && active <= capacity) {
+        if (row >= active) return false;
+        const int32_t slot = *slots;
+        const int32_t pos = *positions;
+        if (slot >= 0 && slot < slot_count && pos >= 0 && pos < position_count
+            && py[pos] >= 0 && py[pos] < height && px[pos] >= 0 && px[pos] < width) {
+            return true;
+        }
+    }
+    for (int64_t col = 0; col < columns; ++col) row_out[col] = CUDART_NAN_F;
+    return false;
+}
+
 __global__ void patch_observation_kernel(
     const int32_t* __restrict__ agent_ids,
     const int32_t* __restrict__ slots,
@@ -104,6 +128,8 @@ __global__ void patch_observation_kernel(
     const float* __restrict__ density,
     float* __restrict__ out,
     const int64_t capacity,
+    const int64_t slot_count,
+    const int64_t position_count,
     const int64_t* __restrict__ active_count,
     const int64_t height,
     const int64_t width,
@@ -119,7 +145,11 @@ __global__ void patch_observation_kernel(
     const float patch_movement_cost_max
 ) {
     const int64_t row = static_cast<int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
-    if (row >= bounded_active_count_cuda(active_count, capacity)) {
+    if (row >= capacity) return;
+    const int64_t columns = 8 * (2 * view_radius + 1) * (2 * view_radius + 1) + 2;
+    if (!observation_row_ready(row, capacity, active_count, slots + row, position_indices + row,
+            slot_count, position_count, agent_pos_y, agent_pos_x, height, width, columns,
+            out + row * columns)) {
         return;
     }
     const int64_t k = 2 * view_radius + 1;
@@ -156,7 +186,7 @@ __global__ void patch_observation_kernel(
                 shelter = clamp01_cuda(patch_shelter[idx]);
                 scent_norm = safe_norm_cuda(patch_scent[idx], patch_scent_max);
                 waste_norm = safe_norm_cuda(patch_waste[idx], patch_waste_max);
-                density_norm = patch_density_normalize ? clamp01_cuda(density[idx]) : safe_norm_cuda(density[idx], density_denom);
+                density_norm = safe_norm_cuda(density[idx], density_denom);
                 if (move_span > 0.0f) {
                     movement_norm = clamp01_cuda((patch_movement_cost[idx] - patch_movement_cost_min) / move_span);
                 }
@@ -187,6 +217,8 @@ __global__ void flat_observation_kernel(
     const float* __restrict__ health_by_slot,
     float* __restrict__ out,
     const int64_t capacity,
+    const int64_t slot_count,
+    const int64_t position_count,
     const int64_t* __restrict__ active_count,
     const int64_t height,
     const int64_t width,
@@ -195,7 +227,11 @@ __global__ void flat_observation_kernel(
     const float start_health
 ) {
     const int64_t row = static_cast<int64_t>(blockIdx.x) * blockDim.x + threadIdx.x;
-    if (row >= bounded_active_count_cuda(active_count, capacity)) {
+    if (row >= capacity) return;
+    const int64_t columns = 1 * (2 * view_radius + 1) * (2 * view_radius + 1) + 2;
+    if (!observation_row_ready(row, capacity, active_count, slots + row, position_indices + row,
+            slot_count, position_count, agent_pos_y, agent_pos_x, height, width, columns,
+            out + row * columns)) {
         return;
     }
     const int32_t slot = slots[row];
@@ -288,7 +324,10 @@ __global__ void flat_observation_batched_kernel(
     }
     const int64_t cell = flat_row / capacity;
     const int64_t row = flat_row - cell * capacity;
-    if (row >= bounded_active_count_cuda(active_count + cell, capacity)) {
+    const int64_t columns = 1 * (2 * view_radius + 1) * (2 * view_radius + 1) + 2;
+    if (!observation_row_ready(row, capacity, active_count + cell, slots + flat_row,
+            slots + flat_row, capacity, capacity, agent_pos_y + cell * capacity,
+            agent_pos_x + cell * capacity, height, width, columns, out + flat_row * columns)) {
         return;
     }
     const int32_t slot = slots[flat_row];
@@ -361,7 +400,10 @@ __global__ void patch_observation_batched_kernel(
     }
     const int64_t cell = flat_row / capacity;
     const int64_t row = flat_row - cell * capacity;
-    if (row >= bounded_active_count_cuda(active_count + cell, capacity)) {
+    const int64_t columns = 8 * (2 * view_radius + 1) * (2 * view_radius + 1) + 2;
+    if (!observation_row_ready(row, capacity, active_count + cell, slots + flat_row,
+            slots + flat_row, capacity, capacity, agent_pos_y + cell * capacity,
+            agent_pos_x + cell * capacity, height, width, columns, out + flat_row * columns)) {
         return;
     }
     const int32_t slot = slots[flat_row];
@@ -403,9 +445,7 @@ __global__ void patch_observation_batched_kernel(
                 shelter = clamp01_cuda(patch_shelter[index]);
                 scent_norm = safe_norm_cuda(patch_scent[index], patch_scent_max);
                 waste_norm = safe_norm_cuda(patch_waste[index], patch_waste_max);
-                density_norm = patch_density_normalize
-                    ? clamp01_cuda(density[index])
-                    : safe_norm_cuda(density[index], density_denom);
+                density_norm = safe_norm_cuda(density[index], density_denom);
                 if (move_span > 0.0f) {
                     movement_norm = clamp01_cuda(
                         (patch_movement_cost[index] - patch_movement_cost_min)
@@ -427,6 +467,68 @@ __global__ void patch_observation_batched_kernel(
     row_out[channel_count * local_size] = energy_by_slot[slot_index] / max_energy;
     row_out[channel_count * local_size + 1] = health_by_slot[slot_index] / start_health;
     (void)agent_ids;
+}
+
+void check_cuda_grid(const torch::Tensor& grid) {
+    TORCH_CHECK(grid.numel() > 0 && grid.size(-2) <= INT32_MAX && grid.size(-1) <= INT32_MAX
+        && grid.numel() <= static_cast<int64_t>(INT32_MAX) * 128,
+        "empty grid or unsupported CUDA launch extent");
+}
+
+void check_observation_extent(
+    const torch::Tensor& ids, const torch::Tensor& grid, int64_t radius,
+    int64_t density_radius, int64_t channels
+) {
+    check_cuda_grid(grid);
+    TORCH_CHECK(ids.numel() <= static_cast<int64_t>(INT32_MAX) * 128
+        && radius >= 0 && radius <= INT32_MAX / 2
+        && density_radius >= 0 && density_radius <= INT32_MAX / 2,
+        "unsupported observation dimensions");
+    const int64_t side = 2 * radius + 1;
+    const int64_t max_row = INT64_MAX / sizeof(float) / (ids.numel() ? ids.numel() : 1);
+    TORCH_CHECK(side <= (max_row - 2) / channels / side, "observation frame too large");
+}
+
+// Keep invalid lookups local to their own world and report them as an invalid
+// slot on device. No metadata or count is copied back during graph execution.
+torch::Tensor lookup_slots(const torch::Tensor& mapping, const torch::Tensor& ids) {
+    TORCH_CHECK(mapping.size(-1) > 0 || ids.numel() == 0, "missing id-to-slot map");
+    auto valid = (ids >= 0) & (ids <= INT32_MAX) & (ids < mapping.size(-1));
+    auto safe = torch::where(valid, ids, torch::zeros_like(ids));
+    auto result = mapping.gather(-1, safe);
+    return torch::where(valid, result, torch::full_like(result, -1)).contiguous();
+}
+
+torch::Tensor checked_ids(const torch::Tensor& ids) {
+    return torch::where((ids >= 0) & (ids <= INT32_MAX), ids, torch::full_like(ids, -1))
+        .to(torch::kInt32).contiguous();
+}
+
+void check_scripted_layout(
+    const torch::Tensor& ids, const torch::Tensor& actions, const torch::Tensor& py,
+    const torch::Tensor& px, const torch::Tensor& grid, const torch::Tensor& food,
+    const torch::Tensor& amount, const torch::Tensor& scent, const torch::Tensor& waste,
+    const torch::Tensor& cost, const torch::Tensor& energy, const torch::Tensor& health,
+    const std::vector<torch::Tensor>& controls
+) {
+    check_cuda_grid(grid);
+    TORCH_CHECK(py.dim() == 1 && px.sizes() == py.sizes() && energy.dim() == 1,
+        "expected aligned one-dimensional position and state banks");
+    TORCH_CHECK(ids.numel() <= INT32_MAX && actions.size(0) <= INT32_MAX
+        && (ids.numel() == 0 || actions.size(0) <= INT32_MAX / ids.numel()),
+        "scripted action counters exceed int32");
+    std::vector<torch::Tensor> seen{ids, actions, cost, health};
+    seen.insert(seen.end(), controls.begin(), controls.end());
+    for (const auto& dst : {py, px, grid, food, amount, scent, waste, energy}) {
+        TORCH_CHECK(!dst.requires_grad(), "mutable state must not require gradients");
+        const auto start = reinterpret_cast<std::uintptr_t>(dst.data_ptr());
+        for (const auto& src : seen) {
+            const auto prior = reinterpret_cast<std::uintptr_t>(src.data_ptr());
+            TORCH_CHECK(start + dst.nbytes() <= prior || prior + src.nbytes() <= start,
+                "overlapping mutable scripted action state");
+        }
+        seen.push_back(dst);
+    }
 }
 
 void check_cuda_tensor(const torch::Tensor& tensor, const char* name) {
@@ -463,6 +565,7 @@ torch::Tensor cxxbackbone8r_patch_observation_frame_cuda_v1(
     const double patch_movement_cost_min,
     const double patch_movement_cost_max
 ) {
+    c10::cuda::CUDAGuard device_guard(agent_ids.device());
     check_cuda_tensor(agent_ids, "agent_ids");
     check_cuda_tensor(slots, "slots");
     check_cuda_tensor(agent_pos_y, "agent_pos_y");
@@ -499,7 +602,18 @@ torch::Tensor cxxbackbone8r_patch_observation_frame_cuda_v1(
     TORCH_CHECK(patch_waste.sizes() == agent_grid.sizes(), "patch_waste must align to grid");
     TORCH_CHECK(patch_movement_cost.sizes() == agent_grid.sizes(), "patch_movement_cost must align to grid");
 
+    for (const auto& input : {slots, agent_pos_y, agent_pos_x, agent_grid, food_grid,
+            energy_by_slot, health_by_slot, patch_food_amount, patch_cover, patch_shelter,
+            patch_scent, patch_waste, patch_movement_cost}) {
+        TORCH_CHECK(input.device() == agent_ids.device(), "observation device mismatch");
+    }
+    TORCH_CHECK(agent_ids.dim() == 1 && slots.sizes() == agent_ids.sizes()
+        && agent_pos_y.dim() == 1 && agent_pos_x.sizes() == agent_pos_y.sizes()
+        && energy_by_slot.dim() == 1 && health_by_slot.sizes() == energy_by_slot.sizes(),
+        "expected one-dimensional observation banks");
     const int64_t n = agent_ids.size(0);
+    check_observation_extent(agent_ids, agent_grid, view_radius,
+        patch_density_radius, 8);
     const int64_t radius = max_i64(0, view_radius);
     const int64_t k = 2 * radius + 1;
     const int64_t local_size = k * k;
@@ -507,6 +621,7 @@ torch::Tensor cxxbackbone8r_patch_observation_frame_cuda_v1(
     const int64_t height = agent_grid.size(0);
     const int64_t width = agent_grid.size(1);
     auto out = torch::empty({n, channel_count * local_size + 2}, agent_ids.options().dtype(torch::kFloat32));
+    if (n == 0) return out;
     auto density = torch::zeros({height, width}, agent_ids.options().dtype(torch::kFloat32));
     auto position_indices = agent_ids.clone();
 
@@ -552,6 +667,8 @@ torch::Tensor cxxbackbone8r_patch_observation_frame_cuda_v1(
         density.data_ptr<float>(),
         out.data_ptr<float>(),
         n,
+        energy_by_slot.numel(),
+        agent_pos_y.numel(),
         nullptr,
         height,
         width,
@@ -598,6 +715,7 @@ torch::Tensor eiel_cuda_owner_observation_frame_v1(
     const double patch_movement_cost_min,
     const double patch_movement_cost_max
 ) {
+    c10::cuda::CUDAGuard device_guard(agent_ids_by_alive_order.device());
     for (const auto& named : std::vector<std::pair<const char*, torch::Tensor>>{
              {"agent_ids_by_alive_order", agent_ids_by_alive_order},
              {"agent_id_to_slot", agent_id_to_slot},
@@ -637,9 +755,12 @@ torch::Tensor eiel_cuda_owner_observation_frame_v1(
         TORCH_CHECK(tensor.sizes() == agent_grid.sizes(), "Patch observation grids must align to agent_grid");
     }
 
-    auto slots = agent_id_to_slot.index_select(0, agent_ids_by_alive_order).contiguous();
-    auto agent_ids = agent_ids_by_alive_order.to(torch::kInt32).contiguous();
+    auto slots = lookup_slots(agent_id_to_slot, agent_ids_by_alive_order);
+    auto agent_ids = checked_ids(agent_ids_by_alive_order);
     const int64_t n = agent_ids.size(0);
+    TORCH_CHECK(energy.dim() == 1, "expected 1D slot bank");
+    check_observation_extent(agent_ids_by_alive_order, agent_grid, view_radius,
+        patch_density_radius, patch_enabled ? 8 : 1);
     const int64_t radius = max_i64(0, view_radius);
     const int64_t side = 2 * radius + 1;
     const int64_t local_size = side * side;
@@ -666,6 +787,8 @@ torch::Tensor eiel_cuda_owner_observation_frame_v1(
             health.data_ptr<float>(),
             out.data_ptr<float>(),
             n,
+            energy.numel(),
+            pos_y.numel(),
             nullptr,
             height,
             width,
@@ -716,6 +839,8 @@ torch::Tensor eiel_cuda_owner_observation_frame_v1(
         density.data_ptr<float>(),
         out.data_ptr<float>(),
         n,
+        energy.numel(),
+        pos_y.numel(),
         nullptr,
         height,
         width,
@@ -763,6 +888,7 @@ torch::Tensor eiel_cuda_owner_observation_frame_counted_v1(
     const double patch_movement_cost_min,
     const double patch_movement_cost_max
 ) {
+    c10::cuda::CUDAGuard device_guard(agent_ids_by_alive_order.device());
     for (const auto& named : std::vector<std::pair<const char*, torch::Tensor>>{
              {"agent_ids_by_alive_order", agent_ids_by_alive_order},
              {"active_count", active_count},
@@ -815,9 +941,12 @@ torch::Tensor eiel_cuda_owner_observation_frame_counted_v1(
         agent_ids_by_alive_order,
         torch::zeros_like(agent_ids_by_alive_order)
     ).contiguous();
-    auto slots = agent_id_to_slot.index_select(0, safe_agent_ids).contiguous();
+    auto slots = lookup_slots(agent_id_to_slot, safe_agent_ids);
     slots = torch::where(active_mask, slots, torch::zeros_like(slots)).contiguous();
-    auto agent_ids = safe_agent_ids.to(torch::kInt32).contiguous();
+    auto agent_ids = checked_ids(safe_agent_ids);
+    TORCH_CHECK(energy.dim() == 1, "expected 1D slot bank");
+    check_observation_extent(agent_ids_by_alive_order, agent_grid, view_radius,
+        patch_density_radius, patch_enabled ? 8 : 1);
     const int64_t radius = max_i64(0, view_radius);
     const int64_t side = 2 * radius + 1;
     const int64_t local_size = side * side;
@@ -844,6 +973,8 @@ torch::Tensor eiel_cuda_owner_observation_frame_counted_v1(
             health.data_ptr<float>(),
             out.data_ptr<float>(),
             capacity,
+            energy.numel(),
+            pos_y.numel(),
             active_count.data_ptr<int64_t>(),
             height,
             width,
@@ -894,6 +1025,8 @@ torch::Tensor eiel_cuda_owner_observation_frame_counted_v1(
         density.data_ptr<float>(),
         out.data_ptr<float>(),
         capacity,
+        energy.numel(),
+        pos_y.numel(),
         active_count.data_ptr<int64_t>(),
         height,
         width,
@@ -941,6 +1074,7 @@ torch::Tensor eiel_cuda_owner_observation_frame_slotted_v1(
     const double patch_movement_cost_min,
     const double patch_movement_cost_max
 ) {
+    c10::cuda::CUDAGuard device_guard(agent_ids_by_alive_order.device());
     for (const auto& named : std::vector<std::pair<const char*, torch::Tensor>>{
              {"agent_ids_by_alive_order", agent_ids_by_alive_order},
              {"active_slots_by_alive_order", active_slots_by_alive_order},
@@ -1029,11 +1163,14 @@ torch::Tensor eiel_cuda_owner_observation_frame_slotted_v1(
         torch::zeros_like(agent_ids_by_alive_order)
     ).contiguous();
     auto slots = torch::where(
-        active_mask,
+        active_mask & (safe_agent_ids >= 0) & (safe_agent_ids <= INT32_MAX),
         active_slots_by_alive_order,
-        torch::zeros_like(active_slots_by_alive_order)
+        torch::full_like(active_slots_by_alive_order, -1)
     ).contiguous();
-    auto agent_ids = safe_agent_ids.to(torch::kInt32).contiguous();
+    auto agent_ids = checked_ids(safe_agent_ids);
+    TORCH_CHECK(energy.dim() == 1, "expected 1D slot bank");
+    check_observation_extent(agent_ids_by_alive_order, agent_grid, view_radius,
+        patch_density_radius, patch_enabled ? 8 : 1);
     const int64_t radius = max_i64(0, view_radius);
     const int64_t side = 2 * radius + 1;
     const int64_t local_size = side * side;
@@ -1060,6 +1197,8 @@ torch::Tensor eiel_cuda_owner_observation_frame_slotted_v1(
             health.data_ptr<float>(),
             out.data_ptr<float>(),
             capacity,
+            energy.numel(),
+            pos_y.numel(),
             active_count.data_ptr<int64_t>(),
             height,
             width,
@@ -1112,6 +1251,8 @@ torch::Tensor eiel_cuda_owner_observation_frame_slotted_v1(
         density.data_ptr<float>(),
         out.data_ptr<float>(),
         capacity,
+        energy.numel(),
+        pos_y.numel(),
         active_count.data_ptr<int64_t>(),
         height,
         width,
@@ -1264,17 +1405,11 @@ torch::Tensor eiel_cuda_owner_observation_frame_batched_counted_v1(
         agent_ids_by_alive_order,
         torch::zeros_like(agent_ids_by_alive_order)
     ).contiguous();
-    const int64_t agent_id_capacity = agent_id_to_slot.size(1);
-    auto id_offsets = torch::arange(
-        cell_count,
-        agent_ids_by_alive_order.options()
-    ).reshape({cell_count, 1}) * agent_id_capacity;
-    auto global_agent_ids = (safe_agent_ids + id_offsets).reshape({-1});
-    auto slots = agent_id_to_slot.reshape({-1})
-        .index_select(0, global_agent_ids)
-        .reshape({cell_count, capacity});
+    auto slots = lookup_slots(agent_id_to_slot, safe_agent_ids);
     slots = torch::where(active_mask, slots, torch::zeros_like(slots)).contiguous();
-    auto agent_ids = safe_agent_ids.to(torch::kInt32).contiguous();
+    auto agent_ids = checked_ids(safe_agent_ids);
+    check_observation_extent(agent_ids_by_alive_order, agent_grid, view_radius,
+        patch_density_radius, patch_enabled ? 8 : 1);
     const int64_t radius = max_i64(0, view_radius);
     const int64_t side = 2 * radius + 1;
     const int64_t local_size = side * side;
@@ -1439,6 +1574,7 @@ __global__ void scripted_action_generation_kernel(
     const int64_t capacity,
     const int64_t* __restrict__ active_count,
     const int64_t action_width,
+    const int64_t position_count,
     const int64_t height,
     const int64_t width,
     const bool patch_enabled,
@@ -1464,8 +1600,31 @@ __global__ void scripted_action_generation_kernel(
     }
     const int64_t n = bounded_active_count_cuda(active_count, capacity);
 
+    // Reject invalid state before touching the world. The tick receipt remains
+    // negative and the floating metrics stay invalid on a rejected launch.
+    metrics_int[1] = -1;
+    for (int32_t i = 0; i < 6; ++i) metrics_float[i] = CUDART_NAN_F;
+    if (active_count != nullptr && *active_count != n) return;
     for (int64_t row = 0; row < n; ++row) {
-        died_mask[row] = false;
+        const auto state = state_indices[row];
+        const auto pos = position_indices[row];
+        if (agent_ids[row] < 0 || order[row] < 0 || order[row] >= n
+            || state < 0 || state >= action_width || pos < 0 || pos >= position_count
+            || pos_y[pos] < 0 || pos_y[pos] >= height || pos_x[pos] < 0 || pos_x[pos] >= width
+            || !isfinite(energies[state]) || !isfinite(healths[state])) return;
+        for (int64_t tick = 0; tick < ticks; ++tick) {
+            const int32_t action = actions[tick * action_width + state];
+            if (action < 0 || action > CUDA_ACT_ATTACK) return;
+        }
+    }
+    for (int64_t row = 0; row < n; ++row) {
+        const auto state = state_indices[row];
+        died_mask[row] = energies[state] <= 0.0f || healths[state] <= 0.0f;
+        if (died_mask[row]) {
+            const auto pos = position_indices[row];
+            auto& owner = agent_grid[static_cast<int64_t>(pos_y[pos]) * width + pos_x[pos]];
+            if (owner == agent_ids[row]) owner = -1;
+        }
         food_gained_total[row] = 0.0f;
         moved_count[row] = 0;
     }
@@ -1490,6 +1649,7 @@ __global__ void scripted_action_generation_kernel(
         // Order-sensitive occupancy is intentionally serialized by agent id.
         for (int64_t sorted_i = 0; sorted_i < n; ++sorted_i) {
             const int64_t row = order[sorted_i];
+            if (died_mask[row]) continue;
             const int32_t state_index = state_indices[row];
             const int32_t position_index = position_indices[row];
             const int32_t action = actions[tick * action_width + state_index];
@@ -1529,6 +1689,7 @@ __global__ void scripted_action_generation_kernel(
         if (patch_enabled) {
             for (int64_t sorted_i = 0; sorted_i < n; ++sorted_i) {
                 const int64_t row = order[sorted_i];
+                if (died_mask[row]) continue;
                 if (tick_moved[row] == 0) {
                     continue;
                 }
@@ -1549,6 +1710,7 @@ __global__ void scripted_action_generation_kernel(
 
         for (int64_t sorted_i = 0; sorted_i < n; ++sorted_i) {
             const int64_t row = order[sorted_i];
+            if (died_mask[row]) continue;
             const int32_t state_index = state_indices[row];
             if (actions[tick * action_width + state_index] != CUDA_ACT_GATHER) {
                 continue;
@@ -1598,6 +1760,7 @@ __global__ void scripted_action_generation_kernel(
 
         for (int64_t sorted_i = 0; sorted_i < n; ++sorted_i) {
             const int64_t row = order[sorted_i];
+            if (died_mask[row]) continue;
             const int32_t state_index = state_indices[row];
             const int32_t action = actions[tick * action_width + state_index];
             float cost = action_cost_cuda(
@@ -1632,6 +1795,11 @@ __global__ void scripted_action_generation_kernel(
             energies[state_index] = energy;
             food_gained_total[row] += tick_food_gained[row];
             died_mask[row] = energy <= 0.0f || healths[state_index] <= 0.0f;
+            if (died_mask[row]) {
+                const auto pos = position_indices[row];
+                auto& owner = agent_grid[static_cast<int64_t>(pos_y[pos]) * width + pos_x[pos]];
+                if (owner == agent_ids[row]) owner = -1;
+            }
         }
     }
 }
@@ -1669,6 +1837,7 @@ std::vector<torch::Tensor> eiel_cuda_scripted_action_generation_v1(
     const bool patch_movement_cost_apply_enable,
     const double patch_movement_cost_energy_scale
 ) {
+    c10::cuda::CUDAGuard device_guard(agent_ids.device());
     for (const auto& named : std::vector<std::pair<const char*, torch::Tensor>>{
              {"agent_ids", agent_ids},
              {"actions_by_tick_agent", actions_by_tick_agent},
@@ -1702,6 +1871,9 @@ std::vector<torch::Tensor> eiel_cuda_scripted_action_generation_v1(
         TORCH_CHECK(tensor.sizes() == agent_grid.sizes(), "Patch grids must align to agent_grid");
     }
 
+    check_scripted_layout(agent_ids, actions_by_tick_agent, agent_pos_y, agent_pos_x,
+        agent_grid, food_grid, patch_food_amount, patch_scent_emit_pending, patch_waste_emit_pending,
+        patch_movement_cost, energies, healths, {});
     auto order = torch::argsort(agent_ids.to(torch::kLong)).contiguous();
     auto state_indices = torch::arange(agent_ids.size(0), agent_ids.options().dtype(torch::kInt32));
     auto position_indices = agent_ids.clone();
@@ -1741,6 +1913,7 @@ std::vector<torch::Tensor> eiel_cuda_scripted_action_generation_v1(
         agent_ids.size(0),
         nullptr,
         actions_by_tick_agent.size(1),
+        agent_pos_y.numel(),
         agent_grid.size(0),
         agent_grid.size(1),
         patch_enabled,
@@ -1797,6 +1970,7 @@ std::vector<torch::Tensor> eiel_cuda_scripted_owner_action_generation_v1(
     const bool patch_movement_cost_apply_enable,
     const double patch_movement_cost_energy_scale
 ) {
+    c10::cuda::CUDAGuard device_guard(agent_ids_by_alive_order.device());
     for (const auto& named : std::vector<std::pair<const char*, torch::Tensor>>{
              {"agent_ids_by_alive_order", agent_ids_by_alive_order},
              {"agent_id_to_slot", agent_id_to_slot},
@@ -1840,8 +2014,11 @@ std::vector<torch::Tensor> eiel_cuda_scripted_owner_action_generation_v1(
         TORCH_CHECK(tensor.sizes() == agent_grid.sizes(), "Patch grids must align to agent_grid");
     }
 
-    auto agent_ids = agent_ids_by_alive_order.to(torch::kInt32).contiguous();
-    auto state_indices = agent_id_to_slot.index_select(0, agent_ids_by_alive_order).contiguous();
+    check_scripted_layout(agent_ids_by_alive_order, actions_by_tick_slot, pos_y, pos_x,
+        agent_grid, food_grid, patch_food_amount, patch_scent_emit_pending, patch_waste_emit_pending,
+        patch_movement_cost, energy, health, {agent_id_to_slot});
+    auto agent_ids = checked_ids(agent_ids_by_alive_order);
+    auto state_indices = lookup_slots(agent_id_to_slot, agent_ids_by_alive_order);
     auto position_indices = state_indices;
     auto order = torch::argsort(agent_ids_by_alive_order).contiguous();
     auto died_mask = torch::zeros(agent_ids.sizes(), agent_ids.options().dtype(torch::kBool));
@@ -1880,6 +2057,7 @@ std::vector<torch::Tensor> eiel_cuda_scripted_owner_action_generation_v1(
         agent_ids.size(0),
         nullptr,
         actions_by_tick_slot.size(1),
+        pos_y.numel(),
         agent_grid.size(0),
         agent_grid.size(1),
         patch_enabled,
@@ -1937,6 +2115,7 @@ std::vector<torch::Tensor> eiel_cuda_scripted_owner_action_generation_counted_v1
     const bool patch_movement_cost_apply_enable,
     const double patch_movement_cost_energy_scale
 ) {
+    c10::cuda::CUDAGuard device_guard(agent_ids_by_alive_order.device());
     for (const auto& named : std::vector<std::pair<const char*, torch::Tensor>>{
              {"agent_ids_by_alive_order", agent_ids_by_alive_order},
              {"active_count", active_count},
@@ -1985,6 +2164,9 @@ std::vector<torch::Tensor> eiel_cuda_scripted_owner_action_generation_counted_v1
         TORCH_CHECK(tensor.sizes() == agent_grid.sizes(), "Patch grids must align to agent_grid");
     }
 
+    check_scripted_layout(agent_ids_by_alive_order, actions_by_tick_slot, pos_y, pos_x,
+        agent_grid, food_grid, patch_food_amount, patch_scent_emit_pending, patch_waste_emit_pending,
+        patch_movement_cost, energy, health, {active_count, agent_id_to_slot});
     const int64_t capacity = agent_ids_by_alive_order.size(0);
     auto row_indices = torch::arange(capacity, agent_ids_by_alive_order.options());
     auto active_mask = row_indices < torch::clamp(active_count, 0, capacity);
@@ -1993,7 +2175,7 @@ std::vector<torch::Tensor> eiel_cuda_scripted_owner_action_generation_counted_v1
         agent_ids_by_alive_order,
         torch::zeros_like(agent_ids_by_alive_order)
     ).contiguous();
-    auto gathered_state_indices = agent_id_to_slot.index_select(0, safe_agent_ids_i64).contiguous();
+    auto gathered_state_indices = lookup_slots(agent_id_to_slot, safe_agent_ids_i64);
     auto safe_state_indices = torch::where(
         active_mask,
         gathered_state_indices,
@@ -2004,7 +2186,7 @@ std::vector<torch::Tensor> eiel_cuda_scripted_owner_action_generation_counted_v1
         gathered_state_indices,
         torch::full_like(gathered_state_indices, -1)
     ).contiguous();
-    auto agent_ids = safe_agent_ids_i64.to(torch::kInt32).contiguous();
+    auto agent_ids = checked_ids(safe_agent_ids_i64);
     auto inactive_sort_key = torch::full_like(agent_ids_by_alive_order, agent_id_to_slot.size(0));
     auto sort_key = torch::where(active_mask, agent_ids_by_alive_order, inactive_sort_key);
     auto order = torch::argsort(sort_key).contiguous();
@@ -2044,6 +2226,7 @@ std::vector<torch::Tensor> eiel_cuda_scripted_owner_action_generation_counted_v1
         capacity,
         active_count.data_ptr<int64_t>(),
         actions_by_tick_slot.size(1),
+        pos_y.numel(),
         agent_grid.size(0),
         agent_grid.size(1),
         patch_enabled,
@@ -2101,6 +2284,7 @@ std::vector<torch::Tensor> eiel_cuda_scripted_owner_action_generation_slotted_v1
     const bool patch_movement_cost_apply_enable,
     const double patch_movement_cost_energy_scale
 ) {
+    c10::cuda::CUDAGuard device_guard(agent_ids_by_alive_order.device());
     for (const auto& named : std::vector<std::pair<const char*, torch::Tensor>>{
              {"agent_ids_by_alive_order", agent_ids_by_alive_order},
              {"active_slots_by_alive_order", active_slots_by_alive_order},
@@ -2183,6 +2367,9 @@ std::vector<torch::Tensor> eiel_cuda_scripted_owner_action_generation_slotted_v1
         );
     }
 
+    check_scripted_layout(agent_ids_by_alive_order, actions_by_tick_slot, pos_y, pos_x,
+        agent_grid, food_grid, patch_food_amount, patch_scent_emit_pending, patch_waste_emit_pending,
+        patch_movement_cost, energy, health, {active_count, active_slots_by_alive_order});
     const int64_t capacity = agent_ids_by_alive_order.size(0);
     auto row_indices = torch::arange(capacity, agent_ids_by_alive_order.options());
     auto active_mask = row_indices < torch::clamp(active_count, 0, capacity);
@@ -2201,7 +2388,7 @@ std::vector<torch::Tensor> eiel_cuda_scripted_owner_action_generation_slotted_v1
         active_slots_by_alive_order,
         torch::full_like(active_slots_by_alive_order, -1)
     ).contiguous();
-    auto agent_ids = safe_agent_ids_i64.to(torch::kInt32).contiguous();
+    auto agent_ids = checked_ids(safe_agent_ids_i64);
     auto inactive_sort_key = torch::full_like(
         agent_ids_by_alive_order,
         std::numeric_limits<int64_t>::max()
@@ -2260,6 +2447,7 @@ std::vector<torch::Tensor> eiel_cuda_scripted_owner_action_generation_slotted_v1
         capacity,
         active_count.data_ptr<int64_t>(),
         actions_by_tick_slot.size(1),
+        pos_y.numel(),
         agent_grid.size(0),
         agent_grid.size(1),
         patch_enabled,

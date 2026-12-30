@@ -710,7 +710,7 @@ def _acs_workhorse_state(
         header[1] = tick
         header[4] = 0
         header[13] = 20_000 + world
-        header[14] = 4
+        header[14] = 5
         struct.pack_into("<32Q", raw, world * row_bytes, *header)
     return torch.frombuffer(raw, dtype=torch.uint8).clone().reshape(
         contract.B, row_bytes
@@ -721,7 +721,7 @@ def _acs_workhorse_metadata(**values: Any) -> dict[str, Any]:
     headers = values["state_headers"]
     tick = values["checkpoint_at_tick"]
     assert all(
-        header[1] == tick and header[4] == 0 and header[14] == 4
+        header[1] == tick and header[4] == 0 and header[14] == 5
         for header in headers
     )
     body = {

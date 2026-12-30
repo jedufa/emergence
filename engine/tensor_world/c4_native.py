@@ -133,7 +133,7 @@ class TensorWorldC4IdentityPreflightConfigV1:
             ("start_health", self.start_health, 0.0, float("inf")),
         )
         for name, value, lower, upper in numeric:
-            if not isinstance(value, (int, float)):
+            if type(value) not in (int, float):
                 raise TensorWorldContractError(f"C4 identity {name} must be numeric")
             value_f = float(value)
             if not torch.isfinite(torch.tensor(value_f)) or not lower <= value_f <= upper:
@@ -142,9 +142,9 @@ class TensorWorldC4IdentityPreflightConfigV1:
                 )
         for name in ("cooldown_steps", "generation", "tick"):
             value = getattr(self, name)
-            if type(value) is not int or value < 0:
+            if type(value) is not int or not 0 <= value <= 2**31 - 1:
                 raise TensorWorldContractError(
-                    f"C4 identity {name} must be a nonnegative int"
+                    f"C4 identity {name} must be a nonnegative int32"
                 )
 
 

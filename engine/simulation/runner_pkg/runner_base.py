@@ -131,7 +131,7 @@ from evolution.inheritance_registry_v1 import (
 from simulation.metrics import MetricsLogger, BehaviorLogger
 from simulation.metrics_pkg.noop_loggers import NoOpBehaviorLogger
 from simulation.runner_pkg.perf_writer import PerfBucketWriter
-from simulation.rng_manager import RNGManager
+from simulation.rng_manager import MUTATION_PY_U64, RNGManager
 from simulation.control_plane_pkg import ControlPlane
 from simulation.autopilot_pkg import PressureAutopilot
 from simulation.memory_action_window import MemoryActionWindowInstrumentation
@@ -363,7 +363,11 @@ class RunnerBase:
         # Phase 1: RNGManager authority
         # -----------------------------
         # All randomness must be routed through RNGManager (no RNG islands).
-        self.rng_manager = RNGManager(global_seed=int(getattr(sim_cfg, "seed", 0) or 0))
+        self.rng_manager = RNGManager(
+            global_seed=int(getattr(sim_cfg, "seed", 0) or 0),
+            mutation_py_derivation=getattr(sim_cfg, "mutation_py_derivation", MUTATION_PY_U64),
+        )
+        self.rng_manager.bind_seed_configuration(sim_cfg)
 
         # -----------------------------
         # Phase 2: ControlPlane (runtime interventions + WAL)
@@ -1103,13 +1107,19 @@ class RunnerBase:
         except Exception:
             pass
 
-    def resolve_developmental_expression_for_agent(self, agent: Any) -> Dict[str, Any]:
+    def inspect_developmental_expression(self, agent: Any) -> Dict[str, Any]:
+        """Resolve for observers without committing a stage transition or memoizing it."""
+        return self.resolve_developmental_expression_for_agent(agent, observe_only=True)
+
+    def resolve_developmental_expression_for_agent(
+        self, agent: Any, *, observe_only: bool = False
+    ) -> Dict[str, Any]:
         key = self._dev_expression_cache_key_for_agent(agent)
         aid, gidx, tidx, age = key
         st = getattr(agent, "stats", None)
         cached = self._dev_expr_cache.get(key)
         diag = getattr(self, "env_hotpath_expression_diagnostics", None)
-        if diag is not None:
+        if not observe_only and diag is not None:
             try:
                 diag.record_dev_expression_request(
                     agent_id=int(aid),
@@ -1122,6 +1132,8 @@ class RunnerBase:
             except Exception:
                 pass
         if isinstance(cached, dict):
+            if observe_only:
+                return cached
             if self._dev_effective_scalar_cache_enabled():
                 scalar_cache = getattr(self, "_dev_effective_scalar_cache", None)
                 if not isinstance(scalar_cache, dict):
@@ -1146,12 +1158,14 @@ class RunnerBase:
                 "lock_state_by_module_id": {},
                 "lock_events": [],
             }
+            if observe_only:
+                return out
             self._dev_expr_cache[key] = out
             if self._dev_effective_scalar_cache_enabled():
                 self._dev_effective_scalar_cache[key] = self._dev_effective_scalars_from_expression(agent, out)
             return out
 
-        stage_cached = self._dev_stage_cache_lookup(agent, g, age_steps=int(age))
+        stage_cached = None if observe_only else self._dev_stage_cache_lookup(agent, g, age_steps=int(age))
         if isinstance(stage_cached, dict):
             self._dev_expr_cache[key] = stage_cached
             if self._dev_effective_scalar_cache_enabled():
@@ -1207,7 +1221,7 @@ class RunnerBase:
             baseline_sig = str(getattr(st, "_dev_module_structure_signature", "") or "")
         current_sig = str(expr.get("module_structure_signature", "") or "")
 
-        if st is not None and not baseline_sig:
+        if not observe_only and st is not None and not baseline_sig:
             try:
                 setattr(st, "_dev_module_structure_signature", current_sig)
             except Exception:
@@ -1242,6 +1256,9 @@ class RunnerBase:
                     expr["lock_state_by_module_id"] = dict(prev_locks)
                 expr["lock_events"] = []
                 expr["lock_event_count"] = 0
+
+        if observe_only:
+            return expr
 
         if st is not None:
             prev_stage = str(getattr(st, "_dev_stage_id", "") or "")

@@ -401,6 +401,43 @@ def _canonical_bytes(value: Any) -> bytes:
     ).encode("ascii")
 
 
+class _PublishedFile(dict[str, Any]):
+    """Keep the original inode alive until a durable reader takes ownership."""
+
+    def __init__(self, path: Path, fields: dict[str, Any]) -> None:
+        super().__init__(fields)
+        self._path = path
+        flags = os.O_RDONLY | os.O_NONBLOCK | os.O_CLOEXEC | getattr(os, "O_NOFOLLOW", 0)
+        self._pin = os.fdopen(os.open(path, flags), "rb")
+        try:
+            self.verify()
+        except BaseException:
+            self.close()
+            raise
+
+    def verify(self) -> None:
+        for record in (os.fstat(self._pin.fileno()), os.lstat(self._path)):
+            if ((record.st_dev, record.st_ino) != (self["device"], self["inode"])
+                    or not stat.S_ISREG(record.st_mode) or record.st_nlink != 1
+                    or record.st_size != self["bytes"] or stat.S_IMODE(record.st_mode) != stat.S_IRUSR):
+                raise DirectSparseSustainedBenchmarkError("published evidence changed identity")
+
+    def verify_result(self) -> None:
+        self.verify()
+        content = _read_exact_descriptor_v2(self._pin.fileno(), self["bytes"])
+        if hashlib.sha256(content).hexdigest() != self["sha256"]:
+            raise DirectSparseSustainedBenchmarkError("published result changed content")
+        self.verify()
+
+    def discard(self) -> None:
+        current = os.fstat(self._pin.fileno())
+        if _unlink_exact_inode_v2(self._path, (current.st_dev, current.st_ino)):
+            _fsync_directory_v2(self._path.parent)
+
+    def close(self) -> None:
+        self._pin.close()
+
+
 def _publish_immutable_bytes(
     payload: bytes,
     *,
@@ -408,7 +445,7 @@ def _publish_immutable_bytes(
     temporary_name: str,
     expected_sha256: str | None = None,
     defer_content_verification_to_canonical_reopen: bool = False,
-) -> dict[str, Any]:
+) -> _PublishedFile:
     if expected_sha256 is not None and (
         len(expected_sha256) != 64
         or any(character not in "0123456789abcdef" for character in expected_sha256)
@@ -514,7 +551,7 @@ def _publish_immutable_bytes(
             raise DirectSparseSustainedBenchmarkError(
                 "published evidence changed during final verification"
             )
-        return {
+        return _PublishedFile(output, {
             "path": str(output.resolve()),
             "bytes": len(payload),
             "sha256": (
@@ -526,7 +563,7 @@ def _publish_immutable_bytes(
             "device": final_state.st_dev,
             "inode": final_state.st_ino,
             "link_count": final_state.st_nlink,
-        }
+        })
     except Exception:
         if output_linked:
             for identity in (created_identity, linked_identity):
@@ -574,19 +611,28 @@ def _publish_prepared_dispatch(
         expected_sha256=prepared.content_sha256,
         defer_content_verification_to_canonical_reopen=True,
     )
+    durable_envelope = None
     try:
         durable_envelope = open_verified_prepared_direct_sparse_durable_envelope_v3(
             prepared,
             durable_path=receipt["path"],
         )
+        receipt.verify()
+        binding = durable_envelope.binding()
+        if (binding["durable_device"], binding["durable_inode"]) != (
+            receipt["device"], receipt["inode"]
+        ):
+            raise DirectSparseSustainedBenchmarkError(
+                "durable envelope is a different publication"
+            )
+        return dict(receipt), durable_envelope
     except Exception:
-        removed = _unlink_exact_inode_v2(
-            Path(receipt["path"]), (int(receipt["device"]), int(receipt["inode"]))
-        )
-        if removed:
-            _fsync_directory_v2(output_directory)
+        if durable_envelope is not None:
+            durable_envelope.close()
+        receipt.discard()
         raise
-    return receipt, durable_envelope
+    finally:
+        receipt.close()
 
 
 def _aggregate_counters(rows: list[dict[str, int]]) -> dict[str, int]:
@@ -601,7 +647,7 @@ def _aggregate_counters(rows: list[dict[str, int]]) -> dict[str, int]:
 
 
 def _verify_result_bindings_or_remove_v2(
-    result_receipt: dict[str, Any],
+    result_receipt: _PublishedFile,
     *,
     runner_source: _BoundRunnerSourceV2,
     artifact_binding: _BoundArtifactManifestV2,
@@ -609,12 +655,12 @@ def _verify_result_bindings_or_remove_v2(
     try:
         runner_source.verify()
         artifact_binding.verify()
+        result_receipt.verify_result()
     except Exception:
-        _unlink_exact_inode_v2(
-            Path(result_receipt["path"]),
-            (int(result_receipt["device"]), int(result_receipt["inode"])),
-        )
+        result_receipt.discard()
         raise
+    finally:
+        result_receipt.close()
 
 
 def _run_direct_sparse_sustained_benchmark_bound(
@@ -726,13 +772,15 @@ def _run_direct_sparse_sustained_benchmark_bound(
             )
             receipt_elapsed = perf_counter() - receipt_started
         except Exception as exc:
-            if durable_envelope is not None:
-                durable_envelope.close()
-            if envelope is not None and _unlink_exact_inode_v2(
-                Path(envelope["path"]),
-                (int(envelope["device"]), int(envelope["inode"])),
-            ):
-                _fsync_directory_v2(output_directory)
+            try:
+                if envelope is not None and _unlink_exact_inode_v2(
+                    Path(envelope["path"]),
+                    (int(envelope["device"]), int(envelope["inode"])),
+                ):
+                    _fsync_directory_v2(output_directory)
+            finally:
+                if durable_envelope is not None:
+                    durable_envelope.close()
             try:
                 owner.reject_pending_sparse_event_drain_v3(
                     reason=(
@@ -752,7 +800,6 @@ def _run_direct_sparse_sustained_benchmark_bound(
             )
             acknowledgement_elapsed = perf_counter() - acknowledgement_started
         except Exception:
-            durable_envelope.close()
             if _unlink_exact_inode_v2(
                 Path(envelope["path"]),
                 (int(envelope["device"]), int(envelope["inode"])),

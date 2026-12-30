@@ -340,6 +340,30 @@ def migrate_legacy_population(
     return [diploid for diploid, _receipt in prepared], aggregate
 
 
+def validated_mutation_sigma_multiplier(value: object) -> float:
+    """Reject invalid sigma before either RNG route consumes meiosis draws."""
+    try:
+        multiplier = float(value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise DiploidInheritanceError("mutation_sigma_multiplier must be numeric") from exc
+    if not math.isfinite(multiplier) or multiplier < 0.0:
+        raise DiploidInheritanceError(
+            "mutation_sigma_multiplier must be finite and nonnegative"
+        )
+    return multiplier
+
+
+def validated_mutation_probability_multiplier(value: object) -> float:
+    """MUTRAD-1 only scales ordinary scalar mutation gates, up to 10×."""
+    try:
+        multiplier = float(value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise DiploidInheritanceError("mutation_probability_multiplier must be numeric") from exc
+    if not 1.0 <= multiplier <= 10.0:
+        raise DiploidInheritanceError("mutation_probability_multiplier must be in [1, 10]")
+    return multiplier
+
+
 def assemble_diploid_child(
     parent_a: Any,
     parent_b: Any,
@@ -348,7 +372,14 @@ def assemble_diploid_child(
     mutation_enabled: bool,
     resource_handling_enabled: bool,
     mutation_sigma_multiplier: float = 1.0,
+    mutation_probability_multiplier: float = 1.0,
 ) -> tuple[DiploidScalarGenomeV1, dict[str, float], dict[str, Any]]:
+    mutation_sigma_multiplier = validated_mutation_sigma_multiplier(
+        mutation_sigma_multiplier
+    )
+    mutation_probability_multiplier = validated_mutation_probability_multiplier(
+        mutation_probability_multiplier
+    )
     parent_genomes = (
         diploid_genome_from_genome(parent_a),
         diploid_genome_from_genome(parent_b),
@@ -383,7 +414,9 @@ def assemble_diploid_child(
         allele_1=tuple(gametes[1]),
     )
     allele_rows = [list(assembled.allele_0), list(assembled.allele_1)]
-    pre_mutation_rate = assembled.phenotype()["mutation_rate"]
+    pre_mutation_rate = min(
+        1.0, assembled.phenotype()["mutation_rate"] * mutation_probability_multiplier
+    )
     mutation_rows: list[dict[str, Any]] = []
     mutation_draw_index = 0
     if mutation_enabled:
@@ -401,7 +434,7 @@ def assemble_diploid_child(
             delta = (
                 delta_draw
                 * MUTATION_SIGMA.get(locus, 0.0)
-                * float(mutation_sigma_multiplier)
+                * mutation_sigma_multiplier
                 if semantic_change
                 else 0.0
             )
@@ -472,6 +505,8 @@ __all__ = [
     "MEIOSIS_DRAW_COUNT",
     "MUTATION_SEMANTIC_DRAW_COUNT",
     "assemble_diploid_child",
+    "validated_mutation_sigma_multiplier",
+    "validated_mutation_probability_multiplier",
     "attach_diploid_genome",
     "diploid_genome_from_genome",
     "homozygous_genome_from_phenotype",

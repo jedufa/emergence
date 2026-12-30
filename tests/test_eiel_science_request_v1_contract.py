@@ -490,3 +490,22 @@ def test_reproductive_attribution_requirements_are_exact_booleans(field: str) ->
     raw["reduce"]["configuration"][field] = "true"
     with pytest.raises(ContractError, match="exact boolean"):
         validate_eiel_science_request_v1(raw)
+
+
+def test_resource_multiplier_has_one_slot_even_with_distinct_spellings() -> None:
+    raw = _small_selection()
+    controls = raw["world_template"]["controls"]
+    controls["environment.resource.multiplier"] = 0.8
+    controls["environment.resource_multiplier"] = 1.0
+    with pytest.raises(ContractError, match="resource multiplier aliases"):
+        validate_eiel_science_request_v1(raw)
+
+
+@pytest.mark.parametrize("role", ["intervention", "mutation", "policy"])
+def test_conditional_and_metadata_seeds_do_not_establish_replication(role) -> None:
+    raw = _small_selection()
+    seeds = raw["world_template"]["seeds"]
+    for owner in seeds:
+        seeds[owner] = _placeholder("seed") if owner == role else 17
+    with pytest.raises(ContractError, match="runtime seed owner"):
+        validate_eiel_science_request_v1(raw)

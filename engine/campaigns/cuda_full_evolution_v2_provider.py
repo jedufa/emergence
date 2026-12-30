@@ -56,6 +56,7 @@ from engine.native_runtime.cuda_snapshot_v1.default_binding import (
     resolve_snapshot_extension_path_v1,
 )
 from .canonical import canonical_bytes, canonical_sha256
+from .w32_execution_proof_v1 import W32ExecutionProof, sink_receipt_id_v1
 from .cuda_full_evolution_v2_shared_route import (
     CudaFullEvolutionV2SharedRouteError,
     SHARED_W32_ALLOWED_TEMPORAL_K_V1,
@@ -291,6 +292,9 @@ HOST_EXECUTION_COMPONENT_PATHS_V1: Final[tuple[tuple[str, str], ...]] = (
         "native_world_projector",
         "engine/campaigns/science_cuda_v2_native_world_v1.py",
     ),
+    ("effective_execution_v1", "engine/perf/cuda_full_evolution_v2/effective_execution_v1.py"),
+    ("effective_history_v1", "engine/campaigns/w32_execution_history_v1.py"),
+    ("effective_proof_v1", "engine/campaigns/w32_execution_proof_v1.py"),
     (
         "native_world_runtime",
         "engine/perf/cuda_full_evolution_v2/science_native_world_runtime_v1.py",
@@ -982,7 +986,9 @@ def _batch_and_cells_v1(
         for row in plan.get("cells", ())
         if isinstance(row, Mapping)
     }
-    if not cell_ids or any(cell_id not in cells for cell_id in cell_ids):
+    if (not cell_ids or len(set(cell_ids)) != len(cell_ids)
+            or len(cells) != len(plan.get("cells", ()))
+            or any(cell_id not in cells for cell_id in cell_ids)):
         raise CampaignProviderError("CUDA Native V2 batch cell binding is invalid")
     return batch, cell_ids, cells
 
@@ -1085,6 +1091,8 @@ def _science_native_world_controls_v1(
     execution = plan.get("execution")
     if (
         len(physical_batches) != 1
+        or len(cells) != len(plan.get("cells", ()))
+        or list(physical_batches[0].get("cell_ids", ())) != [row["cell_id"] for row in cells]
         or physical_batches[0].get("native_world_control_set_sha256")
         != expected_binding
         or not isinstance(execution, Mapping)
@@ -1478,8 +1486,12 @@ def _direct_sparse_resource_estimate_v3(
     compact_event_metric_bytes = (
         compact_event_metric_bytes_per_dispatch * dispatches
     )
+    compact_frontier_bytes_per_boundary = (
+        sum(_compact_science_capture.compact_frontier_storage_bounds_v1(contract.B))
+        if compact_science_capture else 0
+    )
     compact_checkpoint_frontier_bytes = (
-        checkpoint_boundaries * contract.B * 512 * compact_metric_row_bytes
+        checkpoint_boundaries * compact_frontier_bytes_per_boundary
         if compact_science_capture
         else 0
     )
@@ -1718,9 +1730,6 @@ def _direct_sparse_resource_estimate_v3(
             + compact_event_bytes_per_dispatch
             + compact_event_auxiliary_bytes_per_dispatch
             + compact_dispatch_metadata_bytes_per_dispatch
-        )
-        compact_frontier_bytes_per_boundary = (
-            contract.B * 512 * compact_metric_row_bytes
         )
         snapshot_bytes_per_boundary = (
             contract.B * 512 * 4096
@@ -2344,6 +2353,11 @@ class CudaFullEvolutionV2ExecutionProviderV1:
                 for name in cells[cell_id].get("seeds", {})
             }
         )
+        for cell_id in cell_ids:
+            seeds = cells[cell_id].get("seeds", {})
+            if any(type(seeds.get(name)) is not int or not 0 <= seeds[name] < 1 << 63
+                   for name in seed_names):
+                raise CampaignProviderError("CUDA Native V2 requires exact signed int64 seed words")
         control = execution.get("tick_native_control")
         if not isinstance(control, Mapping):
             raise CampaignProviderError("CUDA Native V2 tick-native control is missing")
@@ -2469,6 +2483,12 @@ class CudaFullEvolutionV2ExecutionProviderV1:
                 raise CampaignProviderError(
                     "request native-world controls differ from the applied plan controls"
                 )
+            if native_world_controls:
+                ordered = value["cells"]
+                if (tuple(row["cell_id"] for row in ordered) != request.cell_ids
+                        or tuple(row.get("science_logical_world_id") for row in ordered)
+                        != request.native_rng_world_uids):
+                    raise CampaignProviderError("W32 request differs from the ordered resident identities")
             native_control = _science_native_control_v1(value)
             if native_control is None:
                 if request.native_control is not None:
@@ -4658,11 +4678,23 @@ def _persist_event_dispatch_v1(
     }
 
 
+def _reject_sparse_dispatch_v3(owner: Any, cause: BaseException) -> None:
+    """The owner rolls back and signals its poisoned state by raising."""
+    if bool(getattr(owner, "has_pending_dispatch", False)):
+        try:
+            owner.reject_pending_sparse_event_drain_v3(
+                reason=f"canonical_direct_sparse_publication_failed_{type(cause).__name__}"
+            )
+        except Exception as rejection:
+            cause.add_note(f"Sparse owner rejection: {type(rejection).__name__}: {rejection}")
+
+
 def _persist_direct_sparse_event_dispatch_v3(
     owner: Any,
     dispatch: Any,
     *,
     scratch_root: Path,
+    execution_chain: str,
 ) -> dict[str, Any]:
     """Commit one owner-issued sparse envelope before advancing its frontier."""
 
@@ -4696,7 +4728,7 @@ def _persist_direct_sparse_event_dispatch_v3(
             receipt = _direct_sparse_runtime.seal_direct_sparse_durable_sink_receipt_v3(
                 dispatch,
                 sink_id=DIRECT_SPARSE_EVENT_SINK_ID_V3,
-                sink_receipt_id=f"{sample_id}:{prepared.content_sha256}",
+                sink_receipt_id=sink_receipt_id_v1(sample_id, prepared.content_sha256, execution_chain),
                 sample_id=sample_id,
                 durable_envelope=durable_envelope,
             )
@@ -4714,16 +4746,7 @@ def _persist_direct_sparse_event_dispatch_v3(
         finally:
             durable_envelope.close()
     except Exception as exc:
-        if bool(getattr(owner, "has_pending_dispatch", False)):
-            try:
-                owner.reject_pending_sparse_event_drain_v3(
-                    reason=f"canonical_direct_sparse_publication_failed_{type(exc).__name__}"
-                )
-            except Exception as rollback_exc:
-                raise CampaignProviderError(
-                    "direct-sparse durable publication failed and owner rollback "
-                    f"did not converge: {type(rollback_exc).__name__}: {rollback_exc}"
-                ) from exc
+        _reject_sparse_dispatch_v3(owner, exc)
         raise CampaignProviderError(
             f"direct-sparse durable publication failed: {type(exc).__name__}: {exc}"
         ) from exc
@@ -4739,6 +4762,7 @@ def _persist_direct_sparse_event_dispatch_v3(
         "dispatch_content_sha256": str(dispatch.content_sha256),
         "durable_content_sha256": str(prepared.content_sha256),
         "sink_receipt_sha256": str(receipt_payload["receipt_sha256"]),
+        "_w32_last_sink": dict(receipt_payload),
     }
 
 
@@ -5409,9 +5433,15 @@ def _seed_and_world_uids_v1(
     request: ResidentBatchRequestV1,
 ) -> tuple[int, tuple[int, ...]]:
     seeds = dict(request.seed_arrays)
+    if len(seeds) != len(request.seed_arrays):
+        raise CampaignProviderError("CUDA Native V2 seed ownership is ambiguous")
     ecology = seeds.get("ecology")
     task = seeds.get("task")
     explicit_native_uids = request.native_rng_world_uids
+    if (not isinstance(ecology, tuple) or not isinstance(task, tuple)
+            or any(type(word) is not int or not 0 <= word < 1 << 63
+                   for word in (*ecology, *task, *explicit_native_uids))):
+        raise CampaignProviderError("CUDA Native V2 requires exact signed int64 seed words")
     if request.native_world_controls:
         if (
             len(request.native_world_controls) != len(request.cell_ids)
@@ -5468,10 +5498,7 @@ def _seed_and_world_uids_v1(
         raise CampaignProviderError(
             "CUDA Native V2 requires one ecology seed and unique positive task-seed world identities"
         )
-    seed = int(ecology[0])
-    if seed < 0:
-        raise CampaignProviderError("CUDA Native V2 ecology seed must be nonnegative")
-    return seed, tuple(int(value) for value in task)
+    return ecology[0], task
 
 
 def _execute_native_batch_v1(
@@ -5689,11 +5716,16 @@ def _execute_native_batch_v1(
         "compact_checkpoint_frontier_seconds": 0.0,
     }
     runtime: Any | None = None
-    direct_sparse_execution_receipt: Mapping[str, Any] | None = None
     parent_occurrence_digest: dict[str, str] | None = None
     completed_restore_ticks: list[int] = []
+    seed, world_uids = _seed_and_world_uids_v1(request)
+    proof = W32ExecutionProof(
+        contract=contract, world_uids=world_uids, seed=seed, capability_mask=capability_mask,
+        native_control=native_control, controls=native_world_controls,
+        control_set_sha256=native_world_control_set_sha256, loaded=loaded,
+        sink_id=DIRECT_SPARSE_EVENT_SINK_ID_V3,
+    ) if direct_sparse else None
     if resume_checkpoint is None:
-        seed, world_uids = _seed_and_world_uids_v1(request)
         if direct_sparse:
             runtime = provider._direct_sparse_owner_initializer(
                 contract,
@@ -5732,12 +5764,15 @@ def _execute_native_batch_v1(
         )
         if restored.contract != contract:
             raise CampaignProviderError("restored checkpoint contract differs")
-        _expected_seed, expected_world_uids = _seed_and_world_uids_v1(request)
-        if restored.world_uids != expected_world_uids:
+        if restored.world_uids != world_uids:
             raise CampaignProviderError(
                 "restored checkpoint world identities differ from the physical batch"
             )
         if direct_sparse:
+            proof.restore(
+                restored, getattr(context, "previous_batch_result", None),
+                current=resume_checkpoint["next_absolute_tick"],
+            )
             compact_restore_metrics = None
             if compact_science_capture_enabled:
                 raw_compact_continuation = resume_checkpoint.get(
@@ -5792,7 +5827,7 @@ def _execute_native_batch_v1(
                         expected_absolute_tick=int(
                             resume_checkpoint["next_absolute_tick"]
                         ),
-                        expected_world_uids=expected_world_uids,
+                        expected_world_uids=world_uids,
                         expected_native_world_control_set_sha256=str(
                             native_world_control_set_sha256
                         ),
@@ -6036,6 +6071,18 @@ def _execute_native_batch_v1(
         dict(resume_checkpoint) if resume_checkpoint is not None else None
     )
     event_receipts: list[dict[str, Any]] = []
+    evidence: dict[str, Any] = {}
+
+    def capture_evidence() -> dict[str, Any]:
+        if proof is None:
+            return {}
+        return proof.snapshot(runtime.execution_receipt_v3())
+
+    def record_checkpoint(checkpoint: Mapping[str, Any], frozen: Mapping[str, Any]) -> None:
+        if frozen:
+            context.record_checkpoint(checkpoint, resume_evidence=frozen)
+        else:
+            context.record_checkpoint(checkpoint)
 
     def append_science_checkpoint_marker_v1(
         *,
@@ -6920,7 +6967,7 @@ def _execute_native_batch_v1(
                 ),
                 native_control=native_control,
             )
-            context.record_checkpoint(latest_checkpoint)
+            record_checkpoint(latest_checkpoint, pending["w32_evidence"])
         except BaseException as exc:
             _quarantine_after_external_commit_failure_v1(
                 occurrence_root,
@@ -6961,7 +7008,6 @@ def _execute_native_batch_v1(
         """
 
         nonlocal latest_checkpoint, parent_occurrence_digest, runtime
-        nonlocal direct_sparse_execution_receipt
         if (
             progressive_storage_guard is None
             or runtime is None
@@ -6972,76 +7018,83 @@ def _execute_native_batch_v1(
             raise CampaignProviderError(
                 "progressive storage interruption is unavailable for this route"
             ) from blocked
-        compact_science_continuation = persist_compact_checkpoint_frontier_v1(
-            absolute_tick=absolute_tick
-        )
-        sealed = runtime.checkpoint()
-        bundle, checkpoint_id, tree_digest, state_sha256 = (
-            _publish_checkpoint_bundle_v1(
-                sealed,
-                context=context,
-                artifact=artifact,
-                occurrence_adapter=occurrence_adapter,
+        interrupted_evidence = capture_evidence()
+        if latest_checkpoint is not None and latest_checkpoint.get("next_absolute_tick") == absolute_tick:
+            # Backpressure before the next dispatch can coincide with a
+            # just-sealed or restored boundary. Never republish that bundle.
+            compact_science_continuation = latest_checkpoint.get("compact_science_frontier")
+            if not isinstance(compact_science_continuation, Mapping):
+                raise CampaignProviderError("existing compact checkpoint lacks its frontier")
+        else:
+            compact_science_continuation = persist_compact_checkpoint_frontier_v1(
+                absolute_tick=absolute_tick
             )
-        )
-        occurrence_root: Path | None = None
-        try:
-            occurrence_digest, occurrence_root = (
-                _materialize_authoritative_occurrence_v1(
-                    bundle,
-                    checkpoint_id=checkpoint_id,
-                    tree_digest=tree_digest,
-                    absolute_next_tick=absolute_tick,
+            sealed = runtime.checkpoint()
+            bundle, checkpoint_id, tree_digest, state_sha256 = (
+                _publish_checkpoint_bundle_v1(
+                    sealed,
                     context=context,
-                    source_batch_id=request.batch_id,
-                    attempt_authority=attempt_authority,
-                    parent_checkpoint_digest=parent_occurrence_digest,
+                    artifact=artifact,
                     occurrence_adapter=occurrence_adapter,
                 )
             )
-            science_observation_frontier = append_science_checkpoint_marker_v1(
-                checkpoint_occurrence_id=(
-                    str(occurrence_digest["hex"])
-                    if occurrence_digest is not None
-                    else checkpoint_id
-                ),
-                absolute_tick=absolute_tick,
-                state_sha256=state_sha256,
-            )
-            latest_checkpoint = _checkpoint_record_v1(
-                request=request,
-                context=context,
-                bundle=bundle,
-                checkpoint_id=checkpoint_id,
-                tree_digest=tree_digest,
-                state_sha256=state_sha256,
-                absolute_next_tick=absolute_tick,
-                occurrence_digest=occurrence_digest,
-                occurrence_root=occurrence_root,
-                completed_restore_ticks=completed_restore_ticks,
-                science_continuation_admission=(
-                    _base_checkpoint_science_admission_v1(artifact)
-                ),
-                science_observation_frontier=science_observation_frontier,
-                compact_science_frontier=compact_science_continuation,
-                native_control=native_control,
-            )
-            context.record_checkpoint(latest_checkpoint)
-        except BaseException as exc:
-            _quarantine_after_external_commit_failure_v1(
-                occurrence_root,
-                exc,
-                label="progressive-storage checkpoint occurrence",
-            )
-            _quarantine_after_external_commit_failure_v1(
-                bundle,
-                exc,
-                label="progressive-storage checkpoint bundle",
-            )
-            raise
-        if occurrence_digest is not None:
-            parent_occurrence_digest = occurrence_digest
-        direct_sparse_execution_receipt = dict(runtime.execution_receipt_v3())
+            occurrence_root: Path | None = None
+            try:
+                occurrence_digest, occurrence_root = (
+                    _materialize_authoritative_occurrence_v1(
+                        bundle,
+                        checkpoint_id=checkpoint_id,
+                        tree_digest=tree_digest,
+                        absolute_next_tick=absolute_tick,
+                        context=context,
+                        source_batch_id=request.batch_id,
+                        attempt_authority=attempt_authority,
+                        parent_checkpoint_digest=parent_occurrence_digest,
+                        occurrence_adapter=occurrence_adapter,
+                    )
+                )
+                science_observation_frontier = append_science_checkpoint_marker_v1(
+                    checkpoint_occurrence_id=(
+                        str(occurrence_digest["hex"])
+                        if occurrence_digest is not None
+                        else checkpoint_id
+                    ),
+                    absolute_tick=absolute_tick,
+                    state_sha256=state_sha256,
+                )
+                latest_checkpoint = _checkpoint_record_v1(
+                    request=request,
+                    context=context,
+                    bundle=bundle,
+                    checkpoint_id=checkpoint_id,
+                    tree_digest=tree_digest,
+                    state_sha256=state_sha256,
+                    absolute_next_tick=absolute_tick,
+                    occurrence_digest=occurrence_digest,
+                    occurrence_root=occurrence_root,
+                    completed_restore_ticks=completed_restore_ticks,
+                    science_continuation_admission=(
+                        _base_checkpoint_science_admission_v1(artifact)
+                    ),
+                    science_observation_frontier=science_observation_frontier,
+                    compact_science_frontier=compact_science_continuation,
+                    native_control=native_control,
+                )
+                record_checkpoint(latest_checkpoint, interrupted_evidence)
+            except BaseException as exc:
+                _quarantine_after_external_commit_failure_v1(
+                    occurrence_root,
+                    exc,
+                    label="progressive-storage checkpoint occurrence",
+                )
+                _quarantine_after_external_commit_failure_v1(
+                    bundle,
+                    exc,
+                    label="progressive-storage checkpoint bundle",
+                )
+                raise
+            if occurrence_digest is not None:
+                parent_occurrence_digest = occurrence_digest
         close_native_snapshot_publication_v1()
         runtime.close()
         runtime = None
@@ -7060,9 +7113,7 @@ def _execute_native_batch_v1(
                     "published_artifact_next_tick": absolute_tick,
                 },
                 "event_dispatch_receipts": event_receipts,
-                "direct_sparse_execution_receipt": (
-                    direct_sparse_execution_receipt
-                ),
+                **interrupted_evidence,
                 "native_control": native_control,
                 "science_continuation_admission": (
                     _base_checkpoint_science_admission_v1(artifact)
@@ -7183,18 +7234,29 @@ def _execute_native_batch_v1(
             compact_phase_timing["native_dispatch_and_capture_seconds"] += (
                 perf_counter() - dispatch_phase_started
             )
-            if (
-                int(dispatch.start_next_absolute_tick) != current
-                or int(dispatch.end_next_absolute_tick) != current + dispatch_ticks
-            ):
-                raise CampaignProviderError("CUDA Native V2 dispatch frontier differs")
             durable_phase_started = perf_counter()
+            try:
+                if (
+                    int(dispatch.start_next_absolute_tick) != current
+                    or int(dispatch.end_next_absolute_tick) != current + dispatch_ticks
+                ):
+                    raise CampaignProviderError("CUDA Native V2 dispatch frontier differs")
+                if direct_sparse:
+                    execution_chain = proof.record(
+                        runtime.execution_receipt_v3(), start=current, end=current + dispatch_ticks,
+                    )
+            except Exception as exc:
+                if direct_sparse:
+                    _reject_sparse_dispatch_v3(runtime, exc)
+                raise
             if direct_sparse:
                 event_receipt = _persist_direct_sparse_event_dispatch_v3(
                     runtime,
                     dispatch,
                     scratch_root=Path(context.batch_root) / "scratch",
+                    execution_chain=execution_chain,
                 )
+                proof.sink = event_receipt.pop("_w32_last_sink")
             else:
                 event_receipt = _persist_event_dispatch_v1(
                     runtime,
@@ -7306,6 +7368,7 @@ def _execute_native_batch_v1(
                 persist_compact_snapshot_v1(absolute_tick=current)
             settle_ready_acs_checkpoints()
             if current in checkpoint_ticks:
+                evidence = capture_evidence()
                 compact_science_continuation = (
                     persist_compact_checkpoint_frontier_v1(
                         absolute_tick=current
@@ -7424,6 +7487,7 @@ def _execute_native_batch_v1(
                         {
                             "token": token,
                             "checkpoint_at_tick": current,
+                            "w32_evidence": evidence,
                             "compact_science_frontier": (
                                 compact_science_continuation
                             ),
@@ -7476,7 +7540,7 @@ def _execute_native_batch_v1(
                             ),
                             native_control=native_control,
                         )
-                        context.record_checkpoint(latest_checkpoint)
+                        record_checkpoint(latest_checkpoint, evidence)
                     except BaseException as exc:
                         _quarantine_after_external_commit_failure_v1(
                             occurrence_root,
@@ -7524,6 +7588,7 @@ def _execute_native_batch_v1(
                                 "published_artifact_next_tick": current,
                             },
                             "event_dispatch_receipts": event_receipts,
+                            **evidence,
                             "native_control": native_control,
                             "science_continuation_admission": (
                                 _base_checkpoint_science_admission_v1(artifact)
@@ -7563,11 +7628,10 @@ def _execute_native_batch_v1(
                             else None,
                         },
                     }
+        if direct_sparse and not evidence:
+            # A terminal checkpoint requires no new dispatch or new founder readback.
+            evidence = capture_evidence()
         if acs_pipeline is not None:
-            if direct_sparse:
-                direct_sparse_execution_receipt = dict(
-                    runtime.execution_receipt_v3()
-                )
             counters = runtime.counters()
             runtime.close()
             runtime = None
@@ -7632,7 +7696,7 @@ def _execute_native_batch_v1(
             # Rebind the lifecycle checkpoint projection to the terminal
             # sidecar frontier.  The canonical base checkpoint tree remains
             # unchanged; only the additive host-side observation pointer moves.
-            context.record_checkpoint(latest_checkpoint)
+            record_checkpoint(latest_checkpoint, evidence)
         if compact_science_capture_enabled:
             compact_capture_index = _compact_science_index_v1(
                 context=context,
@@ -7649,12 +7713,8 @@ def _execute_native_batch_v1(
                 **latest_checkpoint,
                 "compact_science_capture_index": dict(compact_capture_index),
             }
-            context.record_checkpoint(latest_checkpoint)
-        direct_sparse_execution_receipt = (
-            direct_sparse_execution_receipt
-            if acs_pipeline is not None
-            else (runtime.execution_receipt_v3() if direct_sparse else None)
-        )
+            record_checkpoint(latest_checkpoint, evidence)
+        direct_sparse_execution_receipt = evidence.get("direct_sparse_execution_receipt")
         _validate_native_control_runtime_receipt_v1(
             direct_sparse_execution_receipt, native_control
         )
@@ -7682,6 +7742,7 @@ def _execute_native_batch_v1(
                 "committed_world_ticks": contract.B * contract.total_ticks,
                 "capability_counters": counters,
                 "event_dispatch_receipts": event_receipts,
+                **evidence,
                 "execution_mode": execution_mode,
                 "event_transport": event_transport,
                 "horizon_dependent_resident_bytes": 0 if direct_sparse else None,

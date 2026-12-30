@@ -264,7 +264,17 @@ def test_source_builder_v2_elides_giant_host_tapes() -> None:
         max_births_per_tick=3,
     )
     assert overrides["scalar_gauss_raw_capacity"] == 0
-    assert overrides["resident_policy_episode_capacity"] == 736
+    # Addressed V2 must carry neither an ordinary nor a turnover host tape.
+    assert overrides["ordinary_policy_episode_capacity"] == 0
+    assert overrides["resident_policy_episode_capacity"] == 0
+    v1 = birth_state_capacity_overrides_v1(
+        type("Cfg", (), {"rng_semantics_version": 1})(),
+        ordinary_births_enabled=True,
+        resident_policy_episode_capacity=736,
+        turnover_refill_capacity=256,
+        max_births_per_tick=3,
+    )
+    assert v1["resident_policy_episode_capacity"] == 736
     assert overrides["compact_policy_mutation_tape"] is True
     assert overrides["policy_birth_segment_refill_enabled"] is False
 
@@ -277,11 +287,20 @@ def test_wdl_tick_core_admits_zero_gauss_tape_on_v2() -> None:
         / "engine/perf/cuda_architecture_b_flattened_wdl_controller_v2_kernels.cu"
     )
     text = source.read_text(encoding="utf-8")
-    assert "rng_semantics_version != 2" in text
-    assert "gauss_tape_capacity <= 0" in text
-    marker = text.find("rng_semantics_version != 2")
-    nearby = text[marker : marker + 240]
-    assert "gauss_tape_capacity <= 0" in nearby
+    # Match the birth validation predicate, not an earlier unrelated RNG branch.
+    start = text.index("kTickCorePredicateOrdinaryBirthConfigInvalid,")
+    stop = text.index("ordinary_birth_config.torch_state_bytes <= 0", start)
+    check = " ".join(text[start:stop].split())
+    for name in ("gauss", "policy"):
+        assert (
+            "ordinary_birth_config.rng_semantics_version != 2 "
+            f"&& ordinary_birth_config.{name}_tape_capacity <= 0"
+        ) in check
+    assert (
+        "ordinary_birth_config.rng_semantics_version == 2 && ( "
+        "ordinary_birth_config.gauss_tape_capacity != 0 "
+        "|| ordinary_birth_config.policy_tape_capacity != 0 )"
+    ) in check
 
 
 def test_wdl_birth_prepare_splits_status_112_conditions() -> None:

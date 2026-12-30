@@ -119,6 +119,9 @@ def test_parallel_policy_source_freezes_c2_abi_and_serial_neuron_order() -> None
     )
     generated = render_tensor_world_c2_policy_parallel_r12_full_source_v1()
     assert "policy_parallel_kernel<<<" in generated
+    assert "validate_policy_call(t, ci, cf)" in generated
+    assert "at::assert_no_overlap" in generated
+    assert "CUDAGuard guard(ci.device())" in generated
     assert "policy_kernel<<<rows,1" not in generated
     assert generated.count('module.def("policy_logits", &c2_policy);') == 1
     assert generated.count("PYBIND11_MODULE(TORCH_EXTENSION_NAME, module)") == 1
@@ -206,3 +209,79 @@ def test_parallel_policy_cuda_b48_c512_benchmark() -> None:
         }
     )
     assert parallel_ms < scalar_ms
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA is unavailable")
+@pytest.mark.skipif(os.environ.get(PROBE_ENV) != "1", reason="R12 policy probe is opt-in")
+def test_standalone_policy_logits_and_overlapping_output(tmp_path: Path) -> None:
+    from torch.utils.cpp_extension import load
+
+    def build(name: str, source: Path):
+        destination = tmp_path / name
+        destination.mkdir()
+        return load(
+            name=name,
+            sources=[str(source)],
+            extra_include_paths=[str(ROOT / "engine/perf")],
+            extra_cuda_cflags=["-O2", "--fmad=false", "--prec-div=true", "--prec-sqrt=true"],
+            build_directory=str(destination),
+            with_cuda=True,
+        )
+
+    scalar = build("eiel_audit_c2_scalar", SCALAR_SOURCE)
+    parallel = build("eiel_audit_r12_standalone", PARALLEL_SOURCE)
+    tensors, integers, floats = _make_policy_inputs(batch=1, capacity=32, active=3)
+    alive, pack, observations, logits = (tensors[i] for i in (0, 65, 74, 75))
+    pack.zero_()
+    pack[..., -7:] = torch.arange(7, dtype=pack.dtype, device=pack.device)
+    tensors[85].zero_()  # Attack bias.
+    tensors[86].fill_(1)  # Temperature.
+    tensors[87].zero_()  # Drive gain.
+    expected = torch.where(alive.unsqueeze(-1), pack[..., -7:], torch.zeros_like(logits))
+    for module in (scalar, parallel):
+        logits.fill_(float("nan"))
+        module.policy_logits(tensors, integers, floats)
+        assert torch.equal(logits, expected)
+    # The scalar module accepts all 88 tensors at each entry point. Validate
+    # every extent before allowing even one output to change.
+    for index, field in enumerate(tensors):
+        malformed = tensors.copy()
+        malformed[index] = field.view(-1)[:0]
+        with pytest.raises(RuntimeError):
+            scalar.policy_logits(malformed, integers, floats)
+    assert torch.equal(logits, expected)
+
+    # Reinterpret a contiguous prefix of the observation bank as output.
+    original = observations.clone()
+    tensors[75] = observations.view(-1)[: logits.numel()].view_as(logits)
+    for module in (scalar, parallel):
+        with pytest.raises(RuntimeError, match="overlap|memory location"):
+            module.policy_logits(tensors, integers, floats)
+        assert torch.equal(observations, original)
+
+
+def test_full_c2_launch_contract_covers_every_resident_bank() -> None:
+    source = SCALAR_SOURCE.read_text(encoding="utf-8")
+    fields = _enum_names(source, "T")[:-1]
+    shapes = re.findall(
+        r"exact\(\{([^}]+)\},\s*torch::k(\w+),\s*\{([^}]+)\}\);", source
+    )
+    for batch, capacity in ((4, 32), (1, 512)):
+        state, _ = make_c2_fixture_v1(batch=batch, capacity=capacity, active=3, width=32)
+        resident = dict(zip(fields, _native_state_v1(state), strict=True))
+        dimensions = {
+            "batch": batch, "capacity": capacity, "width": 32, "kActions": 7,
+            "kObservationWidth": 83, "kPolicyPackedWidth": 9991,
+        }
+        seen = set()
+        for names, dtype, spec in shapes:
+            shape = tuple(
+                int(value) if value.isnumeric() else dimensions[value]
+                for value in map(str.strip, spec.split(","))
+            )
+            for field in map(str.strip, names.split(",")):
+                assert field not in seen
+                seen.add(field)
+                assert resident[field].shape == shape
+                assert resident[field].dtype == getattr(torch, dtype.lower())
+        assert seen == set(fields)

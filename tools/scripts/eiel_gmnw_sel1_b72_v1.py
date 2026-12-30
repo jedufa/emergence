@@ -348,7 +348,7 @@ def load_source_projections_v1(root: Path) -> tuple[SimpleNamespace, ...]:
     loaded: list[SimpleNamespace] = []
     occupied: dict[tuple[str, int], tuple[str, str]] = {}
     for cell, path in zip(cells_v1(), source_projection_paths_v1(root), strict=True):
-        payload = torch.load(path, map_location="cpu", weights_only=False)
+        payload = torch.load(path, map_location="cpu", weights_only=True)
         projection = _projection_namespace_v1(payload, cell_id=cell.cell_id)
         for name, tensor in projection.tensors.items():
             if not tensor.numel():

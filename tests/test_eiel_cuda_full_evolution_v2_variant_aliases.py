@@ -104,3 +104,12 @@ def test_public_variant_aliases_are_not_contract_input() -> None:
         )
     with pytest.raises(TypeError):
         CUDA_FULL_EVOLUTION_V2_VARIANT_PRESENTATIONS_V1["other_gpuv2"] = None
+
+
+def test_shared_campaign_alias_is_presentation_only():
+    alias = "b1024_candidate_gpuv2_shared"
+    variant = cuda_full_evolution_v2_variant_presentation_v1(alias)
+    assert variant == cuda_full_evolution_v2_variant_presentation_v1(SHARED_W32_GPU_POLICY_ID_V1)
+    assert variant.science_authority_granted is False
+    with pytest.raises(CudaFullEvolutionContractError, match="route_id"):
+        CudaFullEvolutionNativeContractV2(B=1, total_ticks=1, route_id=alias)

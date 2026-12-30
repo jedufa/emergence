@@ -219,3 +219,28 @@ def test_substrate_validation_config_has_no_memory_or_prediction_arm() -> None:
     assert cfg.reset_prediction_each_tick is False
     assert cfg.prediction_pressure_scenario is False
     assert cfg.memory_pressure_scenario is False
+
+
+@pytest.mark.parametrize("family,prefix,advance", [
+    ("resource", "delayed_resource_depletion", apply_delayed_resource_depletion_step),
+    ("overuse", "delayed_crowding_waste", apply_delayed_crowding_waste_step),
+])
+@pytest.mark.parametrize("duration", [1, 2, 6])
+def test_full_active_duration_and_retirement(family, prefix, advance, duration) -> None:
+    cfg = _env_cfg(family=family)
+    setattr(cfg, prefix + "_active_duration_steps", duration)
+    env = _make_env(cfg)
+    env.patch_waste[2, 2] = 0.25
+    activity = []
+    effects = []
+    for step in range(4 + duration + 1):
+        advance(env, step)
+        activity.append(int(getattr(env, prefix + "_active").sum()))
+        effects.append(getattr(env, prefix + "_consequence_count_last"))
+    assert activity == [0] * 4 + [1] * duration + [0]
+    assert effects == [0] * 4 + [1] + [0] * duration
+    assert np.all(getattr(env, prefix + "_timer") == -1)
+    for name in ("event_id", "prior_cue", "age", "intensity"):
+        assert not getattr(env, prefix + "_" + name).any()
+    once = "depleted_once" if family == "resource" else "waste_applied_once"
+    assert not getattr(env, f"{prefix}_{once}").any()

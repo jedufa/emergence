@@ -955,6 +955,7 @@ MutationResult mutate_two_draws(FixedEnvelope* envelope, const float draw0, cons
         result.changed_dimension = 1U << 1U;
     }
     if (value_before == value_after) {
+        result.changed_dimension = 0U;
         result.value_before = value_before;
         result.value_after = value_after;
         result.status = Status::kOk;
@@ -1133,7 +1134,6 @@ Status route_outputs(const FixedEnvelope& envelope, const float legacy_rest_resi
         return input_status;
     }
     std::array<float, kActionWidth> candidate{};
-    candidate[5U] = legacy_rest_residual;
     for (std::uint16_t slot = 0; slot < envelope.module_count; ++slot) {
         if (envelope.module_dormant[slot]) {
             continue;
@@ -1156,6 +1156,13 @@ Status route_outputs(const FixedEnvelope& envelope, const float legacy_rest_resi
                 candidate[index] = next;
             }
         }
+    }
+    // The owner accumulates routed terms first. Combining the already
+    // bounded legacy REST residual earlier changes cancellation in float32.
+    if (candidate[5U] == 0.0F) {
+        candidate[5U] = legacy_rest_residual;
+    } else {
+        candidate[5U] += legacy_rest_residual;
     }
     for (float& value : candidate) {
         value = clipped(value, -kActionResidualBound, kActionResidualBound);

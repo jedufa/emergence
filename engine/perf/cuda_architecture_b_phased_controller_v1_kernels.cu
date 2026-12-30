@@ -1,4 +1,5 @@
 #include "cuda_architecture_b_phased_controller_v1.hpp"
+#include "cuda_architecture_b_generation_reset.cuh"
 #include "cuda_architecture_b_persistent_active_mechanics.cuh"
 #include "cuda_architecture_b_persistent_birth_action_history.cuh"
 #include "cuda_architecture_b_persistent_birth_drives.cuh"
@@ -582,53 +583,53 @@ __device__ __forceinline__ int32_t execute_ordinary_birth_phase_v1(
         runner_metric_draws[0] = full_tick_state.metrics_np_semantic_draws[cell];
 
         const FlatOrdinaryBirthPlanState plan_state{
-        slot_to_agent_id + cell_capacity_offset,
-        alive_mask + cell_capacity_offset,
-        birth_state.policy_use_gru + cell_capacity_offset,
-        pos_y + cell_capacity_offset,
-        pos_x + cell_capacity_offset,
-        agent_grid + cell_grid_offset,
-        energy + cell_capacity_offset,
-        policy_energy_observation + cell_capacity_offset,
-	        health + cell_capacity_offset,
-	        injury + cell_capacity_offset,
-	        birth_state.scar + cell_capacity_offset,
-	        survival_steps + cell_capacity_offset,
-	        birth_outputs.planned_repro_cooldown + cell_capacity_offset,
-        birth_state.repro_threshold + cell_capacity_offset,
-        full_tick_state.slot_free_queue + cell_capacity_offset,
-        full_tick_state.slot_free_queue_count + cell,
-        birth_outputs.slot_free_queue_head + cell,
-        planner_pcg_state,
-        planner_pcg_buffer,
-        planner_policy_draws,
-	        runner_pcg_state,
-	        runner_pcg_buffer,
-	        runner_metric_draws,
-	        nullptr,
-	    };
+            slot_to_agent_id + cell_capacity_offset,
+            alive_mask + cell_capacity_offset,
+            birth_state.policy_use_gru + cell_capacity_offset,
+            pos_y + cell_capacity_offset,
+            pos_x + cell_capacity_offset,
+            agent_grid + cell_grid_offset,
+            energy + cell_capacity_offset,
+            policy_energy_observation + cell_capacity_offset,
+            health + cell_capacity_offset,
+            injury + cell_capacity_offset,
+            birth_state.scar + cell_capacity_offset,
+            birth_outputs.planned_repro_cooldown + cell_capacity_offset,
+            birth_state.repro_threshold + cell_capacity_offset,
+            full_tick_state.slot_free_queue + cell_capacity_offset,
+            full_tick_state.slot_free_queue_count + cell,
+            birth_outputs.slot_free_queue_head + cell,
+            planner_pcg_state,
+            planner_pcg_buffer,
+            planner_policy_draws,
+            runner_pcg_state,
+            runner_pcg_buffer,
+            runner_metric_draws,
+            nullptr,
+            survival_steps + cell_capacity_offset,
+        };
         const FlatOrdinaryBirthPlanBuffers plan_buffers{
-        birth_outputs.planned_repro_cooldown + cell_capacity_offset,
-        birth_outputs.planned_parent_slots + tick_birth_offset,
-        birth_outputs.planned_child_slots + tick_birth_offset,
-        birth_outputs.planned_spawn_positions + tick_birth_offset * 2,
-        birth_outputs.planned_child_energy + tick_birth_offset,
-        birth_outputs.decision_parent_slots + tick_capacity_offset,
-        birth_outputs.decision_reason_codes + tick_capacity_offset,
-        birth_outputs.decision_candidate_counts + tick_capacity_offset,
-        birth_outputs.decision_draw_starts + tick_capacity_offset,
-        birth_outputs.decision_draw_ends + tick_capacity_offset,
-        birth_outputs.decision_selected_positions + tick_capacity_offset * 2,
-        birth_outputs.decision_selected_reserved + tick_capacity_offset,
-        birth_outputs.reason_counts + cell_tick * kReasonCount,
-        birth_outputs.planned_count + cell_tick,
-        birth_outputs.decision_count + cell_tick,
-        birth_outputs.spawn_rng_draws + cell_tick,
-        birth_outputs.spawn_rng_semantic_draws + cell_tick,
-        birth_outputs.runner_rng_draws + cell_tick,
-        birth_outputs.runner_rng_semantic_draws + cell_tick,
-        birth_outputs.plan_status + cell_tick,
-    };
+            birth_outputs.planned_repro_cooldown + cell_capacity_offset,
+            birth_outputs.planned_parent_slots + tick_birth_offset,
+            birth_outputs.planned_child_slots + tick_birth_offset,
+            birth_outputs.planned_spawn_positions + tick_birth_offset * 2,
+            birth_outputs.planned_child_energy + tick_birth_offset,
+            birth_outputs.decision_parent_slots + tick_capacity_offset,
+            birth_outputs.decision_reason_codes + tick_capacity_offset,
+            birth_outputs.decision_candidate_counts + tick_capacity_offset,
+            birth_outputs.decision_draw_starts + tick_capacity_offset,
+            birth_outputs.decision_draw_ends + tick_capacity_offset,
+            birth_outputs.decision_selected_positions + tick_capacity_offset * 2,
+            birth_outputs.decision_selected_reserved + tick_capacity_offset,
+            birth_outputs.reason_counts + cell_tick * kReasonCount,
+            birth_outputs.planned_count + cell_tick,
+            birth_outputs.decision_count + cell_tick,
+            birth_outputs.spawn_rng_draws + cell_tick,
+            birth_outputs.spawn_rng_semantic_draws + cell_tick,
+            birth_outputs.runner_rng_draws + cell_tick,
+            birth_outputs.runner_rng_semantic_draws + cell_tick,
+            birth_outputs.plan_status + cell_tick,
+        };
         plan_ordinary_births_serial(
         plan_state,
         plan_buffers,
@@ -744,7 +745,7 @@ __device__ __forceinline__ int32_t execute_ordinary_birth_phase_v1(
         return 3;
     }
 
-    commit_ordinary_birth_identity_serial(
+    commit_ordinary_birth_identity_serial<false>(
         {
             slot_to_agent_id + cell_capacity_offset,
             agent_id_to_slot + cell_id_map_offset,
@@ -787,6 +788,7 @@ __device__ __forceinline__ int32_t execute_ordinary_birth_phase_v1(
             birth_outputs.committed_child_slots + tick_birth_offset,
             birth_outputs.identity_committed_count + cell_tick,
             active_agent_ids + cell_active_offset,
+            nullptr,
             active_count_state + cell,
             birth_outputs.identity_status + cell_tick,
         },
@@ -1524,13 +1526,18 @@ __global__ void phased_controller_tick_core_and_birth_plan_kernel_v1(
         return;
     }
 
-    // Stage 2 resets generation-local action cache once, not once per launch.
-    if (controller_tick == 0) {
+    // Stage 2 resets only at the first tick of the generation.
+    if (::eiel::cuda_architecture_b::persistent_active_mechanics::starts_generation(
+            mechanics_config.start_tick, controller_tick)) {
         for (int64_t slot = thread; slot < capacity; slot += blockDim.x) {
             const int64_t slot_index = cell_capacity_offset + slot;
             action_cache_token[slot_index] = -1;
             action_cache_cursor[slot_index] = -1;
             action_cache_next[slot_index] = -1;
+            ::eiel::cuda_architecture_b::persistent_active_mechanics::reset_generation_statistics(
+                slot_index, alive_mask, action_switches, action_oscillations,
+                full_tick_state, ordinary_birth_state
+            );
         }
         for (
             int64_t index = thread;

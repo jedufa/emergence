@@ -177,7 +177,7 @@ def test_native_dependency_change_invalidates_retained_cuda_artifact(
     original_file_sha256 = cuda_v2_native_loader.file_sha256
     native_source = (
         Path(__file__).resolve().parents[1]
-        / "engine/perf/cuda_full_evolution_v2/native/full_evolution_v2.cu"
+        / "engine/perf/cuda_full_evolution_v2/native/full_evolution_v2_rev2.cu"
     ).resolve()
 
     def native_changed(path: Path) -> str:

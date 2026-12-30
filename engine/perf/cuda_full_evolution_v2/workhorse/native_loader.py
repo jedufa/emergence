@@ -21,6 +21,10 @@ from .contract import (
     workhorse_shape_v2,
 )
 from .layout import workhorse_layout_v2
+from .scientific_control import (
+    WORKHORSE_SCIENTIFIC_CONTROL_NATIVE_EXPORTS_V1,
+    WORKHORSE_SCIENTIFIC_CONTROL_NATIVE_EXPORTS_V2,
+)
 
 WORKHORSE_BUILD_MANIFEST_SCHEMA_V2: Final[str] = (
     "eiel_full_evolution_cuda_workhorse_build_manifest_v2"
@@ -49,6 +53,8 @@ WORKHORSE_REQUIRED_EXPORTS_V2: Final[tuple[str, ...]] = (
     "advance_diagnostic_ablation",
     "canonicalize_events",
     "restore_derived",
+    *WORKHORSE_SCIENTIFIC_CONTROL_NATIVE_EXPORTS_V1,
+    *WORKHORSE_SCIENTIFIC_CONTROL_NATIVE_EXPORTS_V2,
     "force_causal_fixture",
     "force_birth_overflow_fixture",
     "force_middle_survivor_death_fixture",
@@ -145,6 +151,16 @@ def _validate_source_inventory_rows_v2(
                 )
         rows.append(dict(row))
     return rows
+
+
+def _require_live_inventory_paths_v2(rows: list[dict[str, str]]) -> None:
+    # Deferred import because the builder also consumes this loader’s ABI.
+    from .build import BOUND_SOURCE_RELATIVE_PATHS_V2
+
+    if tuple(row["path"] for row in rows) != BOUND_SOURCE_RELATIVE_PATHS_V2:
+        raise FullEvolutionWorkhorseLoadError(
+            "workhorse V2 live source inventory path set or order mismatch"
+        )
 
 
 def validate_workhorse_prebuilt_v2(
@@ -252,11 +268,13 @@ def validate_workhorse_prebuilt_v2(
         raise FullEvolutionWorkhorseLoadError("workhorse V2 export inventory mismatch")
     inventory = manifest.get("source_inventory")
     project_root = Path(__file__).resolve().parents[4]
-    _validate_source_inventory_rows_v2(
+    checked_rows = _validate_source_inventory_rows_v2(
         inventory,
         project_root=project_root,
         require_current_source_match=require_current_source_match,
     )
+    if require_current_source_match:
+        _require_live_inventory_paths_v2(checked_rows)
     if manifest.get("source_inventory_sha256") != canonical_sha256(inventory):
         raise FullEvolutionWorkhorseLoadError(
             "workhorse V2 source inventory hash mismatch"
@@ -330,6 +348,8 @@ def load_workhorse_prebuilt_v2(
         (module.route_id(), shape.route_id, "shape route"),
         (module.abi_version(), WORKHORSE_ABI_V2, "ABI"),
         (module.event_abi_version(), WORKHORSE_EVENT_ABI_V3, "event ABI"),
+        (module.science_control_abi_version_v1(), 1, "two-column control ABI"),
+        (module.science_control_abi_version_v2(), 2, "three-column control ABI"),
         (module.semantic_transition_id(), WORKHORSE_TRANSITION_ID_V2, "transition ID"),
         (
             module.semantic_transition_sha256(),

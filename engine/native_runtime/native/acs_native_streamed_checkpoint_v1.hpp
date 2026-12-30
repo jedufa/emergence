@@ -35,6 +35,8 @@ public:
 private:
     std::int64_t chunk_bytes_;
     bool pinned_;
+    bool active_ = false;
+    bool poisoned_ = false;
     std::array<torch::Tensor, 2> slabs_;
     std::uint64_t next_slab_ = 0;
     std::uint64_t chunk_count_ = 0;

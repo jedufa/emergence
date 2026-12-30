@@ -53,6 +53,7 @@ def _physical_checkpoint(
     temporal_k: int,
     tick: int = 25,
     effects_mask: int = 0,
+    rng_epoch: int = 5,
 ) -> tuple[dict[str, object], Path, Path]:
     shape = SUPPORTED_WORKHORSE_SHAPES_V2[0]
     contract = FullEvolutionCudaWorkhorseContractV2(
@@ -75,9 +76,10 @@ def _physical_checkpoint(
             header[1] = tick
             header[4] = 0
             header[13] = rng_key
-            header[14] = 4
+            header[14] = rng_epoch
             if effects_mask:
-                header[20], header[24], header[25] = effects_mask, 8192, 65536
+                header[20] = effects_mask
+                header[24:27] = [8192, 65536, 1]
             struct.pack_into("<32Q", state, 0, *header)
             state[32 * 8 : 32 * 8 + 8] = world_uid.to_bytes(8, "little")
             handle.write(state)
@@ -109,6 +111,23 @@ def _physical_checkpoint(
         },
     }
     return metadata, manifest_path, state_path
+
+
+@pytest.mark.parametrize("epoch", [0, 4, 6])
+def test_other_stream_epoch_cannot_be_resealed_as_current(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, epoch: int
+) -> None:
+    metadata, manifest, state = _physical_checkpoint(
+        tmp_path / "physical", world_uids=[903], rng_keys=[73],
+        temporal_k=4, rng_epoch=epoch,
+    )
+    monkeypatch.setattr(
+        indexed_checkpoint,
+        "inspect_workhorse_checkpoint_bundle_v2",
+        lambda path, **_kwargs: (deepcopy(metadata), state),
+    )
+    with pytest.raises(indexed_checkpoint.WorkhorseIndexedCheckpointError, match="header"):
+        write_workhorse_indexed_checkpoint_set_v1(manifest, tmp_path / "indexed")
 
 
 def test_indexed_checkpoint_keeps_one_payload_and_reopens_every_world(
@@ -238,6 +257,20 @@ def test_selected_world_checkpoint_is_independent_and_repackable(
     assert reopened["source_indexed_checkpoint"]["world_count"] == 3
     assert json.loads(Path(selected["authority_receipt_path"]).read_text()) == projection
 
+    with pytest.raises(WorkhorseIndexedCheckpointError, match="duplicate a world UID"):
+        workhorse_repack_binding_v2(
+            [indexed["manifest_path"], selected["manifest_path"]],
+            ordered_world_uids=[1901, 1902],
+            target_contract=FullEvolutionCudaWorkhorseContractV2(
+                shape_id=SUPPORTED_WORKHORSE_SHAPES_V2[0].shape_id,
+                backend_id=BACKEND_FUSED_CTA_TEMPORAL_V2,
+                B=2,
+                temporal_k=2,
+                total_ticks=5,
+                start_next_tick=25,
+            ),
+        )
+
     # Retention is deliberately self-contained: neither the aggregate payload
     # nor its range index is a restore dependency after exact materialization.
     Path(indexed["manifest_path"]).parent.rename(tmp_path / "released-index")
@@ -354,8 +387,7 @@ def test_native_scientific_control_source_has_closed_tick_bound_one_shot_abi() -
     assert "scientific controls require a fresh owner before graph preparation" in source
     assert "science_control_abi_version_v1" in source
     assert "source[kScienceControlsApplied]" in source
-    assert "(mutation_draw & 0xffffu) < mutation_threshold" in source
-    assert "(mutation_draw >> 16u) % kGenomeLoci" in source
+    assert "effects::ordinary_locus(mutation_draw, mutation_threshold)" in source
     assert "restore_science_controls_v1<<<B, 1, 0, stream>>>" in source
 
 
@@ -997,13 +1029,27 @@ def test_repack_restore_streams_rows_into_a_fresh_owner(
         committed_next_tick=0,
     )
 
+    observations = []
     restored = probe._restore_owner_from_repack_binding_v2(
         torch,
         loaded,
         owner,
         repack_binding=binding,
+        observe_restored_row=lambda row, digest: observations.append(
+            continuation_module._frontier_facts(
+                row, digest, layout=layout, words=[8192, 65536]
+            )
+        ),
     )
-
+    assert [row["source_state_sha256"] for row in observations] == [
+        item["state_sha256"] for item in binding["selected_worlds_in_physical_order"]
+    ]
+    effective = continuation_module._effective_control_execution(
+        facts=observations, binding=binding, words=[8192, 65536], tick=25
+    )
+    assert effective["unique_founder_state_count"] is None
+    assert effective["distinct_assigned_rng_key_count"] == 4
+    assert effective["effective_effects_mask"] == 6
     assert restored == binding
     assert owner.world_uids == (1704, 1701, 1703, 1702)
     assert owner.rng_keys == (144, 141, 143, 142)
@@ -1375,3 +1421,28 @@ def test_indexed_continuation_runner_restores_dispatches_and_captures_boundaries
         )
     )
     assert reopened_terminal["indexed_checkpoint_publications"] == publications
+
+
+def test_active_control_metadata_must_match_exact_persisted_header() -> None:
+    matches = indexed_checkpoint._control_state_matches_header
+    default = workhorse_active_scientific_control_state_v1(
+        captured_next_absolute_tick=25, resource_multiplier=1, mutation_rate=0.125
+    )
+    disabled = workhorse_active_scientific_control_state_v1(
+        captured_next_absolute_tick=25, resource_multiplier=0, mutation_rate=0
+    )
+    treatment = workhorse_active_scientific_control_state_v2(
+        captured_next_absolute_tick=25, resource_multiplier=0, mutation_rate=0, effects_mask=7
+    )
+    header = [0] * 32
+    assert matches(header, default)
+    assert not matches(header, disabled)
+    header[26] = 1
+    assert matches(header, disabled)
+    assert not matches(header, default)
+    header[20] = 7
+    assert matches(header, treatment)
+    assert not matches(header, disabled)
+    header[26] = 0
+    assert not matches(header, default)
+    assert not matches(header, treatment)

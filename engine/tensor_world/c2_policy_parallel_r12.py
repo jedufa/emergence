@@ -70,6 +70,8 @@ def render_tensor_world_c2_policy_parallel_r12_full_source_v1() -> str:
     parallel_call = """void c2_policy(
     std::vector<torch::Tensor> t, torch::Tensor ci, torch::Tensor cf) {
     validate_call(t, ci, cf);
+    validate_policy_call(t, ci, cf);
+    const c10::cuda::CUDAGuard guard(ci.device());
     const auto rows = t[ALIVE].numel();
     policy_parallel_kernel<<<
         rows, kThreadsPerRow, 0, at::cuda::getCurrentCUDAStream()

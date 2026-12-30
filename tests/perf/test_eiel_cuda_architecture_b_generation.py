@@ -1089,3 +1089,24 @@ def test_generation_extension_name_is_bound_to_all_source_hashes(
     module = load_cuda_generation_extension(build_directory=generation_build)
     assert module.__name__.startswith("eiel_cuda_architecture_b_generation_")
     assert len(module.__name__.rsplit("_", 1)[-1]) == 16
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA is required")
+@pytest.mark.parametrize("start_tick", [0, 2])
+def test_generation_jitter_is_local_to_a_generation(
+    generation_build: Path, start_tick: int
+) -> None:
+    initial, _ = _fixture(patch=False, policy_action=REST_ACTION)
+    active = initial["alive_mask"].clone()
+    config = replace(_generation_config(patch=False), steps=1, start_tick=start_tick)
+    outputs = []
+    for prior in (0.0, 16.0):
+        tensors = {name: tensor.clone() for name, tensor in initial.items()}
+        tensors["drive_jitter"].fill_(prior)
+        tensors["prev_drive_delta"].fill_(0.25)
+        execute_cuda_generation(tensors, config, build_directory=generation_build)
+        outputs.append(tensors["drive_jitter"].clone())
+    expected = torch.full_like(outputs[0], 16.0)
+    if start_tick == 0:
+        expected[active] = 0.0
+    torch.testing.assert_close(outputs[1] - outputs[0], expected, atol=2e-6, rtol=0.0)

@@ -434,6 +434,10 @@ def test_direct_sparse_overflow_rolls_back_grows_and_retries_exactly() -> None:
     receipt = retrying.execution_receipt_v3()
     assert receipt is not None
     assert receipt["retry_count"] == metrics.retry_count
+    effective = receipt["effective_execution_v1"]
+    assert effective == sufficient.execution_receipt_v3()["effective_execution_v1"]
+    assert effective["effective_profiles"][0]["scope"] == "scalar"
+    assert effective["distinct_executed_rng_key_count"] == 1
     assert (
         receipt["rollback_snapshot_full_state_bytes"]
         == state_layout_v2().state_bytes_per_world

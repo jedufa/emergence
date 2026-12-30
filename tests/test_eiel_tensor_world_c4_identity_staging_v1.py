@@ -104,3 +104,12 @@ def test_c4_identity_staging_unknown_status_is_rejected(monkeypatch: pytest.Monk
             capacity=4,
             device=torch.device("cuda"),
         )
+
+
+@pytest.mark.parametrize("name", ["cooldown_steps", "generation", "tick"])
+def test_identity_rejects_narrowing_beyond_signed_cuda_fields(name: str) -> None:
+    config = c4_native.TensorWorldC4IdentityPreflightConfigV1
+    assert getattr(config(**{name: 2**31 - 1}), name) == 2**31 - 1
+    for value in (True, -1, 2**31):
+        with pytest.raises(TensorWorldContractError, match=name):
+            config(**{name: value})

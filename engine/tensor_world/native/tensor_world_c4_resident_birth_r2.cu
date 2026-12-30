@@ -525,7 +525,7 @@ __global__ void preflight_plan_kernel(State state, Stage stage, Config config) {
             ++event_rows;
         } else if ((reason >= 1 && reason <= 3) || (reason >= 5 && reason <= 6)) {
             ++event_rows;
-        } else if (!(reason == 4 || (reason >= 7 && reason <= 11))) {
+        } else if (!(reason == 4 || (reason >= 7 && reason <= 12))) {
             stage.status[world] = kEventSemantics;
             return;
         }

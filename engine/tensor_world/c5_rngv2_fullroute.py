@@ -19,6 +19,8 @@ from evolution.diploid_inheritance_v1 import (
     MUTATION_SIGMA,
     DiploidScalarGenomeV1,
     diploid_genome_from_genome,
+    validated_mutation_sigma_multiplier,
+    validated_mutation_probability_multiplier,
 )
 from evolution.genome_upgrade_v2 import (
     HEREDITARY_LOCUS_COUNT,
@@ -200,8 +202,15 @@ def assemble_diploid_child_from_v2_v1(
     mutation_enabled: bool,
     resource_handling_enabled: bool,
     mutation_sigma_multiplier: float = 1.0,
+    mutation_probability_multiplier: float = 1.0,
     namespace: int = NAMESPACE_DEFAULT,
 ) -> tuple[DiploidScalarGenomeV1, dict[str, float], dict[str, object]]:
+    mutation_sigma_multiplier = validated_mutation_sigma_multiplier(
+        mutation_sigma_multiplier
+    )
+    mutation_probability_multiplier = validated_mutation_probability_multiplier(
+        mutation_probability_multiplier
+    )
     parent_genomes = (
         diploid_genome_from_genome(parent_a),
         diploid_genome_from_genome(parent_b),
@@ -250,7 +259,9 @@ def assemble_diploid_child_from_v2_v1(
         allele_1=tuple(gametes[1]),
     )
     allele_rows = [list(assembled.allele_0), list(assembled.allele_1)]
-    pre_mutation_rate = assembled.phenotype()["mutation_rate"]
+    pre_mutation_rate = min(
+        1.0, assembled.phenotype()["mutation_rate"] * mutation_probability_multiplier
+    )
     mutation_rows: list[dict[str, object]] = []
     if mutation_enabled:
         for locus_index, locus in enumerate(DIPLOID_SCALAR_LOCI):
@@ -298,7 +309,7 @@ def assemble_diploid_child_from_v2_v1(
             delta = (
                 float(z0)
                 * float(MUTATION_SIGMA.get(locus, 0.0))
-                * float(mutation_sigma_multiplier)
+                * mutation_sigma_multiplier
                 if semantic_change
                 else 0.0
             )

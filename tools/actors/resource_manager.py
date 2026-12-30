@@ -202,7 +202,7 @@ def _nonnegative_number(value: Any) -> float | None:
         return None
     try:
         parsed = float(value)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return None
     return parsed if math.isfinite(parsed) and parsed >= 0 else None
 
@@ -284,14 +284,20 @@ def _gpu_capacity_gib(report: Mapping[str, Any]) -> float | None:
     values: list[float] = []
     for row in dict(report.get("gpu") or {}).get("gpus") or []:
         if not isinstance(row, Mapping):
-            continue
-        usable = row.get("usable_vram_bytes", row.get("vram_total_bytes"))
-        parsed = _gib(usable)
-        if parsed is not None:
-            values.append(parsed)
-        elif _nonnegative_number(row.get("usable_vram_gib")) is not None:
-            values.append(float(row["usable_vram_gib"]))
-    return max(values) if values else None
+            return None
+        bounds = []
+        for field in ("usable_vram_bytes", "usable_vram_gib", "vram_total_bytes"):
+            if field in row:
+                amount = _nonnegative_number(row[field])
+                if amount is None:
+                    return None
+                bounds.append(amount if field.endswith("_gib") else amount / 1024**3)
+        if not bounds:
+            return None
+        values.append(min(bounds))
+    # A host-wide report does not bind the requested device to the largest
+    # installed GPU. Device-scoped reports naturally have one row.
+    return min(values) if values else None
 
 
 def _gpu_occupants(report: Mapping[str, Any]) -> list[dict[str, Any]]:
@@ -538,6 +544,8 @@ def _evaluate_cuda_admission(
     occupants = _gpu_occupants(report)
     capacity = _gpu_capacity_gib(report)
     candidate_peak = _nonnegative_number(demand.get("peak_vram_gib"))
+    if candidate_peak == 0 and mode == "shared_functional":
+        candidate_peak = None
     observed_peak = sum(
         float(row["observed_vram_gib"])
         for row in occupants

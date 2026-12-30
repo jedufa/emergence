@@ -322,3 +322,20 @@ def test_c4_r4_b1_cuda_exact_parity_and_gaussian_rollback(tmp_path: Path) -> Non
         before, _authoritative(failed_cuda, failed_replay_cuda), strict=True
     ):
         torch.testing.assert_close(actual, expected, equal_nan=True)
+
+
+@pytest.mark.parametrize("seed", [0, 123, 2**64 + 173])
+@pytest.mark.parametrize("offset", [0, 1, 623, 624])
+def test_c4_mt_cursor_matches_cpython_across_terminal_rows(seed: int, offset: int) -> None:
+    import random
+
+    from engine.tensor_world.c4_genome import _CpythonCursor
+
+    reference = random.Random(seed)
+    for _ in range(offset):
+        reference.getrandbits(32)
+    _, state, _ = reference.getstate()
+    cursor = _CpythonCursor(list(state[:-1]), state[-1], False, 0.0, [], [], 0, 0, 0)
+    for draw in range(3 * 624 + 1):
+        assert cursor.raw32() == reference.getrandbits(32), draw
+    assert (*cursor.words, cursor.index) == reference.getstate()[1]

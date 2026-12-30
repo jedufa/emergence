@@ -22,7 +22,7 @@
     },
     {
       "path": "engine/perf/native/recurrent/modular_recurrent_cpu_oracle_c_api_v1.cpp",
-      "sha256": "a4e7ad44cdde35cba070b50c31aa2ba92a394232a68d32c0d37ae0213c6b16ad"
+      "sha256": "52dafafd21f5834d1fc20af95c7be46991e95ec5533eb1fcfb19f95535247c34"
     }
   ],
   "build": {
@@ -60,8 +60,8 @@
   },
   "artifact": {
     "file_name": "libeiel_modular_recurrent_cpu_oracle_v1.so",
-    "size_bytes": 43816,
-    "sha256": "2abc1b53689acf8814ef874d3464a60ae7cb20b5bcb91bbca9d5bd90929b310e"
+    "size_bytes": 47904,
+    "sha256": "0977fb7e8e205d6536727229fea366e54e99b7cc49c38fedbc9f4356af62f774"
   },
   "c_abi": {
     "version": 1,

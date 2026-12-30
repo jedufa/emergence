@@ -34,6 +34,7 @@ from perf.cxxrewrite4_upstream_resident import (
     sync_agents_scalar_state as cxxrewrite4_sync_agents_scalar_state,
 )
 from simulation.rng_manager import DeterminismViolationError
+from .runner_ticks_common import world_live_ids, world_position, world_present
 from simulation.tick_native_sampling import (
     maybe_capture_tick_native_science_sample,
     science_sampling_enabled,
@@ -110,8 +111,6 @@ class TickLoopMixin:
         from env.gridworld_pkg.patch_world import wdl_visible_cue_map
         cue = wdl_visible_cue_map(self.env)
         active = np.asarray(getattr(self.env, "patch_delayed_hazard_active"), dtype=np.float32)
-        pos_y = np.asarray(getattr(self.env, "agent_pos_y"), dtype=np.int32)
-        pos_x = np.asarray(getattr(self.env, "agent_pos_x"), dtype=np.int32)
         h, w = tuple(cue.shape)
         if not hasattr(self, "_wdl_agents_cued_current_gen"):
             self._wdl_agents_cued_current_gen = set()
@@ -123,8 +122,7 @@ class TickLoopMixin:
         }
         for aid_raw, act_raw in zip(np.asarray(agent_ids_np, dtype=np.int32).tolist(), np.asarray(actions_np, dtype=np.int32).tolist()):
             aid = int(aid_raw)
-            y = int(pos_y[aid])
-            x = int(pos_x[aid])
+            y, x = world_position(self.env, aid) or (-1, -1)
             if y < 0 or x < 0:
                 continue
             here_cue = float(cue[y, x])
@@ -172,8 +170,6 @@ class TickLoopMixin:
         active_families = [(prefix, enabled) for prefix, enabled in families if enabled]
         if not active_families:
             return
-        pos_y = np.asarray(getattr(self.env, "agent_pos_y"), dtype=np.int32)
-        pos_x = np.asarray(getattr(self.env, "agent_pos_x"), dtype=np.int32)
         move_delta = {
             int(ACT_MOVE_N): (-1, 0),
             int(ACT_MOVE_S): (1, 0),
@@ -195,8 +191,7 @@ class TickLoopMixin:
                 np.asarray(actions_np, dtype=np.int32).tolist(),
             ):
                 aid = int(aid_raw)
-                y = int(pos_y[aid])
-                x = int(pos_x[aid])
+                y, x = world_position(self.env, aid) or (-1, -1)
                 if y < 0 or x < 0:
                     continue
                 phase = "baseline"
@@ -252,10 +247,7 @@ class TickLoopMixin:
         if active.size <= 0 or not bool(np.any(active > 0.0)):
             return int(deaths_this_gen)
 
-        env_alive = np.asarray(getattr(self.env, "agent_alive"), dtype=bool)
-        alive_ids = np.nonzero(env_alive)[0].astype(np.int32)
-        pos_y = np.asarray(getattr(self.env, "agent_pos_y"), dtype=np.int32)
-        pos_x = np.asarray(getattr(self.env, "agent_pos_x"), dtype=np.int32)
+        alive_ids = world_live_ids(self.env)
         damaged_ids: set[int] = set()
         mutated_agents = []
         contexts = getattr(self, "_wdl_delayed_hazard_event_contexts_gen", None)
@@ -277,8 +269,7 @@ class TickLoopMixin:
 
         for aid_raw in alive_ids.tolist():
             aid = int(aid_raw)
-            y = int(pos_y[aid])
-            x = int(pos_x[aid])
+            y, x = world_position(self.env, aid) or (-1, -1)
             if y < 0 or x < 0 or float(active[y, x]) <= 0.0:
                 continue
             agent = getattr(self.pop, "agents", {}).get(aid)
@@ -296,6 +287,11 @@ class TickLoopMixin:
                 cued_agent_ids=getattr(self, "_wdl_agents_cued_current_gen", set()),
             )
             damage = float(adjustment.effective_damage)
+            h0 = float(agent.health)
+            # Match the native health projection. A sub-ULP exposure is
+            # recorded, but is not a debit, a damaged agent or a policy input.
+            if h0 > 0.0 and np.float32(h0) - np.float32(damage) == np.float32(h0):
+                damage = 0.0
             self._wdl_delayed_hazard_agent_active_exposure_count_gen = int(
                 getattr(self, "_wdl_delayed_hazard_agent_active_exposure_count_gen", 0)
             ) + 1
@@ -340,7 +336,8 @@ class TickLoopMixin:
                 self._path1_drh0_no_cue_false_positive_refuge_movement_gen = int(
                     getattr(self, "_path1_drh0_no_cue_false_positive_refuge_movement_gen", 0)
                 ) + 1
-            damaged_ids.add(aid)
+            if damage > 0.0:
+                damaged_ids.add(aid)
             try:
                 ctx = sample_patch_context(self.env, y, x, agent=agent)
                 ctx["wdl_damage"] = float(damage)
@@ -351,8 +348,7 @@ class TickLoopMixin:
                 contexts.append(ctx)
             except Exception:
                 pass
-            h0 = float(getattr(agent, "health", 0.0))
-            h1 = max(0.0, h0 - float(damage))
+            h1 = max(0.0, h0 - damage)
             agent.health = h1
             mutated_agents.append(agent)
             try:
@@ -429,12 +425,9 @@ class TickLoopMixin:
         ay, ax = [int(v) for v in target_a_coords[0].tolist()]
         by, bx = [int(v) for v in target_b_coords[0].tolist()]
 
-        env_alive = np.asarray(getattr(env, "agent_alive"), dtype=bool)
-        alive_ids = np.nonzero(env_alive)[0].astype(np.int32)
+        alive_ids = world_live_ids(self.env)
         if alive_ids.size <= 0:
             return int(deaths_this_gen)
-        pos_y = np.asarray(getattr(env, "agent_pos_y"), dtype=np.int32)
-        pos_x = np.asarray(getattr(env, "agent_pos_x"), dtype=np.int32)
 
         damage_base = max(
             0.0,
@@ -478,8 +471,7 @@ class TickLoopMixin:
 
         for aid_raw in alive_ids.tolist():
             aid = int(aid_raw)
-            y = int(pos_y[aid])
-            x = int(pos_x[aid])
+            y, x = world_position(self.env, aid) or (-1, -1)
             if y < 0 or x < 0:
                 continue
             agent = getattr(self.pop, "agents", {}).get(aid)
@@ -668,14 +660,11 @@ class TickLoopMixin:
         if not jungle_predator_pressure_enabled(cfg):
             return int(deaths_this_gen)
 
-        env_alive = np.asarray(getattr(self.env, "agent_alive"), dtype=bool)
-        alive_ids = np.nonzero(env_alive)[0].astype(np.int32)
+        alive_ids = world_live_ids(self.env)
         if alive_ids.size <= 0:
             return int(deaths_this_gen)
 
         risk = np.asarray(compute_predator_risk_maps(self.env)["risk"], dtype=np.float32)
-        pos_y = np.asarray(getattr(self.env, "agent_pos_y"), dtype=np.int32)
-        pos_x = np.asarray(getattr(self.env, "agent_pos_x"), dtype=np.int32)
         damage = max(0.0, float(getattr(cfg, "jungle_predator_health_damage", 0.25)))
         mutated_agents = []
 
@@ -691,8 +680,7 @@ class TickLoopMixin:
             agent = getattr(self.pop, "agents", {}).get(aid)
             if agent is None or not bool(getattr(agent, "alive", False)):
                 continue
-            y = int(pos_y[aid])
-            x = int(pos_x[aid])
+            y, x = world_position(self.env, aid) or (-1, -1)
             if y < 0 or x < 0:
                 continue
             p = float(risk[y, x])
@@ -1857,10 +1845,9 @@ class TickLoopMixin:
         return payload
 
     def _cxxrewrite_resident_generation_alive_from_env(self, env_alive: Any) -> list[Any]:
-        alive_mask = np.asarray(env_alive, dtype=np.bool_)
         pop_agents = getattr(getattr(self, "pop", None), "agents", {}) or {}
         alive: list[Any] = []
-        for aid_raw in np.flatnonzero(alive_mask).astype(np.int64).tolist():
+        for aid_raw in world_live_ids(self.env).tolist():
             agent = pop_agents.get(int(aid_raw))
             if agent is not None and bool(getattr(agent, "alive", False)):
                 alive.append(agent)
@@ -2254,7 +2241,7 @@ class TickLoopMixin:
             buckets["chemistry_update_ms"] = buckets.get("chemistry_update_ms", 0.0) + (time.perf_counter() - t_chem0)
 
             t_maint0 = time.perf_counter()
-            self._update_maintenance_state(
+            deaths_this_gen += self._update_maintenance_state(
                 alive,
                 actions_np,
                 tick_index=int(getattr(self, "_pred_tick", 0)),
@@ -3299,10 +3286,9 @@ class TickLoopMixin:
 
                 # Array-state check instead of removed env.agent_pos dict
                 alive = []
-                cap = int(env_alive.shape[0])
                 for a in self.pop.alive_agents():
                     aid = int(a.agent_id)
-                    if 0 <= aid < cap and bool(env_alive[aid]):
+                    if world_present(self.env, aid):
                         alive.append(a)
 
                 buckets["alive_list_build"] = buckets.get("alive_list_build", 0.0) + (time.perf_counter() - t_alive0)
@@ -3883,7 +3869,7 @@ class TickLoopMixin:
                     pass
 
                 t_maint0 = time.perf_counter()
-                self._update_maintenance_state(
+                deaths_this_gen += self._update_maintenance_state(
                     alive,
                     actions_np,
                     tick_index=int(getattr(self, "_pred_tick", 0)),

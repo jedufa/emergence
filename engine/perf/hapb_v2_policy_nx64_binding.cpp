@@ -1,6 +1,7 @@
 #include "hapb_v2_policy_nx64_kernel.hpp"
 
 #include <ATen/cuda/CUDAContext.h>
+#include <c10/cuda/CUDAGuard.h>
 #include <cuda_runtime.h>
 #include <torch/extension.h>
 
@@ -47,6 +48,17 @@ torch::Tensor launch_experimental_logits_v1(
     check_cuda_f32(action_temperature, "action_temperature", 1);
     check_cuda_f32(drive_logit_gain, "drive_logit_gain", 1);
     const auto rows = packs.size(0);
+    TORCH_CHECK(rows <= INT32_MAX, "HAPB V2 launch exceeds CUDA grid.x");
+    const auto slots = drives.size(0);
+    TORCH_CHECK(slots > 0 && drives.size(1) >= 4
+        && attack_bias.size(0) == slots && action_temperature.size(0) == slots
+        && drive_logit_gain.size(0) == slots,
+        "HAPB V2 slot parameter shape mismatch");
+    for (const auto& tensor : {observations, logical_slots, drives, attack_bias,
+                               action_temperature, drive_logit_gain}) {
+        TORCH_CHECK(tensor.device() == packs.device(), "HAPB V2 expects a single CUDA device");
+    }
+    const c10::cuda::CUDAGuard guard(packs.device());
     TORCH_CHECK(rows > 0 && packs.size(1) == 9991, "HAPB V2 pack shape is invalid");
     TORCH_CHECK(
         observations.size(0) == rows && observations.size(1) == 83

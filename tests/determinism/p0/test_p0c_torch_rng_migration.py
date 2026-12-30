@@ -207,3 +207,12 @@ def test_p0c_torch_replay_snapshot_restore_cuda() -> None:
     rm.apply_snapshot_dict(snap)
     c = tr.rand((3, 3), device="cuda:0", dtype=torch.float32)
     assert torch.equal(b, c)
+
+    # Damage a later stream after the policy state has already changed. The
+    # failed restore must preserve the live generator and every draw index.
+    before = rm.capture_snapshot(generation_index=4)
+    snap["streams"]["stress"]["states"]["torch_cuda_state"]["cuda:0"] = "00"
+    with pytest.raises(RuntimeError, match="DET_RNG_SNAPSHOT_STATE_INVALID"):
+        rm.apply_snapshot_dict(snap)
+    assert rm.torch_rng("policy", "cuda:0") is tr
+    assert rm.capture_snapshot(generation_index=4) == before

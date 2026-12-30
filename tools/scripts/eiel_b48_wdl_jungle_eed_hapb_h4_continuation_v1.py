@@ -560,7 +560,7 @@ def _load_reused_sources(
         raise AllocationDiagnosticError(
             "reused HAPB source cell order differs from the requested physical extent"
         )
-    loaded = tuple(torch.load(paths[cell_id], map_location="cpu", weights_only=False) for cell_id in cell_ids)
+    loaded = tuple(torch.load(paths[cell_id], map_location="cpu", weights_only=True) for cell_id in cell_ids)
     if any(not isinstance(value, Mapping) for value in loaded):
         raise AllocationDiagnosticError("reused HAPB source projection is malformed")
     return loaded
@@ -2081,7 +2081,7 @@ def main() -> int:
                 ),
             )
             loaded_diagnostic_envelope = torch.load(
-                diagnostic_checkpoint, map_location="cpu", weights_only=False
+                diagnostic_checkpoint, map_location="cpu", weights_only=True
             )
             checkpoint_sources = restore_direct_resident_wdl_jungle_hapb_checkpoint_sources_v1(
                 loaded_diagnostic_envelope
@@ -2485,7 +2485,7 @@ def main() -> int:
             if resume_checkpoint is not None
             else "midpoint_serialized_owner_released"
         )
-        loaded_envelope = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
+        loaded_envelope = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
         restored_sources = restore_direct_resident_wdl_jungle_hapb_checkpoint_sources_v1(loaded_envelope)
         reference_midpoint_difference: Mapping[str, Any] | None = None
         reference_midpoint_digests: list[str] | None = None

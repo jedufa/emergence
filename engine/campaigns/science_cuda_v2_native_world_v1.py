@@ -9,6 +9,7 @@ panel names never participate in the projection.
 from __future__ import annotations
 
 from collections.abc import Mapping
+from copy import deepcopy
 from dataclasses import dataclass
 from typing import Any, Final
 
@@ -16,7 +17,7 @@ from .canonical import canonical_sha256
 
 
 SCIENCE_CUDA_V2_NATIVE_WORLD_SCHEMA_VERSION: Final[str] = (
-    "eiel_science_cuda_v2_native_world_v1"
+    "eiel_science_cuda_v2_native_world_v1_revision_2"
 )
 SCIENCE_CUDA_V2_NATIVE_WORLD_CONTROL_SET_SCHEMA_VERSION: Final[str] = (
     "eiel_science_cuda_v2_native_world_control_set_v1"
@@ -34,8 +35,19 @@ _CAPABILITY_CONTROL_BITS: Final[dict[str, int]] = {
     "inheritance.whole_copy.enabled": 1 << 8,
     "environment.jungle.symmetric.enabled": 1 << 9,
     "policy.random_ties.enabled": 1 << 10,
+    "policy.compass_occupancy.enabled": 1 << 11,
+    "environment.random_conflicts.enabled": 1 << 12,
 }
-_FULL_CAPABILITY_MASK: Final[int] = (1 << 7) - 1
+# Revision 2 of the projected science transition. Explicit false values
+# still permit individual historical ablations with recorded control digests.
+_FULL_CAPABILITY_MASK: Final[int] = (
+    (1 << 7) - 1
+    | _CAPABILITY_CONTROL_BITS["reproduction.balanced_transfer.enabled"]
+    | _CAPABILITY_CONTROL_BITS["environment.jungle.symmetric.enabled"]
+    | _CAPABILITY_CONTROL_BITS["policy.random_ties.enabled"]
+    | _CAPABILITY_CONTROL_BITS["policy.compass_occupancy.enabled"]
+    | _CAPABILITY_CONTROL_BITS["environment.random_conflicts.enabled"]
+)
 
 # Numeric controls map directly to fields in the reusable native world-control
 # ABI.  Ranges are deliberately bounded to integer arithmetic that is stable
@@ -55,7 +67,7 @@ _NUMERIC_CONTROL_RANGES: Final[dict[str, tuple[type, float, float]]] = {
     "environment.jungle.damage_threshold": (int, 0, 255),
     "environment.eed.loss_shift": (int, 0, 15),
     "reproduction.energy_threshold": (int, 1, 32767),
-    "reproduction.energy_cost": (int, 0, 32767),
+    "reproduction.energy_cost": (int, 1, 16383),
     "selection.pressure": (float, 0.0, 16.0),
 }
 SCIENCE_CUDA_V2_SUPPORTED_NATIVE_CONTROL_IDS_V1: Final[tuple[str, ...]] = tuple(
@@ -215,6 +227,8 @@ def _validate_control_value(control_id: str, value: object, *, field: str) -> No
         raise ScienceCudaV2NativeWorldError(
             f"{field} must be in [{minimum}, {maximum}]"
         )
+    if expected_type is float and value > 0 and round(value * 65536.0) == 0:
+        raise ScienceCudaV2NativeWorldError(f"{field} rounds to zero in Q16")
 
 
 def _control_rows(value: object) -> tuple[dict[str, Any], ...]:
@@ -238,17 +252,21 @@ def _control_rows(value: object) -> tuple[dict[str, Any], ...]:
             raise ScienceCudaV2NativeWorldError(
                 f"control_bindings[{index}].control_id is invalid"
             )
-        if control_id in seen:
+        canonical = ("environment.resource.multiplier"
+                     if control_id == "environment.resource_multiplier" else control_id)
+        if canonical in seen:
             raise ScienceCudaV2NativeWorldError(
-                f"native science control {control_id!r} is duplicated"
+                f"native science control {canonical!r} is duplicated"
             )
-        seen.add(control_id)
+        seen.add(canonical)
         _digest(raw.get("descriptor_sha256"), field=f"{control_id}.descriptor_sha256")
         schedule = _validate_schedule(
             raw.get("schedule"), field=f"{control_id}.schedule"
         )
         resolved = raw.get("resolved_value")
         _validate_control_value(control_id, resolved, field=control_id)
+        if schedule["kind"] == "switch_absolute_tick" and type(resolved) is not bool:
+            raise ScienceCudaV2NativeWorldError("only a boolean control can switch")
         if schedule.get("kind") == "piecewise_constant_absolute_ticks":
             for segment in schedule["segments"]:
                 _validate_control_value(
@@ -307,6 +325,7 @@ class ScienceCudaV2NativeWorldV1:
         parsed = self.from_dict(self.payload)
         if parsed.payload != self.payload:
             raise ScienceCudaV2NativeWorldError("native world payload is not canonical")
+        object.__setattr__(self, "payload", parsed.payload)
 
     @property
     def control_digest(self) -> str:
@@ -317,7 +336,7 @@ class ScienceCudaV2NativeWorldV1:
         return int(self.payload["capability_mask_at_start"])
 
     def to_dict(self) -> dict[str, Any]:
-        return dict(self.payload)
+        return deepcopy(self.payload)
 
     @classmethod
     def project(cls, value: object) -> "ScienceCudaV2NativeWorldV1":
@@ -384,12 +403,12 @@ class ScienceCudaV2NativeWorldV1:
                 "hex": canonical_sha256(body),
             },
         }
-        object.__setattr__(self, "payload", payload)
+        object.__setattr__(self, "payload", deepcopy(payload))
         return self
 
     @classmethod
     def from_dict(cls, value: object) -> "ScienceCudaV2NativeWorldV1":
-        raw = dict(_mapping(value, field="native world control"))
+        raw = deepcopy(dict(_mapping(value, field="native world control")))
         required = {
             "schema_version",
             "semantic_inputs_sha256",

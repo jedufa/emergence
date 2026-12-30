@@ -42,7 +42,7 @@ from .layout import (
 BUILD_MANIFEST_SCHEMA_V2: Final[str] = (
     "eiel_full_evolution_cuda_native_build_manifest_v2"
 )
-EXTENSION_VERSION_V2: Final[str] = "eiel_full_evolution_cuda_native_extension_v2"
+EXTENSION_VERSION_V2: Final[str] = "eiel_full_evolution_cuda_native_extension_v2_revision_2"
 PREBUILT_EXTENSION_ENV_V2: Final[str] = "EIEL_FULL_EVOLUTION_CUDA_V2_PREBUILT"
 EXECUTION_PLAN_CLASS_V2: Final[str] = "CudaFullEvolutionExecutionPlanV2"
 REQUIRED_EXPORTS_V2: Final[tuple[str, ...]] = (
@@ -69,14 +69,19 @@ REQUIRED_EXPORTS_V2: Final[tuple[str, ...]] = (
     "force_full_capacity_benchmark_fixture_v2",
 )
 PROJECT_ROOT: Final[Path] = Path(__file__).resolve().parents[3]
+TRANSITION_ADDENDUM_PATH_V2: Final[str] = (
+    "engine/perf/cuda_full_evolution_v2/w32_transition_revision_2.json"
+)
 BOUND_SOURCE_RELATIVE_PATHS_V2: Final[tuple[str, ...]] = (
-    "engine/perf/cuda_full_evolution_v2/native/full_evolution_v2.cu",
+    "engine/perf/cuda_full_evolution_v2/native/full_evolution_v2_rev2.cu",
+    "engine/perf/cuda_full_evolution_v2/native/tensor_regions_v2.hpp",
     "engine/perf/cuda_full_evolution_v2/contract.py",
     "engine/perf/cuda_full_evolution_v2/layout.py",
     "engine/perf/cuda_full_evolution_v2/native_loader.py",
     "engine/perf/cuda_full_evolution_v2/build.py",
     "engine/perf/cuda_full_evolution_v2/runtime.py",
     "engine/perf/cuda_full_evolution_v2/direct_sparse_runtime.py",
+    "engine/perf/cuda_full_evolution_v2/effective_execution_v1.py",
     "engine/perf/cuda_full_evolution_v2/science_native_world_runtime_v1.py",
     "engine/perf/cuda_full_evolution_v2/direct_sparse_autotune.py",
     "engine/perf/cuda_full_evolution_v2/direct_sparse_sustained_benchmark.py",
@@ -86,6 +91,7 @@ BOUND_SOURCE_RELATIVE_PATHS_V2: Final[tuple[str, ...]] = (
     "engine/native_runtime/cuda_v2_science_capture_v1.py",
     "engine/native_runtime/cuda_v2_compact_science_capture_v1.py",
     "_spec/science_instrument/v1/native_founder_profile_registry_v1.json",
+    TRANSITION_ADDENDUM_PATH_V2,
     "_artifacts/tw-cuda-full-evolution-reform-20260825/architecture_contract.json",
     "_artifacts/tw-cuda-full-evolution-reform-20260825/performance_restructure_contract.json",
     "_artifacts/tw-cuda-full-evolution-reform-20260825/science_consumer_extension_contract.json",
@@ -98,15 +104,18 @@ BOUND_SOURCE_RELATIVE_PATHS_V2: Final[tuple[str, ...]] = (
 # are versioned independently by the execution-route contract; changing them
 # must not pretend that the CUDA binary changed.
 NATIVE_ARTIFACT_LIVE_DEPENDENCY_PATHS_V2: Final[tuple[str, ...]] = (
-    "engine/perf/cuda_full_evolution_v2/native/full_evolution_v2.cu",
+    "engine/perf/cuda_full_evolution_v2/native/full_evolution_v2_rev2.cu",
+    "engine/perf/cuda_full_evolution_v2/native/tensor_regions_v2.hpp",
     "engine/perf/cuda_full_evolution_v2/contract.py",
     "engine/perf/cuda_full_evolution_v2/layout.py",
+    TRANSITION_ADDENDUM_PATH_V2,
     "_artifacts/tw-cuda-full-evolution-reform-20260825/architecture_contract.json",
     "_artifacts/tw-cuda-full-evolution-reform-20260825/performance_restructure_contract.json",
     "_artifacts/tw-cuda-full-evolution-reform-20260825/science_consumer_extension_contract.json",
     "_artifacts/tw-cuda-full-evolution-reform-20260825/host_layout_receipt.json",
 )
 NORMATIVE_EXECUTION_CONTRACT_PATHS_V2: Final[tuple[str, ...]] = (
+    TRANSITION_ADDENDUM_PATH_V2,
     "_artifacts/tw-cuda-full-evolution-reform-20260825/architecture_contract.json",
     "_artifacts/tw-cuda-full-evolution-reform-20260825/performance_restructure_contract.json",
     "_artifacts/tw-cuda-full-evolution-reform-20260825/science_consumer_extension_contract.json",
@@ -238,9 +247,10 @@ def expected_layout_manifest_v2() -> dict[str, Any]:
                 "operation",
                 "draw",
             ],
-            "semantic_epoch": 3,
+            "semantic_epoch": 4,
             "generator": "philox4x32_10",
-            "composition": "arx_folded_full_u64_counter_address_v3",
+            "projected_stream": "seed_owner_and_task_environment_shared_across_world_uids",
+            "composition": "splitmix64_stream_subject_domain_v4",
             "arithmetic": "integer_only",
             "output_width_bits": 32,
             "site_bundle_domain": "site_environment",
@@ -754,6 +764,7 @@ __all__ = [
     "NATIVE_ARTIFACT_LIVE_DEPENDENCY_PATHS_V2",
     "PREBUILT_EXTENSION_ENV_V2",
     "NORMATIVE_EXECUTION_CONTRACT_PATHS_V2",
+    "TRANSITION_ADDENDUM_PATH_V2",
     "REQUIRED_EXPORTS_V2",
     "canonical_sha256",
     "cuda_device_identity_v2",

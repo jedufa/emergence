@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from copy import deepcopy
+from dataclasses import asdict, dataclass, fields
 from hashlib import sha256
 import json
 from typing import Any
@@ -47,6 +48,33 @@ class HapbRngv2Checkpoint:
         return sha256(encoded).hexdigest()
 
 
+def _compact_rng(value: Any) -> dict[str, object]:
+    """Copy the opaque compact record without admitting forbidden legacy state."""
+    if not isinstance(value, dict):
+        raise HapbRngv2ContractError("invalid preserved compact RNG state")
+
+    def verify(node: Any) -> None:
+        if isinstance(node, dict):
+            for key, child in node.items():
+                if not isinstance(key, str) or key.lower() in {
+                    "mt", "mt19937", "future_tape", "tape", "philox_state",
+                    "gauss_cache", "gaussian_cache", "python_random_gauss_primary",
+                    "python_random_gauss_secondary", "host_gaussian_cache_bytes", "host_tape_bytes",
+                }:
+                    raise HapbRngv2ContractError("compact RNG checkpoint contains forbidden state")
+                verify(child)
+        elif isinstance(node, (tuple, list)):
+            for child in node:
+                verify(child)
+
+    try:
+        json.dumps(value, allow_nan=False)
+    except (TypeError, ValueError, RecursionError) as error:
+        raise HapbRngv2ContractError("invalid compact RNG checkpoint") from error
+    verify(value)
+    return deepcopy(value)
+
+
 def capture_hapb_rngv2_checkpoint(
     *,
     identity: HapbIdentityMap,
@@ -64,6 +92,7 @@ def capture_hapb_rngv2_checkpoint(
         rng_namespace_key64=rng_namespace_key64,
     )
     snap = identity.snapshot()
+    HapbIdentityMap.restore(snap)
     return HapbRngv2Checkpoint(
         schema_version=CHECKPOINT_SCHEMA,
         hapb_rng_semantics_version=RNG_SEMANTICS_V2,
@@ -74,8 +103,8 @@ def capture_hapb_rngv2_checkpoint(
         parent_tw_contract_hash=PARENT_TW_HASH,
         semantic=semantic,
         identity=snap,
-        host_page_mapping=list(snap["page_of_slot"]),
-        preserved_compact_rng=dict(preserved_compact_rng or {}),
+        host_page_mapping=deepcopy(snap["page_of_slot"]),
+        preserved_compact_rng=_compact_rng({} if preserved_compact_rng is None else preserved_compact_rng),
         host_tape_bytes=0,
         host_gaussian_cache_bytes=0,
         pending_work="none",
@@ -83,16 +112,16 @@ def capture_hapb_rngv2_checkpoint(
 
 
 def restore_hapb_rngv2_checkpoint(payload: dict[str, Any]) -> HapbRngv2Checkpoint:
+    if not isinstance(payload, dict) or set(payload) != {f.name for f in fields(HapbRngv2Checkpoint)}:
+        raise HapbRngv2ContractError("HAPB RNGV2 checkpoint has missing or forbidden fields")
     if payload.get("schema_version") != CHECKPOINT_SCHEMA:
         raise HapbRngv2ContractError("HAPB RNGV2 checkpoint schema is unsupported")
-    if int(payload.get("hapb_rng_semantics_version", 0)) != RNG_SEMANTICS_V2:
+    if type(payload["hapb_rng_semantics_version"]) is not int or payload["hapb_rng_semantics_version"] != RNG_SEMANTICS_V2:
         raise HapbRngv2ContractError("legacy HAPB checkpoint cannot restore onto RNGV2")
-    if int(payload.get("host_tape_bytes", 0)) != 0:
+    if type(payload["host_tape_bytes"]) is not int or payload["host_tape_bytes"] != 0:
         raise HapbRngv2ContractError("HAPB RNGV2 checkpoint cannot carry host tape bytes")
-    if int(payload.get("host_gaussian_cache_bytes", 0)) != 0:
+    if type(payload["host_gaussian_cache_bytes"]) is not int or payload["host_gaussian_cache_bytes"] != 0:
         raise HapbRngv2ContractError("HAPB RNGV2 checkpoint cannot carry a CPython gauss cache")
-    if "mt19937" in payload or "python_random_gauss_primary" in payload:
-        raise HapbRngv2ContractError("HAPB RNGV2 checkpoint forbids MT/gauss-cache fields")
     if payload.get("contract_hash") != CONTRACT_HASH:
         raise HapbRngv2ContractError("HAPB RNGV2 checkpoint contract hash mismatch")
     if payload.get("parent_tw_contract_hash") != PARENT_TW_HASH:
@@ -104,10 +133,16 @@ def restore_hapb_rngv2_checkpoint(payload: dict[str, Any]) -> HapbRngv2Checkpoin
         or payload.get("pending_work") != "none"
     ):
         raise HapbRngv2ContractError("HAPB RNGV2 route or pending frontier differs")
-    semantic = restore_checkpoint(payload["semantic"])
-    identity = HapbIdentityMap.restore(payload["identity"])
+    try:
+        semantic = restore_checkpoint(payload["semantic"])
+        identity = HapbIdentityMap.restore(payload["identity"])
+    except (KeyError, TypeError, ValueError) as error:
+        raise HapbRngv2ContractError(f"invalid HAPB RNGV2 identity or frontier: {error}") from error
+    pages = payload["host_page_mapping"]
     if (
-        identity.cells != len(semantic.world_uids)
+        not isinstance(pages, list)
+        or any(not isinstance(row, list) or any(type(page) is not int for page in row) for row in pages)
+        or identity.cells != len(semantic.world_uids)
         or tuple(identity.next_entity_uid) != semantic.next_entity_uid
         or payload["host_page_mapping"] != identity.snapshot()["page_of_slot"]
     ):
@@ -121,9 +156,9 @@ def restore_hapb_rngv2_checkpoint(payload: dict[str, Any]) -> HapbRngv2Checkpoin
         parent_tw_contract_identity=str(payload["parent_tw_contract_identity"]),
         parent_tw_contract_hash=str(payload["parent_tw_contract_hash"]),
         semantic=semantic,
-        identity=dict(payload["identity"]),
+        identity=identity.snapshot(),
         host_page_mapping=[list(row) for row in payload["host_page_mapping"]],
-        preserved_compact_rng=dict(payload.get("preserved_compact_rng") or {}),
+        preserved_compact_rng=_compact_rng(payload["preserved_compact_rng"]),
         host_tape_bytes=0,
         host_gaussian_cache_bytes=0,
         pending_work="none",
@@ -131,4 +166,5 @@ def restore_hapb_rngv2_checkpoint(payload: dict[str, Any]) -> HapbRngv2Checkpoin
 
 
 def identity_from_checkpoint(checkpoint: HapbRngv2Checkpoint) -> HapbIdentityMap:
-    return HapbIdentityMap.restore(checkpoint.identity)
+    validated = restore_hapb_rngv2_checkpoint(checkpoint.to_dict())
+    return HapbIdentityMap.restore(validated.identity)

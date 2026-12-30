@@ -350,6 +350,13 @@
   },
   "historical_findings": [
     {
+      "path": "_spec/science_instrument/v1/science_cuda_v2_execution_plan.schema.json",
+      "line": 3,
+      "rule": "private_host_url",
+      "sha256": "8de5cf084dab068919c22465048107263e6bfc2f1ca53e1d13752e2a17aa5e31",
+      "reason": "Logical JSON Schema identifier; reviewed as an inert identifier, not a private network endpoint"
+    },
+    {
       "path": "_spec/science_instrument/v1/eiel_science_request_v1.schema.json",
       "line": 3,
       "rule": "private_host_url",

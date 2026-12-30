@@ -7,6 +7,7 @@
 #include <cuda_runtime.h>
 
 #include "science_effects_v2.cuh"
+#include "../../native/tensor_regions_v2.hpp"
 
 #include <algorithm>
 #include <cstdint>
@@ -20,6 +21,7 @@
 
 namespace py = pybind11;
 namespace effects = workhorse_effects_v2;
+namespace regions = eiel_tensor_regions_v2;
 
 #ifndef EIEL_WORKHORSE_WIDTH
 #error "EIEL_WORKHORSE_WIDTH is required"
@@ -56,7 +58,7 @@ constexpr int kEventRowBytes = 48;
 constexpr int kEventRowsPerTick = 2 * kCapacity;
 constexpr std::uint32_t kEmpty = 0xffffffffu;
 constexpr std::uint64_t kEmptyUid = 0xffffffffffffffffull;
-constexpr std::uint64_t kRngEpoch = 4;
+constexpr std::uint64_t kRngEpoch = effects::kRngEpoch;
 
 constexpr int kHeaderOffset = EIEL_STATE_HEADER_OFFSET;
 constexpr int kOccupancyOffset = EIEL_STATE_OCCUPANCY_OFFSET;
@@ -102,6 +104,7 @@ constexpr int kScienceResourceMultiplierQ16Control = 17;
 constexpr int kScienceControlsApplied = 18;
 constexpr int kScienceEffects = 19;
 constexpr int kScienceControlsAppliedOnOwner = 20;
+constexpr int kBirthConflict = 21;
 static_assert(kGenomeLoci == 32, "V2 mutation target needs exactly 32 loci");
 constexpr std::uint64_t kDefaultMutationThresholdU16 = 8192;
 constexpr std::uint64_t kDefaultResourceMultiplierQ16 = 65536;
@@ -139,7 +142,7 @@ enum HeaderWord : int {
     kMutationCount = 17,
     kRecombinationCount = 18,
     kLastEventCount = 19,
-    // These words remain zero on the historical V1 control path.
+    // The requested research mask stays zero on the default transition.
     kActiveEffects = 20,
     kDelayedDamageUnits = 21,
     kEmptyGathers = 22,
@@ -211,35 +214,11 @@ __device__ __forceinline__ const T* field(const std::uint8_t* row, int offset) {
     return reinterpret_cast<const T*>(row + offset);
 }
 
-__device__ __forceinline__ std::uint32_t rotate_left32(
-    std::uint32_t value, int shift
-) {
-    return (value << shift) | (value >> (32 - shift));
-}
-
 __device__ __forceinline__ uint2 rng_tick_key(
     const std::uint64_t* header, std::uint64_t absolute_tick
 ) {
-    const std::uint64_t rng_key = header[kRngKey];
-    const std::uint64_t world_uid = header[kWorldUid];
-    const std::uint32_t key_low = static_cast<std::uint32_t>(rng_key);
-    const std::uint32_t key_high = static_cast<std::uint32_t>(rng_key >> 32);
-    const std::uint32_t uid_low = static_cast<std::uint32_t>(world_uid);
-    const std::uint32_t uid_high = static_cast<std::uint32_t>(world_uid >> 32);
-    const std::uint32_t tick_low = static_cast<std::uint32_t>(absolute_tick);
-    const std::uint32_t tick_high = static_cast<std::uint32_t>(absolute_tick >> 32);
-    std::uint32_t first = key_low ^ rotate_left32(key_high, 7) ^
-        rotate_left32(uid_low, 13) ^ rotate_left32(uid_high, 23) ^
-        rotate_left32(tick_low, 3) ^ rotate_left32(tick_high, 17) ^
-        0x9e3779b9u ^ static_cast<std::uint32_t>(kRngEpoch);
-    std::uint32_t second = key_high ^ rotate_left32(key_low, 11) ^
-        rotate_left32(uid_high, 5) ^ rotate_left32(uid_low, 19) ^
-        rotate_left32(tick_high, 29) ^ rotate_left32(tick_low, 9) ^
-        0xbb67ae85u;
-    first += rotate_left32(second, 15);
-    second ^= rotate_left32(first, 21);
-    first += rotate_left32(second, 9);
-    return make_uint2(first, second);
+    const auto key = effects::tick_key(header[kRngKey], header[kWorldUid], absolute_tick);
+    return make_uint2(static_cast<std::uint32_t>(key), static_cast<std::uint32_t>(key >> 32));
 }
 
 __device__ __forceinline__ uint4 rng_address_counter(
@@ -248,23 +227,10 @@ __device__ __forceinline__ uint4 rng_address_counter(
     std::uint64_t operation,
     std::uint64_t draw
 ) {
-    const std::uint32_t domain_low = static_cast<std::uint32_t>(domain);
-    const std::uint32_t domain_high = static_cast<std::uint32_t>(domain >> 32);
-    const std::uint32_t subject_low = static_cast<std::uint32_t>(subject);
-    const std::uint32_t subject_high = static_cast<std::uint32_t>(subject >> 32);
-    const std::uint32_t operation_low = static_cast<std::uint32_t>(operation);
-    const std::uint32_t operation_high = static_cast<std::uint32_t>(operation >> 32);
-    const std::uint32_t draw_low = static_cast<std::uint32_t>(draw);
-    const std::uint32_t draw_high = static_cast<std::uint32_t>(draw >> 32);
+    const auto address = effects::address(domain, operation, draw);
     return make_uint4(
-        subject_low ^ rotate_left32(domain_high, 5) ^
-            rotate_left32(operation_low, 17) ^ rotate_left32(draw_high, 27),
-        subject_high ^ rotate_left32(domain_low, 7) ^
-            rotate_left32(operation_high, 19) ^ rotate_left32(draw_low, 29),
-        domain_low ^ rotate_left32(subject_high, 11) ^
-            rotate_left32(operation_low, 23) ^ rotate_left32(draw_high, 3),
-        domain_high ^ rotate_left32(subject_low, 13) ^
-            rotate_left32(operation_high, 25) ^ rotate_left32(draw_low, 5)
+        static_cast<std::uint32_t>(subject), static_cast<std::uint32_t>(subject >> 32),
+        static_cast<std::uint32_t>(address), static_cast<std::uint32_t>(address >> 32)
     );
 }
 
@@ -616,7 +582,7 @@ __device__ __forceinline__ void environment_site(
         const std::uint64_t unscaled_growth = 1u + patch[site] / 64u;
         const auto product = unscaled_growth * resource_multiplier_q16;
         std::uint64_t scaled_growth = product >> 16;
-        if ((science_control[kScienceEffects] & effects::kPatchGrowth) && (product & 65535u)) {
+        if ((effects::effective_mask(science_control[kScienceEffects]) & effects::kPatchGrowth) && (product & 65535u)) {
             const auto* header = field<std::uint64_t>(row, kHeaderOffset);
             scaled_growth = effects::round_q16(product, addressed_rng(
                 header, header[kNextAbsoluteTick], kDomainPatchFraction, site, 0, 0));
@@ -647,6 +613,28 @@ __device__ __forceinline__ void clear_agent_scratch(std::uint8_t* work, int slot
     field<std::uint32_t>(work, kBirthRankOffset)[slot] = kEmpty;
 }
 
+__device__ __forceinline__ bool valid_control_state(const std::uint64_t* header) {
+    return !(header[kActiveScienceControls] > 1
+        || (!header[kActiveScienceControls] && (header[kActiveEffects] ||
+            header[kActiveMutationThreshold] || header[kActiveResourceMultiplier]))
+        || header[kActiveEffects] > effects::kAll
+        || header[kActiveMutationThreshold] > 65536
+        || header[kActiveResourceMultiplier] > 16 * 65536);
+}
+
+// An owner with stale scratch must be restored before it can advance. Compare
+// all active words even when the requested rate or multiplier was exactly zero.
+__device__ __forceinline__ bool controls_restored(
+    const std::uint64_t* header, const std::uint8_t* work
+) {
+    const auto* scratch = field<std::uint64_t>(work, kWorldControlOffset);
+    return valid_control_state(header)
+        && header[kActiveScienceControls] == scratch[kScienceControlsApplied]
+        && header[kActiveEffects] == scratch[kScienceEffects]
+        && header[kActiveMutationThreshold] == scratch[kScienceMutationThresholdControl]
+        && header[kActiveResourceMultiplier] == scratch[kScienceResourceMultiplierQ16Control];
+}
+
 __global__ void environment_phase_v2(
     std::uint8_t* state,
     std::uint8_t* scratch,
@@ -660,12 +648,20 @@ __global__ void environment_phase_v2(
     const int index = blockIdx.x * blockDim.x + threadIdx.x;
     std::uint8_t* row = state + static_cast<std::int64_t>(world) * kStateBytes;
     std::uint8_t* work = scratch + static_cast<std::int64_t>(world) * kScratchBytes;
-    if (kBackendKind != 0 && local_tick == 0 && index < kEventRowsPerTick) {
+    if (local_tick == 0 && index < kEventRowsPerTick) {
         LifecycleEventRow* dispatch_events = events +
             static_cast<std::int64_t>(world) * kEventRowsPerTick;
         invalidate_event_status(dispatch_events + index);
     }
-    if (field<std::uint64_t>(row, kHeaderOffset)[kStatus] != 0) return;
+    const auto* header = field<std::uint64_t>(row, kHeaderOffset);
+    if (local_tick == 0 &&
+        (header[kRngEpochWord] != kRngEpoch || !controls_restored(header, work) ||
+         !effects::fits_u64(header[kNextAbsoluteTick], event_k_stride) ||
+         !effects::fits_u64(header[kTicksCompleted], event_k_stride))) {
+        if (index == 0) set_first_status(row, 9);
+        return;
+    }
+    if (header[kStatus] != 0) return;
     if (index < kSites) environment_site(row, work, index, disable_mask);
     if (index < kCapacity) clear_agent_scratch(work, index);
     if (kBackendKind == 0 && index < kEventRowsPerTick) {
@@ -854,18 +850,17 @@ __device__ __forceinline__ PhysiologyCounterDeltasV2 interact_and_physiology(
     }
     int cost = 1;
     if (!(disable_mask & kDisableJungle)) cost += jungle[site] / 32;
-    const auto flags = field<std::uint64_t>(work, kWorldControlOffset)[kScienceEffects];
+    const auto flags = effects::effective_mask(
+        field<std::uint64_t>(work, kWorldControlOffset)[kScienceEffects]);
     auto* header = field<std::uint64_t>(row, kHeaderOffset);
     unsigned damage = (disable_mask & kDisableWdl) ? 0u : active[site] / 8u;
-    if (flags) {
-        deltas.empty_gathers = !gathered;
-        if ((flags & effects::kDelayCharge) && !(disable_mask & kDisableWdl)
-            && (active[site] & 7u)) {
-            damage = effects::delayed_charge(active[site], addressed_rng(
-                header, header[kNextAbsoluteTick], kDomainDelayFraction, site, 0, 0));
-        }
-        deltas.delay_damage = damage;
+    deltas.empty_gathers = !gathered;
+    if ((flags & effects::kDelayCharge) && !(disable_mask & kDisableWdl)
+        && (active[site] & 7u)) {
+        damage = effects::delayed_charge(active[site], addressed_rng(
+            header, header[kNextAbsoluteTick], kDomainDelayFraction, site, 0, 0));
     }
+    deltas.delay_damage = damage;
     cost += static_cast<int>(damage);
     if (!(disable_mask & kDisableJungle)) health[slot] -= jungle[site] / 64;
     health[slot] -= static_cast<int>(damage);
@@ -1159,6 +1154,10 @@ __global__ void mate_spawn_phase_v2(
         control[2] = min(
             static_cast<std::uint64_t>(accepted_base), control[1]
         );
+        control[kBirthConflict] = 0;
+        if (!control[3] || !effects::fits_u64(control[3], control[2])) {
+            set_first_status(row, 10);
+        }
     }
 }
 
@@ -1287,6 +1286,17 @@ __device__ __forceinline__ BirthCounterDeltasV2 construct_child(
     const std::uint32_t spawn = field<std::uint32_t>(work, kSpawnSiteOffset)[parent_slot];
     auto* header = field<std::uint64_t>(row, kHeaderOffset);
     auto* agent_id = field<std::uint64_t>(row, kAgentIdOffset);
+    // Reserve before writing child data or debiting either parent. Do not
+    // poison the world until siblings have committed and been compacted.
+    auto* occupancy = field<std::uint32_t>(row, kOccupancyOffset);
+    const bool simulate_conflict =
+        (header[kFixtureFlags] & kFixtureBirthCommitConflictAfterDeath) && rank == 0;
+    if (simulate_conflict || spawn >= kSites ||
+        atomicCAS(occupancy + spawn, kEmpty, child_slot) != kEmpty) {
+        atomicExch(reinterpret_cast<unsigned long long*>(
+            field<std::uint64_t>(work, kWorldControlOffset) + kBirthConflict), 1ull);
+        return deltas;
+    }
     const std::uint64_t child_id = control[3] + rank;
     auto* genome_a = field<std::uint8_t>(row, kGenomeAOffset);
     auto* genome_b = field<std::uint8_t>(row, kGenomeBOffset);
@@ -1304,8 +1314,9 @@ __device__ __forceinline__ BirthCounterDeltasV2 construct_child(
             header, tick, kDomainMutation, child_id, 0, 0
         );
         // The low word gates mutation. Use disjoint bits for the locus.
-        const bool selected = (mutation_draw & 0xffffu) < mutation_threshold;
-        if (fixture || selected) {
+        static_assert(kGenomeLoci == 32, "mutation law requires 32 loci");
+        const int ordinary_locus = effects::ordinary_locus(mutation_draw, mutation_threshold);
+        if (fixture || ordinary_locus >= 0) {
             if (control[kScienceEffects] & effects::kMutationTarget) {
                 const auto target = effects::mutation_target(addressed_rng(
                     header, tick, kDomainMutationTarget, child_id, 0, 0));
@@ -1314,7 +1325,7 @@ __device__ __forceinline__ BirthCounterDeltasV2 construct_child(
                 mutation_bit = target.bit;
             } else {
                 mutation_locus = fixture ? mutation_draw % kGenomeLoci
-                                         : (mutation_draw >> 16u) % kGenomeLoci;
+                                         : ordinary_locus;
             }
         }
     }
@@ -1352,15 +1363,6 @@ __device__ __forceinline__ BirthCounterDeltasV2 construct_child(
     field<std::uint64_t>(row, kParentBIdOffset)[child_slot] = agent_id[mate_slot];
     field<std::int32_t>(row, kEnergyOffset)[parent_slot] -= 64;
     field<std::int32_t>(row, kEnergyOffset)[mate_slot] -= 64;
-    auto* occupancy = field<std::uint32_t>(row, kOccupancyOffset);
-    if ((header[kFixtureFlags] & kFixtureBirthCommitConflictAfterDeath) != 0 &&
-        rank == 0) {
-        occupancy[spawn] = static_cast<std::uint32_t>(parent_slot);
-    }
-    if (atomicCAS(occupancy + spawn, kEmpty, child_slot) != kEmpty) {
-        set_first_status(row, 4);
-        return deltas;
-    }
     __threadfence();
     field<std::uint8_t>(row, kAliveOffset)[child_slot] = 1;
     field<std::uint32_t>(work, kActiveSlotsOffset)[control[0] + rank] = child_slot;
@@ -1457,6 +1459,10 @@ __global__ void publish_phase_v2(
     tick = header[kNextAbsoluteTick];
     const auto* control = field<std::uint64_t>(work, kWorldControlOffset);
     if (header[kStatus] != 0) return;
+    if (control[kBirthConflict]) {
+        if (threadIdx.x == 0) set_first_status(row, 4);
+        return;
+    }
     const std::uint64_t next_active = control[0] + control[2];
     auto* active_order = field<std::uint32_t>(row, kActiveSlotsByUidOffset);
     const auto* next_order = field<std::uint32_t>(work, kActiveSlotsOffset);
@@ -1513,6 +1519,12 @@ __global__ void fused_world_temporal_v2(
     }
     __syncthreads();
     if (header[kStatus] != 0) return;
+    if (header[kRngEpochWord] != kRngEpoch || !controls_restored(header, work) ||
+        !effects::fits_u64(header[kNextAbsoluteTick], temporal_k) ||
+        !effects::fits_u64(header[kTicksCompleted], temporal_k)) {
+        if (threadIdx.x == 0) set_first_status(row, 9);
+        return;
+    }
     for (int local_tick = 0; local_tick < temporal_k; ++local_tick) {
         const std::uint64_t tick = header[kNextAbsoluteTick];
         LifecycleEventRow* event_base = nullptr;
@@ -1715,8 +1727,13 @@ __global__ void fused_world_temporal_v2(
             field<std::uint64_t>(work, kWorldControlOffset)[2] = min(
                 static_cast<std::uint64_t>(accepted_base), control[1]
             );
+            field<std::uint64_t>(work, kWorldControlOffset)[kBirthConflict] = 0;
+            if (!control[3] || !effects::fits_u64(control[3], control[2])) {
+                set_first_status(row, 10);
+            }
         }
         __syncthreads();
+        if (header[kStatus] != 0) return;
         BirthCounterDeltasV2 birth_deltas{};
         for (int slot = threadIdx.x; slot < kCapacity; slot += blockDim.x) {
             const BirthCounterDeltasV2 one = construct_child(
@@ -1750,6 +1767,10 @@ __global__ void fused_world_temporal_v2(
             active_scan,
             &event_tile_base
         );
+        if (control[kBirthConflict]) {
+            if (threadIdx.x == 0) set_first_status(row, 4);
+            return;
+        }
         if (header[kStatus] != 0) return;
         if (header[kStatus] == 0) {
             const auto* control = field<std::uint64_t>(work, kWorldControlOffset);
@@ -1972,8 +1993,22 @@ __global__ void enable_event_then_transaction_error_fixture_v2(
     const int world = blockIdx.y;
     if (threadIdx.x != 0) return;
     std::uint8_t* row = state + static_cast<std::int64_t>(world) * kStateBytes;
-    field<std::uint64_t>(row, kHeaderOffset)[kFixtureFlags] |=
-        kFixtureBirthCommitConflictAfterDeath;
+    // A,C (rank 0) fail to reserve. D,E (rank 1) still commit a
+    // sibling after B dies, giving an exact death + birth page witness.
+    auto* header = field<std::uint64_t>(row, kHeaderOffset);
+    header[kFixtureFlags] |= kFixtureBirthCommitConflictAfterDeath;
+    const auto site = 8u * kWidth + 8u;
+    header[kActiveCount] = 5;
+    header[kNextAgentId] = 106;
+    field<std::uint32_t>(row, kOccupancyOffset)[site] = 4;
+    field<std::uint32_t>(row, kPositionOffset)[4] = site;
+    field<std::uint8_t>(row, kAliveOffset)[4] = 1;
+    field<std::uint32_t>(row, kActiveSlotsByUidOffset)[4] = 4;
+    field<std::uint64_t>(row, kBirthTickOffset)[4] = header[kNextAbsoluteTick];
+    field<std::uint64_t>(row, kAgentIdOffset)[4] = 105;
+    field<std::int32_t>(row, kEnergyOffset)[3] = 600;
+    field<std::int32_t>(row, kEnergyOffset)[4] = 600;
+    field<std::int32_t>(row, kHealthOffset)[4] = 256;
 }
 
 __global__ void clear_derived_v2(std::uint8_t* state, std::uint8_t* scratch) {
@@ -1993,10 +2028,7 @@ __global__ void restore_science_controls_v1(
     const int world = blockIdx.x;
     auto* row = state + static_cast<std::int64_t>(world) * kStateBytes;
     const auto* header = field<std::uint64_t>(row, kHeaderOffset);
-    if (header[kActiveScienceControls] > 1
-        || header[kActiveEffects] > effects::kAll
-        || header[kActiveMutationThreshold] > 65536
-        || header[kActiveResourceMultiplier] > 16 * 65536) {
+    if (!valid_control_state(header)) {
         set_first_status(row, 6);
         return;
     }
@@ -2029,7 +2061,8 @@ __global__ void validate_active_order_v2(std::uint8_t* state) {
     std::uint8_t* row = state + static_cast<std::int64_t>(world) * kStateBytes;
     auto* header = field<std::uint64_t>(row, kHeaderOffset);
     const std::uint64_t active_count = header[kActiveCount];
-    if (active_count > static_cast<std::uint64_t>(kCapacity)) {
+    if (active_count > static_cast<std::uint64_t>(kCapacity) ||
+        !header[kNextAgentId] || header[kRngEpochWord] != kRngEpoch) {
         set_first_status(row, 6);
         return;
     }
@@ -2047,7 +2080,16 @@ __global__ void validate_active_order_v2(std::uint8_t* state) {
         previous_uid = ids[slot];
     }
     std::uint64_t observed_alive = 0;
-    for (int slot = 0; slot < kCapacity; ++slot) observed_alive += alive[slot] != 0;
+    const auto* births = field<std::uint64_t>(row, kBirthTickOffset);
+    for (int slot = 0; slot < kCapacity; ++slot) {
+        // Dead slots retain historical IDs until reuse.
+        if (alive[slot] > 1 || ids[slot] >= header[kNextAgentId] ||
+            births[slot] > header[kNextAbsoluteTick]) {
+            set_first_status(row, 7);
+            return;
+        }
+        observed_alive += alive[slot] != 0;
+    }
     if (observed_alive != active_count) set_first_status(row, 8);
 }
 
@@ -2066,6 +2108,10 @@ void validate_tensors(
                 scratch.size(0) == state.size(0) && scratch.size(1) == kScratchBytes,
                 "scratch must be contiguous CUDA uint8[B,scratch_bytes]");
     TORCH_CHECK(state.device() == scratch.device(), "state and scratch device mismatch");
+    TORCH_CHECK(state.size(0) > 0 && state.size(0) <= 65535,
+                "B must fit the grid.y workhorse ABI");
+    regions::require_alignment(state, alignof(std::uint64_t));
+    regions::require_alignment(scratch, alignof(std::uint64_t));
     if (events) {
         TORCH_CHECK(events->is_cuda() && events->scalar_type() == torch::kUInt8 &&
                     events->is_contiguous() && events->dim() == 3 &&
@@ -2082,7 +2128,10 @@ void validate_tensors(
                     event_counts->size(0) == state.size(0),
                     "event_counts must be exact CUDA int64[B]");
         TORCH_CHECK(event_counts->device() == state.device(), "event count device mismatch");
+        regions::require_alignment(*event_counts, alignof(std::int64_t));
     }
+    if (events) regions::require_alignment(*events, alignof(LifecycleEventRow));
+    regions::require_disjoint({&state, &scratch, events, event_counts});
 }
 
 void initialize(
@@ -2093,6 +2142,8 @@ void initialize(
     std::uint64_t rng_key
 ) {
     validate_tensors(state, scratch);
+    TORCH_CHECK(effects::fits_u64(world_uid_base, state.size(0) - 1),
+                "world UID range overflows uint64");
     c10::cuda::CUDAGuard guard(state.device());
     state.zero_();
     scratch.zero_();
@@ -2133,6 +2184,10 @@ void initialize_exact(
                 rng_keys.device() == state.device(),
                 "world identity vectors must share the state device");
     c10::cuda::CUDAGuard guard(state.device());
+    regions::require_alignment(world_uids, alignof(std::int64_t));
+    regions::require_alignment(rng_keys, alignof(std::int64_t));
+    regions::require_disjoint({&state, &scratch, &world_uids});
+    regions::require_disjoint({&state, &scratch, &rng_keys});
     const auto world_uids_cpu = world_uids.to(torch::kCPU).contiguous();
     const auto rng_keys_cpu = rng_keys.to(torch::kCPU).contiguous();
     const auto* world_uid_values = world_uids_cpu.data_ptr<std::int64_t>();
@@ -2179,8 +2234,6 @@ void validate_dispatch(
     // The allocation law is exactly one 2*C*48-byte page per world,
     // independent of temporal K. Counts retain the complete required extent.
     TORCH_CHECK(disable_mask < (1u << 7), "unknown diagnostic ablation bits");
-    TORCH_CHECK(state.size(0) > 0 && state.size(0) <= 65535,
-                "B must fit the grid.y workhorse ABI");
 }
 
 void canonicalize_events(torch::Tensor events) {
@@ -2190,6 +2243,7 @@ void canonicalize_events(torch::Tensor events) {
                 events.size(1) == kEventRowsPerTick &&
                 events.size(2) == kEventRowBytes,
                 "events must be exact CUDA uint8[B,2*C,48] sparse pages");
+    regions::require_alignment(events, alignof(LifecycleEventRow));
     c10::cuda::CUDAGuard guard(events.device());
     const std::uint64_t row_count = static_cast<std::uint64_t>(
         events.numel() / kEventRowBytes
@@ -2297,6 +2351,9 @@ void enqueue_dispatch(
 }
 
 struct PreparedGraphV2 {
+    // CUDA graphs capture raw storage pointers. Retain the tensors to prevent
+    // allocator reuse while the graph is live.
+    std::vector<torch::Tensor> owners;
     cudaGraph_t graph = nullptr;
     cudaGraphExec_t executable = nullptr;
     std::uint8_t* state = nullptr;
@@ -2346,7 +2403,10 @@ void prepare_graph(
     auto* count_ptr = event_counts.data_ptr<std::int64_t>();
     std::lock_guard<std::mutex> lock(prepared_graph_mutex_v2);
     C10_CUDA_CHECK(cudaStreamSynchronize(stream));
-    destroy_prepared_graph_v2();
+    if (prepared_graph_v2.graph != nullptr) {
+        c10::cuda::CUDAGuard old_device(static_cast<c10::DeviceIndex>(prepared_graph_v2.device));
+        destroy_prepared_graph_v2();
+    }
     std::size_t free_before_capture = 0;
     std::size_t total_before_capture = 0;
     C10_CUDA_CHECK(cudaMemGetInfo(&free_before_capture, &total_before_capture));
@@ -2402,6 +2462,7 @@ void prepare_graph(
     C10_CUDA_CHECK(cudaMemGetInfo(&free_after_instantiate, &total_after_instantiate));
     TORCH_CHECK(total_after_instantiate == total_before_capture,
                 "device VRAM total changed during graph instantiation");
+    prepared_graph_v2.owners = {state, scratch, events, event_counts};
     prepared_graph_v2.graph = captured;
     prepared_graph_v2.executable = executable;
     prepared_graph_v2.state = state_ptr;
@@ -2469,9 +2530,7 @@ py::dict graph_inspect() {
     TORCH_CHECK(prepared_graph_v2.graph != nullptr &&
                 prepared_graph_v2.executable != nullptr,
                 "phase_graph_v2 is not prepared");
-    int previous_device = -1;
-    C10_CUDA_CHECK(cudaGetDevice(&previous_device));
-    C10_CUDA_CHECK(cudaSetDevice(prepared_graph_v2.device));
+    c10::cuda::CUDAGuard guard(static_cast<c10::DeviceIndex>(prepared_graph_v2.device));
     std::size_t node_count = 0;
     std::size_t edge_count = 0;
     C10_CUDA_CHECK(cudaGraphGetNodes(prepared_graph_v2.graph, nullptr, &node_count));
@@ -2609,7 +2668,6 @@ py::dict graph_inspect() {
     result["kernel_sequence_exact"] = kernel_sequence.equal(expected_kernel_sequence);
     result["kernel_geometry_exact"] = geometry_exact;
     result["nodes"] = inspected_nodes;
-    C10_CUDA_CHECK(cudaSetDevice(previous_device));
     return result;
 }
 
@@ -2617,11 +2675,8 @@ void release_graph() {
     TORCH_CHECK(kBackendKind == 1, "release_graph requires phase_graph_v2");
     std::lock_guard<std::mutex> lock(prepared_graph_mutex_v2);
     if (prepared_graph_v2.graph == nullptr) return;
-    int previous_device = -1;
-    C10_CUDA_CHECK(cudaGetDevice(&previous_device));
-    C10_CUDA_CHECK(cudaSetDevice(prepared_graph_v2.device));
+    c10::cuda::CUDAGuard guard(static_cast<c10::DeviceIndex>(prepared_graph_v2.device));
     destroy_prepared_graph_v2();
-    C10_CUDA_CHECK(cudaSetDevice(previous_device));
 }
 
 void launch_advance(
@@ -2786,6 +2841,7 @@ __global__ void validate_science_controls_v1_kernel(
     std::int64_t status = 0;
     if (header[kNextAbsoluteTick] != expected_next_absolute_tick) status = 1;
     else if (header[kStatus] != 0) status = 2;
+    else if (header[kRngEpochWord] != kRngEpoch || !controls_restored(header, work)) status = 8;
     else if (prior[kScienceControlsAppliedOnOwner] != 0) status = 3;
     else if (controls[world * control_stride] < 0 ||
              controls[world * control_stride] > 65536) status = 4;
@@ -2845,6 +2901,8 @@ void apply_science_controls(
         controls.device() == state.device(),
         "science controls must match the requested CUDA int64 ABI"
     );
+    regions::require_alignment(controls, alignof(std::int64_t));
+    regions::require_disjoint({&state, &scratch, &controls});
     const torch::Tensor host_controls = controls.to(torch::kCPU);
     const auto values = host_controls.accessor<std::int64_t, 2>();
     for (std::int64_t world = 0; world < host_controls.size(0); ++world) {
@@ -2883,7 +2941,8 @@ void apply_science_controls(
         TORCH_CHECK(
             status_values[world] == 0,
             "scientific-control application rejected world ", world,
-            " with guard status ", status_values[world]
+            " with guard status ", status_values[world],
+            " (8 means stale epoch or unrestored science scratch)"
         );
     }
     apply_science_controls_kernel<<<
@@ -2904,6 +2963,7 @@ torch::Tensor science_controls_readback(torch::Tensor scratch) {
         scratch.size(1) == kScratchBytes,
         "scratch must be exact CUDA uint8[B,scratch_bytes]"
     );
+    regions::require_alignment(scratch, alignof(std::uint64_t));
     c10::cuda::CUDAGuard guard(scratch.device());
     torch::Tensor result = torch::empty(
         {scratch.size(0), Columns + 1},

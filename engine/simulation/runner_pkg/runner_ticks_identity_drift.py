@@ -124,6 +124,8 @@ class TickIdentityDriftMixin:
             start_step = 0
 
         alpha = float(getattr(self.sim_cfg, "identity_drift_ema_alpha", 0.25))
+        if not np.isfinite(alpha):
+            raise ValueError("identity drift EMA alpha must be finite")
         if alpha < 0.0:
             alpha = 0.0
         if alpha > 1.0:
@@ -166,10 +168,7 @@ class TickIdentityDriftMixin:
                 drift = float(np.mean(np.abs(now - base)))
                 # Normalize by scale into roughly [0,1] range (but we store raw drift for analysis)
                 prev = float(drift_ema[slot])
-                if alpha <= 0.0:
-                    new = drift
-                else:
-                    new = (1.0 - alpha) * prev + alpha * drift
+                new = (1.0 - alpha) * prev + alpha * drift
                 drift_ema[slot] = np.float32(new)
                 setattr(a.stats, "identity_drift_ema", float(new))
             except Exception:

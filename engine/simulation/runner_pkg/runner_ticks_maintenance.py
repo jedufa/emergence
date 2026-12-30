@@ -21,6 +21,7 @@ from agents.chemistry import (
     chemistry_from_values,
 )
 from agents.maintenance import (
+    validate_maintenance_schedule,
     MAINT_SLOT_DUE_TICK,
     MAINT_SLOT_LAST_SCHEDULE_TICK,
     MAINT_SLOT_PENDING_STRENGTH,
@@ -33,7 +34,7 @@ from perf.cxxrewrite4_upstream_resident import (
     resident_scalar_sync_fail_closed as cxxrewrite4_resident_scalar_sync_fail_closed,
     sync_agents_scalar_state as cxxrewrite4_sync_agents_scalar_state,
 )
-from .runner_ticks_common import ACT_REST, clamp01
+from .runner_ticks_common import ACT_REST, clamp01, maintenance_payment, world_position
 
 
 class TickMaintenanceMixin:
@@ -49,8 +50,7 @@ class TickMaintenanceMixin:
             return 0.0
         try:
             aid = int(agent_id)
-            y = int(ys[aid])
-            x = int(xs[aid])
+            y, x = world_position(env, aid) or (-1, -1)
             h, w = int(grid.shape[0]), int(grid.shape[1])
             if y < 0 or x < 0 or y >= h or x >= w:
                 return 0.0
@@ -136,7 +136,7 @@ class TickMaintenanceMixin:
                     schedule_requests += 1
                     opportunity = self._maintenance_opportunity_score(int(getattr(a, "agent_id", -1)))
                     opp_cost = opp_coeff * opportunity
-                    total_cost = energy_cost + opp_cost
+                    total_cost, opp_cost = maintenance_payment(a.energy, energy_cost, opp_cost)
                     if total_cost > 0.0:
                         a.energy = max(0.0, float(getattr(a, "energy", 0.0)) - float(total_cost))
                         mutated_agents.append(a)
@@ -246,25 +246,32 @@ class TickMaintenanceMixin:
                 raise
         return True
 
-    def _update_maintenance_state(self, alive, actions_np, tick_index: int, buckets: Optional[Dict[str, float]] = None) -> None:
-        if not bool(getattr(self.sim_cfg, "maintenance_enable", False)):
-            return
-        n = int(len(alive))
-        if n <= 0:
-            return
-        sim_cfg = getattr(self, "sim_cfg", None)
+    def _update_maintenance_state(self, alive, actions_np, tick_index: int, buckets: Optional[Dict[str, float]] = None) -> int:
+        """Return deaths due to depleted energy before any further policies or births."""
+        if not bool(getattr(self.sim_cfg, "maintenance_enable", False)) or not len(alive):
+            return 0
+        if np.any(np.asarray(actions_np) == ACT_REST):
+            delay_ticks = max(0, int(getattr(self.sim_cfg, "maintenance_delay_ticks", 0)))
+            validate_maintenance_schedule(tick_index, delay_ticks)
+        self._advance_maintenance(alive, actions_np, tick_index=tick_index, buckets=buckets)
+        exhausted = [a for a in alive if a.alive and float(a.energy) <= 0.0]
+        for agent in exhausted:
+            agent.alive = False
+            self.env.remove_agent(int(agent.agent_id))
+        if exhausted:
+            cxxrewrite4_sync_agents_scalar_state(self, exhausted, stage="maintenance_deaths")
+        return len(exhausted)
+
+    def _advance_maintenance(self, alive, actions_np, tick_index: int, buckets=None) -> None:
+        n = len(alive)
+        sim_cfg = self.sim_cfg
         if bool(getattr(sim_cfg, "cxxrewrite_resident_generation_maintenance_arrays_enable", False)):
-            try:
-                if self._update_maintenance_state_resident_arrays(
-                    alive,
-                    actions_np,
-                    tick_index=tick_index,
-                    buckets=buckets,
-                ):
-                    return
-            except Exception:
-                if bool(getattr(sim_cfg, "cxxrewrite_resident_generation_runner_fail_closed", False)):
-                    raise
+            # An explicit preflight refusal is safe to retry. An exception
+            # after an energy debit must never trigger a second charge.
+            if self._update_maintenance_state_resident_arrays(
+                alive, actions_np, tick_index=tick_index, buckets=buckets,
+            ):
+                return
             if bool(getattr(sim_cfg, "cxxrewrite_resident_generation_runner_fail_closed", False)):
                 raise RuntimeError(
                     "resident maintenance arrays were requested but the maintenance tick could not use them"
@@ -309,7 +316,7 @@ class TickMaintenanceMixin:
                     schedule_requests += 1
                     opportunity = self._maintenance_opportunity_score(int(getattr(a, "agent_id", -1)))
                     opp_cost = opp_coeff * opportunity
-                    total_cost = energy_cost + opp_cost
+                    total_cost, opp_cost = maintenance_payment(a.energy, energy_cost, opp_cost)
                     if total_cost > 0.0:
                         a.energy = max(0.0, float(getattr(a, "energy", 0.0)) - float(total_cost))
                         mutated_agents.append(a)

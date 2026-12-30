@@ -344,3 +344,26 @@ def test_checkpoint_bundle_v2_preserves_eed_continuation(tmp_path: Path) -> None
         restored.env.patch_food_amount,
         source.env.patch_food_amount,
     )
+
+
+@pytest.mark.parametrize("applied", [False, True])
+@pytest.mark.parametrize("profile,gathers", [("a_high", True), ("b_high", False)])
+def test_fixed_axis_controls_handling_even_when_impact_is_off(profile, gathers, applied) -> None:
+    cfg = rp1._cfg(overlay_enabled=True, impact_applied=applied)
+    cfg.eed_phenotype_fixed_enable = True
+    cfg.eed_phenotype_fixed_axis_profile = profile
+    env = rp1._env(cfg)
+    y, x = rp1._resource_cell(env, rp1.RESOURCES["resource_a"])
+    env.add_agent(0, (y, x))
+    gained = np.zeros(2, dtype=np.float32)
+    apply_respec0b_resource_gather(
+        env,
+        np.zeros(2, dtype=np.int32),
+        np.full(2, rp1.ACT_GATHER, dtype=np.int32),
+        np.full(2, y, dtype=np.int32),
+        np.full(2, x, dtype=np.int32),
+        gained,
+        np.full(2, -1.0 if gathers else 1.0, dtype=np.float32),
+    )
+    assert bool(gained.any()) is gathers
+    assert bool(env.eed_resource_a_pending_impact.any()) is (applied and gathers)

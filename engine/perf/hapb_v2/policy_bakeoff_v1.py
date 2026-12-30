@@ -223,6 +223,8 @@ def run_gpu_bakeoff_v1(
         )
         nx1_cpu = nx1_logits.detach().float().cpu().numpy()
         nx64_cpu = nx64_logits.detach().float().cpu().numpy()
+        if not np.isfinite(nx1_cpu).all() or not np.isfinite(nx64_cpu).all():
+            raise HapbV2BakeoffError("invalid slot or non-finite policy logits")
         # GPU bit-exactness oracle is the isolated V1 N×1 device helper,
         # which matches production hapb_compact_policy_logits_v1.  Host
         # numpy/libm logits are algorithmic only and differ by a few ULPs

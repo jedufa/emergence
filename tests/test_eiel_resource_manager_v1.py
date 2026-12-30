@@ -524,3 +524,27 @@ def test_legacy_gpu_migration_uses_class_specific_absence_proofs() -> None:
     )
     assert pidless_busy["decision"] == "WAIT"
     assert "TARGET_CUDA_DEVICE_NOT_IDLE" in pidless_busy["reason_codes"]
+
+
+def test_unscoped_gpu_report_cannot_borrow_a_larger_devices_capacity():
+    report = _shared_report()
+    report["gpu"]["gpus"].append({"index": 1, "vram_total_bytes": 64 * GIB, "vram_free_bytes": 60 * GIB})
+    assessment = resource_manager.assess_resources(_shared_demand(4.5), report, now_utc=FIXED)
+    assert assessment["observed"]["usable_vram_gib"] == pytest.approx(5.6)
+    assert assessment["decision"] == "WAIT"
+
+
+@pytest.mark.parametrize("device", [{}, {"usable_vram_bytes": None}, {"vram_total_bytes": float("inf")},
+                                     {"usable_vram_gib": -1}, {"vram_total_bytes": True}])
+def test_unscoped_gpu_report_with_unknown_device_capacity_needs_review(device):
+    report = _shared_report()
+    report["gpu"]["gpus"].append(device)
+    assessment = resource_manager.assess_resources(_shared_demand(1.25), report, now_utc=FIXED)
+    assert assessment["observed"]["usable_vram_gib"] is None
+    assert assessment["decision"] == "MANUAL_REVIEW"
+
+
+def test_gpu_uses_smallest_explicit_capacity_bound():
+    assert resource_manager._gpu_capacity_gib({"gpu": {"gpus": [
+        {"usable_vram_gib": 1.5, "vram_total_bytes": 6 * GIB},
+    ]}}) == 1.5

@@ -17,7 +17,7 @@ def _snapshot(tmp_path: Path):
 
 def test_mem_max_25_resume_reaches_generation_end_and_records_real_lineage(tmp_path: Path) -> None:
     snap = _snapshot(tmp_path)
-    result = execute_lineage_producing_generation_resume(snap["snapshot_path"], label="test_resume")
+    result = execute_lineage_producing_generation_resume(snap["snapshot_path"], trusted_sha256=snap["snapshot_sha256"], label="test_resume")
 
     assert result["generation_end_reached"] is True
     assert result["production_resume_api"] == "runner.run(start_gen=0, skip_init=True)"
@@ -30,7 +30,7 @@ def test_mem_max_25_resume_reaches_generation_end_and_records_real_lineage(tmp_p
 
 def test_mem_max_25_lineage_resume_repeat_parity(tmp_path: Path) -> None:
     snap = _snapshot(tmp_path)
-    parity = execute_lineage_resume_repeat_parity(snap["snapshot_path"])
+    parity = execute_lineage_resume_repeat_parity(snap["snapshot_path"], trusted_sha256=snap["snapshot_sha256"])
 
     assert parity["passed"] is True
     assert parity["left"]["birth_event_count"] == parity["right"]["birth_event_count"]

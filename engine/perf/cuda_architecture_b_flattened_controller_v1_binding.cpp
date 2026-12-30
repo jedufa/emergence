@@ -27,6 +27,7 @@
 #include "cuda_architecture_b_compact_summary_lifecycle_digest_v1.cuh"
 #include "cuda_architecture_b_compact_summary_metadata_retention_v1.cuh"
 #include "cuda_architecture_b_compact_summary_reductions_v1.cuh"
+#include "cuda_mutable_views_v1.hpp"
 #include "cuda_architecture_b_compact_summary_settlement_v1.hpp"
 #include "cuda_architecture_b_compact_summary_v2.cuh"
 #include "genome_upgrade_v2_q10_v1.cuh"
@@ -82,6 +83,60 @@ namespace projection =
 namespace reporting_authority =
     eiel::cuda_architecture_b::compact_summary_reporting_authority_v1;
 namespace controller = eiel::cuda_architecture_b::flattened_controller_v1;
+// Check scalar column agreement where both contracts are compiled, keeping
+// the standalone planner/reduction compile check independent of Torch.
+static_assert(
+    reductions::kGenerationSummaryGenerationColumnV1
+    == controller::kGenerationSummaryGeneration
+);
+static_assert(
+    reductions::kGenerationSummaryCursorStartColumnV1
+    == controller::kGenerationSummaryEventCursorStart
+);
+static_assert(
+    reductions::kGenerationSummaryCursorPreTurnoverColumnV1
+    == controller::kGenerationSummaryEventCursorPreTurnover
+);
+static_assert(
+    reductions::kGenerationSummaryCursorEndColumnV1
+    == controller::kGenerationSummaryEventCursorEnd
+);
+static_assert(
+    reductions::kGenerationSummaryScalarWidthV1
+    == controller::kGenerationSummaryScalarWidthV1
+);
+static_assert(
+    reductions::kGenerationSummaryBirthsColumnV1
+    == controller::kGenerationSummaryBirths
+);
+static_assert(
+    reductions::kGenerationSummaryDeathsColumnV1
+    == controller::kGenerationSummaryDeaths
+);
+static_assert(
+    reductions::kGenerationSummaryFailedBirthsColumnV1
+    == controller::kGenerationSummaryFailedBirths
+);
+static_assert(
+    reductions::kGenerationSummaryEnergySumColumnV1
+    == controller::kGenerationSummaryEnergySumAfterTurnover
+);
+static_assert(
+    reductions::kGenerationSummaryPeakInjuryColumnV1
+    == controller::kGenerationSummaryPeakInjury
+);
+static_assert(
+    reductions::kGenerationSummaryPatchFoodStockColumnV1
+    == controller::kGenerationSummaryPatchFoodStockAfterTurnover
+);
+static_assert(
+    reductions::kGenerationSummaryEnergyCollectedExactSumColumnV1
+    == controller::kGenerationSummaryEnergyCollectedExactSumAfterTurnover
+);
+static_assert(
+    reductions::kGenerationSummaryPolicyEnergyLiveSumColumnV1
+    == controller::kGenerationSummaryPolicyEnergyLiveSumAfterTurnover
+);
 namespace turnover = eiel::cuda_architecture_b::flattened_turnover_v1;
 namespace torch_rng_pack =
     eiel::cuda_architecture_b::torch_rng_state_pack_v1;
@@ -1023,6 +1078,7 @@ pybind11::dict flattened_flat_dynamic_policy_food_birth_controller_v1(
         }
     }
 
+    std::vector<torch::Tensor> compact_sources;
     for (const auto& named : std::vector<std::pair<const char*, torch::Tensor>>{
              {"active_agent_ids", active_agent_ids},
              {"active_agent_slots", active_agent_slots},
@@ -1087,6 +1143,7 @@ pybind11::dict flattened_flat_dynamic_policy_food_birth_controller_v1(
              {"first_failure_records", first_failure_records},
          }) {
         check_cuda_contiguous(active_agent_ids, named.second, named.first);
+        if (compact_summary_planes_enabled) compact_sources.push_back(named.second);
     }
     for (const auto& tensor : full_tick_state_tensors) {
         check_cuda_contiguous(active_agent_ids, tensor, "full_tick_state_tensor");
@@ -2479,6 +2536,30 @@ pybind11::dict flattened_flat_dynamic_policy_food_birth_controller_v1(
             "compact metadata retention device must be "
             "uint8[generation_count,cells,3072]"
         );
+        // The controller writes the resident state before reducing it. Reject
+        // shifted views and misaligned POD rows here, before the first tick.
+        compact_sources.push_back(turnover_selection_seed_by_cell);
+        compact_sources.push_back(move_cost_by_cell);
+        for (const auto* group : {
+                 &full_tick_state_tensors, &full_tick_output_tensors,
+                 &compact_summary_reporting_tensors,
+                 &compact_summary_checkpoint_source_tensors,
+                 &compact_summary_checkpoint_output_tensors,
+                 &event_state_tensors, &ordinary_birth_state_tensors,
+                 &ordinary_birth_output_tensors, &ordinary_birth_scratch_tensors,
+                 &turnover_state_tensors, &turnover_shadow_tensors,
+                 &turnover_output_tensors, &turnover_pointer_table_tensors,
+                 &patch_p2_state_tensors, &patch_p2_scratch_tensors,
+                 &patch_p2_stats_tensors,
+             }) {
+            compact_sources.insert(compact_sources.end(), group->begin(), group->end());
+        }
+        eiel::cuda_architecture_b::tensor_views_v1::require_disjoint(
+            {authority_device, producer_status_device, lifecycle_digest_device,
+             lifecycle_status_device, lifecycle_validity_device, reduction_device,
+             metadata_retention_device},
+            std::move(compact_sources)
+        );
         TORCH_CHECK(
             !metadata_initial_host.is_cuda()
                 && metadata_initial_host.is_contiguous()
@@ -2595,6 +2676,53 @@ pybind11::dict flattened_flat_dynamic_policy_food_birth_controller_v1(
                 "compact retained metadata host staging contract mismatch"
             );
         }
+        // A byte tensor may be dense and still start at an unaligned byte.
+        // The device producer and the host callback both reinterpret these
+        // four buffers as arrays of records.
+        const auto aligned_bytes = [](const torch::Tensor& bytes, std::size_t alignment) {
+            TORCH_CHECK(
+                bytes.scalar_type() == torch::kUInt8
+                    && reinterpret_cast<std::uintptr_t>(bytes.data_ptr()) % alignment == 0,
+                "compact settlement records must use aligned byte storage"
+            );
+        };
+        const auto& settlement_banks = compact_summary_settlement_tensors;
+        for (const auto index : {kSettlementReductionDeviceV1, kSettlementReductionHostV1}) {
+            aligned_bytes(settlement_banks.at(index), alignof(reductions::ReductionResultV1));
+        }
+        for (const auto index : {kSettlementAuthorityDeviceV1, kSettlementAuthorityHostV1}) {
+            aligned_bytes(
+                settlement_banks.at(index),
+                alignof(projection::CompactSummaryGenerationCellAuthorityV1)
+            );
+        }
+        for (const auto index : {
+                 kSettlementMetadataRetentionDeviceV1, kSettlementMetadataRetentionHostV1}) {
+            aligned_bytes(
+                settlement_banks.at(index),
+                alignof(metadata_retention::CompactSummaryMetadataRetentionV1)
+            );
+        }
+        aligned_bytes(
+            compact_summary_reporting_tensors.at(0),
+            alignof(reporting_authority::GenerationAuthorityHeaderV1)
+        );
+        aligned_bytes(
+            settlement_banks.at(kSettlementReportingHostV1),
+            alignof(reporting_authority::GenerationAuthorityHeaderV1)
+        );
+
+        // Pinned destinations must remain distinct until every copy and the
+        // host settlement callback complete. The remaining fields are inputs.
+        const auto first_output = settlement_banks.begin() + kSettlementCompletedGenerationsHostV1;
+        const auto past_output = settlement_banks.begin() + kSettlementCheckpointDueHostV1;
+        std::vector<torch::Tensor> host_sources{
+            metadata_initial_host, compact_summary_checkpoint_descriptor_specs,
+        };
+        host_sources.insert(host_sources.end(), past_output, settlement_banks.end());
+        eiel::cuda_architecture_b::tensor_views_v1::require_disjoint(
+            std::vector<torch::Tensor>(first_output, past_output), std::move(host_sources)
+        );
         const auto& checkpoint_due_host =
             compact_summary_settlement_tensors.at(kSettlementCheckpointDueHostV1);
         TORCH_CHECK(
@@ -3645,9 +3773,17 @@ pybind11::dict flattened_flat_dynamic_policy_food_birth_controller_v1(
         "patch_p2_config must provide the complete TW RNG coordinate contract"
     );
     if (has_tw_rngv2_coordinates) {
+        for (const char* key : {"tw_rngv2_semantics_version", "tw_rngv2_world_uid",
+                                "tw_rngv2_namespace_key64", "tw_rngv2_semantic_epoch"}) {
+            TORCH_CHECK(PyLong_CheckExact(patch_p2_config[key].ptr()),
+                "TW RNG coordinate must be an exact integer: ", key);
+        }
         ordinary_birth_config.rng_semantics_version = pybind11::cast<int32_t>(
             patch_p2_config["tw_rngv2_semantics_version"]
         );
+        TORCH_CHECK(ordinary_birth_config.rng_semantics_version == 1
+                || ordinary_birth_config.rng_semantics_version == 2,
+            "TW RNG semantics version must be 1 or 2");
         ordinary_birth_config.world_uid = pybind11::cast<uint32_t>(
             patch_p2_config["tw_rngv2_world_uid"]
         );
@@ -3694,6 +3830,8 @@ pybind11::dict flattened_flat_dynamic_policy_food_birth_controller_v1(
         ordinary_birth_config.rng_semantic_epoch = pybind11::cast<uint32_t>(
             patch_p2_config["tw_rngv2_semantic_epoch"]
         );
+        TORCH_CHECK(ordinary_birth_config.rng_semantic_epoch == tw_rngv2::SEMANTIC_EPOCH_V1,
+            "TW RNG semantic epoch must equal 1");
     }
     if (lifecycle_state_enabled) {
         const auto& state = ordinary_birth_state_tensors;
@@ -5558,7 +5696,8 @@ pybind11::dict flattened_flat_dynamic_policy_food_birth_controller_v1(
                         generation_count,
                         cells,
                     },
-                    stream
+                    stream,
+                    reductions::BirthPlanSourceV1::resident
                 );
             if (reduction_launch_status != reductions::kReductionLaunchSuccessV1) {
                 run_receipt.cuda_status =

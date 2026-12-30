@@ -629,6 +629,10 @@ def _scenario_config_hash(sim_cfg: Any) -> Optional[str]:
                 for k in sorted(getattr(sim_cfg, "__dataclass_fields__", {}).keys())
                 if not str(k).startswith("_")
             }
+            # This execution-only field is bound on the Python owner. Cold
+            # dataclass schemas remain unchanged on unrelated backends.
+            if "mutation_py_derivation" in getattr(sim_cfg, "__dict__", {}):
+                payload["mutation_py_derivation"] = sim_cfg.mutation_py_derivation
         elif isinstance(sim_cfg, Mapping):
             payload = {str(k): v for k, v in sorted(sim_cfg.items()) if not str(k).startswith("_")}
         else:

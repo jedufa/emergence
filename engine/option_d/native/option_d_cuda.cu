@@ -36,6 +36,9 @@ constexpr int32_t kStatusCounterOverflow = 6;
 constexpr int32_t kStatusInvalidPredicate = 7;
 constexpr int32_t kStatusInvalidPredicateSource = 8;
 constexpr int32_t kStatusTapeExhausted = 9;
+constexpr int32_t kStatusInvalidOperationCount = 10;
+constexpr int32_t kStatusInvalidCursor = 11;
+constexpr int32_t kStatusInvalidCounter = 12;
 
 constexpr int32_t kCounterRawWords = 0;
 constexpr int32_t kCounterSemanticDraws = 1;
@@ -341,6 +344,27 @@ __global__ void execute_kernel(
     if (world >= world_count) {
         return;
     }
+    // These values are device-resident and may change between graph replays.
+    // Reject invalid rows before the first state transition or indexed access.
+    const int64_t operation_count = operation_counts[world];
+    if (operation_count < 0 || operation_count > operation_capacity) {
+        statuses[world] = kStatusInvalidOperationCount;
+        return;
+    }
+    if (indices[world] < 0 || indices[world] > kStateWords) {
+        statuses[world] = kStatusInvalidCursor;
+        return;
+    }
+    for (int32_t i = 0; i < kCounterCount; ++i) {
+        if (counters[world * kCounterCount + i] < 0) {
+            statuses[world] = kStatusInvalidCounter;
+            return;
+        }
+    }
+    if (gaussian_strategy == 3 && tape_base_raw_words[world] < 0) {
+        statuses[world] = kStatusInvalidCounter;
+        return;
+    }
     CpythonMt19937 engine{
         words + world * kStateWords,
         indices[world],
@@ -348,7 +372,6 @@ __global__ void execute_kernel(
     };
     bool local_has_gauss = has_gauss[world];
     double local_gauss_next = gauss_next[world];
-    const int64_t operation_count = operation_counts[world];
     for (int64_t operation = 0; operation < operation_count; ++operation) {
         const int64_t offset = world * operation_capacity + operation;
         const int32_t opcode = opcodes[offset];
@@ -621,7 +644,8 @@ static std::vector<torch::Tensor> option_d_execute_impl(
     );
     if (worlds > 0) {
         constexpr int32_t threads = 128;
-        const int32_t blocks = static_cast<int32_t>((worlds + threads - 1) / threads);
+        const int64_t blocks = 1 + (worlds - 1) / threads;
+        TORCH_CHECK(blocks <= INT32_MAX, "Option D launch exceeds CUDA grid limit");
         execute_kernel<<<blocks, threads, 0, at::cuda::getCurrentCUDAStream()>>>(
             successor_words.data_ptr<uint32_t>(),
             successor_indices.data_ptr<int64_t>(),
@@ -761,7 +785,8 @@ torch::Tensor option_d_math_probe_cuda(
     auto outputs = torch::empty({count, 3}, inputs.options());
     if (count > 0) {
         constexpr int32_t threads = 128;
-        const int32_t blocks = static_cast<int32_t>((count + threads - 1) / threads);
+        const int64_t blocks = 1 + (count - 1) / threads;
+        TORCH_CHECK(blocks <= INT32_MAX, "Option D launch exceeds CUDA grid limit");
         math_probe_kernel<<<blocks, threads, 0, at::cuda::getCurrentCUDAStream()>>>(
             inputs.data_ptr<double>(),
             count,

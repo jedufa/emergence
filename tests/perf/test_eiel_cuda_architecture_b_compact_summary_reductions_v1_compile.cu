@@ -1,5 +1,5 @@
 #include "../../engine/perf/cuda_architecture_b_compact_summary_reductions_v1.cuh"
-#include "../../engine/perf/cuda_architecture_b_flattened_controller_v1.hpp"
+#include "../../engine/perf/cuda_architecture_b_persistent_mate_birth_plan_v1.cuh"
 #include "../../engine/perf/cuda_architecture_b_persistent_birth_plan.cuh"
 
 #include <cstddef>
@@ -8,8 +8,8 @@
 
 namespace reductions =
     eiel::cuda_architecture_b::compact_summary_reductions_v1;
-namespace controller =
-    eiel::cuda_architecture_b::flattened_controller_v1;
+namespace mate_plan =
+    eiel::cuda_architecture_b::persistent_mate_birth_plan_v1;
 namespace birth_plan =
     eiel::cuda_architecture_b::persistent_birth_plan;
 
@@ -31,6 +31,9 @@ static_assert(
     reductions::kBirthPlanNoFreeSlotReasonCodeV1 == birth_plan::kReasonNoFreeSlot
 );
 static_assert(
+    reductions::kBirthPlanOpportunityReasonCodeV1 == birth_plan::kReasonOpportunity
+);
+static_assert(
     reductions::kBirthPlanConceptionReasonCodeV1 == birth_plan::kReasonConception
 );
 static_assert(
@@ -46,24 +49,13 @@ static_assert(
     reductions::kBirthPlanNoEnergyReasonCodeV1 == birth_plan::kReasonNoEnergy
 );
 static_assert(
-    reductions::kGenerationSummaryGenerationColumnV1
-    == controller::kGenerationSummaryGeneration
+    reductions::kBirthPlanOpportunityReasonCodeV1 == mate_plan::kReasonNoMate
 );
 static_assert(
-    reductions::kGenerationSummaryCursorStartColumnV1
-    == controller::kGenerationSummaryEventCursorStart
+    reductions::kBirthPlanConceptionReasonCodeV1 == mate_plan::kReasonConception
 );
 static_assert(
-    reductions::kGenerationSummaryCursorPreTurnoverColumnV1
-    == controller::kGenerationSummaryEventCursorPreTurnover
-);
-static_assert(
-    reductions::kGenerationSummaryCursorEndColumnV1
-    == controller::kGenerationSummaryEventCursorEnd
-);
-static_assert(
-    reductions::kGenerationSummaryScalarWidthV1
-    == controller::kGenerationSummaryScalarWidthV1
+    reductions::kBirthPlanGestationReasonCodeV1 == mate_plan::kReasonGestation
 );
 static_assert(std::is_standard_layout_v<reductions::ReductionInputsV1>);
 static_assert(std::is_trivially_copyable_v<reductions::ReductionInputsV1>);

@@ -35,14 +35,18 @@ Notes
   when `SimConfig.safeboundary_hash_log_enable=True`.
 """
 
+import hashlib
 import os
 from dataclasses import dataclass
-from typing import Any, Dict, Optional
+from typing import Any, Dict
+
+from simulation.control_plane_pkg.util_json import canonical_json_bytes
+from simulation.rng_manager import MUTATION_PY_FOLDED_U32
 
 from simulation.checkpoint_bundle_v2 import (
     checkpoint_bundle_v2_load,
     checkpoint_bundle_v2_apply,
-    CheckpointBundleError,
+    NATIVE_SINGLE_PROJECTION_AUTHORITY,
     CheckpointStrictError,
 )
 from simulation.safeboundary_hash_log import (
@@ -100,16 +104,52 @@ def replay_from_checkpoint_v2(
 
     # Strict replay requires a hash log.
     log_path = os.path.join(str(run_dir), "hashes", "safeboundary_hashes.jsonl")
-    ref = read_safeboundary_hash_log(log_path)
+    if type(end_generation) is not int or end_generation < start_gen:
+        raise CheckpointStrictError("replay end generation precedes the checkpoint")
+    try:
+        ref = read_safeboundary_hash_log(log_path, strict=strict)
+    except (OSError, ValueError) as error:
+        raise CheckpointStrictError("invalid SafeBoundary hash log") from error
     if strict and not ref:
         raise CheckpointStrictError(f"strict replay requires safeboundary hash log: {log_path}")
 
+    if strict:
+        # The reference may start after the checkpoint. If it covers the
+        # checkpoint generation, use the independent record to bind the WAL
+        # commitment too. The native projection uses different hash domains.
+        initial = ref.get(start_gen)
+        if initial is not None and meta.get("checkpoint_authority_schema_version") != NATIVE_SINGLE_PROJECTION_AUTHORITY:
+            for field, category in (
+                ("world_hash", "WORLD_MISMATCH"),
+                ("population_hash", "POPULATION_MISMATCH"),
+                ("event_log_hash", "EVENT_ORDER_MISMATCH"),
+                ("wal_hash", "EVENT_ORDER_MISMATCH"),
+            ):
+                if initial.get(field) != meta.get(field):
+                    raise ReplayMismatch(category, start_gen, {field: initial.get(field)}, {field: meta.get(field)})
+        for generation in range(start_gen + 1, end_generation + 1):
+            if generation not in ref:
+                raise ReplayMismatch("SCHEMA_MISMATCH", generation, {"missing_ref": True}, {})
+
     # Apply checkpoint state
     checkpoint_bundle_v2_apply(sim, payload, restore_rng=True)
+    saved_rng = payload.get("rng_snapshot_v2") or {}
+    untagged = "streams" in saved_rng and "mutation_py_derivation" not in saved_rng
+    next_expected = start_gen + 1
 
     # Install replay hook into runner loop (called at SafeBoundary next_gen).
     def _hook(next_gen: int) -> None:
+        nonlocal next_expected
+        if strict and (next_gen != next_expected or next_gen > end_generation):
+            raise ReplayMismatch("SCHEMA_MISMATCH", next_gen, {"generation": next_expected}, {})
         got = compute_safeboundary_hashes(sim)
+        if untagged:
+            # Hash in the archived schema only when that schema was read.
+            # Do not silently drop a changed epoch from a current record.
+            snap = dict(getattr(sim, "_last_rng_snapshot_v2", None) or {})
+            if snap.pop("mutation_py_derivation", None) != MUTATION_PY_FOLDED_U32:
+                raise ReplayMismatch("RNG_DIVERGENCE", next_gen, {"historical": True}, got)
+            got["rng_snapshot_hash"] = hashlib.sha256(canonical_json_bytes(snap)).hexdigest()
         exp = ref.get(int(next_gen))
         if exp is None:
             if strict:
@@ -119,6 +159,7 @@ def replay_from_checkpoint_v2(
         # Compare exact fields
         for k, cat in [
             ("rng_snapshot_hash", "RNG_DIVERGENCE"),
+            ("world_hash", "WORLD_MISMATCH"),
             ("population_hash", "POPULATION_MISMATCH"),
             ("event_log_hash", "EVENT_ORDER_MISMATCH"),
             ("wal_hash", "EVENT_ORDER_MISMATCH"),
@@ -135,9 +176,20 @@ def replay_from_checkpoint_v2(
             if str(exp.get("metrics_hash", "")) != str(got.get("metrics_hash", "")):
                 raise ReplayMismatch("METRIC_MISMATCH", int(next_gen), {"metrics_hash": exp.get("metrics_hash")}, {"metrics_hash": got.get("metrics_hash")})
 
-    setattr(sim, "_replay_hook", _hook)
+        next_expected += 1
 
-    # Run using normal loop path. We must skip init to avoid overwriting restored state.
-    # Important: we run from start_gen to end_generation using runner's `generations` as delta.
-    sim.sim_cfg.generations = int(end_generation) - int(start_gen)
-    sim.run(start_gen=int(start_gen), skip_init=True)
+    missing = object()
+    previous = getattr(sim, "_replay_hook", missing)
+    generations = sim.sim_cfg.generations
+    setattr(sim, "_replay_hook", _hook)
+    try:
+        sim.sim_cfg.generations = end_generation - start_gen
+        sim.run(start_gen=start_gen, skip_init=True)
+        if strict and next_expected != end_generation + 1:
+            raise ReplayMismatch("SCHEMA_MISMATCH", next_expected, {"missing_boundary": True}, {})
+    finally:
+        sim.sim_cfg.generations = generations
+        if previous is missing:
+            delattr(sim, "_replay_hook")
+        else:
+            sim._replay_hook = previous

@@ -189,7 +189,7 @@ def test_tracked_trait_identity_reads_both_signed_alleles() -> None:
         assert digest == "sha256:" + hashlib.sha256(expected).hexdigest()
 
 
-@pytest.mark.parametrize("linked_locus", [1, 113, 127])
+@pytest.mark.parametrize("linked_locus", range(1, 128, 2))
 def test_birth_replay_preserves_odd_locus_mutations(linked_locus: int) -> None:
     packed = bytearray(68)
     packed[linked_locus // 2] = 0x10
@@ -379,7 +379,11 @@ def test_exact_natural_runtime_copies_all_hereditary_loci_and_keeps_legacy_isola
             "initialization": initialization,
             "dimension_bindings": {},
             "control_bindings": [],
-            "seed_bindings": {"founder": 7000 + index, "initialization": 7100 + index},
+            "seed_bindings": {
+                "founder": 7000 + index, "initialization": 7100 + index,
+                "ecology": 7200 + index, "mutation": 7300 + index,
+                "policy": 7400 + index, "task_environment": 7500 + index,
+            },
             "time": {
                 "authority": "absolute_tick_v1",
                 "start_next_tick": 0,
@@ -583,3 +587,67 @@ def test_snapshot_lineage_marker_does_not_overwrite_reconstructed_depth() -> Non
     assert reconstruction["milestones"][100]["genome_reconstruction"][
         "maximum_active_lineage_depth"
     ] == 3
+
+
+def test_reconcile_bank_detects_legacy_collision_without_replacing_authority(tmp_path):
+    from examples.engine_audit.reconcile import reconcile_bank
+    source_path = tmp_path / "capture.bin"
+    source_path.write_bytes(b"fixture source")
+    refs = []
+    for agent_id, second in enumerate((-1, 0), start=1):
+        values = [0] * 256
+        values[240] = second
+        genome = _NATIVE_GENOME.pack(*values)
+        tracked = tracked_genotype_state_id_v1(genome, policy_loci=(), trait_loci=(0,))
+        refs.append(_fixture_ref(source_path, agent_id=agent_id, genome=genome, tracked=tracked))
+    value = build_exact_natural_source_state_bank_v1(refs, bank_id="recovery", panels={})
+    path = tmp_path / "bank.json"
+    raw = canonical_json_bytes(value)
+    path.write_bytes(raw)
+    pointer = {"path": str(path), "file_sha256": hashlib.sha256(raw).hexdigest(),
+               "bank_sha256": value["bank_sha256"]["hex"]}
+    report = reconcile_bank(pointer, (), (0,))
+    assert len(report["legacy_splits"][tracked]) == 2
+    assert {row["trait0_expressed"] for row in report["rows"]} == {0}
+    assert not any(row["trait0_negative"] for row in report["rows"])
+    assert report["rows"][1]["distance_from_reference"]["traits"] == {
+        "allele_l1": 1, "changed_unphased_loci": 1, "changed_expressed_loci": 0,
+    }
+    assert path.read_bytes() == raw
+    with pytest.raises(ValueError, match="supplied loci"):
+        reconcile_bank(pointer, (), (1,))
+    source_path.write_bytes(b"wrong source")
+    with pytest.raises(ValueError, match="authentication"):
+        reconcile_bank(pointer, (), (0,))
+
+
+def test_forensic_distance_uses_alleles_without_byte_carry_or_phase_artifacts():
+    from examples.engine_audit.reconcile import compare_genomes, midpoint
+    left = [0] * 256
+    left[1], left[113], left[224], left[240] = -128, 127, 255, -1040
+    right = left.copy()
+    right[1], right[113], right[224], right[240] = 127, -128, -1040, 256
+    distances = compare_genomes(_NATIVE_GENOME.pack(*left), _NATIVE_GENOME.pack(*right))
+    assert distances["policy"]["changed_unphased_loci"] == 0
+    assert distances["traits"]["allele_l1"] == 1
+    assert [midpoint(-32768, v) for v in (32765, 32766, 32767)] == [-1, -1, 0]
+
+
+def test_frozen_selection_window_counts_laws_before_outcomes():
+    from examples.engine_audit.reconcile import selection_design
+    from engine.perf.cuda_full_evolution_v2.effective_execution_v1 import effective_execution_v1
+    results = selection_design()
+    assert results["nominal"]["requested"] == 1024
+    old, new = (results["groups"][key] for key in ("historical", "revised"))
+    assert [old["distinct_law_and_seed_groups"], new["distinct_law_and_seed_groups"]] == [696, 504]
+    assert [old["thresholds_at_or_below_cost"], new["thresholds_at_or_below_cost"]] == [3, 0]
+    for pressure, expected in zip(results["pressure"], new["thresholds"], strict=True):
+        row = [7935, 2048, 1, 64, 96, 1, 3, 52429, 1, 8, 1, 24, 5, 100, 30,
+               round(pressure * 65536), 7, 13, 23, 29, 31, 37]
+        receipt = effective_execution_v1(
+            start_tick=0, end_tick=1, world_uids=[7], rng_keys=[37], capability_mask=127,
+            control_rows=[row], founder_states=(["a" * 64], ["b" * 64]),
+        )
+        profile = receipt["effective_profiles"][0]
+        assert profile["effective_repro_threshold"] == expected
+        assert profile["effective_growth_base_q16"] == results["revised_base_expected_increment"] * 65536

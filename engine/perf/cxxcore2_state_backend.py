@@ -72,6 +72,23 @@ def as_backend_inputs(
         harvest_mult = np.ones((n,), dtype=np.float32)
     else:
         harvest_mult = np.ascontiguousarray(juvenile_harvest_mults, dtype=np.float32)
+    if ids.shape != (n,) or len(np.unique(ids)) != n:
+        raise ValueError("agent_ids must be a vector of distinct identities")
+    if any(row.shape != (n,) for row in (energy, health, injury, scar, move_mult, harvest_mult)):
+        raise ValueError("per-agent arrays must be vectors matching agent_ids")
+    pos_y = np.ascontiguousarray(pos_y_by_id, dtype=np.int32)
+    pos_x = np.ascontiguousarray(pos_x_by_id, dtype=np.int32)
+    if pos_y.ndim != 1 or pos_x.shape != pos_y.shape or not len(pos_y):
+        raise ValueError("position vectors must have equal nonzero lengths")
+    if np.any((ids < 0) | (ids >= len(pos_y))):
+        raise ValueError("agent ID outside position vectors")
+    expected = (int(config.height), int(config.width))
+    if min(expected) <= 0 or np.shape(agent_grid) != expected or np.shape(grid) != expected:
+        raise ValueError("grid dimensions must match positive environment geometry")
+    y, x = pos_y[ids], pos_x[ids]
+    absent = ((energy <= 0.0) | (health <= 0.0)) & (y == -1) & (x == -1)
+    if np.any(~absent & ((y < 0) | (y >= expected[0]) | (x < 0) | (x >= expected[1]))):
+        raise ValueError("agent position outside grid")
     return StateBackendInputs(
         config=config,
         agent_ids=ids,
@@ -79,14 +96,32 @@ def as_backend_inputs(
         initial_health=health,
         initial_injury=injury,
         initial_scar=scar,
-        pos_y_by_id=np.ascontiguousarray(pos_y_by_id, dtype=np.int32),
-        pos_x_by_id=np.ascontiguousarray(pos_x_by_id, dtype=np.int32),
+        pos_y_by_id=pos_y,
+        pos_x_by_id=pos_x,
         agent_grid=np.ascontiguousarray(agent_grid, dtype=np.int32),
         grid=np.ascontiguousarray(grid, dtype=np.int8),
         move_cost_mults=move_mult,
         juvenile_harvest_mults=harvest_mult,
         actions_by_tick=actions,
     )
+
+
+def _retire_rows(
+    died: np.ndarray,
+    energy: np.ndarray,
+    health: np.ndarray,
+    ids: np.ndarray,
+    pos_y: np.ndarray,
+    pos_x: np.ndarray,
+    occupancy: np.ndarray,
+) -> None:
+    """Latch deaths and clear each vacated cell once, preserving final positions."""
+    newly_dead = ~died & ((energy <= 0.0) | (health <= 0.0))
+    for aid in ids[newly_dead]:
+        y, x = int(pos_y[aid]), int(pos_x[aid])
+        if y >= 0 and x >= 0 and occupancy[y, x] == aid:
+            occupancy[y, x] = -1
+    died |= newly_dead
 
 
 def run_backend_python_reference(inputs: StateBackendInputs, *, checkpoint_interval: int = 0) -> dict[str, np.ndarray]:
@@ -103,6 +138,7 @@ def run_backend_python_reference(inputs: StateBackendInputs, *, checkpoint_inter
     occ = inputs.agent_grid.astype(np.int32, copy=True)
     grid = inputs.grid.astype(np.int8, copy=True)
     died = np.zeros((n,), dtype=bool)
+    _retire_rows(died, energy, health, ids, pos_y, pos_x, occ)
     checkpoint_interval = int(checkpoint_interval or 0)
     checkpoint_energy: list[np.ndarray] = []
     checkpoint_pos_y: list[np.ndarray] = []
@@ -112,8 +148,10 @@ def run_backend_python_reference(inputs: StateBackendInputs, *, checkpoint_inter
     cfg = inputs.config
     for tick in range(int(inputs.actions_by_tick.shape[0])):
         actions = inputs.actions_by_tick[tick]
-        costs = np.empty((n,), dtype=np.float32)
+        costs = np.zeros((n,), dtype=np.float32)
         for src in order.tolist():
+            if died[src]:
+                continue
             action = int(actions[src])
             cost = float(cfg.move_cost) * float(inputs.move_cost_mults[src])
             if action == 4:
@@ -130,6 +168,8 @@ def run_backend_python_reference(inputs: StateBackendInputs, *, checkpoint_inter
 
         food_gained = np.zeros((n,), dtype=np.float32)
         for src in order.tolist():
+            if died[src]:
+                continue
             action = int(actions[src])
             aid = int(ids[src])
             y = int(pos_y[aid])
@@ -148,10 +188,12 @@ def run_backend_python_reference(inputs: StateBackendInputs, *, checkpoint_inter
                     grid[y, x] = np.int8(0)
                     food_gained[src] = np.float32(float(cfg.food_energy) * float(inputs.juvenile_harvest_mults[src]))
 
+        before = energy
         energy = energy - costs + food_gained
         energy = np.minimum(energy, np.float32(float(cfg.max_energy)))
         energy = np.maximum(energy, np.float32(0.0)).astype(np.float32, copy=False)
-        died = ((energy <= 0.0) | (health <= 0.0)).astype(bool, copy=False)
+        energy[died] = before[died]
+        _retire_rows(died, energy, health, ids, pos_y, pos_x, occ)
         if checkpoint_interval > 0 and ((tick + 1) % checkpoint_interval == 0 or (tick + 1) == int(inputs.actions_by_tick.shape[0])):
             checkpoint_energy.append(energy.copy())
             checkpoint_pos_y.append(pos_y[ids].astype(np.int32, copy=True))

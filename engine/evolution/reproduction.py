@@ -1495,6 +1495,7 @@ def crossover_genome(
                     mutation_enabled=mutation_enabled,
                     resource_handling_enabled=resource_handling_enabled,
                     mutation_sigma_multiplier=weather_scalar_multiplier,
+                    mutation_probability_multiplier=weather_count_multiplier,
                 )
             )
         else:
@@ -1517,6 +1518,7 @@ def crossover_genome(
                         mutation_enabled=mutation_enabled,
                         resource_handling_enabled=resource_handling_enabled,
                         mutation_sigma_multiplier=weather_scalar_multiplier,
+                        mutation_probability_multiplier=weather_count_multiplier,
                     )
                 )
         exploration = diploid_phenotype["exploration_bias"]
@@ -1678,17 +1680,18 @@ def crossover_genome(
         )
 
     if flat_linkage_component:
-        donor_dim = int(getattr(
-            linkage_context["donors"]["memory_controller_architecture_v1"], "memory_dim", 0
-        ))
+        memory_donor = linkage_context["donors"]["memory_controller_architecture_v1"]
+        donor_dim = int(getattr(memory_donor, "memory_dim", 0))
         memory_dim = _mutate_memory_dim_step(donor_dim, rng, mut_rate)
         # Linked reproduction copies the donor's controller, so a width
-        # mutation can only express within that controller family.
+        # mutation can only express within that controller family. A fixed
+        # GRU with zero recurrent lanes still owns its GRU parameters.
         if (donor_dim > 0) != (memory_dim > 0):
             memory_dim = donor_dim
+        use_gru = bool(memory_dim > 0 or getattr(memory_donor, "use_gru", False))
     else:
         memory_dim = _inherit_memory_dim(g1, g2, rng, mut_rate)
-    use_gru = bool(memory_dim > 0)
+        use_gru = bool(memory_dim > 0)
 
     preserve_basic_sensor = bool(getattr(sim_cfg, "sensor_channel_preserve_basic_channel", True)) if sim_cfg is not None else True
     if bool(getattr(sim_cfg, "enable_evolvable_sensor_channel_mask", False)) if sim_cfg is not None else False:
@@ -1850,7 +1853,7 @@ def crossover_genome(
         family_head_residuals = dict(recombination_record["child"])
         mutation_event = None
         if bool(getattr(sim_cfg, "policy_family_head_residual_mutation_enable", False)):
-            step = float(getattr(sim_cfg, "policy_family_head_residual_mutation_step", 0.1) or 0.1)
+            step = float(getattr(sim_cfg, "policy_family_head_residual_mutation_step", 0.1))
             family_head_residuals, mutation_event = mutate_family_head_residual_block(
                 family_head_residuals,
                 rng,
@@ -2478,6 +2481,25 @@ def clone_parameters_to_new(src: MLPPolicy, obs_size: int, hidden_size: int, n_a
     return child
 
 
+def _policy_draw_budget(
+    rng_manager: Any, label: str, parameters: Any, *, sparse: bool = False,
+) -> dict[str, int]:
+    """Bind the policy budget template to each actual tracked torch device."""
+    elements: dict[str, int] = {}
+    for parameter in parameters:
+        device = str(parameter.device)
+        elements[device] = elements.get(device, 0) + int(parameter.numel())
+    expected: dict[str, int] = {}
+    for device, count in (elements or {"cpu": 0}).items():
+        context = {"torch_draws": count * 2} if sparse else {"torch_numel": count}
+        declared = rng_manager.expected_delta_for_boundary(label, ctx=context)
+        for key, draws in declared.items():
+            if key == "mutation.torch_cpu" and device.startswith("cuda:"):
+                key = f"mutation.torch_cuda.{device}"
+            expected[key] = expected.get(key, 0) + draws
+    return expected
+
+
 def consume_self_policy_crossover_rng(
     policy: MLPPolicy,
     *,
@@ -2506,9 +2528,8 @@ def consume_self_policy_crossover_rng(
     torch_numel = 0
     for param in params:
         torch_numel += int(param.numel())
-    expected = rng_manager.expected_delta_for_boundary(
-        "mutation.reproduction.crossover_policy",
-        ctx={"torch_numel": int(torch_numel)},
+    expected = _policy_draw_budget(
+        rng_manager, "mutation.reproduction.crossover_policy", params,
     )
     devices = {str(param.device) for param in params}
     if len(devices) != 1:
@@ -2653,13 +2674,11 @@ def mutate_policy_weights(
     mode = "dense" if mode in ("", "gaussian") else mode
     rate = float(max(0.0, min(1.0, rate)))
     budget_label = "mutation.reproduction.policy_weight_mutation"
-    expected_ctx = {"torch_numel": int(torch_numel)}
     if mode == "sparse":
         budget_label = "mutation.reproduction.policy_weight_mutation_sparse"
-        expected_ctx = {"torch_draws": int(torch_numel) * 2}
     elif mode != "dense":
         raise ValueError(f"unsupported policy_weight_mutation_mode={mode!r}")
-    expected = rng_manager.expected_delta_for_boundary(budget_label, ctx=expected_ctx)
+    expected = _policy_draw_budget(rng_manager, budget_label, params, sparse=mode == "sparse")
     tr_by_device: Dict[str, Any] = {}
     mutated_elements = 0
     t0 = time.perf_counter()
@@ -2767,9 +2786,8 @@ def crossover_policy(
             torch_numel += int(a.numel())
         _budget = nullcontext()
         if rng_manager is not None:
-            expected = rng_manager.expected_delta_for_boundary(
-                "mutation.reproduction.crossover_policy",
-                ctx={"torch_numel": int(torch_numel)},
+            expected = _policy_draw_budget(
+                rng_manager, "mutation.reproduction.crossover_policy", p1_params,
             )
             _budget = rng_manager.budget_scope(
                 "mutation.reproduction.crossover_policy",

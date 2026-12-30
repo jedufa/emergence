@@ -758,7 +758,7 @@ def _trajectory_worker(
                 raise D0GateError("resume worker lacks a serialized prefix checkpoint")
             source_checkpoint_sha256 = _sha256(checkpoint_path)
             payload = torch.load(
-                checkpoint_path, map_location="cpu", weights_only=False
+                checkpoint_path, map_location="cpu", weights_only=True
             )
             if (
                 not isinstance(payload, Mapping)

@@ -264,7 +264,7 @@ def test_c5_r11_corrupt_checkpoint_fails_before_destination_mutation() -> None:
 
 
 def test_c5_r11_atomic_checkpoint_file_round_trip_and_digest_guard(
-    tmp_path: Path,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     source = _fixture(seed=109)
     control = make_c5_graph_run_control_r11_v1(batch=48)
@@ -289,3 +289,31 @@ def test_c5_r11_atomic_checkpoint_file_round_trip_and_digest_guard(
         write_c5_graph_checkpoint_r11_v1(checkpoint, path)
     with pytest.raises(TensorWorldContractError, match="file digest differs"):
         load_c5_graph_checkpoint_r11_v1(path, expected_sha256="0" * 64)
+
+    import os
+    original = os.link
+    raced = tmp_path / "raced.pt"
+
+    def publish_concurrently(source, destination):
+        destination.write_bytes(b"already published")
+        return original(source, destination)
+
+    monkeypatch.setattr(os, "link", publish_concurrently)
+    with pytest.raises(TensorWorldContractError, match="overwrite"):
+        write_c5_graph_checkpoint_r11_v1(checkpoint, raced)
+    assert raced.read_bytes() == b"already published"
+    assert not (tmp_path / ".raced.pt.incomplete").exists()
+
+
+def test_r11_reader_refuses_unrelated_python_objects_and_restores_registry(tmp_path: Path) -> None:
+    import hashlib
+    from types import SimpleNamespace
+    import torch
+
+    path = tmp_path / "unsupported.pt"
+    torch.save({"checkpoint": SimpleNamespace(label="diagnostic")}, path)
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    before = set(torch.serialization.get_safe_globals())
+    with pytest.raises(TensorWorldContractError, match="load failed"):
+        load_c5_graph_checkpoint_r11_v1(path, expected_sha256=digest)
+    assert set(torch.serialization.get_safe_globals()) == before

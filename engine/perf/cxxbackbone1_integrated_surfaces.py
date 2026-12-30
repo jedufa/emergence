@@ -94,8 +94,34 @@ def make_integrated_surfaces_fixture(*, slots: int = 24, cells: int = 4, obs_dim
     )
 
 
+def _validate_buffers(f: IntegratedSurfacesFixtureV1) -> None:
+    # V1 has pointer-only cell storage. Prove the final offset agrees with
+    # every allocated buffer before crossing the native boundary.
+    if f.parent_a.ndim != 1 or f.event_id.ndim != 1:
+        raise ValueError("invalid row vectors")
+    n = len(f.parent_a)
+    for name in ("parent_b", "founder_a", "founder_b", "depth_a", "depth_b",
+                 "mutation_delta_q", "alive", "energy_q", "maturity_q", "genome_q", "rng_q",
+                 "slot_token", "policy_row", "hmem_q", "checkpoint_founder", "rng_state"):
+        if getattr(f, name).shape != (n,):
+            raise ValueError(f"{name} size differs from parent count")
+    if f.event_id.shape != f.event_slot_id.shape or f.event_id.shape != f.event_type.shape:
+        raise ValueError("inconsistent event rows")
+    if (f.observations.ndim != 2 or f.observations.shape[0] != n or f.weights.ndim != 2
+            or min(f.weights.shape) <= 0 or f.weights.shape[0] != f.observations.shape[1]
+            or f.bias.shape != (f.weights.shape[1],)):
+        raise ValueError("invalid cell matrix sizes")
+    offsets = f.cell_offsets
+    if (offsets.ndim != 1 or offsets.dtype.kind not in "iu" or len(offsets) < 2
+            or offsets[0] != 0 or offsets[-1] != n or np.any(offsets[1:] < offsets[:-1])):
+        raise ValueError("invalid cell offsets")
+    if np.any(f.depth_a == np.iinfo(np.int32).max) or np.any(f.depth_b == np.iinfo(np.int32).max):
+        raise OverflowError("lineage depth exceeds int32")
+
+
 def run_integrated_surfaces_python_reference(f: IntegratedSurfacesFixtureV1) -> IntegratedSurfacesResultV1:
     t0 = time.perf_counter()
+    _validate_buffers(f)
     choose_b = f.mutation_delta_q < 0
     founder = np.where(choose_b, f.founder_b, f.founder_a).astype(np.int64)
     depth = (np.maximum(f.depth_a, f.depth_b) + np.int32(1)).astype(np.int32)
@@ -103,7 +129,7 @@ def run_integrated_surfaces_python_reference(f: IntegratedSurfacesFixtureV1) -> 
         "child_count": float(f.parent_a.shape[0]),
         "depth_sum": float(np.sum(depth.astype(np.float64), dtype=np.float64)),
         "founder_switches": float(np.sum(choose_b.astype(np.float64), dtype=np.float64)),
-        "mutation_abs_sum": float(np.sum(np.abs(f.mutation_delta_q).astype(np.float64), dtype=np.float64)),
+        "mutation_abs_sum": float(np.sum(np.abs(f.mutation_delta_q.astype(np.float64)), dtype=np.float64)),
     }
 
     alive = f.alive.astype(np.int32, copy=True)
@@ -127,7 +153,10 @@ def run_integrated_surfaces_python_reference(f: IntegratedSurfacesFixtureV1) -> 
             mutation = int(f.rng_q[i] % 21) - 10
             alive[i] = 1
             parent_slot[i] = parent
-            genome[i] = np.int32(int(f.genome_q[parent]) + mutation)
+            child_genome = int(f.genome_q[parent]) + mutation
+            if not -(1 << 31) <= child_genome < (1 << 31):
+                raise OverflowError("child genome exceeds int32")
+            genome[i] = np.int32(child_genome)
             lifecycle_event[i] = 2
             births += 1
     lifecycle_summary = {
@@ -235,6 +264,7 @@ def load_integrated_surfaces_backend(library_path: Path | str):
     multicell_fn.restype = ctypes.c_int
 
     def _call(f: IntegratedSurfacesFixtureV1) -> IntegratedSurfacesResultV1:
+        _validate_buffers(f)
         setup_t0 = time.perf_counter()
         n = int(f.parent_a.shape[0])
         lineage_parent_a = np.zeros((n,), dtype=np.int64)

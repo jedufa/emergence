@@ -534,3 +534,23 @@ def test_strict_load_rejects_derived_authority_contradictions(
 
     with pytest.raises(CheckpointStrictError, match=error):
         checkpoint_bundle_v2_load(str(bundle), strict=True)
+
+
+def test_legacy_recovery_preserves_residue_and_refuses_linked_previous(tmp_path: Path) -> None:
+    sim = _sim(_projection())
+    bundle = tmp_path / "bundle"
+    previous = tmp_path / "bundle.previous"
+    staging = tmp_path / "bundle.tmp"
+    checkpoint_bundle_v2_save(sim, str(bundle), generation_index=0)
+    os.replace(bundle, previous)
+    staging.mkdir()
+    (staging / "partial").write_bytes(b"partial")
+    checkpoint_bundle_v2_save(sim, str(bundle), generation_index=0)
+    assert not previous.exists() and not staging.exists()
+    residue, = tmp_path.glob(".bundle.recovered-*/bundle.tmp/partial")
+    assert residue.read_bytes() == b"partial"
+    before = _tree_bytes(bundle)
+    previous.symlink_to(bundle, target_is_directory=True)
+    with pytest.raises(CheckpointStrictError, match="unsafe legacy checkpoint"):
+        checkpoint_bundle_v2_save(sim, str(bundle), generation_index=0)
+    assert previous.is_symlink() and _tree_bytes(bundle) == before

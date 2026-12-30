@@ -184,6 +184,10 @@ class HapbIdentityMap:
 
     @classmethod
     def restore(cls, payload: dict[str, object]) -> "HapbIdentityMap":
+        if not isinstance(payload, dict) or set(payload) != {
+            "cells", "slots", "next_entity_uid", "slot_to_uid", "page_of_slot"
+        }:
+            raise HapbIdentityError("invalid checkpoint identity fields")
         cells = payload["cells"]
         slots = payload["slots"]
         cursors = payload["next_entity_uid"]

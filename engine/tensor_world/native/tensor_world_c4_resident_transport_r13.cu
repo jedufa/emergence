@@ -1,9 +1,11 @@
 #include <torch/extension.h>
 #include <ATen/cuda/CUDAContext.h>
 #include <c10/cuda/CUDAException.h>
+#include <c10/cuda/CUDAGuard.h>
 #include <cuda_runtime.h>
 
 #include <cstdint>
+#include <limits>
 #include <vector>
 
 namespace {
@@ -47,6 +49,18 @@ __global__ void raw_transport_kernel(
     const auto destination_address =
         static_cast<uintptr_t>(destination_addresses[chunk]);
     const int64_t bytes = byte_counts[chunk];
+    // A raw manifest can also come directly from the native test binding.
+    // An offset view need not satisfy the alignment of a vector load/store.
+    if ((source_address | destination_address) % alignof(uint4) != 0) {
+        const auto* source_bytes = reinterpret_cast<const uint8_t*>(source_address);
+        auto* destination_bytes = reinterpret_cast<uint8_t*>(destination_address);
+        for (int64_t index = threadIdx.x; index < bytes;) {
+            destination_bytes[index] = source_bytes[index];
+            if (bytes - index <= blockDim.x) break;
+            index += blockDim.x;
+        }
+        return;
+    }
     const auto* source = reinterpret_cast<const uint4*>(source_address);
     auto* destination = reinterpret_cast<uint4*>(destination_address);
     const int64_t vectors = bytes / static_cast<int64_t>(sizeof(uint4));
@@ -83,6 +97,7 @@ void validate_manifest(
     );
     TORCH_CHECK(
         source_addresses.numel() > 0
+            && source_addresses.numel() <= std::numeric_limits<int>::max()
             && source_addresses.numel() == destination_addresses.numel()
             && source_addresses.numel() == byte_counts.numel(),
         "R13 transport manifest lengths differ"
@@ -94,6 +109,7 @@ void copy_to_shadow(
     torch::Tensor destination_addresses,
     torch::Tensor byte_counts) {
     validate_manifest(source_addresses, destination_addresses, byte_counts);
+    const c10::cuda::CUDAGuard guard(source_addresses.device());
     const int64_t chunks = source_addresses.numel();
     raw_transport_kernel<false><<<
         chunks, kTransportThreads, 0, at::cuda::getCurrentCUDAStream()
@@ -117,6 +133,7 @@ void publish_if_all_ok(
             && status.device() == source_addresses.device(),
         "R13 transport status ABI mismatch"
     );
+    const c10::cuda::CUDAGuard guard(source_addresses.device());
     const int64_t chunks = source_addresses.numel();
     raw_transport_kernel<true><<<
         chunks, kTransportThreads, 0, at::cuda::getCurrentCUDAStream()

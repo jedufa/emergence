@@ -9334,7 +9334,7 @@ class ProductionEngineLifecycleV1:
                 value = torch.load(
                     path,
                     map_location="cpu",
-                    weights_only=False,
+                    weights_only=True,
                     mmap=True,
                 )
             except Exception as exc:
@@ -9949,6 +9949,12 @@ class ProductionEngineLifecycleV1:
         except (ValueError, OSError):
             sample["rss_high_water_bytes"] = None
         return sample
+
+    @staticmethod
+    def _acs_reset_peak_memory_stats_v1(execution_device: str) -> None:
+        import torch
+
+        torch.cuda.reset_peak_memory_stats(execution_device)
 
     @staticmethod
     def _acs_gpu_resource_sample_v1(
@@ -11869,19 +11875,25 @@ class ProductionEngineLifecycleV1:
     def _read_component_checkpoint(
         descriptor: Mapping[str, Any],
     ) -> Mapping[str, Any]:
+        import io
         import torch
 
         path = Path(str(descriptor.get("path") or "")).resolve()
         digest = descriptor.get("sha256")
+        raw = path.read_bytes() if path.is_file() else None
         if (
-            not path.is_file()
-            or not isinstance(digest, str)
-            or hashlib.sha256(path.read_bytes()).hexdigest() != digest
+            raw is None or not isinstance(digest, str)
+            or hashlib.sha256(raw).hexdigest() != digest
         ):
             raise CampaignProviderError(
                 "engine component checkpoint descriptor is stale"
             )
-        value = torch.load(path, map_location="cpu", weights_only=False)
+        try:
+            value = torch.load(io.BytesIO(raw), map_location="cpu", weights_only=True)
+        except Exception as exc:
+            raise CampaignProviderError(
+                "engine component checkpoint cannot be read as tensor data"
+            ) from exc
         if not isinstance(value, Mapping):
             raise CampaignProviderError(
                 "engine component checkpoint payload is malformed"
@@ -13719,6 +13731,9 @@ class ProductionEngineLifecycleV1:
         acs_pipeline: Any | None = None
         tick_native_detached_acs = False
         pending_acs_checkpoints: list[tuple[Any, dict[str, Any]]] = []
+        # A fast writer can finish before the successor is dispatched.
+        # Keep only timing metadata across that boundary, never the projection.
+        next_dispatch_timing: tuple[int, dict[str, Any]] | None = None
         source_projection_acs_token: Any | None = None
         source_lease_measurements: dict[int, dict[str, Any]] = {}
         acs_final_telemetry: dict[str, Any] | None = None
@@ -14466,17 +14481,14 @@ class ProductionEngineLifecycleV1:
             allow_short_technical_gate_generation_count = (
                 allow_short_technical_gate_generation_count or tick_native
             )
-            successor_checkpoint_capture = next(
-                (
-                    pending_capture
-                    for _pending_token, pending_capture in reversed(
-                        pending_acs_checkpoints
+            successor_timing = None
+            if next_dispatch_timing is not None:
+                coordinate, successor_timing = next_dispatch_timing
+                next_dispatch_timing = None
+                if coordinate != segment_start_next_tick:
+                    raise CampaignProviderError(
+                        "checkpoint successor dispatch coordinate mismatch"
                     )
-                    if pending_capture.get("coordinate")
-                    == segment_start_next_tick
-                ),
-                None,
-            )
             if prepare_owner and source_projection_acs_token is not None:
                 source_token_sequence = getattr(
                     source_projection_acs_token, "sequence", None
@@ -14970,9 +14982,7 @@ class ProductionEngineLifecycleV1:
                 if isinstance(
                     measurement_device, str
                 ) and measurement_device.startswith("cuda"):
-                    import torch
-
-                    torch.cuda.reset_peak_memory_stats(measurement_device)
+                    self._acs_reset_peak_memory_stats_v1(measurement_device)
                 tick_window_resident_storage = self._resident_tensor_storage_bytes_v1(
                     prepared.physical_window_arguments
                 )
@@ -15028,14 +15038,8 @@ class ProductionEngineLifecycleV1:
                     )
             dispatch_started_perf_ns = time.perf_counter_ns()
             dispatch_started_unix_ns = time.time_ns()
-            if successor_checkpoint_capture is not None:
-                measurement = successor_checkpoint_capture.get(
-                    "capture_barrier_measurement"
-                )
-                if not isinstance(measurement, dict):
-                    raise CampaignProviderError(
-                        "detached successor dispatch lost its timing evidence"
-                    )
+            if successor_timing is not None:
+                measurement = successor_timing
                 measurement["successor_dispatch_started_perf_ns"] = (
                     dispatch_started_perf_ns
                 )
@@ -15043,14 +15047,8 @@ class ProductionEngineLifecycleV1:
                     segment_end_next_tick
                 )
             direct_result = executor(module, **executor_arguments)
-            if successor_checkpoint_capture is not None:
-                measurement = successor_checkpoint_capture.get(
-                    "capture_barrier_measurement"
-                )
-                if not isinstance(measurement, dict):
-                    raise CampaignProviderError(
-                        "detached successor completion lost its timing evidence"
-                    )
+            if successor_timing is not None:
+                measurement = successor_timing
                 measurement["successor_dispatch_completed_perf_ns"] = (
                     time.perf_counter_ns()
                 )
@@ -16797,6 +16795,10 @@ class ProductionEngineLifecycleV1:
                         persist=persist_immutable_snapshot,
                     )
                 if acs_pipeline is not None:
+                    if tick_native:
+                        if not isinstance(capture_measurement, dict):
+                            raise CampaignProviderError("checkpoint timing evidence is missing")
+                        next_dispatch_timing = (segment_end_next_tick, capture_measurement)
                     pending_acs_checkpoints.append((acs_capture_token, capture))
                     current_next_tick = segment_end_next_tick
                     current = end

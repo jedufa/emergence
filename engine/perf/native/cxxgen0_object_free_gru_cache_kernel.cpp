@@ -49,6 +49,14 @@ extern "C" int cxxgen0_object_free_gru_cache_execute_v1(
     if (agents < 0 || obs_cols < 0 || hidden <= 0 || actions <= 0 || stride <= 0 || hmem_rows < 0) {
         return 2;
     }
+    // Row and action IDs are int32. Bound the six square gate blocks
+    // and all byte offsets before any allocation or pointer arithmetic.
+    if (agents > INT32_MAX || obs_cols > INT32_MAX || hidden > INT32_MAX / 4
+        || actions > INT32_MAX || stride > INT32_MAX || hmem_rows > INT32_MAX
+        || agents > INT64_MAX / 4 / stride / actions
+        || (obs_cols && agents > INT64_MAX / 4 / obs_cols)) {
+        return 2;
+    }
     if (actions < 7) {
         return 3;
     }
@@ -58,6 +66,7 @@ extern "C" int cxxgen0_object_free_gru_cache_execute_v1(
         3 * hidden * hidden + 3 * hidden +
         3 * hidden * hidden + 3 * hidden +
         actions * hidden + actions;
+    if (hmem_rows > INT64_MAX / 4 / pack_width) return 2;
     std::vector<float> z_in(static_cast<size_t>(hidden), 0.0f);
     std::vector<float> i_proj(static_cast<size_t>(3 * hidden), 0.0f);
     std::vector<float> h_proj(static_cast<size_t>(3 * hidden), 0.0f);
@@ -140,8 +149,8 @@ extern "C" int cxxgen0_object_free_gru_cache_execute_v1(
                 static_cast<double>(r) * static_cast<double>(h_proj[static_cast<size_t>(2 * hidden + h)])
             ));
             const float hn = (1.0f - z) * n + z * hp;
-            h_next[static_cast<size_t>(h)] = h < mem_dims[i] ? hn : 0.0f;
-            out_hmem[static_cast<int64_t>(slot) * hidden + h] = h_next[static_cast<size_t>(h)];
+            h_next[static_cast<size_t>(h)] = hn;
+            out_hmem[static_cast<int64_t>(slot) * hidden + h] = h < mem_dims[i] ? hn : 0.0f;
         }
         for (int64_t a = 0; a < actions; ++a) {
             double value = static_cast<double>(headb[a]);

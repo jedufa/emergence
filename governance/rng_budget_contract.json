@@ -1,0 +1,146 @@
+{
+  "schema_version": "rng_budget_contract_v1",
+  "contract_version": "public_engine_20261230_v1",
+  "boundaries": {
+    "chemistry.tick.update": {
+      "expected_delta": {
+        "policy.np": "ctx.chemistry_draws"
+      }
+    },
+    "core_tick.generation.shock_active": {
+      "expected_delta": {
+        "policy.py": 8
+      }
+    },
+    "env.update.spatial_droughts_step": {
+      "expected_delta": {
+        "policy.np": 0
+      }
+    },
+    "maintenance.tick.apply_delayed": {
+      "expected_delta": {
+        "policy.np": 0
+      }
+    },
+    "maintenance.tick.schedule": {
+      "expected_delta": {
+        "policy.np": 0
+      }
+    },
+    "metrics.phase_e.e1.compute": {
+      "expected_delta": {
+        "metrics.np": 0
+      }
+    },
+    "metrics.phase_e.e2.compute": {
+      "expected_delta": {
+        "metrics.np": 0
+      }
+    },
+    "mutation.c1.operator.bounded_rewire": {
+      "expected_delta": {
+        "mutation.py": 3
+      }
+    },
+    "mutation.c1.operator.developmental_expression_mutation": {
+      "expected_delta": {
+        "mutation.py": 2
+      }
+    },
+    "mutation.c1.operator.duplicate_with_decay": {
+      "expected_delta": {
+        "mutation.py": 3
+      }
+    },
+    "mutation.c1.operator.edge_split_insertion": {
+      "expected_delta": {
+        "mutation.py": 3
+      }
+    },
+    "mutation.c1.operator.fusion_merge_compression": {
+      "expected_delta": {
+        "mutation.py": 2
+      }
+    },
+    "mutation.c1.operator.gate_drift": {
+      "expected_delta": {
+        "mutation.py": 2
+      }
+    },
+    "mutation.c1.operator.gated_scalar_recurrent_mutation": {
+      "expected_delta": {
+        "mutation.py": 2
+      }
+    },
+    "mutation.c1.operator.motif_duplication": {
+      "expected_delta": {
+        "mutation.py": 3
+      }
+    },
+    "mutation.c1.operator.observation_binding_mutation": {
+      "expected_delta": {
+        "mutation.py": 2
+      }
+    },
+    "mutation.c1.operator.output_binding_mutation": {
+      "expected_delta": {
+        "mutation.py": 2
+      }
+    },
+    "mutation.c1.operator.promoter_expression_mutation": {
+      "expected_delta": {
+        "mutation.py": 2
+      }
+    },
+    "mutation.c1.operator.sustainable_growth_mutation": {
+      "expected_delta": {
+        "mutation.py": 2
+      }
+    },
+    "mutation.c1.schedule_mix": {
+      "expected_delta": {
+        "mutation.py": "ctx.schedule_draws"
+      }
+    },
+    "mutation.c2.recombination_lineage": {
+      "expected_delta": {
+        "mutation.py": "ctx.recomb_draws"
+      }
+    },
+    "mutation.reproduction.crossover_policy": {
+      "expected_delta": {
+        "mutation.torch_cpu": "ctx.torch_numel"
+      }
+    },
+    "mutation.reproduction.diploid_inheritance": {
+      "expected_delta": {
+        "mutation.py": "ctx.diploid_draws"
+      }
+    },
+    "mutation.reproduction.genome_upgrade_v2_inheritance": {
+      "expected_delta": {
+        "mutation.py": "ctx.genome_upgrade_draws"
+      }
+    },
+    "mutation.reproduction.inheritance_linkage": {
+      "expected_delta": {
+        "mutation.py": 7
+      }
+    },
+    "mutation.reproduction.policy_weight_mutation": {
+      "expected_delta": {
+        "mutation.torch_cpu": "ctx.torch_numel"
+      }
+    },
+    "mutation.reproduction.policy_weight_mutation_sparse": {
+      "expected_delta": {
+        "mutation.torch_cpu": "ctx.torch_draws"
+      }
+    },
+    "spawn.population.init_drives.birth_noise": {
+      "expected_delta": {
+        "mutation.np": "ctx.birth_noise_draws"
+      }
+    }
+  }
+}

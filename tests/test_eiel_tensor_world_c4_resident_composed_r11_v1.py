@@ -217,3 +217,40 @@ def test_r11_shadow_aliases_only_batch_guarded_packed_policy_payloads() -> None:
     inherit_start = native.index("__global__ void inherit_rows_kernel")
     inherit_end = native.index("__global__ void fill_rows_kernel", inherit_start)
     assert "!all_ok(stage, batch)" in native[inherit_start:inherit_end]
+
+
+def test_r11_cuda_control_rejects_empty_or_incomplete_blocks(tmp_path: Path) -> None:
+    import pytest
+    import torch
+
+    from engine.tensor_world.c4_resident_composed_r11 import _load_r11_graph_extension_v1
+
+    if not torch.cuda.is_available():
+        pytest.skip("CUDA unavailable")
+    extension = _load_r11_graph_extension_v1(build_directory=tmp_path)
+    for count in (0, 257):
+        statuses = [torch.zeros(count, device="cuda", dtype=torch.int32) for _ in range(8)]
+        clocks = [torch.zeros(count, device="cuda", dtype=torch.int64) for _ in range(5)]
+        with pytest.raises(RuntimeError, match="R11 window control"):
+            extension.merge_window_control(*statuses, *clocks)
+        if count == 0:
+            with pytest.raises(RuntimeError, match="R11 window batch"):
+                extension.advance_window_clock(statuses[0], clocks[0], clocks[1])
+    for count in (1, 256):
+        statuses = [torch.zeros(count, device="cuda", dtype=torch.int32) for _ in range(8)]
+        clocks = [torch.zeros(count, device="cuda", dtype=torch.int64) for _ in range(5)]
+        extension.merge_window_control(*statuses, *clocks)
+        assert clocks[2].tolist() == clocks[4].tolist() == [1] * count
+        statuses[0][-1] = 9
+        extension.merge_window_control(*statuses, *clocks)
+        assert statuses[1].tolist() == statuses[4].tolist() == [1] * count
+        assert statuses[6].tolist() == [count - 1] * count
+        assert statuses[7].tolist() == [9] * count
+        assert clocks[2].tolist() == clocks[4].tolist() == [1] * count
+
+    packed = torch.zeros(257, device="cuda", dtype=torch.int64)
+    with pytest.raises(RuntimeError, match="must not overlap"):
+        extension.advance_window_clock(statuses[0], packed[1:], packed[:-1])
+    with pytest.raises(RuntimeError, match="must not overlap"):
+        extension.merge_window_control(*statuses, *clocks[:4], clocks[2])
+    assert packed.count_nonzero().item() == 0

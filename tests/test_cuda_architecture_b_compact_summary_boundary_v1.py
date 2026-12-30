@@ -231,3 +231,23 @@ def test_runtime_resource_receipt_is_sm75_and_sync_free(
     assert resources["device_allocations"] == 0
     assert resources["host_allocations"] == 0
     assert resources["runtime_capability_promoted"] is False
+
+
+def test_probe_supplies_full_generation_and_birth_planes_on_host() -> None:
+    probe = _load_probe()
+    assert probe.RESULT_BYTES == 456
+    for generation in range(2):
+        typed, counts, summary, decisions, reasons, active, identity = probe._reduction_inputs(
+            generation, torch.device("cpu"), generations=2, malformed_cursor_cell=1
+        )
+        assert len(typed) == 16 and typed[0].shape == (3, 2)
+        assert counts.tolist() == [1, 0, 1]
+        assert summary.dtype == torch.float64 and summary.shape == (2, 3, 31)
+        assert not summary[1 - generation].any()
+        assert summary[generation, :, 0].tolist() == [generation] * 3
+        assert summary[generation, :, 2:4].tolist() == [[1, 1]] * 3
+        assert summary[generation, :, 6 + generation].tolist() == [1] * 3
+        assert decisions.shape == (3, 1) and reasons.shape == (3, 1, 10)
+        assert torch.equal(decisions, reasons.sum(dim=2))
+        assert decisions[:, 0].tolist() == [1 - generation] * 3
+        assert torch.equal(identity[0], (active >= 0).sum(dim=1))

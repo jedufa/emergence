@@ -30,6 +30,7 @@ CPU_SOURCE = r"""
 #include <cstdint>
 #include <iostream>
 #include "engine/perf/cuda_diploid_scalar_genome_v1.cuh"
+#include "engine/tw_rngv2/native/cuda_diploid_scalar_genome_rngv2_v1.cuh"
 
 namespace diploid = eiel::cuda_diploid_scalar_genome_v1;
 
@@ -91,6 +92,16 @@ int main() {
         rng.draws[index] = (index % 7) * 0.13;
     }
     diploid::StagedChildV1 staged = {};
+    for (double sigma : {NAN, -INFINITY, INFINITY, -1.0F}) {
+        assert(diploid::stage_child_v1(
+            {allele_0, allele_1, slots, slots}, 0, 1, rng, true, true, sigma, &staged
+        ) == diploid::StatusV1::invalid_allele);
+        assert(diploid::stage_child_v2(
+            {allele_0, allele_1, slots, slots}, 0, 1, 0, 0, 1, true, true, sigma, &staged
+        ) == diploid::StatusV1::invalid_allele);
+        assert(rng.cursor == 0);
+        assert(staged.semantic_draws == 0);
+    }
     auto status = diploid::stage_child_v1(
         {allele_0, allele_1, slots, slots},
         0,
@@ -420,3 +431,23 @@ def test_header_declares_soa_and_zero_draw_migration() -> None:
     assert "kLocusCount * kHomologCount" in text
     assert "stage_homozygous_migration_v1" in text
     assert "staged->semantic_draws = 0" in text
+
+@pytest.mark.parametrize("sigma", [float("nan"), float("inf"), -float("inf"), -0.5])
+def test_bad_sigma_fails_before_meiosis_on_both_rng_routes(sigma: float) -> None:
+    from evolution.diploid_inheritance_v1 import DiploidInheritanceError, assemble_diploid_child
+    from engine.tensor_world.c5_rngv2_fullroute import assemble_diploid_child_from_v2_v1
+
+    options = dict(
+        mutation_enabled=True,
+        resource_handling_enabled=True,
+        mutation_sigma_multiplier=sigma,
+    )
+    rng = random.Random(12)
+    initial = rng.getstate()
+    with pytest.raises(DiploidInheritanceError, match="mutation_sigma_multiplier"):
+        assemble_diploid_child(None, None, rng, **options)
+    assert rng.getstate() == initial
+    with pytest.raises(DiploidInheritanceError, match="mutation_sigma_multiplier"):
+        assemble_diploid_child_from_v2_v1(
+            None, None, world_uid=0, absolute_tick=0, subject_uid=1, **options
+        )

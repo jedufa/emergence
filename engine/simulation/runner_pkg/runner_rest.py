@@ -14,6 +14,8 @@ physiology (energy/health/injury/scar), which then shapes drives next step.
 
 from typing import Tuple
 
+from .runner_ticks_common import rest_recovery_amounts
+
 
 class RestMixin:
     def _apply_rest_charge(self, agent, rest_streak: int) -> Tuple[float, bool]:
@@ -23,7 +25,7 @@ class RestMixin:
         - If energy goes below 0, convert deficit to health damage (rest_deficit_to_health * deficit).
         Returns: (charge_applied, died)
         """
-        if not getattr(self.sim_cfg, "enable_rest_charge", False):
+        if not getattr(self.sim_cfg, "enable_rest_charge", True):
             return 0.0, False
 
         free = int(getattr(self.sim_cfg, "rest_streak_free", 0))
@@ -44,7 +46,7 @@ class RestMixin:
             deficit = -agent.energy
             agent.energy = 0.0
 
-            mult = float(getattr(self.sim_cfg, "rest_deficit_to_health", 0.0))
+            mult = float(getattr(self.sim_cfg, "rest_deficit_to_health", 1.0))
             agent.health -= mult * deficit
 
         if agent.health <= 0.0:
@@ -63,38 +65,8 @@ class RestMixin:
         - Very slow
         - Requires longer rest streak (scar_recover_requires_streak)
         """
-        if not getattr(self.env_cfg, "enable_injury", False):
-            return
-        if not hasattr(agent, "injury"):
-            return
-
-        req = int(getattr(self.env_cfg, "injury_recover_requires_streak", 0))
-        if rest_streak >= req:
-            per = float(getattr(self.env_cfg, "injury_recover_per_rest_step", 0.0))
-            if per > 0.0:
-                mult = float(max(0.0, injury_recover_mult))
-                dec = per * mult
-                if dec > 0.0:
-                    agent_injury = float(getattr(agent, "injury", 0.0))
-                    agent.injury = float(max(0.0, agent_injury - dec))
-
-        if not getattr(self.env_cfg, "enable_scar", False):
-            return
-        if not hasattr(agent, "scar"):
-            return
-
-        scar_req = int(getattr(self.env_cfg, "scar_recover_requires_streak", 0))
-        if rest_streak < scar_req:
-            return
-
-        scar_per = float(getattr(self.env_cfg, "scar_recover_per_rest_step", 0.0))
-        if scar_per <= 0.0:
-            return
-
-        mult = float(max(0.0, injury_recover_mult))
-        scar_dec = scar_per * mult
-        if scar_dec <= 0.0:
-            return
-
-        s = float(getattr(agent, "scar", 0.0))
-        agent.scar = float(max(0.0, s - scar_dec))
+        injury, scar = rest_recovery_amounts(self.env_cfg, rest_streak, injury_recover_mult)
+        if injury > 0.0 and hasattr(agent, "injury"):
+            agent.injury = max(0.0, float(agent.injury) - injury)
+        if scar > 0.0 and hasattr(agent, "scar"):
+            agent.scar = max(0.0, float(agent.scar) - scar)

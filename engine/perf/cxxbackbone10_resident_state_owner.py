@@ -123,6 +123,8 @@ NATIVE_EXTENSION_SOURCE_INVENTORY = (
     *NATIVE_EXTENSION_SOURCES,
     CPU_COMPACT_SUMMARY_REPORTING_LEDGER_HEADER,
     ACS_NATIVE_STREAMED_CHECKPOINT_HEADER,
+    WDL_NATIVE_CONTRACT_SOURCE.with_suffix(".hpp"),
+    WDL_NATIVE_CONTRACT_SOURCE.with_name("wdl_numeric.hpp"),
 )
 NUMPY_INCLUDE = Path(np.get_include())
 NUMPY_RANDOM_LIB = Path(np.__file__).resolve().parent / "random" / "lib" / "libnpyrandom.a"
@@ -1621,6 +1623,8 @@ def _validate_patch_projection_contract(
                 raise RuntimeError(
                     f"{surface} WDL schedule field {name} must be an exact integer"
                 )
+            if not -(1 << 63) <= metadata[name] < (1 << 63):
+                raise RuntimeError(f"{surface} WDL schedule field {name} must fit signed int64")
         if metadata["wdl_next_absolute_step"] < 0:
             raise RuntimeError(
                 f"{surface} WDL next absolute step must be nonnegative"
@@ -2005,6 +2009,7 @@ class ResidentRuntimeState:
         if metadata.get("world") == "patch" and owner_device is not None:
             if _resolved_cpu_device(owner_device) != "cpu":
                 raise RuntimeError("Patch native checkpoint restore supports only CPU-resident tensors")
+        _validate_native_grid_identity(tensors)
         _validate_patch_projection_contract(
             metadata,
             tensors,
@@ -2101,6 +2106,7 @@ class ResidentRuntimeState:
             restore_projection = dict(checkpoint_projection)
             restore_projection["metadata"] = metadata
             tensors = dict(checkpoint_projection.get("tensors") or {})
+        _validate_native_grid_identity(tensors)
         _validate_patch_projection_contract(
             metadata,
             tensors,
@@ -3541,6 +3547,73 @@ def _pending_generation_free_pairs_for_runner(
     return tuple(pending)
 
 
+def _native_agent_id_grid(env: Any) -> np.ndarray:
+    """Translate occupied GridWorld slots to the native int32 ID grid.
+
+    Keep the stored grid authoritative. Never rebuild a phase from positions.
+    """
+    grid = np.asarray(env.agent_grid)
+    if grid.dtype != np.int32 or grid.ndim != 2 or np.any(grid < -1):
+        raise RuntimeError("native import requires a valid int32 occupancy grid")
+    if not hasattr(env, "agent_world_alive_by_slot"):
+        # Pre-slot fixtures already hold biological IDs.
+        return grid.copy()
+    slots = np.asarray(env.slot_to_agent_id)
+    occupied = grid >= 0
+    handles = grid[occupied]
+    if slots.ndim != 1 or np.any(handles >= slots.size):
+        raise RuntimeError("native import grid has an out-of-range slot")
+    ids = slots[handles]
+    if np.any(ids < 0) or np.any(ids > np.iinfo(np.int32).max):
+        raise RuntimeError("native import occupant lacks a representable agent ID")
+    if np.unique(ids).size != ids.size:
+        raise RuntimeError("native import has duplicate occupied agent IDs")
+    result = grid.copy()
+    result[occupied] = ids
+    return result
+
+
+def _reference_agent_slot_grid(
+    grid: np.ndarray,
+    slot_ids: np.ndarray,
+    pos_y: np.ndarray,
+    pos_x: np.ndarray,
+) -> np.ndarray:
+    """Translate the stored native occupancy without guessing an old encoding."""
+    if grid.dtype != np.int32 or grid.ndim != 2 or np.any(grid < -1):
+        raise RuntimeError("native projection requires a valid int32 occupancy grid")
+    if slot_ids.ndim != 1 or pos_y.shape != slot_ids.shape or pos_x.shape != slot_ids.shape:
+        raise RuntimeError("native projection grid identity arrays disagree")
+    assigned = np.flatnonzero(slot_ids >= 0)
+    lookup = {int(slot_ids[slot]): int(slot) for slot in assigned}
+    if len(lookup) != len(assigned):
+        raise RuntimeError("native projection has duplicate agent IDs")
+    result = grid.copy()
+    seen = set()
+    for y, x in zip(*np.nonzero(grid >= 0), strict=True):
+        aid = int(grid[y, x])
+        if aid not in lookup or aid in seen:
+            raise RuntimeError("native grid has a missing or duplicate occupied agent ID")
+        slot = lookup[aid]
+        if (
+            slot != aid and aid < slot_ids.size and slot_ids[aid] >= 0
+            and pos_y[aid] == y and pos_x[aid] == x
+            and (pos_y[slot] != y or pos_x[slot] != x)
+        ):
+            raise RuntimeError(
+                "native grid appears to contain legacy slot handles instead of agent IDs"
+            )
+        seen.add(aid)
+        result[y, x] = slot
+    return result
+
+
+def _validate_native_grid_identity(tensors: Mapping[str, Any]) -> None:
+    names = ("agent_grid", "slot_to_agent_id", "pos_y", "pos_x")
+    if all(name in tensors for name in names):
+        _reference_agent_slot_grid(*(_checkpoint_cpu_tensor(tensors, n).numpy() for n in names))
+
+
 def build_import_projection(
     runner: Any,
     capability_mask: Mapping[str, bool],
@@ -3667,6 +3740,7 @@ def build_import_projection(
         "prediction_tick": int(getattr(runner, "_pred_tick", 0) or 0),
         "force_memory_disabled": bool(
             getattr(sim_cfg, "force_memory_disabled", False)
+            or getattr(sim_cfg, "ablate_memory", False)
         ),
         "reset_memory_each_tick": bool(
             getattr(sim_cfg, "reset_memory_each_tick", False)
@@ -3925,6 +3999,16 @@ def build_import_projection(
         "drive_fear_gain": float(getattr(sim_cfg, "drive_fear_gain", 0.22)),
         "drive_fear_decay": float(getattr(sim_cfg, "drive_fear_decay", 0.03)),
     }
+    if bool(getattr(sim_cfg, "mutation_weather_enabled", False)):
+        metadata["mutation_weather_enabled"] = True
+    # Newborns must have the same expressed width and charge as founders.
+    # Retain hereditary memory_dim for inheritance and checkpoint round trips.
+    if bool(getattr(sim_cfg, "force_min_memory_dim", False)):
+        metadata["memory_dim_override"] = 0
+    elif bool(getattr(sim_cfg, "force_max_memory_dim", False)):
+        metadata["memory_dim_override"] = 64
+    elif bool(getattr(sim_cfg, "force_default_memory_dim", False)):
+        metadata["memory_dim_override"] = 0
     if world == "patch":
         metadata.update(patch_contract_metadata)
         if metadata.get("native_runtime_wdl_storage_enable") is True:
@@ -4129,7 +4213,7 @@ def build_import_projection(
         "hmem": _hmem_tensor_for_projection(runner, int(state.capacity)),
         "mlp_pack": _required_tensor(getattr(runner, "_mlp_pack", None), "mlp_pack"),
         "gru_pack": _gru_pack_tensor_for_projection(runner, int(state.capacity)),
-        "agent_grid": _tensor_from_numpy(np.asarray(getattr(env, "agent_grid"), dtype=np.int32)),
+        "agent_grid": _tensor_from_numpy(_native_agent_id_grid(env)),
         "food_grid": _tensor_from_numpy(np.asarray(getattr(env, "grid"), dtype=np.int32)),
     }
     if metadata["inheritance_profile"] == DIPLOID_INHERITANCE_PROFILE:
@@ -5920,11 +6004,11 @@ def apply_owner_checkpoint_to_runner(runner: Any, checkpoint_projection: Mapping
         if tensor_name not in tensors:
             continue
         destination = getattr(env, env_name)
+        values = arr(tensor_name)
+        if tensor_name == "agent_grid":
+            values = _reference_agent_slot_grid(values, slot_to_agent_id, pos_y, pos_x)
         staged_grids.append(
-            (
-                destination,
-                np.asarray(arr(tensor_name), dtype=getattr(destination, "dtype", None)).copy(),
-            )
+            (destination, np.asarray(values, dtype=destination.dtype).copy())
         )
 
     staged_drive_arrays: list[tuple[np.ndarray, np.ndarray]] = []
@@ -6117,6 +6201,20 @@ def _required_tensor(value: Any, name: str) -> torch.Tensor:
     return value.detach().contiguous()
 
 
+def _may_initialize_empty_gru_bank(runner: Any, fixed_family: str) -> bool:
+    if fixed_family == "mlp":
+        return True
+    if fixed_family != "mixed":
+        return False
+    # Mixed runs with no recurrent founders can acquire a GRU at birth.
+    # Never substitute zero memory if a GRU is already alive.
+    return not any(
+        bool(getattr(agent.genome, "use_gru", False))
+        or int(getattr(agent.genome, "memory_dim", 0)) > 0
+        for agent in _alive_agents_from_runner(runner)
+    )
+
+
 def _hmem_tensor_for_projection(runner: Any, capacity: int) -> torch.Tensor:
     value = getattr(runner, "_Hmem", None)
     if value is not None and hasattr(value, "detach"):
@@ -6124,7 +6222,7 @@ def _hmem_tensor_for_projection(runner: Any, capacity: int) -> torch.Tensor:
     fixed_family = str(
         getattr(getattr(runner, "sim_cfg", None), "native_runtime_fixed_policy_family", "") or ""
     ).strip().lower()
-    if fixed_family != "mlp":
+    if not _may_initialize_empty_gru_bank(runner, fixed_family):
         raise RuntimeError("required runner tensor missing: hmem")
     hidden = int(getattr(runner, "_gru_hidden", 64) or 64)
     return torch.zeros((int(capacity), int(hidden)), dtype=torch.float32)
@@ -6137,7 +6235,7 @@ def _gru_pack_tensor_for_projection(runner: Any, capacity: int) -> torch.Tensor:
     fixed_family = str(
         getattr(getattr(runner, "sim_cfg", None), "native_runtime_fixed_policy_family", "") or ""
     ).strip().lower()
-    if fixed_family != "mlp":
+    if not _may_initialize_empty_gru_bank(runner, fixed_family):
         raise RuntimeError("required runner tensor missing: gru_pack")
     obs_size = int(getattr(runner, "_obs_size", 0) or 0)
     hidden = int(getattr(runner, "_gru_hidden", 64) or 64)

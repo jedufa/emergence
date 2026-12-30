@@ -376,6 +376,8 @@ def memory_action_rows_from_tape(instrumentation: Any, runner: Any, tape: LiveSu
     _validate_tape(tape)
     rows: dict[str, dict[str, Any]] = {}
     for i, aid_raw in enumerate(tape.agent_ids.tolist()):
+        if not tape.pre_alive[i]:
+            continue
         aid = int(aid_raw)
         phase = str(tape.memory_phase[i])
         row = rows.setdefault(
@@ -436,6 +438,8 @@ def prediction_demand_rows_from_tape(instrumentation: Any, runner: Any, tape: Li
     _validate_tape(tape)
     rows: dict[tuple[int, str], dict[str, Any]] = {}
     for i, aid_raw in enumerate(tape.agent_ids.tolist()):
+        if not tape.pre_alive[i]:
+            continue
         ctx = tape.prediction_contexts[i]
         if not ctx:
             continue

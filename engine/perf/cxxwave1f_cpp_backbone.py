@@ -19,6 +19,8 @@ from typing import Any, Mapping
 
 import numpy as np
 
+from agents.maintenance import validate_maintenance_schedule
+
 
 SCHEMA_VERSION = "cxxwave1f_cpp_backbone_v1"
 SCALAR_BACKBONE_SCHEMA_VERSION = "cxxwave1f_scalar_backbone_v1"
@@ -200,6 +202,13 @@ def compile_scalar_backbone_kernel(build_dir: str | Path, *, cxx: str | None = N
     return info
 
 
+def _validate_tick(state, cfg):
+    if not 0 <= int(cfg.tick_index) <= 2**31 - 1:
+        raise ValueError("tick_index is outside the nonnegative signed int32 range")
+    if cfg.maintenance_enable and np.any(state.actions == 5):
+        validate_maintenance_schedule(cfg.tick_index, cfg.maintenance_delay_ticks)
+
+
 def load_scalar_backbone_kernel(library_path: str | Path):
     lib = ctypes.CDLL(str(library_path))
     fn = lib.cxxwave1f_apply_scalar_backbone_v1
@@ -342,6 +351,7 @@ def load_scalar_backbone_kernel(library_path: str | Path):
     restore_fn.restype = ctypes.c_int
 
     def run(state: Cxxwave1fScalarState, cfg: Cxxwave1fScalarConfig) -> dict[str, Any]:
+        _validate_tick(state, cfg)
         summary = np.zeros((len(SUMMARY_NAMES),), dtype=np.float64)
         rc = fn(
             _i32(state.slots),
@@ -532,6 +542,7 @@ def load_scalar_backbone_kernel(library_path: str | Path):
 
 
 def run_scalar_backbone_reference(state: Cxxwave1fScalarState, cfg: Cxxwave1fScalarConfig) -> dict[str, Any]:
+    _validate_tick(state, cfg)
     summary = np.zeros((len(SUMMARY_NAMES),), dtype=np.float64)
     e_norm = np.float32(max(float(cfg.max_energy), 1.0e-6))
     h_norm = np.float32(max(float(cfg.start_health), 1.0e-6))
@@ -620,7 +631,10 @@ def run_scalar_backbone_reference(state: Cxxwave1fScalarState, cfg: Cxxwave1fSca
             if action == 5:
                 summary[3] += 1.0
                 opp_cost = max(0.0, float(cfg.maintenance_opportunity_cost_coeff)) * float(state.maintenance_opportunity[row])
-                total_cost = max(0.0, float(cfg.maintenance_energy_cost)) + opp_cost
+                base_cost = max(0.0, float(cfg.maintenance_energy_cost))
+                available = max(0.0, float(state.energy[slot]))
+                total_cost = min(available, base_cost + opp_cost)
+                opp_cost = min(opp_cost, max(0.0, available - base_cost))
                 if total_cost > 0.0:
                     state.energy[slot] = np.float32(max(0.0, float(state.energy[slot]) - total_cost))
                     summary[4] += total_cost

@@ -49,6 +49,13 @@ class FoodMixin:
         )
 
     def spawn_food(self) -> None:
+        if bool(getattr(self.cfg, "eed_resource_impact_enable", False)):
+            from env.gridworld_pkg.patch_world import eed_resource_impact_enabled
+
+            # Binary food and patch amounts are views of EED stocks.
+            # Only EED settlement renews them, including in frozen controls.
+            if eed_resource_impact_enabled(self.cfg):
+                return
         current_food = int((self.grid == FOOD).sum())
         if current_food >= int(self.cfg.max_food):
             return
@@ -84,6 +91,13 @@ class FoodMixin:
         if to_spawn <= 0:
             return
 
+        drought_weights = None
+        if bool(getattr(self, "spatial_droughts_enable", False)) and hasattr(self, "drought_spawn_mult_map"):
+            drought_weights = np.asarray(self.drought_spawn_mult_map, dtype=np.float64)
+            if drought_weights.shape != self.grid.shape or not np.all(np.isfinite(drought_weights)):
+                raise ValueError("drought spawn multipliers must match the grid and be finite")
+            drought_weights = np.maximum(0.0, drought_weights)
+
         # -----------------------------
         # No biomes: legacy uniform spawn
         # -----------------------------
@@ -103,15 +117,14 @@ class FoodMixin:
                 weights = None
 
             # Tier 2: drought spawn multiplier affects WHERE spawns go (density weights).
-            if weights is not None and bool(getattr(self, "spatial_droughts_enable", False)) and hasattr(self, "drought_spawn_mult_map"):
-                try:
-                    weights = np.maximum(weights * self.drought_spawn_mult_map.astype(np.float64, copy=False), 0.0)
-                except Exception:
-                    pass
+            if drought_weights is not None:
+                weights = drought_weights if weights is None else weights * drought_weights
 
             if weights is not None:
                 weights[~np.isfinite(weights)] = 0.0
             if weights is None or float(weights.sum()) <= 1e-12:
+                if drought_weights is not None:
+                    return  # Do not revert to uniform when every site is excluded.
                 # Legacy uniform spawn
                 for _ in range(to_spawn):
                     y = int(self.rng.integers(0, h))
@@ -185,6 +198,8 @@ class FoodMixin:
             except Exception:
                 spawn_map = None
 
+        if drought_weights is not None:
+            spawn_map = drought_weights if spawn_map is None else spawn_map * drought_weights
         if spawn_map is not None:
             spawn_map[~np.isfinite(spawn_map)] = 0.0
 
@@ -217,6 +232,8 @@ class FoodMixin:
             w_wild = float(spawn_map[ys_wild, xs_wild].sum()) * wild_mult
         denom = w_safe + w_wild
         if denom <= 1e-12:
+            if drought_weights is not None:
+                return
             w_safe = float(n_safe)
             w_wild = float(n_wild)
             denom = w_safe + w_wild

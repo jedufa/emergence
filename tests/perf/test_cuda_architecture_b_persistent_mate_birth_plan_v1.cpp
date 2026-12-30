@@ -443,7 +443,8 @@ bool test_cooldown_ages_for_immature_parents_and_after_slot_exhaustion() {
     CHECK(fixture.status == mate_plan::kStatusOk);
     CHECK(fixture.planned_count == 0);
     CHECK(fixture.decision_count == 2);
-    CHECK(fixture.decision_reasons[0] == mate_plan::kReasonNoMate);
+    CHECK(fixture.decision_reasons[0] == mate_plan::kReasonNoFertility);
+    CHECK(fixture.reason_counts[mate_plan::kReasonNoOpportunity] == 1);
     CHECK(fixture.decision_reasons[1] == mate_plan::kReasonNoFreeSlot);
     CHECK(fixture.cooldown[1] == 1);
     CHECK(fixture.cooldown[5] == 2);

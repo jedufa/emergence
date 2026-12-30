@@ -34,7 +34,9 @@ def resolve_hapb_rng_route(
     *,
     hapb_rng_semantics_version: int = DEFAULT_HAPB_RNG_SEMANTICS,
 ) -> dict[str, Any]:
-    version = int(hapb_rng_semantics_version)
+    version = hapb_rng_semantics_version
+    if type(version) is not int:
+        raise HapbRngv2ContractError("HAPB RNG semantics must be an exact integer")
     if version == RNG_SEMANTICS_V1:
         return {
             "hapb_rng_semantics_version": RNG_SEMANTICS_V1,
@@ -65,6 +67,9 @@ def resolve_hapb_rng_route(
 
 
 def reject_v1_v2_mix(*, hapb_rng_semantics_version: int, tape_capacity: int) -> None:
+    resolve_hapb_rng_route(hapb_rng_semantics_version=hapb_rng_semantics_version)
+    if type(tape_capacity) is not int or tape_capacity < 0:
+        raise HapbRngv2ContractError("invalid HAPB tape capacity")
     if hapb_rng_semantics_version == RNG_SEMANTICS_V2 and tape_capacity != 0:
         raise HapbRngv2ContractError("HAPB RNGV2 cannot carry V1 Gaussian tapes")
     if hapb_rng_semantics_version == RNG_SEMANTICS_V1 and tape_capacity == 0:
@@ -78,12 +83,9 @@ def assert_v2_no_host_tapes(
     secondary_bytes: int = 0,
     gaussian_cache_bytes: int = 0,
 ) -> None:
-    if (
-        tape_capacity != 0
-        or primary_bytes != 0
-        or secondary_bytes != 0
-        or gaussian_cache_bytes != 0
-    ):
+    if any(type(n) is not int or n != 0 for n in (
+        tape_capacity, primary_bytes, secondary_bytes, gaussian_cache_bytes
+    )):
         raise HapbRngv2ContractError(
             "HAPB RNGV2 forbids host Gaussian/MT tapes and CPython gauss cache"
         )

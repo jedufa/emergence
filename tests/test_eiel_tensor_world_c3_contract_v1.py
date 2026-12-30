@@ -140,6 +140,18 @@ def test_c3_fixture_owns_explicit_agent_and_transaction_partitions() -> None:
     assert len(c3_state_tensor_names_v1()) >= 70
 
 
+def test_c3_partial_dropout_projects_the_wdl_site_mask() -> None:
+    from dataclasses import replace
+
+    bundle, config = make_c3_fixture_v1(batch=1, capacity=4, active=1, width=4)
+    bundle.base.core.agents.pos_y[0, 0] = 1
+    bundle.base.core.agents.pos_x[0, 0] = 1
+    bundle.base.wdl.cue[0].fill_(1)
+    bundle.base.wdl.base_seed[0] = 0
+    values = c3_observation_cpu_oracle_v1(bundle, replace(config, wdl_dropout_rate=0.5))
+    assert values[0, 0, 72:81].tolist() == [0, 1, 0, 0, 0, 1, 1, 1, 0]
+
+
 def test_c3_observation_cpu_oracle_materializes_source_channel_order() -> None:
     bundle, config = make_c3_fixture_v1(batch=1, capacity=4, active=1, width=4)
     bundle.base.core.agents.pos_y[0, 0] = 0

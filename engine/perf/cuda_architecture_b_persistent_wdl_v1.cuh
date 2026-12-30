@@ -2,6 +2,7 @@
 #define EIEL_CUDA_ARCHITECTURE_B_PERSISTENT_WDL_V1_CUH_
 
 #include "cuda_architecture_b_sha256_v1.cuh"
+#include "../native_runtime/wdl/wdl_numeric.hpp"
 
 #include <cstdint>
 #include <math.h>
@@ -161,8 +162,7 @@ __device__ __forceinline__ std::uint64_t load_big_endian_u64(
 
 __device__ __forceinline__ bool config_valid(const Config& config) {
     return config.schema_version == kSchemaVersion
-        && config.height > 0
-        && config.width > 0
+        && ::eiel::wdl::native_v1::geometry_fits(config.height, config.width)
         && config.delay_steps >= 1
         && config.cue_duration_steps >= 1
         && config.cue_duration_steps <= config.delay_steps
@@ -232,7 +232,7 @@ __device__ __forceinline__ bool state_values_valid(
             || state.intensity[index] < 0.0F
             || state.intensity[index] > 1.0F
             || state.timer[index] < -1
-            || state.age[index] < 0
+            || state.age[index] < 0 || state.age[index] == INT32_MAX
             || state.event_id[index] < 0
             || (
                 state.prior_cue[index] != 0
@@ -303,12 +303,7 @@ __device__ __forceinline__ float cue_observation_value_exact(
     if (dropout_rate >= 1.0F) {
         return 0.0F;
     }
-    const std::uint32_t mixed = static_cast<std::uint32_t>(
-        static_cast<std::uint64_t>(static_cast<std::int64_t>(y) * 1103515245LL)
-        + static_cast<std::uint64_t>(static_cast<std::int64_t>(x) * 12345LL)
-        + static_cast<std::uint32_t>(base_seed)
-        + UINT64_C(0x9E3779B9)
-    );
+    const auto mixed = ::eiel::wdl::native_v1::dropout_code_v2(base_seed, y, x);
     const double unit = static_cast<double>(mixed) / 4294967296.0;
     return unit >= static_cast<double>(dropout_rate) ? cue : 0.0F;
 }
@@ -419,14 +414,14 @@ __device__ __forceinline__ Status advance_tick_exact(
         const std::int32_t y0 = detail::clamp_int32(
             coordinate.y - config.radius, 0, config.height
         );
-        const std::int32_t y1 = detail::clamp_int32(
-            coordinate.y + config.radius + 1, 0, config.height
+        const std::int32_t y1 = ::eiel::wdl::native_v1::footprint_end(
+            coordinate.y, config.radius, config.height
         );
         const std::int32_t x0 = detail::clamp_int32(
             coordinate.x - config.radius, 0, config.width
         );
-        const std::int32_t x1 = detail::clamp_int32(
-            coordinate.x + config.radius + 1, 0, config.width
+        const std::int32_t x1 = ::eiel::wdl::native_v1::footprint_end(
+            coordinate.x, config.radius, config.width
         );
         for (std::int32_t y = y0; y < y1; ++y) {
             for (std::int32_t x = x0; x < x1; ++x) {
@@ -507,8 +502,13 @@ __device__ __forceinline__ DamageResult apply_damage_to_slot_exact(
     if (result.damage <= 0.0F) {
         return result;
     }
+    const float after = fmaxf(0.0F, *health - result.damage);
+    if (*health > 0.0F && after == *health) {
+        result.damage = 0.0F;
+        return result;
+    }
     result.damaged = true;
-    *health = fmaxf(0.0F, *health - result.damage);
+    *health = after;
     if (last_health_delta != nullptr) {
         *last_health_delta -= result.damage;
     }

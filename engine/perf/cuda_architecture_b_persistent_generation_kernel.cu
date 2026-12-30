@@ -1,4 +1,5 @@
 #include "cuda_architecture_b_persistent_generation.hpp"
+#include "cuda_architecture_b_generation_reset.cuh"
 #include "cuda_architecture_b_persistent_active_mechanics.cuh"
 #include "cuda_architecture_b_persistent_birth_action_history.cuh"
 #include "cuda_architecture_b_persistent_birth_drives.cuh"
@@ -1121,19 +1122,26 @@ __global__ void flat_dynamic_policy_food_birth_full_tick_persistent_kernel_v7(
         return;
     }
 
-    // Stage 2 resets the generation-local action cache when start_tick is zero.
-    for (int64_t slot = thread; slot < capacity; slot += blockDim.x) {
-        const int64_t slot_index = cell_capacity_offset + slot;
-        action_cache_token[slot_index] = -1;
-        action_cache_cursor[slot_index] = -1;
-        action_cache_next[slot_index] = -1;
-    }
-    for (
-        int64_t index = thread;
-        index < capacity * cache_capacity;
-        index += blockDim.x
-    ) {
-        action_cache_actions[cell_cache_offset + index] = -1;
+    // Stage 2 resets only at the first tick of the generation.
+    if (::eiel::cuda_architecture_b::persistent_active_mechanics::starts_generation(
+            mechanics_config.start_tick, 0)) {
+        for (int64_t slot = thread; slot < capacity; slot += blockDim.x) {
+            const int64_t slot_index = cell_capacity_offset + slot;
+            action_cache_token[slot_index] = -1;
+            action_cache_cursor[slot_index] = -1;
+            action_cache_next[slot_index] = -1;
+            ::eiel::cuda_architecture_b::persistent_active_mechanics::reset_generation_statistics(
+                slot_index, alive_mask, action_switches, action_oscillations,
+                full_tick_state, ordinary_birth_state
+            );
+        }
+        for (
+            int64_t index = thread;
+            index < capacity * cache_capacity;
+            index += blockDim.x
+        ) {
+            action_cache_actions[cell_cache_offset + index] = -1;
+        }
     }
     __syncthreads();
 

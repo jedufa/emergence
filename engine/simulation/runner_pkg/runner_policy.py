@@ -407,6 +407,21 @@ def execute_policy_forward_boundary(
     }
 
 
+def _require_finite_policy_inputs(*arrays: np.ndarray) -> None:
+    if any(not np.isfinite(values).all() for values in arrays):
+        raise ValueError("nonfinite policy input before temperature or gain clamp")
+
+
+def _require_finite_policy_output(logits: torch.Tensor, h_next: torch.Tensor | None = None) -> None:
+    # Validate raw scores before the action authority applies intentional
+    # -infinity masks. Torch, NumPy and C++ disagree on argmax with NaNs.
+    valid = torch.isfinite(logits).all()
+    if h_next is not None:
+        valid = valid & torch.isfinite(h_next).all()
+    if not bool(valid.item()):
+        raise ValueError("nonfinite policy logits or recurrent state")
+
+
 def sample_policy_forward_boundary_actions(runner: Any, logits: "torch.Tensor") -> Dict[str, Any]:
     """Sample actions for a prepared boundary using the runner's policy stream.
 
@@ -414,6 +429,7 @@ def sample_policy_forward_boundary_actions(runner: Any, logits: "torch.Tensor") 
     snapshots. It is not called by the normal path.
     """
 
+    _require_finite_policy_output(logits)
     before = policy_forward_boundary_rng_snapshot(runner, device=str(logits.device))
     if getattr(getattr(runner, "sim_cfg", None), "policy_deterministic_actions", False):
         actions = torch.argmax(logits, dim=1)
@@ -1237,6 +1253,9 @@ class PolicyMixin:
 
         self._apply_a3_observation_coupling(alive, local, energy_norm, health_norm)
         self._mask_policy_observations(alive, local, energy_norm, health_norm)
+        _require_finite_policy_inputs(
+            local, energy_norm, health_norm, temp_np, gain_np, aggr_np, drives_np
+        )
         obs_np[:, :local_size] = local
         obs_np[:, local_size] = energy_norm
         obs_np[:, local_size + 1] = health_norm
@@ -1685,6 +1704,7 @@ class PolicyMixin:
                 device=logits.device,
                 dtype=logits.dtype,
             )
+            _require_finite_policy_output(logits)
             choice_logits, authority_summary = apply_authority_to_logits_torch(
                 logits,
                 alive=alive,
@@ -1878,6 +1898,7 @@ class PolicyMixin:
                 mask=mask,
                 reset_count=reset_count,
             )
+            _require_finite_policy_output(logits, h_next)
             h_next_bank = self._eiel_to_bank(h_next, like=self._Hmem, name="gru_h_next", stage="bank_update.gru_hmem")
             self._Hmem.index_copy_(0, slots, h_next_bank)
 
@@ -2114,7 +2135,7 @@ class PolicyMixin:
             aggr = np.asarray(aggr_np[rows_np], dtype=np.float32)
             temps = np.asarray(temp_np[rows_np], dtype=np.float32)
             d = np.asarray(drives_np[rows_np], dtype=np.float32)
-            gain = np.asarray(gain_np[rows_np], dtype=np.float32)
+            gain = np.maximum(gain_np[rows_np], np.float32(0.0))
             h = int(self._hidden)
             obs = int(self._obs_size)
             actions = int(self._out)
@@ -2139,6 +2160,7 @@ class PolicyMixin:
                     np.float32(w_pain_attack) * d[:, 1] + np.float32(w_fear_attack) * d[:, 3]
                 )
             record_policy_margins(self, alive=alive, row_indices=list(mlp_idx), logits=logits)
+            _require_finite_policy_inputs(logits)
             actions_all_k[rows_np, :] = _sample_k_from_logits(logits, int(k))
             if buckets is not None:
                 buckets["policy_forward_mlp"] = buckets.get("policy_forward_mlp", 0.0) + (time.perf_counter() - t0)
@@ -2153,7 +2175,7 @@ class PolicyMixin:
             aggr = np.asarray(aggr_np[rows_np], dtype=np.float32)
             temps = np.asarray(temp_np[rows_np], dtype=np.float32)
             d = np.asarray(drives_np[rows_np], dtype=np.float32)
-            gain = np.asarray(gain_np[rows_np], dtype=np.float32)
+            gain = np.maximum(gain_np[rows_np], np.float32(0.0))
             h_prev = np.asarray(hmem_np[slots_np], dtype=np.float32).copy()
             hm = int(self._gru_hidden)
             mem_dims_np = np.asarray(
@@ -2208,6 +2230,7 @@ class PolicyMixin:
                     mask=torch.from_numpy(mask),
                     reset_count=reset_count,
                 )
+            _require_finite_policy_inputs(logits, h_next)
             hmem_np[slots_np, :] = h_next
             actions_gru = _sample_from_logits(logits)
             actions_all_k[rows_np, :] = np.repeat(actions_gru[:, None], int(k), axis=1)
@@ -2239,6 +2262,10 @@ class PolicyMixin:
         -----
         - Slot/token safety is enforced by the tick-loop cache (slot_token guards).
         - When k==1 this delegates to `_batched_actions` to preserve exact legacy semantics.
+        - For k>1 stochastic decisions use the tracked policy NumPy stream.
+          Each MLP row consumes k uniforms per action, each GRU row one per
+          action. A one-tick run uses the tracked policy Torch stream.
+          The stride is part of the stochastic model and replay identity.
 
         Returns
         -------
@@ -2275,6 +2302,18 @@ class PolicyMixin:
         if k == 1:
             a1 = self._batched_actions(alive, buckets=buckets)
             return a1.reshape(-1, 1).astype(np.int32, copy=False)
+
+        # These controllers require fresh observations at every tick. Also
+        # validate the actual stride when callers override the configured one.
+        for phase, enabled in (
+            (3, live_modules_enabled(self.sim_cfg)),
+            (4, observation_routing_enabled(self.sim_cfg)),
+            (5, output_routing_enabled(self.sim_cfg)),
+            (6, getattr(self.sim_cfg, "structural_development_enable", False)),
+            (7, getattr(self.sim_cfg, "structural_gated_recurrent_enable", False)),
+        ):
+            if enabled:
+                raise RuntimeError(f"ESCAP{phase}_POLICY_STRIDE_UNSUPPORTED stride={k}")
 
         t_obs0 = time.perf_counter()
 
@@ -2436,6 +2475,9 @@ class PolicyMixin:
 
         self._apply_a3_observation_coupling(alive, local, energy_norm, health_norm)
         self._mask_policy_observations(alive, local, energy_norm, health_norm)
+        _require_finite_policy_inputs(
+            local, energy_norm, health_norm, temp_np, gain_np, aggr_np, drives_np
+        )
         obs_np[:, :local_size] = local
         obs_np[:, local_size] = energy_norm
         obs_np[:, local_size + 1] = health_norm
@@ -2791,6 +2833,7 @@ class PolicyMixin:
                 device=logits.device,
                 dtype=logits.dtype,
             )
+            _require_finite_policy_output(logits)
             choice_logits, authority_summary = apply_authority_to_logits_torch(
                 logits,
                 alive=alive,
@@ -2965,6 +3008,7 @@ class PolicyMixin:
                 mask=mask,
                 reset_count=reset_count,
             )
+            _require_finite_policy_output(logits, h_next)
             h_next_bank = self._eiel_to_bank(h_next, like=self._Hmem, name="gru_h_next", stage="bank_update.gru_hmem")
             self._Hmem.index_copy_(0, slots, h_next_bank)
 

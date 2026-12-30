@@ -53,7 +53,7 @@ from perf.cxxrewrite4_upstream_resident import (
     sync_agents_scalar_state as cxxrewrite4_sync_agents_scalar_state,
 )
 from .runner_action_opportunity import record_action_opportunities, record_policy_action_execution_consequences
-from .runner_ticks_common import clamp01
+from .runner_ticks_common import clamp01, world_position
 
 
 class TickEnvApplyMixin:
@@ -1303,6 +1303,10 @@ class TickEnvApplyMixin:
                     raise
                 pass
 
+        # GridWorld produces its death mask before runner costs. Include
+        # energy exhausted by GRU upkeep and the cost ledger in this commit.
+        died_mask = np.logical_or(died_mask, np.asarray(new_energy) <= 0.0)
+
         if _cxxcore_shadow_record is not None:
             try:
                 if _cxxcore_shadow_snapshot is not None:
@@ -1523,9 +1527,9 @@ class TickEnvApplyMixin:
             biome_id = 0
             try:
                 aid = int(agent.agent_id)
-                if bool(getattr(self.env, "agent_alive")[aid]):
-                    by = int(getattr(self.env, "agent_pos_y")[aid])
-                    bx = int(getattr(self.env, "agent_pos_x")[aid])
+                position = world_position(self.env, aid)
+                if position is not None:
+                    by, bx = position
                     biome_grid = getattr(self.env, "biome_grid", None)
                     if biome_grid is not None:
                         biome_id = int(biome_grid[by, bx])
@@ -1696,8 +1700,7 @@ class TickEnvApplyMixin:
                             from env.gridworld_pkg.patch_world import sample_patch_context  # noqa: WPS433
 
                             aid = int(getattr(agent, "agent_id"))
-                            y = int(getattr(self.env, "agent_pos_y")[aid])
-                            x = int(getattr(self.env, "agent_pos_x")[aid])
+                            y, x = world_position(self.env, aid)
                             if not hasattr(self, "_patch_death_contexts_gen"):
                                 self._patch_death_contexts_gen = []
                             self._patch_death_contexts_gen.append(

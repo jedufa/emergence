@@ -11,7 +11,7 @@ from typing import Any, Final, Mapping, Sequence
 from engine.evolution.genome_upgrade_v2_recomb72_founders_v1 import (
     FOUNDER_PROFILE_IDS,
 )
-from engine.simulation.rng_manager import _seed_for_domain, _seed_for_stream
+from engine.simulation.rng_manager import MUTATION_PY_U64, _seed_for_domain, _seed_for_stream
 
 from .canonical import canonical_sha256
 from .patch_runner_factory import (
@@ -117,10 +117,7 @@ def _active_seed_domains(master_seed: int) -> dict[str, Any]:
         "mutation": {
             "stream_seed_u64": mutation_stream,
             "py_seed_u64": mutation_py_u64,
-            "py_seed_folded_u32": (
-                mutation_py_u64 ^ (mutation_py_u64 >> 32)
-            )
-            & _U32_MASK,
+            "py_seed_derivation": MUTATION_PY_U64,
             "np_seed_u64": _seed_for_domain(mutation_stream, "np"),
             "torch_cpu_seed_u64": _seed_for_domain(
                 mutation_stream, "torch", "cpu"
@@ -219,7 +216,6 @@ def _flatten_seed_widths(
         )
         u32.extend(
             (
-                domains["mutation"]["py_seed_folded_u32"],
                 domains["legacy_construction"]["python_seed_u32"],
                 domains["legacy_construction"]["numpy_seed_u32"],
             )

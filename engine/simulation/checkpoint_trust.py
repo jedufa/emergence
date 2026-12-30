@@ -25,7 +25,8 @@ def checkpoint_trust_policy(path: str | Path, *, trusted: bool, loader: str, rea
 
     return CheckpointTrustPolicy(
         artifact_path=Path(path).expanduser().resolve(),
-        trusted=bool(trusted),
+        # Configuration strings and numeric flags must not authorize pickle.
+        trusted=trusted is True,
         loader=str(loader),
         reason=str(reason),
     )

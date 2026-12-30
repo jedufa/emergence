@@ -68,11 +68,17 @@ def _sim_cfg(tmp_path: Path) -> SimConfig:
     return cfg
 
 
-def _make_sim(tmp_path: Path) -> SimulationRunner:
+def _make_sim(tmp_path: Path, *, historical: bool = True) -> SimulationRunner:
+    from simulation.rng_manager import MUTATION_PY_FOLDED_U32
+
+    config = _sim_cfg(tmp_path)
+    if historical:
+        # MEM-MAX 23-25 used this exact founder panel before the epoch change.
+        config.mutation_py_derivation = MUTATION_PY_FOLDED_U32
     sim = SimulationRunner(
         env_cfg=_env_cfg(),
         pop_cfg=PopConfig(population_size=4),
-        sim_cfg=_sim_cfg(tmp_path),
+        sim_cfg=config,
         logger=NoOpMetricsLogger(),
         run_dir=str(tmp_path / "run"),
         perf=False,
@@ -105,7 +111,7 @@ def test_mem_max_23_pre_cue_snapshot_roundtrip_and_noninterference(tmp_path: Pat
     assert snap["roundtrip"]["matches_metadata"] is True
     assert np.array_equal(before_timer, np.full_like(before_timer, -1))
     assert int(np.sum(sim.env.mem_max_delayed_choice_cue_a + sim.env.mem_max_delayed_choice_cue_b)) == 1
-    assert roundtrip_snapshot(snap["snapshot_path"])["matches_metadata"] is True
+    assert roundtrip_snapshot(snap["snapshot_path"], trusted_sha256=snap["snapshot_sha256"])["matches_metadata"] is True
 
 
 def test_mem_max_23_paired_replay_uses_same_snapshot_and_forced_treatments(tmp_path: Path) -> None:
@@ -113,7 +119,7 @@ def test_mem_max_23_paired_replay_uses_same_snapshot_and_forced_treatments(tmp_p
     sim.env.patch_world_step(0)
     snap = sim.mem_max_pre_cue_checkpoint_recorder.snapshots[0]
 
-    paired = execute_paired_branch_replay(snap["snapshot_path"])
+    paired = execute_paired_branch_replay(snap["snapshot_path"], trusted_sha256=snap["snapshot_sha256"])
 
     assert paired["shared_state_sha256"] == snap["state_sha256"]
     assert len(paired["branches"]) == 2
@@ -124,3 +130,16 @@ def test_mem_max_23_paired_replay_uses_same_snapshot_and_forced_treatments(tmp_p
         assert row["focal_agent_id"] >= 0
         assert len(row["probs"]) == 7
         assert sum(row["probs"]) > 0.99
+
+
+def test_whole_runner_snapshot_requires_an_independent_trusted_digest(tmp_path: Path) -> None:
+    import pytest
+    from simulation.mem_max_pre_cue_checkpoint import load_snapshot, execute_paired_branch_replay
+
+    path = tmp_path / "example.runner.pkl.gz"
+    path.write_bytes(b"this is not a runner")
+    for reader in (load_snapshot, roundtrip_snapshot, execute_paired_branch_replay):
+        with pytest.raises(ValueError, match="independently trusted"):
+            reader(path)
+        with pytest.raises(ValueError, match="differs from its trusted"):
+            reader(path, trusted_sha256="7" * 64)

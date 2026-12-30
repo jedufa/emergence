@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from engine.tw_rngv2.address import validate_namespace
 from engine.tw_rngv2.bounded import bounded_uint32
 from engine.tw_rngv2.normal import box_muller_bits
 from engine.tw_rngv2.oracle import PrototypeOracle
@@ -75,7 +76,7 @@ class HapbOracle:
     """
 
     def __init__(self, rng_namespace_key64: int = NAMESPACE_DEFAULT) -> None:
-        self.namespace = int(rng_namespace_key64) & ((1 << 64) - 1)
+        self.namespace = validate_namespace(rng_namespace_key64)
         self._parent = PrototypeOracle(self.namespace)
 
     def generate(self, event: HapbEvent, *, n: int = 7) -> HapbDrawResult:

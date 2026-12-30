@@ -106,3 +106,27 @@ def test_cxxcore2_native_backend_matches_python_reference(tmp_path: Path) -> Non
 
     assert compare_backend_states(expected, actual)["ok"]
     assert actual["checkpoint_count"] == 2
+
+
+def test_terminal_rows_cannot_harvest_again_or_block_survivors(tmp_path: Path) -> None:
+    inputs = _inputs()
+    inputs.initial_energy[:] = [0.05, 9.0, 0.0]
+    inputs.grid[2, 0] = 1
+    # Agent 7 dies from resting on food. On tick 2 agent 2 can enter
+    # that cell, and on tick 3 only the survivor can harvest it.
+    inputs.actions_by_tick[:] = [[5, 5, 4], [4, 3, 0], [4, 4, 4]]
+    expected = run_backend_python_reference(inputs, checkpoint_interval=1)
+    assert expected["died_mask"].tolist() == [True, False, True]
+    assert expected["checkpoint_energy"][:, 0].tolist() == [0.0] * 3
+    assert expected["new_pos_x"][1] == 1
+    assert expected["new_energy"][1] > 9.0
+    assert expected["grid"][2, 0] == 1
+    if shutil.which("g++") is None:
+        pytest.skip("g++ unavailable")
+    assert compile_cpp_kernel(tmp_path)["ok"]
+    backend = load_backend(tmp_path / "libcxxcore2_state_backend.so")
+    actual = backend(inputs, checkpoint_interval=1)
+    assert compare_backend_states(expected, actual)["ok"]
+    inputs.pos_x_by_id[2] = -1
+    with pytest.raises(RuntimeError, match="status 2"):
+        backend(inputs, checkpoint_interval=1)

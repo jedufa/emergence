@@ -135,7 +135,7 @@ def execute(args: argparse.Namespace) -> int:
     temporary.replace(checkpoint_path)
     checkpoint_write_ns = time.perf_counter_ns() - write_started_ns
     read_started_ns = time.perf_counter_ns()
-    loaded = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
+    loaded = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
     restored = restore_cuda_genome_upgrade_v2_state_bank(
         loaded, device=device
     )

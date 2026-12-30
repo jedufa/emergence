@@ -90,8 +90,14 @@ def chemistry_vector_step(
     return out.astype(np.float32)
 
 
+class _ChemistryCommitError(RuntimeError):
+    """Resident chemistry writes have begun and fallback is unsafe."""
+
+
 class TickChemistryMixin:
-    def _update_chemistry_state_resident_arrays(self, alive, tick_index: int, buckets: Optional[Dict[str, float]] = None) -> bool:
+    def _update_chemistry_state_resident_arrays(
+        self, alive, *, noise_all: np.ndarray,
+    ) -> bool:
         n = int(len(alive))
         if n <= 0:
             return True
@@ -103,98 +109,82 @@ class TickChemistryMixin:
         if getattr(self, "_chemistry_state", None) is None or getattr(self, "_chemistry_slot_token", None) is None:
             return False
 
-        _budget = nullcontext()
-        rm = getattr(self, "rng_manager", None)
-        if rm is not None:
-            expected = rm.expected_delta_for_boundary(
-                "chemistry.tick.update",
-                ctx={"alive_count": int(n), "chemistry_draws": int(2 * n)},
-            )
-            _budget = rm.budget_scope("chemistry.tick.update", expected_delta=expected)
+        valid_idx = []
+        valid_slots = []
+        for i, a in enumerate(alive):
+            if not bool(getattr(a, "alive", False)):
+                continue
+            slot = int(getattr(a, "slot", -1))
+            if slot < 0:
+                return False
+            if not self._sync_chemistry_slot(a):
+                return False
+            valid_idx.append(int(i))
+            valid_slots.append(int(slot))
 
-        with _budget:
-            noise_all = None
-            if rm is not None:
-                noise_all = rm.policy_np.normal(0.0, 1.0, size=(n, 2)).astype(np.float32)
-            if noise_all is None:
-                raise RuntimeError(
-                    "[DETERMINISM_VIOLATION]\n"
-                    "code=DET_FORBIDDEN_RNG_API\n"
-                    "context=missing_rng_manager_for_chemistry_tick_update\n"
-                )
+        m = int(len(valid_slots))
+        if m <= 0:
+            return True
 
-            valid_idx = []
-            valid_slots = []
-            for i, a in enumerate(alive):
-                if not bool(getattr(a, "alive", False)):
+        slots_np = np.asarray(valid_slots, dtype=np.int32)
+        idx_np = np.asarray(valid_idx, dtype=np.int32)
+        need = int(np.max(slots_np)) + 1
+        self._ensure_chemistry_arrays(required_slots=need)
+        if hasattr(self, "_ensure_drive_arrays"):
+            self._ensure_drive_arrays(required_slots=need)
+
+        energy = np.empty((m,), dtype=np.float64)
+        max_energy = np.empty((m,), dtype=np.float64)
+        health = np.empty((m,), dtype=np.float64)
+        start_health = np.empty((m,), dtype=np.float64)
+        injury = np.empty((m,), dtype=np.float64)
+        drive_pain = np.zeros((m,), dtype=np.float64)
+
+        drive_tokens = getattr(self, "_drive_slot_token", None)
+        drive_pain_arr = getattr(self, "_drive_pain", None)
+        sync_drive_slot = getattr(self, "_sync_drive_slot", None)
+        for j, i in enumerate(valid_idx):
+            a = alive[i]
+            slot = int(valid_slots[j])
+            energy[j] = float(getattr(a, "energy", 0.0))
+            max_energy[j] = float(getattr(a, "max_energy_norm", 1.0)) or 1.0
+            health[j] = float(getattr(a, "health", 0.0))
+            start_health[j] = float(getattr(a, "start_health_norm", 1.0)) or 1.0
+            injury[j] = float(getattr(a, "injury", 0.0))
+            token = int(getattr(a, "slot_token", -1))
+            if drive_tokens is not None and drive_pain_arr is not None and slot < int(drive_tokens.shape[0]):
+                if int(drive_tokens[slot]) != token and callable(sync_drive_slot):
+                    sync_drive_slot(a)
+                if int(drive_tokens[slot]) == token:
+                    drive_pain[j] = float(drive_pain_arr[slot])
                     continue
-                slot = int(getattr(a, "slot", -1))
-                if slot < 0:
-                    return False
-                if not self._sync_chemistry_slot(a):
-                    return False
-                valid_idx.append(int(i))
-                valid_slots.append(int(slot))
+            d = getattr(a, "drives", None)
+            if d is not None:
+                try:
+                    drive_pain[j] = float(np.asarray(d, dtype=np.float32).reshape(-1)[1])
+                except Exception:
+                    drive_pain[j] = 0.0
 
-            m = int(len(valid_slots))
-            if m <= 0:
-                return True
-
-            slots_np = np.asarray(valid_slots, dtype=np.int32)
-            idx_np = np.asarray(valid_idx, dtype=np.int32)
-            need = int(np.max(slots_np)) + 1
-            self._ensure_chemistry_arrays(required_slots=need)
-            if hasattr(self, "_ensure_drive_arrays"):
-                self._ensure_drive_arrays(required_slots=need)
-
-            energy = np.empty((m,), dtype=np.float64)
-            max_energy = np.empty((m,), dtype=np.float64)
-            health = np.empty((m,), dtype=np.float64)
-            start_health = np.empty((m,), dtype=np.float64)
-            injury = np.empty((m,), dtype=np.float64)
-            drive_pain = np.zeros((m,), dtype=np.float64)
-
-            drive_tokens = getattr(self, "_drive_slot_token", None)
-            drive_pain_arr = getattr(self, "_drive_pain", None)
-            sync_drive_slot = getattr(self, "_sync_drive_slot", None)
-            for j, i in enumerate(valid_idx):
-                a = alive[i]
-                slot = int(valid_slots[j])
-                energy[j] = float(getattr(a, "energy", 0.0))
-                max_energy[j] = float(getattr(a, "max_energy_norm", 1.0)) or 1.0
-                health[j] = float(getattr(a, "health", 0.0))
-                start_health[j] = float(getattr(a, "start_health_norm", 1.0)) or 1.0
-                injury[j] = float(getattr(a, "injury", 0.0))
-                token = int(getattr(a, "slot_token", -1))
-                if drive_tokens is not None and drive_pain_arr is not None and slot < int(drive_tokens.shape[0]):
-                    if int(drive_tokens[slot]) != token and callable(sync_drive_slot):
-                        sync_drive_slot(a)
-                    if int(drive_tokens[slot]) == token:
-                        drive_pain[j] = float(drive_pain_arr[slot])
-                        continue
-                d = getattr(a, "drives", None)
-                if d is not None:
-                    try:
-                        drive_pain[j] = float(np.asarray(d, dtype=np.float32).reshape(-1)[1])
-                    except Exception:
-                        drive_pain[j] = 0.0
-
-            updated = chemistry_vector_step(
-                self._chemistry_state[slots_np],
-                energy,
-                max_energy,
-                health,
-                start_health,
-                injury,
-                drive_pain,
-                noise_all[idx_np],
-            )
+        updated = chemistry_vector_step(
+            self._chemistry_state[slots_np],
+            energy,
+            max_energy,
+            health,
+            start_health,
+            injury,
+            drive_pain,
+            noise_all[idx_np],
+        )
+        try:
             self._chemistry_state[slots_np, :] = updated
-            tokens = getattr(self, "_chemistry_slot_token", None)
-            if tokens is not None:
-                for j, i in enumerate(valid_idx):
-                    tokens[int(valid_slots[j])] = np.int32(int(getattr(alive[i], "slot_token", 0)))
-                    self._mirror_chemistry_slot_to_agent(alive[i])
+            for j, i in enumerate(valid_idx):
+                self._chemistry_slot_token[valid_slots[j]] = np.int32(getattr(alive[i], "slot_token", 0))
+                if not self._mirror_chemistry_slot_to_agent(alive[i]):
+                    raise RuntimeError("resident chemistry mirror failed")
+        except Exception as exc:
+            # At least one row may have changed. A scalar retry could
+            # apply this tick's update twice to a subset of agents.
+            raise _ChemistryCommitError("resident chemistry commit failed") from exc
         return True
 
     def _update_chemistry_state(self, alive, tick_index: int, buckets: Optional[Dict[str, float]] = None) -> None:
@@ -208,18 +198,6 @@ class TickChemistryMixin:
         if n <= 0:
             return
         sim_cfg = getattr(self, "sim_cfg", None)
-        if bool(getattr(sim_cfg, "cxxrewrite_resident_generation_chemistry_arrays_enable", False)):
-            try:
-                if self._update_chemistry_state_resident_arrays(alive, tick_index=tick_index, buckets=buckets):
-                    return
-            except Exception:
-                if bool(getattr(sim_cfg, "cxxrewrite_resident_generation_runner_fail_closed", False)):
-                    raise
-            if bool(getattr(sim_cfg, "cxxrewrite_resident_generation_runner_fail_closed", False)):
-                raise RuntimeError(
-                    "resident chemistry arrays were requested but the chemistry tick could not use them"
-                )
-
         _budget = nullcontext()
         rm = getattr(self, "rng_manager", None)
         if rm is not None:
@@ -239,6 +217,31 @@ class TickChemistryMixin:
                     "code=DET_FORBIDDEN_RNG_API\n"
                     "context=missing_rng_manager_for_chemistry_tick_update\n"
                 )
+
+            # One budget and one noise array for the whole tick, including
+            # any fallback from the optional resident-array implementation.
+            if bool(getattr(sim_cfg, "cxxrewrite_resident_generation_chemistry_arrays_enable", False)):
+                fail_closed = bool(getattr(sim_cfg, "cxxrewrite_resident_generation_runner_fail_closed", False))
+                try:
+                    if self._update_chemistry_state_resident_arrays(alive, noise_all=noise):
+                        return
+                except _ChemistryCommitError:
+                    raise
+                except Exception:
+                    if fail_closed:
+                        raise
+                if fail_closed:
+                    raise RuntimeError(
+                        "resident chemistry arrays were requested but the chemistry tick could not use them"
+                    )
+                # Scalar writes below become authoritative. On the next
+                # resident tick, resync the corresponding agent mirrors.
+                tokens = getattr(self, "_chemistry_slot_token", None)
+                if tokens is not None:
+                    for agent in alive:
+                        slot = int(getattr(agent, "slot", -1))
+                        if 0 <= slot < len(tokens) and bool(getattr(agent, "alive", False)):
+                            tokens[slot] = -1
 
             for i, a in enumerate(alive):
                 if not bool(getattr(a, "alive", False)):

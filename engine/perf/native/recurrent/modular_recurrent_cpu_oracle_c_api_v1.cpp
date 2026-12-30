@@ -1035,6 +1035,22 @@ void reset_runtime(Row* const row) noexcept {
     return EIEL_MODULAR_RECURRENT_SUCCESS_V1;
 }
 
+// A receipt is observable even when publication fails. Verify the owner
+// planes before reading IDs for it or staging the rollback row.
+template <typename Owner>
+[[nodiscard]] Status validate_owner_extents(
+    const Owner* const owners, const std::int64_t row_count) noexcept {
+    if (owners == nullptr || owners->slot_to_agent_id == nullptr
+        || owners->slot_tokens == nullptr || owners->alive_mask == nullptr) {
+        return EIEL_MODULAR_RECURRENT_NULL_POINTER_V1;
+    }
+    std::size_t row_bytes = 0;
+    if (owners->row_count != row_count || !checked_bytes(row_count, sizeof(Row), &row_bytes)) {
+        return EIEL_MODULAR_RECURRENT_EXTENT_MISMATCH_V1;
+    }
+    return EIEL_MODULAR_RECURRENT_SUCCESS_V1;
+}
+
 [[nodiscard]] Status validate_owners(
     const Row* const rows, const std::int64_t row_count,
     const eiel_modular_recurrent_const_owner_view_v1* const owners) noexcept {
@@ -1062,7 +1078,8 @@ void reset_runtime(Row* const row) noexcept {
     const Row* const rows, const std::int64_t row_count, const std::uint32_t profile,
     const eiel_modular_recurrent_const_owner_view_v1* const owners) noexcept {
     if (rows == nullptr) return EIEL_MODULAR_RECURRENT_NULL_POINTER_V1;
-    if (row_count <= 0) return EIEL_MODULAR_RECURRENT_EXTENT_MISMATCH_V1;
+    const Status extents = validate_owner_extents(owners, row_count);
+    if (extents != EIEL_MODULAR_RECURRENT_SUCCESS_V1) return extents;
     for (std::int64_t row = 0; row < row_count; ++row) {
         const Status status = validate_row(rows[row], profile);
         if (status != EIEL_MODULAR_RECURRENT_SUCCESS_V1) return status;
@@ -1311,7 +1328,8 @@ void reset_runtime(Row* const row) noexcept {
     const std::int64_t row_count, const std::int64_t selected_parent_row,
     const std::int64_t expected_parent_token, const std::int64_t child_row,
     const std::int64_t child_agent_id, const std::int64_t publication_token) noexcept {
-    if (binding == nullptr || owners == nullptr
+    if (binding == nullptr
+        || validate_owner_extents(owners, row_count) != EIEL_MODULAR_RECURRENT_SUCCESS_V1
         || (binding->binding_version != 1U && binding->binding_version != 2U
             && binding->binding_version != 3U && binding->binding_version != 4U)
         || binding->canonical_receipt_contract_version != 1U
@@ -1611,7 +1629,9 @@ int32_t eiel_modular_recurrent_newborn_inherit_with_receipt_v1(
     receipt.donor_draw_float32_bits = float32_bits(donor_draw);
     receipt.mutation_count = mutation_count;
 
-    if (rows != nullptr && owners != nullptr && valid_index(parent_a_row, row_count)
+    if (rows != nullptr
+        && validate_owner_extents(owners, row_count) == EIEL_MODULAR_RECURRENT_SUCCESS_V1
+        && valid_index(parent_a_row, row_count)
         && valid_index(parent_b_row, row_count)) {
         receipt.parent_a_agent_id = owners->slot_to_agent_id[parent_a_row];
         receipt.parent_b_agent_id = owners->slot_to_agent_id[parent_b_row];
@@ -1649,6 +1669,16 @@ int32_t eiel_modular_recurrent_newborn_inherit_with_canonical_receipt_v1(
     eiel_modular_recurrent_birth_receipt_v1* const receipt_out) {
     if (receipt_out == nullptr || canonical_binding == nullptr) {
         return EIEL_MODULAR_RECURRENT_NULL_POINTER_V1;
+    }
+    const Status extents = rows == nullptr ? EIEL_MODULAR_RECURRENT_NULL_POINTER_V1
+                                          : validate_owner_extents(owners, row_count);
+    if (extents != EIEL_MODULAR_RECURRENT_SUCCESS_V1) {
+        *receipt_out = {};
+        receipt_out->receipt_version = receipt_version_for_binding(canonical_binding->binding_version);
+        receipt_out->lifecycle_status = extents;
+        receipt_out->parent_a_agent_id = -1;
+        receipt_out->parent_b_agent_id = -1;
+        return extents;
     }
     const std::int64_t selected_parent_row = donor_draw < 0.5F ? parent_a_row : parent_b_row;
     const std::int64_t expected_selected_token = donor_draw < 0.5F
@@ -1794,7 +1824,9 @@ int32_t eiel_modular_recurrent_same_slot_reuse_with_receipt_v1(
     receipt.donor_draw_float32_bits = 0U;
     receipt.mutation_count = mutation_count;
 
-    if (rows != nullptr && owners != nullptr && valid_index(row_index, row_count)
+    if (rows != nullptr
+        && validate_owner_extents(owners, row_count) == EIEL_MODULAR_RECURRENT_SUCCESS_V1
+        && valid_index(row_index, row_count)
         && valid_index(structural_parent_row, row_count)) {
         receipt.parent_a_agent_id = owners->slot_to_agent_id[structural_parent_row];
         receipt.parent_b_agent_id = -1;
@@ -1831,6 +1863,16 @@ int32_t eiel_modular_recurrent_same_slot_reuse_with_canonical_receipt_v1(
     eiel_modular_recurrent_birth_receipt_v1* const receipt_out) {
     if (receipt_out == nullptr || canonical_binding == nullptr) {
         return EIEL_MODULAR_RECURRENT_NULL_POINTER_V1;
+    }
+    const Status extents = rows == nullptr ? EIEL_MODULAR_RECURRENT_NULL_POINTER_V1
+                                          : validate_owner_extents(owners, row_count);
+    if (extents != EIEL_MODULAR_RECURRENT_SUCCESS_V1) {
+        *receipt_out = {};
+        receipt_out->receipt_version = receipt_version_for_binding(canonical_binding->binding_version);
+        receipt_out->lifecycle_status = extents;
+        receipt_out->parent_a_agent_id = -1;
+        receipt_out->parent_b_agent_id = -1;
+        return extents;
     }
     (void)expected_agent_id;
     (void)expected_token;

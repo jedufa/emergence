@@ -246,3 +246,29 @@ def _scalar_fingerprint(sim: SimulationRunner) -> dict[str, object]:
     fp = _fingerprint(sim)
     fp.pop("hmem", None)
     return fp
+
+
+def test_maintenance_timing_and_bounded_cost_match_native(tmp_path):
+    import pytest
+    compile_info = compile_scalar_backbone_kernel(tmp_path / "build_maintenance")
+    assert compile_info["ok"]
+    native = load_scalar_backbone_kernel(compile_info["library_path"])
+    baseline = sample_scalar_backbone_state(rows=3, capacity=4)
+    baseline.actions.fill(5)
+    baseline.energy.fill(0.5)
+    baseline.maintenance_energy_spent_total.fill(0)
+    for run in (run_scalar_backbone_reference, native):
+        state = baseline.copy()
+        bad = Cxxwave1fScalarConfig(tick_index=2**24, maintenance_delay_ticks=1)
+        with pytest.raises(ValueError, match="maintenance tick"):
+            run(state, bad)
+        np.testing.assert_array_equal(state.energy, baseline.energy)
+        valid = Cxxwave1fScalarConfig(
+            tick_index=2**24, maintenance_delay_ticks=2,
+            maintenance_energy_cost=2.0, maintenance_opportunity_cost_coeff=0.0,
+        )
+        run(state, valid)
+        for slot in state.slots:
+            assert state.energy[slot] == 0.0
+            assert state.maintenance_energy_spent_total[slot] == 0.5
+            assert state.maintenance[slot, 1] == 2**24 + 2

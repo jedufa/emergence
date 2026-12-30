@@ -20,6 +20,7 @@ from typing import Sequence
 
 from . import canopy_supervision_v1 as canopy_supervision
 from . import root_retirement as retirement
+from .report_disposition import validate_report_dispositions
 
 _MARKER = "\n<!-- EIEL_REPORT_ONLY_CLEANUP_V1\n"
 
@@ -79,7 +80,7 @@ def read_report_markdown_v1(path: Path) -> str:
     _safe(path)
     if path.suffix != ".md":
         raise retirement.RootRetirementError("report must be a Markdown file")
-    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     try:
         observed = os.fstat(fd)
         limit = 1024 * 1024
@@ -153,14 +154,23 @@ def _remove_sidecars(directory: Path) -> None:
         os.close(fd)
 
 
+def _strict_object(items):
+    result = {}
+    for key, value in items:
+        if key in result:
+            raise ValueError(f"duplicate JSON key {key!r}")
+        result[key] = value
+    return result
+
+
 def _read_regular_json(path: Path, *, limit: int = 16 * 1024 * 1024) -> tuple[dict, bytes]:
     """Read one bounded JSON file without following a final symlink."""
     _safe(path)
-    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     try:
         before = os.fstat(fd)
         if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1 or before.st_size > limit:
-            raise retirement.RootRetirementError(f"Canopy closeout input is not a bounded single-link file: {path}")
+            raise retirement.RootRetirementError(f"closeout input is not a bounded single-link file: {path}")
         chunks: list[bytes] = []
         remaining = limit + 1
         while remaining:
@@ -174,15 +184,17 @@ def _read_regular_json(path: Path, *, limit: int = 16 * 1024 * 1024) -> tuple[di
         named = os.stat(path, follow_symlinks=False)
         identity = (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns)
         if len(payload) > limit or identity != (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns) or identity[:2] != (named.st_dev, named.st_ino):
-            raise retirement.RootRetirementError(f"Canopy closeout input changed while reading: {path}")
+            raise retirement.RootRetirementError(f"closeout input changed while reading: {path}")
     finally:
         os.close(fd)
     try:
-        value = json.loads(payload.decode("utf-8"))
-    except (UnicodeError, json.JSONDecodeError) as exc:
-        raise retirement.RootRetirementError(f"Canopy closeout input is invalid JSON: {path}") from exc
+        value = json.loads(payload.decode("utf-8"), object_pairs_hook=_strict_object)
+        # Reject NaN, Infinity and overflowing real-number exponents.
+        json.dumps(value, allow_nan=False)
+    except (UnicodeError, ValueError, RecursionError) as exc:
+        raise retirement.RootRetirementError(f"closeout input is invalid JSON: {path}") from exc
     if not isinstance(value, dict):
-        raise retirement.RootRetirementError(f"Canopy closeout input is not an object: {path}")
+        raise retirement.RootRetirementError(f"closeout input is not an object: {path}")
     return value, payload
 
 
@@ -441,6 +453,37 @@ def _terminal_canopy_scratch_receipt(
         )
 
 
+def _check_sections(text: str) -> None:
+    required = {"inputs", "settings", "results", "limitations", "reproduction"}
+    found = set()
+    section = None
+    fence = None
+    for line in text.splitlines():
+        stripped = line.strip()
+        if fence is not None:
+            if re.fullmatch(re.escape(fence[0]) + "{" + str(len(fence)) + ",}", stripped):
+                fence = None
+            elif stripped:
+                found.add(section)
+            continue
+        opening = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
+        if opening:
+            fence = opening.group(1)
+            continue
+        heading = re.match(r"^ {0,3}#{1,6}[ \t]+(.*)$", line)
+        if heading:
+            section = heading.group(1).strip().lower()
+        elif stripped:
+            found.add(section)
+    if fence or not required.issubset(found):
+        raise retirement.RootRetirementError(
+            "report requires nonempty Inputs, Settings, Results, Limitations, Reproduction sections"
+        )
+
+
+_DISPOSITION_CHECK = "Whole-root disposition and every nested producer inventory checked against sealed bytes."
+
+
 def closeout_report_only_run_v1(
     *, report_path: Path, report_markdown: str, roots: Sequence[Path],
     source_commit: str, run_id: str, apply: bool = False,
@@ -454,11 +497,7 @@ def closeout_report_only_run_v1(
     _safe(report_path)
     if report_path.suffix != ".md" or _MARKER in report_markdown:
         raise retirement.RootRetirementError("a plain Markdown report is required")
-    sections = re.split(r"(?m)^#{1,6}\s+", report_markdown)
-    found = {part.split("\n", 1)[0].strip().lower(): part.split("\n", 1)[1].strip()
-             for part in sections[1:] if "\n" in part}
-    if any(not found.get(name) for name in ("inputs", "settings", "results", "limitations", "reproduction")):
-        raise retirement.RootRetirementError("report requires nonempty Inputs, Settings, Results, Limitations, Reproduction sections")
+    _check_sections(report_markdown)
     root_paths = [Path(root).expanduser().absolute() for root in roots]
     for root in root_paths:
         _safe(root)
@@ -466,10 +505,19 @@ def closeout_report_only_run_v1(
             raise retirement.RootRetirementError("report links cannot depend on retired roots")
     identity = {"report_sha256": _digest(report_markdown), "roots": [str(p) for p in root_paths],
                 "source_commit": source_commit, "run_id": run_id}
+    # Reserve space for both copies of each path, receipt rows, digests and
+    # numeric counters. An applied journal must always fit the bounded reader.
+    bound = (len(report_markdown.encode("utf-8")) + 3 * len(json.dumps(identity))
+             + 2 * len(json.dumps(str(report_path))) + 512 * len(roots) + 8192)
+    if bound > 1024 * 1024:
+        raise retirement.RootRetirementError("report exceeds bounded cleanup record budget")
     identity_sha = retirement.canonical_sha256(identity)
     transaction = report_path.with_name("." + report_path.name + ".closeout")
     _safe(transaction)
     reference = {"path": str(report_path), "sha256": _digest(report_markdown)}
+    # The actuator requires a candidate with these preconditions to collect
+    # its inventory. No review or deletion is authorized by the candidate.
+    # build_bundle reconciles all five against that exact inventory below.
     request = retirement.validate_root_retirement_request_v1({
         "schema_version": retirement.REQUEST_SCHEMA_VERSION,
         "retirement_id": identity_sha, "programme_id": run_id, "work_id": run_id,
@@ -477,7 +525,15 @@ def closeout_report_only_run_v1(
         "source": {"repository": "emergence", "commit_sha": source_commit},
         "allowed_runtime_roots": [str(p) for p in sorted(retirement.CANONICAL_RUNTIME_ROOTS)],
         "compact_authority": reference, "terminal_authorities": [reference],
-        "validation": {"predicates": {key: True for key in retirement.REQUIRED_PREDICATES},
+        "validation": {"predicates": {
+                           # Enumerate only the checks supported by this adapter.
+                           # A new requirement must stop cleanup until implemented.
+                           "terminal_cleanup_authorized": True,
+                           "no_future_consumers": True,
+                           "audit_hold_released_or_not_required": True,
+                           "qualification_hold_released_or_not_required": True,
+                           "unknown_artifacts_resolved": True,
+                       },
                        "semantic_review": {"status": "accepted_with_limitations", "reviewer": "report-only-terminal-owner"}},
         "roots": [{"root_id": str(i), "path": str(p), "kind": "run_artifact", "terminal_status": "completed",
                    "unresolved_rx_bytes": 0, "live_reference_count": 0, "authority_receipts": [reference]}
@@ -489,7 +545,8 @@ def closeout_report_only_run_v1(
     try:
         fcntl.flock(parent_fd, fcntl.LOCK_EX)
         if report_path.exists():
-            existing = report_path.read_text(encoding="utf-8")
+            read_report_markdown_v1(report_path)
+            existing = report_path.read_bytes().decode("utf-8")
             if _MARKER in existing:
                 prefix, suffix = existing.split(_MARKER, 1)
                 if not suffix.endswith("\n-->\n"):
@@ -517,13 +574,34 @@ def closeout_report_only_run_v1(
             _write(report_path, report_markdown)
         transaction.mkdir(exist_ok=True)
         bundle_path = transaction / "transaction.json"
+
+        def verify_canopy_sources(plans: list[dict]) -> None:
+            # The relay contains links, so the exact regular-file inventory
+            # can only include it after link removal. Check all source roots
+            # before that first side effect, including on interrupted retries.
+            relays = {plan["relay_root"] for plan in plans}
+            sources = [row for row in request["roots"] if row["path"] not in relays]
+            if not sources or not {plan["source_root"] for plan in plans} <= {
+                row["path"] for row in sources
+            }:
+                raise retirement.RootRetirementError("Canopy scratch requires an owned source root")
+            preliminary = retirement.build_root_retirement_inventory_v1({**request, "roots": sources})
+            validate_report_dispositions(
+                preliminary, _read_regular_json, run_id=run_id,
+                report_sha256=identity["report_sha256"], source_commit=source_commit,
+            )
+
         def build_bundle(scratch_receipts: list[dict]) -> dict:
             inventory = retirement.build_root_retirement_inventory_v1(request)
+            validate_report_dispositions(
+                inventory, _read_regular_json, run_id=run_id,
+                report_sha256=identity["report_sha256"], source_commit=source_commit,
+            )
             intent = retirement.build_root_retirement_intent_v1(request=request, inventory=inventory, status="PREPARED")
             review_core = {"schema_version": retirement.REVIEW_SCHEMA_VERSION, "retirement_id": identity_sha,
                            "request_sha256": retirement.canonical_sha256(request), "inventory_sha256": inventory["inventory_sha256"],
                            "status": "accepted_with_limitations", "reviewer": "report-only-terminal-owner",
-                           "reviewed_at_utc": retirement._now(), "findings": ["Exact roots sealed; report published before cleanup."],
+                           "reviewed_at_utc": retirement._now(), "findings": [_DISPOSITION_CHECK, "Exact roots sealed; report published before cleanup."],
                            "limitations": ["REVIEWER_INDEPENDENCE_UNAVAILABLE", "Mechanical inventory review; no scientific or qualification claim."]}
             return {"identity": identity, "request": request, "inventory": inventory, "intent": intent,
                     "canopy_terminal_scratch_cleanup": scratch_receipts,
@@ -555,6 +633,7 @@ def closeout_report_only_run_v1(
                     if current is None:
                         raise retirement.RootRetirementError("prepared Canopy scratch root disappeared")
                     validated.append(current)
+                verify_canopy_sources(validated)
                 if not apply:
                     return {"status": "CLEANUP_PENDING", "report_path": str(report_path),
                             "transaction_path": str(transaction), "phase": "CANOPY_SCRATCH_PENDING"}
@@ -577,6 +656,7 @@ def closeout_report_only_run_v1(
                 if (receipt := _terminal_canopy_scratch_receipt(root, root_paths, apply=False)) is not None
             ]
             if canopy_plans:
+                verify_canopy_sources(canopy_plans)
                 prep_core = {"identity": identity, "request": request, "phase": "CANOPY_SCRATCH_PENDING",
                              "canopy_scratch_plans": canopy_plans}
                 bundle = {**prep_core, "preparation_sha256": retirement.canonical_sha256(prep_core)}
@@ -600,6 +680,13 @@ def closeout_report_only_run_v1(
             else:
                 bundle = build_bundle([])
             _write(bundle_path, json.dumps(bundle, sort_keys=True))
+        if _DISPOSITION_CHECK not in bundle["review"].get("findings", ()):
+            # An old transaction may have been prepared without consulting
+            # lifecycle. Never turn its self-attestation into a new authority.
+            validate_report_dispositions(
+                bundle["inventory"], _read_regular_json, run_id=run_id,
+                report_sha256=identity["report_sha256"], source_commit=source_commit,
+            )
         if not apply:
             return {"status": "CLEANUP_PENDING", "report_path": str(report_path), "transaction_path": str(transaction)}
         progress = transaction / "progress.json"

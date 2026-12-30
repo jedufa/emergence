@@ -408,6 +408,13 @@ def test_framework_free_generation_major_abi_and_no_hidden_runtime_work(
         f'#include "{HEADER}"\n'
         "static_assert(sizeof(eiel::cuda_architecture_b::"
         "compact_summary_reductions_v1::ReductionResultV1) == 456);\n"
+        "using namespace eiel::cuda_architecture_b::compact_summary_reductions_v1;\n"
+        "static_assert(valid_launch_extents_v1(1, 2, 3));\n"
+        "static_assert(!valid_launch_extents_v1(2, 2, 3));\n"
+        "static_assert(!valid_launch_extents_v1(1, 2, 0));\n"
+        "static_assert(!valid_launch_extents_v1(0, INT64_MAX, 1));\n"
+        "static_assert(!valid_launch_extents_v1(0, 1, "
+        "static_cast<int64_t>(INT32_MAX) * kThreadsPerBlockV1 + 1));\n"
         "int main() { return 0; }\n",
         encoding="ascii",
     )
@@ -418,6 +425,54 @@ def test_framework_free_generation_major_abi_and_no_hidden_runtime_work(
         text=True,
     )
     assert completed.returncode == 0, completed.stderr
+
+
+def test_resident_reason_contract_on_host(tmp_path: Path) -> None:
+    compiler = shutil.which("g++")
+    if compiler is None:
+        pytest.skip("g++ is unavailable")
+    source = tmp_path / "resident_reason_contract.cpp"
+    source.write_text(
+        f'#include "{HEADER}"\n'
+        r"""
+        using namespace eiel::cuda_architecture_b::compact_summary_reductions_v1;
+        constexpr bool aligned() {
+            ReductionResultV1 result{};
+            constexpr auto live = BirthPlanSourceV1::resident;
+            constexpr auto old = BirthPlanSourceV1::archived_flat;
+            if (birth_events_match_plan_v1(result, static_cast<BirthPlanSourceV1>(2)))
+                return false;
+            for (int reason = 1; reason <= 9; ++reason) {
+                result = {};
+                const bool emitted = reason <= 3 || reason == 5 || reason == 6;
+                result.birth_failure_counts_by_reason[reason - 1] = 4;
+                if (birth_events_match_plan_v1(result, live) == emitted) return false;
+                result.generation_failed_birth_counts_by_reason[reason - 1] = 4;
+                if (birth_events_match_plan_v1(result, live) != emitted) return false;
+                if (birth_events_match_plan_v1(result, old) != (reason <= 3)) return false;
+            }
+            result = {};
+            result.birth_failure_counts_by_reason[4] = 1;
+            result.birth_failure_counts_by_reason[5] = 1;
+            result.generation_failed_birth_counts_by_reason[4] = 2;
+            if (birth_events_match_plan_v1(result, live)) return false;
+            result.generation_failed_birth_counts_by_reason[4] = 1;
+            result.generation_failed_birth_counts_by_reason[5] = 1;
+            return birth_events_match_plan_v1(result, live);
+        }
+        static_assert(aligned());
+        """,
+        encoding="ascii",
+    )
+    subprocess.run(
+        [compiler, "-std=c++17", "-Wall", "-Wextra", "-Werror", "-fsyntax-only", str(source)],
+        check=True,
+    )
+    owner = ROOT / "engine/perf/cuda_architecture_b_flattened_controller_v1_binding.cpp"
+    call = owner.read_text(encoding="utf-8").split(
+        "reductions::launch_compact_summary_reductions_v1(", 1
+    )[1].split("if (reduction_launch_status", 1)[0]
+    assert "reductions::BirthPlanSourceV1::resident" in call
 
 
 def test_nvcc_instantiates_resident_source_contract_for_sm75(tmp_path: Path) -> None:
@@ -629,6 +684,60 @@ def test_malformed_resident_sources_fail_closed_per_cell(
     assert second["valid"] is True
 
 
+def test_resident_birth_evidence_distinguishes_opportunity_and_emitted_failures(
+    accepted_build: ModuleType,
+) -> None:
+    # Each cell is independent. A repeated failure, a spurious opportunity
+    # event or a missing failure must leave only that cell invalid.
+    reasons = [(5, 6), (5, 5), (4, 6), (), ()]
+    events = [
+        [_event(3, i, generation=7, tick=1, reason=code) for i, code in enumerate(row)]
+        for row in reasons
+    ]
+    n = len(events)
+    state = {
+        "generation_index": 0,
+        "generation": 7,
+        "event_capacity": 2,
+        "slot_capacity": 2,
+        "events": events,
+        "cursor_start": [0] * n,
+        "cursor_pre_turnover": [len(row) for row in events],
+        "cursor_end": [len(row) for row in events],
+        "summary_counts": [(0, 0, len(row)) for row in events],
+        "birth_decision_count": [[3], [3], [3], [1], [2]],
+        "birth_reason_counts": [
+            *[[_reason_tick(r4=1, r5=1, r6=1)] for _ in range(3)],
+            [_reason_tick(r4=1)],
+            [_reason_tick(r5=1, r6=1)],
+        ],
+        "active_agent_ids": [[1, -1]] * n,
+        "identity": {
+            "active_count_state": [1] * n,
+            "population_next_id": [2] * n,
+            "slot_free_queue_count": [1] * n,
+        },
+    }
+    device = torch.device("cuda")
+    args = _device_arguments(state, _summary_rows([state]), device)
+    output = torch.full((1, n, RESULT_BYTES), 0xA5, dtype=torch.uint8, device=device)
+    accepted_build.reduce_resident_into(*args, output)
+    live = [_decode_row(row) for row in output[0]]
+    assert [row["status"] for row in live] == [0, 3, 3, 0, 3]
+    assert [row["valid"] for row in live] == [True, False, False, True, False]
+    assert live[0]["generation_failed_birth_counts_by_reason"][3:6] == (0, 1, 1)
+    assert live[0]["birth_failure_counts_by_reason"][3:6] == (1, 1, 1)
+    assert live[0]["native_failed_birth_event_rows"] == 2
+    assert live[0]["birth_attempt_rows"] == live[0]["birth_failure_rows"] == 2
+    assert live[3]["birth_attempt_rows"] == live[3]["birth_failure_rows"] == 0
+
+    # The archived probe had no use for row 4 and did not publish 5 or 6.
+    # An explicit archived read must not infer the contract from observed counts.
+    accepted_build.reduce_into(*args, output)
+    archived = [_decode_row(row) for row in output[0]]
+    assert [row["status"] for row in archived] == [6, 6, 6, 6, 0]
+
+
 def test_invalid_generation_and_tensor_shapes_fail_before_launch(
     accepted_build: ModuleType,
 ) -> None:
@@ -659,6 +768,20 @@ def test_invalid_generation_and_tensor_shapes_fail_before_launch(
     invalid_output = output[:1].contiguous()
     with pytest.raises(RuntimeError, match="generations,cells,456"):
         accepted_build.reduce_into(*arguments, invalid_output)
+
+    # These are dense byte views with the correct shape. Only the backing
+    # storage relationship distinguishes them from a legitimate destination.
+    storage = torch.full((output.numel() + 8,), 0xA5, dtype=torch.uint8, device="cuda")
+    invalid = storage[1:1 + output.numel()].view_as(output)
+    shifted = storage[8:].view_as(output)
+    alias = arguments.copy()
+    alias[2] = storage[:arguments[2].numel() * 8].view(torch.float64).view_as(arguments[2])
+    for reduce in (accepted_build.reduce_into, accepted_build.reduce_resident_into):
+        with pytest.raises(RuntimeError, match="aligned"):
+            reduce(*arguments, invalid)
+        with pytest.raises(RuntimeError, match="must not alias"):
+            reduce(*alias, shifted)
+    assert torch.all(storage == 0xA5)
 
 
 def test_mismatched_typed_column_capacity_fails_in_binding(

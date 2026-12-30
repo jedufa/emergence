@@ -1,8 +1,11 @@
 """Versioned branch-local scientific controls for Workhorse V2.
 
 Selected-world checkpoints and indexed-continuation receipts bind these
-controls. V1 preserves the historical transition. To enable the three V2
-corrections, append these options to an indexed-continuation materialization::
+controls. Transition revision 5 rounds delayed costs and fractional resource
+growth stochastically on the ordinary path, including V1 controls. A V2 mask
+selects exactly its named effects. Omission of either rounding law is an
+explicit floor-rounding ablation. To add copy and bit variation to mutation
+while retaining both rounding laws, use::
 
     --research-effects mutation_target delayed_charge fractional_growth
     --mutation-rate 0.125 --resource-multiplier 0.00390625
@@ -12,13 +15,12 @@ same checkpoint and flags with multipliers 1 and 1/256 (0.00390625). The latter
 is an experimental setting. Check empty gathers after initial stores deplete
 and compare the change in delayed damage units with raw exposure. Replaying a
 V2 branch requires retaining its effects mask or explicitly choosing another
-V2 arm. To replay V1, branch from an original checkpoint and omit the flags.
+V2 arm. Historical checkpoint identities require the corresponding earlier build.
 """
 
 from __future__ import annotations
 
 from collections.abc import Mapping
-import math
 from typing import Any, Final
 
 from .contract import (
@@ -33,6 +35,9 @@ WORKHORSE_SCIENTIFIC_CONTROL_CONTRACT_SCHEMA_V1: Final[str] = (
 )
 WORKHORSE_ACTIVE_SCIENTIFIC_CONTROL_STATE_SCHEMA_V1: Final[str] = (
     "eiel_workhorse_active_scientific_control_state_v1"
+)
+WORKHORSE_SCIENTIFIC_CONTROL_APPLICATION_SCHEMA_V2: Final[str] = (
+    "eiel_workhorse_scientific_control_application_v2"
 )
 WORKHORSE_SCIENTIFIC_CONTROL_APPLICATION_SCHEMA_V1: Final[str] = (
     "eiel_workhorse_scientific_control_application_v1"
@@ -59,32 +64,32 @@ def _native_mapping_v1(
 ) -> dict[str, Any]:
     if (
         type(resource_multiplier) not in {int, float}
-        or isinstance(resource_multiplier, bool)
-        or not math.isfinite(float(resource_multiplier))
-        or not 0.0 <= float(resource_multiplier) <= 16.0
+        or not 0.0 <= resource_multiplier <= 16.0
     ):
         raise WorkhorseScientificControlError(
             "resource multiplier must be finite in [0,16]"
         )
     if (
         type(mutation_rate) not in {int, float}
-        or isinstance(mutation_rate, bool)
-        or not math.isfinite(float(mutation_rate))
-        or not 0.0 <= float(mutation_rate) <= 1.0
+        or not 0.0 <= mutation_rate <= 1.0
     ):
         raise WorkhorseScientificControlError(
             "mutation rate must be finite in [0,1]"
         )
+    words = []
+    for field, value in (("mutation rate", mutation_rate), ("resource multiplier", resource_multiplier)):
+        quantized = int(round(value * 65536.0))
+        if value > 0 and quantized == 0:
+            raise WorkhorseScientificControlError(f"{field} rounds to zero in Q16")
+        words.append(quantized)
     return {
         "schema_version": "eiel_workhorse_scientific_control_native_mapping_v1",
+        "base_transition_sha256": WORKHORSE_SEMANTIC_TRANSITION_SHA256_V2,
         "ordered_fields": [
             "mutation_threshold_u16",
             "resource_multiplier_q16",
         ],
-        "ordered_values": [
-            int(round(float(mutation_rate) * 65536.0)),
-            int(round(float(resource_multiplier) * 65536.0)),
-        ],
+        "ordered_values": words,
         "default_preservation": {
             "mutation_threshold_u16": 8192,
             "resource_multiplier_q16": 65536,
@@ -110,6 +115,9 @@ def workhorse_scientific_control_contract_v1(
         raise WorkhorseScientificControlError(
             "scientific controls require a nonnegative absolute branch tick"
         )
+    native = _native_mapping_v1(
+        resource_multiplier=resource_multiplier, mutation_rate=mutation_rate
+    )
     controls = {
         "environment.resource.multiplier": float(resource_multiplier),
         "mutation.rate": float(mutation_rate),
@@ -119,10 +127,7 @@ def workhorse_scientific_control_contract_v1(
         "time_authority": WORKHORSE_TIME_AUTHORITY_V2,
         "effective_next_absolute_tick": effective_next_absolute_tick,
         "controls": controls,
-        "native_mapping": _native_mapping_v1(
-            resource_multiplier=resource_multiplier,
-            mutation_rate=mutation_rate,
-        ),
+        "native_mapping": native,
         "unsupported_control_policy": "FAIL_CLOSED",
     }
     return {**body, "control_contract_sha256": canonical_sha256(body)}
@@ -173,6 +178,9 @@ def workhorse_active_scientific_control_state_v1(
         raise WorkhorseScientificControlError(
             "active controls require a nonnegative captured absolute tick"
         )
+    native = _native_mapping_v1(
+        resource_multiplier=resource_multiplier, mutation_rate=mutation_rate
+    )
     controls = {
         "environment.resource.multiplier": float(resource_multiplier),
         "mutation.rate": float(mutation_rate),
@@ -182,10 +190,7 @@ def workhorse_active_scientific_control_state_v1(
         "time_authority": WORKHORSE_TIME_AUTHORITY_V2,
         "captured_next_absolute_tick": captured_next_absolute_tick,
         "controls": controls,
-        "native_mapping": _native_mapping_v1(
-            resource_multiplier=resource_multiplier,
-            mutation_rate=mutation_rate,
-        ),
+        "native_mapping": native,
     }
     return {**body, "active_control_state_sha256": canonical_sha256(body)}
 
@@ -269,6 +274,7 @@ def workhorse_scientific_control_contract_v2(
     native["transition_overrides"] = {
         "base_transition_sha256": WORKHORSE_SEMANTIC_TRANSITION_SHA256_V2,
         "flags": dict(WORKHORSE_EFFECTS_V2),
+        "omitted_effects": "floor rounding or fixed copy A and bit 7",
         "mutation_target": "domain 0x44 by child ID, bits 0..4 locus, 5 copy, 6..8 bit",
         "delayed_charge": "stochastic round active/8 using domain 0x46 by site",
         "fractional_growth": "stochastic round growth*multiplier using domain 0x45 by site",
@@ -343,6 +349,7 @@ __all__ = (
     "workhorse_scientific_control_contract_v2",
     "WORKHORSE_ACTIVE_SCIENTIFIC_CONTROL_STATE_SCHEMA_V1",
     "WORKHORSE_SCIENTIFIC_CONTROL_APPLICATION_SCHEMA_V1",
+    "WORKHORSE_SCIENTIFIC_CONTROL_APPLICATION_SCHEMA_V2",
     "WORKHORSE_SCIENTIFIC_CONTROL_CONTRACT_SCHEMA_V1",
     "WORKHORSE_SCIENTIFIC_CONTROL_IDS_V1",
     "WORKHORSE_SCIENTIFIC_CONTROL_NATIVE_ABI_V1",

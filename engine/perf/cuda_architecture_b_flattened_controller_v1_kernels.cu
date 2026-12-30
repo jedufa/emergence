@@ -8,6 +8,7 @@
 #include "cuda_architecture_b_flattened_birth_scalar_genome_v2.cuh"
 #include "cuda_architecture_b_flattened_turnover_v1_kernels.cuh"
 #include "cuda_architecture_b_active_identity_pairs_v1.cuh"
+#include "cuda_architecture_b_generation_reset.cuh"
 #include "cuda_architecture_b_persistent_active_mechanics.cuh"
 #include "cuda_architecture_b_persistent_birth_action_history.cuh"
 #include "cuda_architecture_b_persistent_birth_drives.cuh"
@@ -1778,20 +1779,11 @@ __device__ __forceinline__ int32_t execute_ordinary_birth_phase_v1(
             }
             required_event_rows += mutation_occurred ? 2 : 1;
             ++success_ordinal;
-        } else if (
-            (reason >= 1 && reason <= 3)
-            || (
-                birth_config.requires_mate
-                && reason >= 5 && reason <= 6
-            )
-        ) {
+        } else if (flattened_birth_events_v2::emits_failed_birth_event_v2(reason)) {
             ++required_event_rows;
         } else if (
-            (birth_config.requires_mate && reason == 4)
-            || (reason >= 7 && reason <= 9)
-            || (
-                birth_config.requires_mate
-                && reason >= 10 && reason <= 11
+            flattened_birth_events_v2::is_non_event_reason_v2(
+                reason, birth_config.requires_mate
             )
         ) {
             continue;
@@ -5049,13 +5041,7 @@ prepare_flattened_runtime_birth_transaction_v2(
         const int32_t reason = arguments.birth_outputs.decision_reason_codes[
             tick_capacity_offset + decision
         ];
-        if (
-            (reason >= 1 && reason <= 3)
-            || (
-                arguments.birth_config.requires_mate
-                && reason >= 5 && reason <= 6
-            )
-        ) {
+        if (flattened_birth_events_v2::emits_failed_birth_event_v2(reason)) {
             const int32_t raw_founder =
                 arguments.event_state.lineage_founder_id[parent_index];
             staged_events[event_ordinal] = {
@@ -5419,22 +5405,11 @@ __global__ void flattened_controller_birth_prepare_kernel_v1(
             }
             required_event_rows += mutation_occurred ? 2 : 1;
             ++success_ordinal;
-        } else if (
-            (reason >= 1 && reason <= 3)
-            || (
-                arguments.birth_config.requires_mate
-                && reason >= 5 && reason <= 6
-            )
-        ) {
+        } else if (flattened_birth_events_v2::emits_failed_birth_event_v2(reason)) {
             ++required_event_rows;
         } else if (
-            !(
-                (arguments.birth_config.requires_mate && reason == 4)
-                || (reason >= 7 && reason <= 9)
-                || (
-                    arguments.birth_config.requires_mate
-                    && reason >= 10 && reason <= 11
-                )
+            !flattened_birth_events_v2::is_non_event_reason_v2(
+                reason, arguments.birth_config.requires_mate
             )
         ) {
             transaction_status[0] = 103;
@@ -10024,7 +9999,7 @@ __global__ void flattened_controller_tick_core_and_birth_plan_kernel_v1(
     } else {
     if (
         thread == 0
-        && controller_tick == 0
+        && ::eiel::cuda_architecture_b::persistent_active_mechanics::starts_generation(mechanics_config.start_tick, controller_tick)
         && compact_summary_context_addressable_v1(compact_summary_context, cell)
     ) {
         const auto access = compact_summary_reporting_access_v1(
@@ -10071,7 +10046,7 @@ __global__ void flattened_controller_tick_core_and_birth_plan_kernel_v1(
 
     if (
         thread == 0
-        && controller_tick == 0
+        && ::eiel::cuda_architecture_b::persistent_active_mechanics::starts_generation(mechanics_config.start_tick, controller_tick)
         && generation_summary_scalar_out != nullptr
     ) {
         double* const summary = generation_summary_scalar_out
@@ -10220,26 +10195,18 @@ __global__ void flattened_controller_tick_core_and_birth_plan_kernel_v1(
         return;
     }
 
-    // Stage 2 resets generation-local action cache once, not once per launch.
-    if (controller_tick == 0) {
+    // Stage 2 resets only at the first tick of the generation.
+    if (::eiel::cuda_architecture_b::persistent_active_mechanics::starts_generation(
+            mechanics_config.start_tick, controller_tick)) {
         for (int64_t slot = thread; slot < capacity; slot += blockDim.x) {
             const int64_t slot_index = cell_capacity_offset + slot;
             action_cache_token[slot_index] = -1;
             action_cache_cursor[slot_index] = -1;
             action_cache_next[slot_index] = -1;
-            if (alive_mask[slot_index]) {
-                action_switches[slot_index] = 0;
-                action_oscillations[slot_index] = 0;
-                full_tick_state.drive_volatility[slot_index] = 0.0f;
-                full_tick_state.last_energy_delta[slot_index] = 0.0f;
-                full_tick_state.last_health_delta[slot_index] = 0.0f;
-                full_tick_state.last_injury_delta[slot_index] = 0.0f;
-                if (ordinary_birth_state.pred_err_sum != nullptr) {
-                    ordinary_birth_state.pred_err_sum[slot_index] = 0.0f;
-                    ordinary_birth_state.pred_err_count[slot_index] = 0;
-                }
-                full_tick_state.selfharm_events[slot_index] = 0;
-            }
+            ::eiel::cuda_architecture_b::persistent_active_mechanics::reset_generation_statistics(
+                slot_index, alive_mask, action_switches, action_oscillations,
+                full_tick_state, ordinary_birth_state
+            );
         }
         for (
             int64_t index = thread;

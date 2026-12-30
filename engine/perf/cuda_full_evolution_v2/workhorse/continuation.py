@@ -9,12 +9,15 @@ backend, artifact, device, and Attempt never enter the science identity.
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
+import hashlib
 import json
 import math
+import struct
 from pathlib import Path
 from typing import Any, Final
 
 from .contract import (
+    WORKHORSE_RNG_EPOCH_V2,
     FullEvolutionCudaWorkhorseContractV2,
     FullEvolutionWorkhorseContractError,
     WORKHORSE_TIME_AUTHORITY_V2,
@@ -33,6 +36,7 @@ from .indexed_checkpoint import (
 )
 from .scientific_control import (
     WORKHORSE_SCIENTIFIC_CONTROL_APPLICATION_SCHEMA_V1,
+    WORKHORSE_SCIENTIFIC_CONTROL_APPLICATION_SCHEMA_V2,
     WORKHORSE_SCIENTIFIC_CONTROL_CONTRACT_SCHEMA_V1,
     WORKHORSE_SCIENTIFIC_CONTROL_CONTRACT_SCHEMA_V2,
     WORKHORSE_SCIENTIFIC_CONTROL_NATIVE_EXPORTS_V2,
@@ -64,6 +68,93 @@ def _sha256(value: object, label: str) -> str:
     return value
 
 
+def _frontier_facts(
+    state: bytes, digest: str, *, layout: Any, words: Sequence[int]
+) -> dict[str, Any]:
+    """Reuse the verified restored row. No additional device transfer or retained copy."""
+    header = struct.unpack_from("<32Q", state)
+    mask = words[2] if len(words) == 3 else 6
+    view = memoryview(state)
+    genesis = (
+        header[1] == header[5] == header[15] == header[16] == header[23] == 0
+        and header[3] == layout.shape.initial_population
+    )
+    # Every active world generates a movement draw. In extinct worlds the
+    # only first-tick draw is stochastic rounding of a non-integral patch.
+    uses_key = header[3] > 0
+    if not uses_key and mask & 4 and words[1] % 65536:
+        patch = layout.field("patch_field").offset
+        pending = layout.field("patch_pending").offset
+        for offset in range(0, 2 * layout.shape.sites, 2):
+            amount = (struct.unpack_from("<H", view, patch + offset)[0]
+                      + struct.unpack_from("<H", view, pending + offset)[0])
+            if ((1 + min(4095, amount) // 64) * words[1]) % 65536:
+                uses_key = True
+                break
+    return {
+        "source_state_sha256": digest,
+        "physical_state_sha256": hashlib.sha256(view[layout.field("occupancy").offset:]).hexdigest(),
+        "founder_state_sha256": (
+            hashlib.sha256(view[layout.field("alive").offset:]).hexdigest()
+            if genesis else None
+        ),
+        "first_tick_uses_key": uses_key,
+    }
+
+
+def _workhorse_tick_key(seed: int, uid: int, tick: int) -> int:
+    """Host counterpart of the epoch-5 simulation stream key."""
+    def mix(value: int) -> int:
+        mask = (1 << 64) - 1
+        value = (value + 0x9E3779B97F4A7C15) & mask
+        value = ((value ^ (value >> 30)) * 0xBF58476D1CE4E5B9) & mask
+        value = ((value ^ (value >> 27)) * 0x94D049BB133111EB) & mask
+        return value ^ (value >> 31)
+
+    return mix(tick ^ mix(uid ^ mix(seed ^ mix(WORKHORSE_RNG_EPOCH_V2 << 32))))
+
+
+def _effective_control_execution(
+    *, facts: object, binding: Mapping[str, Any], words: Sequence[int], tick: int
+) -> dict[str, Any]:
+    rows = binding["selected_worlds_in_physical_order"]
+    if type(facts) is not list or len(facts) != len(rows) or not rows:
+        raise WorkhorseIndexedContinuationError("inexact Workhorse execution facts")
+    first_keys, active_keys, physical, founders = set(), set(), set(), set()
+    for item, row in zip(facts, rows, strict=True):
+        if (type(item) is not dict or set(item) != {
+            "source_state_sha256", "physical_state_sha256", "founder_state_sha256",
+            "first_tick_uses_key",
+        } or item["source_state_sha256"] != row["state_sha256"]
+                or type(item["first_tick_uses_key"]) is not bool
+                or (tick and item["founder_state_sha256"] is not None)):
+            raise WorkhorseIndexedContinuationError("invalid Workhorse restore observation")
+        physical.add(_sha256(item["physical_state_sha256"], "physical state"))
+        founder = item["founder_state_sha256"]
+        founders.add(None if founder is None else _sha256(founder, "founder state"))
+        key = _workhorse_tick_key(row["rng_key"], row["world_uid"], tick)
+        first_keys.add(key)
+        if item["first_tick_uses_key"]:
+            active_keys.add(key)
+    return {
+        "schema_version": "eiel_workhorse_effective_execution_v1",
+        "scope": "restored_controlled_branch",
+        "effective_repro_threshold": 256,
+        "effective_child_energy": 128,
+        "effective_parent_cost": 64,
+        "effective_mutation_threshold_u16": words[0],
+        "effective_resource_multiplier_q16": words[1],
+        "effective_effects_mask": words[2] if len(words) == 3 else 6,
+        "rng_semantic_epoch": WORKHORSE_RNG_EPOCH_V2,
+        "rng_key_count_tick": tick,
+        "distinct_assigned_rng_key_count": len(first_keys),
+        "distinct_executed_rng_key_count": len(active_keys),
+        "unique_initial_state_count": len(physical),
+        "unique_founder_state_count": None if None in founders else len(founders),
+        "ordered_restored_rows": facts,
+    }
+
+
 def _checkpoint_ticks(
     values: Sequence[int], *, start_next_tick: int, target_next_tick: int
 ) -> tuple[int, ...]:
@@ -90,6 +181,14 @@ def _scientific_control_abi(control: Mapping[str, Any]) -> tuple[int, tuple[str,
     if control["schema_version"] == WORKHORSE_SCIENTIFIC_CONTROL_CONTRACT_SCHEMA_V2:
         return 2, WORKHORSE_SCIENTIFIC_CONTROL_NATIVE_EXPORTS_V2
     return 1, WORKHORSE_SCIENTIFIC_CONTROL_NATIVE_EXPORTS_V1
+
+
+def _scientific_control_readback(
+    module: Any, scratch: Any, control: Mapping[str, Any]
+) -> list[list[int]]:
+    # Match the ABI negotiated for application, including after any rollback.
+    _, exports = _scientific_control_abi(control)
+    return getattr(module, exports[2])(scratch).detach().cpu().tolist()
 
 
 def workhorse_scientific_control_contract_v1(
@@ -489,7 +588,7 @@ def validate_workhorse_indexed_checkpoint_publication_seals_v2(
             or identity["semantic_transition_sha256"]
             != contract.semantic_transition_sha256
             or identity["checkpoint_at_tick"] != tick
-            or identity["rng_epoch"] != 4
+            or identity["rng_epoch"] != WORKHORSE_RNG_EPOCH_V2
             or identity["world_count"] != contract.B
             or identity["world_state_set_sha256"] != canonical_sha256(identity_body)
             or value["publication_seal_sha256"] != canonical_sha256(publication_body)
@@ -694,11 +793,20 @@ def run_workhorse_indexed_continuation_v2(
     try:
         owner = _allocate_owner(torch, loaded, target.B, target.temporal_k)
         owner.attempt_authority_binding = parent
+        restored_facts: list[dict[str, Any]] = []
+
+        def observe_restored_row(state: bytes, digest: str) -> None:
+            restored_facts.append(_frontier_facts(
+                state, digest, layout=loaded.layout,
+                words=controlled["native_mapping"]["ordered_values"],
+            ))
+
         restored = _restore_owner_from_repack_binding_v2(
             torch,
             loaded,
             owner,
             repack_binding=continuation["repack_binding"],
+            observe_restored_row=observe_restored_row if controlled is not None else None,
         )
         if restored != continuation["repack_binding"]:
             raise WorkhorseIndexedContinuationError(
@@ -709,7 +817,7 @@ def run_workhorse_indexed_continuation_v2(
             runtime_abi = native["runtime_abi"]
             requested_row = list(native["ordered_values"])
             version, exports = _scientific_control_abi(controlled)
-            apply_name, version_name, readback_name = exports
+            apply_name, version_name, _ = exports
             if runtime_abi != {
                 "abi_id": f"eiel_workhorse_scientific_control_native_abi_v{version}",
                 "required_exports": list(exports),
@@ -745,11 +853,8 @@ def run_workhorse_indexed_continuation_v2(
                 control_tensor,
                 target.start_next_tick,
             )
-            raw_readback_rows = (
-                getattr(loaded.module, readback_name)(owner.scratch)
-                .detach()
-                .cpu()
-                .tolist()
+            raw_readback_rows = _scientific_control_readback(
+                loaded.module, owner.scratch, controlled
             )
             readback_rows = [row[:-1] for row in raw_readback_rows]
             application_flags = [row[-1] for row in raw_readback_rows]
@@ -762,7 +867,11 @@ def run_workhorse_indexed_continuation_v2(
                     "Workhorse scientific-control one-shot application was not observed"
                 )
             application_body = {
-                "schema_version": WORKHORSE_SCIENTIFIC_CONTROL_APPLICATION_SCHEMA_V1,
+                "schema_version": WORKHORSE_SCIENTIFIC_CONTROL_APPLICATION_SCHEMA_V2,
+                "effective_execution_v1": _effective_control_execution(
+                    facts=restored_facts, binding=restored, words=readback_rows[0],
+                    tick=owner.committed_next_tick,
+                ),
                 "time_authority": WORKHORSE_TIME_AUTHORITY_V2,
                 "control_contract_sha256": controlled["control_contract_sha256"],
                 "applied_next_absolute_tick": owner.committed_next_tick,
@@ -841,7 +950,9 @@ def run_workhorse_indexed_continuation_v2(
                 "continuation did not reach its exact terminal frontier"
             )
         if control_application is not None:
-            terminal_rows = loaded.module.science_controls_readback_v1(owner.scratch).detach().cpu().tolist()
+            terminal_rows = _scientific_control_readback(
+                loaded.module, owner.scratch, controlled
+            )
             if terminal_rows != raw_readback_rows:
                 raise WorkhorseIndexedContinuationError(
                     "Workhorse scientific controls changed during continuation"
@@ -1008,6 +1119,7 @@ def validate_workhorse_indexed_continuation_result_v2(
                     "first_permitted_divergence_tick",
                     "world_uids",
                     "ordered_native_fields",
+                    "effective_execution_v1",
                     "requested_native_rows",
                     "readback_native_rows",
                     "native_application_flags",
@@ -1015,7 +1127,14 @@ def validate_workhorse_indexed_continuation_result_v2(
                     "control_application_sha256",
                 }
                 or control_application.get("schema_version")
-                != WORKHORSE_SCIENTIFIC_CONTROL_APPLICATION_SCHEMA_V1
+                != WORKHORSE_SCIENTIFIC_CONTROL_APPLICATION_SCHEMA_V2
+                or type(control_application.get("effective_execution_v1")) is not dict
+                or canonical_sha256(control_application["effective_execution_v1"])
+                != canonical_sha256(_effective_control_execution(
+                    facts=control_application["effective_execution_v1"].get("ordered_restored_rows"),
+                    binding=continuation["repack_binding"], words=native["ordered_values"],
+                    tick=target.start_next_tick,
+                ))
                 or control_application.get("time_authority")
                 != WORKHORSE_TIME_AUTHORITY_V2
                 or control_application.get("control_contract_sha256")
@@ -1033,12 +1152,12 @@ def validate_workhorse_indexed_continuation_result_v2(
                 ]
                 or control_application.get("ordered_native_fields")
                 != native["ordered_fields"]
-                or control_application.get("requested_native_rows")
-                != requested_rows
-                or control_application.get("readback_native_rows")
-                != requested_rows
-                or control_application.get("native_application_flags")
-                != [1] * target.B
+                or canonical_sha256(control_application.get("requested_native_rows"))
+                != canonical_sha256(requested_rows)
+                or canonical_sha256(control_application.get("readback_native_rows"))
+                != canonical_sha256(requested_rows)
+                or canonical_sha256(control_application.get("native_application_flags"))
+                != canonical_sha256([1] * target.B)
                 or control_application.get("runtime_entrypoints")
                 != list(_scientific_control_abi(controlled)[1])
                 or control_application.get("control_application_sha256")
@@ -1420,6 +1539,7 @@ __all__ = [
     "WORKHORSE_INDEXED_CONTINUATION_AGGREGATE_WTPS_METRIC_V2",
     "WORKHORSE_INDEXED_CHECKPOINT_PUBLICATION_SCHEMA_V2",
     "WORKHORSE_SCIENTIFIC_CONTROL_APPLICATION_SCHEMA_V1",
+    "WORKHORSE_SCIENTIFIC_CONTROL_APPLICATION_SCHEMA_V2",
     "WORKHORSE_SCIENTIFIC_CONTROL_CONTRACT_SCHEMA_V1",
     "WORKHORSE_TERMINALIZED_INDEXED_CONTINUATION_SCHEMA_V2",
     "WorkhorseIndexedContinuationError",

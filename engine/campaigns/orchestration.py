@@ -1206,6 +1206,7 @@ class BatchExecutionContextV1:
     lifecycle_contract: Mapping[str, Any] | None = None
     storage_guard: RunStorageGuard | None = None
     provider_id: str | None = None
+    previous_batch_result: Mapping[str, Any] | None = None
 
     def record_artifact(
         self,
@@ -1296,7 +1297,10 @@ class BatchExecutionContextV1:
         atomic_write_json(self.manifest_path, manifest)
         return row
 
-    def record_checkpoint(self, checkpoint: Mapping[str, Any]) -> None:
+    def record_checkpoint(
+        self, checkpoint: Mapping[str, Any], *,
+        resume_evidence: Mapping[str, Any] | None = None,
+    ) -> None:
         value = _bind_checkpoint_route(
             _json_object(checkpoint, name="checkpoint"),
             self.execution_route_sha256,
@@ -1310,6 +1314,14 @@ class BatchExecutionContextV1:
                 "checkpoint can only be recorded while running"
             )
         manifest["checkpoint"] = value
+        # The checkpoint and the exact evidence prefix must survive the same
+        # atomic write even if the worker exits before returning a result.
+        if resume_evidence is not None:
+            if native_coordinate is None or resume_evidence.get("next_absolute_tick") != native_coordinate:
+                raise CampaignExecutionError("checkpoint execution evidence frontier differs")
+            manifest["resume_evidence"] = _json_object(
+                resume_evidence, name="checkpoint execution evidence"
+            )
         if self.lifecycle_contract is not None:
             inventory = manifest.get("artifact_inventory")
             if not isinstance(inventory, list):
@@ -4458,6 +4470,9 @@ def _execute_campaign_impl(
             lifecycle_contract=lifecycle,
             storage_guard=storage_guard,
             provider_id=getattr(provider, "provider_id", None),
+            previous_batch_result=(
+                manifest.get("resume_evidence", manifest.get("result")) if needs_resume else None
+            ),
         )
         try:
             slot_lease.update(
@@ -4511,9 +4526,16 @@ def _execute_campaign_impl(
                 )
             current["status"] = terminal_status
             current["metrics_rows"] = [dict(row) for row in metrics_rows]
-            current["result"] = (
-                None if provider_result is None else dict(provider_result)
-            )
+            if provider_result is None:
+                current["result"] = None
+            else:
+                from .w32_execution_history_v1 import carry_execution_history
+                projected_result = dict(provider_result)
+                carry_execution_history(
+                    current.get("resume_evidence", current.get("result")), projected_result
+                )
+                current.pop("resume_evidence", None)
+                current["result"] = projected_result
             current["error"] = None
             current["updated_at"] = _now()
             atomic_write_json(path, current)

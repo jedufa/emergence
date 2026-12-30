@@ -38,6 +38,15 @@ def test_legacy_v1_checkpoint_requires_explicit_trust_even_with_env_override(tmp
         checkpoint_load(str(ckpt))
 
 
+@pytest.mark.parametrize("flag", ["false", "true", 1, [True], object()])
+def test_legacy_loader_requires_literal_boolean_consent(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, flag,
+) -> None:
+    monkeypatch.setenv("EIEL_ALLOW_CHECKPOINT_V1", "1")
+    (tmp_path / "meta.json").write_text("{}", encoding="utf-8")
+    with pytest.raises(UntrustedCheckpointArtifactError):
+        checkpoint_load(str(tmp_path), trusted=flag)
+
 
 def test_v2_python_random_state_reads_portable_and_historical_primitive_rows() -> None:
     import pickle
@@ -70,3 +79,30 @@ def test_v2_python_random_state_rejects_non_state_legacy_rows() -> None:
             "schema_version": "python_random_state_v1",
             "pickle_hex": pickle.dumps({"not": "an MT state"}, protocol=5).hex(),
         }})
+
+
+@pytest.mark.parametrize("protocol", [4, 5])
+def test_v2_historical_rng_state_is_read_as_literals_only(protocol: int, monkeypatch: pytest.MonkeyPatch) -> None:
+    import pickle
+    import random
+
+    from simulation.checkpoint_bundle_v2 import CheckpointStrictError, _decode_python_random_state
+
+    rng = random.Random(900)
+    rng.gauss(0, 1)
+    state = rng.getstate()
+    data = pickle.dumps(state, protocol=protocol)
+    monkeypatch.setattr(pickle, "loads", lambda *_: pytest.fail("unpickler called"))
+
+    def decode(payload: bytes) -> tuple | None:
+        return _decode_python_random_state({"python_random_state_v1": {
+            "schema_version": "python_random_state_v1",
+            "pickle_hex": payload.hex(),
+        }})
+
+    assert decode(data) == state
+    for malformed in (data[:-1], data + b"\x00", data[:3] + bytes(8) + data[11:]):
+        with pytest.raises(CheckpointStrictError, match="invalid Python random state"):
+            decode(malformed)
+    with pytest.raises(CheckpointStrictError, match="invalid Python random state"):
+        _decode_python_random_state({"python_random_state_v1": None})

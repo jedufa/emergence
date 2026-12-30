@@ -183,7 +183,7 @@ __device__ __forceinline__ bool preflight_ordinary_birth_events_serial(
             ++event_count;
             continue;
         }
-        if (reason == 4 || (reason >= 7 && reason <= 11)) {
+        if (reason == 4 || (reason >= 7 && reason <= 12)) {
             continue;
         }
         status = kStatusInvalidSemantics;
@@ -211,7 +211,7 @@ __device__ __forceinline__ bool preflight_ordinary_birth_events_serial(
 // no failure path.
 //
 // Row order is decision order. Failed reasons 1..3 and 5..6 emit one failure
-// row, reason 4 and reasons 7..11 emit no row, and a successful decision emits mutation first
+// row, reason 4 and reasons 7..12 emit no row, and a successful decision emits mutation first
 // when present followed by its committed birth row.
 __device__ __forceinline__ void append_preflighted_ordinary_birth_events_serial(
     const FlatEventTapeColumns& columns,

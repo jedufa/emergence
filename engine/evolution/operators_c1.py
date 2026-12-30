@@ -431,6 +431,12 @@ def _choose_index(draw: float, n: int) -> int:
     return int(x)
 
 
+def _selection_residual(draw: float, n: int, index: int) -> float:
+    # Within each selector bin this residual spans [0, 1). It can drive a
+    # second parameter without replaying another parameter's uniform draw.
+    return min(1.0, max(0.0, float(draw) * n - index))
+
+
 def _set_result_reason(context: dict[str, Any], reason: str) -> None:
     context["result_reason"] = str(reason)
 
@@ -538,7 +544,7 @@ def _op_gate_drift(
     idx = pool[_choose_index(draws[0], len(pool))]
     delta = (float(draws[1]) - 0.5) * 0.40  # [-0.2, +0.2]
     c = dict(conns[idx])
-    w = float(c.get("weight", 1.0) or 1.0)
+    w = float(c.get("weight", 1.0))
     c["weight"] = canon_float(min(2.0, max(0.2, w + delta)), field="c1.gate_drift.weight")
     conns[idx] = c
     payload["connections"] = conns
@@ -626,13 +632,14 @@ def _op_edge_split_insertion(
         return payload, False
     cidx = _choose_index(draws[0], len(conns))
     target = dict(conns[cidx])
+    scale_draw = _selection_residual(draws[0], len(conns), cidx)
     existing_mod_ids = {str(m.get("module_id", "")) for m in modules}
     existing_conn_ids = {str(c.get("connection_id", "")) for c in conns}
     new_mid = _next_id(existing_mod_ids, "m")
     new_m = {
         "module_id": new_mid,
         "module_type": "generic",
-        "params": {"expression_scale": canon_float(0.8 + 0.4 * float(draws[1]), field="c1.split.expression_scale")},
+        "params": {"expression_scale": canon_float(0.8 + 0.4 * scale_draw, field="c1.split.expression_scale")},
         "io": {
             "inputs": [{"slot_id": "in", "value_type": "scalar"}],
             "outputs": [{"slot_id": "out", "value_type": "scalar"}],
@@ -759,15 +766,19 @@ def _op_promoter_expression_mutation(
     midx = _choose_index(draws[0], len(modules))
     m = deepcopy(modules[midx])
     params = deepcopy(dict(m.get("params", {})))
-    params["expression_scale"] = canon_float(0.5 + float(draws[1]), field="c1.promoter.expression_scale")  # [0.5, 1.5]
     is_gated = str(params.get("live_operator", "")) == GATED_OPERATOR
-    if str(m.get("module_type", "")) == "generic" and not is_gated:
-        # Reuse the existing fixed two-draw promoter budget. The shared draw
-        # deterministically parameterizes the bounded ESCAP-3 operator without
-        # adding a scheduler bucket or changing RNG consumption.
+    changes_live_parameter = str(m.get("module_type", "")) == "generic" and not is_gated
+    # A scale-only event has no second parameter to decorrelate. Preserve
+    # the existing draw mapping for gated and non-generic modules.
+    scale_draw = (
+        _selection_residual(draws[0], len(modules), midx)
+        if changes_live_parameter else float(draws[1])
+    )
+    params["expression_scale"] = canon_float(0.5 + scale_draw, field="c1.promoter.expression_scale")
+    if changes_live_parameter:
         x = float(draws[1])
         params["live_operator"] = "bounded_scalar_integrator_v1"
-        # Draw 0 chooses the module. Draw 1 is split into a parameter selector
+        # Draw 0 chooses the module and scale. Draw 1 gives a parameter selector
         # and within-bin magnitude, so repeated promoter events can vary the
         # three live parameters independently without increasing RNG cost.
         field_index = min(2, int(x * 3.0))

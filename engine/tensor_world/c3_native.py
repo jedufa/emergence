@@ -11,12 +11,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from hashlib import sha256
-import math
 from pathlib import Path
 from typing import Final, Mapping, Any
 
 import torch
 from torch.utils.cpp_extension import load
+
+from engine.env.wdl_dropout import project_cue
 
 from .c2_backend import TensorWorldC2ConfigV1
 from .c3_contract import (
@@ -505,23 +506,12 @@ def c3_observation_cpu_oracle_v1(
             return 0.0
         return min(1.0, max(0.0, value / maximum))
 
-    def cue_value(value: float, base_seed: int, y: int, x: int) -> float:
-        cue = min(1.0, max(0.0, value)) if math.isfinite(value) else 0.0
-        dropout = min(1.0, max(0.0, float(config.wdl_dropout_rate)))
-        if dropout <= 0.0:
-            return cue
-        if dropout >= 1.0:
-            return 0.0
-        mixed = (
-            y * 1_103_515_245
-            + x * 12_345
-            + (int(base_seed) & 0xFFFF_FFFF)
-            + 0x9E37_79B9
-        ) & 0xFFFF_FFFF
-        return cue if mixed / 4_294_967_296.0 >= dropout else 0.0
-
     for world in range(bundle.batch):
-        base_seed = int(bundle.base.wdl.base_seed[world])
+        visible = project_cue(
+            bundle.base.wdl.cue[world].numpy(),
+            config.wdl_dropout_rate,
+            int(bundle.base.wdl.base_seed[world]),
+        )
         for slot in range(bundle.capacity):
             if not bool(core.agents.alive[world, slot]):
                 continue
@@ -550,7 +540,7 @@ def c3_observation_cpu_oracle_v1(
                                 else safe_norm(float(core.world.density[grid_index]), density_denom)
                             ),
                             min(1.0, max(0.0, float(core.world.movement_cost[grid_index]) / 4.0)),
-                            cue_value(float(bundle.base.wdl.cue[grid_index]), base_seed, y, x),
+                            float(visible[y, x]),
                         ]
                     for channel, value in enumerate(values):
                         output[world, slot, channel * 9 + offset] = value

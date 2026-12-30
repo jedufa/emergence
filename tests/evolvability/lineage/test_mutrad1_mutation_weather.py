@@ -210,3 +210,52 @@ def test_birth_event_rows_include_weather_metadata_and_summary(tmp_path) -> None
     assert summary["parent_child_genome_distance_mean_weather_on"] == pytest.approx(0.03)
     assert summary["prediction_field_delta_events_weather_on"] == 1
     assert summary["module_gate_delta_events_weather_on"] == 0
+
+
+@pytest.mark.parametrize("scale_probability", [True, False])
+@pytest.mark.parametrize("fixed,expected", [(1.0, 6.0), (3.0, 3.0)])
+def test_count_multiplier_uses_active_pulse_only_when_requested(
+    scale_probability: bool, fixed: float, expected: float
+) -> None:
+    cfg = _cfg()
+    cfg.mutation_weather_enabled = True
+    cfg.mutation_weather_fixed_scalar_multiplier = fixed
+    cfg.mutation_weather_max_scalar_multiplier = 6.0
+    cfg.mutation_weather_apply_to_mutation_probability = scale_probability
+    cfg._mutation_weather_fixture_generations = (7,)
+    state = mutation_weather_state(cfg, 7)
+    assert state.scalar_multiplier == expected
+    assert state.count_multiplier == (expected if scale_probability else 1.0)
+
+
+@pytest.mark.parametrize("addressed", [True, False])
+def test_diploid_scalar_probability_pulse_reuses_unchanged_tape(addressed: bool) -> None:
+    from evolution.diploid_inheritance_v1 import assemble_diploid_child
+    from engine.tensor_world.c5_rngv2_fullroute import assemble_diploid_child_from_v2_v1
+
+    parent = _genome(mutation_rate=0.2)
+
+    def cross(multiplier: float):
+        kwargs = dict(
+            mutation_enabled=True,
+            resource_handling_enabled=True,
+            mutation_probability_multiplier=multiplier,
+        )
+        if addressed:
+            return assemble_diploid_child_from_v2_v1(
+                parent, parent, world_uid=0, absolute_tick=6, subject_uid=3, **kwargs
+            )[2]
+        return assemble_diploid_child(parent, parent, random.Random(37), **kwargs)[2]
+
+    plain = cross(1.0)
+    pulse = cross(5.0)
+    assert plain["meiosis"] == pulse["meiosis"]
+    assert plain["mutation"]["semantic_draw_count"] == pulse["mutation"]["semantic_draw_count"]
+    changes = []
+    for original, activated in zip(plain["mutation"]["events"], pulse["mutation"]["events"], strict=True):
+        if original["locus_id"] == "mutation_rate" or not original["operator_enabled"]:
+            assert original == activated
+        else:
+            assert original["selected_homolog"] == activated["selected_homolog"]
+            changes.append(original["delta"] != activated["delta"])
+    assert any(changes)

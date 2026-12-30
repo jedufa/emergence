@@ -210,7 +210,7 @@ def _tensor_bytes(tensor: torch.Tensor) -> bytes:
     tensor = tensor.detach().contiguous()
     if tensor.dtype is torch.bool:
         return tensor.to(torch.uint8).numpy().tobytes()
-    return tensor.numpy().tobytes()
+    return _tensor_raw_view(tensor).tobytes()
 
 
 class _TwoSlabPool:
@@ -247,7 +247,9 @@ class _ChunkSink:
 
     def write(self, value: bytes | bytearray | memoryview) -> int:
         raw = bytes(value)
-        self.stream.write(raw)
+        written = self.stream.write(raw)
+        if type(written) is not int or written != len(raw):
+            raise ACSNativeCheckpointError("checkpoint slab short write")
         self.digest.update(raw)
         self.chunks.append(
             {
@@ -359,6 +361,10 @@ class NativeCaptureGroupSession:
             raise ACSNativeCheckpointError("native capture group start is invalid")
         if type(cuda) is not bool or type(require_native_extension) is not bool:
             raise ACSNativeCheckpointError("native capture group flags are invalid")
+        if type(chunk_bytes) is not int or not 0 < chunk_bytes <= MAX_CHUNK_BYTES:
+            raise ACSNativeCheckpointError("invalid native capture chunk_bytes")
+        if len(set(cell_ids)) != len(cell_ids):
+            raise ACSNativeCheckpointError("duplicate native capture cell id")
         self.cell_ids = tuple(cell_ids)
         self.group_start = group_start
         self.group_end = group_start + len(self.cell_ids)
@@ -473,6 +479,10 @@ class NativeCaptureGroupSession:
                 f"native capture group is cancelled: {self.cancel_reason}"
             )
         try:
+            if tensor.device.type == "cuda":
+                if self._stream is None or tensor.device != self._stream.device:
+                    raise ACSNativeCheckpointError("CUDA source does not match the capture stream")
+                self._stream.wait_stream(torch.cuda.current_stream(tensor.device))
             if self._native_pool is not None:
                 if self._stream is not None:
                     with torch.cuda.stream(self._stream):
@@ -513,7 +523,7 @@ class NativeCaptureGroupSession:
                 }
             )
             return int(count)
-        except Exception:
+        except BaseException:
             self.cancel("checkpoint_field_copy_failed")
             raise
 
@@ -521,22 +531,26 @@ class NativeCaptureGroupSession:
     def end_cell(self) -> dict[str, Any]:
         if self._current_cell is None:
             raise ACSNativeCheckpointError("native capture group cell is not open")
-        row = self._current_cell
-        if self._stream is not None:
-            end_event = torch.cuda.Event(enable_timing=True)
-            with torch.cuda.stream(self._stream):
-                end_event.record(self._stream)
-            self._stream.synchronize()
-            row["owner_boundary_event_elapsed_ms"] = float(
-                row["owner_boundary_event"].elapsed_time(end_event)
-            )
-            row.pop("owner_boundary_event", None)
-            row["dedicated_stream_id"] = self.dedicated_stream_id
-        row["capture_completed_host_ns"] = time.perf_counter_ns()
-        row["status"] = "complete"
-        self._cells.append(row)
-        self._current_cell = None
-        return dict(row)
+        try:
+            row = self._current_cell
+            if self._stream is not None:
+                end_event = torch.cuda.Event(enable_timing=True)
+                with torch.cuda.stream(self._stream):
+                    end_event.record(self._stream)
+                self._stream.synchronize()
+                row["owner_boundary_event_elapsed_ms"] = float(
+                    row["owner_boundary_event"].elapsed_time(end_event)
+                )
+                row.pop("owner_boundary_event", None)
+                row["dedicated_stream_id"] = self.dedicated_stream_id
+            row["capture_completed_host_ns"] = time.perf_counter_ns()
+            row["status"] = "complete"
+            self._cells.append(row)
+            self._current_cell = None
+            return dict(row)
+        except BaseException:
+            self.cancel("checkpoint_capture_completion_failed")
+            raise
 
     def cancel(self, reason: str) -> None:
         if self.cancelled:
@@ -648,7 +662,7 @@ def _iter_tensor_chunks(
     byte_view = (
         _tensor_raw_view(source)
         if source.device.type == "cpu"
-        else source.view(torch.uint8).reshape(-1)
+        else source.reshape(-1).view(torch.uint8)
     )
     for offset in range(0, total_bytes, chunk_bytes):
         length = min(chunk_bytes, total_bytes - offset)
@@ -656,8 +670,9 @@ def _iter_tensor_chunks(
         if source.device.type == "cuda":
             if not isinstance(slab, torch.Tensor):
                 raise ACSNativeCheckpointError("CUDA checkpoint staging slab is not pinned")
-            slab[:length].copy_(byte_view[offset : offset + length], non_blocking=True)
-            torch.cuda.current_stream(source.device).synchronize()
+            # The Python fallback yields immediately and cannot overlap a
+            # second transfer. Complete the copy before exposing the slab.
+            slab[:length].copy_(byte_view[offset : offset + length], non_blocking=False)
             yield slab[:length].numpy().tobytes()
         elif isinstance(slab, bytearray):
             slab[:length] = byte_view[offset : offset + length].tobytes()
@@ -985,6 +1000,8 @@ def write_acs_native_streamed_checkpoint(
         NativeCaptureGroupSession,
     ):
         raise ACSNativeCheckpointError("native capture session has the wrong type")
+    if native_capture_session is not None and native_capture_session.chunk_bytes != chunk_bytes:
+        raise ACSNativeCheckpointError("native capture session chunk_bytes mismatch")
     if native_capture_session is not None and (
         native_capture_session.cuda != cuda_fields
         and cuda_fields
@@ -1011,7 +1028,8 @@ def write_acs_native_streamed_checkpoint(
             native_capture_session.binding_payload()
         )
     slab_pool = (
-        None if native_copy is not None else _TwoSlabPool(chunk_bytes, cuda=cuda_fields)
+        _TwoSlabPool(chunk_bytes, cuda=cuda_fields)
+        if native_copy is None and native_capture_session is None else None
     )
     payload_temporary = target.with_name(
         f".{target.name}.{os.getpid()}.{uuid4().hex}.payload.tmp"
@@ -1088,62 +1106,75 @@ def write_acs_native_streamed_checkpoint(
                 )
             payload_stream.flush()
             os.fsync(payload_stream.fileno())
-    except Exception:
-        if native_capture_session is not None:
-            native_capture_session.cancel("checkpoint_payload_write_failed")
-        payload_temporary.unlink(missing_ok=True)
-        raise
 
-    payload_bytes = payload_offset
-    header = {
-        "schema_version": SCHEMA_VERSION,
-        "format_version": FORMAT_VERSION,
-        "endianness": "little",
-        "batch_id": batch_id,
-        "cell_id": cell_id,
-        "generation": int(generation),
-        "tick": int(tick),
-        "absolute_next_tick": absolute_next_tick,
-        "segment_ordinal": int(segment_ordinal),
-        "source_projection_sha256": source_projection_sha256,
-        "metadata": metadata_payload,
-        "field_order": [row["field"] for row in field_rows],
-        "fields": field_rows,
-        "cell_index": [
-            {
-                "cell_id": cell_id,
-                "field_start": field_rows[0]["offset"] if field_rows else 0,
-                "field_end": payload_offset,
-            }
-        ],
-        "chunk_bytes": int(chunk_bytes),
-        "chunk_count": chunk_count,
-        "payload_bytes": payload_bytes,
-        "dtype_registry": dict(sorted(_DTYPE_CODE.items(), key=lambda row: row[1])),
-    }
-    header_bytes = _canonical_json(header)
-    if len(header_bytes) > MAX_HEADER_BYTES:
-        payload_temporary.unlink(missing_ok=True)
-        raise ACSNativeCheckpointError("native checkpoint header exceeds the bound")
-    payload_sha256 = _hash_file(payload_temporary)
-    content_prefix = _prefix(header_bytes=len(header_bytes), payload_bytes=payload_bytes, footer_bytes=0)
-    # Footer size is part of the fixed prefix.  Iterate once to resolve it
-    # without introducing a self-referential digest.
-    footer = _footer_without_digest(
-        content_sha256=_hash_prefix_and_file(content_prefix + header_bytes, payload_temporary),
-        header_sha256=_sha256(header_bytes),
-        payload_sha256=payload_sha256,
-        cell_id=cell_id,
-        source_projection_sha256=source_projection_sha256,
-    )
-    footer["artifact_sha256"] = "0" * 64
-    footer_bytes = _canonical_json(footer)
-    for _ in range(3):
-        prefix = _prefix(
-            header_bytes=len(header_bytes),
-            payload_bytes=payload_bytes,
-            footer_bytes=len(footer_bytes),
+        payload_bytes = payload_offset
+        header = {
+            "schema_version": SCHEMA_VERSION,
+            "format_version": FORMAT_VERSION,
+            "endianness": "little",
+            "batch_id": batch_id,
+            "cell_id": cell_id,
+            "generation": int(generation),
+            "tick": int(tick),
+            "absolute_next_tick": absolute_next_tick,
+            "segment_ordinal": int(segment_ordinal),
+            "source_projection_sha256": source_projection_sha256,
+            "metadata": metadata_payload,
+            "field_order": [row["field"] for row in field_rows],
+            "fields": field_rows,
+            "cell_index": [
+                {
+                    "cell_id": cell_id,
+                    "field_start": field_rows[0]["offset"] if field_rows else 0,
+                    "field_end": payload_offset,
+                }
+            ],
+            "chunk_bytes": int(chunk_bytes),
+            "chunk_count": chunk_count,
+            "payload_bytes": payload_bytes,
+            "dtype_registry": dict(sorted(_DTYPE_CODE.items(), key=lambda row: row[1])),
+        }
+        header_bytes = _canonical_json(header)
+        if len(header_bytes) > MAX_HEADER_BYTES:
+            raise ACSNativeCheckpointError("native checkpoint header exceeds the bound")
+        payload_sha256 = _hash_file(payload_temporary)
+        content_prefix = _prefix(header_bytes=len(header_bytes), payload_bytes=payload_bytes, footer_bytes=0)
+        # Footer size is part of the fixed prefix.  Iterate once to resolve it
+        # without introducing a self-referential digest.
+        footer = _footer_without_digest(
+            content_sha256=_hash_prefix_and_file(content_prefix + header_bytes, payload_temporary),
+            header_sha256=_sha256(header_bytes),
+            payload_sha256=payload_sha256,
+            cell_id=cell_id,
+            source_projection_sha256=source_projection_sha256,
         )
+        footer["artifact_sha256"] = "0" * 64
+        footer_bytes = _canonical_json(footer)
+        for _ in range(3):
+            prefix = _prefix(
+                header_bytes=len(header_bytes),
+                payload_bytes=payload_bytes,
+                footer_bytes=len(footer_bytes),
+            )
+            footer = _footer_without_digest(
+                content_sha256=_hash_prefix_and_file(prefix + header_bytes, payload_temporary),
+                header_sha256=_sha256(header_bytes),
+                payload_sha256=payload_sha256,
+                cell_id=cell_id,
+                source_projection_sha256=source_projection_sha256,
+            )
+            footer["artifact_sha256"] = _artifact_digest_file(
+                prefix, header_bytes, payload_temporary, footer
+            )
+            next_footer_bytes = _canonical_json(footer)
+            if len(next_footer_bytes) == len(footer_bytes):
+                footer_bytes = next_footer_bytes
+                break
+            footer_bytes = next_footer_bytes
+        prefix = _prefix(
+            header_bytes=len(header_bytes), payload_bytes=payload_bytes, footer_bytes=len(footer_bytes)
+        )
+        # Recompute after the final prefix/length is known.
         footer = _footer_without_digest(
             content_sha256=_hash_prefix_and_file(prefix + header_bytes, payload_temporary),
             header_sha256=_sha256(header_bytes),
@@ -1154,33 +1185,18 @@ def write_acs_native_streamed_checkpoint(
         footer["artifact_sha256"] = _artifact_digest_file(
             prefix, header_bytes, payload_temporary, footer
         )
-        next_footer_bytes = _canonical_json(footer)
-        if len(next_footer_bytes) == len(footer_bytes):
-            footer_bytes = next_footer_bytes
-            break
-        footer_bytes = next_footer_bytes
-    prefix = _prefix(
-        header_bytes=len(header_bytes), payload_bytes=payload_bytes, footer_bytes=len(footer_bytes)
-    )
-    # Recompute after the final prefix/length is known.
-    footer = _footer_without_digest(
-        content_sha256=_hash_prefix_and_file(prefix + header_bytes, payload_temporary),
-        header_sha256=_sha256(header_bytes),
-        payload_sha256=payload_sha256,
-        cell_id=cell_id,
-        source_projection_sha256=source_projection_sha256,
-    )
-    footer["artifact_sha256"] = _artifact_digest_file(
-        prefix, header_bytes, payload_temporary, footer
-    )
-    footer_bytes = _canonical_json(footer)
-    if len(footer_bytes) != PREFIX.unpack(prefix)[5]:
-        raise ACSNativeCheckpointError("native checkpoint footer length did not converge")
-    if len(footer_bytes) > MAX_FOOTER_BYTES:
-        payload_temporary.unlink(missing_ok=True)
-        raise ACSNativeCheckpointError("native checkpoint footer exceeds the bound")
+        footer_bytes = _canonical_json(footer)
+        if len(footer_bytes) != PREFIX.unpack(prefix)[5]:
+            raise ACSNativeCheckpointError("native checkpoint footer length did not converge")
+        if len(footer_bytes) > MAX_FOOTER_BYTES:
+            raise ACSNativeCheckpointError("native checkpoint footer exceeds the bound")
 
-    temporary = target.with_name(f".{target.name}.{os.getpid()}.{uuid4().hex}.tmp")
+        temporary = target.with_name(f".{target.name}.{os.getpid()}.{uuid4().hex}.tmp")
+    except BaseException:
+        if native_capture_session is not None:
+            native_capture_session.cancel("checkpoint_payload_write_failed")
+        payload_temporary.unlink(missing_ok=True)
+        raise
     try:
         with temporary.open("xb") as stream:
             stream.write(prefix)
@@ -1205,13 +1221,12 @@ def write_acs_native_streamed_checkpoint(
                 os.fsync(directory_fd)
             finally:
                 os.close(directory_fd)
-    except Exception:
+        capture_cell = native_capture_session.end_cell() if native_capture_session is not None else None
+    except BaseException:
         if native_capture_session is not None:
             native_capture_session.cancel("checkpoint_publication_failed")
-        temporary.unlink(missing_ok=True)
-        payload_temporary.unlink(missing_ok=True)
         raise
-    else:
+    finally:
         temporary.unlink(missing_ok=True)
         payload_temporary.unlink(missing_ok=True)
     if native_receipt is not None:
@@ -1240,9 +1255,7 @@ def write_acs_native_streamed_checkpoint(
             native_receipt["native_capture_group"] = (
                 native_capture_session.binding_payload()
             )
-            native_receipt["native_capture_cell"] = native_capture_session.end_cell()
-    elif native_capture_session is not None:
-        native_capture_session.end_cell()
+            native_receipt["native_capture_cell"] = capture_cell
     if performance_telemetry is not None:
         performance_telemetry.update(
             {

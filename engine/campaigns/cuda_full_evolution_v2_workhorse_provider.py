@@ -2308,15 +2308,21 @@ def _validate_science_founder_default_controls_v1(
                 "Workhorse science founder control binding is invalid"
             )
         control_id = raw.get("control_id")
-        if control_id in expected:
-            if control_id in observed:
-                raise CampaignProviderError(
-                    "Workhorse science founder duplicates an Expedition control"
-                )
-            observed[str(control_id)] = raw
+        if control_id == "environment.resource_multiplier":
+            control_id = "environment.resource.multiplier"
+        if type(control_id) is not str or control_id not in expected:
+            raise CampaignProviderError(
+                "unsupported regular Workhorse founder control"
+            )
+        if control_id in observed:
+            raise CampaignProviderError(
+                "Workhorse science founder duplicates an Expedition control"
+            )
+        observed[control_id] = raw
     for control_id, raw in observed.items():
         if (
-            raw.get("resolved_value") != expected[control_id]
+            type(raw.get("resolved_value")) not in (int, float)
+            or raw.get("resolved_value") != expected[control_id]
             or raw.get("schedule") != {"kind": "static"}
         ):
             raise CampaignProviderError(

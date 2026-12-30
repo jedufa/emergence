@@ -16,6 +16,46 @@ constexpr unsigned kDelayCharge = 2u;
 constexpr unsigned kPatchGrowth = 4u;
 constexpr unsigned kAll = kMutationTarget | kDelayCharge | kPatchGrowth;
 
+// Epoch 5 simulation-only addressing. Retain all 64 bits of each
+// component and reserve the first two counter words for the subject.
+constexpr std::uint64_t kRngEpoch = 5;
+
+EIEL_EFFECT_HD constexpr std::uint64_t splitmix64(std::uint64_t value) {
+    value += 0x9e3779b97f4a7c15ULL;
+    value = (value ^ (value >> 30)) * 0xbf58476d1ce4e5b9ULL;
+    value = (value ^ (value >> 27)) * 0x94d049bb133111ebULL;
+    return value ^ (value >> 31);
+}
+
+EIEL_EFFECT_HD constexpr std::uint64_t tick_key(
+    std::uint64_t seed, std::uint64_t world_uid, std::uint64_t absolute_tick
+) {
+    const auto seeded = splitmix64(seed ^ splitmix64(kRngEpoch << 32));
+    return splitmix64(absolute_tick ^ splitmix64(world_uid ^ seeded));
+}
+
+EIEL_EFFECT_HD constexpr std::uint64_t address(
+    std::uint64_t domain, std::uint64_t operation, std::uint64_t draw
+) {
+    return domain ^ splitmix64(draw ^ splitmix64(operation));
+}
+
+// All committed frontiers are representable without wrapping.
+EIEL_EFFECT_HD constexpr bool fits_u64(std::uint64_t next, std::uint64_t amount) {
+    return amount <= UINT64_MAX - next;
+}
+
+// Revision 5 uses both corrections for ordinary execution (mask zero).
+// A nonzero research mask remains an explicit ablation of all omitted laws.
+constexpr unsigned kDefault = kDelayCharge | kPatchGrowth;
+EIEL_EFFECT_HD constexpr unsigned effective_mask(unsigned requested) {
+    return requested ? requested : kDefault;
+}
+
+EIEL_EFFECT_HD constexpr int ordinary_locus(std::uint32_t draw, unsigned threshold) {
+    return (draw & 0xffffu) < threshold ? static_cast<int>((draw >> 16u) & 31u) : -1;
+}
+
 // Preserve the expected fractional effect even when the signal is below one.
 // Requires a fresh draw for this effect. Exact multiples never round up.
 EIEL_EFFECT_HD constexpr unsigned round_q16(std::uint64_t value, std::uint32_t draw) {

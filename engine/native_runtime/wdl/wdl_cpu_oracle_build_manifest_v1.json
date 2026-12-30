@@ -16,11 +16,11 @@
   "toolchain": {
     "compiler": {
       "executable": "g++",
-      "identity": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0"
+      "identity": "g++ (Debian 14.2.0-19) 14.2.0"
     },
     "archiver": {
       "executable": "ar",
-      "identity": "GNU ar (GNU Binutils for Ubuntu) 2.46",
+      "identity": "GNU ar (GNU Binutils for Debian) 2.44",
       "deterministic_mode": true
     }
   },
@@ -30,8 +30,12 @@
       "sha256": "d30ef271f6329f9a03c69d0791bf64b986f5b2f0ded71c7b92394e199a195b27"
     },
     {
+      "path": "engine/native_runtime/wdl/wdl_numeric.hpp",
+      "sha256": "b375e754b7b7ae62c1465c0277e7c597401a46d681ef6532d10cc949c79cd5e7"
+    },
+    {
       "path": "engine/native_runtime/wdl/wdl_native_contract.cpp",
-      "sha256": "8d149abbec0c5f1318c4f41369c41205593ac773391af77856dac73bf82a68b7"
+      "sha256": "d887fa4be42f15ae1f697b264e65ea19cef0e2c516734d034252fa606d8e65ef"
     }
   ],
   "abi_layout": {
@@ -81,8 +85,8 @@
     "kind": "deterministic_static_library",
     "file_name": "libeiel_wdl_native_contract_v1.a",
     "object_name": "wdl_native_contract.o",
-    "size_bytes": 20174,
-    "sha256": "e5d76eeec8000ea681107d9aec6f7010dcbfc3009edc884ea0e3c94eca622f0b"
+    "size_bytes": 18822,
+    "sha256": "9e50fb65e564672acd6de4da34ad2837256637a973f92d77ded5736c77edb02e"
   },
   "qualification": {
     "scope": "CPU oracle contract only",

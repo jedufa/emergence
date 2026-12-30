@@ -66,6 +66,8 @@ def validate_founder_spatial_config(*, population_size: int, env_cfg: Any, sim_c
         raise ValueError(f"population_size must be positive for founder spatial separation, got {pop_n}")
     if width <= 0 or height <= 0:
         raise ValueError(f"env width/height must be positive, got width={width} height={height}")
+    if pop_n > width * height:
+        raise ValueError("founder population exceeds available grid cells")
     if group_count < 0:
         raise ValueError(f"lineage_founder_spatial_group_count must be >= 0, got {group_count}")
     if group_count > pop_n:
@@ -218,16 +220,20 @@ def _patch_basin_anchors(env: Any, width: int, height: int, count: int) -> list[
     return anchors
 
 
-def _spiral_offsets(limit: int) -> list[tuple[int, int]]:
-    offsets = [(0, 0)]
-    radius = 1
-    while len(offsets) < limit:
-        for dy in range(-radius, radius + 1):
-            for dx in range(-radius, radius + 1):
-                if max(abs(dy), abs(dx)) == radius:
-                    offsets.append((dy, dx))
-        radius += 1
-    return offsets
+def _spiral_sites(
+    anchor: tuple[int, int], width: int, height: int
+) -> Iterable[tuple[int, int]]:
+    """Visit clipped Chebyshev rings in row-major order, including edges."""
+    ay, ax = anchor
+    for radius in range(max(ay, ax, height - 1 - ay, width - 1 - ax) + 1):
+        for y in range(max(0, ay - radius), min(height, ay + radius + 1)):
+            if abs(y - ay) == radius:
+                for x in range(max(0, ax - radius), min(width, ax + radius + 1)):
+                    yield y, x
+            else:
+                for x in (ax - radius, ax + radius):
+                    if 0 <= x < width:
+                        yield y, x
 
 
 def _place_group(
@@ -239,16 +245,9 @@ def _place_group(
     height: int,
 ) -> dict[int, tuple[int, int]]:
     out: dict[int, tuple[int, int]] = {}
-    offsets = _spiral_offsets(width * height)
-    ay, ax = anchor
+    sites = (site for site in _spiral_sites(anchor, width, height) if site not in occupied)
     for agent in sorted(agents, key=_agent_id):
-        placed = None
-        for dy, dx in offsets:
-            y = ay + dy
-            x = ax + dx
-            if 0 <= y < height and 0 <= x < width and (y, x) not in occupied:
-                placed = (int(y), int(x))
-                break
+        placed = next(sites, None)
         if placed is None:
             raise RuntimeError("lineage founder spatial separation could not place all founders: no empty cells")
         occupied.add(placed)
@@ -269,6 +268,8 @@ def build_founder_spatial_plan(*, agents: Iterable[Any], env_cfg: Any, sim_cfg: 
     configured_group_count = _as_int(getattr(sim_cfg, "lineage_founder_spatial_group_count", 0), 0)
     min_distance = _as_int(getattr(sim_cfg, "lineage_founder_spatial_min_distance", 0), 0)
     use_patch_basins = _as_bool(getattr(sim_cfg, "lineage_founder_spatial_use_patch_basins", False))
+    if len({_agent_id(agent) for agent in agents_sorted}) != len(agents_sorted):
+        raise ValueError("founder placement requires unique agent identifiers")
     groups = _groups(agents_sorted, configured_group_count)
 
     if mode == "none":
@@ -288,7 +289,7 @@ def build_founder_spatial_plan(*, agents: Iterable[Any], env_cfg: Any, sim_cfg: 
     agent_spatial_group: dict[int, str] = {}
     agent_basin: dict[int, str] = {}
     group_records: list[dict[str, Any]] = []
-    for idx, ((lineage_id, members), anchor) in enumerate(zip(groups, anchors), start=1):
+    for idx, ((lineage_id, members), anchor) in enumerate(zip(groups, anchors, strict=True), start=1):
         group_positions = _place_group(anchor=anchor, agents=members, occupied=occupied, width=width, height=height)
         agent_positions.update(group_positions)
         ys = [pos[0] for pos in group_positions.values()]

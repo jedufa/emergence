@@ -15,6 +15,8 @@ from typing import Any, Sequence
 
 import numpy as np
 
+from perf.cxxcore2_state_backend import _retire_rows
+
 from perf.cxxcore5_tick_island_layout_cache import (
     TickIslandLayoutCacheInputs,
     compare_runner_backend_states,
@@ -213,14 +215,17 @@ def run_resident_python_reference(
     moved_mask = np.zeros((n,), dtype=bool)
     cost_total = np.zeros((n,), dtype=np.float32)
     died = np.zeros((n,), dtype=bool)
+    _retire_rows(died, energy, health, ids, pos_y, pos_x, occ)
     sparse_ticks: list[int] = []
     sparse_summaries: list[np.ndarray] = []
     interval = int(cfg.sparse_interval or 0)
 
     for tick in range(int(state.actions_by_tick.shape[0])):
         actions = state.actions_by_tick[tick]
-        costs = np.empty((n,), dtype=np.float32)
+        costs = np.zeros((n,), dtype=np.float32)
         for src in order.tolist():
+            if died[src]:
+                continue
             action = int(actions[src])
             cost = float(env_cfg.move_cost) * float(state.move_cost_mults[src])
             if action == 4:
@@ -236,6 +241,8 @@ def run_resident_python_reference(
             costs[src] = np.float32(cost)
         food_gained = np.zeros((n,), dtype=np.float32)
         for src in order.tolist():
+            if died[src]:
+                continue
             action = int(actions[src])
             aid = int(ids[src])
             y = int(pos_y[aid])
@@ -254,12 +261,15 @@ def run_resident_python_reference(
                 grid[y, x] = np.int8(0)
                 food_gained[src] = np.float32(float(env_cfg.food_energy) * float(state.juvenile_harvest_mults[src]))
         tick_cost = state.cost_scalars_by_tick[tick].astype(np.float32, copy=False)
+        tick_cost = np.where(died, np.float32(0.0), tick_cost)
         cost_total = np.ascontiguousarray(cost_total + tick_cost)
         food_gained_total = np.ascontiguousarray(food_gained_total + food_gained)
+        before = energy
         energy = energy - costs + food_gained - tick_cost
         energy = np.minimum(energy, np.float32(float(env_cfg.max_energy)))
         energy = np.maximum(energy, np.float32(0.0)).astype(np.float32, copy=False)
-        died = ((energy <= 0.0) | (health <= 0.0)).astype(bool, copy=False)
+        energy[died] = before[died]
+        _retire_rows(died, energy, health, ids, pos_y, pos_x, occ)
         if interval > 0 and ((tick + 1) % interval == 0 or (tick + 1) == int(state.actions_by_tick.shape[0])):
             sparse_ticks.append(tick + 1)
             sparse_summaries.append(_summary_array(ids=ids, energy=energy, died=died, pos_y=pos_y, pos_x=pos_x, grid=grid, cost_total=cost_total))
@@ -285,7 +295,7 @@ def run_resident_python_reference(
         agent_grid=np.ascontiguousarray(occ),
         food_gained=np.ascontiguousarray(food_gained_total),
         moved_mask=np.ascontiguousarray(moved_mask),
-        views_dirty=bool(np.any(moved_mask) or np.any(food_gained_total > 0.0)),
+        views_dirty=bool(np.any(died) or np.any(moved_mask) or np.any(food_gained_total > 0.0)),
         sparse_ticks=np.ascontiguousarray(sparse_ticks, dtype=np.int32),
         sparse_summaries=np.ascontiguousarray(np.vstack(sparse_summaries).astype(np.float64)) if sparse_summaries else np.empty((0, len(SUMMARY_NAMES)), dtype=np.float64),
         final_summary=final_summary,

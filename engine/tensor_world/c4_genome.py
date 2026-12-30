@@ -45,8 +45,9 @@ class _CpythonCursor:
                 self.words[index - 227] ^ (y >> 1) ^ (matrix_a if y & 1 else 0)
             ) & 0xFFFFFFFF
         y = (self.words[623] & upper) | (self.words[0] & lower)
+        # The wrapped terminal row uses MT's M - 1, just like CPython.
         self.words[623] = (
-            self.words[397] ^ (y >> 1) ^ (matrix_a if y & 1 else 0)
+            self.words[396] ^ (y >> 1) ^ (matrix_a if y & 1 else 0)
         ) & 0xFFFFFFFF
         self.index = 0
 

@@ -36,3 +36,44 @@ def test_late_failure_is_atomic_and_replay_matches() -> None:
     assert again.words == first.words
     assert again.z0_bits == first.z0_bits
     assert again.accepted_ordinal == first.accepted_ordinal
+
+
+def test_checkpoint_rejects_missing_invented_and_coerced_fields() -> None:
+    import pytest
+
+    valid = dict(world_uids=(4,), absolute_tick=8, next_entity_uid=(1,))
+    payload = capture_checkpoint(**valid).to_dict()
+    for key in payload:
+        partial = payload.copy()
+        del partial[key]
+        with pytest.raises(ValueError):
+            restore_checkpoint(partial)
+    for extra in ("mt19937", "future_tape", "philox_state", "gaussian_cache"):
+        with pytest.raises(ValueError):
+            restore_checkpoint({**payload, extra: []})
+    for key, bad in (
+        ("world_uids", (True,)), ("world_uids", (1 << 32,)),
+        ("absolute_tick", 8.5), ("absolute_tick", True), ("absolute_tick", 1 << 48),
+        ("next_entity_uid", (0,)), ("next_entity_uid", (True,)),
+        ("semantic_epoch", True), ("rng_namespace_key64", -1),
+        ("config_digest", "x" * 64),
+    ):
+        with pytest.raises(ValueError):
+            capture_checkpoint(**{**valid, key: bad})
+        with pytest.raises(ValueError):
+            restore_checkpoint({**payload, key: bad})
+    with pytest.raises(ValueError):
+        restore_checkpoint({**payload, "world_uids": [1, 1], "next_entity_uid": [1, 1]})
+    with pytest.raises(ValueError):
+        restore_checkpoint({**payload, "world_uids": [], "next_entity_uid": []})
+
+
+def test_invalid_frontier_never_publishes_successful_draws() -> None:
+    import pytest
+
+    tx = Transaction(PrototypeOracle(), world_uids=(0,), absolute_tick=3, next_entity_uid=(2,))
+    tx.draw(EventAddress(0, 0x0331, 2, 3, 1))
+    tx.absolute_tick = 1 << 48
+    with pytest.raises(ValueError):
+        tx.commit()
+    assert tx.published is None

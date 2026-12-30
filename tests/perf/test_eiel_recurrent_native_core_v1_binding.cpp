@@ -226,6 +226,47 @@ modular::ModuleRecord make_integrator(const std::uint64_t instance, const std::u
     return module;
 }
 
+py::dict modular_boundaries() {
+    modular::FixedEnvelope envelope{};
+    modular::initialize_empty(&envelope, modular::CapacityProfile::kLegacy12x32);
+    auto require = [](modular::Status status) {
+        if (status != modular::Status::kOk) throw py::value_error("invalid test envelope");
+    };
+    std::uint16_t slot = 99;
+    auto first = make_integrator(1, 100);
+    first.output_bindings[0].gain = -1.0F;
+    first.input_binding_count = 2;
+    first.input_bindings[1] = {modular::InputSemantic::kSelfEnergy, -0.5F, true};
+    require(modular::activate_module(&envelope, first, false, &slot));
+    envelope.module_state_present[0] = true;
+    envelope.module_output_present[0] = true;
+    envelope.module_previous_output[0] = 0.35F;
+    std::array<float, modular::kActionWidth> residuals{};
+    require(modular::route_outputs(envelope, 0.20F, &residuals));
+    auto reordered = envelope;
+    auto& bindings = reordered.modules[0].input_bindings;
+    std::swap(bindings[0], bindings[1]);
+    reordered.module_state[0] = -0.0F;
+    const auto digest = modular::canonical_digest(envelope);
+    py::dict result;
+    result["rest"] = residuals[5];
+    result["stable_digest"] = digest != 0 && digest == modular::canonical_digest(reordered);
+    require(modular::neutral_duplicate(&envelope, 0, 2, 200, 20, &slot));
+    // Parameter draw 3/16 lands exactly on the inherited expression scale 1.
+    const auto unchanged = modular::mutate_two_draws(&envelope, 0.625F, 0.1875F);
+    require(unchanged.status);
+    if (unchanged.changed) throw py::value_error("unchanged mutation committed");
+    result["noop_dimension"] = unchanged.changed_dimension;
+    require(modular::neutral_duplicate(&envelope, 0, 3, 300, 30, &slot));
+    envelope.module_execution_order[0] = 2;
+    envelope.module_execution_order[1] = 1;
+    envelope.module_execution_order[2] = 0;
+    require(modular::prune_module(&envelope, 1));
+    result["remaining_ranks"] = std::vector<int>{
+        envelope.module_execution_order[0], envelope.module_execution_order[1]};
+    return result;
+}
+
 py::dict modular_scenario() {
     modular::FixedEnvelope envelope{};
     modular::initialize_empty(&envelope, modular::CapacityProfile::kLegacy12x32);
@@ -534,6 +575,7 @@ PYBIND11_MODULE(_eiel_recurrent_native_core_v1, module) {
     module.def("mutation_scenario", &mutation_scenario);
     module.def("checkpoint_scenario", &checkpoint_scenario);
     module.def("stable_cost", &stable_cost);
+    module.def("modular_boundaries", &modular_boundaries);
     module.def("modular_scenario", &modular_scenario);
     module.def("modular_malformed", &modular_malformed);
     module.def("modular_mutation_bins_scenario", &modular_mutation_bins_scenario);

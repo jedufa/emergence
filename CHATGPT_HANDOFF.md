@@ -1,5 +1,7 @@
 # Resume the Emergence investigation
 
+Read the [engine audit repair register](docs/research/ENGINE_DEFECT_REPAIRS_20261230.md) before launching new studies or combining historical results. It distinguishes pinned replay, revised transition rules, and the remaining physical GPU checks.
+
 **D2 new-thread starting point:** [Continuation prompt, 29 December 2026](docs/research/D2_CONTINUATION_PROMPT_20261229.md).
 
 For live work use the [Science Pipeline operating guide](examples/research/duet/autopilot/gateway/CHATGPT.md).
