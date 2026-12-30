@@ -382,3 +382,65 @@ def test_correlated_authentication_diagnostic(tmp_path, monkeypatch, capsys):
         finally:
             relay.shutdown()
             thread.join()
+
+
+def test_dashboard_assets_csp_and_dom_contract(tmp_path):
+    from html.parser import HTMLParser
+    import re
+    from .transport import relay_dispatch
+
+    class Inspector(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.ids = set()
+            self.scripts = []
+            self.inline_handlers = []
+            self.untyped_buttons = []
+
+        def handle_starttag(self, tag, attrs):
+            mapping = dict(attrs)
+            if "id" in mapping:
+                self.ids.add(mapping["id"])
+            if tag == "script":
+                self.scripts.append(mapping.get("src"))
+            if tag == "button" and mapping.get("type") not in {"button", "submit"}:
+                self.untyped_buttons.append(mapping.get("id") or "<anonymous>")
+            for attr_name in mapping:
+                if attr_name.lower().startswith("on"):
+                    self.inline_handlers.append((tag, attr_name))
+
+    path = tmp_path / "policy.json"
+    data = owner_policy(path)
+    data["dashboard_origin"] = "https://pmcontrolworkbench.com"
+    path.write_bytes(wire.encode(data))
+    dispatch = relay_dispatch(Policy(path, relay=True), b"x" * 32, "http://127.0.0.1:1")
+    with serve_on(("127.0.0.1", 0), dispatch) as relay:
+        thread = Thread(target=relay.serve_forever)
+        thread.start()
+        try:
+            base = f"http://127.0.0.1:{relay.server_port}{wire.MOUNT}"
+            with urlopen(base + "/dashboard", timeout=2) as html_res:
+                assert html_res.status == 200
+                assert "default-src 'none'" in html_res.headers["Content-Security-Policy"]
+                assert "form-action 'none'" in html_res.headers["Content-Security-Policy"]
+                html = html_res.read().decode("utf-8")
+            with urlopen(base + "/dashboard.js", timeout=2) as js_res:
+                assert js_res.status == 200
+                assert js_res.headers["Content-Type"].startswith("text/javascript")
+                js = js_res.read().decode("utf-8")
+        finally:
+            relay.shutdown()
+            thread.join()
+
+    parsed = Inspector()
+    parsed.feed(html)
+    assert parsed.scripts == ["dashboard.js"]
+    assert not parsed.inline_handlers
+    assert not parsed.untyped_buttons
+    assert "http://" not in html and "https://" not in html and "data:" not in html
+    for forbidden in ("innerHTML", "outerHTML", "insertAdjacentHTML", "localStorage", "sessionStorage", "document.cookie"):
+        assert forbidden not in js
+
+    dynamic_field_ids = {"question", "hypothesis", "alternative", "prediction", "falsifier"}
+    referenced_ids = set(re.findall(r'\bel\("([A-Za-z0-9_-]+)"\)', js))
+    assert referenced_ids - dynamic_field_ids <= parsed.ids

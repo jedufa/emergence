@@ -9187,6 +9187,7 @@ include tests/test_eiel_wrc_reducer_postrun_v1.py
 include tests/test_eiel_wrc_resident_gpu_gate.py
 include tests/test_engine_import_alias.py
 include tests/test_engine_main_entrypoint.py
+include tests/test_erg_gateway_dashboard.py
 include tests/test_genome_upgrade_v2_bd_capabilities_v1.py
 include tests/test_genome_upgrade_v2_build_admission_v1.py
 include tests/test_genome_upgrade_v2_c1_artifact_gate_v1.py

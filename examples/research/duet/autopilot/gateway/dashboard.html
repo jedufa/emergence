@@ -1,49 +1,1311 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Science Pipeline · Emergence</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f4f6f7;color:#172e36;font:15px/1.5 system-ui,sans-serif}
-header{background:#102e36;color:white}header>div,main{max-width:1160px;margin:auto;padding:22px 4%}
-header>div,.bar,.actions,.stats{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.brand{font-weight:650;letter-spacing:2px;font-size:13px;margin-right:auto}
-.brand b{color:#74e2c1;font-size:21px;vertical-align:middle;margin-right:9px}
-h1{font-size:clamp(28px,4vw,36px);letter-spacing:-1.3px;margin:12px auto 12px 0}
-h2{font-size:17px;margin:0 auto 13px 0}section,dialog,.stats>div{background:white;border:1px solid #d6e0e2;border-radius:12px;padding:20px;min-width:0}
-section{margin:18px 0}#auth{max-width:450px;margin:9vh auto}small,.sub{color:#516a72}label{font-weight:600;display:block;margin:10px 0}
-input,textarea,select,button{font:inherit;border:1px solid #b9c9cd;padding:9px 13px;border-radius:7px;background:white;color:inherit}
-input:not([type=checkbox]),textarea,select{width:100%;margin-top:5px;font-weight:400}input[type=checkbox]{accent-color:#076954}
-button{cursor:pointer;font-size:14px;font-weight:600}button:hover{background:#eef6f4}button.primary{background:#086953;color:white;border-color:#086953}
-button.primary:hover{background:#075441}button:disabled{opacity:.45;cursor:default}
-header button{background:transparent;color:white;border-color:#759298}header button:hover{background:#34555c}
-.stats{align-items:stretch}.stats>div{flex:1;min-width:145px}.stats strong{font-size:18px;display:block;margin-top:3px}
-.row{display:flex;align-items:center;gap:15px;padding:14px 0;border-top:1px solid #e4ebec;flex-wrap:wrap;overflow-wrap:anywhere}
-.row:last-child{padding-bottom:0}.desc{flex:1;min-width:190px}.row button{padding:5px 10px}.link{border:0;color:#056751;text-align:left;background:transparent}
-.row button.link{padding:0;font-size:15px}.pill{padding:4px 10px;background:#e4f5ef;color:#076751;border-radius:16px;font-size:13px;font-weight:600}
-.warn{background:#fff1cf;color:#744301}.danger{color:#a72929}progress{width:100%;accent-color:#087456;display:block;margin-top:7px}
-dialog{max-width:min(690px,94vw);width:100%;max-height:90vh;color:inherit}dialog::backdrop{background:#0d29368c}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 monospace}#message:not(:empty){padding:12px 16px;background:#ffeddb;color:#753509;border-radius:8px;margin:12px 0}
-[hidden]{display:none!important}.columns{display:grid;grid-template-columns:1.55fr 1fr;gap:16px}.columns section{margin-top:0}
-@media(max-width:760px){.columns{display:block}.row{gap:9px}section{padding:15px}.stats>div{padding:12px;min-width:130px}}
-</style></head>
-<body><header><div><span class="brand"><b>∿</b> EMERGENCE</span><span id="sync"></span><button id="logout" hidden>Disconnect</button></div></header>
-<main><div id="message" role="alert"></div>
-<section id="auth"><h1>Science Pipeline</h1><p>Connect to the workstation with your ERG research key.</p>
-<form id="login"><label>Bearer key<input type="password" id="token" autocomplete="off" required></label>
-<button class="primary">Connect</button></form></section>
-<div id="desk" hidden>
-<div class="bar"><h1>Science Pipeline</h1><button id="refresh">Refresh</button><button id="toggle"></button><button class="primary" id="add">Add experiment</button></div>
-<div class="stats" id="stats"></div>
-<section><h2>Active experiments</h2><div id="active"></div></section>
-<section><div class="bar"><h2>Up next</h2><button id="clear" class="danger">Clear waiting</button></div><div id="waiting"></div></section>
-<div class="columns"><section><h2>Results &amp; reviews</h2><div id="recent"></div></section>
-<section><h2>Activity</h2><div id="changes"></div></section></div></div></main>
-<dialog id="composer"><form id="experiment"><h2 id="editorTitle">Add experiment</h2>
-<label>Experiment<select id="template"></select></label><p class="sub" id="scope"></p>
-<div id="fields"></div><label>Parameters (JSON)<textarea required id="parameters" rows="4"></textarea></label>
-<label>Maximum seconds<input required id="seconds" type="number" min="15" max="900" value="300"></label>
-<label><input type="checkbox" id="review"> Stop for scientific review afterwards</label>
-<label><input type="checkbox" id="independent"> Independent • may run during another branch’s review</label>
-<p class="danger" id="invalid" role="alert"></p><div class="actions"><button type="button" id="dismiss">Cancel</button><button class="primary">Save experiment</button></div>
-</form></dialog>
-<dialog id="detail"><div class="bar"><h2>Experiment record</h2><button id="close">Close</button></div><pre id="record"></pre></dialog>
-<script src="dashboard.js"></script></body></html>
+:root {
+  color-scheme: light;
+  --bg: #f4f6f7;
+  --surface: #ffffff;
+  --surface-subtle: #f8fafb;
+  --surface-muted: #edf2f4;
+  --surface-code: #0d1c22;
+  --code-ink: #e2eff3;
+  --border: #dfe7ea;
+  --border-strong: #c4d3d8;
+  --ink: #0f232a;
+  --ink-secondary: #4c656e;
+  --ink-muted: #768e97;
+  --header-bg: rgba(11, 33, 40, 0.96);
+  --header-ink: #f2fbf9;
+  --header-border: rgba(255, 255, 255, 0.1);
+  --brand-accent: #5eead4;
+  --primary: #0a7a5f;
+  --primary-hover: #08634d;
+  --primary-soft: #e4f6f0;
+  --primary-soft-ink: #075b47;
+  --gpu-ink: #0284c7;
+  --cpu-ink: #4f46e5;
+  --warn-bg: #fffbeb;
+  --warn-border: #fcd34d;
+  --warn-ink: #92400e;
+  --warn-dot: #f59e0b;
+  --danger: #dc2626;
+  --danger-bg: #fef2f2;
+  --danger-border: #fecaca;
+  --danger-ink: #991b1b;
+  --info-bg: #f0f9ff;
+  --info-border: #bae6fd;
+  --info-ink: #0c4a6e;
+  --ok-dot: #10b981;
+  --nav-bg: rgba(255, 255, 255, 0.94);
+  --shadow-sm: 0 1px 2px rgba(15, 35, 42, 0.04);
+  --shadow-md: 0 6px 20px rgba(12, 34, 42, 0.08);
+  --shadow-lg: 0 20px 56px rgba(8, 24, 30, 0.28);
+  --radius-sm: 8px;
+  --radius-md: 11px;
+  --radius-lg: 15px;
+  --mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
+  --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #091216;
+  --surface: #101d23;
+  --surface-subtle: #14232a;
+  --surface-muted: #1a2d36;
+  --surface-code: #070e12;
+  --code-ink: #d9ecef;
+  --border: #1d313a;
+  --border-strong: #2c4754;
+  --ink: #e8f2f5;
+  --ink-secondary: #96b0b9;
+  --ink-muted: #6c8791;
+  --header-bg: rgba(8, 19, 23, 0.95);
+  --header-ink: #ecfdf8;
+  --header-border: rgba(255, 255, 255, 0.09);
+  --brand-accent: #5eead4;
+  --primary: #149e7c;
+  --primary-hover: #108668;
+  --primary-soft: rgba(20, 158, 124, 0.16);
+  --primary-soft-ink: #6ee7b7;
+  --gpu-ink: #38bdf8;
+  --cpu-ink: #818cf8;
+  --warn-bg: rgba(245, 158, 11, 0.12);
+  --warn-border: rgba(245, 158, 11, 0.36);
+  --warn-ink: #fcd34d;
+  --warn-dot: #fbbf24;
+  --danger: #f87171;
+  --danger-bg: rgba(239, 68, 68, 0.14);
+  --danger-border: rgba(248, 113, 113, 0.35);
+  --danger-ink: #fca5a5;
+  --info-bg: rgba(14, 165, 233, 0.12);
+  --info-border: rgba(56, 189, 248, 0.32);
+  --info-ink: #bae6fd;
+  --ok-dot: #34d399;
+  --nav-bg: rgba(14, 26, 32, 0.94);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font: 13.5px/1.42 var(--sans);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Compact 44px Single-Row Header */
+header {
+  background: var(--header-bg);
+  color: var(--header-ink);
+  border-bottom: 1px solid var(--header-border);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.topbar {
+  max-width: 1080px;
+  margin: 0 auto;
+  height: 44px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-right: auto;
+  min-width: 0;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: rgba(94, 234, 212, 0.14);
+  border: 1px solid rgba(94, 234, 212, 0.28);
+  color: var(--brand-accent);
+  font-size: 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.brand-name {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+
+.sync-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: rgba(242, 251, 249, 0.72);
+  min-width: 0;
+}
+
+.sync-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #64748b;
+  flex-shrink: 0;
+}
+
+.sync-inline.online .sync-dot { background: var(--ok-dot); }
+.sync-inline.stale .sync-dot { background: var(--warn-dot); }
+
+.sync-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hdr-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+header button {
+  background: transparent;
+  color: rgba(242, 251, 249, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  height: 30px;
+  min-height: 30px;
+  padding: 0 9px;
+  font-size: 12px;
+  border-radius: 7px;
+}
+
+header button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.icon-btn {
+  width: 30px;
+  padding: 0;
+}
+
+/* Main */
+main {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 12px 14px 36px;
+}
+
+h1 {
+  font-size: 19px;
+  font-weight: 720;
+  letter-spacing: -0.02em;
+  margin: 0;
+  line-height: 1.2;
+}
+
+h2 {
+  font-size: 13.5px;
+  font-weight: 680;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+h3 {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin: 0 0 7px;
+}
+
+p { margin: 4px 0; }
+small, .sub { color: var(--ink-secondary); font-size: 12px; }
+.muted { color: var(--ink-muted); }
+.mono { font-family: var(--mono); font-size: 11.5px; }
+
+/* Controls */
+input, textarea, select, button {
+  font: inherit;
+  color: inherit;
+  border-radius: var(--radius-sm);
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+input:not([type=checkbox]), textarea, select {
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  font-weight: 400;
+}
+
+input:not([type=checkbox]):focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary-soft);
+}
+
+textarea.code-input {
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+input[type=checkbox] {
+  accent-color: var(--primary);
+  width: 16px;
+  height: 16px;
+  margin: 1px 0 0;
+  flex-shrink: 0;
+}
+
+button {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  white-space: nowrap;
+}
+
+button:hover:not(:disabled) { background: var(--surface-muted); }
+button:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+
+button.primary {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+}
+
+button.primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+button.soft-primary {
+  background: var(--primary-soft);
+  color: var(--primary-soft-ink);
+  border-color: var(--primary);
+}
+
+button.soft-warn {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+  border-color: var(--warn-border);
+}
+
+button.danger {
+  color: var(--danger);
+  border-color: var(--danger-border);
+  background: transparent;
+}
+
+button.danger:hover:not(:disabled) { background: var(--danger-bg); }
+
+button.ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink-secondary);
+  padding: 0 6px;
+}
+
+button.ghost:hover:not(:disabled) { background: var(--surface-muted); color: var(--ink); }
+button.ghost.danger-ghost:hover:not(:disabled) { background: var(--danger-bg); color: var(--danger); }
+button:disabled { opacity: 0.34; cursor: not-allowed; }
+
+svg.ic {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+/* Error Bar */
+#message:not(:empty) {
+  padding: 8px 11px;
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+  border: 1px solid var(--warn-border);
+  border-radius: var(--radius-sm);
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+/* Sign-In */
+#auth {
+  max-width: 390px;
+  margin: 5vh auto;
+  padding: 20px 18px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+
+#auth h1 { margin-bottom: 4px; }
+#auth > p { color: var(--ink-secondary); margin: 0 0 14px; font-size: 13px; }
+
+.token-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.token-wrap input {
+  margin-top: 0;
+  padding-right: 60px;
+  font-family: var(--mono);
+}
+
+.token-toggle {
+  position: absolute;
+  right: 5px;
+  min-height: 24px;
+  padding: 0 8px;
+  font-size: 11.5px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
+}
+
+#auth .primary {
+  width: 100%;
+  min-height: 38px;
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+.auth-foot {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.auth-links {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.auth-links a { color: var(--primary); text-decoration: none; font-weight: 600; }
+
+/* Single-Row Compact Control Strip */
+.ctrl-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.ctrl-meta {
+  font-size: 12px;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Slim 1-Line Notice Strip */
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 11px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 10px;
+  border: 1px solid var(--info-border);
+  background: var(--info-bg);
+  color: var(--info-ink);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.banner.review {
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+  color: var(--warn-ink);
+}
+
+.banner strong { font-weight: 680; }
+
+/* Unified Compact Telemetry Strip (4-col desktop / 2x2 mobile inside 1 card) */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+
+.stat-cell {
+  padding: 8px 11px;
+  border-right: 1px solid var(--border);
+  min-width: 0;
+}
+
+.stat-cell:last-child { border-right: 0; }
+
+.stat-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.stat-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.stat-value {
+  font-size: 14.5px;
+  font-weight: 720;
+  letter-spacing: -0.015em;
+  display: block;
+  margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stat-foot {
+  font-size: 11px;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.meter {
+  height: 3px;
+  width: 100%;
+  background: var(--surface-muted);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 4px 0 2px;
+}
+
+.meter > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--primary);
+}
+
+/* Compact Panels */
+section.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  margin: 0 0 10px;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  min-width: 0;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-subtle);
+}
+
+.panel-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--ink-secondary);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.panel-link {
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 650;
+  min-height: 24px;
+  padding: 0 4px;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 10px;
+  align-items: start;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.stack section.panel, .columns > section.panel { margin-bottom: 0; }
+
+/* High-Density Scannable Rows */
+.list-body { display: flex; flex-direction: column; }
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  padding: 9px 12px;
+  border-top: 1px solid var(--border);
+  min-width: 0;
+}
+
+.list-body > .row:first-child { border-top: 0; }
+.row.clickable { cursor: pointer; }
+.row.clickable:hover { background: var(--surface-subtle); }
+
+.rank-num {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  width: 18px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink-muted);
+  flex-shrink: 0;
+}
+
+.status-dot.ok { background: var(--ok-dot); }
+.status-dot.run { background: var(--gpu-ink); box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18); }
+.status-dot.warn { background: var(--warn-dot); }
+.status-dot.err { background: var(--danger); }
+
+.desc { flex: 1; min-width: 0; }
+
+button.link {
+  border: 0;
+  padding: 0;
+  min-height: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.32;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+
+button.link:hover { background: transparent; color: var(--primary); }
+
+.meta-line {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--ink-secondary);
+}
+
+.lane-tag { font-weight: 700; font-size: 10.5px; letter-spacing: 0.03em; }
+.lane-tag.gpu { color: var(--gpu-ink); }
+.lane-tag.cpu { color: var(--cpu-ink); }
+.flag-warn { color: var(--warn-ink); font-weight: 600; }
+.flag-err { color: var(--danger); font-weight: 600; }
+
+.row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.row-actions button {
+  min-height: 26px;
+  padding: 0 6px;
+  font-size: 12px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink-secondary);
+}
+
+.row-actions button.sq {
+  width: 26px;
+  padding: 0;
+}
+
+.row-actions button:hover:not(:disabled) { background: var(--surface-muted); color: var(--ink); }
+.row-actions button.rm:hover:not(:disabled) { background: var(--danger-bg); color: var(--danger); }
+
+.chevron { color: var(--ink-muted); font-size: 15px; flex-shrink: 0; }
+
+.progress-wrap {
+  margin-top: 5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+progress {
+  flex: 1;
+  height: 5px;
+  accent-color: var(--primary);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+progress::-webkit-progress-bar { background: var(--surface-muted); border-radius: 999px; }
+progress::-webkit-progress-value { background: var(--primary); border-radius: 999px; }
+
+.empty-row {
+  padding: 11px 12px;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+/* Segmented Filter */
+.segmented {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 7px;
+  background: var(--surface-muted);
+  gap: 2px;
+}
+
+.segmented button {
+  border: 0;
+  background: transparent;
+  min-height: 24px;
+  padding: 0 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  border-radius: 5px;
+}
+
+.segmented button.active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 650;
+  background: var(--primary-soft);
+  color: var(--primary-soft-ink);
+  white-space: nowrap;
+}
+
+.pill.warn { background: var(--warn-bg); color: var(--warn-ink); }
+.pill.err { background: var(--danger-bg); color: var(--danger-ink); }
+.pill.neutral { background: var(--surface-muted); color: var(--ink-secondary); }
+
+/* Lab Lists */
+.info-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--border);
+  font-size: 12.5px;
+}
+
+.info-row:first-child { border-top: 0; }
+
+.grant-item {
+  padding: 8px 12px;
+  border-top: 1px solid var(--border);
+}
+
+.grant-item:first-child { border-top: 0; }
+
+.grant-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.timeline-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--border);
+  font-size: 12.5px;
+}
+
+.timeline-item:first-child { border-top: 0; }
+
+.tl-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--primary);
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+
+.tl-dot.warn { background: var(--warn-dot); }
+
+.mobile-nav { display: none; }
+.mobile-only { display: none; }
+
+/* Modals & Bottom Sheets */
+dialog {
+  max-width: min(680px, 94vw);
+  width: 100%;
+  max-height: 88dvh;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+dialog[open] { display: flex; flex-direction: column; }
+dialog::backdrop { background: rgba(8, 22, 28, 0.56); backdrop-filter: blur(2px); }
+dialog > form { display: flex; flex-direction: column; max-height: inherit; min-height: 0; flex: 1; }
+
+.modal-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.modal-body {
+  padding: 12px 16px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  flex: 1;
+  min-height: 0;
+}
+
+.modal-footer {
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border);
+  background: var(--surface-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.form-section { margin-bottom: 12px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.form-grid .full { grid-column: 1 / -1; }
+label.field-label { display: block; font-weight: 600; font-size: 12px; margin: 0; }
+
+.scope-note {
+  margin: 6px 0 0;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+
+.preset-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+.preset-btn { min-height: 26px; padding: 0 8px; font-size: 11.5px; }
+
+.check-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  margin-top: 7px;
+  cursor: pointer;
+}
+
+.check-card strong { display: block; font-size: 12.5px; font-weight: 620; }
+.check-card span { display: block; font-size: 11.5px; color: var(--ink-secondary); }
+
+#invalid:not(:empty) {
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  color: var(--danger-ink);
+  font-size: 12.5px;
+  font-weight: 550;
+  margin: 10px 0 0;
+}
+
+/* Compact Dossier */
+.dossier-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.dossier-card { padding: 9px 11px; border-radius: var(--radius-sm); background: var(--surface-subtle); border: 1px solid var(--border); min-width: 0; }
+.dossier-card.full { grid-column: 1 / -1; }
+.kv-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-muted); margin-bottom: 2px; }
+.kv-val { font-size: 13px; color: var(--ink); overflow-wrap: anywhere; }
+
+.kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; margin: 6px 0 10px; }
+.kpi-box { padding: 7px 9px; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--border); }
+.kpi-box strong { display: block; font-size: 14.5px; margin-top: 1px; }
+
+.evidence-item { padding: 7px 10px; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--border); margin-top: 6px; }
+.evidence-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+pre#record {
+  margin: 0;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-code);
+  color: var(--code-ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 11.5px/1.5 var(--mono);
+}
+
+/* Phone Layout (<= 768px) */
+@media (max-width: 768px) {
+  .topbar { padding: 0 12px; }
+  .sync-text, .logout-label { display: none; }
+
+  main { padding: 10px 10px calc(62px + env(safe-area-inset-bottom, 0px)); }
+
+  input:not([type=checkbox]), textarea, select { font-size: 16px; }
+
+  /* Tight 2x2 Unified Telemetry Strip */
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat-cell { padding: 7px 10px; }
+  .stat-cell:nth-child(2) { border-right: 0; }
+  .stat-cell:nth-child(1), .stat-cell:nth-child(2) { border-bottom: 1px solid var(--border); }
+
+  .columns, .form-grid, .dossier-grid { grid-template-columns: 1fr; }
+
+  /* Compact Inline Queue Actions on Phone */
+  .row.queue-row { align-items: flex-start; gap: 6px; padding: 8px 10px; }
+  .row.queue-row .row-actions { flex-shrink: 0; gap: 1px; }
+  .row.queue-row .row-actions button { min-height: 28px; padding: 0 5px; font-size: 11.5px; }
+  .row.queue-row .row-actions button.sq { width: 24px; }
+
+  .mobile-only { display: inline-flex; }
+
+  #desk[data-mobile-tab="overview"] [data-section="lab"],
+  #desk[data-mobile-tab="overview"] #clear,
+  #desk[data-mobile-tab="overview"] #addFromQueue { display: none; }
+
+  #desk[data-mobile-tab="queue"] [data-section="overview-only"],
+  #desk[data-mobile-tab="queue"] [data-section="active"],
+  #desk[data-mobile-tab="queue"] [data-section="recent"],
+  #desk[data-mobile-tab="queue"] [data-section="lab"] { display: none; }
+
+  #desk[data-mobile-tab="results"] [data-section="overview-only"],
+  #desk[data-mobile-tab="results"] [data-section="active"],
+  #desk[data-mobile-tab="results"] [data-section="waiting"],
+  #desk[data-mobile-tab="results"] [data-section="lab"] { display: none; }
+
+  #desk[data-mobile-tab="lab"] [data-section="overview-only"],
+  #desk[data-mobile-tab="lab"] [data-section="active"],
+  #desk[data-mobile-tab="lab"] [data-section="waiting"],
+  #desk[data-mobile-tab="lab"] [data-section="recent"] { display: none; }
+
+  /* Compact Bottom Tab Bar */
+  .mobile-nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    background: var(--nav-bg);
+    border-top: 1px solid var(--border);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mobile-nav button {
+    flex-direction: column;
+    gap: 2px;
+    border: 0;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 10.5px;
+    font-weight: 600;
+    min-height: 40px;
+    padding: 3px 2px;
+    border-radius: 8px;
+  }
+
+  .mobile-nav button.active {
+    color: var(--primary);
+    background: var(--primary-soft);
+  }
+
+  .nav-count { font-size: 10px; font-weight: 700; opacity: 0.85; }
+
+  /* Compact Bottom Sheet Modals */
+  dialog {
+    max-width: 100vw;
+    width: 100vw;
+    max-height: 90dvh;
+    margin: auto 0 0 0;
+    border-radius: 15px 15px 0 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+  }
+
+  .modal-header { padding: 11px 14px; }
+  .modal-body { padding: 11px 14px; }
+  .modal-footer { padding: 9px 14px calc(9px + env(safe-area-inset-bottom, 0px)); }
+  .modal-footer button { flex: 1; min-height: 38px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">∿</span>
+      <span class="brand-name">Science Pipeline</span>
+      <span class="sync-inline" id="syncPill" hidden>
+        <span class="sync-dot" aria-hidden="true"></span>
+        <span class="sync-text" id="sync">Connecting</span>
+      </span>
+    </div>
+    <div class="hdr-actions">
+      <button type="button" id="refresh" class="icon-btn" hidden aria-label="Refresh pipeline" title="Refresh">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+      </button>
+      <button type="button" id="themeToggle" class="icon-btn" aria-label="Toggle color theme" title="Toggle theme">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+      <button type="button" id="logout" hidden aria-label="Disconnect" title="Sign out">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <span class="logout-label">Sign out</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div id="message" role="alert"></div>
+
+  <section id="auth">
+    <h1>Science Pipeline</h1>
+    <p>Connect with your ERG bearer key to monitor runs, inspect results, and manage the queue.</p>
+    <form id="login">
+      <label class="field-label" for="token">Bearer key</label>
+      <div class="token-wrap">
+        <input type="password" id="token" autocomplete="off" spellcheck="false" placeholder="Paste research key" required>
+        <button type="button" id="toggleToken" class="token-toggle">Show</button>
+      </div>
+      <button type="submit" id="loginBtn" class="primary">Connect</button>
+    </form>
+    <div class="auth-foot">
+      <span>Key stays in tab memory only and clears on sign out.</span>
+      <div class="auth-links">
+        <span>Emergence HTTPS relay</span>
+        <a href="./openapi.json" target="_blank" rel="noreferrer">OpenAPI ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <div id="desk" data-mobile-tab="overview" hidden>
+    <div data-section="overview-only">
+      <div class="ctrl-bar">
+        <span class="ctrl-meta" id="deskSub">Synced</span>
+        <div class="bar">
+          <button type="button" id="toggle">Pause</button>
+          <button type="button" class="primary" id="add">+ Add</button>
+        </div>
+      </div>
+
+      <div id="reviewBanner" class="banner" hidden>
+        <strong id="bannerTitle"></strong>
+        <span id="bannerBody"></span>
+      </div>
+
+      <div class="stats" id="stats"></div>
+    </div>
+
+    <section class="panel" data-section="active">
+      <div class="panel-head">
+        <div class="panel-title">
+          <h2>Active</h2>
+          <span class="count-badge" id="activeCount">0</span>
+        </div>
+      </div>
+      <div class="list-body" id="active"></div>
+    </section>
+
+    <section class="panel" data-section="waiting">
+      <div class="panel-head">
+        <div class="panel-title">
+          <h2>Up next</h2>
+          <span class="count-badge" id="waitingCount">0</span>
+        </div>
+        <div class="bar">
+          <button type="button" id="seeAllWaiting" class="panel-link mobile-only" hidden>All →</button>
+          <button type="button" id="addFromQueue" class="panel-link mobile-only">+ Add</button>
+          <button type="button" id="clear" class="ghost danger-ghost">Clear</button>
+        </div>
+      </div>
+      <div class="list-body" id="waiting"></div>
+    </section>
+
+    <div class="columns">
+      <section class="panel" data-section="recent">
+        <div class="panel-head">
+          <div class="panel-title">
+            <h2>Results</h2>
+            <span class="count-badge" id="recentCount">0</span>
+          </div>
+          <div class="bar">
+            <button type="button" id="seeAllRecent" class="panel-link mobile-only" hidden>All →</button>
+            <div class="segmented" id="recentFilters" role="tablist" aria-label="Filter results">
+              <button type="button" data-filter="all" class="active">All</button>
+              <button type="button" data-filter="completed">OK</button>
+              <button type="button" data-filter="attention">Review</button>
+            </div>
+          </div>
+        </div>
+        <div class="list-body" id="recent"></div>
+      </section>
+
+      <div class="stack" data-section="lab">
+        <section class="panel">
+          <div class="panel-head">
+            <div class="panel-title">
+              <h2>Workstation</h2>
+            </div>
+            <button type="button" id="revChip" class="ghost mono" hidden title="Copy full revision SHA"></button>
+          </div>
+          <div id="hostInfo"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div class="panel-title">
+              <h2>Grants</h2>
+              <span class="count-badge" id="grantCount">0</span>
+            </div>
+          </div>
+          <div id="grants"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div class="panel-title">
+              <h2>Activity</h2>
+            </div>
+            <small id="revLabel" class="muted"></small>
+          </div>
+          <div id="changes"></div>
+        </section>
+      </div>
+    </div>
+
+    <nav class="mobile-nav" id="mobileNav" aria-label="Sections">
+      <button type="button" data-nav="overview" class="active">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Overview</span>
+      </button>
+      <button type="button" data-nav="queue">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+        <span>Queue <span class="nav-count" id="navQueueCount"></span></span>
+      </button>
+      <button type="button" data-nav="results">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+        <span>Results <span class="nav-count" id="navRecentCount"></span></span>
+      </button>
+      <button type="button" data-nav="lab">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Lab</span>
+      </button>
+    </nav>
+  </div>
+</main>
+
+<dialog id="composer">
+  <form id="experiment">
+    <div class="modal-header">
+      <h2 id="editorTitle">Add experiment</h2>
+      <button type="button" id="dismissTop" class="ghost" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-section">
+        <h3>1 · Route &amp; grant</h3>
+        <label class="field-label" for="template">Template
+          <select id="template"></select>
+        </label>
+        <p class="scope-note" id="scope"></p>
+      </div>
+
+      <div class="form-section">
+        <h3>2 · Preregistration</h3>
+        <div class="form-grid" id="fields"></div>
+      </div>
+
+      <div class="form-section" style="margin-bottom:0">
+        <h3>3 · Parameters &amp; budget</h3>
+        <div class="bar" style="justify-content:space-between">
+          <label class="field-label" for="parameters">Parameters (JSON)</label>
+          <div class="bar">
+            <span id="jsonStatus" class="pill neutral">Valid</span>
+            <button type="button" id="formatJson" class="preset-btn">Format</button>
+          </div>
+        </div>
+        <textarea required id="parameters" class="code-input" rows="4" spellcheck="false"></textarea>
+        <small id="paramSummary" class="sub" style="display:block;margin-top:4px"></small>
+
+        <div style="margin-top:10px">
+          <div class="bar" style="justify-content:space-between">
+            <label class="field-label" for="seconds">Max runtime (s)</label>
+            <span id="secondsHuman" class="pill neutral">5m</span>
+          </div>
+          <input required id="seconds" type="number" min="15" max="900" step="1" value="300">
+          <div class="preset-row" id="durationPresets"></div>
+        </div>
+
+        <label class="check-card" for="review">
+          <input type="checkbox" id="review">
+          <div>
+            <strong>Stop for scientific review</strong>
+            <span>Pause waiting work until you inspect this outcome.</span>
+          </div>
+        </label>
+        <label class="check-card" for="independent">
+          <input type="checkbox" id="independent">
+          <div>
+            <strong>Independent branch</strong>
+            <span>May run during review or on a free lane.</span>
+          </div>
+        </label>
+      </div>
+
+      <p class="danger" id="invalid" role="alert"></p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" id="dismiss">Cancel</button>
+      <button type="submit" id="saveExperiment" class="primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="detail">
+  <div class="modal-header">
+    <div style="min-width:0;flex:1">
+      <h2 id="detailTitle">Experiment record</h2>
+      <small id="detailSub" class="sub"></small>
+    </div>
+    <button type="button" id="close" class="ghost" aria-label="Close">✕</button>
+  </div>
+  <div class="modal-body">
+    <div class="bar" style="justify-content:space-between;margin-bottom:10px">
+      <div class="segmented" id="detailTabs" role="tablist" aria-label="View mode">
+        <button type="button" data-tab="overview" class="active">Overview</button>
+        <button type="button" data-tab="json">JSON</button>
+      </div>
+      <button type="button" id="copyRecord" class="preset-btn">Copy JSON</button>
+    </div>
+    <div id="dossier"></div>
+    <div id="recordWrap" hidden>
+      <pre id="record"></pre>
+    </div>
+  </div>
+</dialog>
+
+<script src="dashboard.js"></script>
+</body>
+</html>
