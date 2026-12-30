@@ -21,6 +21,27 @@ experimental requirements.
 | Intelligence assessment | Did experience improve subsequent choices and produce a consequential benefit? | [History](HISTORY.md), [detached tasks](LAB.md), [evidence](EVIDENCE.md) and [time profiles](PROFILE.md). A hidden difference alone earns no cognitive claim. |
 | Open-ended discovery | What changed, and what else should we investigate? | [Observation](OBSERVATION.md), [captures](CAPTURES.md) and [investigation](INVESTIGATE.md). A deterministic mixed sample includes unusual, ordinary and lost cases. |
 
+### Historical investigation across all four questions
+
+For each capability, ask when the mechanism first appeared, if its carrier
+had a chance to use it and whether the same behaviour later reappeared
+through another family. Include unsuccessful births and every assigned
+origin. State which observations can be reconstructed and the domain on
+which two controllers agree. Report missing history separately. A terminal
+sample alone cannot answer a first-appearance question.
+
+Use [Retrospect](retrospect/README.md) for executable historical checks.
+The [architecture](retrospect/ARCHITECTURE.md) binds source, behaviour,
+ancestry and intervention timing. Freeze any candidate rule before testing
+it on independent prospective origins. The historical analysis leaves
+Investigator's draw and the evidence grades unchanged.
+
+The [first complete study](retrospect/FINDINGS.md) adds two checks to
+this workflow. First, test whether the world can supply any sequence that
+separates the tables. Second, preserve the original genomes when two
+action graphs agree. Their descendants may differ under matched mutations.
+The [reproduction guide](retrospect/BATCH.md) covers the study boundaries.
+
 ### Preserve freedom to evolve
 
 The only interface from a reference experiment to EIMF is a copy of

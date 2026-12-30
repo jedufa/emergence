@@ -1,6 +1,7 @@
 """Entrypoint for the independent, offline EIMF readers."""
 import argparse
 from contextlib import nullcontext
+from pathlib import Path
 import sys
 
 from . import (attribution, captures, characterize, diagnostics, evidence, explore, lab, observation,
@@ -12,12 +13,21 @@ def parser():
     cli = argparse.ArgumentParser(description="EIMF 1.1 • archived evidence and offline diagnostics")
     commands = cli.add_subparsers(dest="command", required=True)
 
+    from . import retrospect
+    retrospect.configure(commands.add_parser("retrospect", help="find and explain historical action rules"))
+
     def reader(name, description):
         p = commands.add_parser(name, help=description)
         p.add_argument("--json", action="store_true", help="emit a canonical envelope with SHA-256")
         return p
 
     reader("report", "combined historical scientific report")
+    p = commands.add_parser("experience-seeking", help="Week 2 staged learning, autonomous sampling, and confidence battery")
+    p.add_argument("--episodes", type=int, default=64)
+    p.add_argument("--origins", type=int, default=128)
+    p.add_argument("--ticks", type=int, default=1024)
+    p.add_argument("--pop-size", type=int, default=64)
+    p.add_argument("--fresh-receipt", type=Path, help="optional sealed fresh.json or detailed decompose receipt")
     commands.add_parser("explore", help="write the standalone interactive HTML report to stdout")
     reader("profile", "time-specific 28-capability registry").add_argument(
         "file", nargs="?", help="sealed profile input, default to the archived W32 sample")
@@ -74,8 +84,23 @@ def emit(data):
 def main():
     args = parser().parse_args()
     command = args.command
+    if command == "retrospect":
+        result = args.handler(args)
+        if args.reader == "explain" and not args.json and not args.verify:
+            from .retrospect.explain import markdown
+            print(markdown(result["payload"]))
+        else:
+            emit(result)
+        return
     if command == "explore":
         print(explore.render())
+        return
+    if command == "experience-seeking":
+        from . import experience_seeking
+        emit(seal(command, experience_seeking.build(
+            n_episodes=args.episodes, n_origins=args.origins, ticks=args.ticks,
+            pop_size=args.pop_size, fresh_receipt_path=args.fresh_receipt,
+        )))
         return
     if command == "assess":
         data = loads(sys.stdin.read()) if args.file == "-" else load(args.file)
